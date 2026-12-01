@@ -119,6 +119,8 @@
     /* When a line's story is all in North America, or the map is zoomed in on a place the
        ocean crossing cannot reach, the Europe map steps aside and the left map takes the room. */
     #pane-europe.pane-collapsed { flex: 0 0 0px !important; width: 0; overflow: hidden; }
+    /* the Sync switch takes the branch colour when it is on (it used to stay grey either way) */
+    #scroll-sync-toggle:checked + div { background-color: var(--branch-color); }
     .era-pin-wrapper {
       width: 24px;
       height: 24px;
@@ -311,7 +313,7 @@
           <label class="inline-flex items-center gap-2 cursor-pointer select-none">
             <input type="checkbox" id="scroll-sync-toggle" checked class="sr-only peer" />
             <div class="w-9 h-5 bg-[#D5CFC3] rounded-full peer peer-checked:bg-branch relative transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:shadow-sm after:transition-all peer-checked:after:translate-x-4"></div>
-            <span class="text-xs font-medium text-inkMuted">Sync Map to Scroll</span>
+            <span class="text-xs font-medium text-inkMuted">Sync Map to Scroll: <strong id="scroll-sync-state" class="font-semibold text-ink">On</strong></span>
           </label>
 
           <button type="button" id="legend-toggle-btn" class="text-xs font-medium text-branch hover:underline flex items-center gap-1" aria-expanded="false">Legend</button>
@@ -2377,7 +2379,7 @@
       if (state.mapLayout === 'compact' && era && Number.isFinite(era.lat) && Number.isFinite(era.lng)) {
         // if the Europe map has just stepped aside or come back, the left map has a new
         // shape: place the camera directly instead of flying from the old frame
-        if (setEuropePane(wantEurope(era, hop))) return Math.max(moveCameraNow(era, hop, false), 250);
+        setEuropePane(wantEurope(era, hop));
       }
       return moveCameraNow(era, hop, animate);
     }
@@ -2419,19 +2421,40 @@
         return 150;
       }
       const m = single ? map : paneFor(hop.tLng);
+      // Keep the earlier part of the journey in the picture: stops already reached within
+      // about 320 km of where this move ends are framed with it, so a move that starts
+      // from an older stop does not open on a bare close-up.
+      const ctx = L.latLngBounds(ends.getSouthWest(), ends.getNorthEast());
+      const routeNow = activeRoute();
+      const upto = (state.routePos === null || state.routePos === undefined) ? routeNow.length - 1 : state.routePos;
+      routeNow.forEach((s, i) => {
+        if (i > upto) return;
+        const e = ALL_ERAS[s.g];
+        if (!e || !Number.isFinite(e.lat) || !Number.isFinite(e.lng)) return;
+        if (isAmericasLng(e.lng) !== isAmericasLng(hop.tLng)) return;
+        if (haversineKm(e.lat, e.lng, hop.tLat, hop.tLng) <= 320) ctx.extend([e.lat, e.lng]);
+      });
       if (hop.km < 60) {
         // Hold the frame, but only if the hop can be seen in it: both ends in view and
         // far enough apart on screen. From an ocean-wide view a short hop is two dots
         // on top of each other, so zoom in to it instead.
         const px = m.latLngToContainerPoint([hop.fLat, hop.fLng]).distanceTo(m.latLngToContainerPoint([hop.tLat, hop.tLng]));
         if (px >= 70 && m.getBounds().pad(-0.06).contains(ends)) return 0;
-        if (animate) { m.flyToBounds(ends.pad(0.9), { duration: 0.9, maxZoom: 10 }); return 1000; }
-        m.fitBounds(ends.pad(0.9), { animate: false, maxZoom: 10 });
+        // use the wider, in-context frame as long as the short move can still be made out in it
+        let frame = ends.pad(0.9);
+        if (!ctx.equals(ends)) {
+          const wide = ctx.pad(0.35);
+          const z = Math.min(10, m.getBoundsZoom(wide));
+          const pxWide = m.project([hop.fLat, hop.fLng], z).distanceTo(m.project([hop.tLat, hop.tLng], z));
+          if (pxWide >= 45) frame = wide;
+        }
+        if (animate) { m.flyToBounds(frame, { duration: 0.9, maxZoom: 10 }); return 1000; }
+        m.fitBounds(frame, { animate: false, maxZoom: 10 });
         return 150;
       }
       const opts = { maxZoom: 7.5, padding: [30, 30] };
-      if (animate) { m.flyToBounds(ends.pad(0.3), Object.assign({ duration: 0.9 }, opts)); return 1000; }
-      m.fitBounds(ends.pad(0.3), Object.assign({ animate: false }, opts));
+      if (animate) { m.flyToBounds(ctx.pad(0.3), Object.assign({ duration: 0.9 }, opts)); return 1000; }
+      m.fitBounds(ctx.pad(0.3), Object.assign({ animate: false }, opts));
       return 150;
     }
 
@@ -3188,7 +3211,7 @@
         const era = ALL_ERAS[stop.g];
         const hop = hopAtPos(beat.pos);
         const localIdx = localIdxOfRoutePos(beat.pos);
-        if (localIdx >= 0) highlightEra(localIdx, 'center');
+        if (localIdx >= 0) highlightEra(localIdx, state.scrollSync ? 'center' : false);
 
         if (!hop) {
           setPlayCaption(`${beat.year} · ${era.loc}`);
@@ -3275,6 +3298,7 @@
     document.getElementById('scroll-sync-toggle').addEventListener('change', (e) => {
       stopTimeline();
       state.scrollSync = e.target.checked;
+      document.getElementById('scroll-sync-state').textContent = state.scrollSync ? 'On' : 'Off';
       state.scrollDriven = false;
       setRoutePos(null);
     });
