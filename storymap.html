@@ -203,7 +203,7 @@
       fill: none;
       pointer-events: stroke;
       cursor: pointer;
-      transition: stroke-width 0.15s ease, stroke-opacity 0.15s ease;
+      transition: stroke-opacity 0.15s ease;
     }
 
     .map-locked,
@@ -1001,6 +1001,15 @@
       };
     }
 
+    // Every hop, on every map and across the ocean, is drawn at this one width.
+    const LINE_W = 3;
+    // Leaflet normally stretches the whole line layer while the camera zooms, which made
+    // lines swell, thin out and come apart from the ocean crossing. Redraw them at the
+    // live zoom on every frame instead, so the width never changes.
+    L.Renderer.include({
+      _onZoom: function () { this._reset(); }
+    });
+
     const map = L.map('map', {
       center: OVERVIEW_CENTER,
       zoom: OVERVIEW_ZOOM,
@@ -1038,6 +1047,18 @@
       boxZoom: false,
       keyboard: false
     });
+
+    // The ocean crossing is drawn on a sheet above both panes. Keep it glued to the
+    // panes on every frame of any camera move, so it can never trail behind or detach.
+    [americasMap, europeMap].forEach((m) => m.on('move zoom moveend zoomend', () => {
+      try { if (state.mapLayout === 'compact') renderAtlanticBridge(); } catch (e) { /* still starting up */ }
+    }));
+    // Leaflet only re-cuts lines to the visible area when a move ends, so a long glide
+    // could show a line chopped off part-way. Re-cut on every frame of the move.
+    [map, americasMap, europeMap].forEach((m) => m.on('move', () => {
+      const r = m._renderer;
+      if (r && r._map && !m._animatingZoom) { r._update(); r._updatePaths(); }
+    }));
 
     const basemaps = createBasemapSet();
     const americasBasemaps = createBasemapSet();
@@ -1528,7 +1549,8 @@
 
         const baseStyle = {
           color: arcColor,
-          weight: isSolid ? 2.6 : 2.2,
+          weight: LINE_W,
+          smoothFactor: 0,
           opacity: isSolid ? 0.95 : 0.7,
           dashArray: null,
           lineCap: 'round',
@@ -1560,7 +1582,7 @@
         try {
           const poly = L.polyline(coords, baseStyle).bindPopup(popupHtml, { maxWidth: 300 });
           poly.on('mouseover', function () {
-            if (this._isVisible) { this.setStyle({ weight: 4.5, opacity: 1 }); this.bringToFront(); }
+            if (this._isVisible) { this.setStyle({ opacity: 1 }); this.bringToFront(); }
           });
           poly.on('mouseout', function () {
             if (this._isVisible) applyFilters();
@@ -1578,7 +1600,7 @@
             const targetGroup = fromAm ? americasArcsLayer : europeArcsLayer;
             const cPoly = L.polyline(coords, baseStyle).bindPopup(popupHtml, { autoPan: true, maxWidth: 300, autoPanPadding: [28, 28] });
             cPoly.on('mouseover', function () {
-              if (this._isVisible) { this.setStyle({ weight: 4.5, opacity: 1 }); this.bringToFront(); }
+              if (this._isVisible) { this.setStyle({ opacity: 1 }); this.bringToFront(); }
             });
             cPoly.on('mouseout', function () {
               if (this._isVisible) applyFilters();
@@ -1842,7 +1864,7 @@
           dStr = `M ${f1(seamX)} ${f1(a.y)} L ${f1(a.x)} ${f1(a.y)} ${seg(amPart.slice(0, -1).reverse())}`;
         }
 
-        const baseW = item.isSolid ? 2.6 : 2.2;
+        const baseW = LINE_W;
         const baseO = item.isSolid ? 0.95 : 0.7;
         const path = document.createElementNS(ns, 'path');
         path.setAttribute('d', dStr);
@@ -1850,17 +1872,16 @@
         path.setAttribute('class', 'bridge-arc-path');
         path.dataset.arcId = arc.id;
         path.setAttribute('stroke', item.color);
-        path.setAttribute('stroke-width', item.isActive ? '4' : String(baseW));
+        path.setAttribute('stroke-width', String(baseW));
         path.setAttribute('stroke-opacity', item.isActive ? '1' : String(baseO));
         path.setAttribute('stroke-linecap', 'round');
         path.setAttribute('vector-effect', 'non-scaling-stroke');
 
         path.addEventListener('mouseenter', () => {
-          path.setAttribute('stroke-width', '4');
           path.setAttribute('stroke-opacity', '1');
         });
         path.addEventListener('mouseleave', () => {
-          path.setAttribute('stroke-width', item.isActive ? '4' : String(baseW));
+          path.setAttribute('stroke-width', String(baseW));
           path.setAttribute('stroke-opacity', item.isActive ? '1' : String(baseO));
         });
         path.addEventListener('click', (e) => {
@@ -2253,7 +2274,7 @@
           if (!group.hasLayer(poly)) group.addLayer(poly);
           const base = poly._baseStyle || {};
           const hot = isHot(hop);
-          poly.setStyle({ weight: hot ? 4 : base.weight, opacity: hot ? 1 : base.opacity, dashArray: null });
+          poly.setStyle({ weight: LINE_W, opacity: hot ? 1 : base.opacity, dashArray: null });
           if (hot) poly.bringToFront();
         } else if (group.hasLayer(poly)) {
           group.removeLayer(poly);
