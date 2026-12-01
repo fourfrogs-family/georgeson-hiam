@@ -21,7 +21,7 @@
   .stripe span { width: 44px; height: 6px; border-radius: 3px; }
   h1 { font-family: "Playfair Display", Georgia, serif; font-weight: 700; font-size: clamp(2.2rem, 6vw, 3.6rem); line-height: 1.1; margin: 0 0 14px; letter-spacing: -0.01em; text-wrap: balance; }
   .lede { font-size: 1.08rem; color: var(--muted); max-width: 40rem; margin: 0 auto; text-wrap: pretty; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; padding: 12px 0 28px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; padding: 12px 0 28px; }
   .card { background: var(--paper); border: 1px solid var(--hair); border-radius: 16px; padding: 28px; display: flex; flex-direction: column; text-decoration: none;
           transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
   .card:hover, .card:focus-visible { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(30,36,33,.10); border-color: #cfc7b8; outline: none; }
@@ -88,6 +88,21 @@
         <h2>The StoryMap</h2>
         <p>The journeys, told place by place on a map: from Danish islands, Norwegian fjords, the Volga steppe, Sweden, Bohemia and Berlin to the American Midwest and beyond. Includes a timeline for each branch.</p>
         <span class="go">Open the StoryMap</span>
+      </a>
+      <a class="card" href="storymap.html?view=timeline">
+        <svg viewBox="0 0 300 150" aria-hidden="true">
+          <rect x="146" y="10" width="8" height="130" rx="4" fill="#D9D2C4"/>
+          <g>
+            <circle cx="150" cy="30" r="8" fill="#3B5B8C" stroke="#fff" stroke-width="2"/><rect x="22" y="18" width="104" height="24" rx="7" fill="#3B5B8C" opacity=".22"/>
+            <circle cx="150" cy="62" r="8" fill="#7A3E5C" stroke="#fff" stroke-width="2"/><rect x="174" y="50" width="104" height="24" rx="7" fill="#7A3E5C" opacity=".22"/>
+            <circle cx="150" cy="94" r="8" fill="#2E5E4E" stroke="#fff" stroke-width="2"/><rect x="22" y="82" width="104" height="24" rx="7" fill="#2E5E4E" opacity=".22"/>
+            <circle cx="150" cy="126" r="8" fill="#8C5A2B" stroke="#fff" stroke-width="2"/><rect x="174" y="114" width="104" height="24" rx="7" fill="#8C5A2B" opacity=".22"/>
+          </g>
+        </svg>
+        <span class="eyebrow">When it happened</span>
+        <h2>The Timeline</h2>
+        <p>Every stop and journey for a branch in date order, set beside what was happening in the world around them: famines, wars, railroads and land rushes.</p>
+        <span class="go">Open the timeline</span>
       </a>
     </div>
 
