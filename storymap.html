@@ -116,7 +116,12 @@
       70% { transform: scale(1.75); opacity: 0; }
       100% { transform: scale(1.75); opacity: 0; }
     }
+    /* When a line's story is all in North America, or the map is zoomed in on a place the
+       ocean crossing cannot reach, the Europe map steps aside and the left map takes the room. */
+    #pane-europe.pane-collapsed { flex: 0 0 0px !important; width: 0; overflow: hidden; }
     .era-pin-wrapper {
+      width: 24px;
+      height: 24px;
       position: relative;
       display: flex;
       align-items: center;
@@ -1371,7 +1376,7 @@
     // backs the move. Scrolling, the year slider and Play all walk this same list, so
     // they can never disagree about which hop belongs to which stop.
     // g = index into ALL_ERAS. To change a line's story, edit its list here.
-    const ROUTES = {"berg|Berg":[{"g":23,"y":1789,"f":null,"solid":false},{"g":27,"y":1882,"f":23,"solid":true},{"g":31,"y":1940,"f":27,"solid":true},{"g":32,"y":1956,"f":31,"solid":true}],"berg|Aronson":[{"g":23,"y":1789,"f":null,"solid":false},{"g":27,"y":1893,"f":23,"solid":true}],"berg|Zbytovsky":[{"g":24,"y":1825,"f":null,"solid":false},{"g":25,"y":1875,"f":24,"solid":true},{"g":26,"y":1881,"f":25,"solid":false},{"g":28,"y":1895,"f":25,"solid":true},{"g":30,"y":1900,"f":28,"solid":true},{"g":27,"y":1915,"f":30,"solid":true},{"g":31,"y":1940,"f":27,"solid":false},{"g":32,"y":1956,"f":31,"solid":false}],"berg|JungGroup":[{"g":25,"y":1876,"f":null,"solid":true},{"g":26,"y":1881,"f":25,"solid":true},{"g":29,"y":1898,"f":26,"solid":true},{"g":27,"y":1915,"f":26,"solid":true}],"georgeson|Georgeson":[{"g":4,"y":1762,"f":null,"solid":false},{"g":7,"y":1814,"f":4,"solid":false},{"g":8,"y":1814,"f":7,"solid":false},{"g":13,"y":1863,"f":8,"solid":true},{"g":14,"y":1864,"f":13,"solid":true},{"g":15,"y":1877,"f":14,"solid":false},{"g":18,"y":1918,"f":14,"solid":true},{"g":20,"y":1932,"f":15,"solid":true},{"g":21,"y":1972,"f":15,"solid":true},{"g":22,"y":1987,"f":21,"solid":true}],"georgeson|DaileyGroup":[{"g":6,"y":1800,"f":null,"solid":false},{"g":11,"y":1850,"f":6,"solid":true},{"g":12,"y":1860,"f":6,"solid":true}],"georgeson|Dain":[{"g":3,"y":1700,"f":null,"solid":false},{"g":5,"y":1790,"f":3,"solid":true},{"g":9,"y":1840,"f":5,"solid":true},{"g":12,"y":1855,"f":9,"solid":true},{"g":19,"y":1930,"f":12,"solid":true}],"georgeson|NewEngland":[{"g":0,"y":1525,"f":null,"solid":false},{"g":1,"y":1638,"f":0,"solid":true},{"g":2,"y":1647,"f":null,"solid":true},{"g":3,"y":1700,"f":1,"solid":true},{"g":5,"y":1772,"f":3,"solid":true},{"g":10,"y":1850,"f":5,"solid":false},{"g":16,"y":1880,"f":10,"solid":true},{"g":17,"y":1898,"f":16,"solid":false},{"g":19,"y":1930,"f":17,"solid":true}],"rosenow|Rosenow":[{"g":33,"y":1787,"f":null,"solid":false},{"g":36,"y":1867,"f":33,"solid":true},{"g":37,"y":1890,"f":33,"solid":false},{"g":40,"y":1923,"f":37,"solid":true},{"g":42,"y":1942,"f":40,"solid":true}],"rosenow|MullerGroup":[{"g":34,"y":1806,"f":null,"solid":false}],"rosenow|RaimannGroup":[{"g":35,"y":1813,"f":null,"solid":false},{"g":38,"y":1909,"f":35,"solid":false},{"g":39,"y":1919,"f":38,"solid":false},{"g":40,"y":1925,"f":38,"solid":true},{"g":41,"y":1925,"f":39,"solid":false},{"g":42,"y":1942,"f":40,"solid":true}],"hiam|Hiam":[{"g":44,"y":1764,"f":null,"solid":false},{"g":50,"y":1816,"f":44,"solid":false},{"g":52,"y":1858,"f":44,"solid":true},{"g":57,"y":1909,"f":52,"solid":true},{"g":59,"y":1926,"f":57,"solid":false},{"g":61,"y":1958,"f":57,"solid":false}],"hiam|Lee":[{"g":47,"y":1795,"f":null,"solid":false},{"g":51,"y":1847,"f":47,"solid":false},{"g":52,"y":1855,"f":51,"solid":true},{"g":53,"y":1880,"f":52,"solid":true},{"g":54,"y":1892,"f":52,"solid":true},{"g":56,"y":1905,"f":54,"solid":true},{"g":57,"y":1909,"f":56,"solid":true}],"hiam|Moldrem":[{"g":48,"y":1801,"f":null,"solid":false},{"g":49,"y":1811,"f":48,"solid":false},{"g":52,"y":1876,"f":48,"solid":false},{"g":54,"y":1892,"f":52,"solid":false}],"hiam|WunderGroup":[{"g":43,"y":1702,"f":null,"solid":false},{"g":45,"y":1766,"f":43,"solid":false},{"g":46,"y":1767,"f":45,"solid":false},{"g":55,"y":1897,"f":46,"solid":false},{"g":58,"y":1909,"f":55,"solid":true},{"g":60,"y":1936,"f":58,"solid":true},{"g":61,"y":1958,"f":58,"solid":true}]};
+    const ROUTES = {"berg|Berg":[{"g":23,"y":1789,"f":null,"solid":false},{"g":27,"y":1882,"f":23,"solid":true},{"g":31,"y":1940,"f":27,"solid":true},{"g":32,"y":1956,"f":31,"solid":true}],"berg|Aronson":[{"g":23,"y":1789,"f":null,"solid":false},{"g":27,"y":1893,"f":23,"solid":true}],"berg|Zbytovsky":[{"g":24,"y":1825,"f":null,"solid":false},{"g":25,"y":1875,"f":24,"solid":true},{"g":26,"y":1881,"f":25,"solid":false},{"g":28,"y":1895,"f":25,"solid":true},{"g":30,"y":1900,"f":28,"solid":true},{"g":27,"y":1915,"f":30,"solid":true},{"g":31,"y":1940,"f":27,"solid":false},{"g":32,"y":1956,"f":31,"solid":false}],"berg|JungGroup":[{"g":25,"y":1876,"f":null,"solid":true},{"g":26,"y":1881,"f":25,"solid":true},{"g":29,"y":1898,"f":26,"solid":true},{"g":27,"y":1915,"f":26,"solid":true}],"georgeson|Georgeson":[{"g":4,"y":1762,"f":null,"solid":false},{"g":7,"y":1814,"f":4,"solid":false},{"g":8,"y":1814,"f":7,"solid":false},{"g":13,"y":1863,"f":8,"solid":true},{"g":14,"y":1864,"f":13,"solid":true},{"g":15,"y":1877,"f":14,"solid":false},{"g":18,"y":1918,"f":14,"solid":true},{"g":20,"y":1932,"f":15,"solid":true},{"g":21,"y":1972,"f":15,"solid":true},{"g":22,"y":1987,"f":21,"solid":true}],"georgeson|DaileyGroup":[{"g":6,"y":1800,"f":null,"solid":false},{"g":11,"y":1850,"f":6,"solid":true},{"g":12,"y":1860,"f":6,"solid":true}],"georgeson|Dain":[{"g":3,"y":1700,"f":null,"solid":false},{"g":5,"y":1790,"f":3,"solid":true},{"g":9,"y":1840,"f":5,"solid":true},{"g":12,"y":1855,"f":9,"solid":true},{"g":19,"y":1930,"f":12,"solid":true}],"georgeson|NewEngland":[{"g":0,"y":1525,"f":null,"solid":false},{"g":1,"y":1638,"f":0,"solid":true},{"g":2,"y":1647,"f":null,"solid":true},{"g":3,"y":1700,"f":1,"solid":true},{"g":5,"y":1772,"f":3,"solid":true},{"g":10,"y":1850,"f":5,"solid":false},{"g":16,"y":1880,"f":10,"solid":true},{"g":17,"y":1898,"f":16,"solid":false},{"g":19,"y":1930,"f":17,"solid":true}],"rosenow|Rosenow":[{"g":33,"y":1787,"f":null,"solid":false},{"g":37,"y":1890,"f":33,"solid":false},{"g":40,"y":1923,"f":37,"solid":true},{"g":42,"y":1942,"f":40,"solid":true}],"rosenow|MullerGroup":[{"g":34,"y":1806,"f":null,"solid":false}],"rosenow|RaimannGroup":[{"g":35,"y":1813,"f":null,"solid":false},{"g":38,"y":1909,"f":35,"solid":false},{"g":39,"y":1919,"f":38,"solid":false},{"g":40,"y":1925,"f":39,"solid":true},{"g":41,"y":1925,"f":40,"solid":false},{"g":42,"y":1942,"f":40,"solid":true}],"hiam|Hiam":[{"g":44,"y":1764,"f":null,"solid":false},{"g":50,"y":1816,"f":44,"solid":false},{"g":52,"y":1858,"f":44,"solid":true},{"g":57,"y":1909,"f":52,"solid":true},{"g":59,"y":1926,"f":57,"solid":false},{"g":61,"y":1958,"f":57,"solid":false}],"hiam|Lee":[{"g":47,"y":1795,"f":null,"solid":false},{"g":51,"y":1847,"f":47,"solid":false},{"g":52,"y":1855,"f":51,"solid":true},{"g":53,"y":1880,"f":52,"solid":true},{"g":54,"y":1892,"f":52,"solid":true},{"g":56,"y":1905,"f":54,"solid":true},{"g":57,"y":1909,"f":56,"solid":true}],"hiam|Moldrem":[{"g":48,"y":1801,"f":null,"solid":false},{"g":49,"y":1811,"f":48,"solid":false},{"g":52,"y":1876,"f":48,"solid":false},{"g":54,"y":1892,"f":52,"solid":false}],"hiam|WunderGroup":[{"g":43,"y":1702,"f":null,"solid":false},{"g":45,"y":1766,"f":43,"solid":false},{"g":46,"y":1767,"f":45,"solid":false},{"g":55,"y":1897,"f":46,"solid":false},{"g":58,"y":1909,"f":55,"solid":true},{"g":60,"y":1936,"f":58,"solid":true},{"g":61,"y":1958,"f":58,"solid":true}]};
 
     function routeFor(branchKey, lineKey) { return ROUTES[branchKey + '|' + lineKey] || []; }
     function activeRoute() { return routeFor(state.branch, state.activeLine); }
@@ -1416,8 +1421,7 @@
       'georgeson|Georgeson|13': { arr: 'Quebec', note: 'Landed at Quebec in spring 1863. The ship and port of departure are not yet known.' },
       'georgeson|NewEngland|1': { arr: 'Boston', note: 'The Loomis family sailed on the Susan and Ellen and arrived at Boston on 17 July 1638.' },
       'rosenow|Rosenow|40': { dep: 'Bremen', arr: 'New York', note: 'Ernst Rosenow sailed from Bremen on the SS George Washington and landed at New York on 18 May 1925; Helmuth and Johanna sailed Bremen to New York in October 1923. Walter’s own passenger list is not yet found.' },
-      'rosenow|RaimannGroup|41': { dep: 'Hamburg', arr: 'New York', note: 'Sailed from Hamburg on the SS Resolute and arrived at New York on 16 October 1925.' },
-      'rosenow|RaimannGroup|40': { note: 'Jenny’s passenger list is not yet found, so her ports are not documented.' },
+      'rosenow|RaimannGroup|40': { dep: 'Hamburg', arr: 'New York', note: 'Wilhelmine and Georg Dörfert sailed from Hamburg on the SS Resolute and arrived at New York on 16 October 1925. Jenny’s own passenger list is not yet found.' },
       'hiam|Lee|51': { note: 'Ports not confirmed. A Le Havre to New York list of 22 August 1845 may be this family; it is held until the Nes register settles the year.' },
       'hiam|WunderGroup|58': { arr: 'Quebec', via: [[46.50, -84.35]], note: 'Arrived at Quebec on 13 August 1909 on the Lake Michigan and entered the United States at Sault Ste. Marie the next day. The port of departure is not yet documented.' }
     };
@@ -1947,6 +1951,7 @@
       const amPane = document.getElementById('pane-americas');
       const euPane = document.getElementById('pane-europe');
       if (!svgEl || !wrapper || !amPane || !euPane || state.mapLayout !== 'compact') return;
+      if (euPane.classList.contains('pane-collapsed')) { svgEl.innerHTML = ''; return; }
 
       const wrapRect = wrapper.getBoundingClientRect();
       if (!wrapRect.width || !wrapRect.height) return;
@@ -2259,6 +2264,7 @@
       const pts = activeLinePoints();
       if (!pts.length) return;
       if (state.mapLayout === 'compact') {
+        setEuropePane(lineHasEurope());
         const am = [];
         const eu = [];
         pts.forEach((p) => (isAmericasLng(p[1]) ? am : eu).push(p));
@@ -2329,7 +2335,65 @@
     //  - an ocean crossing: both panes pull back to the whole line, so the arc is complete
     //  - a hop under 60 km: hold the frame (only nudge if an end is out of view)
     //  - any other hop: frame both ends of it, then stay still
+    function lineHasEurope() {
+      return activeRoute().some((s) => { const e = ALL_ERAS[s.g]; return e && Number.isFinite(e.lng) && !isAmericasLng(e.lng); });
+    }
+    function setEuropePane(show) {
+      const eu = document.getElementById('pane-europe');
+      if (!eu || state.mapLayout !== 'compact') return false;
+      const shown = !eu.classList.contains('pane-collapsed');
+      if (shown === show) return false;
+      eu.classList.toggle('pane-collapsed', !show);
+      americasMap.invalidateSize({ animate: false });
+      if (show) europeMap.invalidateSize({ animate: false });
+      renderAtlanticBridge();
+      return true;
+    }
+    // The American end of the line's latest ocean crossing, at or before a route position
+    function landingBefore(pos) {
+      const route = activeRoute();
+      for (let p = Math.min(pos, route.length - 1); p >= 0; p--) {
+        const h = hopAtPos(p);
+        if (h && isAmericasLng(h.fLng) !== isAmericasLng(h.tLng)) return isAmericasLng(h.tLng) ? [h.tLat, h.tLng] : [h.fLat, h.fLng];
+      }
+      return null;
+    }
+    // Show the Europe map only when it has something to do: the story is in Europe, a
+    // crossing is being shown, or the landing place is inside the left map's frame so the
+    // crossing can be drawn joined up. Otherwise the left map gets the whole width.
+    function wantEurope(era, hop) {
+      if (!lineHasEurope()) return false;
+      if (state.routePos === null || state.routePos === undefined) return true;
+      if (!isAmericasLng(era.lng)) return true;
+      if (hop && isAmericasLng(hop.fLng) !== isAmericasLng(hop.tLng)) return true;
+      const A = landingBefore(state.routePos);
+      if (!A) return true;
+      if (!hop) return haversineKm(A[0], A[1], era.lat, era.lng) < 150;
+      return L.latLngBounds([[hop.fLat, hop.fLng], [hop.tLat, hop.tLng]]).pad(hop.km < 60 ? 0.9 : 0.3).contains(A);
+    }
     function moveCamera(era, hop, animate) {
+      if (state.mapLayout === 'compact' && era && Number.isFinite(era.lat) && Number.isFinite(era.lng)) {
+        // if the Europe map has just stepped aside or come back, the left map has a new
+        // shape: place the camera directly instead of flying from the old frame
+        if (setEuropePane(wantEurope(era, hop))) return Math.max(moveCameraNow(era, hop, false), 250);
+      }
+      return moveCameraNow(era, hop, animate);
+    }
+    // After a long move or a crossing has been drawn, come in close on where they arrived.
+    function zoomToArrival(era, hop) {
+      if (!era || !Number.isFinite(era.lat) || !Number.isFinite(era.lng)) return 0;
+      const crossing = isAmericasLng(hop.fLng) !== isAmericasLng(hop.tLng);
+      if (!crossing && hop.km < 400) return 0;
+      const zoom = Math.min(eraFocusZoom(era), 7);
+      if (state.mapLayout !== 'compact') { map.flyTo([era.lat, era.lng], zoom, { duration: 1.0 }); return 1100; }
+      const A = landingBefore(state.routePos);
+      const keep = lineHasEurope() && (!isAmericasLng(era.lng) || (A && haversineKm(A[0], A[1], era.lat, era.lng) < 150));
+      const m = paneFor(era.lng);
+      if (setEuropePane(Boolean(keep))) { m.setView([era.lat, era.lng], zoom, { animate: false }); return 300; }
+      m.flyTo([era.lat, era.lng], zoom, { duration: 1.0 });
+      return 1100;
+    }
+    function moveCameraNow(era, hop, animate) {
       if (!era || !Number.isFinite(era.lat) || !Number.isFinite(era.lng)) return 0;
       const single = state.mapLayout !== 'compact';
       if (!hop) {
@@ -2588,6 +2652,7 @@
         if (state.branch === k) { buildBranchExperience([...s][0]); return; }
       } else {
         s.add(k);
+        state.tlLines = new Set();      // two or more branches: start from all of their lines
       }
       paintBranchTabs();
       renderTimeline();
@@ -2806,9 +2871,12 @@
 
       const docCount = filtered.filter((it) => it.isDoc).length;
       document.getElementById('tl-count-badge').textContent = `${filtered.length - docCount} Milestones`;
+      // every document and photo on show: the featured ones plus those listed under a place
+      const allDocs = new Set();
+      filtered.forEach((it) => { if (it.isDoc) allDocs.add(DOCS.indexOf(it.doc)); (it.docs || []).forEach((di) => allDocs.add(di)); });
       const docBadge = document.getElementById('tl-docs-badge');
-      docBadge.textContent = `${docCount} ${docCount === 1 ? 'Document' : 'Documents'}`;
-      docBadge.classList.toggle('hidden', !state.tlShowDocs || !docCount);
+      docBadge.textContent = `${allDocs.size} ${allDocs.size === 1 ? 'Document' : 'Documents & photos'}${docCount ? ` • ${docCount} featured` : ''}`;
+      docBadge.classList.toggle('hidden', !allDocs.size);
       const container = document.getElementById('timeline-content');
 
       if (!filtered.length) {
@@ -3131,6 +3199,9 @@
         const moved = moveCamera(era, hop, true);           // frame first...
         if (moved && !(await wait(moved + 120, token))) return;
         if (!(await drawHop(hop, token))) return;           // ...then draw with the camera still
+        if (!(await wait(500, token))) return;
+        const closeIn = zoomToArrival(era, hop);            // ...then come in close on the new home
+        if (closeIn && !(await wait(closeIn, token))) return;
         if (!(await wait(1100, token))) return;
       }
       if (token === state.playToken) finishPlayback();
