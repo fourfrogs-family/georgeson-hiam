@@ -147,6 +147,11 @@
       .site-nav-spacer { display: block; flex: none; width: 276px; height: 38px; }
     }
   </style>
+  <style>
+    #dossier-panel.dossier-closed { display: none; }
+    .deeper-plus { cursor: pointer; pointer-events: all; }
+    .deeper-plus:hover text { fill: #1E2421; }
+  </style>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden bg-parchment text-ink">
 
@@ -207,8 +212,8 @@
           <label for="gen-select" class="text-[11px] font-medium text-muted mr-1.5">Depth</label>
           <select id="gen-select" class="bg-transparent text-xs font-medium text-ink outline-none cursor-pointer pr-1">
             <option value="5">5 Generations</option>
-            <option value="6">6 Generations</option>
-            <option value="7" selected>7 Generations</option>
+            <option value="6" selected>6 Generations</option>
+            <option value="7">7 Generations</option>
             <option value="8">8 Generations</option>
             <option value="9">9 Generations</option>
           </select>
@@ -297,13 +302,16 @@
     </main>
 
     <!-- RIGHT: ANCESTOR DOSSIER PANEL -->
-    <aside id="dossier-panel" class="w-full sm:w-[390px] lg:w-[420px] shrink-0 bg-paper border-l border-hairline flex flex-col h-full z-20 absolute sm:static right-0 top-0 bottom-0 translate-x-full sm:translate-x-0 transition-transform duration-200">
+    <aside id="dossier-panel" class="dossier-closed w-full sm:w-[390px] lg:w-[420px] shrink-0 bg-paper border-l border-hairline flex flex-col h-full z-20 absolute sm:static right-0 top-0 bottom-0 translate-x-full sm:translate-x-0 transition-transform duration-200">
       <!-- Mobile close bar -->
       <div class="sm:hidden flex items-center justify-between px-4 py-2.5 border-b border-hairline bg-parchment">
         <span class="text-xs font-semibold uppercase tracking-wider text-muted">Ancestor Dossier</span>
         <button id="close-dossier-mobile" class="text-xs font-medium text-ink px-2 py-1 rounded border border-hairline bg-paper">Close</button>
       </div>
 
+      <div class="hidden sm:flex justify-end px-3 pt-2 -mb-2">
+        <button id="close-dossier" title="Close this card" aria-label="Close this card" class="w-7 h-7 flex items-center justify-center rounded-full bg-paper border border-hairline text-muted hover:text-ink hover:border-ink/50 text-base leading-none">&times;</button>
+      </div>
       <!-- Dossier Scroll Body -->
       <div id="dossier-content" class="flex-1 overflow-y-auto p-5 lg:p-6">
         <!-- Populated dynamically -->
@@ -401,11 +409,11 @@
     // 2. APPLICATION STATE
     // =========================================================================
     const state = {
-      maxGen: 7,
+      maxGen: 6,
       geometry: '210',       // '210' or '360'
       colorMode: 'branch',   // 'branch' or 'country'
       activeFilter: null,    // branch key or country key
-      selectedAhn: 4,        // Default to an open non-private ancestor (Donald Dean Georgeson, Ahn #4)
+      selectedAhn: null,     // nobody is selected until the visitor clicks a person
       searchQuery: '',
       searchMatches: new Set(),
       lightboxImages: [],
@@ -1066,15 +1074,19 @@
             const plusR = d.outerR + 8;
             const px = plusR * Math.sin(d.midAngle);
             const py = -plusR * Math.cos(d.midAngle);
-            labelG.append('text')
-              .attr('class', 'wedge-label')
+            const plusG = labelG.append('g')
+              .attr('class', 'wedge-label deeper-plus')
               .attr('data-ahn', d.ahn)
+              .on('click', (event) => { event.stopPropagation(); centreWheelOn(d.ahn); });
+            plusG.append('title').text(`See ${p.private ? 'this person' : p.name}'s ancestors: centre the wheel here`);
+            plusG.append('circle').attr('cx', px).attr('cy', py).attr('r', 7).attr('fill', 'transparent');
+            plusG.append('text')
               .attr('x', px)
               .attr('y', py)
               .attr('text-anchor', 'middle')
               .attr('dominant-baseline', 'central')
               .attr('fill', '#57605B')
-              .attr('font-size', '8px')
+              .attr('font-size', '11px')
               .attr('font-weight', '700')
               .text('+');
           }
@@ -1250,16 +1262,14 @@
               ? 'bg-ink text-parchment border-ink shadow-sm'
               : 'bg-paper text-ink border-hairline hover:border-ink/40'
           }`;
-          btn.title = `Filter by ${b.name} branch (${b.surnames})`;
+          btn.title = isActive ? 'Show the whole family again' : `Show only the ${b.name} line (${b.surnames})`;
           btn.innerHTML = `
             <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${b.color}; ${isActive ? 'box-shadow:0 0 0 1.5px #F9F7F2' : ''}"></span>
             <span class="font-semibold">${b.name}</span>
             <span class="hidden xl:inline ${isActive ? 'text-parchment/80' : 'text-muted'} text-[10px]">— ${b.surnames}</span>
           `;
           btn.addEventListener('click', () => {
-            state.activeFilter = state.activeFilter === key ? null : key;
-            renderLegend();
-            applyVisualStates();
+            centreWheelOn(state.activeFilter === key ? 1 : BRANCH_ROOT[key], false);
           });
           container.appendChild(btn);
         });
@@ -1312,6 +1322,30 @@
     // =========================================================================
     // 7. RIGHT-HAND ANCESTOR DOSSIER PANEL
     // =========================================================================
+    function closeDossier() {
+      const panel = document.getElementById('dossier-panel');
+      state.selectedAhn = null;
+      destroyLifeMap();
+      panel.classList.add('translate-x-full');
+      if (!panel.classList.contains('dossier-closed')) {
+        panel.classList.add('dossier-closed');
+        requestAnimationFrame(() => fitChartToViewport(true));
+      }
+      applyVisualStates();
+    }
+    // The four family lines start at the four grandparents.
+    const BRANCH_ROOT = { Georgeson: 4, Rosenow: 5, Hiam: 6, Berg: 7 };
+    function branchOfRoot() {
+      return Object.keys(BRANCH_ROOT).find(k => BRANCH_ROOT[k] === state.rootAhn) || null;
+    }
+    // The StoryMap and Timeline links carry the family line that is showing here.
+    function syncSectionLinks() {
+      const key = branchOfRoot();
+      const q = key ? 'branch=' + key.toLowerCase() : '';
+      const links = document.querySelectorAll('nav.site-nav a.site-tab');
+      if (links[0]) links[0].href = 'storymap.html' + (q ? '?' + q : '');
+      if (links[1]) links[1].href = 'storymap.html?view=timeline' + (q ? '&' + q : '');
+    }
     function updateRootBanner() {
       const el = document.getElementById('root-banner');
       if (!el) return;
@@ -1322,23 +1356,35 @@
       el.classList.remove('hidden');
     }
     // Put any ancestor at the centre: their own fan then runs as far back as the Depth setting.
-    function centreWheelOn(ahn) {
+    function centreWheelOn(ahn, openCard = true) {
       state.rootAhn = ahn && ahn >= 1 ? ahn : 1;
-      state.activeFilter = null;
+      state.activeFilter = state.colorMode === 'branch' ? branchOfRoot() : null;
+      hoveredAhn = null;
       renderLegend();
       renderChart();
       updateRootBanner();
-      if (ahn && ahn !== 1) selectAncestor(ahn, false);
+      syncSectionLinks();
+      if (state.selectedAhn && relOf(state.selectedAhn) === null) state.selectedAhn = null;
+      if (ahn && ahn !== 1 && openCard) selectAncestor(ahn, false);
       else if (state.selectedAhn) { renderDossier(state.selectedAhn); applyVisualStates(); }
+      else if (!document.getElementById('dossier-panel').classList.contains('dossier-closed')) closeDossier();
+      fitChartToViewport(true);
     }
     function selectAncestor(ahn, openMobile = false) {
       if (state.rootAhn !== 1 && relOf(ahn) === null) {
         state.rootAhn = 1;
+        state.activeFilter = null;
+        syncSectionLinks();
         renderLegend();
         renderChart();
         updateRootBanner();
       }
       state.selectedAhn = ahn;
+      const panel = document.getElementById('dossier-panel');
+      if (panel.classList.contains('dossier-closed')) {
+        panel.classList.remove('dossier-closed');
+        requestAnimationFrame(() => fitChartToViewport(true));
+      }
       renderDossier(ahn);
       applyVisualStates();
       if (openMobile) {
@@ -1857,9 +1903,8 @@
       });
 
       // Mobile dossier close
-      document.getElementById('close-dossier-mobile').addEventListener('click', () => {
-        document.getElementById('dossier-panel').classList.add('translate-x-full');
-      });
+      document.getElementById('close-dossier-mobile').addEventListener('click', closeDossier);
+      document.getElementById('close-dossier').addEventListener('click', closeDossier);
 
       // Lightbox controls
       document.getElementById('lb-close').addEventListener('click', closeLightbox);
@@ -1896,7 +1941,9 @@
       bindControls();
       renderLegend();
       renderChart();
-      renderDossier(state.selectedAhn);
+      const startBranch = Object.keys(BRANCH_ROOT).find(k => k.toLowerCase() === (new URLSearchParams(location.search).get('branch') || '').toLowerCase());
+      if (startBranch) centreWheelOn(BRANCH_ROOT[startBranch], false);
+      syncSectionLinks();
       fitChartToViewport(false);
     });
   </script>

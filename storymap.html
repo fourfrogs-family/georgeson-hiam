@@ -273,6 +273,7 @@
         <span class="w-2 h-2 rounded-full bg-hiam"></span>
         <span>Hiam</span>
       </button>
+      <button type="button" id="all-branches-tab" title="Show all four branches on the Timeline" class="hidden px-3 py-1.5 rounded-full text-xs font-semibold transition flex items-center gap-1.5 border">All branches</button>
     </div>
 
     <!-- Site sections: Wheel, StoryMap, Timeline -->
@@ -433,6 +434,7 @@
       <div class="flex items-center gap-2.5 flex-1 sm:flex-initial justify-end">
         <input type="text" id="tl-search-input" placeholder="Search places, ancestors, years..." class="w-full sm:w-60 px-3 py-1.5 text-xs bg-white border border-hairline rounded-lg focus:outline-none focus:border-ink text-ink placeholder:text-inkMuted" />
         <span id="tl-count-badge" class="text-[11px] font-semibold text-branch bg-branch-soft px-2.5 py-1 rounded-full whitespace-nowrap">0 Milestones</span>
+        <span id="tl-docs-badge" class="hidden text-[11px] font-semibold text-white bg-ink px-2.5 py-1 rounded-full whitespace-nowrap">0 Documents</span>
       </div>
     </div>
 
@@ -953,6 +955,9 @@
       tlLayout: 'waterfall',
       tlShowHistory: true,
       tlShowDocs: true,
+      tlBranches: new Set(),   // branches shown on the Timeline (one or several)
+      tlLines: new Set(),      // 'branch|line' picks on the Timeline; none for a branch = all of its lines
+      branchExplicit: false,   // the visitor chose a branch (not just the page default)
       tlSearch: ''
     };
 
@@ -1548,7 +1553,7 @@
       document.getElementById('branch-subtitle').textContent = meta.subtitle;
 
       document.querySelectorAll('.branch-tab').forEach((btn) => {
-        const isActive = btn.dataset.branch === branchKey;
+        const isActive = state.view === 'timeline' && state.tlBranches.size ? state.tlBranches.has(btn.dataset.branch) : btn.dataset.branch === branchKey;
         const bMeta = BRANCH_META[btn.dataset.branch];
         if (isActive) {
           btn.style.backgroundColor = bMeta.color;
@@ -1560,6 +1565,24 @@
           btn.style.color = '#1E2421';
         }
       });
+    }
+
+    function paintBranchTabs() {
+      applyBranchTheme(state.branch);
+      const all = document.getElementById('all-branches-tab');
+      if (!all) return;
+      all.classList.toggle('hidden', state.view !== 'timeline');
+      const on = state.tlBranches.size === Object.keys(BRANCH_META).length;
+      all.style.backgroundColor = on ? '#1E2421' : '#FFFFFF';
+      all.style.borderColor = on ? '#1E2421' : '#E2DDD3';
+      all.style.color = on ? '#FFFFFF' : '#1E2421';
+    }
+    // The Wheel link carries the branch only when the visitor picked one.
+    function syncWheelLink() {
+      const a = document.querySelector('nav.site-nav a.site-tab');
+      if (!a) return;
+      const several = state.view === 'timeline' && state.tlBranches.size > 1;
+      a.href = 'wheel.html' + (state.branchExplicit && !several ? '?branch=' + state.branch : '');
     }
 
     function clearMapLayers() {
@@ -1742,7 +1765,10 @@
       state.scrollDriven = false;
       state.routePos = null;
       state.sliderYear = null;
-      state.tlLine = state.activeLine;
+      if (!(state.tlBranches.has(branchKey) && state.tlBranches.size > 1)) {
+        state.tlBranches = new Set([branchKey]);
+        state.tlLines = new Set([branchKey + '|' + state.activeLine]);
+      }
 
       const meta = BRANCH_META[branchKey];
       applyBranchTheme(branchKey);
@@ -1955,6 +1981,36 @@
           }
           return out;
         };
+        // Where this crossing's line continues in the Americas pane when its landing place
+        // is not in that pane's view: either the landing place itself (in view but hard
+        // against the seam), or the point where the next hop comes in over the pane's edge.
+        const seamJoin = (hopArc, wb, nearY) => {
+          const A = wb ? [hopArc.tLat, hopArc.tLng] : [hopArc.fLat, hopArc.fLng];
+          const W = amPane.offsetWidth, H = amPane.offsetHeight;
+          const cA = americasMap.latLngToContainerPoint(A);
+          if (cA.x >= 0 && cA.x <= W && cA.y >= 0 && cA.y <= H) return { x: amLeft + cA.x, y: cA.y };
+          const same = (la, lo) => Math.abs(la - A[0]) < 1e-4 && Math.abs(lo - A[1]) < 1e-4;
+          let best = null;
+          let bestTouches = false;
+          compactArcPolylines.forEach((poly) => {
+            if (!poly._isVisible || poly._targetGroup !== americasArcsLayer) return;
+            const h = poly._data;
+            // a hop that starts or ends at the landing place is the true continuation;
+            // failing that, any hop of this line that comes in over the same edge
+            const touches = same(h.fLat, h.fLng) || same(h.tLat, h.tLng);
+            if (bestTouches && !touches) return;
+            const ll = poly.getLatLngs();
+            for (let i = 1; i < ll.length; i++) {
+              const p = americasMap.latLngToContainerPoint(ll[i - 1]);
+              const q = americasMap.latLngToContainerPoint(ll[i]);
+              if ((p.x - W) * (q.x - W) > 0 || p.x === q.x) continue;
+              const y = p.y + (q.y - p.y) * ((W - p.x) / (q.x - p.x));
+              if (y < 0 || y > H) continue;
+              if (!best || (touches && !bestTouches) || Math.abs(y - nearY) < Math.abs(best.y - nearY)) { best = { x: amLeft + W, y }; bestTouches = touches; }
+            }
+          });
+          return best;
+        };
         const euPart = clip(eu, (q) => q.x >= seamX + GAP, seamX + GAP);
         const amPart = clip(am.slice().reverse(), (q) => q.x <= seamX - GAP, seamX - GAP);
         if (!euPart && !amPart) return;
@@ -1968,7 +2024,11 @@
             const a = amPart[amPart.length - 1];
             dStr += ` C ${f1(e.x - GAP * 0.9)} ${f1(e.y)} ${f1(a.x + GAP * 0.9)} ${f1(a.y)} ${f1(a.x)} ${f1(a.y)} ${seg(amPart.slice(0, -1).reverse())}`;
           } else {
-            dStr += ` L ${f1(seamX)} ${f1(e.y)}`;
+            // The American end is outside the left pane's view. Rather than stopping
+            // dead at the seam, bend to meet the line where it carries on in that pane.
+            const j = seamJoin(arc, westbound, e.y);
+            if (j) dStr += ` C ${f1(e.x - GAP * 0.6)} ${f1(e.y)} ${f1(j.x + GAP * 0.5)} ${f1(j.y)} ${f1(j.x)} ${f1(j.y)}`;
+            else dStr += ` L ${f1(seamX)} ${f1(e.y)}`;
           }
         } else {
           const a = amPart[amPart.length - 1];
@@ -2330,7 +2390,10 @@
     function setActiveLine(key) {
       stopTimeline();
       state.activeLine = key;
-      state.tlLine = key;
+      if (!state.tlHold) {
+        [...state.tlLines].forEach((x) => { if (x.startsWith(state.branch + '|')) state.tlLines.delete(x); });
+        state.tlLines.add(state.branch + '|' + key);
+      }
       state.scrollDriven = false;
       state.activeEraIndex = null;
       state.routePos = null;
@@ -2472,73 +2535,150 @@
     // =========================================================================
     // 8. TIMELINE BLOCK RENDERER (PER BRANCH)
     // =========================================================================
+    function tlBranchList() {
+      const order = Object.keys(BRANCH_META);
+      const picked = state.tlBranches.size ? state.tlBranches : new Set([state.branch]);
+      return order.filter((b) => picked.has(b));
+    }
+    function tlLinesOf(b) {
+      return [...state.tlLines].filter((x) => x.startsWith(b + '|')).map((x) => x.slice(b.length + 1));
+    }
+    function tlInLine(b, linesStr) {
+      const keys = tlLinesOf(b);
+      return !keys.length || keys.some((k) => matchesLineFilter(linesStr, k));
+    }
+    // Header pills on the Timeline switch branches on and off, so two or more can show together.
+    function tlToggleBranch(k) {
+      const s = state.tlBranches;
+      if (!s.size) s.add(state.branch);
+      if (s.has(k)) {
+        if (s.size === 1) return;
+        s.delete(k);
+        [...state.tlLines].forEach((x) => { if (x.startsWith(k + '|')) state.tlLines.delete(x); });
+        if (state.branch === k) { buildBranchExperience([...s][0]); return; }
+      } else {
+        s.add(k);
+      }
+      paintBranchTabs();
+      renderTimeline();
+    }
+    function tlAllBranches() {
+      const all = Object.keys(BRANCH_META);
+      if (state.tlBranches.size === all.length) {
+        state.tlBranches = new Set([state.branch]);
+        state.tlLines = new Set([state.branch + '|' + state.activeLine]);
+      } else {
+        state.tlBranches = new Set(all);
+        state.tlLines = new Set();
+      }
+      paintBranchTabs();
+      syncWheelLink();
+      renderTimeline();
+    }
     function renderTimelinePills() {
       const el = document.getElementById('tl-line-filters');
       if (!el) return;
-      const meta = BRANCH_META[state.branch];
-      const options = meta.lineFilters.concat([{ key: 'ALL', label: 'All Lines' }]);
-      el.innerHTML = options.map((f) => {
-        const on = f.key === state.tlLine;
-        return `<button type="button" data-line="${f.key}" class="tl-line-pill px-2.5 py-1 rounded-full text-xs ${on ? 'font-semibold bg-branch text-white' : 'font-medium bg-parchmentDark text-ink border border-hairline hover:border-ink'} transition">${f.label}</button>`;
-      }).join('');
+      const branches = tlBranchList();
+      const pills = [];
+      branches.forEach((b) => {
+        const meta = BRANCH_META[b];
+        const picked = tlLinesOf(b);
+        meta.lineFilters.filter((f) => f.key !== 'ALL').forEach((f) => {
+          const on = picked.includes(f.key);
+          pills.push(`<button type="button" data-b="${b}" data-line="${f.key}" title="${meta.name.split(' ')[0]} branch" class="tl-line-pill px-2.5 py-1 rounded-full text-xs inline-flex items-center gap-1.5 ${on ? 'font-semibold text-white' : 'font-medium bg-parchmentDark text-ink border border-hairline hover:border-ink'} transition" style="${on ? `background:${meta.color}` : ''}">${on ? '' : `<span class="w-1.5 h-1.5 rounded-full" style="background:${meta.color}"></span>`}${f.label}</button>`);
+        });
+      });
+      const none = !state.tlLines.size;
+      pills.push(`<button type="button" data-line="ALL" class="tl-line-pill px-2.5 py-1 rounded-full text-xs ${none ? 'font-semibold bg-ink text-white' : 'font-medium bg-parchmentDark text-ink border border-hairline hover:border-ink'} transition">All Lines</button>`);
+      el.innerHTML = pills.join('');
       el.querySelectorAll('.tl-line-pill').forEach((btn) => {
         btn.addEventListener('click', () => {
           const picked = btn.dataset.line;
-          if (picked !== 'ALL') setActiveLine(picked);
-          state.tlLine = picked;
-          renderTimelinePills();
+          if (picked === 'ALL') {
+            state.tlLines = new Set();
+          } else {
+            const id = btn.dataset.b + '|' + picked;
+            if (state.tlLines.has(id)) state.tlLines.delete(id);
+            else {
+              state.tlLines.add(id);
+              // keep the map on the line just picked, without disturbing the other picks
+              if (btn.dataset.b === state.branch) { state.tlHold = true; try { setActiveLine(picked); } finally { state.tlHold = false; } }
+            }
+          }
           renderTimeline();
         });
       });
     }
 
+    window.tlLocate = function (b, lat, lng, title) {
+      if (b && b !== state.branch && BRANCH_META[b]) buildBranchExperience(b);
+      locateOnMap(lat, lng, title);
+    };
+
     function renderTimeline() {
+      const branches = tlBranchList();
+      const many = branches.length > 1;
+      const short = (b) => BRANCH_META[b].name.split(' ')[0];
       const meta = BRANCH_META[state.branch];
-      document.getElementById('tl-eyebrow').textContent = `${meta.name} • ${meta.years}`;
-      document.getElementById('tl-heading').textContent = `${meta.name.split(' ')[0]} Branch Chronological Timeline`;
+      document.getElementById('tl-eyebrow').textContent = many
+        ? (branches.length === Object.keys(BRANCH_META).length ? 'All four branches' : `${branches.length} branches together`)
+        : `${meta.name} • ${meta.years}`;
+      document.getElementById('tl-heading').textContent = many
+        ? `${branches.map(short).join(' + ')} Timeline`
+        : `${short(state.branch)} Branch Chronological Timeline`;
 
       renderTimelinePills();
 
-      const tlKey = state.tlLine || state.activeLine;
-      const inLine = (linesStr) => tlKey === 'ALL' || matchesLineFilter(linesStr, tlKey);
+      const tag = (b, text) => (many ? `${short(b)} • ${text}` : text);
       const items = [];
       ALL_ERAS.forEach((e, g) => {
-        if (e.branch !== state.branch || !inLine(e.lines)) return;
-        items.push({ year: e.s, title: e.loc, place: e.era, category: e.lines, desc: e.hook, lat: e.lat, lng: e.lng, isHist: false, docs: eraDocs[g] || [] });
+        if (!branches.includes(e.branch) || !tlInLine(e.branch, e.lines)) return;
+        items.push({ year: e.s, title: e.loc, place: e.era, category: tag(e.branch, e.lines), desc: e.hook, lat: e.lat, lng: e.lng, isHist: false, docs: eraDocs[g] || [], b: e.branch, col: BRANCH_META[e.branch].color });
       });
       if (state.tlShowDocs) {
         // The stand-out documents get a block of their own, at their year.
         const featured = [];
-        DOCS.forEach((d, i) => { if (d.h && d.y && d.b.includes(state.branch) && docInLine(d, tlKey)) featured.push(i); });
+        DOCS.forEach((d, i) => {
+          if (!d.h || !d.y) return;
+          const ok = branches.some((b) => d.b.includes(b) && (!tlLinesOf(b).length || tlLinesOf(b).some((k) => docInLine(d, k))));
+          if (ok) featured.push(i);
+        });
         featured.forEach((di, pos) => {
           const d = DOCS[di];
           const era = d.g != null ? ALL_ERAS[d.g] : null;
+          const b = branches.find((x) => d.b.includes(x));
           items.push({
-            year: d.y, title: d.t, place: d.n.join('; '), category: `Featured ${d.k === 'Homestead/Place' || d.k === 'Portrait' ? 'photo' : 'document'}`,
-            desc: d.c, lat: era ? era.lat : NaN, lng: era ? era.lng : NaN, isHist: false, isDoc: true, doc: d, docList: featured, docPos: pos
+            year: d.y, title: d.t, place: d.n.join('; '), category: tag(b, `Featured ${d.k === 'Homestead/Place' || d.k === 'Portrait' ? 'photo' : 'document'}`),
+            desc: d.c, lat: era ? era.lat : NaN, lng: era ? era.lng : NaN, isHist: false, isDoc: true, doc: d, docList: featured, docPos: pos, b, col: '#1E2421'
           });
         });
       }
-      ALL_MIGRATIONS.filter((m) => m.branch === state.branch && inLine(m.lines)).forEach((m) => {
+      ALL_MIGRATIONS.filter((m) => branches.includes(m.branch) && tlInLine(m.branch, m.lines)).forEach((m) => {
         const isUncertain = m.st !== 'solid';
         const statusText = isUncertain ? (m.statusLabel || 'Probable / Theory') : '';
         items.push({
           year: m.yL,
           title: `${m.who}: ${m.from} → ${m.to}`,
           place: m.yL === m.yA ? `${m.yL}` : `${m.yL}–${m.yA}`,
-          category: isUncertain ? `${statusText} • ${m.lines}` : `Migration (${m.lines})`,
+          category: tag(m.branch, isUncertain ? `${statusText} • ${m.lines}` : `Migration (${m.lines})`),
           desc: m.storyNote || (isUncertain
             ? `${statusText}: move from ${m.from} to ${m.to}.`
             : `Moved from ${m.from} to ${m.to}.`),
           lat: m.tLat,
           lng: m.tLng,
-          isHist: false
+          isHist: false,
+          b: m.branch,
+          col: BRANCH_META[m.branch].color
         });
       });
       if (state.tlShowHistory) {
-        (meta.history || []).forEach((h) => {
+        const seen = new Set();
+        branches.forEach((b) => (BRANCH_META[b].history || []).forEach((h) => {
+          const id = `${h.year}|${h.title}`;
+          if (seen.has(id)) return;
+          seen.add(id);
           items.push({ year: h.year, title: h.title, place: h.place, category: 'Historical Context', desc: h.desc, isHist: true });
-        });
+        }));
       }
 
       const q = state.tlSearch.trim().toLowerCase();
@@ -2546,7 +2686,11 @@
         .filter((it) => !q || `${it.year} ${it.title} ${it.place} ${it.category} ${it.desc}`.toLowerCase().includes(q))
         .sort((a, b) => a.year - b.year);
 
-      document.getElementById('tl-count-badge').textContent = `${filtered.length} Milestones`;
+      const docCount = filtered.filter((it) => it.isDoc).length;
+      document.getElementById('tl-count-badge').textContent = `${filtered.length - docCount} Milestones`;
+      const docBadge = document.getElementById('tl-docs-badge');
+      docBadge.textContent = `${docCount} ${docCount === 1 ? 'Document' : 'Documents'}`;
+      docBadge.classList.toggle('hidden', !state.tlShowDocs || !docCount);
       const container = document.getElementById('timeline-content');
 
       if (!filtered.length) {
@@ -2558,7 +2702,7 @@
         container.innerHTML = `<div class="space-y-2.5">${filtered.map((it) => `
           <div class="rounded-xl border p-3.5 flex flex-wrap sm:flex-nowrap items-start justify-between gap-3 ${it.isHist ? 'bg-[#FDF6E9] border-[#B47B2B]/40' : it.isDoc ? 'bg-white border-ink/50 border-l-4' : 'bg-white border-hairline'}">
             <div class="flex items-start gap-3">
-              <span class="font-serif text-base font-bold px-2.5 py-0.5 rounded-lg shrink-0 ${it.isHist ? 'bg-[#B47B2B] text-white' : it.isDoc ? 'bg-ink text-white' : 'bg-branch text-white'}">${it.year}</span>
+              <span class="font-serif text-base font-bold px-2.5 py-0.5 rounded-lg shrink-0 ${it.isHist ? 'bg-[#B47B2B] text-white' : it.isDoc ? 'bg-ink text-white' : 'text-white'}" style="${it.isHist || it.isDoc ? '' : `background:${it.col}`}">${it.year}</span>
               <div>
                 <div class="text-sm font-serif font-bold text-ink">${it.title}</div>
                 <div class="text-[11px] text-inkMuted mb-1">${it.place} &bull; ${it.category}</div>
@@ -2566,7 +2710,7 @@
                 ${it.isDoc ? `<button type="button" onclick="openDocs([${it.docList.join(',')}], ${it.docPos})" class="mt-1.5 flex items-center gap-2 text-[11px] font-semibold text-ink hover:underline"><img src="${escAttr(it.doc.u)}" alt="" loading="lazy" class="w-10 h-10 rounded object-cover border border-hairline" />View document &rarr;</button>` : docStripHtml(it.docs)}
               </div>
             </div>
-            ${Number.isFinite(it.lat) ? `<button type="button" onclick="locateOnMap(${it.lat}, ${it.lng}, '${it.title.replace(/'/g, "\\'")}')" class="text-[11px] font-semibold text-branch hover:underline shrink-0">Locate on Map &rarr;</button>` : ''}
+            ${Number.isFinite(it.lat) ? `<button type="button" onclick="tlLocate('${it.b || ''}', ${it.lat}, ${it.lng}, '${it.title.replace(/'/g, "\\'")}')" class="text-[11px] font-semibold text-branch hover:underline shrink-0">Locate on Map &rarr;</button>` : ''}
           </div>
         `).join('')}</div>`;
         return;
@@ -2577,11 +2721,11 @@
         <div class="space-y-6 relative">
           ${filtered.map((it, idx) => `
             <div class="relative pl-12 md:pl-0 md:grid md:grid-cols-2 md:gap-8 items-center">
-              <div class="absolute left-[13px] md:left-1/2 md:-translate-x-1/2 top-5 w-4 h-4 rounded-full border-2 border-white shadow ${it.isHist ? 'bg-[#B47B2B]' : it.isDoc ? 'bg-ink' : 'bg-branch'}"></div>
+              <div class="absolute left-[13px] md:left-1/2 md:-translate-x-1/2 top-5 w-4 h-4 rounded-full border-2 border-white shadow ${it.isHist ? 'bg-[#B47B2B]' : it.isDoc ? 'bg-ink' : ''}" style="${it.isHist || it.isDoc ? '' : `background:${it.col}`}"></div>
               <div class="${idx % 2 === 0 ? 'md:col-start-1 md:pr-4' : 'md:col-start-2 md:pl-4'}">
                 <article class="rounded-xl border p-4 shadow-sm ${it.isHist ? 'bg-[#FDF6E9] border-[#B47B2B]/40' : it.isDoc ? 'bg-white border-ink/50 border-l-4' : 'bg-white border-hairline'}">
                   <div class="flex items-center justify-between gap-2 mb-1">
-                    <span class="font-serif text-sm font-bold px-2.5 py-0.5 rounded-full ${it.isHist ? 'bg-[#B47B2B] text-white' : it.isDoc ? 'bg-ink text-white' : 'bg-branch text-white'}">${it.year}</span>
+                    <span class="font-serif text-sm font-bold px-2.5 py-0.5 rounded-full ${it.isHist ? 'bg-[#B47B2B] text-white' : it.isDoc ? 'bg-ink text-white' : 'text-white'}" style="${it.isHist || it.isDoc ? '' : `background:${it.col}`}">${it.year}</span>
                     <span class="text-[10px] font-bold uppercase tracking-wider ${it.isHist ? 'text-[#7A5117]' : 'text-inkMuted'}">${it.category}</span>
                   </div>
                   ${docHeroHtml(it)}
@@ -2589,7 +2733,7 @@
                   <div class="text-[11px] font-medium text-inkMuted mb-2">${it.place}</div>
                   <p class="text-xs text-ink/90 leading-relaxed">${it.desc}</p>
                   ${it.isDoc ? `<button type="button" onclick="openDocs([${it.docList.join(',')}], ${it.docPos})" class="mt-2.5 mr-3 inline-flex items-center gap-1 text-xs font-semibold text-ink hover:underline">View full size &rarr;</button>` : docStripHtml(it.docs)}
-                  ${Number.isFinite(it.lat) ? `<button type="button" onclick="locateOnMap(${it.lat}, ${it.lng}, '${it.title.replace(/'/g, "\\'")}')" class="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-branch hover:underline">Locate on Map &rarr;</button>` : ''}
+                  ${Number.isFinite(it.lat) ? `<button type="button" onclick="tlLocate('${it.b || ''}', ${it.lat}, ${it.lng}, '${it.title.replace(/'/g, "\\'")}')" class="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-branch hover:underline">Locate on Map &rarr;</button>` : ''}
                 </article>
               </div>
             </div>
@@ -2639,6 +2783,8 @@
       document.getElementById('view-timeline').classList.toggle('hidden', isMap);
       document.getElementById('view-timeline').classList.toggle('flex', !isMap);
 
+      paintBranchTabs();
+      syncWheelLink();
       document.getElementById('tab-storymap').className = isMap
         ? 'site-tab is-current'
         : 'site-tab';
@@ -2891,7 +3037,12 @@
     }
 
     document.querySelectorAll('.branch-tab').forEach((btn) => {
-      btn.addEventListener('click', () => buildBranchExperience(btn.dataset.branch));
+      btn.addEventListener('click', () => {
+        state.branchExplicit = true;
+        if (state.view === 'timeline') tlToggleBranch(btn.dataset.branch);
+        else buildBranchExperience(btn.dataset.branch);
+        syncWheelLink();
+      });
     });
 
     document.getElementById('legend-toggle-btn').addEventListener('click', () => {
@@ -3052,14 +3203,20 @@
     const SHAREABLE_BRANCHES = ['berg', 'georgeson', 'rosenow', 'hiam'];
     const urlParams = new URLSearchParams(window.location.search);
     const startBranch = SHAREABLE_BRANCHES.includes(urlParams.get('branch')) ? urlParams.get('branch') : 'berg';
+    state.branchExplicit = SHAREABLE_BRANCHES.includes(urlParams.get('branch'));
     if (urlParams.get('view') === 'timeline') switchView('timeline');
     buildBranchExperience(startBranch);
+    // arriving on the Timeline with a branch chosen (from the Wheel): show all of its lines
+    if (state.branchExplicit && state.view === 'timeline') { state.tlLines = new Set(); renderTimeline(); }
+    paintBranchTabs();
+    syncWheelLink();
     setTimeout(() => {
       [map, americasMap, europeMap].forEach((m) => { if (m) m.invalidateSize(); });
       if (state.mapLayout === 'compact' && state.compactLocked) refitToActiveLine();
       renderAtlanticBridge();
     }, 450);
 
+    document.getElementById('all-branches-tab').addEventListener('click', tlAllBranches);
     function syncShareLink() {
       if (!window.history || !window.history.replaceState) return;
       try {
