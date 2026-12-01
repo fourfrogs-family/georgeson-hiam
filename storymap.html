@@ -211,6 +211,24 @@
       cursor: default !important;
     }
   </style>
+  <style id="site-nav-css">
+    /* The Wheel / StoryMap / Timeline switch is identical on every page and pinned to one
+       spot, so the pointer never has to move when changing section. */
+    nav.site-nav { display: inline-flex; align-items: center; gap: 4px; padding: 4px; height: 38px; box-sizing: border-box;
+      border-radius: 999px; border: 1px solid #DDD6C8; background: #F3EFE6;
+      font: 500 12px/1 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    nav.site-nav > .site-tab { box-sizing: border-box; width: 86px; height: 28px; padding: 0; margin: 0; border: 0;
+      display: inline-flex; align-items: center; justify-content: center; border-radius: 999px;
+      font: inherit; letter-spacing: 0; text-decoration: none; white-space: nowrap; cursor: pointer;
+      color: #57605B; background: transparent; box-shadow: none; }
+    nav.site-nav > .site-tab:hover { color: #1E2421; }
+    nav.site-nav > .site-tab.is-current { color: #fff; background: var(--site-nav-active, #1E2421); cursor: default; }
+    .site-nav-spacer { display: none; }
+    @media (min-width: 900px) {
+      nav.site-nav { position: fixed; top: 9px; right: 24px; z-index: 45; }
+      .site-nav-spacer { display: block; flex: none; width: 276px; height: 38px; }
+    }
+  </style>
 </head>
 <body class="h-screen flex flex-col overflow-hidden">
 
@@ -258,14 +276,11 @@
     </div>
 
     <!-- Site sections: Wheel, StoryMap, Timeline -->
-    <nav class="flex items-center gap-1 bg-parchmentDark p-1 rounded-full border border-hairline" aria-label="Sections">
-      <a href="wheel.html" class="mode-tab px-3 py-1.5 rounded-full text-xs font-medium text-inkMuted hover:text-ink transition">Wheel</a>
-      <button type="button" id="tab-storymap" class="mode-tab px-3 py-1.5 rounded-full text-xs font-semibold bg-branch text-white shadow-sm transition">
-        StoryMap
-      </button>
-      <button type="button" id="tab-timeline" class="mode-tab px-3 py-1.5 rounded-full text-xs font-medium text-inkMuted hover:text-ink transition">
-        Timeline
-      </button>
+    <div class="site-nav-spacer" aria-hidden="true"></div>
+    <nav class="site-nav" aria-label="Sections" style="--site-nav-active: var(--branch-color, #1E2421)">
+      <a href="wheel.html" class="site-tab">Wheel</a>
+      <button type="button" id="tab-storymap" class="site-tab is-current">StoryMap</button>
+      <button type="button" id="tab-timeline" class="site-tab">Timeline</button>
     </nav>
   </header>
 
@@ -2625,11 +2640,11 @@
       document.getElementById('view-timeline').classList.toggle('flex', !isMap);
 
       document.getElementById('tab-storymap').className = isMap
-        ? 'mode-tab px-3 py-1.5 rounded-full text-xs font-semibold bg-branch text-white shadow-sm transition'
-        : 'mode-tab px-3 py-1.5 rounded-full text-xs font-medium text-inkMuted hover:text-ink transition';
+        ? 'site-tab is-current'
+        : 'site-tab';
       document.getElementById('tab-timeline').className = !isMap
-        ? 'mode-tab px-3 py-1.5 rounded-full text-xs font-semibold bg-branch text-white shadow-sm transition'
-        : 'mode-tab px-3 py-1.5 rounded-full text-xs font-medium text-inkMuted hover:text-ink transition';
+        ? 'site-tab is-current'
+        : 'site-tab';
 
       if (isMap) {
         setTimeout(() => {
