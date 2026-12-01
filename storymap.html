@@ -2250,7 +2250,12 @@
       }
       const m = single ? map : paneFor(hop.tLng);
       if (hop.km < 60) {
-        if (m.getBounds().pad(-0.06).contains(ends)) return 0;         // hold the frame
+        // Hold the frame, but only if the hop can be seen in it: both ends in view and
+        // far enough apart on screen. From an ocean-wide view a short hop is two dots
+        // on top of each other, so zoom in to it instead.
+        const px = m.latLngToContainerPoint([hop.fLat, hop.fLng]).distanceTo(m.latLngToContainerPoint([hop.tLat, hop.tLng]));
+        if (px >= 70 && m.getBounds().pad(-0.06).contains(ends)) return 0;
+        if (animate) { m.flyToBounds(ends.pad(0.9), { duration: 0.9, maxZoom: 10 }); return 1000; }
         m.fitBounds(ends.pad(0.9), { animate: false, maxZoom: 10 });
         return 150;
       }
