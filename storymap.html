@@ -920,8 +920,10 @@
       activeEraIndex: null,
       scrollSync: true,
       scrollDriven: false,   // true once the reader actually scrolls with sync on
-      scrollGuardUntil: 0,   // ignore scroll events caused by filter re-layout
+      routePos: null,        // how far along the line's route is drawn (null = all of it)
+      sliderYear: null,
       isPlaying: false,
+      scrollGuardUntil: 0,   // ignore scroll events caused by filter re-layout
       playTimer: null,
       suppressScrollObserver: false,
       tlLayout: 'waterfall',
@@ -1227,42 +1229,31 @@
       return (fallback && tints[fallback.key]) || BRANCH_META[branchKey].color;
     }
 
-    // A migration shows only for a chosen family line, and with scroll sync on,
-    // only while the era stop it belongs to is the highlighted card.
-    function emphasiseActiveHop() {
-      const activeIdx = state.activeEraIndex;
-      const styleFor = (poly, on) => {
-        const base = poly._baseStyle || {};
-        poly.setStyle({
-          weight: on ? Math.max(3.4, (base.weight || 2) * 1.8) : (base.weight || 2),
-          opacity: on ? 1 : (base.opacity != null ? base.opacity : 0.8),
-          dashArray: base.dashArray || null
-        });
-        if (on) poly.bringToFront();
-      };
-      arcPolylines.forEach((poly) => {
-        if (!poly._isVisible) return;
-        styleFor(poly, activeIdx !== null && poly._data.eraIdx === activeIdx);
-      });
-      compactArcPolylines.forEach((poly) => {
-        if (!poly._isVisible) return;
-        styleFor(poly, activeIdx !== null && poly._data.eraIdx === activeIdx);
-      });
-      const hotArc = activeIdx !== null ? transatlanticArcs.find((it) => it.data.eraIdx === activeIdx) : null;
-      transatlanticArcs.forEach((it) => { it.isActive = it === hotArc && !!hotArc.isVisible; });
-    }
+    // ---- One explicit route per family line --------------------------------------
+    // Every line has ONE ordered list of stops. Each stop names the stop its people
+    // came from ("f"), the year they arrived ("y"), and whether a proven migration
+    // backs the move. Scrolling, the year slider and Play all walk this same list, so
+    // they can never disagree about which hop belongs to which stop.
+    // g = index into ALL_ERAS. To change a line's story, edit its list here.
+    const ROUTES = {"berg|Berg":[{"g":23,"y":1789,"f":null,"solid":false},{"g":27,"y":1882,"f":23,"solid":true},{"g":31,"y":1940,"f":27,"solid":true},{"g":32,"y":1956,"f":31,"solid":true}],"berg|Aronson":[{"g":23,"y":1789,"f":null,"solid":false},{"g":27,"y":1893,"f":23,"solid":true}],"berg|Zbytovsky":[{"g":24,"y":1825,"f":null,"solid":false},{"g":25,"y":1875,"f":24,"solid":true},{"g":26,"y":1881,"f":25,"solid":false},{"g":28,"y":1895,"f":25,"solid":true},{"g":30,"y":1900,"f":28,"solid":true},{"g":27,"y":1915,"f":30,"solid":true},{"g":31,"y":1940,"f":27,"solid":false},{"g":32,"y":1956,"f":31,"solid":false}],"berg|JungGroup":[{"g":25,"y":1876,"f":null,"solid":true},{"g":26,"y":1881,"f":25,"solid":true},{"g":29,"y":1898,"f":26,"solid":true},{"g":27,"y":1915,"f":26,"solid":true}],"georgeson|Georgeson":[{"g":4,"y":1762,"f":null,"solid":false},{"g":7,"y":1814,"f":4,"solid":false},{"g":8,"y":1814,"f":7,"solid":false},{"g":13,"y":1863,"f":8,"solid":true},{"g":14,"y":1864,"f":13,"solid":true},{"g":15,"y":1877,"f":14,"solid":false},{"g":18,"y":1918,"f":14,"solid":true},{"g":20,"y":1932,"f":15,"solid":true},{"g":21,"y":1972,"f":15,"solid":true},{"g":22,"y":1987,"f":21,"solid":true}],"georgeson|DaileyGroup":[{"g":6,"y":1800,"f":null,"solid":false},{"g":11,"y":1850,"f":6,"solid":true},{"g":12,"y":1860,"f":6,"solid":true}],"georgeson|Dain":[{"g":3,"y":1700,"f":null,"solid":false},{"g":5,"y":1790,"f":3,"solid":true},{"g":9,"y":1840,"f":5,"solid":true},{"g":12,"y":1855,"f":9,"solid":true},{"g":19,"y":1930,"f":12,"solid":true}],"georgeson|NewEngland":[{"g":0,"y":1525,"f":null,"solid":false},{"g":1,"y":1638,"f":0,"solid":true},{"g":2,"y":1647,"f":null,"solid":true},{"g":3,"y":1700,"f":1,"solid":true},{"g":5,"y":1772,"f":3,"solid":true},{"g":10,"y":1850,"f":5,"solid":false},{"g":16,"y":1880,"f":10,"solid":true},{"g":17,"y":1898,"f":16,"solid":false},{"g":19,"y":1930,"f":17,"solid":true}],"rosenow|Rosenow":[{"g":33,"y":1787,"f":null,"solid":false},{"g":36,"y":1867,"f":33,"solid":true},{"g":37,"y":1890,"f":33,"solid":false},{"g":40,"y":1923,"f":37,"solid":true},{"g":42,"y":1942,"f":40,"solid":true}],"rosenow|MullerGroup":[{"g":34,"y":1806,"f":null,"solid":false}],"rosenow|RaimannGroup":[{"g":35,"y":1813,"f":null,"solid":false},{"g":38,"y":1909,"f":35,"solid":false},{"g":39,"y":1919,"f":38,"solid":false},{"g":40,"y":1925,"f":38,"solid":true},{"g":41,"y":1925,"f":39,"solid":false},{"g":42,"y":1942,"f":40,"solid":true}],"hiam|Hiam":[{"g":44,"y":1764,"f":null,"solid":false},{"g":50,"y":1816,"f":44,"solid":false},{"g":52,"y":1858,"f":44,"solid":true},{"g":57,"y":1909,"f":52,"solid":true},{"g":59,"y":1926,"f":57,"solid":false},{"g":61,"y":1958,"f":57,"solid":false}],"hiam|Lee":[{"g":47,"y":1795,"f":null,"solid":false},{"g":51,"y":1847,"f":47,"solid":false},{"g":52,"y":1855,"f":51,"solid":true},{"g":53,"y":1880,"f":52,"solid":true},{"g":54,"y":1892,"f":52,"solid":true},{"g":56,"y":1905,"f":54,"solid":true},{"g":57,"y":1909,"f":56,"solid":true}],"hiam|Moldrem":[{"g":48,"y":1801,"f":null,"solid":false},{"g":49,"y":1811,"f":48,"solid":false},{"g":52,"y":1876,"f":48,"solid":false},{"g":54,"y":1892,"f":52,"solid":false}],"hiam|WunderGroup":[{"g":43,"y":1702,"f":null,"solid":false},{"g":45,"y":1766,"f":43,"solid":false},{"g":46,"y":1767,"f":45,"solid":false},{"g":55,"y":1897,"f":46,"solid":false},{"g":58,"y":1909,"f":55,"solid":true},{"g":60,"y":1936,"f":58,"solid":true},{"g":61,"y":1958,"f":58,"solid":true}]};
 
-    function arcVisible(arc) {
-      if (state.activeLine !== 'ALL' && !matchesLineFilter(arc.lines, state.activeLine)) return false;
-      if (state.timeFilterActive && arc.yL > state.maxYear) return false;
-      if (state.scrollSync && state.scrollDriven) {
-        if (state.activeEraIndex === null) return false;
-        // Cumulative: every journey up to the highlighted stop stays drawn, so the
-        // path grows as you scroll instead of one segment replacing the last.
-        return typeof arc.eraIdx === 'number' && arc.eraIdx <= state.activeEraIndex;
-      }
-      return true;
+    function routeFor(branchKey, lineKey) { return ROUTES[branchKey + '|' + lineKey] || []; }
+    function activeRoute() { return routeFor(state.branch, state.activeLine); }
+    function routePosOfLocal(localIdx) {
+      const m = eraMarkers[localIdx];
+      if (!m) return -1;
+      return activeRoute().findIndex((s) => s.g === m._data.gIdx);
     }
+    function localIdxOfRoutePos(pos) {
+      const s = activeRoute()[pos];
+      if (!s) return -1;
+      return eraMarkers.findIndex((m) => m._data.gIdx === s.g);
+    }
+    function hopAtPos(pos) {
+      const p = arcPolylines.find((q) => q._data.pos === pos);
+      return p ? p._data : null;
+    }
+    function paneFor(lng) { return isAmericasLng(lng) ? americasMap : europeMap; }
 
     function arcSeed(id) {
       let h = 0;
@@ -1386,70 +1377,37 @@
     }
 
 
-    // The route is drawn as one connected path: stop to stop, in order, with each
-    // hop solid where the sheet has a proven migration behind it and dashed where
-    // it is inferred. Person-level migrations stay in the popups and cards.
+    // Hops come straight from the line's route: one hop per stop that has a "from".
     function routeChainFor(branchKey, lineKey) {
-      const erasUnsorted = ALL_ERAS
-        .filter((e) => e.branch === branchKey && (lineKey === 'ALL' || matchesLineFilter(e.lines, lineKey)))
-        .slice()
-        .sort((a, b) => a.s - b.s);
-
-      // Chronology alone zig-zags: a branch with two homelands visits them alternately.
-      // Walk the years but, within a short window of each other, take the nearest stop
-      // next, so the line reads as travel rather than pinball.
-      const eras = [];
-      const pool = erasUnsorted.slice();
-      let cur = pool.shift();
-      if (cur) eras.push(cur);
-      while (pool.length) {
-        const anchorYear = cur ? cur.s : pool[0].s;
-        const windowStops = pool.filter((e) => e.s <= anchorYear + 25);
-        let best = null;
-        let bestScore = Infinity;
-        windowStops.forEach((e) => {
-          const km = (Number.isFinite(cur.lat) && Number.isFinite(e.lat))
-            ? Math.hypot((e.lat - cur.lat) * 111, (e.lng - cur.lng) * 111 * Math.cos(cur.lat * Math.PI / 180))
-            : 0;
-          const yearsLate = Math.max(0, e.s - anchorYear);
-          const score = km + yearsLate * 12;   // a year of waiting costs about 12 km of travel
-          if (score < bestScore) { bestScore = score; best = e; }
-        });
-        if (!best) best = pool[0];
-        eras.push(best);
-        pool.splice(pool.indexOf(best), 1);
-        cur = best;
-      }
-      const migs = ALL_MIGRATIONS.filter((m) => m.branch === branchKey && (lineKey === 'ALL' || matchesLineFilter(m.lines, lineKey)));
+      const route = routeFor(branchKey, lineKey);
+      const migs = ALL_MIGRATIONS.filter((m) => m.branch === branchKey && matchesLineFilter(m.lines, lineKey));
+      const tint = lineTintsFor(branchKey)[lineKey] || BRANCH_META[branchKey].color;
       const out = [];
-      let crossedAlready = false;
-      for (let i = 0; i < eras.length - 1; i++) {
-        const a = eras[i];
-        const b = eras[i + 1];
-        const aAm = isAmericasLng(a.lng);
-        const bAm = isAmericasLng(b.lng);
-        if (aAm) crossedAlready = true;
-        // A move from America back to Europe is a different person's story, not the
-        // next step of this one — leave the dot, don't draw the hop.
-        if (crossedAlready && aAm && !bAm) { crossedAlready = false; continue; }
-        if (!Number.isFinite(a.lat) || !Number.isFinite(a.lng) || !Number.isFinite(b.lat) || !Number.isFinite(b.lng)) continue;
-        if (a.lat === b.lat && a.lng === b.lng) continue;
-        const backing = migs.filter((m) => Number.isFinite(m.yA) && m.yA >= b.s - 1 && m.yA <= b.e + 1);
-        const solid = backing.some((m) => m.st === 'solid');
+      route.forEach((s, i) => {
+        if (s.f === null || s.f === undefined) return;
+        const a = ALL_ERAS[s.f];
+        const b = ALL_ERAS[s.g];
+        if (!a || !b) return;
+        if (!Number.isFinite(a.lat) || !Number.isFinite(a.lng) || !Number.isFinite(b.lat) || !Number.isFinite(b.lng)) return;
+        const backing = migs.filter((m) => haversineKm(m.tLat, m.tLng, b.lat, b.lng) < 45 && Number.isFinite(m.yA) && m.yA >= b.s - 3 && m.yA <= b.e + 3);
         out.push({
-          id: 'CHAIN-' + branchKey + '-' + i,
+          id: 'HOP-' + branchKey + '-' + lineKey + '-' + i,
           branch: branchKey,
-          lines: a.lines || b.lines,
+          lineKey: lineKey,
+          pos: i,
+          color: tint,
+          lines: b.lines,
           who: backing.length ? backing.map((m) => m.who).slice(0, 3).join(' · ') : 'Journey',
           from: String(a.loc).split(',')[0],
           to: String(b.loc).split(',')[0],
           fLat: a.lat, fLng: a.lng, tLat: b.lat, tLng: b.lng,
-          yL: b.s, yA: b.s,
-          st: solid ? 'solid' : 'dashed',
-          eraIdx: i + 1,
+          yL: s.y, yA: s.y,
+          km: haversineKm(a.lat, a.lng, b.lat, b.lng),
+          st: s.solid ? 'solid' : 'dashed',
+          statusLabel: s.solid ? '' : 'Probable',
           storyNote: (backing[0] && backing[0].storyNote) || ''
         });
-      }
+      });
       return out;
     }
 
@@ -1463,12 +1421,12 @@
         const isSolid = arc.st === 'solid';
         const coords = computeCurvedArc(arc.fLat, arc.fLng, arc.tLat, arc.tLng, 48, arcSeed(arc.id));
         if (coords.length < 2) return;
-        const arcColor = lineColorFor(arc.branch, arc.lines);
+        const arcColor = arc.color || lineColorFor(arc.branch, arc.lines);
 
         const baseStyle = {
           color: arcColor,
-          weight: isSolid ? 2.2 : 1.9,
-          opacity: isSolid ? 0.9 : 0.55,
+          weight: isSolid ? 2.6 : 2.2,
+          opacity: isSolid ? 0.95 : 0.7,
           dashArray: null,
           lineCap: 'round',
           lineJoin: 'round'
@@ -1501,7 +1459,7 @@
             if (this._isVisible) { this.setStyle({ weight: 4.5, opacity: 1 }); this.bringToFront(); }
           });
           poly.on('mouseout', function () {
-            if (this._isVisible) this.setStyle(baseStyle);
+            if (this._isVisible) applyFilters();
           });
           poly._data = arc;
           poly._baseStyle = baseStyle;
@@ -1519,7 +1477,7 @@
               if (this._isVisible) { this.setStyle({ weight: 4.5, opacity: 1 }); this.bringToFront(); }
             });
             cPoly.on('mouseout', function () {
-              if (this._isVisible) this.setStyle(baseStyle);
+              if (this._isVisible) applyFilters();
             });
             cPoly._data = arc;
             cPoly._baseStyle = baseStyle;
@@ -1529,7 +1487,7 @@
             cPoly.addTo(targetGroup);
             compactArcPolylines.push(cPoly);
           } else {
-            transatlanticArcs.push({ data: arc, isSolid, color: arcColor, popupHtml, isVisible: true });
+            transatlanticArcs.push({ data: arc, isSolid, color: arcColor, popupHtml, isVisible: true, isActive: false, progress: 1 });
           }
         } catch (err) {
           console.warn('Skipped invalid arc:', arc.id, err);
@@ -1545,6 +1503,8 @@
       state.timeFilterActive = false;
       state.activeEraIndex = null;
       state.scrollDriven = false;
+      state.routePos = null;
+      state.sliderYear = null;
       state.tlLine = state.activeLine;
 
       const meta = BRANCH_META[branchKey];
@@ -1594,28 +1554,7 @@
       }
 
       filtersEl.querySelectorAll('.line-pill').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          stopTimeline();
-          state.activeLine = btn.dataset.line;
-          state.scrollDriven = false;
-          updateLineKey();
-          filtersEl.querySelectorAll('.line-pill').forEach((b) => {
-            b.className = 'line-pill px-2.5 py-1 rounded-full text-xs font-medium bg-parchmentDark text-ink border border-hairline hover:border-ink transition';
-          });
-          btn.className = 'line-pill px-2.5 py-1 rounded-full text-xs font-semibold bg-branch text-white transition';
-          syncTimeBounds();
-          buildArcsFrom(routeChainFor(state.branch, state.activeLine));
-          applyFilters();
-          // If the year slider would leave this line with next to nothing, show all years.
-          const lineTotal = ALL_ERAS.filter((e) => e.branch === state.branch && matchesLineFilter(e.lines, state.activeLine)).length;
-          const lineShown = document.querySelectorAll('#era-cards-list .era-card:not(.hidden)').length;
-          if (state.timeFilterActive && lineTotal > 1 && lineShown <= 1) {
-            state.timeFilterActive = false;
-            syncTimeBounds();
-            applyFilters();
-          }
-          refitToActiveLine();
-        });
+        btn.addEventListener('click', () => setActiveLine(btn.dataset.line));
       });
 
       // 2. Build Intro Card
@@ -1659,7 +1598,7 @@
 
         const marker = L.marker([era.lat, era.lng], { icon: makeIcon(), zIndexOffset: 200 });
         marker.bindPopup(() => renderEraPopupHtml(era, era.gIdx, meta.color), { maxWidth: 300, autoPan: true, autoPanPadding: [28, 28] });
-        marker.on('click', () => selectEra(localIdx, false, true));
+        marker.on('click', () => selectEra(localIdx, 'pin'));
         marker._data = era;
         marker._idx = localIdx;
         marker.addTo(eraPinsLayer);
@@ -1668,7 +1607,7 @@
         const targetGroup = isAmericasLng(era.lng) ? americasEraLayer : europeEraLayer;
         const cMarker = L.marker([era.lat, era.lng], { icon: makeIcon(), zIndexOffset: 200 });
         cMarker.bindPopup(() => renderEraPopupHtml(era, era.gIdx, meta.color), { autoPan: true, maxWidth: 300, autoPanPadding: [28, 28] });
-        cMarker.on('click', () => selectEra(localIdx, false, true));
+        cMarker.on('click', () => selectEra(localIdx, 'pin'));
         cMarker._data = era;
         cMarker._idx = localIdx;
         cMarker._targetGroup = targetGroup;
@@ -1707,12 +1646,13 @@
           </div>
           <div id="era-photos-${era.gIdx}" class="hidden mt-2.5 flex flex-wrap gap-1.5"></div>
         `;
-        card.addEventListener('click', () => selectEra(localIdx, true, false));
+        card.addEventListener('click', () => selectEra(localIdx, 'card'));
         cardsContainer.appendChild(card);
       });
 
       setupScrollObserver();
       refreshSidecarPhotoStrips();
+      orderCardsForLine();
       syncTimeBounds();
       applyFilters();
 
@@ -1720,11 +1660,10 @@
         setTimeout(() => {
           americasMap.invalidateSize();
           europeMap.invalidateSize();
-          fitCompactContinents();
+          refitToActiveLine();
         }, 60);
       } else {
-        const pts = branchEras.map((e) => [e.lat, e.lng]);
-        if (pts.length) map.fitBounds(L.latLngBounds(pts), { padding: [35, 35], maxZoom: 5 });
+        refitToActiveLine();
       }
 
       if (state.view === 'timeline') renderTimeline();
@@ -1743,25 +1682,35 @@
 
       const amLeft = amPane.offsetLeft;
       const euLeft = euPane.offsetLeft;
+      const seamX = euLeft;                       // where the two panes meet
       svgEl.setAttribute('viewBox', `0 0 ${wrapRect.width} ${wrapRect.height}`);
       svgEl.innerHTML = '';
 
+      const inPane = (pt, pane) => pt.x >= -2 && pt.y >= -2 && pt.x <= pane.clientWidth + 2 && pt.y <= pane.clientHeight + 2;
+      const clampY = (y) => Math.max(30, Math.min(wrapRect.height - 30, y));
       const ns = 'http://www.w3.org/2000/svg';
+
       transatlanticArcs.forEach((item) => {
         if (!item.isVisible) return;
         const arc = item.data;
         const fromAm = isAmericasLng(arc.fLng);
-        const startPt = fromAm
-          ? americasMap.latLngToContainerPoint([arc.fLat, arc.fLng])
-          : europeMap.latLngToContainerPoint([arc.fLat, arc.fLng]);
-        const endPt = fromAm
-          ? europeMap.latLngToContainerPoint([arc.tLat, arc.tLng])
-          : americasMap.latLngToContainerPoint([arc.tLat, arc.tLng]);
+        const fMap = fromAm ? americasMap : europeMap;
+        const tMap = fromAm ? europeMap : americasMap;
+        const p1 = fMap.latLngToContainerPoint([arc.fLat, arc.fLng]);
+        const p2 = tMap.latLngToContainerPoint([arc.tLat, arc.tLng]);
+        const in1 = inPane(p1, fromAm ? amPane : euPane);
+        const in2 = inPane(p2, fromAm ? euPane : amPane);
+        // A crossing is only drawn from a point that is actually on screen. If one end
+        // is out of its pane (that side is zoomed in elsewhere) the line runs to the
+        // seam between the panes instead of shooting off toward nowhere.
+        if (!in1 && !in2) return;
 
-        const x1 = startPt.x + (fromAm ? amLeft : euLeft);
-        const y1 = startPt.y;
-        const x2 = endPt.x + (fromAm ? euLeft : amLeft);
-        const y2 = endPt.y;
+        let x1 = p1.x + (fromAm ? amLeft : euLeft);
+        let y1 = p1.y;
+        let x2 = p2.x + (fromAm ? euLeft : amLeft);
+        let y2 = p2.y;
+        if (!in1) { x1 = seamX; y1 = clampY(y2); }
+        if (!in2) { x2 = seamX; y2 = clampY(y1); }
 
         const dist = Math.hypot(x2 - x1, y2 - y1);
         const seed = arcSeed(arc.id);
@@ -1769,23 +1718,25 @@
         const apex = (y1 + y2) / 2 - Math.min(130, Math.max(28, dist * (0.18 + Math.abs(seed) * 0.035)));
         const my = Math.max(26, Math.min(apex, wrapRect.height - 26));
 
+        const baseW = item.isSolid ? 2.6 : 2.2;
+        const baseO = item.isSolid ? 0.95 : 0.7;
         const path = document.createElementNS(ns, 'path');
         path.setAttribute('d', `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`);
         path.setAttribute('class', 'bridge-arc-path');
         path.dataset.arcId = arc.id;
         path.setAttribute('stroke', item.color);
-        path.setAttribute('stroke-width', item.isActive ? '4' : (item.isSolid ? '2.2' : '1.9'));
-        path.setAttribute('stroke-opacity', item.isActive ? '1' : (item.isSolid ? '0.9' : '0.55'));
+        path.setAttribute('stroke-width', item.isActive ? '4' : String(baseW));
+        path.setAttribute('stroke-opacity', item.isActive ? '1' : String(baseO));
         path.setAttribute('stroke-linecap', 'round');
         path.setAttribute('vector-effect', 'non-scaling-stroke');
 
         path.addEventListener('mouseenter', () => {
-          path.setAttribute('stroke-width', item.isSolid ? '4' : '3.4');
+          path.setAttribute('stroke-width', '4');
           path.setAttribute('stroke-opacity', '1');
         });
         path.addEventListener('mouseleave', () => {
-          path.setAttribute('stroke-width', item.isSolid ? '2.8' : '2.2');
-          path.setAttribute('stroke-opacity', item.isSolid ? '0.9' : '0.72');
+          path.setAttribute('stroke-width', item.isActive ? '4' : String(baseW));
+          path.setAttribute('stroke-opacity', item.isActive ? '1' : String(baseO));
         });
         path.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -1796,6 +1747,15 @@
             .openOn(destMap);
         });
         svgEl.appendChild(path);
+
+        // While a crossing is being drawn, only the part drawn so far is shown. The
+        // amount lives on the item, so re-rendering mid-draw can never lose it.
+        if (item.progress < 1 && path.getTotalLength) {
+          const len = path.getTotalLength();
+          path.style.strokeDasharray = `${len} ${len}`;
+          path.style.strokeDashoffset = `${len * (1 - item.progress)}`;
+          if (item.progress <= 0) path.style.visibility = 'hidden';
+        }
       });
     }
 
@@ -1828,7 +1788,7 @@
           if (d < bestDist) { bestDist = d; bestIdx = parseInt(card.dataset.idx, 10); }
         });
         if (bestIdx !== null && !Number.isNaN(bestIdx) && bestIdx !== state.activeEraIndex) {
-          selectEra(bestIdx, true, true);
+          selectEra(bestIdx, 'scroll');
         }
       };
       scrollObserver = { disconnect() {}, pickCentredCard };
@@ -1837,7 +1797,12 @@
       // which cards are visible must not count as scrolling.
       if (!scrollRoot.dataset.scrollListener) {
         scrollRoot.dataset.scrollListener = '1';
+        // A real wheel or swipe while the story is playing hands control back to the reader.
+        ['wheel', 'touchmove'].forEach((evt) => scrollRoot.addEventListener(evt, () => {
+          if (state.isPlaying) stopTimeline();
+        }, { passive: true }));
         scrollRoot.addEventListener('scroll', () => {
+          if (state.isPlaying) return;
           if (Date.now() < (state.scrollGuardUntil || 0)) return;
           if (state.scrollSync) {
             state.scrollDriven = true;
@@ -1847,12 +1812,8 @@
       }
     }
 
-    function selectEra(localIdx, flyToMap = true, isFromScroll = false) {
-      const marker = eraMarkers[localIdx];
-      if (!marker) return;
-      const era = marker._data;
+    function highlightEra(localIdx, scrollCard) {
       state.activeEraIndex = localIdx;
-
       document.querySelectorAll('.era-card').forEach((el) => {
         el.style.boxShadow = '';
         el.style.borderColor = '';
@@ -1861,52 +1822,57 @@
       if (activeCard) {
         activeCard.style.borderColor = BRANCH_META[state.branch].color;
         activeCard.style.boxShadow = `0 0 0 2px ${BRANCH_META[state.branch].soft}`;
-        if (!isFromScroll) {
-          state.suppressScrollObserver = true;
-          activeCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          setTimeout(() => { state.suppressScrollObserver = false; }, 650);
+        if (scrollCard) {
+          // Moving the card ourselves must not be mistaken for the reader scrolling.
+          state.scrollGuardUntil = Date.now() + 900;
+          activeCard.scrollIntoView({ behavior: 'smooth', block: scrollCard === 'center' ? 'center' : 'nearest' });
         }
       }
-
       document.querySelectorAll('.era-pin-wrapper').forEach((el) => el.classList.remove('active'));
       document.querySelectorAll(`.era-pin-idx-${localIdx}`).forEach((el) => el.classList.add('active'));
+    }
 
-      if (state.scrollSync) applyFilters();
+    // source: 'scroll' (reader scrolled), 'card' (clicked a card), 'pin' (clicked a map pin)
+    function selectEra(localIdx, source = 'card') {
+      const marker = eraMarkers[localIdx];
+      if (!marker) return;
+      if (source !== 'scroll') stopTimeline();
+      const era = marker._data;
+      highlightEra(localIdx, source === 'scroll' ? false : 'nearest');
+      if (!state.isPlaying) setPlayCaption('');
+      if (source === 'pin') return;                 // the pin's own popup is the response
 
-      if (flyToMap) {
-        if (state.mapLayout === 'compact') {
-          const targetMap = isAmericasLng(era.lng) ? americasMap : europeMap;
-          const targetMarker = compactEraMarkers[localIdx];
-          const cam = eraCamera(era);
-          targetMap.flyTo([cam.lat, cam.lng], isFromScroll ? cam.zoom : Math.min(cam.zoom, 7), { duration: 1.0 });
-          if (!isFromScroll && targetMarker) targetMarker.openPopup();
-        } else {
-          map.flyTo([era.lat, era.lng], isFromScroll ? Math.max(map.getZoom(), 5) : 6, { duration: 1.1 });
-          if (!isFromScroll) marker.openPopup();
-        }
+      const pos = routePosOfLocal(localIdx);
+      if (state.scrollSync && pos >= 0) {
+        state.scrollDriven = true;
+        setRoutePos(pos);                           // the path grows to this stop, no further
+      } else {
+        applyFilters();
+      }
+      moveCamera(era, pos >= 0 ? hopAtPos(pos) : null, true);
+
+      if (source === 'card') {
+        const target = state.mapLayout === 'compact' ? compactEraMarkers[localIdx] : marker;
+        setTimeout(() => { if (target && state.activeEraIndex === localIdx && !state.isPlaying) target.openPopup(); }, 950);
       }
     }
 
+    // How far along the line's route the map is revealed. null = the whole route.
+    function setRoutePos(pos, sliderYear) {
+      const route = activeRoute();
+      state.routePos = (pos === null || pos === undefined || !route.length) ? null : Math.max(0, Math.min(route.length - 1, pos));
+      state.sliderYear = Number.isFinite(sliderYear) ? sliderYear : null;
+      state.timeFilterActive = state.routePos !== null;
+      syncTimeBounds();
+      applyFilters();
+    }
+
     function getActiveTimeBounds() {
-      let minYear = Infinity;
-      let maxYear = -Infinity;
-      eraMarkers.forEach((m) => {
-        const e = m._data;
-        if (matchesLineFilter(e.lines, state.activeLine)) {
-          if (e.s < minYear) minYear = e.s;
-          if (e.e > maxYear) maxYear = e.e;
-        }
-      });
-      arcPolylines.forEach((p) => {
-        const a = p._data;
-        if (matchesLineFilter(a.lines, state.activeLine)) {
-          if (a.yL < minYear) minYear = a.yL;
-          if (a.yA > maxYear) maxYear = a.yA;
-        }
-      });
-      if (!Number.isFinite(minYear)) minYear = 1700;
-      if (!Number.isFinite(maxYear)) maxYear = 2002;
-      return { minYear, maxYear };
+      const route = activeRoute();
+      if (!route.length) return { minYear: 1700, maxYear: 2002 };
+      let maxYear = route[route.length - 1].y;
+      route.forEach((s) => { const e = ALL_ERAS[s.g]; if (e && e.e > maxYear) maxYear = e.e; });
+      return { minYear: route[0].y, maxYear };
     }
 
     const timeSlider = document.getElementById('time-slider');
@@ -1916,28 +1882,26 @@
       const { minYear, maxYear } = getActiveTimeBounds();
       timeSlider.min = String(minYear);
       timeSlider.max = String(maxYear);
-      if (!state.timeFilterActive) {
-        state.maxYear = maxYear;
+      if (state.routePos === null) {
         timeSlider.value = String(maxYear);
         timeDisplay.textContent = `All Years (${minYear}–${maxYear})`;
       } else {
-        state.maxYear = Math.max(minYear, Math.min(maxYear, state.maxYear));
-        timeSlider.value = String(state.maxYear);
-        timeDisplay.textContent = `Up to ${state.maxYear} (from ${minYear})`;
+        const stop = activeRoute()[state.routePos];
+        const y = state.sliderYear !== null ? state.sliderYear : (stop ? stop.y : maxYear);
+        timeSlider.value = String(y);
+        timeDisplay.textContent = `Up to ${y} (from ${minYear})`;
       }
     }
 
     function activeLinePoints() {
-      const pts = [];
-      ALL_MIGRATIONS.forEach((m) => {
-        if (m.branch !== state.branch) return;
-        if (state.activeLine !== 'ALL' && !matchesLineFilter(m.lines, state.activeLine)) return;
-        if (Number.isFinite(m.fLat) && Number.isFinite(m.fLng)) pts.push([m.fLat, m.fLng]);
-        if (Number.isFinite(m.tLat) && Number.isFinite(m.tLng)) pts.push([m.tLat, m.tLng]);
-      });
-      return pts;
+      return activeRoute()
+        .map((s) => ALL_ERAS[s.g])
+        .filter((e) => e && Number.isFinite(e.lat) && Number.isFinite(e.lng))
+        .map((e) => [e.lat, e.lng]);
     }
 
+    // Frame the whole of the active line: every stop on both sides in view, both panes
+    // at one zoom, so an ocean crossing is drawn between two points that are on screen.
     function refitToActiveLine() {
       const pts = activeLinePoints();
       if (!pts.length) return;
@@ -1945,18 +1909,18 @@
         const am = [];
         const eu = [];
         pts.forEach((p) => (isAmericasLng(p[1]) ? am : eu).push(p));
-        const amB = am.length ? L.latLngBounds(am).pad(0.55) : null;
+        const amB = am.length ? L.latLngBounds(am).pad(0.45) : null;
         const euB = eu.length ? L.latLngBounds(eu).pad(0.45) : null;
         let z = 4.6;
         if (amB && euB) z = Math.min(americasMap.getBoundsZoom(amB, false), europeMap.getBoundsZoom(euB, false));
         else if (amB) z = americasMap.getBoundsZoom(amB, false);
         else if (euB) z = europeMap.getBoundsZoom(euB, false);
-        z = Math.min(6.2, Math.max(3, Math.floor(z * 10) / 10));
+        z = Math.min(6, Math.max(2.4, Math.floor(z * 10) / 10));
         if (amB) americasMap.setView(amB.getCenter(), z, { animate: false });
         if (euB) europeMap.setView(euB.getCenter(), z, { animate: false });
         renderAtlanticBridge();
       } else {
-        map.fitBounds(L.latLngBounds(pts), { padding: [45, 45], maxZoom: 6 });
+        map.fitBounds(L.latLngBounds(pts), { padding: [45, 45], maxZoom: 6, animate: false });
       }
     }
 
@@ -2006,18 +1970,93 @@
         <span class="opacity-70">brighter = proven · fainter = probable</span>`;
     }
 
+    // The camera rules, in one place. Returns how long (ms) the move takes.
+    //  - a stop with no hop into it: go to the stop
+    //  - an ocean crossing: both panes pull back to the whole line, so the arc is complete
+    //  - a hop under 60 km: hold the frame (only nudge if an end is out of view)
+    //  - any other hop: frame both ends of it, then stay still
+    function moveCamera(era, hop, animate) {
+      if (!era || !Number.isFinite(era.lat) || !Number.isFinite(era.lng)) return 0;
+      const single = state.mapLayout !== 'compact';
+      if (!hop) {
+        const m = single ? map : paneFor(era.lng);
+        const zoom = Math.min(eraFocusZoom(era), 7.5);
+        if (m.getBounds().pad(-0.2).contains([era.lat, era.lng]) && Math.abs(m.getZoom() - zoom) < 1.2) return 0;
+        if (animate) { m.flyTo([era.lat, era.lng], zoom, { duration: 0.9 }); return 1000; }
+        m.setView([era.lat, era.lng], zoom, { animate: false });
+        return 0;
+      }
+      const ends = L.latLngBounds([[hop.fLat, hop.fLng], [hop.tLat, hop.tLng]]);
+      const crossing = isAmericasLng(hop.fLng) !== isAmericasLng(hop.tLng);
+      if (crossing && !single) {
+        refitToActiveLine();
+        return 250;
+      }
+      const m = single ? map : paneFor(hop.tLng);
+      if (hop.km < 60) {
+        if (m.getBounds().pad(-0.06).contains(ends)) return 0;         // hold the frame
+        m.fitBounds(ends.pad(0.9), { animate: false, maxZoom: 10 });
+        return 150;
+      }
+      const opts = { maxZoom: 7.5, padding: [30, 30] };
+      if (animate) { m.flyToBounds(ends.pad(0.3), Object.assign({ duration: 0.9 }, opts)); return 1000; }
+      m.fitBounds(ends.pad(0.3), Object.assign({ animate: false }, opts));
+      return 150;
+    }
+
+    // Put the cards in the same order as the line's route, so scrolling down the
+    // column and travelling along the route are the same thing.
+    function orderCardsForLine() {
+      const list = document.getElementById('era-cards-list');
+      if (!list) return;
+      activeRoute().forEach((s) => {
+        const idx = eraMarkers.findIndex((m) => m._data.gIdx === s.g);
+        if (idx < 0) return;
+        const bridge = list.querySelector(`.era-bridge[data-idx="${idx}"]`);
+        const card = document.getElementById(`era-card-${idx}`);
+        if (bridge) list.appendChild(bridge);
+        if (card) list.appendChild(card);
+      });
+      state.scrollGuardUntil = Date.now() + 700;
+      const sc = document.getElementById('sidecar-scroll-container');
+      if (sc) sc.scrollTop = 0;
+    }
+
+    function setActiveLine(key) {
+      stopTimeline();
+      state.activeLine = key;
+      state.tlLine = key;
+      state.scrollDriven = false;
+      state.activeEraIndex = null;
+      state.routePos = null;
+      state.sliderYear = null;
+      state.timeFilterActive = false;
+      updateLineKey();
+      document.querySelectorAll('#line-filters .line-pill').forEach((b) => {
+        b.className = b.dataset.line === key
+          ? 'line-pill px-2.5 py-1 rounded-full text-xs font-semibold bg-branch text-white transition'
+          : 'line-pill px-2.5 py-1 rounded-full text-xs font-medium bg-parchmentDark text-ink border border-hairline hover:border-ink transition';
+      });
+      document.querySelectorAll('.era-card').forEach((el) => { el.style.boxShadow = ''; el.style.borderColor = ''; });
+      document.querySelectorAll('.era-pin-wrapper').forEach((el) => el.classList.remove('active'));
+      buildArcsFrom(routeChainFor(state.branch, key));
+      orderCardsForLine();
+      syncTimeBounds();
+      applyFilters();
+      refitToActiveLine();
+      setPlayCaption('');
+    }
+
+    // One place decides what is on the map. It never changes a line's geometry, so it
+    // cannot cut a hop short; only the draw animation does that, and it always finishes.
     function applyFilters() {
-      // Showing/hiding cards changes the scroll height, which fires a scroll event
-      // and would wrongly arm scroll mode. Anything inside this window is ignored.
-      state.scrollGuardUntil = Date.now() + 500;
-      state.suppressScrollObserver = true;
-      setTimeout(() => { state.suppressScrollObserver = false; }, 250);
+      const route = activeRoute();
       let visibleEras = 0;
       let visibleArcs = 0;
 
       eraMarkers.forEach((marker, idx) => {
         const era = marker._data;
-        const show = matchesLineFilter(era.lines, state.activeLine) && (!state.timeFilterActive || era.s <= state.maxYear);
+        const show = route.some((s) => s.g === era.gIdx);
         const card = document.getElementById(`era-card-${idx}`);
         const bridge = document.querySelector(`.era-bridge[data-idx="${idx}"]`);
         const cMarker = compactEraMarkers[idx];
@@ -2035,37 +2074,30 @@
         }
       });
 
-      const animating = state.animatingHopId || null;
-      arcPolylines.forEach((poly) => {
-        const arc = poly._data;
-        if (poly._fullCoords && arc.id !== animating) poly.setLatLngs(poly._fullCoords);
-        const show = arcVisible(arc);
+      const all = state.routePos === null;
+      const showHop = (hop) => all || hop.pos <= state.routePos;
+      const isHot = (hop) => !all && hop.pos === state.routePos;
+      const place = (poly, group) => {
+        const hop = poly._data;
+        const show = showHop(hop);
         poly._isVisible = show;
         if (show) {
-          if (!arcsLayer.hasLayer(poly)) arcsLayer.addLayer(poly);
-          visibleArcs++;
-        } else {
-          if (arcsLayer.hasLayer(poly)) arcsLayer.removeLayer(poly);
+          if (!group.hasLayer(poly)) group.addLayer(poly);
+          const base = poly._baseStyle || {};
+          const hot = isHot(hop);
+          poly.setStyle({ weight: hot ? 4 : base.weight, opacity: hot ? 1 : base.opacity, dashArray: null });
+          if (hot) poly.bringToFront();
+        } else if (group.hasLayer(poly)) {
+          group.removeLayer(poly);
         }
-      });
-
-      compactArcPolylines.forEach((cPoly) => {
-        const arc = cPoly._data;
-        if (cPoly._fullCoords && arc.id !== animating) cPoly.setLatLngs(cPoly._fullCoords);
-        const show = arcVisible(arc);
-        cPoly._isVisible = show;
-        if (show) {
-          if (!cPoly._targetGroup.hasLayer(cPoly)) cPoly._targetGroup.addLayer(cPoly);
-        } else {
-          if (cPoly._targetGroup.hasLayer(cPoly)) cPoly._targetGroup.removeLayer(cPoly);
-        }
-      });
-
+        return show;
+      };
+      arcPolylines.forEach((poly) => { if (place(poly, arcsLayer)) visibleArcs++; });
+      compactArcPolylines.forEach((poly) => place(poly, poly._targetGroup));
       transatlanticArcs.forEach((item) => {
-        const arc = item.data;
-        item.isVisible = arcVisible(arc);
+        item.isVisible = showHop(item.data);
+        item.isActive = isHot(item.data);
       });
-      emphasiseActiveHop();
       renderAtlanticBridge();
 
       document.getElementById('visible-count-badge').textContent =
@@ -2145,23 +2177,9 @@
       }).join('');
       el.querySelectorAll('.tl-line-pill').forEach((btn) => {
         btn.addEventListener('click', () => {
-          state.tlLine = btn.dataset.line;
           const picked = btn.dataset.line;
-          if (picked !== 'ALL') {
-            state.activeLine = picked;
-            state.scrollDriven = false;
-          }
-          document.querySelectorAll('#line-filters .line-pill').forEach((b) => {
-            const on = b.dataset.line === state.activeLine;
-            b.className = on
-              ? 'line-pill px-2.5 py-1 rounded-full text-xs font-semibold bg-branch text-white transition'
-              : 'line-pill px-2.5 py-1 rounded-full text-xs font-medium bg-parchmentDark text-ink border border-hairline hover:border-ink transition';
-          });
-          updateLineKey();
-          syncTimeBounds();
-          buildArcsFrom(routeChainFor(state.branch, state.activeLine));
-          applyFilters();
-          refitToActiveLine();
+          if (picked !== 'ALL') setActiveLine(picked);
+          state.tlLine = picked;
           renderTimelinePills();
           renderTimeline();
         });
@@ -2310,7 +2328,7 @@
           if (state.mapLayout === 'compact') {
             americasMap.invalidateSize();
             europeMap.invalidateSize();
-            if (state.compactLocked) fitCompactContinents();
+            if (state.compactLocked) refitToActiveLine();
           } else {
             map.invalidateSize();
           }
@@ -2340,260 +2358,112 @@
         if (isCompact) {
           americasMap.invalidateSize();
           europeMap.invalidateSize();
-          fitCompactContinents();
+          refitToActiveLine();
         } else {
           map.invalidateSize();
-          const pts = ALL_ERAS.filter((e) => e.branch === state.branch).map((e) => [e.lat, e.lng]);
-          if (pts.length) map.fitBounds(L.latLngBounds(pts), { padding: [35, 35], maxZoom: 5 });
+          refitToActiveLine();
         }
       }, 80);
     }
 
-    let lastPlayFit = { lat: null, lng: null, z: 0 };
+    // ---- Playback ----------------------------------------------------------------
+    // Play walks the line's route one stop at a time. Each step waits for the one
+    // before it: frame the hop, hold the camera still, draw the hop, pause. Stopping
+    // at any moment (pause, a click, a scroll, a new line) completes whatever was
+    // being drawn, so a hop is either absent or whole.
+    state.playToken = 0;
 
-    function playheadPoints(year) {
-      const pts = [];
-      const windowYears = 60;
-      ALL_ERAS.forEach((era) => {
-        if (era.branch !== state.branch) return;
-        if (state.activeLine !== 'ALL' && !matchesLineFilter(era.lines, state.activeLine)) return;
-        if (era.s <= year && era.e >= year - windowYears) pts.push([era.lat, era.lng]);
+    function wait(ms, token) {
+      return new Promise((resolve) => {
+        setTimeout(() => resolve(token === state.playToken), ms);
       });
-      ALL_MIGRATIONS.forEach((mig) => {
-        if (mig.branch !== state.branch) return;
-        if (state.activeLine !== 'ALL' && !matchesLineFilter(mig.lines, state.activeLine)) return;
-        if (mig.yA <= year && mig.yA >= year - windowYears) {
-          pts.push([mig.tLat, mig.tLng]);
-          pts.push([mig.fLat, mig.fLng]);
-        }
-      });
-      return pts.filter((p) => Number.isFinite(p[0]) && Number.isFinite(p[1]));
     }
 
-    function flyPaneTo(lat, lng, zoom, duration) {
-      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
-      // Keep the ride calm: never closer than 7.5, and skip a move that would barely
-      // change anything (re-flying the same town every beat is what felt frantic).
-      const target = Math.min(7.5, zoom);
-      const isAm = isAmericasLng(lng);
-      const m = state.mapLayout === 'compact' ? (isAm ? americasMap : europeMap) : map;
-      if (state.mapLayout === 'compact') {
-        const side = isAm ? 'am' : 'eu';
-        const other = isAm ? europeMap : americasMap;
-        if (state.lastBeatPane && state.lastBeatPane !== side && other && other.getZoom() > 4.5) {
-          other.setView(other.getCenter(), 4, { animate: false });
-        }
-        state.lastBeatPane = side;
-      }
-      const c = m.getCenter();
-      const km = Math.hypot((lat - c.lat) * 111, (lng - c.lng) * 111 * Math.cos(c.lat * Math.PI / 180));
-      if (km < 12 && Math.abs(m.getZoom() - target) < 0.5) return;
-      m.flyTo([lat, lng], target, { duration: duration, easeLinearity: 0.28 });
+    function animateProgress(ms, token, onFrame) {
+      return new Promise((resolve) => {
+        const t0 = performance.now();
+        const step = () => {
+          if (token !== state.playToken) { resolve(false); return; }
+          const p = Math.min(1, (performance.now() - t0) / ms);
+          onFrame(p);
+          if (p >= 1) resolve(true);
+          else requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      });
     }
 
-    // Draw the hop while the camera walks along it, instead of landing first and
-    // then revealing the line between the two places.
-    function animateHop(hop, onDone) {
-      if (!hop) { if (onDone) onDone(); return; }
-      const sameSide = isAmericasLng(hop.fLng) === isAmericasLng(hop.tLng);
-      const paneMap = isAmericasLng(hop.fLng) ? americasMap : europeMap;
-      const poly = state.mapLayout === 'compact'
-        ? compactArcPolylines.find((p) => p._data && p._data.id === hop.id && p._map && p._fullCoords)
-        : null;
-      if (!sameSide) {
-        const bridgePath = document.querySelector(`#atlantic-bridge-svg path[data-arc-id="${hop.id}"]`);
-        if (bridgePath && bridgePath.getTotalLength) {
-          const len = bridgePath.getTotalLength();
-          bridgePath.style.strokeDasharray = `${len}`;
-          bridgePath.style.strokeDashoffset = `${len}`;
-          const startedAt = Date.now();
-          const dur = 1300;
-          if (state.hopTimer) clearInterval(state.hopTimer);
-          state.hopTimer = setInterval(() => {
-            const t = Math.min(1, (Date.now() - startedAt) / dur);
-            bridgePath.style.strokeDashoffset = `${len * (1 - t)}`;
-            if (t >= 1) {
-              clearInterval(state.hopTimer);
-              state.hopTimer = null;
-              bridgePath.style.strokeDasharray = '';
-              bridgePath.style.strokeDashoffset = '';
-              if (onDone) onDone();
-            }
-          }, 40);
-        }
-        flyPaneTo(hop.tLat, hop.tLng, 7.2, 1.5);
-        if (!bridgePath) setTimeout(() => { if (onDone) onDone(); }, 1200);
-        return;
-      }
-      if (!poly) {
-        flyPaneTo(hop.tLat, hop.tLng, 7.2, 1.4);
-        if (onDone) setTimeout(onDone, 1200);
-        return;
-      }
-      const pts = poly._fullCoords;
-      if (!pts || pts.length < 2) { if (onDone) onDone(); return; }
-      const hopKm = Math.hypot((hop.tLat - hop.fLat) * 111, (hop.tLng - hop.fLng) * 111 * Math.cos(hop.fLat * Math.PI / 180));
-      const shortHop = hopKm < 60;
-      const zoom = shortHop
-        ? Math.min(9, Math.max(6, paneMap.getZoom()))
-        : Math.min(7.2, Math.max(5.4, paneMap.getZoom()));
-      const steps = Math.min(38, Math.max(18, Math.round(pts.length / 2)));
-      let step = 0;
+    function polysForHop(hop) {
+      return arcPolylines.concat(compactArcPolylines).filter((p) => p._data && p._data.id === hop.id && p._fullCoords);
+    }
+
+    // Every hop back to its whole self. Safe to call at any time, any number of times.
+    function finalizeHops() {
+      state.animatingHopId = null;
+      arcPolylines.concat(compactArcPolylines).forEach((p) => {
+        if (p._fullCoords) p.setLatLngs(p._fullCoords);
+      });
+      transatlanticArcs.forEach((item) => { item.progress = 1; });
+      renderAtlanticBridge();
+    }
+
+    // Shrink a hop to its starting point before it is put on the map, so it never
+    // flashes complete before being drawn.
+    function collapseHop(hop) {
       state.animatingHopId = hop.id;
-      poly.setLatLngs([pts[0]]);
-      if (shortHop) {
-        paneMap.fitBounds(L.latLngBounds(pts).pad(0.8), { animate: false, maxZoom: 9 });
-      } else {
-        paneMap.setView(pts[0], zoom, { animate: false });
-      }
-      const totalMs = 1150;
-      const tick = totalMs / steps;
-      if (state.hopTimer) clearInterval(state.hopTimer);
-      state.hopTimer = setInterval(() => {
-        step += 1;
-        const idx = Math.min(pts.length - 1, Math.round((step / steps) * (pts.length - 1)));
-        poly.setLatLngs(pts.slice(0, idx + 1));
-        if (!shortHop) paneMap.setView(pts[idx], zoom, { animate: false });
-        if (step >= steps) {
-          clearInterval(state.hopTimer);
-          state.hopTimer = null;
-          state.animatingHopId = null;
-          poly.setLatLngs(pts);
-          if (onDone) onDone();
-        }
-      }, tick);
+      polysForHop(hop).forEach((p) => p.setLatLngs([p._fullCoords[0], p._fullCoords[0]]));
+      const bridge = transatlanticArcs.find((it) => it.data.id === hop.id);
+      if (bridge) bridge.progress = 0;
     }
 
-    function applyFrame(frame, hop) {
-      const pane = frame.lng < -30 ? americasMap : europeMap;
-      if (state.mapLayout !== 'compact') {
-        map.flyTo([frame.lat, frame.lng], frame.zoom, { duration: 1.2 });
-      } else {
-        pane.flyTo([frame.lat, frame.lng], frame.zoom, { duration: 1.2 });
-      }
-      if (hop) animateHop(hop);
-    }
-
-    function focusBeat(year) {
-      const meta = BRANCH_META[state.branch] || {};
-      const inLine = (s) => state.activeLine === 'ALL' || matchesLineFilter(s, state.activeLine);
-
-      // The sheet script wins when this line has one.
-      const script = framesFor(state.branch, state.activeLine);
-      const chain = routeChainFor(state.branch, state.activeLine);
-      const frame = script ? script.find((f) => f.year === year) : null;
-      if (frame) { applyFrame(frame, chain[frame.order - 1]); return; }
-
-      const hop = chain.find((h) => h.yA === year);
-      if (hop) { animateHop(hop); return; }
-
-      // A stop: open on it like the scrolling map does.
-      const era = ALL_ERAS.find((e) => e.branch === state.branch && e.s === year && inLine(e.lines));
-      if (era && Number.isFinite(era.lat)) {
-        const cam = eraCamera(era);
-        flyPaneTo(cam.lat, cam.lng, cam.zoom, 1.2);
-        return;
-      }
-
-      // An arrival: land on where they got to.
-      const mig = ALL_MIGRATIONS.find((m) => m.branch === state.branch && m.yA === year && inLine(m.lines));
-      if (mig && Number.isFinite(mig.tLat)) {
-        flyPaneTo(mig.tLat, mig.tLng, 7.5, 1.2);
-        return;
-      }
-
-      // A context note: go to the place it is talking about if we know it.
-      const hist = (meta.history || []).find((h) => h.year === year);
-      if (hist) {
-        const head = String(hist.place || '').split(',')[0].toLowerCase();
-        const near = ALL_ERAS.find((e) => e.branch === state.branch && head.length > 3
-          && String(e.loc).toLowerCase().includes(head)
-          && (state.activeLine === 'ALL' || matchesLineFilter(e.lines, state.activeLine)));
-        if (near && Number.isFinite(near.lat)) {
-          const cam = eraCamera(near);
-          const m = state.mapLayout === 'compact'
-            ? (isAmericasLng(cam.lng) ? americasMap : europeMap)
-            : map;
-          const c = m.getCenter();
-          const km = Math.hypot((cam.lat - c.lat) * 111, (cam.lng - c.lng) * 111 * Math.cos(c.lat * Math.PI / 180));
-          // A context note about somewhere far away gets its caption, not a camera
-          // whip across the world — otherwise 1848 and 1867 ping-pong between homelands.
-          if (km > 400) { flyPaneTo(cam.lat, cam.lng, 5, 1.4); return; }
-          flyPaneTo(cam.lat, cam.lng, cam.zoom, 1.2);
-          return;
-        }
-      }
-
-      // Nothing specific: leave the camera where it is rather than re-framing the world.
-    }
-
-    function followPlayhead(year) {
-      const pts = playheadPoints(year);
-      if (!pts.length) return;
-      if (state.mapLayout !== 'compact') {
-        const b = L.latLngBounds(pts);
-        const c = b.getCenter();
-        if (lastPlayFit.lat !== null && c.distanceTo([lastPlayFit.lat, lastPlayFit.lng]) < 120000) return;
-        lastPlayFit = { lat: c.lat, lng: c.lng };
-        map.flyToBounds(b.pad(0.45), { duration: 0.6, maxZoom: 6 });
-        return;
-      }
-      const am = [];
-      const eu = [];
-      pts.forEach((p) => (isAmericasLng(p[1]) ? am : eu).push(p));
-      [[americasMap, am], [europeMap, eu]].forEach(([m, group]) => {
-        if (!m || group.length < 1) return;
-        const b = L.latLngBounds(group);
-        const c = b.getCenter();
-        const moved = lastPlayFit.lat !== null && c.distanceTo([lastPlayFit.lat, lastPlayFit.lng]) < 150000;
-        const single = group.length === 1;
-        if (moved && !single) return;
-        m.flyToBounds(single ? b.pad(2.2) : b.pad(0.45), { duration: 0.55, maxZoom: single ? 6 : 5 });
-        lastPlayFit = { lat: c.lat, lng: c.lng };
+    async function drawHop(hop, token) {
+      const polys = polysForHop(hop);
+      const bridge = transatlanticArcs.find((it) => it.data.id === hop.id);
+      const ms = hop.km < 60 ? 800 : 1200;
+      const ok = await animateProgress(ms, token, (p) => {
+        const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+        polys.forEach((poly) => {
+          const pts = poly._fullCoords;
+          const n = Math.max(2, Math.round(e * (pts.length - 1)) + 1);
+          poly.setLatLngs(pts.slice(0, n));
+        });
+        if (bridge) { bridge.progress = Math.max(0.001, e); renderAtlanticBridge(); }
       });
+      if (ok) finalizeHops();
+      return ok;
     }
 
-    // Playback steps through the years that carry something — a stop, an arrival, a
-    // piece of context — instead of grinding through empty decades.
-    // Frame-by-frame script, generated from the chain and editable in the sheet
-    // (Story Frames tab). One row = one beat: camera, caption, hold.
-    const STORY_FRAMES = {"berg|Berg":[{"order":1,"year":1882,"caption":"Holmedal → Doyon & Bartlett Township","lat":53.7265,"lng":-43.3435,"zoom":3.6,"hold":1600},{"order":2,"year":1940,"caption":"Doyon & Bartlett Township → Waterloo","lat":45.273,"lng":-95.44,"zoom":5.5,"hold":1600},{"order":3,"year":1956,"caption":"Waterloo → Coon Rapids","lat":43.8065,"lng":-92.823,"zoom":6.5,"hold":1600}],"berg|Aronson":[{"order":1,"year":1882,"caption":"Holmedal → Doyon & Bartlett Township","lat":53.7265,"lng":-43.3435,"zoom":3.6,"hold":1600}],"berg|Zbytovsky":[{"order":1,"year":1875,"caption":"Jimramov & Věcov → McLeod","lat":47.2285,"lng":-39.0365,"zoom":3.6,"hold":1600},{"order":2,"year":1881,"caption":"McLeod → Helen & Bergen Townships","lat":44.81,"lng":-94.25,"zoom":8.5,"hold":1600},{"order":3,"year":1883,"caption":"Helen & Bergen Townships → Waconia & Laketown","lat":44.8255,"lng":-93.9935,"zoom":8.5,"hold":1600},{"order":4,"year":1895,"caption":"Waconia & Laketown → Mission Creek & Beroun","lat":45.4505,"lng":-93.3435,"zoom":6.5,"hold":1600},{"order":5,"year":1882,"caption":"Mission Creek & Beroun → Doyon & Bartlett Township","lat":47.0515,"lng":-95.7185,"zoom":6.5,"hold":1600},{"order":6,"year":1940,"caption":"Doyon & Bartlett Township → Waterloo","lat":45.273,"lng":-95.44,"zoom":5.5,"hold":1600},{"order":7,"year":1956,"caption":"Waterloo → Coon Rapids","lat":43.8065,"lng":-92.823,"zoom":6.5,"hold":1600}],"berg|JungGroup":[{"order":1,"year":1881,"caption":"McLeod → Helen & Bergen Townships","lat":44.81,"lng":-94.25,"zoom":8.5,"hold":1600},{"order":2,"year":1892,"caption":"Helen & Bergen Townships → Belle River Township (Osakis)","lat":45.35,"lng":-94.7,"zoom":7.2,"hold":1600},{"order":3,"year":1882,"caption":"Belle River Township (Osakis) → Doyon & Bartlett Township","lat":46.9765,"lng":-96.8685,"zoom":6.5,"hold":1600}],"georgeson|Georgeson":[{"order":1,"year":1814,"caption":"Karleby & Tunderup → Laagerup","lat":54.79,"lng":11.805,"zoom":8.5,"hold":1600},{"order":2,"year":1814,"caption":"Laagerup → Radsted (Lolland) & Sønder Alslev / Karleby (Falster)","lat":54.8,"lng":11.82,"zoom":8.5,"hold":1600},{"order":3,"year":1855,"caption":"Radsted (Lolland) & Sønder Alslev / Karleby (Falster) → Town of St. Lawrence & Waupaca (Ogdensburg)","lat":49.636,"lng":-38.526,"zoom":3.6,"hold":1600},{"order":4,"year":1864,"caption":"Town of St. Lawrence & Waupaca (Ogdensburg) → Town of Waupaca (farm 4 miles north of the city)","lat":44.431,"lng":-89.056,"zoom":8.5,"hold":1600},{"order":5,"year":1877,"caption":"Town of Waupaca (farm 4 miles north of the city) → City of Waupaca","lat":44.384,"lng":-89.083,"zoom":8.5,"hold":1600},{"order":6,"year":1863,"caption":"City of Waupaca → Racine","lat":43.542,"lng":-88.4345,"zoom":6.5,"hold":1600},{"order":7,"year":1918,"caption":"Racine → Town of Helvetia (Manawa) & Big Falls","lat":43.628,"lng":-88.4165,"zoom":6.5,"hold":1600},{"order":8,"year":1931,"caption":"Town of Helvetia (Manawa) & Big Falls → Pasadena","lat":39.339,"lng":-103.597,"zoom":3.6,"hold":1600},{"order":9,"year":1972,"caption":"Pasadena → Anaheim","lat":33.992,"lng":-118.029,"zoom":8.5,"hold":1600},{"order":10,"year":1987,"caption":"Anaheim → Roseburg","lat":38.5265,"lng":-120.628,"zoom":5.5,"hold":1600}],"georgeson|DaileyGroup":[{"order":1,"year":1850,"caption":"Ireland (county unknown) → Milwaukee","lat":48.2195,"lng":-47.9535,"zoom":3.6,"hold":1600},{"order":2,"year":1855,"caption":"Milwaukee → Town of St. Lawrence & Waupaca (Ogdensburg)","lat":43.7455,"lng":-88.4695,"zoom":6.5,"hold":1600}],"georgeson|Dain":[{"order":1,"year":1763,"caption":"Farmington → Windsor","lat":42.672,"lng":-72.675,"zoom":6.5,"hold":1600},{"order":2,"year":1835,"caption":"Windsor → Centerville","lat":43.0505,"lng":-75.3935,"zoom":6.5,"hold":1600},{"order":3,"year":1855,"caption":"Centerville → Town of St. Lawrence & Waupaca (Ogdensburg)","lat":43.4645,"lng":-83.6505,"zoom":5.5,"hold":1600},{"order":4,"year":1930,"caption":"Town of St. Lawrence & Waupaca (Ogdensburg) → Kaukauna","lat":44.365,"lng":-88.652,"zoom":7.2,"hold":1600}],"georgeson|NewEngland":[{"order":1,"year":1638,"caption":"Claydon → Windsor","lat":46.991,"lng":-36.985,"zoom":3.6,"hold":1600},{"order":2,"year":1647,"caption":"Windsor → Lancaster & Fitchburg","lat":42.1545,"lng":-72.1585,"zoom":7.2,"hold":1600},{"order":3,"year":1700,"caption":"Lancaster & Fitchburg → Farmington","lat":42.088,"lng":-72.2525,"zoom":7.2,"hold":1600},{"order":4,"year":1763,"caption":"Farmington → Windsor","lat":42.672,"lng":-72.675,"zoom":6.5,"hold":1600},{"order":5,"year":1850,"caption":"Windsor → Delaware & Floyd Counties","lat":43.345,"lng":-82.595,"zoom":4.4,"hold":1600},{"order":6,"year":1880,"caption":"Delaware & Floyd Counties → Rockerville","lat":43.5115,"lng":-98.014,"zoom":5.5,"hold":1600},{"order":7,"year":1898,"caption":"Rockerville → Richland Center","lat":43.646,"lng":-96.871,"zoom":5.5,"hold":1600},{"order":8,"year":1930,"caption":"Richland Center → Kaukauna","lat":43.8065,"lng":-89.329,"zoom":6.5,"hold":1600}],"rosenow|Rosenow":[{"order":1,"year":1867,"caption":"Damme → Benton","lat":47.005,"lng":-39.2665,"zoom":3.6,"hold":1600},{"order":2,"year":1923,"caption":"Berlin-Charlottenburg → Chicago","lat":47.197,"lng":-37.163,"zoom":3.6,"hold":1600},{"order":3,"year":1942,"caption":"Chicago → Almond & Buena Vista","lat":43.0685,"lng":-88.519,"zoom":6.5,"hold":1600}],"rosenow|MullerGroup":[],"rosenow|RaimannGroup":[{"order":1,"year":1905,"caption":"Radnice → Weißwasser","lat":50.6785,"lng":14.123,"zoom":6.5,"hold":1600},{"order":2,"year":1919,"caption":"Weißwasser → Berlin-Friedenau","lat":51.986,"lng":13.985,"zoom":7.2,"hold":1600},{"order":3,"year":1923,"caption":"Berlin-Friedenau → Chicago","lat":47.175,"lng":-37.15,"zoom":3.6,"hold":1600},{"order":4,"year":1925,"caption":"Chicago → Chicago","lat":41.8615,"lng":-87.67,"zoom":8.5,"hold":1600},{"order":5,"year":1942,"caption":"Chicago → Almond & Buena Vista","lat":43.052,"lng":-88.559,"zoom":6.5,"hold":1600}],"hiam|Hiam":[{"order":1,"year":1816,"caption":"Luster → Borgund (Spilkevik)","lat":61.945,"lng":6.865,"zoom":7.2,"hold":1600},{"order":2,"year":1855,"caption":"Borgund (Spilkevik) → Freeman Township (Ferryville)","lat":52.905,"lng":-42.355,"zoom":3.6,"hold":1600},{"order":3,"year":1909,"caption":"Freeman Township (Ferryville) → Ransom County (Englevale","lat":44.896,"lng":-94.3855,"zoom":5.5,"hold":1600},{"order":4,"year":1924,"caption":"Ransom County (Englevale → Eureka municipality & Medicine Hat","lat":48.071,"lng":-105.2405,"zoom":4.4,"hold":1600},{"order":5,"year":1958,"caption":"Eureka municipality & Medicine Hat → Puyallup","lat":48.4425,"lng":-117.5465,"zoom":5.5,"hold":1600}],"hiam|Lee":[{"order":1,"year":1847,"caption":"Nes i Hallingdal → Primrose Township","lat":51.7235,"lng":-40.272,"zoom":3.6,"hold":1600},{"order":2,"year":1855,"caption":"Primrose Township → Freeman Township (Ferryville)","lat":43.115,"lng":-90.37,"zoom":7.2,"hold":1600},{"order":3,"year":1875,"caption":"Freeman Township (Ferryville) → Richland & Cass Counties","lat":44.875,"lng":-93.945,"zoom":5.5,"hold":1600},{"order":4,"year":1892,"caption":"Richland & Cass Counties → La Crosse","lat":45.1005,"lng":-94.02,"zoom":5.5,"hold":1600},{"order":5,"year":1905,"caption":"La Crosse → Arendahl Township (Peterson)","lat":43.7755,"lng":-91.56,"zoom":8.5,"hold":1600},{"order":6,"year":1909,"caption":"Arendahl Township (Peterson) → Ransom County (Englevale","lat":45.096,"lng":-94.7805,"zoom":5.5,"hold":1600}],"hiam|Moldrem":[{"order":1,"year":1811,"caption":"Vågsøy and Selje → Moldrem farm","lat":61.895,"lng":5.87,"zoom":7.2,"hold":1600},{"order":2,"year":1855,"caption":"Moldrem farm → Freeman Township (Ferryville)","lat":52.595,"lng":-42.235,"zoom":3.6,"hold":1600},{"order":3,"year":1892,"caption":"Freeman Township (Ferryville) → La Crosse","lat":43.5755,"lng":-91.165,"zoom":8.5,"hold":1600}],"hiam|WunderGroup":[{"order":1,"year":1766,"caption":"Mutterschied → Moor colony (today Klyuchi)","lat":50.475,"lng":26.629,"zoom":3.6,"hold":1600},{"order":2,"year":1767,"caption":"Moor colony (today Klyuchi) → Grimm colony","lat":51.025,"lng":45.539,"zoom":8.5,"hold":1600},{"order":3,"year":1897,"caption":"Grimm colony → Hussenbach colony","lat":50.94,"lng":45.175,"zoom":8.5,"hold":1600},{"order":4,"year":1909,"caption":"Hussenbach colony → Lisbon","lat":48.6535,"lng":-26.3705,"zoom":3.6,"hold":1600},{"order":5,"year":1936,"caption":"Lisbon → Tacoma","lat":46.88,"lng":-110.0775,"zoom":4.4,"hold":1600},{"order":6,"year":1958,"caption":"Tacoma → Puyallup","lat":47.219,"lng":-122.3685,"zoom":8.5,"hold":1600}]};
-
-    function framesFor(branchKey, lineKey) {
-      return STORY_FRAMES[branchKey + '|' + lineKey] || null;
+    // A history note belongs to a line only if that line has a stop in the place it is
+    // about. Returns the route position of that stop, or -1.
+    function noteStopFor(h) {
+      const route = activeRoute();
+      const place = String(h.place || '').toLowerCase();
+      const tokens = place.split(/,|&|→|;|\band\b/).map((s) => s.trim()).filter((s) => s.length > 3);
+      const generic = ['county', 'region', 'territory', 'north', 'south', 'states'];
+      const words = place.split(/[^a-zà-ÿ]+/).filter((w) => w.length >= 5 && !generic.includes(w));
+      let hit = -1;
+      route.forEach((s, i) => {
+        const loc = String(ALL_ERAS[s.g].loc || '').toLowerCase();
+        if (tokens.some((tk) => loc.includes(tk)) || words.some((w) => loc.includes(w))) {
+          if (hit < 0 || s.y <= h.year) hit = i;
+        }
+      });
+      return hit;
     }
 
-    function buildPlayBeats() {
-      const script = framesFor(state.branch, state.activeLine);
-      if (script && script.length) return script.map((f) => f.year);
-      const years = new Set();
+    function buildBeats() {
+      const route = activeRoute();
+      if (!route.length) return [];
       const { minYear, maxYear } = getActiveTimeBounds();
-      ALL_ERAS
-        .filter((e) => e.branch === state.branch && (state.activeLine === 'ALL' || matchesLineFilter(e.lines, state.activeLine)))
-        .forEach((e) => years.add(e.s));
-      ALL_MIGRATIONS
-        .filter((m) => m.branch === state.branch && (state.activeLine === 'ALL' || matchesLineFilter(m.lines, state.activeLine)))
-        .forEach((m) => { if (Number.isFinite(m.yA)) years.add(m.yA); });
+      const beats = route.map((s, i) => ({ type: 'stop', pos: i, year: s.y }));
       ((BRANCH_META[state.branch] || {}).history || []).forEach((h) => {
-        const head = String(h.place || '').split(',')[0].toLowerCase();
-        const relevant = ALL_ERAS.some((e) => e.branch === state.branch
-          && (state.activeLine === 'ALL' || matchesLineFilter(e.lines, state.activeLine))
-          && head.length > 3 && String(e.loc).toLowerCase().includes(head));
-        if (relevant) years.add(h.year);
+        if (h.year < minYear || h.year > maxYear) return;
+        const stopPos = noteStopFor(h);
+        if (stopPos < 0) return;
+        beats.push({ type: 'note', h, year: h.year, stopPos });
       });
-      return Array.from(years).filter((y) => y >= minYear && y <= maxYear).sort((a, b) => a - b);
-    }
-
-    function captionForBeat(year) {
-      const meta = BRANCH_META[state.branch];
-      const inLine = (s) => state.activeLine === 'ALL' || matchesLineFilter(s, state.activeLine);
-      const era = ALL_ERAS.find((e) => e.branch === state.branch && e.s === year && inLine(e.lines));
-      if (era) return `${year} · ${era.loc}`;
-      const mig = ALL_MIGRATIONS.find((m) => m.branch === state.branch && m.yA === year && inLine(m.lines));
-      if (mig) return `${year} · ${mig.who}: ${mig.from} → ${mig.to}`;
-      const hist = (meta.history || []).find((h) => h.year === year);
-      if (hist) return `${year} · ${hist.title}`;
-      return `${year}`;
+      beats.sort((a, b) => (a.year - b.year) || (a.type === b.type ? ((a.pos || 0) - (b.pos || 0)) : (a.type === 'stop' ? -1 : 1)));
+      return beats;
     }
 
     function setPlayCaption(text) {
@@ -2603,42 +2473,97 @@
       el.classList.remove('hidden');
     }
 
-    function updateTimeYear(year) {
-      const { minYear, maxYear } = getActiveTimeBounds();
-      const clamped = Math.max(minYear, Math.min(maxYear, year));
-      state.maxYear = clamped;
-      state.timeFilterActive = true;
-      timeSlider.value = String(clamped);
-      timeDisplay.textContent = `Up to ${clamped} (from ${minYear})`;
-      applyFilters();
+    function showPlayYear(year) {
+      const { minYear } = getActiveTimeBounds();
+      timeSlider.value = String(year);
+      timeDisplay.textContent = `Up to ${year} (from ${minYear})`;
+    }
+
+    async function playRoute() {
+      const route = activeRoute();
+      const beats = buildBeats();
+      if (!beats.length) return;
+      const token = ++state.playToken;
+      state.isPlaying = true;
+      state.scrollDriven = false;
+      document.getElementById('play-icon').classList.add('hidden');
+      document.getElementById('pause-icon').classList.remove('hidden');
+      [map, americasMap, europeMap].forEach((m) => { if (m) m.closePopup(); });
+
+      // Resume after the last stop already on the map; otherwise start from the top.
+      let start = 0;
+      if (state.routePos !== null && state.routePos < route.length - 1) {
+        const next = beats.findIndex((b) => b.type === 'stop' && b.pos > state.routePos);
+        if (next > 0) start = next;
+      }
+      if (start === 0) {
+        state.routePos = 0;
+        state.sliderYear = null;
+        state.timeFilterActive = true;
+        applyFilters();
+        refitToActiveLine();
+      }
+
+      for (let i = start; i < beats.length; i++) {
+        if (token !== state.playToken) return;
+        const beat = beats[i];
+        showPlayYear(beat.year);
+
+        if (beat.type === 'note') {
+          setPlayCaption(`${beat.year} · ${beat.h.title}`);
+          // Only look at the place if this line has already reached its stop there.
+          if (beat.stopPos <= state.routePos) {
+            const era = ALL_ERAS[route[beat.stopPos].g];
+            const moved = moveCamera(era, null, true);
+            if (moved && !(await wait(moved, token))) return;
+          }
+          if (!(await wait(2000, token))) return;
+          continue;
+        }
+
+        const stop = route[beat.pos];
+        const era = ALL_ERAS[stop.g];
+        const hop = hopAtPos(beat.pos);
+        const localIdx = localIdxOfRoutePos(beat.pos);
+        if (localIdx >= 0) highlightEra(localIdx, 'center');
+
+        if (!hop) {
+          setPlayCaption(`${beat.year} · ${era.loc}`);
+          state.routePos = beat.pos;
+          applyFilters();
+          const moved = moveCamera(era, null, true);
+          if (moved && !(await wait(moved, token))) return;
+          if (!(await wait(1500, token))) return;
+          continue;
+        }
+
+        setPlayCaption(`${beat.year} · ${hop.from} → ${hop.to}`);
+        collapseHop(hop);
+        state.routePos = beat.pos;
+        applyFilters();
+        const moved = moveCamera(era, hop, true);           // frame first...
+        if (moved && !(await wait(moved + 120, token))) return;
+        if (!(await drawHop(hop, token))) return;           // ...then draw with the camera still
+        if (!(await wait(1100, token))) return;
+      }
+      if (token === state.playToken) finishPlayback();
     }
 
     function stopTimeline() {
+      state.playToken = (state.playToken || 0) + 1;         // cancels any step in flight
       state.isPlaying = false;
-      clearInterval(state.playTimer);
-      if (state.hopTimer) { clearInterval(state.hopTimer); state.hopTimer = null; }
-      state.animatingHopId = null;
-      compactArcPolylines.forEach((p) => {
-        if (p._fullCoords && p._map) p.setLatLngs(p._fullCoords);
-      });
-      arcPolylines.forEach((p) => {
-        if (p._fullCoords && p._map) p.setLatLngs(p._fullCoords);
-      });
-      document.querySelectorAll('#atlantic-bridge-svg path').forEach((path) => {
-        path.style.strokeDasharray = '';
-        path.style.strokeDashoffset = '';
-      });
-      document.getElementById('play-icon').classList.remove('hidden');
-      document.getElementById('pause-icon').classList.add('hidden');
+      finalizeHops();
+      const playIcon = document.getElementById('play-icon');
+      const pauseIcon = document.getElementById('pause-icon');
+      if (playIcon) playIcon.classList.remove('hidden');
+      if (pauseIcon) pauseIcon.classList.add('hidden');
     }
 
-    // Reaching the end of the run puts the map back to every year, so the sidebar and
-    // the routes are not left stranded showing a single stop.
+    // The end of the run shows the whole line again, framed, with nothing left filtered.
     function finishPlayback() {
       stopTimeline();
-      state.timeFilterActive = false;
-      syncTimeBounds();
-      applyFilters();
+      setRoutePos(null);
+      refitToActiveLine();
       setPlayCaption("Play automatically starts at this branch's earliest year");
     }
 
@@ -2677,61 +2602,40 @@
     });
 
     document.getElementById('scroll-sync-toggle').addEventListener('change', (e) => {
+      stopTimeline();
       state.scrollSync = e.target.checked;
       state.scrollDriven = false;
-      applyFilters();
+      setRoutePos(null);
     });
     document.getElementById('reset-overview-btn').addEventListener('click', () => {
-      if (state.mapLayout === 'compact') fitCompactContinents();
-      else map.flyTo(OVERVIEW_CENTER, OVERVIEW_ZOOM, { duration: 1.0 });
+      stopTimeline();
+      state.scrollDriven = false;
+      setRoutePos(null);
+      refitToActiveLine();
     });
 
     timeSlider.addEventListener('input', (e) => {
       stopTimeline();
-      updateTimeYear(parseInt(e.target.value, 10));
+      state.scrollDriven = false;
+      const year = parseInt(e.target.value, 10);
+      const route = activeRoute();
+      let pos = 0;
+      route.forEach((s, i) => { if (s.y <= year) pos = i; });
+      setRoutePos(pos, year);
     });
 
     document.getElementById('play-pause-btn').addEventListener('click', () => {
       if (state.isPlaying) { stopTimeline(); return; }
-      const { minYear, maxYear } = getActiveTimeBounds();
-      state.isPlaying = true;
-      document.getElementById('play-icon').classList.add('hidden');
-      document.getElementById('pause-icon').classList.remove('hidden');
-      lastPlayFit = { lat: null, lng: null, z: 0 };
-      state.playBeats = buildPlayBeats();
-      state.playStep = 0;
-      if (state.playBeats.length) {
-        const resumeAt = state.timeFilterActive
-          ? state.playBeats.findIndex((y) => y >= state.maxYear)
-          : 0;
-        state.playStep = Math.max(0, resumeAt);
-        const first = state.playBeats[state.playStep];
-        updateTimeYear(first);
-        setPlayCaption(captionForBeat(first));
-        focusBeat(first);
-      }
-      if (!state.playBeats || state.playBeats.length <= 1) return;   // a single frame just holds
-      state.playTimer = setInterval(() => {
-        try {
-          if (!state.playBeats || !state.playBeats.length) { finishPlayback(); return; }
-          state.playStep += 1;
-          if (state.playStep >= state.playBeats.length) { finishPlayback(); return; }
-          const year = state.playBeats[state.playStep];
-          updateTimeYear(year);
-          setPlayCaption(captionForBeat(year));
-          focusBeat(year);
-        } catch (err) {
-          console.warn('Playback step skipped:', err);
-          finishPlayback();
-        }
-      }, 1600);
+      playRoute().catch((err) => {
+        console.warn('Playback stopped:', err);
+        finishPlayback();
+      });
     });
 
     document.getElementById('show-all-years-btn').addEventListener('click', () => {
       stopTimeline();
-      state.timeFilterActive = false;
-      syncTimeBounds();
-      applyFilters();
+      state.scrollDriven = false;
+      setRoutePos(null);
     });
 
     // Local Photo Loaders
@@ -2773,7 +2677,7 @@
       if (state.mapLayout === 'compact') {
         americasMap.invalidateSize();
         europeMap.invalidateSize();
-        if (state.compactLocked) fitCompactContinents();
+        if (state.compactLocked) refitToActiveLine();
         else renderAtlanticBridge();
       } else {
         map.invalidateSize();
@@ -2825,7 +2729,7 @@
     buildBranchExperience(startBranch);
     setTimeout(() => {
       [map, americasMap, europeMap].forEach((m) => { if (m) m.invalidateSize(); });
-      if (state.mapLayout === 'compact' && state.compactLocked) fitCompactContinents();
+      if (state.mapLayout === 'compact' && state.compactLocked) refitToActiveLine();
       renderAtlanticBridge();
     }, 450);
 
