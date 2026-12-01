@@ -1332,6 +1332,7 @@
         requestAnimationFrame(() => fitChartToViewport(true));
       }
       applyVisualStates();
+      syncSectionLinks();
     }
     // The four family lines start at the four grandparents.
     const BRANCH_ROOT = { Georgeson: 4, Rosenow: 5, Hiam: 6, Berg: 7 };
@@ -1340,7 +1341,11 @@
     }
     // The StoryMap and Timeline links carry the family line that is showing here.
     function syncSectionLinks() {
-      const key = branchOfRoot();
+      // the line showing on the wheel: the one it is fanned out to (at any depth), or
+      // failing that the line of the person whose card is open
+      const pick = state.rootAhn >= 4 ? state.rootAhn : (state.selectedAhn && state.selectedAhn >= 4 ? state.selectedAhn : 0);
+      const named = pick ? getBranchForSlot(pick) : null;
+      const key = named && BRANCH_ROOT[named] ? named : null;
       const q = key ? 'branch=' + key.toLowerCase() : '';
       const links = document.querySelectorAll('nav.site-nav a.site-tab');
       if (links[0]) links[0].href = 'storymap.html' + (q ? '?' + q : '');
@@ -1387,6 +1392,7 @@
       }
       renderDossier(ahn);
       applyVisualStates();
+      syncSectionLinks();
       if (openMobile) {
         document.getElementById('dossier-panel').classList.remove('translate-x-full');
       }
