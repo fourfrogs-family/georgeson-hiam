@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Family Ancestry Archive: Georgeson, Rosenow, Hiam &amp; Berg</title>
+<meta name="description" content="An interactive family wheel and migration StoryMap for the Georgeson, Rosenow, Hiam and Berg families." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+<style>
+  :root { --parchment:#F9F7F2; --paper:#FFFFFF; --ink:#1E2421; --muted:#57605B; --hair:#E5DFD3;
+          --georgeson:#3B5B8C; --rosenow:#7A3E5C; --hiam:#2E5E4E; --berg:#8C5A2B; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--parchment); color: var(--ink); font-family: Inter, system-ui, sans-serif; line-height: 1.55; }
+  a { color: inherit; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  header.top { padding: 72px 0 40px; text-align: center; }
+  .stripe { display: flex; justify-content: center; gap: 6px; margin-bottom: 26px; }
+  .stripe span { width: 44px; height: 6px; border-radius: 3px; }
+  h1 { font-family: "Playfair Display", Georgia, serif; font-weight: 700; font-size: clamp(2.2rem, 6vw, 3.6rem); line-height: 1.1; margin: 0 0 14px; letter-spacing: -0.01em; text-wrap: balance; }
+  .lede { font-size: 1.08rem; color: var(--muted); max-width: 40rem; margin: 0 auto; text-wrap: pretty; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; padding: 12px 0 28px; }
+  .card { background: var(--paper); border: 1px solid var(--hair); border-radius: 16px; padding: 28px; display: flex; flex-direction: column; text-decoration: none;
+          transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+  .card:hover, .card:focus-visible { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(30,36,33,.10); border-color: #cfc7b8; outline: none; }
+  .card svg { width: 100%; height: 150px; margin-bottom: 18px; }
+  .eyebrow { font-size: .7rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .card h2 { font-family: "Playfair Display", Georgia, serif; font-size: 1.65rem; margin: 4px 0 8px; }
+  .card p { margin: 0 0 18px; color: var(--muted); font-size: .96rem; flex: 1; }
+  .go { font-weight: 600; font-size: .95rem; }
+  .go::after { content: " \2192"; }
+  section.sides { padding: 14px 0 20px; }
+  section.sides h3 { font-family: "Playfair Display", Georgia, serif; font-size: 1.3rem; margin: 0 0 4px; text-align: center; }
+  section.sides > p { text-align: center; color: var(--muted); margin: 0 0 18px; font-size: .95rem; }
+  .sidegrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+  .side { background: var(--paper); border: 1px solid var(--hair); border-left: 6px solid var(--c); border-radius: 12px; padding: 16px 18px; text-decoration: none; transition: box-shadow .18s ease; }
+  .side:hover, .side:focus-visible { box-shadow: 0 8px 22px rgba(30,36,33,.09); outline: none; }
+  .side b { display: block; font-family: "Playfair Display", Georgia, serif; font-size: 1.15rem; color: var(--c); }
+  .side span { font-size: .84rem; color: var(--muted); }
+  footer { text-align: center; color: var(--muted); font-size: .84rem; padding: 34px 0 56px; border-top: 1px solid var(--hair); margin-top: 26px; }
+  @media (prefers-reduced-motion: reduce) { .card, .side { transition: none; } .card:hover { transform: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="stripe" aria-hidden="true"><span style="background:var(--georgeson)"></span><span style="background:var(--rosenow)"></span><span style="background:var(--hiam)"></span><span style="background:var(--berg)"></span></div>
+    <h1>Family Ancestry Archive</h1>
+    <p class="lede">Seven generations of the Georgeson, Rosenow, Hiam and Berg families: who they were, where they lived, and how they got here. This is a living archive, and it grows as new records turn up.</p>
+  </header>
+
+  <main>
+    <div class="cards">
+      <a class="card" href="wheel.html">
+        <svg viewBox="0 0 300 150" aria-hidden="true">
+          <g transform="translate(150,146)">
+            <path d="M-140,0 A140,140 0 0 1 -99,-99 L-71,-71 A100,100 0 0 0 -100,0 Z" fill="#3B5B8C" opacity=".55"/>
+            <path d="M-99,-99 A140,140 0 0 1 0,-140 L0,-100 A100,100 0 0 0 -71,-71 Z" fill="#7A3E5C" opacity=".55"/>
+            <path d="M0,-140 A140,140 0 0 1 99,-99 L71,-71 A100,100 0 0 0 0,-100 Z" fill="#2E5E4E" opacity=".55"/>
+            <path d="M99,-99 A140,140 0 0 1 140,0 L100,0 A100,100 0 0 0 71,-71 Z" fill="#8C5A2B" opacity=".55"/>
+            <path d="M-96,0 A96,96 0 0 1 -68,-68 L-42,-42 A60,60 0 0 0 -60,0 Z" fill="#3B5B8C" opacity=".8"/>
+            <path d="M-68,-68 A96,96 0 0 1 0,-96 L0,-60 A60,60 0 0 0 -42,-42 Z" fill="#7A3E5C" opacity=".8"/>
+            <path d="M0,-96 A96,96 0 0 1 68,-68 L42,-42 A60,60 0 0 0 0,-60 Z" fill="#2E5E4E" opacity=".8"/>
+            <path d="M68,-68 A96,96 0 0 1 96,0 L60,0 A60,60 0 0 0 42,-42 Z" fill="#8C5A2B" opacity=".8"/>
+            <path d="M-56,0 A56,56 0 0 1 56,0 Z" fill="#EAE4D8"/>
+          </g>
+        </svg>
+        <span class="eyebrow">Who they were</span>
+        <h2>The Family Wheel</h2>
+        <p>An interactive fan chart of every known ancestor. Click any name for their page: dates, places, a life map, source records and photos. Switch to the full wheel, spin it, or search by name.</p>
+        <span class="go">Open the wheel</span>
+      </a>
+
+      <a class="card" href="storymap.html">
+        <svg viewBox="0 0 300 150" aria-hidden="true">
+          <rect x="0" y="6" width="300" height="138" rx="12" fill="#EEF1F1"/>
+          <path d="M18,58 q20,-26 52,-18 q22,6 40,-4 q8,22 -6,44 q-22,26 -56,18 q-26,-8 -30,-40 Z" fill="#DCE3DD"/>
+          <path d="M196,40 q26,-16 58,-6 q26,10 30,36 q-6,28 -36,34 q-34,6 -52,-16 q-12,-22 0,-48 Z" fill="#DCE3DD"/>
+          <path d="M232,62 Q150,-6 78,74" fill="none" stroke="#2E5E4E" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M248,86 Q160,24 92,96" fill="none" stroke="#8C5A2B" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M222,84 Q150,40 60,92" fill="none" stroke="#7A3E5C" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 6"/>
+          <path d="M212,56 Q140,10 52,66" fill="none" stroke="#3B5B8C" stroke-width="2.5" stroke-linecap="round"/>
+          <g stroke="#fff" stroke-width="2"><circle cx="232" cy="62" r="6" fill="#2E5E4E"/><circle cx="78" cy="74" r="6" fill="#2E5E4E"/><circle cx="248" cy="86" r="6" fill="#8C5A2B"/><circle cx="92" cy="96" r="6" fill="#8C5A2B"/><circle cx="222" cy="84" r="6" fill="#7A3E5C"/><circle cx="60" cy="92" r="6" fill="#7A3E5C"/><circle cx="212" cy="56" r="6" fill="#3B5B8C"/><circle cx="52" cy="66" r="6" fill="#3B5B8C"/></g>
+        </svg>
+        <span class="eyebrow">How they got here</span>
+        <h2>The StoryMap</h2>
+        <p>The journeys, told place by place on a map: from Danish islands, Norwegian fjords, the Volga steppe, Sweden, Bohemia and Berlin to the American Midwest and beyond. Includes a timeline for each branch.</p>
+        <span class="go">Open the StoryMap</span>
+      </a>
+    </div>
+
+    <section class="sides" aria-labelledby="sides-h">
+      <h3 id="sides-h">Jump straight to your side of the family</h3>
+      <p>Each link opens the StoryMap on one grandparent's branch.</p>
+      <div class="sidegrid">
+        <a class="side" style="--c:var(--georgeson)" href="storymap.html?branch=georgeson"><b>Georgeson</b><span>Georgeson &bull; Dailey &bull; Dain &bull; Hoisington</span></a>
+        <a class="side" style="--c:var(--rosenow)" href="storymap.html?branch=rosenow"><b>Rosenow</b><span>Rosenow &bull; M&uuml;ller &bull; Raimann</span></a>
+        <a class="side" style="--c:var(--hiam)" href="storymap.html?branch=hiam"><b>Hiam</b><span>Hiam &bull; Lee &bull; Moldrem &bull; Wunder</span></a>
+        <a class="side" style="--c:var(--berg)" href="storymap.html?branch=berg"><b>Berg</b><span>Berg &bull; Aronson &bull; Zbytovsky &bull; Jung</span></a>
+      </div>
+    </section>
+  </main>
+
+  <footer>A work in progress. Some links between generations are proven and some are still probable; each ancestor's page says which.</footer>
+</div>
+</body>
+</html>
