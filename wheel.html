@@ -166,17 +166,7 @@
             <h1 class="font-serif text-lg lg:text-xl font-semibold tracking-tight text-ink leading-tight">
               <a href="index.html" class="hover:underline" title="Back to the archive home page">Family Ancestry Archive</a>
             </h1>
-            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#F3EFE6] text-muted border border-hairline" title="Generations 1–2 and living individuals are masked as Private">
-              <svg class="w-3 h-3 text-muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-              </svg>
-              Living Hidden
-            </span>
           </div>
-          <p class="text-[11px] text-muted tracking-wide uppercase mt-0.5 hidden sm:block">
-            Radial Fan Chart &bull; Ahnentafel #1&ndash;#127 &bull; Archival Dossiers
-          </p>
         </div>
       </div>
 
@@ -420,7 +410,8 @@
       lightboxIndex: 0,
       lifeBasemap: 'Topographic',
       rotation: 0,           // degrees, used by the 360° wheel
-      rootAhn: 1             // the person at the centre of the wheel (1 = the whole family)
+      rootAhn: 1,            // the person at the centre of the wheel (1 = the whole family)
+      multiFilter: new Set() // two or three family lines picked together on the Timeline: the others are dimmed
     };
 
     // =========================================================================
@@ -1144,6 +1135,9 @@
           }
         }
 
+        // 1b. Several family lines picked together
+        if (state.multiFilter.size && getGen(d.ahn) >= 3 && !state.multiFilter.has(d.branch)) dimmed = true;
+
         // 2. Search filter dimming
         if (hasSearch && !state.searchMatches.has(d.ahn)) {
           dimmed = true;
@@ -1174,6 +1168,7 @@
             if (!p || (p.country || 'Unknown') !== state.activeFilter) dimmed = true;
           }
         }
+        if (state.multiFilter.size && getGen(ahn) >= 3 && !state.multiFilter.has(getBranchForSlot(ahn))) dimmed = true;
         if (hasSearch && !state.searchMatches.has(ahn)) dimmed = true;
         if (lineageSet && !lineageSet.has(ahn)) dimmed = true;
 
@@ -1255,7 +1250,7 @@
       if (state.colorMode === 'branch') {
         Object.keys(BRANCHES).forEach(key => {
           const b = BRANCHES[key];
-          const isActive = state.activeFilter === key;
+          const isActive = state.activeFilter === key || state.multiFilter.has(key);
           const btn = document.createElement('button');
           btn.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] border transition-all ${
             isActive
@@ -1269,7 +1264,9 @@
             <span class="hidden xl:inline ${isActive ? 'text-parchment/80' : 'text-muted'} text-[10px]">— ${b.surnames}</span>
           `;
           btn.addEventListener('click', () => {
-            centreWheelOn(state.activeFilter === key ? 1 : BRANCH_ROOT[key], false);
+            const hadSeveral = state.multiFilter.size > 0;
+            state.multiFilter = new Set();
+            centreWheelOn(!hadSeveral && state.activeFilter === key ? 1 : BRANCH_ROOT[key], false);
           });
           container.appendChild(btn);
         });
@@ -1354,6 +1351,11 @@
     function updateRootBanner() {
       const el = document.getElementById('root-banner');
       if (!el) return;
+      if (state.rootAhn === 1 && state.multiFilter.size) {
+        document.getElementById('root-banner-text').innerHTML = `Showing <strong class="font-semibold text-ink">${[...state.multiFilter].join(' + ')}</strong> from the Timeline`;
+        el.classList.remove('hidden');
+        return;
+      }
       if (state.rootAhn === 1) { el.classList.add('hidden'); return; }
       const q = ANCESTORS[state.rootAhn];
       const who = !q ? 'this ancestor' : (q.private ? (q.rel || 'a living relative') : q.name);
@@ -1361,8 +1363,9 @@
       el.classList.remove('hidden');
     }
     // Put any ancestor at the centre: their own fan then runs as far back as the Depth setting.
-    function centreWheelOn(ahn, openCard = true) {
+    function centreWheelOn(ahn, openCard = true, keepSeveral = false) {
       state.rootAhn = ahn && ahn >= 1 ? ahn : 1;
+      if (!keepSeveral) state.multiFilter = new Set();
       state.activeFilter = state.colorMode === 'branch' ? branchOfRoot() : null;
       hoveredAhn = null;
       renderLegend();
@@ -1949,6 +1952,15 @@
       renderChart();
       const startBranch = Object.keys(BRANCH_ROOT).find(k => k.toLowerCase() === (new URLSearchParams(location.search).get('branch') || '').toLowerCase());
       if (startBranch) centreWheelOn(BRANCH_ROOT[startBranch], false);
+      // two or three lines chosen together on the Timeline: keep the whole fan, dim the rest
+      const several = (new URLSearchParams(location.search).get('branches') || '').split(',')
+        .map(x => Object.keys(BRANCH_ROOT).find(k => k.toLowerCase() === x.trim().toLowerCase())).filter(Boolean);
+      if (!startBranch && several.length >= 2 && several.length < Object.keys(BRANCH_ROOT).length) {
+        state.multiFilter = new Set(several);
+        renderLegend();
+        applyVisualStates();
+        updateRootBanner();
+      }
       syncSectionLinks();
       fitChartToViewport(false);
     });
