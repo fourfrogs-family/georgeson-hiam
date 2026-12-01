@@ -191,6 +191,8 @@
             <option value="5">5 Generations</option>
             <option value="6">6 Generations</option>
             <option value="7" selected>7 Generations</option>
+            <option value="8">8 Generations</option>
+            <option value="9">9 Generations</option>
           </select>
         </div>
 
@@ -522,7 +524,7 @@
     }
 
     // Generation navigator: the line from this person down to the centre, plus previous/next person in the same generation
-    function genNavHtml(ahn) {
+    function genNavParts(ahn) {
       const gen = getGen(ahn);
       const chain = [];
       for (let n = ahn; n >= 1; n = Math.floor(n / 2)) chain.unshift(n);
@@ -547,22 +549,16 @@
       const stepBtn = (label, target, title) => target
         ? `<button onclick="selectAncestor(${target}, true)" title="${escapeHtml(title)}" class="px-2 py-1 rounded border border-hairline bg-paper hover:border-ink/50 text-[10px] font-medium text-ink">${label}</button>`
         : `<span class="px-2 py-1 rounded border border-hairline/50 text-[10px] text-muted/50">${label}</span>`;
-      return `
-        <div class="rounded-lg border border-hairline bg-parchment/50 p-2.5 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] uppercase tracking-widest font-semibold text-muted">Generations</span>
-            <span class="text-[10px] text-muted">Line back to the centre</span>
-          </div>
-          <div class="flex flex-wrap items-center gap-1">${chips}</div>
-          <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-hairline/70">
-            ${stepBtn('&larr; Gen ' + (gen - 1), ahn > 1 ? Math.floor(ahn / 2) : null, 'Child, one generation toward the centre')}
-            ${stepBtn('Gen ' + (gen + 1) + ' father &rarr;', father, 'Father, one generation back')}
-            ${stepBtn('Gen ' + (gen + 1) + ' mother &rarr;', mother, 'Mother, one generation back')}
-            <span class="flex-1"></span>
-            ${stepBtn('&lsaquo; Prev', prev, prev ? 'Previous person in generation ' + gen + ': ' + chipName(prev) : '')}
-            ${stepBtn('Next &rsaquo;', next, next ? 'Next person in generation ' + gen + ': ' + chipName(next) : '')}
-          </div>
-        </div>`;
+      const nameBtn = (target, text, title) => target
+        ? `<button onclick="selectAncestor(${target}, true)" title="${escapeHtml(title)}" class="max-w-[46%] truncate px-2 py-1 rounded border border-hairline bg-paper hover:border-ink/50 text-[10px] font-medium text-ink">${text}</button>`
+        : '';
+      const sameGen = (prev || next) ? `
+        <div class="flex items-center justify-between gap-2 mt-2.5 pt-2 border-t border-hairline/70">
+          ${nameBtn(prev, '&lsaquo; ' + escapeHtml(chipName(prev)), 'Previous person in generation ' + gen)}
+          <span class="text-[10px] text-muted shrink-0">Generation ${gen}</span>
+          ${nameBtn(next, escapeHtml(chipName(next)) + ' &rsaquo;', 'Next person in generation ' + gen)}
+        </div>` : '';
+      return { chips, sameGen };
     }
 
     let lifeMap = null;
@@ -751,6 +747,8 @@
     function getRingRadii(maxGen) {
       if (maxGen === 5) return [0, 56, 126, 212, 316, 445];
       if (maxGen === 6) return [0, 50, 110, 178, 256, 350, 455];
+      if (maxGen === 8) return [0, 38, 80, 126, 178, 236, 300, 374, 460];
+      if (maxGen >= 9) return [0, 34, 70, 110, 154, 202, 254, 312, 380, 460];
       return [0, 44, 94, 150, 214, 286, 368, 460];
     }
 
@@ -969,7 +967,10 @@
           }
 
           const ringDepth = d.outerR - d.innerR;
-          const fontSize = d.gen === 4 ? 9.2 : d.gen === 5 ? 8.4 : d.gen === 6 ? 7.6 : 6.7;
+          const baseFont = d.gen === 4 ? 9.2 : d.gen === 5 ? 8.4 : d.gen === 6 ? 7.6 : d.gen === 7 ? 6.7 : d.gen === 8 ? 5.8 : 5.2;
+          // never taller than the wedge is wide
+          const wedgeW = (d.endAngle - d.startAngle) * rMid;
+          const fontSize = Math.max(3.6, Math.min(baseFont, wedgeW * 0.82));
           const maxChars = Math.max(8, Math.floor((ringDepth - 10) / (fontSize * 0.54)));
           const label = truncateLabel(shortDisplayName(p, d.gen), maxChars);
 
@@ -1299,6 +1300,26 @@
         `;
       }
 
+      // One navigation block: the line back to the centre, child and parents, and the
+      // neighbours in the same generation.
+      const navParts = genNavParts(ahn);
+      const treeNavHtml = (showChild, showParents) => `
+        <div class="pt-4 border-t border-hairline">
+          <div class="flex items-center justify-between mb-2">
+            <div class="text-[10px] uppercase tracking-widest font-semibold text-muted">Tree Navigation</div>
+            <span class="text-[10px] text-muted">Line back to the centre</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1 mb-2.5">${navParts.chips}</div>
+          <div class="space-y-2">
+            ${showChild && ahn > 1 ? navBtnHtml('Child (Inward)', childAhn, childP, 'in') : ''}
+            ${showParents ? `<div class="grid grid-cols-2 gap-2">
+              ${navBtnHtml('Father', fatherAhn, fatherP, 'out')}
+              ${navBtnHtml('Mother', motherAhn, motherP, 'out')}
+            </div>` : ''}
+          </div>
+          ${navParts.sameGen}
+        </div>`;
+
       // CASE A: Research Gap / Unknown Ancestor
       if (!p) {
         container.innerHTML = `
@@ -1308,7 +1329,6 @@
               <span class="px-2 py-0.5 rounded bg-parchment border border-hairline text-[11px] text-muted">${escapeHtml(getGenerationLabel(gen, ahn % 2 === 0 ? 'M' : 'F'))}</span>
               ${branchObj ? `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium text-white" style="background:${branchObj.color}">${branchObj.name}</span>` : ''}
             </div>
-            ${genNavHtml(ahn)}
 
             <div class="p-4 rounded-lg border border-dashed border-[#C5BDB0] bg-parchment/70">
               <div class="text-[10px] uppercase tracking-widest font-semibold text-muted">Open Research Gap</div>
@@ -1318,12 +1338,7 @@
               </p>
             </div>
 
-            <div class="pt-2 border-t border-hairline">
-              <div class="text-[10px] uppercase tracking-widest font-semibold text-muted mb-2">Tree Navigation</div>
-              <div class="space-y-2">
-                ${navBtnHtml('Child (Inward)', childAhn, childP, 'in')}
-              </div>
-            </div>
+            ${treeNavHtml(true, false)}
           </div>
         `;
         return;
@@ -1338,7 +1353,6 @@
               <span class="px-2 py-0.5 rounded bg-parchment border border-hairline text-[11px] text-muted">Generation ${gen}</span>
               ${branchObj ? `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium text-white" style="background:${branchObj.color}">${branchObj.name}</span>` : ''}
             </div>
-            ${genNavHtml(ahn)}
 
             <div class="p-4 rounded-lg border border-hairline bg-parchment">
               <div class="flex items-center gap-2 text-muted text-xs font-medium">
@@ -1354,16 +1368,7 @@
               </p>
             </div>
 
-            <div class="pt-2 border-t border-hairline">
-              <div class="text-[10px] uppercase tracking-widest font-semibold text-muted mb-2">Tree Navigation</div>
-              <div class="space-y-2">
-                ${ahn > 1 ? navBtnHtml('Child (Inward)', childAhn, childP, 'in') : ''}
-                <div class="grid grid-cols-2 gap-2">
-                  ${navBtnHtml('Father', fatherAhn, fatherP, 'out')}
-                  ${navBtnHtml('Mother', motherAhn, motherP, 'out')}
-                </div>
-              </div>
-            </div>
+            ${treeNavHtml(true, true)}
           </div>
         `;
         return;
@@ -1409,6 +1414,9 @@
       // Images gallery HTML
       let imagesHtml = '';
       const imgs = getImages(p);
+      // A portrait that is public comes first; a family-only one is used if that is all there is.
+      let portraitIdx = imgs.findIndex(im => im.type === 'Portrait' && !im.family);
+      if (portraitIdx < 0) portraitIdx = imgs.findIndex(im => im.type === 'Portrait');
       if (imgs.length > 0) {
         const thumbs = imgs.map((img, idx) => `
           <button
@@ -1484,7 +1492,6 @@
             ${p.country && p.country !== 'Unknown' ? `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-parchment border border-hairline text-[11px] text-ink"><span class="w-2 h-2 rounded-full" style="background:${cObj.color}"></span>${escapeHtml(cObj.label)}</span>` : ''}
             ${uncertaintyBadgeHtml}
           </div>
-          ${genNavHtml(ahn)}
 
           ${gen > state.maxGen ? `
             <div class="px-3 py-2 rounded-md bg-parchment border border-hairline text-[11px] text-muted flex items-center justify-between">
@@ -1493,12 +1500,18 @@
             </div>
           ` : ''}
 
-          <!-- Name & Visually Separate Lifespan -->
-          <div>
+          <!-- Portrait (when there is one), Name & Visually Separate Lifespan -->
+          <div class="flex items-start gap-3.5">
+          ${portraitIdx >= 0 ? `
+            <button onclick="openLightbox(${ahn}, ${portraitIdx})" title="${escapeHtml(imgs[portraitIdx].title)}" class="shrink-0 w-[84px] h-[104px] rounded-md overflow-hidden border border-hairline bg-[#ECE7DC] hover:border-ink transition-colors focus:outline-none">
+              <img src="${escapeHtml(imgs[portraitIdx].url)}" alt="${escapeHtml(imgs[portraitIdx].title)}" onerror="this.closest('button').remove()" class="w-full h-full object-cover" />
+            </button>` : ''}
+          <div class="min-w-0 flex-1">
             <h2 class="font-serif text-2xl font-semibold text-ink leading-snug">${escapeHtml(p.name)}</h2>
             ${p.otherNames ? `<div class="text-xs text-muted italic mt-0.5">Also recorded as: ${escapeHtml(p.otherNames)}</div>` : ''}
             ${p.lifespan ? `<div class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-parchment border border-hairline text-xs font-medium text-ink tracking-wide">${escapeHtml(p.lifespan)}</div>` : ''}
             ${branchObj ? `<div class="text-[11px] text-muted mt-2 tracking-wide">${branchObj.surnames}</div>` : ''}
+          </div>
           </div>
 
           <!-- Vital Facts Card -->
@@ -1512,6 +1525,9 @@
               `).join('')}
             </div>
           ` : ''}
+
+          <!-- Tree Navigation (with the generation line) -->
+          ${treeNavHtml(true, true)}
 
           <!-- Life Map -->
           ${lifeStops.length > 0 ? `
@@ -1555,18 +1571,6 @@
               <span class="font-semibold text-ink">Research Note (${escapeHtml(p.uncertainty)}):</span> ${escapeHtml(p.proofNote)}
             </div>
           ` : ''}
-
-          <!-- Parent / Child Tree Navigation -->
-          <div class="pt-4 border-t border-hairline">
-            <div class="text-[10px] uppercase tracking-widest font-semibold text-muted mb-2">Tree Navigation</div>
-            <div class="space-y-2">
-              ${navBtnHtml('Child (Inward)', childAhn, childP, 'in')}
-              <div class="grid grid-cols-2 gap-2">
-                ${navBtnHtml('Father', fatherAhn, fatherP, 'out')}
-                ${navBtnHtml('Mother', motherAhn, motherP, 'out')}
-              </div>
-            </div>
-          </div>
 
           <!-- Archival GitHub Images -->
           ${imagesHtml}
