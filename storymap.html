@@ -216,8 +216,9 @@
 
   <!-- TOP NAVIGATION BAR: 4-Branch Switcher + View Mode Tabs -->
   <header class="bg-parchment border-b border-hairline px-4 lg:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 z-30 shrink-0">
-    <!-- Active Branch Emblem & Subtitle -->
+    <!-- Home link, Active Branch Emblem & Subtitle -->
     <div class="flex items-center gap-3">
+      <a href="index.html" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-hairline bg-white text-xs font-semibold text-ink hover:border-ink transition" title="Back to the archive home page">&larr; Home</a>
       <div id="branch-emblem" class="w-8 h-8 rounded-lg bg-branch text-parchment flex items-center justify-center font-serif font-bold text-lg shadow-sm shrink-0 transition-colors">
         B
       </div>
@@ -229,10 +230,6 @@
           <span id="branch-years" class="text-[11px] font-semibold text-inkMuted bg-parchmentDark border border-hairline px-2 py-0.5 rounded-full">
             1789–1980
           </span>
-          <nav class="flex items-center gap-1 text-[11px] font-medium ml-1" aria-label="Site">
-            <a href="index.html" class="px-2 py-0.5 rounded-full border border-hairline bg-white text-inkMuted hover:text-ink hover:border-ink">Home</a>
-            <a href="wheel.html" class="px-2 py-0.5 rounded-full border border-hairline bg-white text-inkMuted hover:text-ink hover:border-ink">Family Wheel</a>
-          </nav>
         </div>
         <div id="branch-subtitle" class="text-[11px] sm:text-xs text-inkMuted mt-0.5 leading-tight">
           Berg &bull; Aronson &bull; Zbytovsky &bull; Jung
@@ -260,13 +257,14 @@
       </button>
     </div>
 
-    <!-- View Mode Switcher: Sidecar & Map vs. Timeline Block -->
-    <nav class="flex items-center gap-1 bg-parchmentDark p-1 rounded-full border border-hairline" aria-label="View Mode">
+    <!-- Site sections: Wheel, StoryMap, Timeline -->
+    <nav class="flex items-center gap-1 bg-parchmentDark p-1 rounded-full border border-hairline" aria-label="Sections">
+      <a href="wheel.html" class="mode-tab px-3 py-1.5 rounded-full text-xs font-medium text-inkMuted hover:text-ink transition">Wheel</a>
       <button type="button" id="tab-storymap" class="mode-tab px-3 py-1.5 rounded-full text-xs font-semibold bg-branch text-white shadow-sm transition">
-        Sidecar &amp; Map
+        StoryMap
       </button>
       <button type="button" id="tab-timeline" class="mode-tab px-3 py-1.5 rounded-full text-xs font-medium text-inkMuted hover:text-ink transition">
-        Timeline Block
+        Timeline
       </button>
     </nav>
   </header>
@@ -1255,6 +1253,104 @@
     }
     function paneFor(lng) { return isAmericasLng(lng) ? americasMap : europeMap; }
 
+    // ---- Ocean crossings follow the sea, port to port ------------------------------
+    // A crossing is drawn: home -> port of departure -> the North Atlantic shipping lane
+    // (well south of Iceland and Greenland) -> port of arrival -> new home.
+    // CROSSINGS records only what a passenger list or other record documents. Where a
+    // port is not documented the line still follows the lane, but it is drawn fainter
+    // and its popup says so. Key: "branch|line|g" where g is the American stop.
+    const PORTS = {
+      'Hamburg': [53.545, 9.97], 'Bremen': [53.54, 8.58],
+      'New York': [40.70, -74.02], 'Boston': [42.36, -71.04], 'Quebec': [46.81, -71.20]
+    };
+    // open-water waypoints from each port out to the lane, and from the lane in to each port
+    const PORT_EXIT = {
+      'Hamburg': [[53.95, 8.4], [53.3, 4.2], [51.05, 1.45], [50.2, -1.6], [49.6, -5.3]],
+      'Bremen': [[53.95, 7.9], [53.3, 4.2], [51.05, 1.45], [50.2, -1.6], [49.6, -5.3]]
+    };
+    const PORT_APPROACH = {
+      'Quebec': [[46.5, -55.5], [47.55, -59.8], [48.8, -63.3], [49.5, -66.5], [48.75, -68.6], [47.5, -70.2]],
+      'New York': [[44.3, -55], [41.6, -66], [40.4, -70.5], [40.4, -73.6]],
+      'Boston': [[44.3, -55], [43.0, -65.6], [42.5, -70.2]]
+    };
+    const CROSSINGS = {
+      'berg|Zbytovsky|25': { dep: 'Hamburg', note: 'Sailed from Hamburg on 21 July 1875 (passenger list). The port of arrival is not yet documented.' },
+      'georgeson|Georgeson|13': { arr: 'Quebec', note: 'Landed at Quebec in spring 1863. The ship and port of departure are not yet known.' },
+      'georgeson|NewEngland|1': { arr: 'Boston', note: 'The Loomis family sailed on the Susan and Ellen and arrived at Boston on 17 July 1638.' },
+      'rosenow|Rosenow|40': { dep: 'Bremen', arr: 'New York', note: 'Ernst Rosenow sailed from Bremen on the SS George Washington and landed at New York on 18 May 1925; Helmuth and Johanna sailed Bremen to New York in October 1923. Walter’s own passenger list is not yet found.' },
+      'rosenow|RaimannGroup|41': { dep: 'Hamburg', arr: 'New York', note: 'Sailed from Hamburg on the SS Resolute and arrived at New York on 16 October 1925.' },
+      'rosenow|RaimannGroup|40': { note: 'Jenny’s passenger list is not yet found, so her ports are not documented.' },
+      'hiam|Lee|51': { note: 'Ports not confirmed. A Le Havre to New York list of 22 August 1845 may be this family; it is held until the Nes register settles the year.' },
+      'hiam|WunderGroup|58': { arr: 'Quebec', via: [[46.50, -84.35]], note: 'Arrived at Quebec on 13 August 1909 on the Lake Michigan and entered the United States at Sault Ste. Marie the next day. The port of departure is not yet documented.' }
+    };
+
+    // Round each corner a little so the route reads as a course, not a zig-zag.
+    // Points flagged as fixed (homes and ports) are passed through exactly.
+    function roundCorners(pts) {
+      const out = [[pts[0][0], pts[0][1]]];
+      for (let i = 1; i < pts.length - 1; i++) {
+        const P = pts[i], A = pts[i - 1], B = pts[i + 1];
+        if (P[2]) { out.push([P[0], P[1]]); continue; }
+        const la = Math.hypot(A[0] - P[0], A[1] - P[1]);
+        const lb = Math.hypot(B[0] - P[0], B[1] - P[1]);
+        const d = Math.min(la * 0.35, lb * 0.35, 2.2);
+        if (!(d > 0.05)) { out.push([P[0], P[1]]); continue; }
+        const p1 = [P[0] + (A[0] - P[0]) / la * d, P[1] + (A[1] - P[1]) / la * d];
+        const p2 = [P[0] + (B[0] - P[0]) / lb * d, P[1] + (B[1] - P[1]) / lb * d];
+        for (let k = 0; k <= 6; k++) {
+          const u = k / 6;
+          out.push([(1 - u) * (1 - u) * p1[0] + 2 * (1 - u) * u * P[0] + u * u * p2[0],
+                    (1 - u) * (1 - u) * p1[1] + 2 * (1 - u) * u * P[1] + u * u * p2[1]]);
+        }
+      }
+      const last = pts[pts.length - 1];
+      out.push([last[0], last[1]]);
+      // even spacing along each straight run, so the draw animation moves steadily
+      const dense = [out[0]];
+      for (let i = 1; i < out.length; i++) {
+        const a = out[i - 1], b = out[i];
+        const n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.5));
+        for (let k = 1; k <= n; k++) dense.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]);
+      }
+      return dense;
+    }
+
+    function seaRouteFor(branchKey, lineKey, a, b, gDest) {
+      const info = CROSSINGS[branchKey + '|' + lineKey + '|' + gDest] || {};
+      const westbound = !isAmericasLng(a.lng);
+      const eu = westbound ? a : b;
+      const am = westbound ? b : a;
+      const pts = [[eu.lat, eu.lng, 1]];
+      const northern = !info.dep && eu.lat > 57.5;           // Norway and Sweden: round the north of Scotland
+      if (info.dep) {
+        pts.push([PORTS[info.dep][0], PORTS[info.dep][1], 1]);
+        PORT_EXIT[info.dep].forEach((p) => pts.push(p));
+        pts.push([49.5, -10]);
+      } else if (northern) {
+        pts.push([59.7, -1.8]);
+        pts.push([57.8, -12]);
+      } else if (eu.lng < -5.5 && eu.lat > 51) {
+        pts.push([51.2, -11]);                               // Ireland: straight out to the west
+      } else {
+        pts.push([49.5, -8]);                                // the Western Approaches
+      }
+      pts.push(northern ? [53.5, -30] : [49.5, -30]);        // mid-ocean, on the lane
+      pts.push([47.8, -45]);                                 // approaching the Grand Banks
+      if (info.arr) {
+        PORT_APPROACH[info.arr].forEach((p) => pts.push(p));
+        pts.push([PORTS[info.arr][0], PORTS[info.arr][1], 1]);
+      } else {
+        pts.push([44.3, -56]);
+      }
+      (info.via || []).forEach((p) => pts.push([p[0], p[1], 1]));
+      pts.push([am.lat, am.lng, 1]);
+      const coords = roundCorners(pts);
+      const known = [info.dep ? info.dep : null, info.arr ? info.arr : null];
+      let note = info.note || 'The ports for this crossing are not yet documented.';
+      if (!info.dep || !info.arr) note += ' The undocumented part is drawn along the usual North Atlantic shipping lane.';
+      return { coords: westbound ? coords : coords.slice().reverse(), dep: known[0], arr: known[1], note };
+    }
+
     function arcSeed(id) {
       let h = 0;
       const str = String(id || '');
@@ -1389,6 +1485,8 @@
         const b = ALL_ERAS[s.g];
         if (!a || !b) return;
         if (!Number.isFinite(a.lat) || !Number.isFinite(a.lng) || !Number.isFinite(b.lat) || !Number.isFinite(b.lng)) return;
+        const crossing = isAmericasLng(a.lng) !== isAmericasLng(b.lng);
+        const sea = crossing ? seaRouteFor(branchKey, lineKey, a, b, isAmericasLng(b.lng) ? s.g : s.f) : null;
         const backing = migs.filter((m) => haversineKm(m.tLat, m.tLng, b.lat, b.lng) < 45 && Number.isFinite(m.yA) && m.yA >= b.s - 3 && m.yA <= b.e + 3);
         out.push({
           id: 'HOP-' + branchKey + '-' + lineKey + '-' + i,
@@ -1403,8 +1501,13 @@
           fLat: a.lat, fLng: a.lng, tLat: b.lat, tLng: b.lng,
           yL: s.y, yA: s.y,
           km: haversineKm(a.lat, a.lng, b.lat, b.lng),
-          st: s.solid ? 'solid' : 'dashed',
-          statusLabel: s.solid ? '' : 'Probable',
+          crossing: crossing,
+          sea: sea ? sea.coords : null,
+          seaNote: sea ? sea.note : '',
+          seaPorts: sea ? [sea.dep, sea.arr] : null,
+          // a crossing with no documented port at either end is drawn as probable
+          st: (s.solid && !(sea && !sea.dep && !sea.arr)) ? 'solid' : 'dashed',
+          statusLabel: s.solid ? ((sea && !sea.dep && !sea.arr) ? 'Ports not documented' : '') : 'Probable',
           storyNote: (backing[0] && backing[0].storyNote) || ''
         });
       });
@@ -1419,7 +1522,7 @@
       list.forEach((arc) => {
 
         const isSolid = arc.st === 'solid';
-        const coords = computeCurvedArc(arc.fLat, arc.fLng, arc.tLat, arc.tLng, 48, arcSeed(arc.id));
+        const coords = arc.sea || computeCurvedArc(arc.fLat, arc.fLng, arc.tLat, arc.tLng, 48, arcSeed(arc.id));
         if (coords.length < 2) return;
         const arcColor = arc.color || lineColorFor(arc.branch, arc.lines);
 
@@ -1446,6 +1549,7 @@
             <h3 class="font-serif text-sm font-bold text-ink mb-1">${arc.who}</h3>
             <div class="text-xs font-medium mb-1.5" style="color:${arcColor};">${arc.from} &rarr; ${arc.to}</div>
             ${arc.storyNote ? `<p class="text-xs text-ink/90 leading-relaxed mb-2">${arc.storyNote}</p>` : ''}
+            ${arc.seaNote ? `<p class="text-[11px] text-inkMuted leading-relaxed mb-2 pl-2.5" style="border-left:2px solid ${arcColor};"><strong class="text-ink">Sea route${arc.seaPorts && (arc.seaPorts[0] || arc.seaPorts[1]) ? ` (${arc.seaPorts[0] || 'port unknown'} &rarr; ${arc.seaPorts[1] || 'port unknown'})` : ''}:</strong> ${arc.seaNote}</p>` : ''}
             <div class="text-[10px] text-inkMuted border-t border-hairline pt-1.5 flex justify-between">
               <span><strong>Lines:</strong> ${arc.lines}</span>
               <span>ID: ${arc.id}</span>
@@ -1487,7 +1591,7 @@
             cPoly.addTo(targetGroup);
             compactArcPolylines.push(cPoly);
           } else {
-            transatlanticArcs.push({ data: arc, isSolid, color: arcColor, popupHtml, isVisible: true, isActive: false, progress: 1 });
+            transatlanticArcs.push({ data: arc, isSolid, color: arcColor, popupHtml, coords, isVisible: true, isActive: false, progress: 1 });
           }
         } catch (err) {
           console.warn('Skipped invalid arc:', arc.id, err);
@@ -1686,42 +1790,63 @@
       svgEl.setAttribute('viewBox', `0 0 ${wrapRect.width} ${wrapRect.height}`);
       svgEl.innerHTML = '';
 
-      const inPane = (pt, pane) => pt.x >= -2 && pt.y >= -2 && pt.x <= pane.clientWidth + 2 && pt.y <= pane.clientHeight + 2;
-      const clampY = (y) => Math.max(30, Math.min(wrapRect.height - 30, y));
       const ns = 'http://www.w3.org/2000/svg';
 
       transatlanticArcs.forEach((item) => {
         if (!item.isVisible) return;
         const arc = item.data;
-        const fromAm = isAmericasLng(arc.fLng);
-        const fMap = fromAm ? americasMap : europeMap;
-        const tMap = fromAm ? europeMap : americasMap;
-        const p1 = fMap.latLngToContainerPoint([arc.fLat, arc.fLng]);
-        const p2 = tMap.latLngToContainerPoint([arc.tLat, arc.tLng]);
-        const in1 = inPane(p1, fromAm ? amPane : euPane);
-        const in2 = inPane(p2, fromAm ? euPane : amPane);
-        // A crossing is only drawn from a point that is actually on screen. If one end
-        // is out of its pane (that side is zoomed in elsewhere) the line runs to the
-        // seam between the panes instead of shooting off toward nowhere.
-        if (!in1 && !in2) return;
-
-        let x1 = p1.x + (fromAm ? amLeft : euLeft);
-        let y1 = p1.y;
-        let x2 = p2.x + (fromAm ? euLeft : amLeft);
-        let y2 = p2.y;
-        if (!in1) { x1 = seamX; y1 = clampY(y2); }
-        if (!in2) { x2 = seamX; y2 = clampY(y1); }
-
-        const dist = Math.hypot(x2 - x1, y2 - y1);
-        const seed = arcSeed(arc.id);
-        const mx = (x1 + x2) / 2 + seed * Math.min(26, Math.max(4, dist * 0.05));
-        const apex = (y1 + y2) / 2 - Math.min(130, Math.max(28, dist * (0.18 + Math.abs(seed) * 0.035)));
-        const my = Math.max(26, Math.min(apex, wrapRect.height - 26));
+        // The sea route is real geography in each pane. Each side is drawn up to a
+        // short gap before the seam, and a smooth link joins the two across the ocean
+        // that the panes leave out, so the line is one unbroken stroke.
+        const pts = item.coords || [[arc.fLat, arc.fLng], [arc.tLat, arc.tLng]];
+        const GAP = 34;
+        const xy = (p) => {
+          const am = isAmericasLng(p[1]);
+          const c = (am ? americasMap : europeMap).latLngToContainerPoint([p[0], p[1]]);
+          return { x: c.x + (am ? amLeft : euLeft), y: c.y };
+        };
+        const eu = pts.filter((p) => !isAmericasLng(p[1])).map(xy);   // land -> ocean when westbound
+        const am = pts.filter((p) => isAmericasLng(p[1])).map(xy);    // ocean -> land when westbound
+        const westbound = !isAmericasLng(pts[0][1]);
+        if (!westbound) { eu.reverse(); am.reverse(); }
+        const clip = (list, ok, edgeX) => {
+          if (!list.length || !ok(list[0])) return null;
+          const out = [list[0]];
+          for (let i = 1; i < list.length; i++) {
+            const a = list[i - 1];
+            const b = list[i];
+            if (ok(b)) { out.push(b); continue; }
+            const tt = (edgeX - a.x) / ((b.x - a.x) || 1e-6);
+            out.push({ x: edgeX, y: a.y + (b.y - a.y) * tt });
+            return out;
+          }
+          return out;
+        };
+        const euPart = clip(eu, (q) => q.x >= seamX + GAP, seamX + GAP);
+        const amPart = clip(am.slice().reverse(), (q) => q.x <= seamX - GAP, seamX - GAP);
+        if (!euPart && !amPart) return;
+        const f1 = (n) => n.toFixed(1);
+        const seg = (list) => list.map((q) => `L ${f1(q.x)} ${f1(q.y)}`).join(' ');
+        let dStr = '';
+        if (euPart) {
+          const e = euPart[euPart.length - 1];
+          dStr = `M ${f1(euPart[0].x)} ${f1(euPart[0].y)} ${seg(euPart.slice(1))}`;
+          if (amPart) {
+            const a = amPart[amPart.length - 1];
+            dStr += ` C ${f1(e.x - GAP * 0.9)} ${f1(e.y)} ${f1(a.x + GAP * 0.9)} ${f1(a.y)} ${f1(a.x)} ${f1(a.y)} ${seg(amPart.slice(0, -1).reverse())}`;
+          } else {
+            dStr += ` L ${f1(seamX)} ${f1(e.y)}`;
+          }
+        } else {
+          const a = amPart[amPart.length - 1];
+          dStr = `M ${f1(seamX)} ${f1(a.y)} L ${f1(a.x)} ${f1(a.y)} ${seg(amPart.slice(0, -1).reverse())}`;
+        }
 
         const baseW = item.isSolid ? 2.6 : 2.2;
         const baseO = item.isSolid ? 0.95 : 0.7;
         const path = document.createElementNS(ns, 'path');
-        path.setAttribute('d', `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`);
+        path.setAttribute('d', dStr);
+        path.setAttribute('stroke-linejoin', 'round');
         path.setAttribute('class', 'bridge-arc-path');
         path.dataset.arcId = arc.id;
         path.setAttribute('stroke', item.color);
@@ -1894,10 +2019,17 @@
     }
 
     function activeLinePoints() {
-      return activeRoute()
+      const pts = activeRoute()
         .map((s) => ALL_ERAS[s.g])
         .filter((e) => e && Number.isFinite(e.lat) && Number.isFinite(e.lng))
         .map((e) => [e.lat, e.lng]);
+      // ...plus the shore end of every ocean crossing, so ports are in the picture
+      arcPolylines.forEach((p) => {
+        const hop = p._data;
+        if (!hop || !hop.sea) return;
+        hop.sea.forEach((q) => { if (q[1] > -12 || q[1] < -52) pts.push([q[0], q[1]]); });
+      });
+      return pts;
     }
 
     // Frame the whole of the active line: every stop on both sides in view, both panes
@@ -1909,6 +2041,7 @@
         const am = [];
         const eu = [];
         pts.forEach((p) => (isAmericasLng(p[1]) ? am : eu).push(p));
+        if (am.length && eu.length) { frameBothShores(am, eu, 0.2, 6); return; }
         const amB = am.length ? L.latLngBounds(am).pad(0.45) : null;
         const euB = eu.length ? L.latLngBounds(eu).pad(0.45) : null;
         let z = 4.6;
@@ -1989,8 +2122,14 @@
       const ends = L.latLngBounds([[hop.fLat, hop.fLng], [hop.tLat, hop.tLng]]);
       const crossing = isAmericasLng(hop.fLng) !== isAmericasLng(hop.tLng);
       if (crossing && !single) {
-        refitToActiveLine();
+        fitCrossing(hop);
         return 250;
+      }
+      if (crossing && hop.sea) {
+        const b = L.latLngBounds(hop.sea).pad(0.12);
+        if (animate) { map.flyToBounds(b, { duration: 0.9 }); return 1000; }
+        map.fitBounds(b, { animate: false });
+        return 150;
       }
       const m = single ? map : paneFor(hop.tLng);
       if (hop.km < 60) {
@@ -2002,6 +2141,35 @@
       if (animate) { m.flyToBounds(ends.pad(0.3), Object.assign({ duration: 0.9 }, opts)); return 1000; }
       m.fitBounds(ends.pad(0.3), Object.assign({ animate: false }, opts));
       return 150;
+    }
+
+    // An ocean crossing shows both shores: each pane frames its end of the sea route
+    // (home, port and coast), both at one zoom.
+    function fitCrossing(hop) {
+      const pts = hop.sea || [[hop.fLat, hop.fLng], [hop.tLat, hop.tLng]];
+      const am = pts.filter((p) => p[1] < -52);
+      const eu = pts.filter((p) => p[1] > -12);
+      if (!am.length || !eu.length) { refitToActiveLine(); return; }
+      frameBothShores(am, eu, 0.18, 5.5);
+    }
+
+    // Both panes at one zoom AND one latitude, so a ship leaving the left edge of the
+    // Europe pane arrives at the same height on the right edge of the America pane.
+    function frameBothShores(am, eu, pad, maxZoom) {
+      const a0 = L.latLngBounds(am).pad(pad);
+      const e0 = L.latLngBounds(eu).pad(pad);
+      const south = Math.min(a0.getSouth(), e0.getSouth());
+      const north = Math.min(74, Math.max(a0.getNorth(), e0.getNorth()));
+      const amB = L.latLngBounds([[south, a0.getWest()], [north, a0.getEast()]]);
+      const euB = L.latLngBounds([[south, e0.getWest()], [north, e0.getEast()]]);
+      let z = Math.min(americasMap.getBoundsZoom(amB, false), europeMap.getBoundsZoom(euB, false));
+      z = Math.min(maxZoom, Math.max(2, Math.floor(z * 10) / 10));
+      // one shared latitude: the Mercator middle of the shared band
+      const merc = (lat) => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360));
+      const midLat = (2 * Math.atan(Math.exp((merc(south) + merc(north)) / 2)) - Math.PI / 2) * 180 / Math.PI;
+      americasMap.setView([midLat, amB.getCenter().lng], z, { animate: false });
+      europeMap.setView([midLat, euB.getCenter().lng], z, { animate: false });
+      renderAtlanticBridge();
     }
 
     // Put the cards in the same order as the line's route, so scrolling down the
@@ -2577,8 +2745,8 @@
       box.classList.toggle('hidden', !open);
       document.getElementById('legend-toggle-btn').setAttribute('aria-expanded', String(open));
     });
-    document.getElementById('tab-storymap').addEventListener('click', () => switchView('storymap'));
-    document.getElementById('tab-timeline').addEventListener('click', () => switchView('timeline'));
+    document.getElementById('tab-storymap').addEventListener('click', () => { switchView('storymap'); if (typeof syncShareLink === 'function') syncShareLink(); });
+    document.getElementById('tab-timeline').addEventListener('click', () => { switchView('timeline'); if (typeof syncShareLink === 'function') syncShareLink(); });
     document.querySelectorAll('.map-layout-btn').forEach((b) => b.addEventListener('click', () => setMapLayout(b.dataset.mapLayout)));
     // Continent framing is fixed: the two panes always stay locked in place.
 
