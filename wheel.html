@@ -129,6 +129,24 @@
       backdrop-filter: blur(4px);
     }
   </style>
+  <style id="site-nav-css">
+    /* The Wheel / StoryMap / Timeline switch is identical on every page and pinned to one
+       spot, so the pointer never has to move when changing section. */
+    nav.site-nav { display: inline-flex; align-items: center; gap: 4px; padding: 4px; height: 38px; box-sizing: border-box;
+      border-radius: 999px; border: 1px solid #DDD6C8; background: #F3EFE6;
+      font: 500 12px/1 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    nav.site-nav > .site-tab { box-sizing: border-box; width: 86px; height: 28px; padding: 0; margin: 0; border: 0;
+      display: inline-flex; align-items: center; justify-content: center; border-radius: 999px;
+      font: inherit; letter-spacing: 0; text-decoration: none; white-space: nowrap; cursor: pointer;
+      color: #57605B; background: transparent; box-shadow: none; }
+    nav.site-nav > .site-tab:hover { color: #1E2421; }
+    nav.site-nav > .site-tab.is-current { color: #fff; background: var(--site-nav-active, #1E2421); cursor: default; }
+    .site-nav-spacer { display: none; }
+    @media (min-width: 900px) {
+      nav.site-nav { position: fixed; top: 9px; right: 24px; z-index: 45; }
+      .site-nav-spacer { display: block; flex: none; width: 276px; height: 38px; }
+    }
+  </style>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden bg-parchment text-ink">
 
@@ -209,10 +227,11 @@
         </div>
 
         <!-- Site sections: Wheel, StoryMap, Timeline -->
-        <nav class="inline-flex items-center gap-1 bg-[#F3EFE6] p-1 rounded-full border border-hairline text-xs" aria-label="Sections">
-          <span class="px-3 py-1.5 rounded-full font-semibold bg-ink text-parchment" aria-current="page">Wheel</span>
-          <a href="storymap.html" class="px-3 py-1.5 rounded-full font-medium text-muted hover:text-ink">StoryMap</a>
-          <a href="storymap.html?view=timeline" class="px-3 py-1.5 rounded-full font-medium text-muted hover:text-ink">Timeline</a>
+        <div class="site-nav-spacer" aria-hidden="true"></div>
+        <nav class="site-nav" aria-label="Sections">
+          <span class="site-tab is-current" aria-current="page">Wheel</span>
+          <a href="storymap.html" class="site-tab">StoryMap</a>
+          <a href="storymap.html?view=timeline" class="site-tab">Timeline</a>
         </nav>
       </div>
     </div>
