@@ -254,7 +254,7 @@
             1789–1980
           </span>
         </div>
-        <div id="branch-subtitle" class="text-[11px] sm:text-xs text-inkMuted mt-0.5 leading-tight">
+        <div id="branch-subtitle" class="hidden">
           Berg &bull; Aronson &bull; Zbytovsky &bull; Jung
         </div>
       </div>
@@ -439,7 +439,7 @@
       <div class="flex items-center gap-2.5 flex-1 sm:flex-initial justify-end">
         <input type="text" id="tl-search-input" placeholder="Search places, ancestors, years..." class="w-full sm:w-60 px-3 py-1.5 text-xs bg-white border border-hairline rounded-lg focus:outline-none focus:border-ink text-ink placeholder:text-inkMuted" />
         <span id="tl-count-badge" class="text-[11px] font-semibold text-branch bg-branch-soft px-2.5 py-1 rounded-full whitespace-nowrap">0 Milestones</span>
-        <span id="tl-docs-badge" class="hidden text-[11px] font-semibold text-white bg-ink px-2.5 py-1 rounded-full whitespace-nowrap">0 Documents</span>
+        <button type="button" id="tl-docs-badge" title="See all of these documents and photos" class="hidden text-[11px] font-semibold text-white bg-ink hover:bg-ink/85 px-2.5 py-1 rounded-full whitespace-nowrap cursor-pointer">0 Documents</button>
       </div>
     </div>
 
@@ -1594,6 +1594,8 @@
       } else {
         whole = state.activeLine === first;
       }
+      const picked = state.view === 'timeline' ? Object.keys(BRANCH_META).filter((b) => state.tlBranches.has(b)) : [];
+      if (picked.length >= 2 && picked.length < Object.keys(BRANCH_META).length) { a.href = 'wheel.html?branches=' + picked.join(','); return; }
       a.href = 'wheel.html' + (state.branchExplicit && whole ? '?branch=' + state.branch : '');
     }
 
@@ -2322,7 +2324,7 @@
       const meta = BRANCH_META[state.branch];
       const f = meta.lineFilters.find((x) => x.key === state.activeLine);
       const col = tints[state.activeLine] || meta.color;
-      keyEl.classList.remove('hidden');
+      keyEl.classList.add('hidden');   // the Legend covers this now
       keyEl.innerHTML = `
         <span class="inline-flex items-center gap-1.5 font-semibold text-ink">
           <span class="w-4 h-0.5 rounded inline-block" style="background:${col}"></span>${f ? f.label : state.activeLine}
@@ -2877,6 +2879,12 @@
       const docBadge = document.getElementById('tl-docs-badge');
       docBadge.textContent = `${allDocs.size} ${allDocs.size === 1 ? 'Document' : 'Documents & photos'}${docCount ? ` • ${docCount} featured` : ''}`;
       docBadge.classList.toggle('hidden', !allDocs.size);
+      // the pill opens every one of them as a gallery, oldest first, undated last
+      state.tlDocList = [...allDocs].sort((a, b) => (DOCS[a].y || 9999) - (DOCS[b].y || 9999) || a - b);
+      if (!docBadge.dataset.bound) {
+        docBadge.dataset.bound = '1';
+        docBadge.addEventListener('click', () => { if (state.tlDocList && state.tlDocList.length) openDocs(state.tlDocList, 0); });
+      }
       const container = document.getElementById('timeline-content');
 
       if (!filtered.length) {
