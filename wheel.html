@@ -238,6 +238,10 @@
 
       <!-- SVG Canvas Container -->
       <div id="chart-container" class="flex-1 relative overflow-hidden cursor-grab active:cursor-grabbing">
+        <div id="root-banner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-3 px-3 py-1.5 rounded-full bg-paper border border-hairline shadow-sm text-[11px] text-muted whitespace-nowrap cursor-default">
+          <span id="root-banner-text"></span>
+          <button onclick="centreWheelOn(1)" class="font-semibold text-ink underline">Show the whole family</button>
+        </div>
         <svg id="fan-svg" class="w-full h-full block"></svg>
 
         <!-- Floating Zoom Controls -->
@@ -388,7 +392,8 @@
       lightboxImages: [],
       lightboxIndex: 0,
       lifeBasemap: 'Topographic',
-      rotation: 0            // degrees, used by the 360° wheel
+      rotation: 0,           // degrees, used by the 360° wheel
+      rootAhn: 1             // the person at the centre of the wheel (1 = the whole family)
     };
 
     // =========================================================================
@@ -433,13 +438,37 @@
       return path;
     }
 
+    // The wheel can be centred on any ancestor. A slot's place on the wheel is counted
+    // from that person; its Ahnentafel number is always counted from the real centre.
+    function rootGen() { return getGen(state.rootAhn); }
+    function relOf(ahn) {
+      const d = getGen(ahn) - rootGen();
+      if (d < 0) return null;
+      const span = Math.pow(2, d);
+      if (Math.floor(ahn / span) !== state.rootAhn) return null;
+      return span + (ahn - state.rootAhn * span);
+    }
+    function absOf(rel) {
+      const span = Math.pow(2, getGen(rel) - 1);
+      return state.rootAhn * span + (rel - span);
+    }
+    function isOnWheel(ahn) {
+      const r = relOf(ahn);
+      return r !== null && r <= Math.pow(2, state.maxGen) - 1;
+    }
+    // Colours are chosen by ring, so a re-centred wheel is as rich as the family wheel.
+    function effGen(slot) {
+      return state.rootAhn === 1 ? slot.person.gen : slot.gen + 2;
+    }
+
+    // Nearest person toward the centre who is drawn on the wheel (0 if none is)
     function getVisibleAnchorAhn(ahn) {
       let curr = ahn;
-      const maxSlot = Math.pow(2, state.maxGen) - 1;
-      while (curr > maxSlot) {
+      while (curr >= state.rootAhn && curr >= 1) {
+        if (isOnWheel(curr)) return curr;
         curr = Math.floor(curr / 2);
       }
-      return curr;
+      return 0;
     }
 
     // Collect all deeper documented ancestors (Gen 8+) under a given Ahnentafel number
@@ -468,21 +497,22 @@
         return '#EFECE4'; // Research gap
       }
       const p = slot.person;
-      if (p.gen <= 2) {
-        return p.gen === 1 ? '#EAE4D8' : '#F0ECE2';
+      const eg = effGen(slot);
+      if (eg <= 2) {
+        return eg === 1 ? '#EAE4D8' : '#F0ECE2';
       }
       if (state.colorMode === 'branch') {
         const bKey = getBranchForSlot(slot.ahn);
         const base = (BRANCHES[bKey] && BRANCHES[bKey].color) || '#6B7280';
         // Mix with warm parchment as generation increases
         const mixAmounts = { 3: 0.14, 4: 0.32, 5: 0.50, 6: 0.66, 7: 0.78 };
-        const t = mixAmounts[p.gen] ?? 0.78;
+        const t = mixAmounts[eg] ?? 0.78;
         return d3.interpolateRgb(base, '#F9F7F2')(t);
       } else {
         const cKey = p.country || 'Unknown';
         const base = (COUNTRIES[cKey] && COUNTRIES[cKey].color) || '#B8B0A0';
         const mixAmounts = { 3: 0.18, 4: 0.30, 5: 0.42, 6: 0.54, 7: 0.64 };
-        const t = mixAmounts[p.gen] ?? 0.64;
+        const t = mixAmounts[eg] ?? 0.64;
         return d3.interpolateRgb(base, '#F9F7F2')(t);
       }
     }
@@ -490,9 +520,10 @@
     function getWedgeTextColor(slot) {
       if (!slot.person) return '#8B8376';
       const p = slot.person;
-      if (p.gen <= 2) return '#4A514D';
-      if (p.gen === 3) return '#FFFFFF';
-      if (p.gen === 4 && state.colorMode === 'branch') return '#FFFFFF';
+      const eg = effGen(slot);
+      if (eg <= 2) return '#4A514D';
+      if (eg === 3) return '#FFFFFF';
+      if (eg === 4 && state.colorMode === 'branch') return '#FFFFFF';
       return '#1E2421';
     }
 
@@ -761,10 +792,11 @@
       const slots = [];
       const maxSlot = Math.pow(2, state.maxGen) - 1;
 
-      for (let ahn = 1; ahn <= maxSlot; ahn++) {
-        const gen = getGen(ahn);
+      for (let rel = 1; rel <= maxSlot; rel++) {
+        const ahn = absOf(rel);            // real Ahnentafel number
+        const gen = getGen(rel);           // ring on the wheel as drawn
         const count = Math.pow(2, gen - 1);
-        const idx = ahn - count;
+        const idx = rel - count;
         const startAngle = gen === 1 ? fanStart : fanStart + (idx / count) * fanSpan;
         const endAngle = gen === 1 ? fanStart + fanSpan : fanStart + ((idx + 1) / count) * fanSpan;
         const innerR = radii[gen - 1];
@@ -873,7 +905,14 @@
             .attr('font-size', '10px')
             .attr('font-weight', '600')
             .attr('font-family', 'Inter, sans-serif')
-            .text('Private');
+            .text(p.private ? 'Private' : '');
+          if (!p.private) {
+            const hub = labelG.select('text.wedge-label[data-ahn="' + d.ahn + '"]').attr('fill', textColor).attr('font-size', '9px');
+            const first = (p.given || p.name || '').split(' ')[0];
+            const rest = p.surname || (p.name || '').split(' ').slice(1).join(' ');
+            hub.append('tspan').attr('x', 0).attr('dy', rest ? '-0.55em' : 0).text(truncateLabel(first, 14));
+            if (rest) hub.append('tspan').attr('x', 0).attr('dy', '1.15em').text(truncateLabel(rest, 14));
+          }
           return;
         }
 
@@ -1038,7 +1077,7 @@
             .attr('font-size', '8px')
             .attr('font-weight', '600')
             .attr('letter-spacing', '0.05em')
-            .text(`G${g}`);
+            .text(`G${g + rootGen() - 1}`);
         }
       }
 
@@ -1067,7 +1106,7 @@
         // 1. Active legend filter
         if (state.activeFilter) {
           if (state.colorMode === 'branch') {
-            if (d.gen >= 3 && d.branch !== state.activeFilter) dimmed = true;
+            if (getGen(d.ahn) >= 3 && d.branch !== state.activeFilter) dimmed = true;
           } else {
             const cKey = d.person ? (d.person.country || 'Unknown') : null;
             if (!d.person || cKey !== state.activeFilter) dimmed = true;
@@ -1122,14 +1161,14 @@
 
       if (!d.person) {
         ttName.textContent = `Unknown Ancestor (#${d.ahn})`;
-        ttDates.textContent = `Generation ${d.gen} • Open Research Gap`;
+        ttDates.textContent = `Generation ${getGen(d.ahn)} • Open Research Gap`;
         const bColor = BRANCHES[d.branch]?.color || '#57605B';
         ttMeta.innerHTML = d.branch && BRANCHES[d.branch]
           ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-parchment border border-hairline text-ink"><span class="w-1.5 h-1.5 rounded-full" style="background:${bColor}"></span>${d.branch}</span>`
           : '';
       } else if (d.person.private) {
         ttName.textContent = 'Private';
-        ttDates.textContent = `Generation ${d.gen} • Living / Masked`;
+        ttDates.textContent = `Generation ${getGen(d.ahn)} • Living / Masked`;
         ttMeta.innerHTML = '';
       } else {
         const p = d.person;
@@ -1210,8 +1249,9 @@
         const maxSlot = Math.pow(2, state.maxGen) - 1;
         const present = new Set();
         for (let i = 1; i <= maxSlot; i++) {
-          if (ANCESTORS[i] && !ANCESTORS[i].private) {
-            present.add(ANCESTORS[i].country || 'Unknown');
+          const q = ANCESTORS[absOf(i)];
+          if (q && !q.private) {
+            present.add(q.country || 'Unknown');
           }
         }
         Object.keys(COUNTRIES).forEach(key => {
@@ -1253,7 +1293,32 @@
     // =========================================================================
     // 7. RIGHT-HAND ANCESTOR DOSSIER PANEL
     // =========================================================================
+    function updateRootBanner() {
+      const el = document.getElementById('root-banner');
+      if (!el) return;
+      if (state.rootAhn === 1) { el.classList.add('hidden'); return; }
+      const q = ANCESTORS[state.rootAhn];
+      const who = !q ? 'this ancestor' : (q.private ? (q.rel || 'a living relative') : q.name);
+      document.getElementById('root-banner-text').innerHTML = `Wheel centred on <strong class="font-semibold text-ink">${escapeHtml(who)}</strong> &bull; Generation ${rootGen()}`;
+      el.classList.remove('hidden');
+    }
+    // Put any ancestor at the centre: their own fan then runs as far back as the Depth setting.
+    function centreWheelOn(ahn) {
+      state.rootAhn = ahn && ahn >= 1 ? ahn : 1;
+      state.activeFilter = null;
+      renderLegend();
+      renderChart();
+      updateRootBanner();
+      if (ahn && ahn !== 1) selectAncestor(ahn, false);
+      else if (state.selectedAhn) { renderDossier(state.selectedAhn); applyVisualStates(); }
+    }
     function selectAncestor(ahn, openMobile = false) {
+      if (state.rootAhn !== 1 && relOf(ahn) === null) {
+        state.rootAhn = 1;
+        renderLegend();
+        renderChart();
+        updateRootBanner();
+      }
       state.selectedAhn = ahn;
       renderDossier(ahn);
       applyVisualStates();
@@ -1318,6 +1383,11 @@
             </div>` : ''}
           </div>
           ${navParts.sameGen}
+          ${p && ahn > 1 && state.rootAhn === ahn ? `
+            <button onclick="centreWheelOn(1)" class="mt-2.5 w-full px-3 py-2 rounded-md border border-hairline bg-parchment/40 hover:bg-parchment hover:border-ink/40 text-[11px] font-medium text-ink transition-colors">Show the whole family wheel again</button>
+          ` : (p && ahn > 1 && (fatherP || motherP) ? `
+            <button onclick="centreWheelOn(${ahn})" title="Redraw the wheel with this person in the middle, so their own ancestors fan out" class="mt-2.5 w-full px-3 py-2 rounded-md border border-hairline bg-parchment/40 hover:bg-parchment hover:border-ink/40 text-[11px] font-medium text-ink transition-colors">Centre the wheel on ${p.private ? 'this person' : escapeHtml(p.given ? p.given.split(' ')[0] : p.name)}</button>
+          ` : '')}
         </div>`;
 
       // CASE A: Research Gap / Unknown Ancestor
@@ -1493,10 +1563,10 @@
             ${uncertaintyBadgeHtml}
           </div>
 
-          ${gen > state.maxGen ? `
-            <div class="px-3 py-2 rounded-md bg-parchment border border-hairline text-[11px] text-muted flex items-center justify-between">
-              <span>Viewing deeper Generation ${gen} dossier (beyond ${state.maxGen}-gen fan).</span>
-              <button onclick="selectAncestor(${getVisibleAnchorAhn(ahn)}, true)" class="font-medium text-ink underline ml-2 shrink-0">Back to Gen ${state.maxGen}</button>
+          ${!isOnWheel(ahn) ? `
+            <div class="px-3 py-2 rounded-md bg-parchment border border-hairline text-[11px] text-muted flex items-center justify-between gap-2">
+              <span>Generation ${gen}: further back than the wheel is drawn right now.</span>
+              <button onclick="centreWheelOn(${ahn})" class="font-medium text-ink underline shrink-0">Centre the wheel here</button>
             </div>
           ` : ''}
 
