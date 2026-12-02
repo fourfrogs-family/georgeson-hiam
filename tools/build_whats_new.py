@@ -47,6 +47,8 @@ BY_TYPE = {'Census': 'census record', 'Gravestone': 'gravestone photo', 'Portrai
 
 
 def word_for(title, kind):
+    if kind in ('Family photo', 'Portrait'):          # a photo of a wedding is a photo, not a marriage record
+        return 'photo'
     t = (title or '').lower()
     for pattern, word in WORDS:
         if re.search(pattern, t):
@@ -85,7 +87,7 @@ def read_site():
     for story_item in js_value(story, 'FAMILY_LORE'):
         lore[story_item['title']] = re.findall(r'P\d{3,}', (story_item.get('f') or '').split('_')[0])
     # "Ancestors on the Wheel" counts places on the Wheel: someone who is an ancestor twice over is counted twice.
-    totals = {'people': sum(1 for a in ancestors.values() if not a.get('private')), 'records': len({d['u'] for d in js_value(story, 'DOCS')}),
+    totals = {'people': sum(1 for a in ancestors.values() if not a.get('private')), 'records': len({d['u'] for d in js_value(story, 'DOCS')}) + sum(1 for it in items.values() if it['shared'] and not it['n']),
               'stories': len(lore), 'events': len(js_value(cal, 'EVENTS')) + len(js_value(cal, 'UNDATED'))}
     return {'people': people, 'items': items, 'lore': lore, 'totals': totals}
 
@@ -104,12 +106,14 @@ def build_lines(old, new):
     lines = []
     for pid in sorted(set(people) - set(old['people']), key=lambda p: people[p]):
         lines.append('New person: %s' % link(pid))
-    groups, loose = {}, []
+    groups, shared, loose = {}, {}, []
     for f in sorted(set(new['items']) - set(old['items'])):
         it = new['items'][f]
         on_wheel = [p for p in it['p'] if p in people]
-        word = word_for(it['t'], it['k']) + (', shared by family' if it['shared'] else '')
-        if on_wheel:
+        word = word_for(it['t'], it['k'])
+        if on_wheel and it['shared']:
+            shared.setdefault(tuple(on_wheel[:2]), []).append(word)
+        elif on_wheel:
             groups.setdefault(tuple(on_wheel[:2]), []).append(word)
         else:
             loose.append((word, it['n'][0] if it['n'] else it['t']))
@@ -123,6 +127,12 @@ def build_lines(old, new):
                 n = words.count(w)
                 counted.append(w if n == 1 else '%d %ss' % (n, w) if not w.endswith('y') or ',' in w else '%d %s' % (n, w[:-1] + 'ies'))
             lines.append('%d new records for %s: %s' % (len(words), who, join(counted)))
+    for pids, words in sorted(shared.items(), key=lambda g: people[g[0][0]]):
+        who = join(link(p) for p in pids)
+        if len(words) == 1:
+            lines.append('New %s for %s, shared by family' % (words[0], who))
+        else:
+            lines.append('%d new photos and papers for %s, shared by family' % (len(words), who))
     for word, name in loose:
         lines.append('New %s for %s' % (word, html.escape(name)))
     for title in sorted(set(new['lore']) - set(old['lore'])):
