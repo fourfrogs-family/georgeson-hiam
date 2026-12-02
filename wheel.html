@@ -1103,8 +1103,8 @@
             const plusG = labelG.append('g')
               .attr('class', 'wedge-label deeper-plus')
               .attr('data-ahn', d.ahn)
-              .on('click', (event) => { event.stopPropagation(); centreWheelOn(d.ahn); });
-            plusG.append('title').text(`See ${p.private ? 'this person' : p.name}'s ancestors: centre the wheel here`);
+              .on('click', (event) => { event.stopPropagation(); selectAncestor(d.ahn, true); });
+            plusG.append('title').text(`More ancestors behind ${p.private ? 'this person' : p.name}: open the card to see them listed`);
             plusG.append('circle').attr('cx', px).attr('cy', py).attr('r', 7).attr('fill', 'transparent');
             plusG.append('text')
               .attr('x', px)
@@ -1538,7 +1538,7 @@
 
       // CASE C: Documented Historical Ancestor
       const cObj = COUNTRIES[p.country] || COUNTRIES['Unknown'];
-      const deeperList = gen >= 7 ? getDeeperAncestors(ahn) : [];
+      const deeperList = getDeeperAncestors(ahn).filter(a => !a.private && !isOnWheel(a.ahn));   // ancestors the wheel is not drawing right now
       const lifeStops = getLifeStops(p);
       const lifeColor = (branchObj && branchObj.color) || '#57605B';
 
@@ -1624,7 +1624,7 @@
             <div class="min-w-0">
               <div class="text-xs font-medium text-ink truncate">${escapeHtml(anc.name)}</div>
               <div class="text-[10px] text-muted truncate">
-                Gen ${anc.gen} &bull; #${anc.ahn}${anc.lifespan ? ` &bull; ${escapeHtml(anc.lifespan)}` : ''}${anc.country && anc.country !== 'Unknown' ? ` &bull; ${escapeHtml(anc.country)}` : ''}
+                Generation ${anc.gen}${anc.lifespan ? ` &bull; ${escapeHtml(anc.lifespan)}` : ''}${anc.country && anc.country !== 'Unknown' ? ` &bull; ${escapeHtml(anc.country)}` : ''}
               </div>
             </div>
             <span class="text-[10px] text-muted shrink-0">&rarr;</span>
@@ -1634,7 +1634,7 @@
         deeperHtml = `
           <div class="pt-4 border-t border-hairline">
             <div class="flex items-center justify-between mb-2">
-              <h3 class="text-[10px] uppercase tracking-widest font-semibold text-muted">Deeper Documented Lineage (Gen 8+)</h3>
+              <h3 class="text-[10px] uppercase tracking-widest font-semibold text-muted">Further back than the wheel shows</h3>
               <span class="text-[10px] font-medium text-muted">${deeperList.length} ${deeperList.length === 1 ? 'ancestor' : 'ancestors'}</span>
             </div>
             <div class="space-y-1.5 max-h-56 overflow-y-auto pr-1">
