@@ -1046,7 +1046,8 @@
     }
     const docLightbox = { list: [], pos: 0 };
     function showDocInLightbox() {
-      const d = DOCS[docLightbox.list[docLightbox.pos]];
+      const raw = docLightbox.list[docLightbox.pos];
+      const d = typeof raw === 'number' ? DOCS[raw] : raw;   // a document from the list, or a loose picture
       if (!d) return;
       document.getElementById('lightbox-meta').textContent = `${d.k}${d.y ? ' • ' + d.y : ''}${d.n.length ? ' • ' + d.n.join('; ') : ''}`;
       document.getElementById('lightbox-title').textContent = d.t;
@@ -2151,6 +2152,12 @@
           const d = Math.abs((r.top + r.height / 2) - mid);
           if (d < bestDist) { bestDist = d; bestIdx = parseInt(card.dataset.idx, 10); }
         });
+        // The first and last cards can never reach the middle: the ends of the scroll pick them.
+        const cards = [...scrollRoot.querySelectorAll('.era-card')].filter((c) => !c.classList.contains('hidden') && c.getBoundingClientRect().height > 0);
+        if (cards.length) {
+          if (scrollRoot.scrollTop + scrollRoot.clientHeight >= scrollRoot.scrollHeight - 6) bestIdx = parseInt(cards[cards.length - 1].dataset.idx, 10);
+          else if (scrollRoot.scrollTop <= 6) bestIdx = parseInt(cards[0].dataset.idx, 10);
+        }
         if (bestIdx !== null && !Number.isNaN(bestIdx) && bestIdx !== state.activeEraIndex) {
           selectEra(bestIdx, 'scroll');
         }
@@ -2217,7 +2224,7 @@
 
       if (source === 'card') {
         const target = state.mapLayout === 'compact' ? compactEraMarkers[localIdx] : marker;
-        setTimeout(() => { if (target && state.activeEraIndex === localIdx && !state.isPlaying) target.openPopup(); }, 950);
+        setTimeout(() => { if (target && state.activeEraIndex === localIdx && !state.isPlaying && Date.now() > (state.noPopupUntil || 0)) target.openPopup(); }, 950);
       }
     }
 
@@ -2685,17 +2692,13 @@
       const era = ALL_ERAS[gIdx];
       const photo = (eraPhotoStore[gIdx] || [])[pIdx];
       if (!era || !photo) return;
-      // More than one picture here: open the gallery that steps left and right.
-      const idxs = (eraPhotoStore[gIdx] || []).map((p) => DOCS.findIndex((d) => d.u === p.url));
-      if (idxs.length > 1 && idxs.every((i) => i >= 0)) { openDocs(idxs, pIdx); return; }
-      docLightbox.list = []; document.getElementById('lightbox-nav').classList.add('hidden');
-      document.querySelectorAll('#photo-lightbox .lb-arrow').forEach((b) => b.classList.add('hidden'));
-      document.getElementById('lightbox-meta').textContent = `${BRANCH_META[era.branch].name} • ${era.era}`;
-      document.getElementById('lightbox-title').textContent = era.loc;
-      document.getElementById('lightbox-img').src = photo.url;
-      document.getElementById('lightbox-caption').textContent = photo.caption || era.hook;
-      document.getElementById('lightbox-filename').textContent = photo.fileName;
-      document.getElementById('photo-lightbox').classList.remove('hidden');
+      // Every picture at this stop goes into the gallery, so the arrows always step through all of them.
+      const names = (s) => { let x = String(s || ''); try { x = decodeURIComponent(x); } catch (e) {} return x.split('/').pop().normalize('NFC'); };
+      const list = (eraPhotoStore[gIdx] || []).map((p) => {
+        const i = DOCS.findIndex((d) => d.u === p.url || names(d.u) === names(p.url) || d.f === p.fileName);
+        return i >= 0 ? i : { k: 'Photo', y: '', n: [], t: era.loc, u: p.url, c: p.caption || era.hook, s: '', f: p.fileName };
+      });
+      openDocs(list, pIdx);
     };
 
     // =========================================================================
@@ -2824,6 +2827,8 @@
       } finally { state.tlHold = false; }
       if (state.view !== 'storymap') switchView('storymap');
       setSidecar(true);
+      state.noPopupUntil = Date.now() + 3000;   // the card on the left tells the story; no pop-up saying it twice
+      [map, americasMap, europeMap].forEach((m) => m.closePopup());
       setTimeout(() => {
         const li = g == null ? -1 : eraMarkers.findIndex((mk) => mk._data.gIdx === g);
         if (li < 0) { if (state.mapLayout === 'compact') refitToActiveLine(); return; }
