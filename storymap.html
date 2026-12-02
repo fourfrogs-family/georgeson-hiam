@@ -139,6 +139,7 @@
       box-shadow: 0 1px 3px rgba(30, 36, 33, 0.3);
       transition: transform 0.2s ease;
     }
+    .era-pin-wrapper.pin-ahead .era-pin-dot { opacity: .3; }
     .era-pin-wrapper.active .era-pin-dot {
       transform: scale(1.25);
       box-shadow: 0 0 0 2px #FFFFFF, 0 1px 4px rgba(30, 36, 33, 0.35);
@@ -2591,6 +2592,9 @@
           if (cMarker && !cMarker._targetGroup.hasLayer(cMarker)) cMarker._targetGroup.addLayer(cMarker);
           if (card) card.classList.remove('hidden');
           if (bridge) bridge.classList.remove('hidden');
+          const at = route.findIndex((s) => s.g === era.gIdx);
+          const ahead = state.routePos !== null && at > state.routePos;
+          document.querySelectorAll('.era-pin-idx-' + idx).forEach((el) => el.classList.toggle('pin-ahead', ahead));
           visibleEras++;
         } else {
           if (eraPinsLayer.hasLayer(marker)) eraPinsLayer.removeLayer(marker);
@@ -2681,6 +2685,9 @@
       const era = ALL_ERAS[gIdx];
       const photo = (eraPhotoStore[gIdx] || [])[pIdx];
       if (!era || !photo) return;
+      // More than one picture here: open the gallery that steps left and right.
+      const idxs = (eraPhotoStore[gIdx] || []).map((p) => DOCS.findIndex((d) => d.u === p.url));
+      if (idxs.length > 1 && idxs.every((i) => i >= 0)) { openDocs(idxs, pIdx); return; }
       docLightbox.list = []; document.getElementById('lightbox-nav').classList.add('hidden');
       document.querySelectorAll('#photo-lightbox .lb-arrow').forEach((b) => b.classList.add('hidden'));
       document.getElementById('lightbox-meta').textContent = `${BRANCH_META[era.branch].name} • ${era.era}`;
@@ -2820,7 +2827,7 @@
       setTimeout(() => {
         const li = g == null ? -1 : eraMarkers.findIndex((mk) => mk._data.gIdx === g);
         if (li < 0) { if (state.mapLayout === 'compact') refitToActiveLine(); return; }
-        selectEra(li, 'card');
+        selectEra(li, 'locate');
         highlightEra(li, 'center');
       }, 450);
     }
