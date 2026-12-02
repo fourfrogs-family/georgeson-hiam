@@ -171,7 +171,9 @@
       #dossier-panel { position: fixed !important; inset: 0 !important; height: 100dvh !important; z-index: 60 !important; background: #FBFAF7 !important; }
       #branch-pills, #legend-items { flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
       #branch-pills::-webkit-scrollbar, #legend-items::-webkit-scrollbar { display: none; }
-      #branch-pills > *, #legend-items > * { flex: none !important; }
+      #branch-pills > *, #legend-items > * { flex: 1 0 auto !important; justify-content: center; white-space: nowrap; }
+      .pl-long { display: none; }
+      #lightbox-modal { z-index: 90 !important; }
       #branch-pills > button { padding: 5px 8px !important; font-size: 11px !important; gap: 4px !important; }
       #wh-country-row { flex-wrap: nowrap !important; }
       #wh-country-row #legend-items { flex: 1; min-width: 0; }
@@ -1449,7 +1451,7 @@
         allBtn.style.cssText = byBranch ? HEAD_PILL_CSS : PILL_CSS;
         if (!byBranch) allBtn.style.fontWeight = '600';
         if (none) { pillOn(allBtn, '#1E2421'); }
-        allBtn.textContent = byBranch ? 'All branches' : 'All countries';
+        allBtn.innerHTML = 'All<span class="pl-long"> ' + (byBranch ? 'branches' : 'countries') + '</span>';
         allBtn.title = byBranch ? 'Show the whole family wheel' : 'Light up every country';
         allBtn.addEventListener('click', () => {
           if (!byBranch) state.countryNone = none;   // all on -> all off; anything else -> all on
@@ -2083,7 +2085,7 @@
               <div class="min-w-0">
                 <div class="text-xs font-medium text-ink truncate">${escapeHtml(p.name)}</div>
                 <div class="text-[10px] text-muted truncate">
-                  #${p.ahn} &bull; Gen ${p.gen}${p.lifespan ? ` &bull; ${escapeHtml(p.lifespan)}` : ''}${p.country && p.country !== 'Unknown' ? ` &bull; ${escapeHtml(p.country)}` : ''}
+                  ${p.lifespan ? escapeHtml(p.lifespan) : ''}${p.country && p.country !== 'Unknown' ? `${p.lifespan ? ' &bull; ' : ''}${escapeHtml(p.country)}` : ''}
                 </div>
               </div>
               <span class="w-2 h-2 rounded-full shrink-0" style="background:${bColor}"></span>
