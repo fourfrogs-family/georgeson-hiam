@@ -1169,6 +1169,7 @@
       zoom: OVERVIEW_ZOOM,
       minZoom: 2,
       maxZoom: 16,
+      zoomSnap: 0.1,          // so the opening view can fit the route closely instead of stepping out a whole level
       zoomControl: true
     });
 
@@ -3395,7 +3396,7 @@
         showPlayYear(beat.year);
 
         if (beat.type === 'note') {
-          setPlayCaption(`${beat.year} · ${beat.h.title}`);
+          setPlayCaption(beat.h.title);
           // Only look at the place if this line has already reached its stop there.
           if (beat.stopPos <= state.routePos) {
             const era = ALL_ERAS[route[beat.stopPos].g];
@@ -3413,7 +3414,7 @@
         if (localIdx >= 0) highlightEra(localIdx, state.scrollSync ? 'center' : false);
 
         if (!hop) {
-          setPlayCaption(`${beat.year} · ${era.loc}`);
+          setPlayCaption(era.loc);
           state.routePos = beat.pos;
           applyFilters();
           const moved = moveCamera(era, null, true);
@@ -3422,7 +3423,7 @@
           continue;
         }
 
-        setPlayCaption(`${beat.year} · ${hop.from} → ${hop.to}`);
+        setPlayCaption(`${hop.from} → ${hop.to}`);
         collapseHop(hop);
         state.routePos = beat.pos;
         applyFilters();
