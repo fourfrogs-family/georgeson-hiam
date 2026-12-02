@@ -2908,8 +2908,7 @@
         [...state.tlLines].forEach((x) => { if (x.startsWith(k + '|')) state.tlLines.delete(x); });
         if (state.branch === k) { buildBranchExperience([...s][0]); return; }
       } else {
-        s.add(k);
-        state.tlLines = new Set();      // two or more branches: start from all of their lines
+        s.add(k);                       // the new branch comes in with all its lines; picks already made stay
       }
       paintBranchTabs();
       renderTimeline();
@@ -2936,7 +2935,8 @@
         const meta = BRANCH_META[b];
         const picked = tlLinesOf(b);
         meta.lineFilters.filter((f) => f.key !== 'ALL').forEach((f) => {
-          const on = picked.includes(f.key);
+          // lit means shown: a line that was picked, or any line of a branch with no picks while picks exist elsewhere
+          const on = picked.includes(f.key) || (!picked.length && state.tlLines.size > 0);
           pills.push(`<button type="button" data-b="${b}" data-line="${f.key}" title="${meta.name.split(' ')[0]} branch" class="tl-line-pill px-2.5 py-1 rounded-full text-xs inline-flex items-center gap-1.5 ${on ? 'font-semibold text-white' : 'font-medium bg-parchmentDark text-ink border border-hairline hover:border-ink'} transition" style="${on ? `background:${lineTintsFor(b)[f.key] || meta.color};color:${readableOn(lineTintsFor(b)[f.key] || meta.color)}` : ''}">${on ? '' : `<span class="w-1.5 h-1.5 rounded-full" style="background:${lineTintsFor(b)[f.key] || meta.color}"></span>`}${f.label}</button>`);
         });
       });
@@ -2950,8 +2950,14 @@
             state.tlLines = new Set();
           } else {
             const id = btn.dataset.b + '|' + picked;
-            if (state.tlLines.has(id)) state.tlLines.delete(id);
-            else {
+            const mine = tlLinesOf(btn.dataset.b);
+            if (!mine.length && state.tlLines.size) {
+              // this branch was showing all its lines: switch this one off and keep the rest
+              BRANCH_META[btn.dataset.b].lineFilters.filter((f) => f.key !== 'ALL' && f.key !== picked).forEach((f) => state.tlLines.add(btn.dataset.b + '|' + f.key));
+            } else if (state.tlLines.has(id)) {
+              // the last line of a branch stays on while other branches have picks (switch the branch off instead)
+              if (!(mine.length === 1 && state.tlLines.size > 1)) state.tlLines.delete(id);
+            } else {
               state.tlLines.add(id);
               // keep the map on the line just picked, without disturbing the other picks
               if (btn.dataset.b === state.branch) { state.tlHold = true; try { setActiveLine(picked); } finally { state.tlHold = false; } }
