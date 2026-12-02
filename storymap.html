@@ -346,10 +346,7 @@
           <button data-basemap="terrain" class="basemap-btn px-2.5 py-1 rounded text-[11px] font-semibold bg-branch text-white transition">Terrain</button>
           <button data-basemap="satellite" class="basemap-btn px-2.5 py-1 rounded text-[11px] font-medium text-inkMuted hover:text-ink transition">Satellite</button>
         </div>
-        <div class="flex items-center gap-1" title="Two maps side by side (each shore close up), or one continuous map">
-          <button type="button" data-map-layout="compact" class="map-layout-btn px-2.5 py-1 rounded text-[11px] font-semibold bg-branch text-white transition">Split view</button>
-          <button type="button" data-map-layout="full" class="map-layout-btn px-2.5 py-1 rounded text-[11px] font-medium text-inkMuted hover:text-ink transition">One map</button>
-        </div>
+        <button type="button" id="split-toggle-btn" aria-pressed="false" title="Show the Americas and the old country as two maps side by side, each close up" class="px-2.5 py-1 rounded text-[11px] font-medium text-inkMuted border border-hairline bg-white hover:border-ink transition">Split view: Off</button>
       </div>
 
       <div id="map-stage" class="relative flex-1 min-h-0 overflow-hidden">
@@ -414,7 +411,7 @@
 
         <div class="flex-1 min-w-[160px] flex flex-col gap-1" style="min-width:0">
           <div class="flex items-center justify-between gap-3 text-xs" style="height:20px;overflow:hidden;white-space:nowrap">
-            <span class="font-semibold text-ink shrink-0">Timeline: <span id="time-display-year" class="text-branch font-serif text-sm">All Years</span></span>
+            <span id="time-display-year" class="text-branch font-serif text-sm font-semibold shrink-0"></span>
             <span id="play-caption" class="text-[11px] text-inkMuted hidden md:inline" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
           </div>
           <input id="time-slider" type="range" min="1789" max="1980" value="1980" step="1" class="time-slider w-full cursor-pointer" />
@@ -1380,12 +1377,13 @@
       const meta = BRANCH_META[branchKey];
       const keys = meta.lineFilters.filter((f) => f.key !== 'ALL');
       const [h, sat, l] = hexToHsl(meta.color);
-      const lightOffsets = [0, 17, -13, 28, -23, 9];
+      const lightOffsets = [0, 20, -15, 30, -22, 9];
+      const hueLean = [0, 12, -10, -18, 16, 6];     // degrees: keeps the family, separates the members
       const map = {};
       keys.forEach((f, i) => {
-        const nl = Math.max(15, Math.min(80, l + lightOffsets[i % lightOffsets.length]));
-        const ns = Math.max(16, Math.min(76, sat + (i % 2 ? -7 : 5)));
-        map[f.key] = hslToHex(h, ns, nl);
+        const nl = Math.max(18, Math.min(66, l + lightOffsets[i % lightOffsets.length]));
+        const ns = Math.max(30, Math.min(80, sat + (i % 2 ? 8 : 0)));
+        map[f.key] = hslToHex((h + hueLean[i % hueLean.length] + 360) % 360, ns, nl);
       });
       LINE_TINTS_CACHE[branchKey] = map;
       return map;
@@ -1909,8 +1907,7 @@
       filtersEl.innerHTML = meta.lineFilters.map((f) => `
         <button data-line="${f.key}" class="line-pill px-2.5 py-1 rounded-full text-xs ${f.key === state.activeLine ? 'font-semibold bg-branch text-white' : 'font-medium bg-parchmentDark text-ink border border-hairline hover:border-ink'} transition">${f.label}</button>
       `).join('') + (meta.lineFilters.length > 1 ? `
-        <button data-line="MULTI" title="Show every line of this branch on the map together" class="line-pill px-2.5 py-1 rounded-full text-xs font-medium bg-parchmentDark text-ink border border-hairline hover:border-ink transition">All lines</button>
-        <span class="hidden lg:inline text-[10px] text-inkMuted self-center ml-1">Shift-click to combine lines</span>` : '');
+        <button data-line="MULTI" title="Show every line of this branch together" class="line-pill px-2.5 py-1 rounded-full text-xs font-medium bg-parchmentDark text-ink border border-hairline hover:border-ink transition">All lines</button>` : '');
 
       updateLineKey();
       const legendKeysEl = null;   // the line's colour now shows on its pill
@@ -1928,16 +1925,11 @@
           const k = btn.dataset.line;
           const all = meta.lineFilters.map((f) => f.key).filter((x) => x !== 'ALL');
           if (k === 'MULTI') { state.multiLines = all.slice(); setActiveLine('MULTI'); return; }
-          if (ev.shiftKey || ev.metaKey || ev.ctrlKey) {
-            // add this line to the ones showing, or take it away
-            const cur = new Set(isMulti() ? state.multiLines : [state.activeLine]);
-            if (cur.has(k)) cur.delete(k); else cur.add(k);
-            if (!cur.size) return;
-            state.multiLines = all.filter((x) => cur.has(x));
-            setActiveLine(state.multiLines.length > 1 ? 'MULTI' : state.multiLines[0]);
-            return;
-          }
-          setActiveLine(k);
+          // a click adds this line to the ones showing, or takes it away (the last one stays)
+          const cur = new Set(isMulti() ? state.multiLines : [state.activeLine]);
+          if (cur.has(k)) { if (cur.size === 1) return; cur.delete(k); } else cur.add(k);
+          state.multiLines = all.filter((x) => cur.has(x));
+          setActiveLine(state.multiLines.length > 1 ? 'MULTI' : state.multiLines[0]);
         });
       });
 
@@ -2354,12 +2346,12 @@
       timeSlider.max = String(maxYear);
       if (state.routePos === null) {
         timeSlider.value = String(maxYear);
-        timeDisplay.textContent = `All Years (${minYear}–${maxYear})`;
+        timeDisplay.textContent = `${minYear}–${maxYear}`;
       } else {
         const stop = activeRoute()[state.routePos];
         const y = state.sliderYear !== null ? state.sliderYear : (stop ? stop.y : maxYear);
         timeSlider.value = String(y);
-        timeDisplay.textContent = `Up to ${y} (from ${minYear})`;
+        timeDisplay.textContent = String(y);
       }
     }
 
@@ -2399,7 +2391,7 @@
         if (euB) europeMap.setView(euB.getCenter(), z, { animate: false });
         renderAtlanticBridge();
       } else {
-        map.fitBounds(L.latLngBounds(pts), { padding: [45, 45], maxZoom: 6, animate: false });
+        map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [22, 22], paddingBottomRight: [22, 84], maxZoom: 6.4, animate: false });
       }
     }
 
@@ -2937,6 +2929,7 @@
         if (line && line !== state.activeLine) setActiveLine(line);
       } finally { state.tlHold = false; }
       if (state.view !== 'storymap') switchView('storymap');
+      if (state.mapLayout === 'compact') setMapLayout('full');   // one map: less to take in when arriving from the Timeline
       setSidecar(true);
       [map, americasMap, europeMap].forEach((m) => m.closePopup());
       setTimeout(() => {
@@ -3206,6 +3199,14 @@
       const lockBtn = document.getElementById('toggle-compact-lock-btn');
       if (lockBtn) lockBtn.classList.toggle('hidden', !isCompact);
 
+      const splitBtn = document.getElementById('split-toggle-btn');
+      if (splitBtn) {
+        splitBtn.textContent = 'Split view: ' + (isCompact ? 'On' : 'Off');
+        splitBtn.setAttribute('aria-pressed', String(isCompact));
+        splitBtn.style.backgroundColor = isCompact ? '#1E2421' : '';
+        splitBtn.style.color = isCompact ? '#fff' : '';
+        splitBtn.style.borderColor = isCompact ? '#1E2421' : '';
+      }
       document.querySelectorAll('.map-layout-btn').forEach((b) => {
         const active = b.dataset.mapLayout === layout;
         b.className = active
@@ -3344,7 +3345,7 @@
     function showPlayYear(year) {
       const { minYear } = getActiveTimeBounds();
       timeSlider.value = String(year);
-      timeDisplay.textContent = `Up to ${year} (from ${minYear})`;
+      timeDisplay.textContent = String(year);
     }
 
     async function playRoute() {
@@ -3472,12 +3473,13 @@
     });
     document.getElementById('tab-storymap').addEventListener('click', () => { switchView('storymap'); if (typeof syncShareLink === 'function') syncShareLink(); });
     document.getElementById('tab-timeline').addEventListener('click', () => { switchView('timeline'); if (typeof syncShareLink === 'function') syncShareLink(); });
-    document.querySelectorAll('.map-layout-btn').forEach((b) => b.addEventListener('click', () => {
+    document.getElementById('split-toggle-btn').addEventListener('click', () => {
       stopTimeline();
       [map, americasMap, europeMap].forEach((m) => m.closePopup());
-      setMapLayout(b.dataset.mapLayout);
-      try { localStorage.setItem('familySiteMapLayout', b.dataset.mapLayout); } catch (e) {}
-    }));
+      const next = state.mapLayout === 'compact' ? 'full' : 'compact';
+      setMapLayout(next);
+      try { localStorage.setItem('familySiteMapLayout', next); } catch (e) {}
+    });
     // Continent framing is fixed: the two panes always stay locked in place.
 
 
@@ -3620,7 +3622,7 @@
     seedHostedImages();
     setCompactMapLock(true);
     let savedLayout = null; try { savedLayout = localStorage.getItem('familySiteMapLayout'); } catch (e) {}
-    setMapLayout(window.innerWidth < 768 ? 'full' : (savedLayout === 'full' ? 'full' : 'compact'));
+    setMapLayout(window.innerWidth >= 768 && savedLayout === 'compact' ? 'compact' : 'full');   // one map unless split view was switched on
     setCompactMapLock(true);
 
     // Deep links: ?branch=hiam&view=timeline so a cousin can be sent straight to their own line.
