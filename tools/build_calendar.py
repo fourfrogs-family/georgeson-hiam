@@ -1,0 +1,343 @@
+import json,re
+tabs=json.load(open('sheet_tabs.json')); ev=tabs['Events']; h=ev[0]
+rows=[dict(zip(h,r+['']*(len(h)-len(r)))) for r in ev[1:] if any(r)]
+w=open('site/wheel.html',encoding='utf-8').read()
+A=json.loads(re.search(r'const ANCESTORS = (\{.*?\});\n',w,flags=re.S).group(1))
+onwheel={v['pid'] for v in A.values() if not v.get('private')}
+ph=tabs['Places'][0]; PL={r[0]:dict(zip(ph,r+['']*(len(ph)-len(r)))) for r in tabs['Places'][1:] if r}
+pp=tabs['People'][0]; PEO={r[0]:dict(zip(pp,r+['']*(len(pp)-len(r)))) for r in tabs['People'][1:] if r}
+BR={'Hiam':'hiam','Georgeson':'georgeson','Berg':'berg','Rosenow':'rosenow'}
+MN=['','January','February','March','April','May','June','July','August','September','October','November','December']
+MA={m[:3].lower():i for i,m in enumerate(MN) if m}
+pub=[r for r in rows if r['Share publicly?']!='No' and r['Includes a living person?']!='Yes' and r['Month'].isdigit() and r['Day'].isdigit()]
+def dstr(r,ref=None): return f"{int(r['Day'])} {MN[int(r['Month'])]}"+(f" {r['Year']}" if (ref is None or r['Year']!=ref['Year']) and r['Year'] else '')
+def pids(r): return [p.strip() for p in r['Person ID(s)'].split(',') if p.strip()]
+# pair births with baptisms, deaths with burials: each card names the other date
+PAIR={'Birth':('Baptism','Baptized','Born'),'Death':('Burial','Buried','Died')}
+idx={}
+for r in pub: idx.setdefault((r['Event'],tuple(pids(r))),r)
+for a,(b,vb,va) in PAIR.items():
+    for r in pub:
+        if r['Event']!=a: continue
+        o=idx.get((b,tuple(pids(r))))
+        if o and o is not r:
+            r.setdefault('_n',[]).append(f"{vb} {dstr(o,r)}"); o.setdefault('_n',[]).append(f"{va} {dstr(r,o)}")
+# engagements written into a marriage's description become their own card and a line on the wedding
+extra=[]
+for r in pub:
+    if r['Event']!='Marriage': continue
+    m=re.search(r'\(engaged (\d{1,2}) ([A-Z][a-z]{2})[a-z]*\.?( \d{4})?\)',r['Description'])
+    if not m: continue
+    d,mo=int(m.group(1)),MA[m.group(2).lower()]; y=(m.group(3) or ' '+r['Year']).strip()
+    r.setdefault('_n',[]).append(f"Engaged {d} {MN[mo]}"+(f" {y}" if y!=r['Year'] else ''))
+    r['Description']=re.sub(r'\s*\(engaged[^)]*\)','',r['Description'])
+    e=dict(r); e.update({'Event':'Engagement','Day':str(d),'Month':str(mo),'Year':y,'Description':'','_n':[f"Married {dstr(r,{'Year':y})}"],'Date precision':'exact'}); extra.append(e)
+pub+=extra
+# born and died on the same calendar day
+bd={}
+for r in pub:
+    if r['Event'] in('Birth','Death') and len(pids(r))==1: bd.setdefault(pids(r)[0],{})[r['Event']]=r
+for p,x in bd.items():
+    if len(x)==2 and (x['Birth']['Month'],x['Birth']['Day'])==(x['Death']['Month'],x['Death']['Day']) and x['Birth']['Year'].isdigit() and x['Death']['Year'].isdigit():
+        age=int(x['Death']['Year'])-int(x['Birth']['Year']); sx=PEO.get(p,{}).get('Sex','')[:1].upper(); pr={'F':('her','She'),'M':('his','He')}.get(sx,('their','They'))
+        if age>0:
+            n=str(age)+('th' if 10<=age%100<=20 else {1:'st',2:'nd',3:'rd'}.get(age%10,'th'))
+            x['Death'].setdefault('_n',[]).insert(0,f"Died on {pr[0]} {n} birthday"); x['Birth'].setdefault('_n',[]).append(f"{pr[1]} died on this same date in {x['Death']['Year']}")
+ABBR={'ste','st','no','nos','mr','mrs','ms','dr','jr','sr','co','rev','capt','col','lt','sgt','pvt','twp','ca','c','b','d','m','bp','bur','a.m','p.m','vol','p','pp','ed','wis','minn','mich','ill','ia','n','s','e','w','gen','maj','gov','prof','ft','mt','wm','geo','chas','jos','thos'}
+def first_sentence(t):
+    t=t.strip()
+    for m in re.finditer(r'[.!?](?=\s|$)',t):
+        i=m.start()
+        if i<20: continue
+        word=re.split(r'[\s(]',t[:i])[-1].lower().strip('"\'')
+        nxt=t[m.end():].lstrip()[:1]
+        if t[i]=='.' and (word in ABBR or len(word)==1 or (nxt and not (nxt.isupper() or nxt in '"\'(['))): continue
+        if i>240: break
+        return t[:i+1]
+    return t if len(t)<=240 else t[:240].rsplit(' ',1)[0]+'…'
+STATES="Alabama Alaska Arizona Arkansas California Colorado Connecticut Delaware Florida Georgia Hawaii Idaho Illinois Indiana Iowa Kansas Kentucky Louisiana Maine Maryland Massachusetts Michigan Minnesota Mississippi Missouri Montana Nebraska Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota Ohio Oklahoma Oregon Pennsylvania|Rhode Island|South Carolina|South Dakota Tennessee Texas Utah Vermont Virginia Washington|West Virginia Wisconsin Wyoming|Dakota Territory".replace('|',' ').split(' ')
+STATES=[x for x in ["New Hampshire","New Jersey","New Mexico","New York","North Carolina","North Dakota","Rhode Island","South Carolina","South Dakota","West Virginia","Dakota Territory"]]+[x for x in STATES if x not in('New','Hampshire','Jersey','Mexico','York','North','Carolina','Dakota','Rhode','Island','South','West','Territory')]
+def place(r):
+    """returns (place line, extra note): short place, then state for the US or country elsewhere"""
+    raw=r['Place'].strip(); info=PL.get(r['Place ID'],{}); c=info.get('Country today','').strip(); note=''
+    m=re.search(r'\((farm [^)]*)\)',raw)
+    if m: note='The farm was '+re.sub(r'^farm ','',m.group(1)).replace(' mi ',' miles ')+'.'
+    p=re.sub(r'\s*\([^)]*\)','',raw).strip(' ,')
+    p=re.split(r'\s+/\s+',p)[0].strip()
+    p=p.replace('Twp.','Township').replace('Co.','County').strip(' ,')
+    if not p: return '',note
+    if c in('United States','USA','United States of America'):
+        blob=info.get('Modern name / area','')+' '+raw
+        st=next((x for x in STATES if re.search(r'\b'+x+r'\b',blob)),'')
+        if st and st.lower() not in p.lower(): p+=', '+st
+    elif c and c.lower() not in p.lower(): p+=', '+c
+    return p,note
+STOP={'born','died','baptized','baptised','buried','married','and','was','were','the','at','in','on','of','née','nee','mrs','mr'}
+def tidy(r,pl):
+    """returns (place, text): drops a description that only repeats the name and the event"""
+    t=first_sentence(re.sub(r'\s*\((?:per|from|source|household roll|note added)[^)]*\)','',r['Description']))
+    t=re.sub(r'\s*\([A-Z]+-E\d+\)','',t)
+    t=re.sub(r"\s+per (?:the )?researchers' table",'',t)
+    # the card already shows the date, and a linked name leads to the parents
+    if r['Day'].isdigit() and r['Month'].isdigit():
+        mo=MN[int(r['Month'])]; t=re.sub(r',?\s*(?:on )?(?:(?:Sun|Mon|Tues|Wednes|Thurs|Fri|Satur)day )?%d %s[a-z]*\.?(?: %s)?'%(int(r['Day']),mo[:3],r['Year']),'',t)
+    if pids(r) and all(p in onwheel for p in pids(r)):
+        t=re.sub(r',?\s*\b(?:son|daughter|child) of [^.;()]*?(?=,? (?:was )?(?:born|baptized|buried|died)\b|[.;(]|$)','',t)
+    t=re.sub(r'\s+([,.;])',r'\1',t).strip(' ,;')
+    m=re.match(r'^(.*?)\b(born|died|baptized|buried|married)\b[,.]?\s*(?:in |at )?(.*)$',t)
+    names=set(re.findall(r'\w+',r['Person(s)'].lower())); stems={x[:3] for x in names if len(x)>2}
+    if m and len(m.group(1))<70:
+        rest=m.group(3).strip(' .()')
+        if not rest and not [x for x in re.findall(r'\w+',m.group(1).lower()) if x not in names and x not in STOP and x[:3] not in stems]: return pl,''
+        if not pl and re.fullmatch(r"[A-Z][\w'’. -]+(, [A-Z][\w'’. -]+)*",rest) and len(rest)<40: return rest,''
+        if pl and rest and rest.lower().replace(',','') in pl.lower().replace(',',''): return pl,''
+    left=[x for x in re.findall(r'\w+',t.lower()) if x not in names and x not in STOP and x[:3] not in stems]
+    return pl,('' if not left else t)
+QL={'baptism':'baptism date','burial':'burial date','baptism (not seen)':'baptism date, record not yet seen','tree-only':'from a family tree, unsourced','about':'approximate date',
+    "exact (day from researchers' table)":"day from the genealogists' table",'exact (22 or 24)':'the 22nd or the 24th','after':'this date or later','burial year':'burial year'}
+E=[]
+for r in pub:
+    ids=pids(r)
+    names=[n.strip() for n in re.split(r'\s*&\s*',r['Person(s)'])]
+    ppl=[[names[i] if i<len(names) else '', ids[i] if i<len(ids) and ids[i] in onwheel else ''] for i in range(max(len(names),1))] if len(names)==len(ids) else [[r['Person(s)'], ids[0] if len(ids)==1 and ids[0] in onwheel else '']]
+    pl0,note=place(r); pl,t=tidy(r,pl0)
+    if note and t: t=t.rstrip('.')+'. '+note
+    e={'m':int(r['Month']),'d':int(r['Day']),'y':int(r['Year']) if r['Year'].isdigit() else None,'e':r['Event'],'p':ppl,'pl':pl,'b':BR.get(r['Grandparent branch'].split(' ')[0],''),'t':t}
+    q=QL.get(r['Date precision'].strip().lower(),'')
+    if q and not (q.startswith(r['Event'].lower())): e['q']=q
+    if r.get('_n'): e['n']=r['_n']
+    E.append(e)
+U=[]
+for r in rows:
+    if r['Share publicly?']=='No' or r['Includes a living person?']=='Yes' or not r['Year'].isdigit() or (r['Month'].isdigit() and r['Day'].isdigit()): continue
+    ids=pids(r); names=[n.strip() for n in re.split(r'\s*&\s*',r['Person(s)'])]
+    ppl=[[names[i] if i<len(names) else '', ids[i] if i<len(ids) and ids[i] in onwheel else ''] for i in range(max(len(names),1))] if len(names)==len(ids) else [[r['Person(s)'], ids[0] if len(ids)==1 and ids[0] in onwheel else '']]
+    pl0,note=place(r); pl,t=tidy(r,pl0)
+    U.append({'m':int(r['Month']) if r['Month'].isdigit() else 0,'d':0,'y':int(r['Year']),'e':r['Event'],'p':ppl,'pl':pl,'b':BR.get(r['Grandparent branch'].split(' ')[0],''),'t':t})
+print(len(U),'events with a year but no exact day')
+ORD={'Birth':0,'Baptism':1,'Engagement':2,'Marriage':3}
+E.sort(key=lambda e:(e['m'],e['d'],e['y'] or 0,ORD.get(e['e'],5)))
+print(len(E),'events;','with notes',sum(1 for e in E if e.get('n')),'; no text',sum(1 for e in E if not e['t']))
+json.dump(E,open('calendar_events.json','w'),ensure_ascii=False)
+HTML=r'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Family Calendar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+  :root { --ink:#1E2421; --muted:#545E58; --hair:#E2DDD3; --parch:#FAF8F4; --parch2:#F2EEE6; --georgeson:#3B5B8C; --rosenow:#7A3E5C; --hiam:#2E5E4E; --berg:#8C5A2B; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--parch); color:var(--ink); font-family:Inter,system-ui,sans-serif; }
+  a { color:inherit; }
+  header.top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:10px 24px; border-bottom:1px solid var(--hair); background:var(--parch); }
+  .home { display:inline-flex; align-items:center; gap:4px; padding:6px 10px; border:1px solid var(--hair); border-radius:8px; background:#fff; font:600 12px Inter,sans-serif; text-decoration:none; }
+  .badge { font:600 10px/1 Inter,sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#fff; background:var(--ink); padding:5px 8px; border-radius:4px; }
+  nav.site-nav { display:inline-flex; align-items:center; gap:4px; padding:4px; height:38px; border:1px solid var(--hair); border-radius:999px; background:var(--parch2); }
+  nav.site-nav .site-tab { width:86px; height:28px; display:inline-flex; align-items:center; justify-content:center; border-radius:999px; font:500 12px Inter,sans-serif; color:var(--muted); text-decoration:none; }
+  nav.site-nav .site-tab:hover { color:var(--ink); }
+  nav.site-nav .site-tab.is-current { color:#fff; background:var(--ink); }
+  .bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; padding:10px 24px 12px; border-bottom:1px solid var(--hair); background:var(--parch); }
+  .lab { font:600 10px/1 Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#6B736E; margin-right:2px; }
+  .pill { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; border:1px solid var(--hair); background:#fff; font:600 12px/16px Inter,sans-serif; color:var(--ink); cursor:pointer; }
+  .pill .dot { width:8px; height:8px; border-radius:999px; background:var(--c); }
+  .pill.on { background:color-mix(in srgb, var(--c) 12%, white); border-color:var(--c); box-shadow:inset 0 0 0 1px var(--c); }
+  .pill.all.on { background:var(--ink); border-color:var(--ink); color:#fff; box-shadow:none; }
+  main { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr); gap:24px; padding:22px 24px 40px; max-width:1320px; margin:0 auto; }
+  @media (max-width:900px){ main { grid-template-columns:1fr; } }
+  .monthhead { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
+  .monthhead h1 { margin:0; font:700 30px 'Playfair Display',Georgia,serif; }
+  .navbtn { min-width:44px; height:44px; padding:0 14px; border:1px solid var(--hair); border-radius:10px; background:#fff; font:600 14px Inter,sans-serif; color:var(--ink); cursor:pointer; }
+  .navbtn:hover { border-color:var(--ink); }
+  .grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; }
+  .dow { font:600 11px Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#6B736E; text-align:center; padding:4px 0; }
+  .day { min-height:78px; padding:8px; border:1px solid var(--hair); border-radius:12px; background:#fff; text-align:left; cursor:pointer; font:inherit; color:inherit; display:flex; flex-direction:column; justify-content:space-between; }
+  .day:hover { border-color:var(--ink); }
+  .day .n { font:700 17px 'Playfair Display',Georgia,serif; }
+  .day.empty { background:transparent; border-color:transparent; cursor:default; }
+  .day.none .n { color:#9AA19C; font-weight:600; }
+  .day.today { border-color:var(--ink); }
+  .day.today .n::after { content:' today'; font:600 10px Inter,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+  .day.sel { border:2px solid var(--ink); box-shadow:0 0 0 5px #E9E5DC; padding:7px; }
+  .dots { display:flex; flex-wrap:wrap; align-items:center; gap:3px; }
+  .dots i { width:9px; height:9px; border-radius:999px; background:var(--c); display:inline-block; }
+  .dots b { font:600 11px Inter,sans-serif; color:var(--muted); margin-left:2px; }
+  aside h2 { margin:0 0 14px; font:700 26px 'Playfair Display',Georgia,serif; }
+  aside .sub { font:400 13px Inter,sans-serif; color:var(--muted); margin-bottom:14px; }
+  .ev { border:1px solid var(--hair); border-left:6px solid var(--c); border-radius:14px; background:#fff; padding:14px 16px; margin-bottom:12px; }
+  .ev .k { font:600 11px Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--c); }
+  .ev .who { margin:6px 0 0; font:700 19px/1.25 'Playfair Display',Georgia,serif; }
+  .ev .who a { text-decoration:underline; text-decoration-color:#C9C1B2; text-underline-offset:3px; }
+  .ev .who a:hover { text-decoration-color:var(--ink); }
+  .ev .where { display:flex; align-items:center; gap:6px; margin-top:8px; font:500 14px/1.3 Inter,sans-serif; color:#3C4540; }
+  .ev .where svg { flex:none; color:var(--muted); }
+  .ev p { margin:10px 0 0; font:400 14px/1.55 Inter,sans-serif; }
+  .ev .bap { margin-top:8px; font:600 12px Inter,sans-serif; color:var(--muted); }
+  .ev .bap + .bap { margin-top:3px; }
+  .ev .k { display:flex; align-items:center; gap:7px; }
+  .ev .k svg { flex:none; }
+  .seg { display:inline-flex; padding:3px; border:1px solid var(--hair); border-radius:999px; background:var(--parch2); }
+  .segb { border:0; background:none; padding:7px 14px; border-radius:999px; font:600 12px Inter,sans-serif; color:var(--muted); cursor:pointer; }
+  .segb.on { background:var(--ink); color:#fff; }
+  #years { max-width:860px; margin:0 auto; padding:22px 24px 60px; }
+  #years h1 { margin:0 0 4px; font:700 30px 'Playfair Display',Georgia,serif; }
+  #years .sub { font:400 13px Inter,sans-serif; color:var(--muted); margin-bottom:12px; }
+  .yjump { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+  .yjump button { border:1px solid var(--hair); background:#fff; border-radius:999px; padding:6px 12px; font:600 12px Inter,sans-serif; color:var(--ink); cursor:pointer; }
+  .yjump button:hover { border-color:var(--ink); }
+  .decade { margin:26px 0 10px; padding-top:14px; border-top:1px solid var(--hair); font:700 22px 'Playfair Display',Georgia,serif; scroll-margin-top:12px; }
+  .none-msg { border:1px dashed #C9C1B2; border-radius:14px; padding:16px; font:400 14px/1.5 Inter,sans-serif; color:var(--muted); }
+  .linkbtn { border:0; background:none; padding:0; font:600 14px Inter,sans-serif; color:var(--ink); text-decoration:underline; cursor:pointer; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div style="display:flex;align-items:center;gap:12px">
+    <a class="home" href="index.html">&larr; Home</a>
+    <span class="badge">Family calendar</span>
+  </div>
+  <nav class="site-nav" aria-label="Sections">
+    <a href="wheel.html" class="site-tab">Wheel</a>
+    <a href="storymap.html" class="site-tab">StoryMap</a>
+    <a href="storymap.html?view=timeline" class="site-tab">Timeline</a>
+    <span class="site-tab is-current" aria-current="page">Calendar</span>
+  </nav>
+</header>
+<div class="bar"><span class="seg" role="group" aria-label="View"><button class="segb on" id="v-cal">Day by day</button><button class="segb" id="v-yrs">Year by year</button></span><span id="pills" role="group" aria-label="Branches" style="margin-left:6px"></span></div>
+<section id="years" aria-label="Every dated event, oldest first" hidden>
+  <div class="yhead"><h1>Year by year</h1><div class="sub" id="yrs-sub"></div><div id="yrs-jump" class="yjump"></div></div>
+  <div id="yrs-list"></div>
+</section>
+<main id="calmain">
+  <section aria-label="Month">
+    <div class="monthhead">
+      <h1 id="month-title"></h1>
+      <div style="display:flex;gap:8px">
+        <button class="navbtn" id="prev" aria-label="Previous month">&lsaquo;</button>
+        <button class="navbtn" id="today">Today</button>
+        <button class="navbtn" id="next" aria-label="Next month">&rsaquo;</button>
+      </div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+  <aside aria-live="polite">
+    <h2 id="day-title"></h2>
+    <div class="sub" id="day-sub"></div>
+    <div id="day-list"></div>
+  </aside>
+</main>
+<script>
+const EVENTS = __EVENTS__;
+const UNDATED = __UNDATED__;
+const BR = { georgeson:['Georgeson','#3B5B8C'], rosenow:['Rosenow','#7A3E5C'], hiam:['Hiam','#2E5E4E'], berg:['Berg','#8C5A2B'] };
+const IC = (d) => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  Birth: IC('<path d="M12 21c4 0 7-3 7-7 0-5-4-6-7-11-3 5-7 6-7 11 0 4 3 7 7 7z" transform="rotate(180 12 12)"/><path d="M12 3v3"/>'),
+  Baptism: IC('<path d="M12 3c3 4.500 6 7.500 6 11a6 6 0 0 1-12 0c0-3.500 3-6.500 6-11z"/>'),
+  Engagement: IC('<circle cx="12" cy="14" r="6"/><path d="M9.500 4h5l1.500 2.500-4 3-4-3z"/>'),
+  Marriage: IC('<circle cx="9" cy="13" r="5.500"/><circle cx="15" cy="13" r="5.500"/>'),
+  Death: IC('<path d="M12 4v16M7 9h10"/>'),
+  Burial: IC('<path d="M7 21V9a5 5 0 0 1 10 0v12M4 21h16"/>'),
+  Military: IC('<path d="M12 3l2.600 5.600 6 .700-4.500 4.100 1.300 6L12 16.300 6.600 19.400l1.300-6L3.400 9.300l6-.700z"/>'),
+  Voyage: IC('<path d="M3 17l2 3h14l2-3zM12 4v10M12 5l6 7H12M12 7l-4 5h4"/>'),
+  Paper: IC('<path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/>'),
+  Land: IC('<path d="M4 20h16M6 20V10l6-5 6 5v10M10 20v-5h4v5"/>'),
+  Star: IC('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>')
+};
+const ICON_FOR = { Cremation: 'Burial', Emigration: 'Voyage', Immigration: 'Voyage', Naturalization: 'Paper', 'Declaration of intention': 'Paper', Census: 'Paper', Milestone: 'Star', 'Birth and death': 'Birth' };
+const iconFor = (t) => ICON[t] || ICON[ICON_FOR[t]] || '';
+const MN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const now = new Date();
+const state = { y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate(), sel: new Set() };
+const esc = (t) => String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const shown = (e) => !state.sel.size || state.sel.has(e.b) || !e.b;
+const onDay = (m, d) => EVENTS.filter((e) => e.m === m && e.d === d && shown(e));
+function renderPills() {
+  const all = !state.sel.size;
+  let h = `<button class="pill all ${all ? 'on' : ''}" data-b="">All branches</button> `;
+  Object.keys(BR).forEach((k) => { const on = all || state.sel.has(k); h += `<button class="pill ${on ? 'on' : ''}" style="--c:${BR[k][1]}" data-b="${k}"><span class="dot"></span>${BR[k][0]}</button> `; });
+  const box = document.getElementById('pills'); box.innerHTML = h;
+  box.querySelectorAll('.pill').forEach((b) => b.addEventListener('click', () => {
+    const k = b.dataset.b;
+    if (!k) state.sel = new Set();
+    else if (!state.sel.size) state.sel = new Set([k]);          // from All: that branch alone
+    else { if (state.sel.has(k)) state.sel.delete(k); else state.sel.add(k); if (state.sel.size === Object.keys(BR).length) state.sel = new Set(); }
+    render();
+  }));
+}
+function renderGrid() {
+  document.getElementById('month-title').textContent = MN[state.m - 1];
+  const first = new Date(state.y, state.m - 1, 1).getDay();
+  const days = new Date(2024, state.m, 0).getDate();   // a leap year, so 29 February has a square
+  let h = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((d) => `<div class="dow">${d}</div>`).join('');
+  for (let i = 0; i < first; i++) h += '<div class="day empty" aria-hidden="true"></div>';
+  for (let d = 1; d <= days; d++) {
+    const ev = onDay(state.m, d);
+    const isToday = state.m === now.getMonth() + 1 && d === now.getDate();
+    const dots = ev.slice(0, 5).map((e) => `<i style="--c:${(BR[e.b] || ['', '#545E58'])[1]}"></i>`).join('') + (ev.length > 5 ? `<b>+${ev.length - 5}</b>` : '');
+    h += `<button class="day ${ev.length ? '' : 'none'} ${isToday ? 'today' : ''} ${d === state.d ? 'sel' : ''}" data-d="${d}" aria-label="${d} ${MN[state.m - 1]}, ${ev.length} ${ev.length === 1 ? 'event' : 'events'}"><span class="n">${d}</span><span class="dots">${dots}</span></button>`;
+  }
+  const g = document.getElementById('grid'); g.innerHTML = h;
+  g.querySelectorAll('.day[data-d]').forEach((b) => b.addEventListener('click', () => { state.d = +b.dataset.d; render(); }));
+}
+function nearest(m, d) {
+  const key = (e) => ((e.m - m + 12) % 12) * 40 + (e.d - d) + (e.m === m && e.d < d ? 480 : 0);
+  return EVENTS.filter(shown).slice().sort((a, b) => key(a) - key(b))[0];
+}
+function renderDay() {
+  const ev = onDay(state.m, state.d);
+  document.getElementById('day-title').textContent = `${state.d} ${MN[state.m - 1]}`;
+  document.getElementById('day-sub').style.display = 'none';
+  const box = document.getElementById('day-list');
+  if (!ev.length) {
+    const n = nearest(state.m, state.d);
+    box.innerHTML = `<div class="none-msg">Nothing is recorded for this day yet.${n ? ` The next date with something on it is <button class="linkbtn" id="jump">${n.d} ${MN[n.m - 1]}</button>.` : ''}</div>`;
+    const j = document.getElementById('jump'); if (j) j.addEventListener('click', () => { state.m = n.m; state.d = n.d; render(); });
+    return;
+  }
+  box.innerHTML = ev.map((e) => card(e, false)).join('');
+}
+function card(e, full) {
+    const c = (BR[e.b] || ['', '#545E58'])[1];
+    const ago = e.y && !full ? now.getFullYear() - e.y : null;
+    const when = full ? [e.d ? e.d : '', e.m ? MN[e.m - 1] : '', e.y].filter(Boolean).join(' ') : e.y;
+    const who = e.p.map((p) => p[1] ? `<a href="wheel.html?person=${esc(p[1])}" title="Open on the Wheel">${esc(p[0])}</a>` : esc(p[0])).join(' &amp; ');
+    return `<article class="ev" style="--c:${c}"${BR[e.b] ? ` aria-label="${BR[e.b][0]} branch"` : ''}><div class="k">${iconFor(e.e)}<span>${esc(e.e)}${when ? ' &middot; ' + when : ''}${ago !== null ? ' &middot; ' + ago + ' years ago' : ''}${e.q ? ' &middot; ' + esc(e.q) : ''}</span></div><div class="who">${who}</div>${e.pl ? `<div class="where"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6-5.500 6-10a6 6 0 0 0-12 0c0 4.500 6 10 6 10z"/><circle cx="12" cy="11" r="2"/></svg>${esc(e.pl)}</div>` : ''}${e.t ? `<p>${esc(e.t)}</p>` : ''}${(e.n || []).map((x) => `<div class="bap">${esc(x)}</div>`).join('')}</article>`;
+}
+function renderYears() {
+  const all = EVENTS.concat(UNDATED).filter((e) => e.y && shown(e)).sort((a, b) => a.y - b.y || a.m - b.m || a.d - b.d);
+  document.getElementById('yrs-sub').textContent = all.length ? `${all.length} dated events, from ${all[0].y} to ${all[all.length - 1].y}, oldest first` : 'Nothing to show for this choice of branches';
+  let h = '', dec = null; const cents = [];
+  all.forEach((e) => {
+    const d = Math.floor(e.y / 10) * 10;
+    if (d !== dec) { dec = d; h += `<h2 class="decade" id="d${d}">${d}s</h2>`; const c = Math.floor(d / 100) * 100; if (!cents.some((x) => x[0] === c)) cents.push([c, d]); }
+    h += card(e, true);
+  });
+  document.getElementById('yrs-list').innerHTML = h;
+  const j = document.getElementById('yrs-jump');
+  j.innerHTML = cents.map((x) => `<button data-d="${x[1]}">${x[0]}s</button>`).join('');
+  j.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => document.getElementById('d' + b.dataset.d).scrollIntoView({ behavior: 'smooth', block: 'start' })));
+}
+state.view = /[?&]view=years/.test(location.search) ? 'years' : 'cal';
+function render() {
+  renderPills();
+  const yrs = state.view === 'years';
+  document.getElementById('years').hidden = !yrs; document.getElementById('calmain').style.display = yrs ? 'none' : '';
+  document.getElementById('v-cal').classList.toggle('on', !yrs); document.getElementById('v-yrs').classList.toggle('on', yrs);
+  if (yrs) renderYears(); else { renderGrid(); renderDay(); }
+}
+document.getElementById('v-cal').addEventListener('click', () => { state.view = 'cal'; render(); });
+document.getElementById('v-yrs').addEventListener('click', () => { state.view = 'years'; render(); });
+document.getElementById('prev').addEventListener('click', () => { if (state.m === 1) { state.m = 12; state.y--; } else state.m--; state.d = 1; render(); });
+document.getElementById('next').addEventListener('click', () => { if (state.m === 12) { state.m = 1; state.y++; } else state.m++; state.d = 1; render(); });
+document.getElementById('today').addEventListener('click', () => { state.y = now.getFullYear(); state.m = now.getMonth() + 1; state.d = now.getDate(); render(); });
+render();
+</script>
+</body>
+</html>
+'''
+open('site/calendar.html','w',encoding='utf-8').write(HTML.replace('__EVENTS__',json.dumps(E,ensure_ascii=False,separators=(',',':'))).replace('__UNDATED__',json.dumps(U,ensure_ascii=False,separators=(',',':'))))
+import subprocess
+open('/tmp/_c.js','w').write(re.findall(r'<script>(.*?)</script>',open('site/calendar.html').read(),flags=re.S)[-1]); print(subprocess.run(['node','--check','/tmp/_c.js']).returncode)
