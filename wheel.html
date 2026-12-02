@@ -218,7 +218,7 @@
           <!-- Search Dropdown -->
           <div id="search-results" class="hidden absolute left-0 mt-1 w-72 max-w-[calc(100vw-2rem)] max-h-72 overflow-y-auto bg-paper border border-hairline rounded-md shadow-lg z-50 divide-y divide-hairline/70"></div>
         </div>
-      <span class="whb-note">
+      <span class="whb-note" style="display:none">
         <span class="inline-flex items-center gap-1.5" title="A dashed, empty wedge is an ancestor not yet found">
             <span style="display:inline-block;width:18px;height:12px;border-radius:3px;background:#fff;border:1.5px dashed #6B736E"></span>
             <span class="font-medium text-ink">= research gap</span>
@@ -1228,7 +1228,7 @@
         // 1. Active legend filter
         if (state.colorMode === 'branch') {
           if (state.activeFilter && getGen(d.ahn) >= 3 && d.branch !== state.activeFilter) dimmed = true;
-        } else if (state.countrySel.size) {
+        } else if (state.countrySel.size || state.countryNone) {
           const cKey = d.person ? (d.person.country || 'Unknown') : null;
           if (!d.person || !state.countrySel.has(cKey)) dimmed = true;
         }
@@ -1259,7 +1259,7 @@
 
         if (state.colorMode === 'branch') {
           if (state.activeFilter && getGen(ahn) >= 3 && getBranchForSlot(ahn) !== state.activeFilter) dimmed = true;
-        } else if (state.countrySel.size) {
+        } else if (state.countrySel.size || state.countryNone) {
           const p = ANCESTORS[ahn];
           if (!p || !state.countrySel.has(p.country || 'Unknown')) dimmed = true;
         }
@@ -1343,6 +1343,7 @@
       const crow = document.getElementById('wh-country-row');
       if (crow) { const on = state.colorMode === 'country'; crow.style.display = on ? '' : 'none'; crow.classList.toggle('is-shown', on); }
 
+      addAllPill(true);
       {
         Object.keys(BRANCHES).forEach(key => {
           const b = BRANCHES[key];
@@ -1367,9 +1368,9 @@
           container.appendChild(btn);
         });
       }
-      addAllPill(true);
       if (state.colorMode === 'country') {
         container = countryBox;
+        addAllPill(false);
         // Show only countries present in the current visible depth (plus key ones)
         const maxSlot = Math.pow(2, shownGen()) - 1;
         const present = new Set();
@@ -1382,13 +1383,14 @@
         Object.keys(COUNTRIES).forEach(key => {
           if (!present.has(key) && !state.countrySel.has(key)) return;
           const c = COUNTRIES[key];
-          const isActive = state.countrySel.has(key) || !state.countrySel.size;
+          const isActive = !state.countryNone && (state.countrySel.has(key) || !state.countrySel.size);
           const btn = document.createElement('button');
           btn.style.cssText = PILL_CSS;
           btn.innerHTML = isActive ? `<span>${c.label}</span>` : `<span style="width:8px;height:8px;border-radius:999px;background:${c.color};flex-shrink:0"></span><span>${c.label}</span>`;
           if (isActive) pillOn(btn, c.color);
           btn.addEventListener('click', () => {
-            if (state.countrySel.has(key)) state.countrySel.delete(key); else state.countrySel.add(key);
+            if (state.countryNone) { state.countryNone = false; state.countrySel = new Set([key]); }
+            else if (state.countrySel.has(key)) state.countrySel.delete(key); else state.countrySel.add(key);
             renderLegend();
             applyVisualStates();
           });
@@ -1396,15 +1398,15 @@
         });
       }
 
-      if (state.colorMode === 'country') addAllPill(false);
       function addAllPill(byBranch) {
-        const none = byBranch ? (!state.activeFilter && !state.multiFilter.size && state.rootAhn === 1) : !state.countrySel.size;
+        const none = byBranch ? (!state.activeFilter && !state.multiFilter.size && state.rootAhn === 1) : (!state.countrySel.size && !state.countryNone);
         const allBtn = document.createElement('button');
         allBtn.style.cssText = byBranch ? HEAD_PILL_CSS : PILL_CSS;
         if (none) { pillOn(allBtn, '#1E2421'); }
         allBtn.textContent = byBranch ? 'All branches' : 'All countries';
         allBtn.title = byBranch ? 'Show the whole family wheel' : 'Light up every country';
         allBtn.addEventListener('click', () => {
+          if (!byBranch) state.countryNone = none;   // all on -> all off; anything else -> all on
           state.countrySel = new Set();
           if (byBranch) { state.multiFilter = new Set(); state.activeFilter = null; centreWheelOn(1, false); }
           renderLegend();
@@ -1996,6 +1998,7 @@
           if (state.colorMode === mode) return;
           state.colorMode = mode;
           state.activeFilter = null;
+          state.countryNone = false;
           state.countrySel = new Set();
           document.getElementById('color-branch').classList.toggle('active', mode === 'branch');
           document.getElementById('color-branch').classList.toggle('text-muted', mode !== 'branch');
