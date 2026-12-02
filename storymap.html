@@ -4151,7 +4151,7 @@
   <script>
     // The upload form. Paste the form's link here; {branch}, {line} and {person} are filled in
     // (for a Google Forms pre-filled link, put them where the pre-filled answers go).
-    window.SHARE_FORM = { url: '' };
+    window.SHARE_FORM = { url: 'share.html?person={person}' };
     if (!window.SHARE_FORM.url) document.head.insertAdjacentHTML('beforeend', '<style>.share-open-btn{display:none !important}</style>'); // sharing buttons stay hidden until the form exists
     window.openShare = function (ctx) {
       ctx = ctx || {};
