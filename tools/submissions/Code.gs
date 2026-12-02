@@ -37,10 +37,18 @@ function setup() {
   var folder = null, ss = null;
   try { if (props.getProperty('FOLDER_ID')) folder = DriveApp.getFolderById(props.getProperty('FOLDER_ID')); } catch (err) {}
   if (!folder) {
-    folder = DriveApp.createFolder(CONFIG.FOLDER_NAME);
+    // Reuse the folder from an earlier setup (for instance in another copy of this script) before making a new one.
+    var found = DriveApp.getFoldersByName(CONFIG.FOLDER_NAME);
+    while (found.hasNext() && !folder) { var f = found.next(); if (!f.isTrashed()) folder = f; }
+    if (!folder) folder = DriveApp.createFolder(CONFIG.FOLDER_NAME);
     props.setProperty('FOLDER_ID', folder.getId());
   }
   try { if (props.getProperty('SHEET_ID')) ss = SpreadsheetApp.openById(props.getProperty('SHEET_ID')); } catch (err) {}
+  if (!ss) {
+    var sheets = folder.getFilesByName(CONFIG.SHEET_NAME);
+    while (sheets.hasNext() && !ss) { var sf = sheets.next(); if (!sf.isTrashed()) ss = SpreadsheetApp.openById(sf.getId()); }
+    if (ss) props.setProperty('SHEET_ID', ss.getId());
+  }
   if (!ss) {
     ss = SpreadsheetApp.create(CONFIG.SHEET_NAME);
     DriveApp.getFileById(ss.getId()).moveTo(folder);
@@ -58,7 +66,7 @@ function setup() {
 }
 
 function doGet() {
-  return reply_({ ok: true, service: 'family-site-submissions', version: 2 });
+  return reply_({ ok: true, service: 'family-site-submissions', version: 3 });
 }
 
 function doPost(e) {
@@ -107,6 +115,7 @@ function doPost(e) {
 
     return reply_({ ok: true });
   } catch (err) {
+    console.error(err && err.stack ? err.stack : err);   // shows under Executions in the script editor
     return reply_({ ok: false, error: 'server' });
   }
 }
