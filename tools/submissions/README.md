@@ -34,7 +34,7 @@ Nothing is automatic. Halley marks rows Accepted in the review sheet; a chat the
 
 It converts the file to JPEG, strips camera data (including GPS), names it like the other images, adds it to the person on the Wheel with `"shared": true`, and writes `accept_report.json` with the Master Sheet Images row and What's new lines. It refuses rows without the "fine to show" tick, and rows with living people that Halley has not cleared.
 
-The cousin's "Credit me by name" tick arrives at the end of the "Their note" cell as `[Credit me by name: yes]`.
+The cousin's "Credit me by name" tick arrives at the end of the "Their note" cell as `[Credit me by name: yes]`, and "A child who is under 18 today is in it" as `[Child under 18 in it: yes]`. `accept.py` refuses the latter outright (`"minor": true`).
 
 Shared items show in their own "Shared by family" section on the person's Wheel page (any image entry with `"shared": true`).
 
