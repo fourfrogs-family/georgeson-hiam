@@ -380,6 +380,20 @@
       }
     };
 
+    // Where the subject sits in a picture that gets cropped to a thumbnail (x% y%).
+    const IMG_FOCUS = [
+      ['Jenny-Rosenow_photo-1', '50% 4%'],
+      ['Jenny-Rosenow_photo-2', '50% 28%'],
+      ['Josef-1906-Emilie-1905-grave', '50% 22%'],
+      ['war-memorial-WWI', '50% 18%'],
+      ['war-memorial-WWII', '50% 30%'],
+      ['Rayman_family-group-photo', '50% 35%']
+    ];
+    function imgFocus(url) {
+      let u = String(url || ''); try { u = decodeURIComponent(u); } catch (e) {}
+      const hit = IMG_FOCUS.find((f) => u.indexOf(f[0]) >= 0);
+      return hit ? hit[1] : '50% 50%';
+    }
     // Curated Museum / Archival Palette for 10 Countries of Origin
     const COUNTRIES = {
       'Norway':                         { label: 'Norway',            color: '#2E5E7E' },
@@ -411,6 +425,7 @@
       lifeBasemap: 'Topographic',
       rotation: 0,           // degrees, used by the 360° wheel
       rootAhn: 1,            // the person at the centre of the wheel (1 = the whole family)
+      countrySel: new Set(), // countries picked in the By Country key (any number)
       multiFilter: new Set() // two or three family lines picked together on the Timeline: the others are dimmed
     };
 
@@ -1126,13 +1141,11 @@
         let dimmed = false;
 
         // 1. Active legend filter
-        if (state.activeFilter) {
-          if (state.colorMode === 'branch') {
-            if (getGen(d.ahn) >= 3 && d.branch !== state.activeFilter) dimmed = true;
-          } else {
-            const cKey = d.person ? (d.person.country || 'Unknown') : null;
-            if (!d.person || cKey !== state.activeFilter) dimmed = true;
-          }
+        if (state.colorMode === 'branch') {
+          if (state.activeFilter && getGen(d.ahn) >= 3 && d.branch !== state.activeFilter) dimmed = true;
+        } else if (state.countrySel.size) {
+          const cKey = d.person ? (d.person.country || 'Unknown') : null;
+          if (!d.person || !state.countrySel.has(cKey)) dimmed = true;
         }
 
         // 1b. Several family lines picked together
@@ -1159,14 +1172,11 @@
         const ahn = Number(el.attr('data-ahn'));
         let dimmed = false;
 
-        if (state.activeFilter) {
-          const gen = getGen(ahn);
-          if (state.colorMode === 'branch') {
-            if (gen >= 3 && getBranchForSlot(ahn) !== state.activeFilter) dimmed = true;
-          } else {
-            const p = ANCESTORS[ahn];
-            if (!p || (p.country || 'Unknown') !== state.activeFilter) dimmed = true;
-          }
+        if (state.colorMode === 'branch') {
+          if (state.activeFilter && getGen(ahn) >= 3 && getBranchForSlot(ahn) !== state.activeFilter) dimmed = true;
+        } else if (state.countrySel.size) {
+          const p = ANCESTORS[ahn];
+          if (!p || !state.countrySel.has(p.country || 'Unknown')) dimmed = true;
         }
         if (state.multiFilter.size && getGen(ahn) >= 3 && !state.multiFilter.has(getBranchForSlot(ahn))) dimmed = true;
         if (hasSearch && !state.searchMatches.has(ahn)) dimmed = true;
@@ -1289,7 +1299,7 @@
         Object.keys(COUNTRIES).forEach(key => {
           if (!present.has(key) && key !== 'England') return;
           const c = COUNTRIES[key];
-          const isActive = state.activeFilter === key;
+          const isActive = state.countrySel.has(key);
           const btn = document.createElement('button');
           btn.className = `inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] border transition-all ${
             isActive
@@ -1301,7 +1311,7 @@
             <span class="font-medium">${c.label}</span>
           `;
           btn.addEventListener('click', () => {
-            state.activeFilter = state.activeFilter === key ? null : key;
+            if (state.countrySel.has(key)) state.countrySel.delete(key); else state.countrySel.add(key);
             renderLegend();
             applyVisualStates();
           });
@@ -1309,12 +1319,13 @@
         });
       }
 
-      if (state.activeFilter) {
+      if (state.colorMode === 'country' ? state.countrySel.size : state.activeFilter) {
         const clearBtn = document.createElement('button');
         clearBtn.className = 'text-[11px] text-muted hover:text-ink underline ml-1';
         clearBtn.textContent = 'Show all';
         clearBtn.addEventListener('click', () => {
           state.activeFilter = null;
+          state.countrySel = new Set();
           renderLegend();
           applyVisualStates();
         });
@@ -1586,9 +1597,9 @@
                 alt="${escapeHtml(img.title)}"
                 loading="lazy"
                 onerror="this.parentElement.innerHTML='<div class=\\'w-full h-full flex items-center justify-center text-[10px] text-muted p-2 text-center\\'>${img.family ? 'Preview needs Google Drive sign-in. Click, then Open original' : 'Image unavailable offline'}</div>'"
-                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" style="object-position: ${imgFocus(img.url)}"
               />
-              ${img.year ? `<span class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-ink/80 text-parchment text-[9px] font-medium">${escapeHtml(img.year)}</span>` : ''}
+              ${/\d{4}/.test(img.year || '') ? `<span class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-ink/80 text-parchment text-[9px] font-medium">${escapeHtml(img.year)}</span>` : ''}
               ${img.family ? `<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-paper/90 border border-hairline text-muted text-[9px] font-medium">Family only</span>` : ''}
             </div>
             <div class="p-2">
@@ -1661,7 +1672,7 @@
           <div class="flex items-start gap-3.5">
           ${portraitIdx >= 0 ? `
             <button onclick="openLightbox(${ahn}, ${portraitIdx})" title="${escapeHtml(imgs[portraitIdx].title)}" class="shrink-0 w-[84px] h-[104px] rounded-md overflow-hidden border border-hairline bg-[#ECE7DC] hover:border-ink transition-colors focus:outline-none">
-              <img src="${escapeHtml(imgs[portraitIdx].url)}" alt="${escapeHtml(imgs[portraitIdx].title)}" onerror="this.closest('button').remove()" class="w-full h-full object-cover" style="object-position: 50% 12%" />
+              <img src="${escapeHtml(imgs[portraitIdx].url)}" alt="${escapeHtml(imgs[portraitIdx].title)}" onerror="this.closest('button').remove()" class="w-full h-full object-cover" style="object-position: ${imgFocus(imgs[portraitIdx].url) === '50% 50%' ? '50% 12%' : imgFocus(imgs[portraitIdx].url)}" />
             </button>` : ''}
           <div class="min-w-0 flex-1">
             <h2 class="font-serif text-2xl font-semibold text-ink leading-snug">${escapeHtml(p.name)}</h2>
@@ -1889,6 +1900,7 @@
           if (state.colorMode === mode) return;
           state.colorMode = mode;
           state.activeFilter = null;
+          state.countrySel = new Set();
           document.getElementById('color-branch').classList.toggle('active', mode === 'branch');
           document.getElementById('color-branch').classList.toggle('text-muted', mode !== 'branch');
           document.getElementById('color-country').classList.toggle('active', mode === 'country');
