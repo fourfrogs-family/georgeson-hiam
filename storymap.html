@@ -346,6 +346,10 @@
           <button data-basemap="terrain" class="basemap-btn px-2.5 py-1 rounded text-[11px] font-semibold bg-branch text-white transition">Terrain</button>
           <button data-basemap="satellite" class="basemap-btn px-2.5 py-1 rounded text-[11px] font-medium text-inkMuted hover:text-ink transition">Satellite</button>
         </div>
+        <div class="flex items-center gap-1" title="Two maps side by side (each shore close up), or one continuous map">
+          <button type="button" data-map-layout="compact" class="map-layout-btn px-2.5 py-1 rounded text-[11px] font-semibold bg-branch text-white transition">Split view</button>
+          <button type="button" data-map-layout="full" class="map-layout-btn px-2.5 py-1 rounded text-[11px] font-medium text-inkMuted hover:text-ink transition">One map</button>
+        </div>
       </div>
 
       <div id="map-stage" class="relative flex-1 min-h-0 overflow-hidden">
@@ -3468,7 +3472,12 @@
     });
     document.getElementById('tab-storymap').addEventListener('click', () => { switchView('storymap'); if (typeof syncShareLink === 'function') syncShareLink(); });
     document.getElementById('tab-timeline').addEventListener('click', () => { switchView('timeline'); if (typeof syncShareLink === 'function') syncShareLink(); });
-    document.querySelectorAll('.map-layout-btn').forEach((b) => b.addEventListener('click', () => setMapLayout(b.dataset.mapLayout)));
+    document.querySelectorAll('.map-layout-btn').forEach((b) => b.addEventListener('click', () => {
+      stopTimeline();
+      [map, americasMap, europeMap].forEach((m) => m.closePopup());
+      setMapLayout(b.dataset.mapLayout);
+      try { localStorage.setItem('familySiteMapLayout', b.dataset.mapLayout); } catch (e) {}
+    }));
     // Continent framing is fixed: the two panes always stay locked in place.
 
 
@@ -3610,7 +3619,8 @@
 
     seedHostedImages();
     setCompactMapLock(true);
-    setMapLayout(window.innerWidth < 768 ? 'full' : 'compact');
+    let savedLayout = null; try { savedLayout = localStorage.getItem('familySiteMapLayout'); } catch (e) {}
+    setMapLayout(window.innerWidth < 768 ? 'full' : (savedLayout === 'full' ? 'full' : 'compact'));
     setCompactMapLock(true);
 
     // Deep links: ?branch=hiam&view=timeline so a cousin can be sent straight to their own line.
