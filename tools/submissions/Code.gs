@@ -1,7 +1,8 @@
 /**
  * Family site submissions: receives a photo or document from share.html,
  * saves it in a private Drive folder, logs it in a review sheet and sends
- * a notice by email. Nothing here publishes anything.
+ * a notice by email. It also receives dates from add-date.html (no file),
+ * which go to a "Dates" tab of the same sheet. Nothing here publishes anything.
  *
  * One-time setup (see tools/submissions/README.md):
  *   1. Run setup() once and approve the permissions.
@@ -24,6 +25,11 @@ var CONFIG = {
 var HEADERS = ['Received', 'Status', 'My notes', 'Sent by', 'Email or phone',
   'Who is in it', 'Roughly when', 'Where', 'Their note', 'Living people shown',
   'Fine to show on the site', 'File', 'File link', 'Size (MB)'];
+
+var DATE_HEADERS = ['Received', 'Status', 'My notes', 'Sent by', 'Email or phone',
+  'What happened', 'Who', 'Day', 'Month', 'Year', 'A guess', 'Where',
+  'How they know', 'Person still living'];
+var EVENTS = ['Born', 'Baptized', 'Married', 'Died', 'Buried', 'Something else'];
 
 /** Run once by hand. Safe to run again: it reuses what already exists. */
 function setup() {
@@ -52,7 +58,7 @@ function setup() {
 }
 
 function doGet() {
-  return reply_({ ok: true, service: 'family-site-submissions' });
+  return reply_({ ok: true, service: 'family-site-submissions', version: 2 });
 }
 
 function doPost(e) {
@@ -61,6 +67,8 @@ function doPost(e) {
     if (clean_(d.website, 200)) return reply_({ ok: true });      // bot trap: pretend it worked
     var name = clean_(d.name, 120);
     if (!name) return reply_({ ok: false, error: 'name' });
+
+    if (d.kind === 'date') return saveDate_(d, name);
 
     var fileName = clean_(d.fileName, 150).replace(/[\\\/:*?"<>|]/g, '_');
     var ext = (fileName.match(/\.([A-Za-z0-9]+)$/) || [])[1];
@@ -72,16 +80,7 @@ function doPost(e) {
     var props = PropertiesService.getScriptProperties();
     var tz = Session.getScriptTimeZone();
     var now = new Date();
-    var lock = LockService.getScriptLock();
-    lock.waitLock(20000);
-    try {
-      var key = 'COUNT_' + Utilities.formatDate(now, tz, 'yyyy-MM-dd');
-      var n = Number(props.getProperty(key) || 0);
-      if (n >= CONFIG.DAILY_LIMIT) return reply_({ ok: false, error: 'busy' });
-      props.setProperty(key, String(n + 1));
-    } finally {
-      lock.releaseLock();
-    }
+    if (!underDailyLimit_(props, now, tz)) return reply_({ ok: false, error: 'busy' });
 
     var bytes = Utilities.base64Decode(d.data);
     if (bytes.length > CONFIG.MAX_BYTES) return reply_({ ok: false, error: 'size' });
@@ -94,7 +93,8 @@ function doPost(e) {
       clean_(d.when, 200), clean_(d.where, 300), clean_(d.note, 4000),
       pick_(d.living, ['Yes', 'No', 'Not sure']), d.okToShow === true ? 'Yes' : 'No',
       saved, file.getUrl(), Math.round(bytes.length / 104857.6) / 10];
-    SpreadsheetApp.openById(props.getProperty('SHEET_ID')).getSheets()[0].appendRow(row.map(safe_));
+    var book = SpreadsheetApp.openById(props.getProperty('SHEET_ID'));
+    (book.getSheetByName('Submissions') || book.getSheets()[0]).appendRow(row.map(safe_));
 
     try {
       MailApp.sendEmail(Session.getEffectiveUser().getEmail(),
@@ -109,6 +109,59 @@ function doPost(e) {
   } catch (err) {
     return reply_({ ok: false, error: 'server' });
   }
+}
+
+/** A date sent from add-date.html: no file, one row in the "Dates" tab. */
+function saveDate_(d, name) {
+  var what = pick_(d.event, EVENTS);
+  var who = clean_(d.who, 600);
+  var day = whole_(d.day, 1, 31), month = whole_(d.month, 1, 12), year = whole_(d.year, 1000, 2100);
+  if (!what || !who || (!year && !month)) return reply_({ ok: false, error: 'date' });
+  var props = PropertiesService.getScriptProperties();
+  var now = new Date();
+  if (!underDailyLimit_(props, now, Session.getScriptTimeZone())) return reply_({ ok: false, error: 'busy' });
+
+  var ss = SpreadsheetApp.openById(props.getProperty('SHEET_ID'));
+  var sh = ss.getSheetByName('Dates');
+  if (!sh) {
+    sh = ss.insertSheet('Dates');
+    sh.getRange(1, 1, 1, DATE_HEADERS.length).setValues([DATE_HEADERS]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+    sh.getRange('B2:B').setDataValidation(SpreadsheetApp.newDataValidation()
+      .requireValueInList(['New', 'Accepted', 'Declined', 'Question asked'], true).build());
+  }
+  if (what === 'Something else' && clean_(d.eventOther, 120)) what = 'Something else: ' + clean_(d.eventOther, 120);
+  var row = [now, 'New', '', name, clean_(d.contact, 200), what, who, day, month, year,
+    d.guess === true ? 'Yes' : '', clean_(d.where, 300), clean_(d.how, 1000), d.living === true ? 'Yes' : ''];
+  sh.appendRow(row.map(safe_));
+  try {
+    MailApp.sendEmail(Session.getEffectiveUser().getEmail(),
+      'Family site: ' + name + ' sent a date',
+      'Sent by: ' + name + '\nWhat happened: ' + what + '\nWho: ' + who +
+      '\nDay / month / year: ' + [day, month, year].join(' / ') + (row[10] ? ' (a guess)' : '') +
+      '\nWhere: ' + row[11] + '\nHow they know: ' + row[12] + '\nPerson still living: ' + (row[13] || 'not ticked') +
+      '\nEmail or phone: ' + row[4] + '\n\nNothing has been published. Mark it in the Dates tab of the review sheet.');
+  } catch (mailErr) {}
+  return reply_({ ok: true });
+}
+
+function underDailyLimit_(props, now, tz) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var key = 'COUNT_' + Utilities.formatDate(now, tz, 'yyyy-MM-dd');
+    var n = Number(props.getProperty(key) || 0);
+    if (n >= CONFIG.DAILY_LIMIT) return false;
+    props.setProperty(key, String(n + 1));
+    return true;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function whole_(v, min, max) {
+  var n = Number(v);
+  return (v !== '' && v != null && n === Math.floor(n) && n >= min && n <= max) ? n : '';
 }
 
 function clean_(v, max) {
