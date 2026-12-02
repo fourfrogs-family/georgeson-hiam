@@ -174,6 +174,12 @@
       #branch-pills > *, #legend-items > * { flex: 1 0 auto !important; justify-content: center; white-space: nowrap; }
       .pl-long { display: none; }
       #lightbox-modal { z-index: 90 !important; }
+      /* Phones: the way out of the viewer is a labelled Back button, top left, where Home sits on every page */
+      #lightbox-modal > div > div:first-child > div:last-child { display: contents; }
+      #lb-close { order: -1; flex: none; margin-right: 10px; padding: 7px 10px !important; border: 1px solid #DDD6C8; border-radius: 8px !important; background: #fff; }
+      #lb-close svg { display: none; }
+      #lb-close::before { content: '\2190\00a0 Back'; font: 600 13px/1 Inter, system-ui, sans-serif; }
+      #lb-counter { order: 9; flex: none; margin-left: 10px; }
       #branch-pills > button { padding: 5px 8px !important; font-size: 11px !important; gap: 4px !important; }
       #wh-country-row { flex-wrap: nowrap !important; }
       #wh-country-row #legend-items { flex: 1; min-width: 0; }

@@ -263,6 +263,14 @@
       body { height: 100dvh !important; }
       .branch-tab, #all-branches-tab { padding: 5px 8px !important; font-size: 11px !important; gap: 4px !important; white-space: nowrap; justify-content: center; }
       .pl-long { display: none; }
+      /* Phones: the way out of the viewer is a labelled Back button, top left, where Home sits on every page */
+      #photo-lightbox > div > div:first-child { align-items: center !important; gap: 0 !important; padding: 10px 14px !important; }
+      #photo-lightbox > div > div:first-child > div:first-child { flex: 1 1 auto; min-width: 0; }
+      #photo-lightbox > div > div:first-child > div:last-child { display: contents; }
+      #lightbox-close-btn { order: -1; flex: none; margin-right: 10px; width: auto !important; height: auto !important; padding: 7px 10px; border: 1px solid #DDD6C8; border-radius: 8px !important; background: #fff !important; font-size: 0 !important; }
+      #lightbox-close-btn::before { content: '\2190\00a0 Back'; font: 600 13px/1 Inter, system-ui, sans-serif; }
+      #lightbox-nav { order: 9; flex: none; margin-left: 10px; }
+      #lightbox-title { font-size: 15px !important; }
       #tl-bar .tlb-row.tlb-lines .tlb-label { flex: 0 0 100%; padding-top: 0; }
       div:has(> .branch-tab) { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
       div:has(> .branch-tab)::-webkit-scrollbar { display: none; }
