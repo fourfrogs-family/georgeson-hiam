@@ -515,9 +515,25 @@
       const span = Math.pow(2, getGen(rel) - 1);
       return state.rootAhn * span + (rel - span);
     }
+    // A re-centred ancestor with fewer than three known generations behind them gets a
+    // four-generation fan, so the wheel is not mostly empty rings.
+    function knownDepthAbove(ahn) {
+      let d = 0, level = [ahn];
+      while (d < 12) {
+        const next = [];
+        level.forEach((x) => { [x * 2, x * 2 + 1].forEach((p) => { if (ANCESTORS[p]) next.push(p); }); });
+        if (!next.length) break;
+        d++; level = next;
+      }
+      return d;
+    }
+    function shownGen() {
+      if (state.rootAhn > 1 && knownDepthAbove(state.rootAhn) < 3) return Math.min(state.maxGen, 4);
+      return state.maxGen;
+    }
     function isOnWheel(ahn) {
       const r = relOf(ahn);
-      return r !== null && r <= Math.pow(2, state.maxGen) - 1;
+      return r !== null && r <= Math.pow(2, shownGen()) - 1;
     }
     // Colours are chosen by ring, so a re-centred wheel is as rich as the family wheel.
     function effGen(slot) {
@@ -846,6 +862,7 @@
     }
 
     function getRingRadii(maxGen) {
+      if (maxGen <= 4) return [0, 66, 160, 290, 445].slice(0, maxGen + 1);
       if (maxGen === 5) return [0, 56, 126, 212, 316, 445];
       if (maxGen === 6) return [0, 50, 110, 178, 256, 350, 455];
       if (maxGen === 8) return [0, 38, 80, 126, 178, 236, 300, 374, 460];
@@ -854,13 +871,13 @@
     }
 
     function buildSlots() {
-      const radii = getRingRadii(state.maxGen);
+      const radii = getRingRadii(shownGen());
       const isArch = state.geometry === '210';
       const fanSpan = isArch ? (210 * Math.PI / 180) : (2 * Math.PI);
       const fanStart = isArch ? (-105 * Math.PI / 180) : (state.rotation * Math.PI / 180);
 
       const slots = [];
-      const maxSlot = Math.pow(2, state.maxGen) - 1;
+      const maxSlot = Math.pow(2, shownGen()) - 1;
 
       for (let rel = 1; rel <= maxSlot; rel++) {
         const ahn = absOf(rel);            // real Ahnentafel number
@@ -872,7 +889,7 @@
         const innerR = radii[gen - 1];
         const outerR = radii[gen];
         const person = ANCESTORS[ahn] || null;
-        const hasDeeper = gen === state.maxGen && person && (ANCESTORS[ahn * 2] || ANCESTORS[ahn * 2 + 1]);
+        const hasDeeper = gen === shownGen() && person && (ANCESTORS[ahn * 2] || ANCESTORS[ahn * 2 + 1]);
 
         slots.push({
           ahn,
@@ -903,7 +920,7 @@
       chartGroup.selectAll('*').remove();
 
       // Subtle archival ring guide for 210° arch edges
-      const radii = getRingRadii(state.maxGen);
+      const radii = getRingRadii(shownGen());
       const isArch = state.geometry === '210';
 
       // Draw wedges
@@ -987,7 +1004,7 @@
         }
 
         // Tangential orientation for Gen 2 & Gen 3 (and Gen 4 in 5-gen view)
-        const useTangential = d.gen <= 3 || (d.gen === 4 && state.maxGen === 5);
+        const useTangential = d.gen <= 3 || (d.gen === 4 && shownGen() === 5);
 
         if (useTangential) {
           const x = rMid * Math.sin(d.midAngle);
@@ -1150,7 +1167,7 @@
       // Add subtle generation labels along the bottom rim of 210° arch
       if (isArch) {
         const rimAngle = 107.5 * Math.PI / 180;
-        for (let g = 3; g <= state.maxGen; g++) {
+        for (let g = 3; g <= shownGen(); g++) {
           const rMid = (radii[g - 1] + radii[g]) / 2;
           const lx = rMid * Math.sin(-rimAngle);
           const ly = -rMid * Math.cos(-rimAngle);
@@ -1327,7 +1344,7 @@
         });
       } else {
         // Show only countries present in the current visible depth (plus key ones)
-        const maxSlot = Math.pow(2, state.maxGen) - 1;
+        const maxSlot = Math.pow(2, shownGen()) - 1;
         const present = new Set();
         for (let i = 1; i <= maxSlot; i++) {
           const q = ANCESTORS[absOf(i)];
