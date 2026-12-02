@@ -22,7 +22,8 @@ after Halley has approved the wording:
      "living_cleared": false,        # true only when Halley has said this one may be shown
      "minor": false,                 # the cousin's "a child who is under 18 today is in it" tick
      "place_id": "LACROSSE",         # from "[Place: ID]" in the Where cell, when the cousin tapped a suggestion
-     "where_typed": ""}              # what the cousin typed, when it is not a place already on the site
+     "where_typed": "",              # what the cousin typed, when it is not a place already on the site
+     "event_id": ""}                 # the Events tab row this image belongs to (a wedding photo -> that marriage), if any
 
 It refuses anything without ok_to_show, anything with living people that
 Halley has not cleared, and anything showing a child who is under 18 today
@@ -162,7 +163,7 @@ def main():
             name, ', '.join(d['pids']), entry['title'], year, place_id, citation,
             'Yes (shared by family for the site)', people[0].get('branch') or '', d.get('drive_link') or '',
             entry['type'], 'No', 'Yes', 'Hold-Exclude', '', lat, lon, BASE + name,
-            entry['title'], entry['caption'], 'Source: ' + citation, '', '', 'No'])
+            entry['title'], entry['caption'], 'Source: ' + citation, '', '', 'No', str(d.get('event_id') or '').strip()])
         kind_word = 'photo' if entry['type'] in ('Family photo', 'Portrait') else 'document'
         for person in people:
             report['whats_new'].append({'text': 'New %s for %s' % (kind_word, person['name']),
