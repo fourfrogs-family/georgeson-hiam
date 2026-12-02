@@ -47,7 +47,7 @@
     .era-card * { overflow-wrap: anywhere; }
     #sidecar-panel, #sidecar-scroll-container { min-width: 0; }
     .leaflet-popup-content-wrapper { max-width: min(88vw, 340px); }
-    .leaflet-popup-content { overflow-wrap: anywhere; }
+    .leaflet-popup-content { overflow-wrap: anywhere; max-height: min(52vh, 440px); overflow-y: auto; }
     .leaflet-popup-content p { margin: 0; }
     :root {
       --branch-color: #8C5A2B;
@@ -1031,7 +1031,7 @@
           <div class="mt-1.5 flex flex-wrap gap-1.5">
             ${shown.map((di, k) => `
               <button type="button" onclick="openDocs([${list.join(',')}], ${k})" title="${escAttr(DOCS[di].t)}" class="w-12 h-12 rounded-lg overflow-hidden border ${DOCS[di].h ? 'border-ink' : 'border-hairline'} hover:border-ink bg-parchmentDark shrink-0">
-                <img src="${escAttr(DOCS[di].u)}" alt="${escAttr(DOCS[di].t)}" loading="lazy" class="w-full h-full object-cover" />
+                <img src="${escAttr(DOCS[di].u)}" alt="${escAttr(DOCS[di].t)}" loading="lazy" class="w-full h-full object-cover" style="object-position: ${imgFocus(DOCS[di].u)}" />
               </button>`).join('')}
             ${list.length > shown.length ? `<button type="button" onclick="openDocs([${list.join(',')}], ${shown.length})" class="w-12 h-12 rounded-lg border border-hairline bg-parchmentDark text-[11px] font-semibold text-inkMuted hover:border-ink shrink-0">+${list.length - shown.length}</button>` : ''}
           </div>
@@ -1612,6 +1612,20 @@
       a.href = 'wheel.html' + (state.branchExplicit && whole ? '?branch=' + state.branch : '');
     }
 
+    // Where the subject sits in a picture that gets cropped to a thumbnail (x% y%).
+    const IMG_FOCUS = [
+      ['Jenny-Rosenow_photo-1', '50% 4%'],
+      ['Jenny-Rosenow_photo-2', '50% 28%'],
+      ['Josef-1906-Emilie-1905-grave', '50% 22%'],
+      ['war-memorial-WWI', '50% 18%'],
+      ['war-memorial-WWII', '50% 30%'],
+      ['Rayman_family-group-photo', '50% 35%']
+    ];
+    function imgFocus(url) {
+      let u = String(url || ''); try { u = decodeURIComponent(u); } catch (e) {}
+      const hit = IMG_FOCUS.find((f) => u.indexOf(f[0]) >= 0);
+      return hit ? hit[1] : '50% 50%';
+    }
     function clearMapLayers() {
       arcsLayer.clearLayers();
       eraPinsLayer.clearLayers();
@@ -1628,16 +1642,16 @@
 
     function renderEraPopupHtml(era, globalIdx, branchColor) {
       const photos = eraPhotoStore[globalIdx] || [];
+      // One picture leads; the rest open from the link at the foot of the pop-up.
       const photoBlock = photos.length
         ? `
-          <div class="mb-2.5 grid ${photos.length === 1 ? 'grid-cols-1' : 'grid-cols-2'} gap-1.5">
-            ${photos.map((p, pIdx) => `
-              <button type="button" onclick="openPhotoLightbox(${globalIdx}, ${pIdx})" class="group relative overflow-hidden rounded-lg border border-hairline bg-ink block w-full">
-                <img src="${p.url}" alt="${p.fileName}" class="w-full ${photos.length === 1 ? 'h-32' : 'h-20'} object-cover group-hover:scale-105 transition" />
-              </button>
-            `).join('')}
-          </div>
+          <button type="button" onclick="openPhotoLightbox(${globalIdx}, 0)" class="group relative overflow-hidden rounded-lg border border-hairline bg-ink block w-full mb-2.5">
+            <img src="${photos[0].url}" alt="" class="w-full h-32 object-cover group-hover:scale-105 transition" style="object-position: ${imgFocus(photos[0].url)}" />
+          </button>
         `
+        : '';
+      const moreBlock = photos.length > 1
+        ? `<button type="button" onclick="openPhotoLightbox(${globalIdx}, 0)" class="mt-2.5 pt-2 w-full text-left border-t border-hairline text-[11px] font-semibold text-ink hover:underline">See all ${photos.length} documents &amp; photos &rarr;</button>`
         : '';
 
       return `
@@ -1649,6 +1663,7 @@
           <div class="text-[11px] text-inkMuted space-y-1">
             <div><strong class="text-ink">Key Ancestors:</strong> ${era.anc}</div>
           </div>
+          ${moreBlock}
 
         </div>
       `;
@@ -1749,7 +1764,7 @@
           const toAm = isAmericasLng(arc.tLng);
           if (fromAm === toAm) {
             const targetGroup = fromAm ? americasArcsLayer : europeArcsLayer;
-            const cPoly = L.polyline(coords, baseStyle).bindPopup(popupHtml, { autoPan: true, maxWidth: 300, autoPanPadding: [28, 28] }).bindTooltip('Click for the story of this move', { sticky: true, direction: 'top', opacity: 0.92 });
+            const cPoly = L.polyline(coords, baseStyle).bindPopup(popupHtml, { autoPan: true, maxWidth: 300, autoPanPaddingTopLeft: [28, 56], autoPanPaddingBottomRight: [28, 120] }).bindTooltip('Click for the story of this move', { sticky: true, direction: 'top', opacity: 0.92 });
             cPoly.on('mouseover', function () {
               if (this._isVisible) { this.setStyle({ opacity: 1 }); this.bringToFront(); }
             });
@@ -1877,7 +1892,7 @@
         });
 
         const marker = L.marker([era.lat, era.lng], { icon: makeIcon(), zIndexOffset: 200 });
-        marker.bindPopup(() => renderEraPopupHtml(era, era.gIdx, meta.color), { maxWidth: 300, autoPan: true, autoPanPadding: [28, 28] });
+        marker.bindPopup(() => renderEraPopupHtml(era, era.gIdx, meta.color), { maxWidth: 300, autoPan: true, autoPanPaddingTopLeft: [28, 56], autoPanPaddingBottomRight: [28, 120] });
         marker.on('click', () => { setSidecar(false); selectEra(localIdx, 'pin'); });
         marker._data = era;
         marker._idx = localIdx;
@@ -1886,7 +1901,7 @@
 
         const targetGroup = isAmericasLng(era.lng) ? americasEraLayer : europeEraLayer;
         const cMarker = L.marker([era.lat, era.lng], { icon: makeIcon(), zIndexOffset: 200 });
-        cMarker.bindPopup(() => renderEraPopupHtml(era, era.gIdx, meta.color), { autoPan: true, maxWidth: 300, autoPanPadding: [28, 28] });
+        cMarker.bindPopup(() => renderEraPopupHtml(era, era.gIdx, meta.color), { autoPan: true, maxWidth: 300, autoPanPaddingTopLeft: [28, 56], autoPanPaddingBottomRight: [28, 120] });
         cMarker.on('click', () => { setSidecar(false); selectEra(localIdx, 'pin'); });
         cMarker._data = era;
         cMarker._idx = localIdx;
@@ -2097,7 +2112,7 @@
         path.addEventListener('click', (e) => {
           e.stopPropagation();
           const destMap = isAmericasLng(arc.tLng) ? americasMap : europeMap;
-          L.popup({ autoPan: true, maxWidth: 300, autoPanPadding: [28, 28] })
+          L.popup({ autoPan: true, maxWidth: 300, autoPanPaddingTopLeft: [28, 56], autoPanPaddingBottomRight: [28, 120] })
             .setLatLng([arc.tLat, arc.tLng])
             .setContent(item.popupHtml)
             .openOn(destMap);
@@ -2657,7 +2672,7 @@
         strip.classList.remove('hidden');
         strip.innerHTML = photos.map((p, pIdx) => `
           <button type="button" onclick="event.stopPropagation(); openPhotoLightbox(${gIdx}, ${pIdx})" class="w-12 h-12 rounded-lg overflow-hidden border border-hairline hover:border-ink bg-ink shrink-0">
-            <img src="${p.url}" alt="${p.fileName}" class="w-full h-full object-cover" />
+            <img src="${p.url}" alt="${p.fileName}" class="w-full h-full object-cover" style="object-position: ${imgFocus(p.url)}" />
           </button>
         `).join('');
       });
@@ -3001,7 +3016,7 @@
         if (state.mapLayout === 'compact') {
           const targetMap = isAmericasLng(lng) ? americasMap : europeMap;
           targetMap.flyTo([lat, lng], 7, { duration: 1.0 });
-          L.popup({ autoPan: true, maxWidth: 300, autoPanPadding: [28, 28] })
+          L.popup({ autoPan: true, maxWidth: 300, autoPanPaddingTopLeft: [28, 56], autoPanPaddingBottomRight: [28, 120] })
             .setLatLng([lat, lng])
             .setContent(`<div class="p-3"><div class="text-[10px] font-bold uppercase text-branch">Timeline Milestone</div><div class="font-serif font-bold text-sm text-ink mt-0.5">${title}</div></div>`)
             .openOn(targetMap);
