@@ -1257,16 +1257,22 @@
               ? 'bg-ink text-parchment border-ink shadow-sm'
               : 'bg-paper text-ink border-hairline hover:border-ink/40'
           }`;
-          btn.title = isActive ? 'Show the whole family again' : `Show only the ${b.name} line (${b.surnames})`;
+          btn.title = isActive ? `Take the ${b.name} line off` : `Show the ${b.name} line (${b.surnames}). Pick one to fan it out alone, or two or three to highlight them together`;
           btn.innerHTML = `
             <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${b.color}; ${isActive ? 'box-shadow:0 0 0 1.5px #F9F7F2' : ''}"></span>
             <span class="font-semibold">${b.name}</span>
             <span class="hidden xl:inline ${isActive ? 'text-parchment/80' : 'text-muted'} text-[10px]">— ${b.surnames}</span>
           `;
           btn.addEventListener('click', () => {
-            const hadSeveral = state.multiFilter.size > 0;
-            state.multiFilter = new Set();
-            centreWheelOn(!hadSeveral && state.activeFilter === key ? 1 : BRANCH_ROOT[key], false);
+            // One line picked: the wheel fans out to that line alone. Two or three picked:
+            // the whole wheel stays and the others are dimmed. None or all four: the whole family.
+            const cur = branchOfRoot();
+            const sel = state.multiFilter.size ? new Set(state.multiFilter) : new Set(cur ? [cur] : []);
+            if (sel.has(key)) sel.delete(key); else sel.add(key);
+            const total = Object.keys(BRANCH_ROOT).length;
+            if (sel.size === 1) { state.multiFilter = new Set(); centreWheelOn(BRANCH_ROOT[[...sel][0]], false); }
+            else if (sel.size === 0 || sel.size === total) { state.multiFilter = new Set(); centreWheelOn(1, false); }
+            else { state.multiFilter = new Set(Object.keys(BRANCH_ROOT).filter(k => sel.has(k))); centreWheelOn(1, false, true); applyVisualStates(); }
           });
           container.appendChild(btn);
         });
@@ -1340,6 +1346,13 @@
     function syncSectionLinks() {
       // the line showing on the wheel: the one it is fanned out to (at any depth), or
       // failing that the line of the person whose card is open
+      if (state.multiFilter.size >= 2) {
+        const many = [...state.multiFilter].map(k => k.toLowerCase());
+        const ls = document.querySelectorAll('nav.site-nav a.site-tab');
+        if (ls[0]) ls[0].href = 'storymap.html?branch=' + many[0];
+        if (ls[1]) ls[1].href = 'storymap.html?view=timeline&branches=' + many.join(',');
+        return;
+      }
       const pick = state.rootAhn >= 4 ? state.rootAhn : (state.selectedAhn && state.selectedAhn >= 4 ? state.selectedAhn : 0);
       const named = pick ? getBranchForSlot(pick) : null;
       const key = named && BRANCH_ROOT[named] ? named : null;
@@ -1352,7 +1365,7 @@
       const el = document.getElementById('root-banner');
       if (!el) return;
       if (state.rootAhn === 1 && state.multiFilter.size) {
-        document.getElementById('root-banner-text').innerHTML = `Showing <strong class="font-semibold text-ink">${[...state.multiFilter].join(' + ')}</strong> from the Timeline`;
+        document.getElementById('root-banner-text').innerHTML = `Showing <strong class="font-semibold text-ink">${[...state.multiFilter].join(' + ')}</strong> `;
         el.classList.remove('hidden');
         return;
       }
@@ -1648,7 +1661,7 @@
           <div class="flex items-start gap-3.5">
           ${portraitIdx >= 0 ? `
             <button onclick="openLightbox(${ahn}, ${portraitIdx})" title="${escapeHtml(imgs[portraitIdx].title)}" class="shrink-0 w-[84px] h-[104px] rounded-md overflow-hidden border border-hairline bg-[#ECE7DC] hover:border-ink transition-colors focus:outline-none">
-              <img src="${escapeHtml(imgs[portraitIdx].url)}" alt="${escapeHtml(imgs[portraitIdx].title)}" onerror="this.closest('button').remove()" class="w-full h-full object-cover" />
+              <img src="${escapeHtml(imgs[portraitIdx].url)}" alt="${escapeHtml(imgs[portraitIdx].title)}" onerror="this.closest('button').remove()" class="w-full h-full object-cover" style="object-position: 50% 12%" />
             </button>` : ''}
           <div class="min-w-0 flex-1">
             <h2 class="font-serif text-2xl font-semibold text-ink leading-snug">${escapeHtml(p.name)}</h2>

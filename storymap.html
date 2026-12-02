@@ -252,7 +252,7 @@
           <span id="branch-badge" class="text-[10px] uppercase tracking-[0.14em] bg-branch text-white px-2 py-0.5 rounded font-semibold transition-colors">
             BERG BRANCH
           </span>
-          <span id="branch-years" class="text-[11px] font-semibold text-inkMuted bg-parchmentDark border border-hairline px-2 py-0.5 rounded-full">
+          <span id="branch-years" class="hidden text-[11px] font-semibold text-inkMuted bg-parchmentDark border border-hairline px-2 py-0.5 rounded-full">
             1789–1980
           </span>
         </div>
@@ -303,11 +303,11 @@
         <div>
           <div class="flex items-center justify-between mb-1.5">
             <span class="text-[11px] font-semibold uppercase tracking-wider text-inkMuted">Filter by Family Line</span>
-            <span id="visible-count-badge" class="text-[11px] font-medium text-branch bg-branch-soft px-2 py-0.5 rounded-full">10 Eras • 22 Moves</span>
+            <span id="visible-count-badge" class="hidden text-[11px] font-medium text-branch bg-branch-soft px-2 py-0.5 rounded-full">10 Eras • 22 Moves</span>
           </div>
           <div id="line-filters" class="flex flex-wrap gap-1.5"></div>
           <div id="line-key" class="hidden mt-2 flex items-center gap-2 text-[10px] text-inkMuted"></div>
-          <div class="mt-2"><button type="button" id="share-line-btn" style="border:1px dashed #B9B1A2;background:transparent;border-radius:999px;padding:5px 12px;font:600 11px Inter,system-ui,sans-serif;color:#1E2421;cursor:pointer;white-space:nowrap" title="Send a photo or record for this family line">+ Share a photo or record</button></div>
+          <div class="mt-2"><button type="button" id="line-docs-btn" style="border:1px solid #1E2421;background:#1E2421;border-radius:999px;padding:5px 12px;font:600 11px Inter,system-ui,sans-serif;color:#fff;cursor:pointer;white-space:nowrap;margin-right:6px" title="See every document and photo for this family line">Documents &amp; photos</button><button type="button" id="share-line-btn" style="border:1px dashed #B9B1A2;background:transparent;border-radius:999px;padding:5px 12px;font:600 11px Inter,system-ui,sans-serif;color:#1E2421;cursor:pointer;white-space:nowrap" title="Send a photo or record for this family line">+ Share a photo or record</button></div>
         </div>
 
         <div class="flex items-center justify-between pt-1">
@@ -382,14 +382,15 @@
           <span>Migration Route</span>
         </div>
         <div class="flex items-center gap-2">
-          <span class="w-5 h-0 border-t-2 border-dashed border-branch inline-block"></span>
-          <span>Probable / Educated Guess / Theory</span>
+          <span class="w-5 h-0.5 bg-branch inline-block rounded" style="opacity:.45"></span>
+          <span>Fainter: probable, or ports not documented</span>
         </div>
         <div class="flex items-center gap-2">
           <span class="w-3 h-3 rounded-full bg-branch border-2 border-white shadow-sm inline-block ml-1"></span>
           <span id="legend-era-label">Core Era Stop</span>
         </div>
-        <div id="legend-line-keys" class="pt-1.5 mt-1 border-t border-hairline/70 grid grid-cols-2 gap-x-3 gap-y-1"></div>
+        <div class="pt-1.5 mt-1 border-t border-hairline/70 text-inkMuted">Click any dot or line for its story.</div>
+        <div id="legend-line-keys" class="hidden"></div>
       </div>
 
       <!-- DOCKED TIME SLIDER -->
@@ -398,6 +399,12 @@
           <svg id="play-icon" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
           <svg id="pause-icon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
         </button>
+
+        <div id="play-speed" class="shrink-0 inline-flex items-center rounded-full border border-hairline bg-parchmentDark p-0.5" title="How fast Play runs">
+          <button type="button" data-speed="0.6" class="speed-btn px-2 py-1 rounded-full text-[10px] font-medium text-inkMuted">Slow</button>
+          <button type="button" data-speed="1" class="speed-btn px-2 py-1 rounded-full text-[10px] font-semibold bg-ink text-white">Medium</button>
+          <button type="button" data-speed="1.9" class="speed-btn px-2 py-1 rounded-full text-[10px] font-medium text-inkMuted">Fast</button>
+        </div>
 
         <div class="flex-1 min-w-[160px] flex flex-col gap-1">
           <div class="flex items-center justify-between text-xs">
@@ -473,17 +480,15 @@
         </div>
         <button type="button" id="lightbox-close-btn" class="w-8 h-8 rounded-full bg-parchmentDark text-ink hover:bg-hairline flex items-center justify-center text-lg leading-none transition shrink-0">&times;</button>
       </div>
-      <div class="flex-1 bg-[#181C1A] flex items-center justify-center overflow-auto p-3 sm:p-5 min-h-[260px]">
+      <div class="relative flex-1 bg-[#181C1A] flex items-center justify-center overflow-auto p-3 sm:p-5 min-h-[260px]">
         <img id="lightbox-img" alt="" class="max-w-full max-h-[65vh] object-contain rounded shadow-lg" />
+        <button type="button" onclick="stepDoc(-1)" aria-label="Previous" class="lb-arrow hidden" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:rgba(24,28,26,.72);color:#fff;font-size:28px;line-height:1;cursor:pointer">&lsaquo;</button>
+        <button type="button" onclick="stepDoc(1)" aria-label="Next" class="lb-arrow hidden" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:999px;border:1px solid rgba(255,255,255,.5);background:rgba(24,28,26,.72);color:#fff;font-size:28px;line-height:1;cursor:pointer">&rsaquo;</button>
       </div>
       <div class="px-5 py-3 bg-parchment border-t border-hairline flex flex-wrap items-center justify-between gap-2 shrink-0">
         <p id="lightbox-caption" class="text-xs sm:text-sm text-ink leading-relaxed flex-1"></p>
-        <span id="lightbox-nav" class="hidden inline-flex items-center gap-1.5">
-          <button type="button" onclick="stepDoc(-1)" aria-label="Previous" class="w-7 h-7 rounded-full bg-white border border-hairline text-ink hover:border-ink leading-none">&lsaquo;</button>
-          <span id="lightbox-count" class="text-[11px] font-semibold text-inkMuted"></span>
-          <button type="button" onclick="stepDoc(1)" aria-label="Next" class="w-7 h-7 rounded-full bg-white border border-hairline text-ink hover:border-ink leading-none">&rsaquo;</button>
-        </span>
-        <span id="lightbox-filename" class="text-[10px] font-mono text-inkMuted bg-white border border-hairline px-2 py-0.5 rounded"></span>
+        <span id="lightbox-nav" class="hidden text-[11px] font-semibold text-inkMuted whitespace-nowrap"><span id="lightbox-count"></span></span>
+        <span id="lightbox-filename" class="hidden"></span>
       </div>
     </div>
   </div>
@@ -1050,6 +1055,7 @@
       document.getElementById('lightbox-filename').textContent = d.f;
       const nav = document.getElementById('lightbox-nav');
       nav.classList.toggle('hidden', docLightbox.list.length < 2);
+      document.querySelectorAll('#photo-lightbox .lb-arrow').forEach((b) => b.classList.toggle('hidden', docLightbox.list.length < 2));
       document.getElementById('lightbox-count').textContent = `${docLightbox.pos + 1} / ${docLightbox.list.length}`;
     }
     window.openDocs = function (list, pos) {
@@ -1565,10 +1571,12 @@
         const isActive = state.view === 'timeline' && state.tlBranches.size ? state.tlBranches.has(btn.dataset.branch) : btn.dataset.branch === branchKey;
         const bMeta = BRANCH_META[btn.dataset.branch];
         if (isActive) {
-          btn.style.backgroundColor = bMeta.color;
+          btn.style.backgroundColor = bMeta.soft || '#F3EFE6';
           btn.style.borderColor = bMeta.color;
-          btn.style.color = '#FFFFFF';
+          btn.style.color = '#1E2421';
+          btn.style.boxShadow = `inset 0 0 0 1px ${bMeta.color}`;
         } else {
+          btn.style.boxShadow = 'none';
           btn.style.backgroundColor = '#FFFFFF';
           btn.style.borderColor = '#E2DDD3';
           btn.style.color = '#1E2421';
@@ -1633,7 +1641,7 @@
 
       return `
         <div class="p-3.5">
-          <div class="text-[10px] font-bold uppercase tracking-wider mb-0.5" style="color:${branchColor};">${era.era} &bull; ${era.lines}</div>
+          <div class="text-[10px] font-bold uppercase tracking-wider mb-0.5 pr-5" style="color:${branchColor};">${era.era} &bull; ${era.lines}</div>
           <h3 class="font-serif text-base font-bold text-ink leading-snug mb-1.5">${era.loc}</h3>
           ${photoBlock}
           <p class="text-xs text-ink italic mb-2 pl-2.5" style="border-left: 2px solid ${branchColor};">${era.hook}</p>
@@ -1713,26 +1721,16 @@
         const statusLabel = !isSolid ? (arc.statusLabel || 'Probable / Theory') : '';
         const popupHtml = `
           <div class="p-3.5">
-            <div class="flex items-center justify-between gap-2 mb-1">
-              ${statusLabel
-                ? `<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-300/80">${statusLabel}</span>`
-                : `<span class="text-[10px] font-bold uppercase tracking-wider" style="color:${arcColor};">Migration</span>`
-              }
-              <span class="text-[11px] font-semibold text-inkMuted">${yrStr}</span>
-            </div>
-            <h3 class="font-serif text-sm font-bold text-ink mb-1">${arc.who}</h3>
-            <div class="text-xs font-medium mb-1.5" style="color:${arcColor};">${arc.from} &rarr; ${arc.to}</div>
-            ${arc.storyNote ? `<p class="text-xs text-ink/90 leading-relaxed mb-2">${arc.storyNote}</p>` : ''}
+            <div class="text-[10px] font-bold uppercase tracking-wider mb-0.5 pr-5" style="color:${arcColor};">${yrStr} &bull; ${statusLabel || 'Migration'} &bull; ${arc.lines}</div>
+            <h3 class="font-serif text-base font-bold text-ink leading-snug mb-1.5">${arc.who}</h3>
+            <div class="text-xs font-medium mb-2" style="color:${arcColor};">${arc.from} &rarr; ${arc.to}</div>
+            ${arc.storyNote ? `<p class="text-xs text-ink italic mb-2 pl-2.5" style="border-left: 2px solid ${arcColor};">${arc.storyNote}</p>` : ''}
             ${arc.seaNote ? `<p class="text-[11px] text-inkMuted leading-relaxed mb-2 pl-2.5" style="border-left:2px solid ${arcColor};"><strong class="text-ink">Sea route${arc.seaPorts && (arc.seaPorts[0] || arc.seaPorts[1]) ? ` (${arc.seaPorts[0] || 'port unknown'} &rarr; ${arc.seaPorts[1] || 'port unknown'})` : ''}:</strong> ${arc.seaNote}</p>` : ''}
-            <div class="text-[10px] text-inkMuted border-t border-hairline pt-1.5 flex justify-between">
-              <span><strong>Lines:</strong> ${arc.lines}</span>
-              <span>ID: ${arc.id}</span>
-            </div>
           </div>
         `;
 
         try {
-          const poly = L.polyline(coords, baseStyle).bindPopup(popupHtml, { maxWidth: 300 });
+          const poly = L.polyline(coords, baseStyle).bindPopup(popupHtml, { maxWidth: 300 }).bindTooltip('Click for the story of this move', { sticky: true, direction: 'top', opacity: 0.92 });
           poly.on('mouseover', function () {
             if (this._isVisible) { this.setStyle({ opacity: 1 }); this.bringToFront(); }
           });
@@ -1750,7 +1748,7 @@
           const toAm = isAmericasLng(arc.tLng);
           if (fromAm === toAm) {
             const targetGroup = fromAm ? americasArcsLayer : europeArcsLayer;
-            const cPoly = L.polyline(coords, baseStyle).bindPopup(popupHtml, { autoPan: true, maxWidth: 300, autoPanPadding: [28, 28] });
+            const cPoly = L.polyline(coords, baseStyle).bindPopup(popupHtml, { autoPan: true, maxWidth: 300, autoPanPadding: [28, 28] }).bindTooltip('Click for the story of this move', { sticky: true, direction: 'top', opacity: 0.92 });
             cPoly.on('mouseover', function () {
               if (this._isVisible) { this.setStyle({ opacity: 1 }); this.bringToFront(); }
             });
@@ -1824,7 +1822,7 @@
       `).join('');
 
       updateLineKey();
-      const legendKeysEl = document.getElementById('legend-line-keys');
+      const legendKeysEl = null;   // the line's colour now shows on its pill
       if (legendKeysEl) {
         const tints = lineTintsFor(branchKey);
         legendKeysEl.innerHTML = meta.lineFilters.filter((f) => f.key !== 'ALL').map((f) => `
@@ -2316,7 +2314,38 @@
       return { lat, lng, zoom: eraFocusZoom(era) };
     }
 
+    function readableOn(hex) {
+      const h = String(hex || '').replace('#', '');
+      if (h.length !== 6) return '#FFFFFF';
+      const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+      return (0.299 * r + 0.587 * g + 0.114 * b) > 165 ? '#1E2421' : '#FFFFFF';
+    }
+    function paintLinePills() {
+      const tints = lineTintsFor(state.branch);
+      document.querySelectorAll('#line-filters .line-pill').forEach((b) => {
+        const on = b.dataset.line === state.activeLine;
+        const col = tints[b.dataset.line] || BRANCH_META[state.branch].color;
+        b.style.backgroundColor = on ? col : '';
+        b.style.borderColor = on ? col : '';
+        b.style.color = on ? readableOn(col) : '';
+      });
+      const docsBtn = document.getElementById('line-docs-btn');
+      if (docsBtn) {
+        const n = lineDocList().length;
+        docsBtn.textContent = `${n} ${n === 1 ? 'document' : 'documents & photos'}`;
+        docsBtn.disabled = !n;
+        docsBtn.style.opacity = n ? '1' : '.5';
+        docsBtn.style.cursor = n ? 'pointer' : 'default';
+      }
+    }
+    // Every public document and photo tied to the line on show, oldest first
+    function lineDocList() {
+      const out = [];
+      DOCS.forEach((d, i) => { if (!d.x && d.b.includes(state.branch) && docInLine(d, state.activeLine)) out.push(i); });
+      return out.sort((a, b) => (DOCS[a].y || 9999) - (DOCS[b].y || 9999) || a - b);
+    }
     function updateLineKey() {
+      paintLinePills();
       const keyEl = document.getElementById('line-key');
       if (!keyEl) return;
       if (state.activeLine === 'ALL') {
@@ -2645,6 +2674,7 @@
       const photo = (eraPhotoStore[gIdx] || [])[pIdx];
       if (!era || !photo) return;
       docLightbox.list = []; document.getElementById('lightbox-nav').classList.add('hidden');
+      document.querySelectorAll('#photo-lightbox .lb-arrow').forEach((b) => b.classList.add('hidden'));
       document.getElementById('lightbox-meta').textContent = `${BRANCH_META[era.branch].name} • ${era.era}`;
       document.getElementById('lightbox-title').textContent = era.loc;
       document.getElementById('lightbox-img').src = photo.url;
@@ -2707,7 +2737,7 @@
         const picked = tlLinesOf(b);
         meta.lineFilters.filter((f) => f.key !== 'ALL').forEach((f) => {
           const on = picked.includes(f.key);
-          pills.push(`<button type="button" data-b="${b}" data-line="${f.key}" title="${meta.name.split(' ')[0]} branch" class="tl-line-pill px-2.5 py-1 rounded-full text-xs inline-flex items-center gap-1.5 ${on ? 'font-semibold text-white' : 'font-medium bg-parchmentDark text-ink border border-hairline hover:border-ink'} transition" style="${on ? `background:${meta.color}` : ''}">${on ? '' : `<span class="w-1.5 h-1.5 rounded-full" style="background:${meta.color}"></span>`}${f.label}</button>`);
+          pills.push(`<button type="button" data-b="${b}" data-line="${f.key}" title="${meta.name.split(' ')[0]} branch" class="tl-line-pill px-2.5 py-1 rounded-full text-xs inline-flex items-center gap-1.5 ${on ? 'font-semibold text-white' : 'font-medium bg-parchmentDark text-ink border border-hairline hover:border-ink'} transition" style="${on ? `background:${lineTintsFor(b)[f.key] || meta.color};color:${readableOn(lineTintsFor(b)[f.key] || meta.color)}` : ''}">${on ? '' : `<span class="w-1.5 h-1.5 rounded-full" style="background:${lineTintsFor(b)[f.key] || meta.color}"></span>`}${f.label}</button>`);
         });
       });
       const none = !state.tlLines.size;
@@ -2903,7 +2933,9 @@
       filtered.forEach((it) => { if (it.isDoc) allDocs.add(DOCS.indexOf(it.doc)); (it.docs || []).forEach((di) => allDocs.add(di)); });
       const docBadge = document.getElementById('tl-docs-badge');
       docBadge.textContent = `${allDocs.size} ${allDocs.size === 1 ? 'Document' : 'Documents & photos'}${docCount ? ` • ${docCount} featured` : ''}`;
-      docBadge.classList.toggle('hidden', !allDocs.size);
+      docBadge.classList.remove('hidden');
+      docBadge.style.opacity = allDocs.size ? '1' : '.55';
+      docBadge.style.cursor = allDocs.size ? 'pointer' : 'default';
       // the pill opens every one of them as a gallery, oldest first, undated last
       state.tlDocList = [...allDocs].sort((a, b) => (DOCS[a].y || 9999) - (DOCS[b].y || 9999) || a - b);
       if (!docBadge.dataset.bound) {
@@ -3061,6 +3093,15 @@
     // being drawn, so a hop is either absent or whole.
     state.playToken = 0;
 
+    // Play speed: pauses and line-drawing stretch or shrink; camera flights keep their own pace
+    const paced = (ms) => Math.round(ms / (state.playSpeed || 1));
+    document.querySelectorAll('#play-speed .speed-btn').forEach((btn) => btn.addEventListener('click', () => {
+      state.playSpeed = parseFloat(btn.dataset.speed) || 1;
+      document.querySelectorAll('#play-speed .speed-btn').forEach((b) => {
+        const on = b === btn;
+        b.className = 'speed-btn px-2 py-1 rounded-full text-[10px] ' + (on ? 'font-semibold bg-ink text-white' : 'font-medium text-inkMuted');
+      });
+    }));
     function wait(ms, token) {
       return new Promise((resolve) => {
         setTimeout(() => resolve(token === state.playToken), ms);
@@ -3107,7 +3148,7 @@
     async function drawHop(hop, token) {
       const polys = polysForHop(hop);
       const bridge = transatlanticArcs.find((it) => it.data.id === hop.id);
-      const ms = hop.km < 60 ? 800 : 1200;
+      const ms = paced(hop.km < 60 ? 800 : 1200);
       const ok = await animateProgress(ms, token, (p) => {
         const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
         polys.forEach((poly) => {
@@ -3205,7 +3246,7 @@
             const moved = moveCamera(era, null, true);
             if (moved && !(await wait(moved, token))) return;
           }
-          if (!(await wait(2000, token))) return;
+          if (!(await wait(paced(2000), token))) return;
           continue;
         }
 
@@ -3221,7 +3262,7 @@
           applyFilters();
           const moved = moveCamera(era, null, true);
           if (moved && !(await wait(moved, token))) return;
-          if (!(await wait(1500, token))) return;
+          if (!(await wait(paced(1500), token))) return;
           continue;
         }
 
@@ -3232,10 +3273,16 @@
         const moved = moveCamera(era, hop, true);           // frame first...
         if (moved && !(await wait(moved + 120, token))) return;
         if (!(await drawHop(hop, token))) return;           // ...then draw with the camera still
-        if (!(await wait(500, token))) return;
-        const closeIn = zoomToArrival(era, hop);            // ...then come in close on the new home
+        if (!(await wait(paced(500), token))) return;
+        // ...then come in close on the new home, unless the next move is another long one that
+        // starts somewhere else: then stay wide so the camera does not zoom in, out and in again
+        const nextBeat = beats.slice(i + 1).find((b) => b.type !== 'note');
+        const nextHop = nextBeat ? hopAtPos(nextBeat.pos) : null;
+        const leavesFromHere = nextHop && Math.abs(nextHop.fLat - hop.tLat) < 1e-4 && Math.abs(nextHop.fLng - hop.tLng) < 1e-4;
+        const stayWide = nextHop && nextHop.km >= 400 && !leavesFromHere;
+        const closeIn = stayWide ? 0 : zoomToArrival(era, hop);
         if (closeIn && !(await wait(closeIn, token))) return;
-        if (!(await wait(1100, token))) return;
+        if (!(await wait(paced(1100), token))) return;
       }
       if (token === state.playToken) finishPlayback();
     }
@@ -3305,6 +3352,9 @@
       setRoutePos(null);
     });
     document.getElementById('reset-overview-btn').addEventListener('click', () => {
+      [map, americasMap, europeMap].forEach((m) => m.closePopup());
+      document.getElementById('map-legend').classList.add('hidden');
+      document.getElementById('legend-toggle-btn').setAttribute('aria-expanded', 'false');
       stopTimeline();
       state.scrollDriven = false;
       setRoutePos(null);
@@ -3427,7 +3477,8 @@
     const urlParams = new URLSearchParams(window.location.search);
     let saved = null;
     try { saved = JSON.parse(sessionStorage.getItem('familySiteStoryMap') || 'null'); } catch (e) { saved = null; }
-    const urlBranch = SHAREABLE_BRANCHES.includes(urlParams.get('branch')) ? urlParams.get('branch') : null;
+    const urlBranches = (urlParams.get('branches') || '').split(',').filter((b) => SHAREABLE_BRANCHES.includes(b));
+    const urlBranch = SHAREABLE_BRANCHES.includes(urlParams.get('branch')) ? urlParams.get('branch') : (urlBranches.length >= 2 ? urlBranches[0] : null);
     if (urlBranch || !saved || !SHAREABLE_BRANCHES.includes(saved.branch)) saved = null;   // a branch in the link wins
     const startBranch = urlBranch || (saved ? saved.branch : 'berg');
     state.branchExplicit = Boolean(urlBranch) || Boolean(saved && saved.explicit);
@@ -3465,6 +3516,9 @@
     } else if (urlLine && BRANCH_META[startBranch].lineFilters.some((f) => f.key === urlLine)) {
       // a Locate on Map link opened in a new tab
       goToStop(startBranch, urlLine, Number.isFinite(urlStop) ? urlStop : null);
+    } else if (urlBranches.length >= 2) {
+      // several lines highlighted on the Wheel
+      state.tlBranches = new Set(urlBranches); state.tlLines = new Set(); renderTimeline();
     } else if (state.branchExplicit && state.view === 'timeline') {
       // arriving on the Timeline with a branch chosen (from the Wheel): show all of its lines
       state.tlLines = new Set(); renderTimeline();
@@ -3480,6 +3534,7 @@
     document.getElementById('all-branches-tab').addEventListener('click', tlAllBranches);
     const shareShort = (b) => BRANCH_META[b].name.split(' ')[0];
     const shareLabel = (b, k) => ((BRANCH_META[b].lineFilters.find((f) => f.key === k) || {}).label || k);
+    document.getElementById('line-docs-btn').addEventListener('click', () => { const l = lineDocList(); if (l.length) openDocs(l, 0); });
     document.getElementById('share-line-btn').addEventListener('click', () => openShare({ branch: shareShort(state.branch), line: shareLabel(state.branch, state.activeLine) }));
     document.getElementById('share-tl-btn').addEventListener('click', () => {
       const bs = tlBranchList();
