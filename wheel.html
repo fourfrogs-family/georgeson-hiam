@@ -2028,7 +2028,7 @@
       document.getElementById('lb-caption').textContent = item.caption || item.title;
       document.getElementById('lb-citation').textContent = item.sx !== undefined ? item.sx : (item.citation ? `Source: ${item.citation}` : '');
       document.getElementById('lb-open-raw').href = item.family ? '#' : (item.link || item.url);
-      document.getElementById('lb-open-raw').style.display = item.family ? 'none' : '';
+      document.getElementById('lb-open-raw').style.display = (item.family || item.shared) ? 'none' : '';   // a shared photo's original stays private
       applyCrop(document.getElementById('lb-img'), item, true);
       document.getElementById('lb-counter').textContent = `${idx + 1} / ${imgs.length}`;
 
