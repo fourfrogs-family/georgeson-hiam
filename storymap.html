@@ -2854,7 +2854,7 @@
         let best = 8;   // sit exactly on a stop of the story when one is within 8 km
         ALL_ERAS.forEach((e) => { if (!Number.isFinite(e.lat)) return; const d = haversineKm(ll[0], ll[1], e.lat, e.lng); if (d < best) { best = d; ll = [e.lat, e.lng]; } });
         const doc = lo.f ? DOCS.find((d) => d.f === lo.f && !d.x) : null;
-        const html = `<div style="max-width:260px"><div style="font:600 10px Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#7A5A12">&#9733; Family lore &middot; ${lo.year}</div>`
+        const html = `<div style="max-width:260px;padding:14px 16px 16px"><div style="font:600 10px Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#7A5A12">&#9733; Family lore &middot; ${lo.year}</div>`
           + `<div style="font:700 16px 'Playfair Display',Georgia,serif;color:#1E2421;margin:4px 0 2px">${lo.title}</div>`
           + `<div style="font:500 11px Inter,system-ui,sans-serif;color:#545E58;margin-bottom:6px">${lo.mp || lo.place}</div>`
           + (doc && doc.u ? `<a href="${doc.u}" target="_blank" rel="noopener"><img src="${doc.u}" alt="" style="width:100%;max-height:150px;object-fit:cover;border-radius:8px;margin-bottom:6px"></a>` : '')
