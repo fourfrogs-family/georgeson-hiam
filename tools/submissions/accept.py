@@ -19,10 +19,12 @@ after Halley has approved the wording:
      "shared_by": "Jo Larson",       # "" unless the cousin ticked "Credit me by name"
      "ok_to_show": true,             # the cousin's "fine to show" tick
      "living": false,                # the cousin's "someone is still living" tick
-     "living_cleared": false}        # true only when Halley has said this one may be shown
+     "living_cleared": false,        # true only when Halley has said this one may be shown
+     "minor": false}                 # the cousin's "a child who is under 18 today is in it" tick
 
-It refuses anything without ok_to_show, and anything with living people that
-Halley has not cleared. It strips camera data (including GPS) from every image.
+It refuses anything without ok_to_show, anything with living people that
+Halley has not cleared, and anything showing a child who is under 18 today
+(no override: nobody under 18 appears on a public page). It strips camera data (including GPS) from every image.
 It writes accept_report.json: the Master Sheet Images rows and What's new lines.
 """
 import argparse
@@ -97,6 +99,8 @@ def main():
         tag = 'row %s' % d.get('row')
         if d.get('ok_to_show') is not True:
             fail(tag + ': the cousin did not tick "fine to show on the family site".')
+        if d.get('minor'):
+            fail(tag + ': a child who is under 18 today is in it. Nobody under 18 appears on a public page.')
         if d.get('living') and d.get('living_cleared') is not True:
             fail(tag + ': someone in it is still living and Halley has not cleared it.')
         for field in ('title', 'caption', 'source_file'):
