@@ -39,3 +39,11 @@ The cousin's "Credit me by name" tick arrives at the end of the "Their note" cel
 `apply_wheel_shared.py` is a one-time change to `wheel.html` that lists shared items in their own "Shared by family" section. Run it once, before the first accepted item is published, then delete it.
 
 The Wheel and StoryMap already hold hidden "+ Share a photo or record of ..." buttons (`SHARE_FORM.url`, empty). To switch them on, set it to `share.html?person={person}`; the page then starts "Who is in it?" with that person.
+
+## Dates (the "Add a date" page)
+
+`add-date.html` sends a date with no file (`kind: "date"`) to the same script, which writes it to a "Dates" tab of the review sheet (created on the first date) and emails a notice. This needs version 2 of `Code.gs` (its address answers `"version": 2` when opened in a browser). With the older script the page tells the cousin it is not switched on yet and points to the email address.
+
+Accepted dates are added by hand: a row in the Master Sheet Events tab, then rebuild the calendar (see `tools/README.md`). Dates ticked "still living" are not published.
+
+"Where?" on both pages suggests places from the Wheel's place list; a tapped place arrives as `Name [Place: PLACE_ID]`.

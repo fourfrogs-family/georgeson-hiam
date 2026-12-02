@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Add a date: Family Ancestry Archive</title>
+<meta name="description" content="Tell the Family Ancestry Archive about a birth, marriage, death or other family date. Nothing is shown on the site until it has been reviewed." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+  :root { --ink:#1E2421; --muted:#545E58; --hair:#E2DDD3; --parch:#FAF8F4; --parch2:#F2EEE6; --georgeson:#3B5B8C; --rosenow:#7A3E5C; --hiam:#2E5E4E; --berg:#8C5A2B; --bad:#9B2C2C; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--parch); color:var(--ink); font-family:Inter,system-ui,sans-serif; }
+  a { color:inherit; }
+  header.top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:10px 24px; border-bottom:1px solid var(--hair); background:var(--parch); }
+  .home { display:inline-flex; align-items:center; gap:4px; padding:6px 10px; border:1px solid var(--hair); border-radius:8px; background:#fff; font:600 12px Inter,sans-serif; text-decoration:none; }
+  .badge { font:600 10px/1 Inter,sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#fff; background:var(--ink); padding:5px 8px; border-radius:4px; }
+  nav.site-nav { display:inline-flex; align-items:center; gap:4px; padding:4px; height:38px; border:1px solid var(--hair); border-radius:999px; background:var(--parch2); }
+  nav.site-nav .site-tab { width:86px; height:28px; display:inline-flex; align-items:center; justify-content:center; border-radius:999px; font:500 12px Inter,sans-serif; color:var(--muted); text-decoration:none; }
+  nav.site-nav .site-tab:hover { color:var(--ink); }
+  @media (max-width:520px){ header.top { padding:10px 14px; } nav.site-nav .site-tab { width:auto; padding:0 11px; } }
+
+  main { max-width:640px; margin:0 auto; padding:28px 20px 64px; }
+  .stripe { display:flex; gap:6px; margin-bottom:18px; }
+  .stripe span { width:44px; height:6px; border-radius:3px; }
+  h1 { margin:0 0 10px; font:700 clamp(30px,7vw,38px)/1.15 'Playfair Display',Georgia,serif; text-wrap:balance; }
+  .lede { margin:0 0 8px; font:400 18px/1.55 Inter,sans-serif; color:#3C4540; }
+  .promise { margin:16px 0 26px; padding:14px 16px; border:1px solid var(--hair); border-left:6px solid var(--hiam); border-radius:14px; background:#fff; font:500 16px/1.5 Inter,sans-serif; }
+
+  .step { margin:0 0 22px; padding:0; border:0; min-width:0; }
+  .step > label:not(.tick), .step > legend { display:block; padding:0; margin:0 0 4px; font:600 18px/1.35 Inter,sans-serif; }
+  .hint { display:block; margin:0 0 8px; font:400 15px/1.45 Inter,sans-serif; color:var(--muted); }
+  .opt { font-weight:500; color:var(--muted); }
+  input[type=text], textarea { width:100%; padding:14px; border:1.5px solid #BDB5A6; border-radius:12px; background:#fff; color:var(--ink); font:400 18px/1.4 Inter,system-ui,sans-serif; }
+  textarea { min-height:96px; resize:vertical; }
+  input[type=text]:focus, textarea:focus, .big:focus-visible { outline:3px solid #9DB3D6; outline-offset:2px; border-color:var(--ink); }
+
+  .big { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:60px; padding:14px 18px; border-radius:14px; border:2px solid var(--ink); background:#fff; color:var(--ink); font:600 19px/1.2 Inter,sans-serif; cursor:pointer; text-align:center; }
+  .big.go { background:var(--ink); color:#fff; }
+  .big[disabled] { opacity:.55; cursor:default; }
+  #file { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; }
+  #picked { margin-top:12px; }
+  .pk { display:flex; align-items:center; gap:14px; margin-bottom:8px; padding:10px; border:1px solid var(--hair); border-radius:14px; background:#fff; }
+  .pk img, .pk .noimg { width:72px; height:72px; object-fit:cover; border-radius:10px; flex:none; background:var(--parch2); }
+  .pk .noimg { display:flex; align-items:center; justify-content:center; font:600 12px Inter,sans-serif; color:var(--muted); }
+  .pk .meta { flex:1; min-width:0; }
+  .pk .fn { font:600 16px/1.35 Inter,sans-serif; word-break:break-word; }
+  .pk .fs { font:400 14px Inter,sans-serif; color:var(--muted); }
+  .pk .rm { flex:none; min-height:44px; padding:8px 12px; border:1.5px solid #BDB5A6; border-radius:10px; background:#fff; color:var(--ink); font:600 14px Inter,sans-serif; cursor:pointer; }
+
+  .tick input { width:24px; height:24px; margin:0; accent-color:var(--ink); flex:none; }
+  .tick { display:flex; align-items:flex-start; gap:12px; padding:14px; border:1.5px solid #BDB5A6; border-radius:14px; background:#fff; font:500 18px/1.4 Inter,sans-serif; cursor:pointer; }
+  #sugg, .sgbox { margin-top:10px; }
+  #sugg .lab, .sgbox .lab, #tags .lab { display:block; margin:0 0 6px; font:600 15px Inter,sans-serif; color:var(--muted); }
+  .sg { display:flex; align-items:center; gap:12px; width:100%; min-height:56px; margin:0 0 8px; padding:10px 14px; border:1.5px solid #BDB5A6; border-radius:12px; background:#fff; color:var(--ink); text-align:left; font:600 17px/1.3 Inter,sans-serif; cursor:pointer; }
+  .sg:hover, .sg:focus-visible { border-color:var(--ink); outline:none; box-shadow:inset 0 0 0 1px var(--ink); }
+  .sg i, .tag i { width:12px; height:12px; border-radius:999px; background:var(--c, #9AA19C); flex:none; }
+  .sg small { display:block; font:400 14px Inter,sans-serif; color:var(--muted); }
+  #tags { margin-top:10px; }
+  .tag { display:inline-flex; align-items:center; gap:8px; margin:0 8px 8px 0; padding:6px 6px 6px 12px; border:1px solid var(--hair); border-radius:999px; background:#fff; font:600 15px Inter,sans-serif; }
+  .tag button { width:32px; height:32px; border:0; border-radius:999px; background:var(--parch2); color:var(--ink); font:600 18px/1 Inter,sans-serif; cursor:pointer; }
+  .help { margin:22px 0 0; padding:16px; border:1px solid var(--hair); border-radius:14px; background:#fff; text-align:center; font:400 16px/1.5 Inter,sans-serif; color:#3C4540; }
+  .help p { margin:0; }
+  .help .addr { margin:6px 0 12px; font:600 19px/1.3 Inter,sans-serif; color:var(--ink); word-break:break-word; -webkit-user-select:all; user-select:all; }
+  .help-btns { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
+  .mini { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:10px 18px; border:1.5px solid var(--ink); border-radius:12px; background:#fff; color:var(--ink); font:600 16px Inter,sans-serif; text-decoration:none; cursor:pointer; }
+  .help .copied { margin-top:10px; font-weight:600; color:var(--hiam); }
+  .choices { display:flex; flex-wrap:wrap; gap:10px; }
+  .choice { display:inline-flex; align-items:center; gap:10px; min-height:52px; padding:10px 18px; border:1.5px solid #BDB5A6; border-radius:999px; background:#fff; font:500 18px Inter,sans-serif; cursor:pointer; }
+  .choice input { width:22px; height:22px; margin:0; accent-color:var(--ink); flex:none; }
+  .choice:focus-within { outline:3px solid #9DB3D6; outline-offset:2px; }
+  .dmy { display:grid; grid-template-columns:1fr 1.6fr 1.2fr; gap:10px; }
+  .dmy label { display:block; margin:0 0 4px; font:600 15px Inter,sans-serif; color:var(--muted); }
+  .dmy input, .dmy select { width:100%; height:56px; padding:0 12px; border:1.5px solid #BDB5A6; border-radius:12px; background:#fff; color:var(--ink); font:400 18px Inter,system-ui,sans-serif; }
+  .trap { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+
+  .msg { margin:0 0 16px; padding:14px 16px; border-radius:14px; font:500 17px/1.5 Inter,sans-serif; }
+  .msg.bad { border:1.5px solid var(--bad); background:#FBEFEF; color:#6B1D1D; }
+  .msg.wait { border:1px solid var(--hair); background:#fff; }
+  .err { display:block; margin-top:6px; font:600 15px Inter,sans-serif; color:var(--bad); }
+  #done { text-align:center; padding:30px 20px; border:1px solid var(--hair); border-radius:18px; background:#fff; }
+  #done h2 { margin:10px 0 8px; font:700 30px 'Playfair Display',Georgia,serif; }
+  #done p { margin:0 0 22px; font:400 18px/1.55 Inter,sans-serif; color:#3C4540; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div style="display:flex;align-items:center;gap:12px">
+    <a class="home" href="index.html">&larr; Home</a>
+    <span class="badge">Add a date</span>
+  </div>
+  <nav class="site-nav" aria-label="Sections">
+    <a href="wheel.html" class="site-tab">Wheel</a>
+    <a href="storymap.html" class="site-tab">StoryMap</a>
+    <a href="storymap.html?view=timeline" class="site-tab">Timeline</a>
+    <a href="calendar.html" class="site-tab">Calendar</a>
+  </nav>
+</header>
+
+<main>
+  <div id="formwrap">
+    <div class="stripe" aria-hidden="true"><span style="background:var(--georgeson)"></span><span style="background:var(--rosenow)"></span><span style="background:var(--hiam)"></span><span style="background:var(--berg)"></span></div>
+    <h1>Add a date</h1>
+    <p class="lede">Know a birthday, a wedding day or the day someone died that the family calendar is missing? Tell us here. Part of a date is fine.</p>
+    <p class="promise">Nothing you send appears on the site by itself. It is looked at first, and only added if it belongs.</p>
+
+    <form id="f" novalidate>
+      <fieldset class="step">
+        <legend>1. What happened?</legend>
+        <div class="choices" id="events">
+          <label class="choice"><input type="radio" name="event" value="Born" />Born</label>
+          <label class="choice"><input type="radio" name="event" value="Baptized" />Baptized</label>
+          <label class="choice"><input type="radio" name="event" value="Married" />Married</label>
+          <label class="choice"><input type="radio" name="event" value="Died" />Died</label>
+          <label class="choice"><input type="radio" name="event" value="Buried" />Buried</label>
+          <label class="choice"><input type="radio" name="event" value="Something else" />Something else</label>
+        </div>
+        <div id="otherwrap" hidden style="margin-top:10px"><label for="other" class="hint" style="margin:0 0 4px">What was it?</label><input type="text" id="other" maxlength="120" /></div>
+        <span class="err" id="event-err" role="alert" hidden></span>
+      </fieldset>
+
+      <div class="step">
+        <label for="who">2. Who?</label>
+        <span class="hint">Their full name if you know it. For a wedding, both names with a comma between them.</span>
+        <textarea id="who" maxlength="450" autocomplete="off" style="min-height:72px" aria-describedby="who-err"></textarea>
+        <div id="sugg" aria-live="polite" hidden></div>
+        <div id="tags" hidden></div>
+        <span class="err" id="who-err" role="alert" hidden></span>
+      </div>
+
+      <fieldset class="step">
+        <legend>3. When?</legend>
+        <span class="hint">Fill in what you know. A year alone, or a day and month without the year, is fine.</span>
+        <div class="dmy">
+          <div><label for="day">Day</label><input type="text" inputmode="numeric" id="day" maxlength="2" autocomplete="off" /></div>
+          <div><label for="month">Month</label><select id="month"><option value=""></option><option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select></div>
+          <div><label for="year">Year</label><input type="text" inputmode="numeric" id="year" maxlength="4" autocomplete="off" /></div>
+        </div>
+        <label class="tick" style="margin-top:10px"><input type="checkbox" id="guess" /><span>This is a guess, or close but not certain.</span></label>
+        <span class="err" id="when-err" role="alert" hidden></span>
+      </fieldset>
+
+      <div class="step">
+        <label for="where">4. Where? <span class="opt">(if you know)</span></label>
+        <input type="text" id="where" maxlength="250" autocomplete="off" />
+        <div id="psugg" class="sgbox" aria-live="polite" hidden></div>
+      </div>
+
+      <div class="step">
+        <label for="how">5. How do you know? <span class="opt">(if you like)</span></label>
+        <span class="hint">A family Bible, a certificate, a gravestone, or &ldquo;I was there&rdquo;.</span>
+        <textarea id="how" maxlength="1000" style="min-height:72px"></textarea>
+      </div>
+
+      <div class="step">
+        <label for="name">6. Your name</label>
+        <input type="text" id="name" maxlength="120" autocomplete="name" aria-describedby="name-err" />
+        <span class="err" id="name-err" role="alert" hidden></span>
+      </div>
+
+      <div class="step">
+        <label for="contact">7. Your email or phone <span class="opt">(if you like)</span></label>
+        <span class="hint">Only used if there is a question about what you sent.</span>
+        <input type="text" id="contact" maxlength="200" autocomplete="email" />
+      </div>
+
+      <div class="step">
+        <label class="tick"><input type="checkbox" id="living" /><span>This person is still living.</span></label>
+        <span class="hint" style="margin-top:8px">Dates for living people are noted but not shown on the site.</span>
+      </div>
+
+      <div class="trap" aria-hidden="true"><label>Leave this empty <input type="text" id="website" tabindex="-1" autocomplete="off" /></label></div>
+
+      <p class="msg bad" id="fail" role="alert" hidden></p>
+      <p class="msg wait" id="wait" role="status" hidden>Sending. Please keep this page open.</p>
+      <button type="submit" class="big go" id="send">Send</button>
+      <div class="help">
+        <p>Having trouble sending? Email it instead:</p>
+        <p class="addr" id="addr">halleydayllc@gmail.com</p>
+        <div class="help-btns">
+          <button type="button" class="mini" id="copy">Copy the address</button>
+          <a class="mini" href="mailto:halleydayllc@gmail.com?subject=Family%20date">Open my email</a>
+        </div>
+        <p class="copied" id="copied" role="status" hidden>Copied. Paste it into the &ldquo;To&rdquo; line of a new email.</p>
+      </div>
+    </form>
+    <p class="help" style="border:0;background:none;padding:0">Have a photo or paper to go with it? <a href="share.html" style="font-weight:600">Share a photo</a></p>
+  </div>
+
+  <div id="done" role="status" tabindex="-1" hidden>
+    <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#2E5E4E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M7.500 12.500l3 3 6-6.500"/></svg>
+    <h2>Thank you. It arrived.</h2>
+    <p>It will be looked at before anything is added to the calendar.</p>
+    <button type="button" class="big" id="again">Add another date</button>
+  </div>
+</main>
+
+<script>
+(function () {
+  // The address of the Google script that receives submissions (the same one share.html uses).
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycby_Nqr35w3UlhRASFUgy4qb_flKFQFSgsbzSwbWW7MoQgsQBmCNULoy5uxkllGsDi36Eg/exec';
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $('f'), sendBtn = $('send');
+  function show(id, text) { var e = $(id); if (text != null) e.textContent = text; e.hidden = false; }
+  function hide(id) { $(id).hidden = true; }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function norm(t) { return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ø/g, 'o').replace(/æ/g, 'ae').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, ' ').trim(); }
+  function has(tokens, q) { return q.every(function (w) { return tokens.some(function (t) { return t.indexOf(w) === 0; }); }); }
+
+  // ---- Who: names from the Wheel (public people only; refreshed by tools/submissions/build_people.py)
+  var PEOPLE = /*PEOPLE-START*/[["P004","Donald Dean Georgeson","1931 – 2002","georgeson","",3],["P007","Margaret Ann Berg","1941 – 1996","berg","",3],["P005","Marian Rosenow","1931 – 1967","rosenow","",3],["P006","Thomas Duane Hiam","b. 1940","hiam","",3],["P012","Clifford Leonard Hiam","1910 – 1965","hiam","",4],["P008","Clitus J. Georgeson","1905 – 1978","georgeson","Clitus Joseph Georgeson; Clitus Josef Georgsen (1905 birth certificate); Cletus Yorkson (1910 census)",4],["P014","Elmo Melford Berg","1904 – 1980","berg","",4],["P015","Emily Rosella Zbytovsky","1919 – 1993","berg","",4],["P011","Johanna \"Jenny\" Margarete Raymann","1909 – 1997","rosenow","Rajman",4],["P013","Katherine Wunder","1909 – 1983","hiam","Katherine Ladwig",4],["P009","Mary E. Dailey","1908 – 1980","georgeson","",4],["P010","Walter Reinhold Rosenow","1903 – 1981","rosenow","Walther",4],["P025","Anna Maria Aronson","1874 – 1951","berg","Anna Maria Aronsdotter; Mary A. Berg; Marie Anna Aronson Berg; Marie Berg",5],["P019","Bertha Amalie Müller","1867 – 1950","rosenow","Mueller; Rosenow",5],["P139","Bessie C. Fredrikson","1882 – 1958","georgeson","Bessy; Bessie Georgeson; Bessie Yorkson",5],["P024","Carl Justin Berg","1867 – 1957","berg","Carl Justin Jansson; Justin Berg; Justin C. Berg",5],["P138","Elmer Henry Georgeson","1881 – 1949","georgeson","Elmer Georgson; Elmer Georgsen; Elmer Yorkson",5],["P018","Ernst Friedrich Wilhelm Rosenow","1863 – 1931","rosenow","",5],["P016","Francis \"Frank\" Dailey","1866 – 1953","georgeson","",5],["P026","Frank Anton Zbytovsky","1888 – 1970","berg","",5],["P021","George C. Hiam","c. 1863 – 1934","hiam","Hoium, Hiom",5],["P023","Henry Wunder","1870 – 1960","hiam","",5],["P017","Lucy Margaret Dain","1889 – 1964","georgeson","",5],["P127","Mary (Marie) Elizabeth Schiffner","1876 – 1936","hiam","Marie Wunder",5],["P022","Thea Jeanette Lee","1892 – 1955","hiam","Thea Genette; Thea Johnson",5],["P027","Wilhelmina \"Minnie\" Jung","1887 – 1941","berg","",5],["P020","Wilhelmine Rajman","1886 – 1962","rosenow","Rayman, Raymann, Vilhelmina, Vilema, Wilhelmina, Dörfert, Dorfert",5],["P039","Agnes Moldrem","1870 – 1960","hiam","Agnethe Susanne Jonsdatter; Agnes J. / Agnes S. Lee",6],["P043","Anna Brita Andersdotter","b. 1829","berg","",6],["P045","Anna Brita Eriksdotter","b. 1850","berg","Anna Britta Ersdotter; 'Bertha' Thompson (1900); Mrs. A. K. Thompson (1906 obituary); 'Bretta Thompson' and 'Britta Erickson' (her children's death certificates)",6],["P129","Anna Klein","","hiam","",6],["P501","Anna Paulina Petruschke","","rosenow","Paulina; Petruschke",6],["P044","Aron Eriksson","1850 – 1887","berg","",6],["P036","Christian Christophersen Hoium","1828 – 1893","hiam","Høyum, Hoium, Hiom, Hayum",6],["P033","Christine Eickmann","1821 – 1865","rosenow","",6],["P028","Edward Dailey","c. 1828 – 1931","georgeson","",6],["P500","Friedrich Wilhelm Müller","b. 1833","rosenow","Friedr. Wilh. Mueller; Wilhelm Müller",6],["P032","Friedrich Wilhelm Rosenow","1823 – 1905","rosenow","",6],["P128","Gottlieb Schiffner","","hiam","",6],["P030","James Addison Dain","1845 – 1925","georgeson","",6],["P034","Jan Antonín Raimann","b. 1846","rosenow","",6],["P042","Jan Niklas Andersson","b. 1823","berg","Jan Niclas Andersson; 'Nicholas Janson' (Carl Justin's death certificate)",6],["P100","Johannes Wunder","b. 1849","hiam","",6],["P046","John Zbytovsky","1857 – 1928","berg","",6],["P048","Julius Jung","1857 – 1945","berg","",6],["P101","Katherine Helwig","b. 1850","hiam","",6],["P141","Kirsten \"Kate\" Rasmussen","1856 – 1950","georgeson","Kate; Christine; Chirsten",6],["P140","Lars Hendrik Johansen Georgsen","1844 – 1916","georgeson","Lars H. Georgson; Lars Yorkson; Lars Gorgenson; Lars Georgeson",6],["P037","Liv \"Elizabeth\" Jørgensdatter","1834 – c. 1874","hiam","Elizabeth Him/Hiam, Liffy Lee, Liv Lien, Liv Høium, Hiome",6],["P049","Maria T. Putzke","1865 – 1939","berg","",6],["P035","Marie Bolehovská","b. 1846","rosenow","",6],["P031","Mary Catherine Hoisington","1863 – 1944","georgeson","Mary C. Dain Theisen",6],["P047","Mary Mareš","1864 – 1939","berg","Marie Marešová",6],["P029","Mary Quirk","1837 – 1902","georgeson","",6],["P038","Thomas Edward Lee","1870 – 1941","hiam","",6],["P050","Addison Dain","1812 – c. 1878","georgeson","Addison Dean, Dane",7],["P059","Agathe Thorsdatter","1795 – 1876","hiam","",7],["P422","Anders Bryngelsson","1789 – 1865","berg","",7],["P154","Ane Marie Jensdatter","1817 – 1895","georgeson","Ane Marie Jensen; Ane Maria Jensdatter",7],["P902","Anton Putzke","c. 1837 – 1904","berg","Anthony Putzkey",7],["P126","Antonia Doležalová","1824 – 1914","berg","",7],["P557","Barbora Klementová","","rosenow","",7],["P600","Barney Dailey","c. 1805 – 1880","georgeson","",7],["P061","Birgit Guttormsdatter","1821 – 1893","hiam","Betsy, Bergit, Bergith Lee",7],["P058","Christopher Hansen (Leirmo, later Høyum)","1796 – 1847","hiam","",7],["P051","Eleuthera Davis","c. 1811 – c. 1896","georgeson","",7],["P123","Erik Ersson","b. 1822","berg","",7],["P056","František Raimann","1813 – 1872","rosenow","",7],["P143","Gjertrud Hansdatter","1821 – 1905","georgeson","Gertrude Georgson; Gertrude Yorkson; Gertrude Mickelson",7],["P502","Gottlieb Müller","b. c. 1806","rosenow","Gottlieb Mueller",7],["P423","Ingeborg Olsdotter","b. 1793","berg","",7],["P052","Isaac Earl Hoisington","c. 1832 – 1888","georgeson","",7],["P601","Jane (maiden name unknown)","b. c. 1803","georgeson","Jane Dailey",7],["P142","Johan Frederik Georgsen","1814 – 1903","georgeson","John F. Yorkson; John Georgson; Johan Friderich Emil Georgson (wrong, in trees)",7],["P900","Johann Jung","1826 – 1913","berg","John Jung; Johann Georg Jung (trees); possibly \"John Young\" (1885 census)",7],["P503","Johanna Beata Sauer","b. 1810","rosenow","Beata; Beate",7],["P062","Jon Gabriel Jenssen (Moldrem)","1841 – 1876","hiam","John Moldrem, John J. Moldrem",7],["P556","Josef Bolehovský","","rosenow","",7],["P125","Joseph Zbytovsky","1825 – 1883","berg","",7],["P064","Jørgen Toresen (Lie)","1796 – 1868","hiam","John Lee, Jorgen Thoresen Lien",7],["P063","Lucie Eriksdatter","1842 – 1931","hiam","Lucy, Lucina, Lucy Alexson, Lucy Kendall",7],["P053","Margaret Catherine Ferguson","c. 1833 – 1914","georgeson","Margaretta, Margret",7],["P901","Maria (Hendricks?) Jung","1824 – 1919","berg","Mary Jung; Maria Hendricks; Mary Henrick",7],["P124","Maria Persdotter","b. 1821","berg","",7],["P903","Marie (Konzen?) Putzke","d. 1894","berg","Mary Konzen Putzke",7],["P057","Marie Plechatá","b. 1820","rosenow","",7],["P504","Martin Eikmann","c. 1792 – 1857","rosenow","Eickmann; Eichmann",7],["P054","Michael Friedrich Rosenow","1787 – 1850","rosenow","",7],["P065","Randi Guttormsdatter","1795 – 1870","hiam","Amanda Lee, Randi Lien",7],["P153","Rasmus Jacobsen","c. 1814 – 1887","georgeson","Rasmus Jakobsen",7],["P060","Tore Jørgensen Lie (Lee)","1826 – 1892","hiam","Tony, Theodore, Tory, Torey, Thore Lee",7],["P055","Wilhelmine Weyer","1798 – 1850","rosenow","",7],["P559","Anna Bolehovská","","rosenow","",8],["P069","Anne Jonsdatter Rand","b. 1815","hiam","",8],["P099","Brithe Larsdatter","c. 1773 – 1866","hiam","",8],["P907","Eleonora (Šafářová?)","","berg","Eleonora Františka \"Gaffr\"; Gaffrová",8],["P104","Erik Peder Martinussen","1806 – 1876","hiam","",8],["P560","František Klement","","rosenow","",8],["P552","František Raiman","","rosenow","Raimann, Rajman",8],["P144","Georg Henrik Pabst","1768 – 1824","georgeson","Georg Henrick Pabst",8],["P066","Guttorm Torstensen","1785 – 1872","hiam","",8],["P096","Hans Olsen (Leirmo)","1764 – 1823","hiam","",8],["P147","Hans Simonsen","c. 1772 – 1842","georgeson","Hans Simonsen (Karlebye)",8],["P067","Ingeborg Tollevsdatter","1786 – 1871","hiam","",8],["P074","Isaac Hoisington Jr.","c. 1788 – c. 1858","georgeson","",8],["P155","Jacob Rasmussen","","georgeson","Jacob Heinrich Friederich Rasmussen (tree; middle names probably a mix-up)",8],["P070","James Luddington Dean","1764 – 1860","georgeson","",8],["P558","Jan Bolehovský","","rosenow","",8],["P068","Jens Olsen (Moldrem)","1811 – 1887","hiam","",8],["P553","Johanna (Zvoníčková?)","","rosenow","Zvorčíková; Zvoříšková (readings differ)",8],["P554","Josef Plechatý","","rosenow","",8],["P561","Josefa Liewald(?)","","rosenow","Liewald (reading uncertain)",8],["P906","Joseph Zbytovsky (Sr.)","1800 – 1845","berg","Josef Zbytovsky",8],["P064","Jørgen Toresen (Lie)","1796 – 1868","hiam","John Lee, Jorgen Thoresen Lien",8],["P145","Karen Christophersdatter","","georgeson","Karen Kristophersdr",8],["P097","Kristi Nielsdatter","1767 – 1814","hiam","",8],["P148","Maren Larsdatter","c. 1780 – 1823","georgeson","Maren Laursdatter; Maren Larsdr; Maren Lars Datter",8],["P156","Maren Olsdatter","","georgeson","Maren Olesdatter",8],["P905","Mariana Horvas","","berg","Marian \"Cornas\" (death certificate); Mariana Horváth (trees)",8],["P555","Marie Jelínová","","rosenow","Jelín(?)",8],["P075","Mary C. Sawyer","1795 – 1877","georgeson","",8],["P065","Randi Guttormsdatter","1795 – 1870","hiam","Amanda Lee, Randi Lien",8],["P071","Ruth (maiden name unknown)","d. c. 1822","georgeson","",8],["P105","Susanne Larsdatter","1807 – 1879","hiam","",8],["P904","Thomas Doležal","","berg","Tomáš Doležal; Thomas Dolezal",8],["P098","Thor Pedersen (Skaar)","1770 – 1815","hiam","",8],["P205","Agathe Torbjørnsdatter","1744 – 1787","hiam","Agatha Torbiørnsdatter Schaar",9],["P107","Agnethe Andersdatter","b. c. 1785","hiam","",9],["P112","Brithe Paulsdatter","c. 1779 – 1833","hiam","",9],["P073","Elizabeth Luddington","b. 1737","georgeson","",9],["P150","Giertrud Jørgensdatter","b. c. 1732","georgeson","Giertrud Jorgensdr",9],["P203","Ingeborg Pedersdatter","c. 1745 – 1796","hiam","Ingebor Pedersdatter Høyum; Marem",9],["P076","Isaac Hoisington","1760 – 1836","georgeson","",9],["P201","Johanna Hansdatter","b. 1738","hiam","Johanna Hansdotter",9],["P152","Johanne Hansdatter","b. c. 1741","georgeson","Johanne Hans Datter",9],["P108","Jon Antonsen (Rand)","","hiam","",9],["P111","Lars Gregoriussen","c. 1766 – 1847","hiam","",9],["P206","Lars Hermundsen (Mørkri)","c. 1726 – 1802","hiam","Lars Hermundsen Mørkrid",9],["P151","Lars Pedersen","b. c. 1754","georgeson","Lars Pedersen Breen [Trøen] (tree only)",9],["P078","Luke Sawyer","b. c. 1762","georgeson","",9],["P207","Martha Eriksdatter","1751 – 1826","hiam","",9],["P110","Martinus Erichsen","","hiam","",9],["P202","Nils Johannesen Høyum","1739 – 1804","hiam","Niels Johansen Høgeim, Niels Johansen Høijum",9],["P200","Ole Christophersen (Øvrebø)","","hiam","Ole Christophersen Øfrebø",9],["P106","Ole Jensen (Molrem)","","hiam","",9],["P204","Peder Torsen (Skaar)","1722 – c. 1785","hiam","Peder Schaar",9],["P079","Polly (Mary) Smith","","georgeson","",9],["P077","Priscilla Denman","","georgeson","",9],["P149","Simon Rasmussen","b. c. 1735","georgeson","Simon Rasmusen; Simon Skrædder Rasmusen; Simon Rasmussen (Væver)",9],["P109","Siri Jonsdatter","","hiam","",9],["P072","Zachariah Dains","b. 1737","georgeson","",9],["P630","Abigail Dains","c. 1715 – 1772","georgeson","Abigaill Deens",10],["P209","Christi Pedersdatter","c. 1709 – 1762","hiam","Kirsti Pedersdatter, Christi Pedersdatter Høyum",10],["P080","Col. Joab Hoisington","1736 – 1777","georgeson","",10],["P214","Erik Hanssen (Dalsøren/Skagen)","d. 1756","hiam","Eric Hansen Dahlsøren",10],["P113","Gregorius Larsen","b. c. 1739","hiam","",10],["P212","Hermund Andersen (Mørkri)","c. 1704 – 1789","hiam","Hermund Mørkrid",10],["P208","Johannes Pedersen Høyum","c. 1702 – 1762","hiam","Johannes Høyum",10],["P215","Kirsti Christophersdatter","c. 1716 – 1767","hiam","Kirsten Christophersdatter Schagen, Hauge",10],["P211","Martha Siursdatter","","hiam","",10],["P114","Marthe Olsdatter","b. c. 1736","hiam","",10],["P081","Mary Boardman","1739 – 1804","georgeson","",10],["P605","Mary Sawyer","","georgeson","",10],["P629","Oxenbridge Dains","1713 – 1796","georgeson","Oxenbridge Deens",10],["P115","Paul (Povel) Jacobsen","b. c. 1744","hiam","",10],["P090","Phineas Sawyer","c. 1713 – 1787","georgeson","",10],["P116","Susanne Olsdatter","c. 1752 – 1838","hiam","",10],["P213","Synneve Hansdatter (Leirmo)","d. 1785","hiam","",10],["P210","Torbjørn Olsen (Åsen)","c. 1710 – 1795","hiam","Torbiørn Olsen Aasen",10],["P084","Ephraim Boardman","1711 – 1761","georgeson","",11],["P217","Hans Christophersen Leirmo","c. 1667 – 1744","hiam","Hans Leirmo",11],["P082","John Hoisington (III)","1713 – 1797","georgeson","",11],["P603","Mary (surname unknown)","","georgeson","Mary Sawyer",11],["P085","Mehitabel Cole","1708 – 1769","georgeson","",11],["P602","Nathaniel Sawyer","1670 – 1757","georgeson","",11],["P216","Peder Thorsen Høyum","c. 1646 – 1744","hiam","Peder Thorsen Høyeim",11],["P083","Sarah Templer","d. c. 1750","georgeson","",11],["P087","Elizabeth Shailor","d. 1729","georgeson","",12],["P088","Isaac Boardman Jr.","1666 – 1719","georgeson","",12],["P607","John Cole","1665 – c. 1708","georgeson","",12],["P086","John Hoisington (II)","c. 1690 – 1728","georgeson","",12],["P604","Mary Prescott","","georgeson","",12],["P608","Mehitabel Loomis","1672 – 1729","georgeson","Mabel, Mabell Loomis; Mabel Cole",12],["P089","Rebecca Benton","","georgeson","",12],["P091","Thomas Sawyer","c. 1616 – 1706","georgeson","",12],["P621","Abel Shailor","1673 – 1744","georgeson","",13],["P617","Abiah (surname unknown)","","georgeson","Abiah Boardman",13],["P613","Edward Benton Jr.","c. 1637 – c. 1698","georgeson","",13],["P622","Elizabeth Ackley","d. c. 1698","georgeson","",13],["P616","Isaac Boardman Sr.","1642 – 1719","georgeson","",13],["P606","John Sawyer","","georgeson","",13],["P614","Mary (surname unknown)","c. 1642 – 1702","georgeson","Mary Benton",13],["P610","Mary Judd","","georgeson","",13],["P609","Thomas Loomis","c. 1624 – 1689","georgeson","",13],["P615","Alice Purden","","georgeson","",14],["P094","Edward Benton","c. 1600 – 1680","georgeson","",14],["P626","Hannah (surname unknown)","","georgeson","Hannah Ackley",14],["P092","Joseph Loomis","d. 1658","georgeson","",14],["P624","Marah Spencer","","georgeson","",14],["P619","Mary Betts","","georgeson","",14],["P093","Mary White","d. 1652","georgeson","",14],["P625","Nicholas Ackley","d. 1695","georgeson","",14],["P618","Samuel Boreman","b. 1615","georgeson","Samuel Boardman",14],["P623","Thomas Shailer","c. 1645 – c. 1692","georgeson","Thomas Shailor",14],["P612","Bridget Allgar","","georgeson","",15],["P095","Christopher Boreman","1581 – 1640","georgeson","",15],["P627","Gerrard Spencer","","georgeson","",15],["P620","Julian Carter","b. 1583","georgeson","",15],["P611","Robert White","d. 1617","georgeson","",15]]/*PEOPLE-END*/;
+  var who = $('who'), sugg = $('sugg'), tagsBox = $('tags'), tagged = [];
+  var INDEX = PEOPLE.map(function (p) { return { p: p, n: norm(p[1]).split(' '), o: norm(p[4]).split(' ') }; });
+  function fragment() {
+    var upto = who.value.slice(0, who.selectionStart == null ? who.value.length : who.selectionStart);
+    var m = upto.match(/(?:^|[,;\n]|\band\b|&)([^,;\n&]*)$/i);
+    var raw = m ? m[1] : upto, lead = raw.match(/^\s*/)[0].length;
+    return { start: upto.length - raw.length + lead, end: upto.length, text: raw.trim() };
+  }
+  function suggest() {
+    var f = fragment(), q = norm(f.text).split(' ').filter(Boolean);
+    sugg.textContent = '';
+    if (norm(f.text).length < 3) { sugg.hidden = true; return; }
+    var hits = [];
+    INDEX.forEach(function (x) {
+      if (tagged.indexOf(x.p) >= 0 && norm(f.text) === norm(x.p[1])) return;
+      var byName = has(x.n, q);
+      if (byName || has(x.n.concat(x.o), q)) hits.push({ p: x.p, rank: (byName ? 0 : 100) + x.p[5] });
+    });
+    hits.sort(function (a, b) { return a.rank - b.rank; });
+    hits = hits.slice(0, 5);
+    if (!hits.length) { sugg.hidden = true; return; }
+    sugg.appendChild(el('span', 'lab', 'On the family wheel. Tap the right person, or just keep typing:'));
+    hits.forEach(function (h) {
+      var b = el('button', 'sg'); b.type = 'button';
+      var dot = el('i'); dot.style.setProperty('--c', 'var(--' + h.p[3] + ')'); b.appendChild(dot);
+      var txt = el('span', null, h.p[1]); if (h.p[2]) txt.appendChild(el('small', null, h.p[2]));
+      b.appendChild(txt);
+      b.addEventListener('click', function () { choose(h.p); });
+      sugg.appendChild(b);
+    });
+    sugg.hidden = false;
+  }
+  function choose(p) {
+    var f = fragment(), v = who.value;
+    who.value = v.slice(0, f.start) + p[1] + ', ' + v.slice(f.end).replace(/^\s*,?\s*/, '');
+    var at = f.start + p[1].length + 2;
+    if (tagged.indexOf(p) < 0) tagged.push(p);
+    drawTags(); sugg.hidden = true; sugg.textContent = '';
+    who.focus(); try { who.setSelectionRange(at, at); } catch (e) {}
+  }
+  function drawTags() {
+    tagsBox.textContent = '';
+    if (!tagged.length) { tagsBox.hidden = true; return; }
+    tagsBox.appendChild(el('span', 'lab', 'Matched to the family wheel:'));
+    tagged.forEach(function (p) {
+      var t = el('span', 'tag'); var dot = el('i'); dot.style.setProperty('--c', 'var(--' + p[3] + ')'); t.appendChild(dot);
+      t.appendChild(el('span', null, p[1] + (p[2] ? ' (' + p[2] + ')' : '')));
+      var x = el('button', null, '\u00d7'); x.type = 'button'; x.setAttribute('aria-label', 'Remove ' + p[1]);
+      x.addEventListener('click', function () { tagged.splice(tagged.indexOf(p), 1); drawTags(); });
+      t.appendChild(x); tagsBox.appendChild(t);
+    });
+    tagsBox.hidden = false;
+  }
+  function whoWithMatches() {
+    var text = who.value.trim().replace(/,\s*$/, ''), n = norm(text);
+    var keep = tagged.filter(function (p) { return n.indexOf(norm(p[1])) >= 0; });
+    if (!keep.length) return text;
+    return text + '\n[On the Wheel: ' + keep.map(function (p) { return p[1] + (p[2] ? ' (' + p[2] + ')' : '') + ' ' + p[0]; }).join('; ') + ']';
+  }
+  who.addEventListener('input', suggest);
+  who.addEventListener('click', suggest);
+  try {
+    var from = (new URLSearchParams(location.search).get('person') || '').trim().slice(0, 120);
+    if (from) {
+      who.value = from + ', ';
+      var same = PEOPLE.filter(function (p) { return p[1] === from; });
+      if (same.length === 1) { tagged.push(same[0]); drawTags(); }
+    }
+  } catch (e) {}
+
+  // ---- Where: places already on the site
+  var PLACES = /*PLACES-START*/[["BALE_ND","Bale Township (Ransom Co., North Dakota)"],["BERGEN_DOUGLAS","Belle River Twp. (Osakis) (Douglas Co., Minnesota)"],["MCLEOD","Bergen / Hale Twp., McLeod Co. (McLeod Co., Minnesota)"],["BERLIN_CHARLOTTENBURG","Berlin-Charlottenburg (Charlottenburg, Charlottenburg-Wilmersdorf, Berlin)"],["FRIEDENAU","Berlin-Friedenau (Friedenau, Tempelhof-Schöneberg, Berlin)"],["BEROUN_MN","Beroun (Pine Co., Minnesota)"],["BETHEL_VT","Bethel (Windsor Co., Vermont)"],["BOLTON_CT","Bolton (Tolland Co., Connecticut)"],["BORGUND_AAL","Borgund (Ålesund) (Ålesund, Møre og Romsdal)"],["BRAINTREE_ESSEX","Braintree, Essex"],["BROOKFIELD_VT","Brookfield (Orange Co., Vermont)"],["CARVER","Carver County (Waconia) (Carver Co., Minnesota)"],["CENTERVILLE_NY","Centerville (Allegany Co., New York)"],["CENTRALIA_WA","Centralia (Lewis Co., Washington)"],["CHARLES_CITY","Charles City area (Floyd Co., Iowa)"],["CHICAGO","Chicago (Cook Co., Illinois)"],["CLAY_MN","Clay County (Moorhead) (Moorhead, Clay Co., Minnesota)"],["CLAYDON","Claydon, Oxfordshire"],["DAMME","Damme (near Prenzlau) (Damme, Grünow (Amt Gramzow), Uckermark, Brandenburg)"],["DAVIK","Davik / Rugsund (Bremanger, Vestland)"],["DELAWARE_IA","Delaware County (Delaware Co., Iowa)"],["DEVILS_LAKE","Devils Lake (Ramsey Co., North Dakota)"],["DICK_CEM","Dick Cemetery, near Englevale (Ransom Co., North Dakota)"],["DOYON","Doyon / Bartlett Twp. (Ramsey Co., North Dakota)"],["ENGLEVALE","Englevale / Hanson Twp. (Ransom Co., North Dakota)"],["EPPING","Epping, Essex"],["FARMINGTON_CT","Farmington / Southington (Hartford Co., Connecticut)"],["SPANAWAY","Fir Lane Memorial Park, Spanaway (Pierce Co., Washington)"],["FITCHBURG","Fitchburg (Worcester Co., Massachusetts)"],["FREDERSDORF_UM","Fredersdorf (near Zichow) (Fredersdorf, Zichow (Amt Gramzow), Uckermark, Brandenburg)"],["FREEMAN_WI","Freeman Township (Ferryville) (Crawford Co., Wisconsin)"],["GAR_CEM_DL","G.A.R. Cemetery, Devils Lake (Devils Lake, Ramsey Co., North Dakota)"],["GERMANY","Germany (place unknown) (Germany)"],["GLENCOE","Glencoe (McLeod Co., Minnesota)"],["GOL","Gol (Gol, Buskerud)"],["GUILFORD_CT","Guilford (New Haven Co., Connecticut)"],["HADDAM","Haddam (Middlesex Co., Connecticut)"],["HAFSLO","Hafslo (Luster, Vestland)"],["HAMBURG","Hamburg (Hamburg, Germany)"],["HELEN_MCLEOD","Helen Township (McLeod Co., Minnesota (around Glencoe))"],["HEMSEDAL","Hemsedal church (Nes parish) (Hemsedal, Buskerud)"],["HERMOSA","Hermosa (Custer Co., South Dakota)"],["HILLSIDE_CEM_MH","Hillside Cemetery (Hillside Cemetery, 1280 10 Ave SW, Medicine Hat, Alberta)"],["HOLMDEL","Holmdel (Monmouth Co., New Jersey)"],["HOLMEDAL","Holmedal, Värmland (Holmedal, Årjäng, Värmland)"],["HOYUM","Høyum farm, Luster (Luster, Vestland)"],["IOLA","Iola (Waupaca Co., Wisconsin)"],["IRELAND","Ireland (county unknown) (Ireland)"],["JANOWO_KROBEN","Janowo, Kreis Kröben (Janowo, Gmina Jutrosin, Rawicz County, Greater Poland)"],["JIMRAMOV","Jimramov, Moravia (Jimramov, Žďár nad Sázavou district)"],["KARLEBY_FALSTER","Karleby, Falster (Guldborgsund, Region Zealand)"],["KULEN","Kulen farm, Vågsøy (Vågsøy, Kinn, Vestland)"],["LACROSSE","La Crosse (La Crosse Co., Wisconsin)"],["BREGNINGE_LOL","Laagerup, Bregninge parish, Lolland (Bregninge (near Sakskøbing), Guldborgsund, Region Zealand)"],["LANCASTER_MA","Lancaster (Worcester Co., Massachusetts)"],["LANESBORO","Lanesboro (Fillmore Co., Minnesota)"],["LEIRMO","Leirmo farm, Gaupne (Gaupne, Luster, Vestland)"],["LIBLIN","Liblín (Liblín, Rokycany district)"],["LISBON_ND","Lisbon (Ransom Co., North Dakota)"],["LONG_PRAIRIE","Long Prairie (Todd Co., Minnesota)"],["LUSTER","Luster (Luster, Vestland)"],["MEDICINE_HAT","Medicine Hat (Medicine Hat, Alberta)"],["MESSING","Messing, Essex"],["MIDGAARD","Midgaard farm, Vågsøy (Vågsøy, Kinn, Vestland)"],["MILWAUKEE","Milwaukee (Milwaukee Co., Wisconsin)"],["MINNEAPOLIS","Minneapolis (Hennepin Co., Minnesota)"],["MOLDREM","Moldrem farm, Utvik (Innvik) (Utvik, Stryn, Vestland)"],["COON_RAPIDS","Morningside Memorial Gardens, Coon Rapids (Anoka Co., Minnesota)"],["MORKRI","Mørkri farm (Mørkridsdalen), Luster (Mørkridsdalen near Skjolden, Luster, Vestland)"],["NES_HALLINGDAL","Nes i Hallingdal (Nesbyen, Buskerud)"],["NEW_YORK","New York City (New York)"],["NEWBURY_VT","Newbury (Orange Co., Vermont)"],["NORWICH_CT","Norwich (New London Co., Connecticut)"],["NYSTED","Nysted, Lolland (Guldborgsund, Region Zealand)"],["OAKWOOD_LISBON","Oakwood Cemetery (Oakwood Cemetery, Lisbon, Ransom Co., North Dakota)"],["OUTAGAMIE_WI","Outagamie County (Appleton) (Outagamie Co., Wisconsin)"],["PASADENA","Pasadena (Los Angeles Co., California)"],["POLICE","Police nad Metují (Police nad Metují, Náchod district)"],["PORTAGE_CO_WI","Portage County (Portage Co., Wisconsin (county seat Stevens Point))"],["PUYALLUP","Puyallup (Pierce Co., Washington)"],["QUEBEC","Quebec City (Quebec)"],["KETTINGE_RAAGELUNDE","Raagelunde, Kettinge parish, Lolland (Kettinge (near Nysted), Guldborgsund, Region Zealand)"],["RADNICE","Radnice, Bohemia (Radnice, Rokycany district)"],["RADSTED","Radsted, Lolland (Guldborgsund, Region Zealand)"],["RAMSEY_MN","Ramsey County (Ramsey Co., Minnesota)"],["RAND","Rand farm (Innvik) (Innvik, Stryn, Vestland)"],["RICHLAND_CENTER","Richland Center (Richland Co., Wisconsin)"],["ROCHESTER_MN","Rochester (Olmsted Co., Minnesota)"],["ROSEBURG_OR","Roseburg (Douglas Co., Oregon)"],["RUTLAND_VT","Rutland (Rutland Co., Vermont)"],["SAULT_MI","Sault Ste. Marie (Chippewa Co., Michigan)"],["SELJE","Selje parish (Vågsøy) (Selje / Kinn, Vestland)"],["SHALFORD","Shalford, Essex"],["SHERBURNE_VT","Sherburne (Killington) (Rutland Co., Vermont)"],["SKAAR","Skaar farm, Luster (Luster (Dale), Vestland)"],["ST_PAUL","St. Paul (Ramsey Co., Minnesota)"],["STEVENS_POINT","Stevens Point (Portage Co., Wisconsin)"],["SWEDEN","Sweden (parish unknown) (Sweden)"],["SZKARADOWO","Szkaradowo (Skaradowo) (Szkaradowo, Gmina Jutrosin, Rawicz County, Greater Poland)"],["SONDER_ALSLEV","Sønder Alslev, Falster (Guldborgsund, Region Zealand)"],["BUENA_VISTA_WI","Town of Buena Vista, Portage Co. (Buena Vista, Portage Co., Wisconsin)"],["HELVETIA_WI","Town of Helvetia (RFD Manawa) (Waupaca Co., Wisconsin)"],["ST_LAWRENCE_WI","Town of St. Lawrence (Ogdensburg) (Waupaca Co., Wisconsin)"],["STERLING_VERNON","Town of Sterling (Vernon Co., Wisconsin)"],["WAUPACA_TOWN","Town of Waupaca (farm 4 mi north of the city) (Waupaca Co., Wisconsin)"],["TULLER_ND","Tuller Township (Ransom Co., North Dakota (north of Lisbon, near Buttzville))"],["VALHALLA_MKE","Valhalla Cemetery, Milwaukee (Valhalla Memorial Park, Milwaukee, Wisconsin)"],["VALLEY_CITY","Valley City (Barnes Co., North Dakota)"],["VECOV","Věcov, Moravia (Věcov, Žďár nad Sázavou district)"],["WACONIA","Waconia (Carver Co., Minnesota)"],["WARTIN","Wartin (Wartin, Casekow, Uckermark, Brandenburg)"],["WATERLOO_IA","Waterloo (Black Hawk Co., Iowa)"],["WAUPACA","Waupaca (Waupaca Co., Wisconsin)"],["WEISSWASSER","Weißwasser (Weißwasser, Saxony)"],["WETHERSFIELD","Wethersfield (Hartford Co., Connecticut)"],["WILLIAMSTOWN_VT","Williamstown (Orange Co., Vermont)"],["WINDHAM_CT","Windham (Windham Co., Connecticut)"],["WINDSOR_CT","Windsor (Hartford Co., Connecticut)"],["LAKETOWN","Zoar Moravian Church, Laketown Twp. (Carver Co., Minnesota)"]]/*PLACES-END*/;
+  var whereIn = $('where'), psugg = $('psugg'), placePick = null;
+  var PINDEX = PLACES.map(function (p) { return { p: p, n: norm(p[1]).split(' ') }; });
+  function suggestPlace() {
+    var q = norm(whereIn.value).split(' ').filter(Boolean);
+    psugg.textContent = '';
+    if (placePick && whereIn.value !== placePick[1]) placePick = null;
+    if (norm(whereIn.value).length < 3 || placePick) { psugg.hidden = true; return; }
+    var hits = PINDEX.filter(function (x) { return has(x.n, q); }).slice(0, 5);
+    if (!hits.length) { psugg.hidden = true; return; }
+    psugg.appendChild(el('span', 'lab', 'Places already on the site. Tap one, or just keep typing:'));
+    hits.forEach(function (h) {
+      var b = el('button', 'sg', h.p[1]); b.type = 'button';
+      b.addEventListener('click', function () { placePick = h.p; whereIn.value = h.p[1]; psugg.hidden = true; psugg.textContent = ''; });
+      psugg.appendChild(b);
+    });
+    psugg.hidden = false;
+  }
+  function whereWithMatch() { var v = whereIn.value.trim(); return placePick && v === placePick[1] ? v + ' [Place: ' + placePick[0] + ']' : v; }
+  whereIn.addEventListener('input', suggestPlace);
+
+  // ---- What happened
+  function picked() { var e = form.querySelector('input[name=event]:checked'); return e ? e.value : ''; }
+  $('events').addEventListener('change', function () { $('otherwrap').hidden = picked() !== 'Something else'; hide('event-err'); });
+
+  // ---- Copy the email address
+  $('copy').addEventListener('click', function () {
+    var text = $('addr').textContent, done = function () { show('copied'); };
+    var old = function () {
+      var r = document.createRange(); r.selectNodeContents($('addr'));
+      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      try { if (document.execCommand('copy')) done(); } catch (e) {}
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, old); else old();
+  });
+
+  // ---- Send
+  var DAYS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  var WHY = { busy: 'A lot has been sent today. Please try again tomorrow.', name: 'Please add your name, then press Send again.',
+    date: 'Something in the date could not be read. Please check it and press Send again.',
+    type: 'This page is not switched on yet. Please use the email address below for now.' };
+  var TRY_AGAIN = 'It did not go through. Everything you typed is still here. Please check your connection and press Send again, or use the email address below.';
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    if (sendBtn.disabled) return;
+    ['fail', 'event-err', 'who-err', 'when-err', 'name-err'].forEach(hide);
+    var event = picked(), dayT = $('day').value.trim(), yearT = $('year').value.trim(), month = Number($('month').value) || '';
+    if (!event) { show('event-err', 'Please choose what happened.'); form.querySelector('input[name=event]').focus(); return; }
+    if (!who.value.trim()) { show('who-err', 'Please say who this is about.'); who.focus(); return; }
+    var day = dayT === '' ? '' : Number(dayT), year = yearT === '' ? '' : Number(yearT);
+    if (dayT !== '' && !(/^\d{1,2}$/.test(dayT) && day >= 1 && day <= (month ? DAYS[month - 1] : 31))) { show('when-err', 'That day does not look right. Use a number from 1 to 31, or leave it empty.'); $('day').focus(); return; }
+    if (yearT !== '' && !(/^\d{4}$/.test(yearT) && year >= 1000 && year <= new Date().getFullYear())) { show('when-err', 'Please give the year as four numbers, such as 1921, or leave it empty.'); $('year').focus(); return; }
+    if (year === '' && month === '') { show('when-err', 'Please give at least a year, or a month.'); $('year').focus(); return; }
+    if (day !== '' && month === '') { show('when-err', 'Please choose the month to go with that day.'); $('month').focus(); return; }
+    var name = $('name').value.trim();
+    if (!name) { show('name-err', 'Please add your name.'); $('name').focus(); return; }
+    sendBtn.disabled = true; sendBtn.textContent = 'Sending\u2026'; show('wait');
+    fetch(ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ kind: 'date', event: event, eventOther: $('other').value, who: whoWithMatches(), day: day, month: month, year: year,
+        guess: $('guess').checked, where: whereWithMatch(), how: $('how').value, living: $('living').checked,
+        name: name, contact: $('contact').value, website: $('website').value })
+    }).then(function (res) {
+      if (!res.ok) throw new Error('http');
+      return res.json();
+    }).then(function (out) {
+      if (!out || out.ok !== true) { var e = new Error('refused'); e.why = out && out.error; throw e; }
+      $('formwrap').hidden = true; show('done'); $('done').focus(); window.scrollTo(0, 0);
+    }).catch(function (err) {
+      show('fail', (err && WHY[err.why]) || TRY_AGAIN);
+    }).then(function () {
+      sendBtn.disabled = false; sendBtn.textContent = 'Send'; hide('wait');
+    });
+  });
+
+  $('again').addEventListener('click', function () {
+    // Keep the sender's name and contact so a second date is quicker.
+    ['who', 'day', 'year', 'where', 'how', 'other'].forEach(function (id) { $(id).value = ''; });
+    $('month').value = ''; $('guess').checked = false; $('living').checked = false;
+    var e = form.querySelector('input[name=event]:checked'); if (e) e.checked = false; $('otherwrap').hidden = true;
+    tagged = []; drawTags(); hide('sugg'); placePick = null; hide('psugg');
+    hide('done'); $('formwrap').hidden = false; window.scrollTo(0, 0);
+  });
+})();
+</script>
+</body>
+</html>
