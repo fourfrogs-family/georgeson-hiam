@@ -416,7 +416,7 @@
     }
     next().then(function () {
       batch = { total: 0, sent: 0 };
-      $('done-h').textContent = total > 1 ? 'Thank you. All ' + total + ' arrived.' : 'Thank you. It arrived.';
+      $('done-h').textContent = total === 2 ? 'Thank you. Both arrived.' : total > 1 ? 'Thank you. All ' + total + ' arrived.' : 'Thank you. It arrived.';
       $('formwrap').hidden = true; show('done'); $('done').focus(); window.scrollTo(0, 0);
     }).catch(function (err) {
       var label = '\u201c' + ((err.item && err.item.file.name) || 'It') + '\u201d ';
