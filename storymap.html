@@ -139,10 +139,12 @@
       box-shadow: 0 1px 3px rgba(30, 36, 33, 0.3);
       transition: transform 0.2s ease;
     }
+    /* the stop whose turn it is: clearly bigger, with a warm halo that reads on any line colour */
     .era-pin-wrapper.active .era-pin-dot {
-      transform: scale(1.25);
-      box-shadow: 0 0 0 2px #FFFFFF, 0 1px 4px rgba(30, 36, 33, 0.35);
+      transform: scale(1.8);
+      box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 5px rgba(255, 205, 90, 0.95), 0 0 16px 9px rgba(255, 190, 60, 0.6);
     }
+    .leaflet-marker-icon:has(.era-pin-wrapper.active) { z-index: 10000 !important; }
     .era-pin-ring {
       position: absolute;
       width: 18px;
@@ -309,7 +311,7 @@
           </div>
           <div id="line-filters" class="flex flex-wrap gap-1.5"></div>
           <div id="line-key" class="hidden mt-2 flex items-center gap-2 text-[10px] text-inkMuted"></div>
-          <div class="mt-2"><button type="button" id="line-docs-btn" style="border:1px solid #1E2421;background:#1E2421;border-radius:999px;padding:5px 12px;font:600 11px Inter,system-ui,sans-serif;color:#fff;cursor:pointer;white-space:nowrap;margin-right:6px" title="See every document and photo for this family line">Documents &amp; photos</button><button type="button" id="share-line-btn" class="share-open-btn" style="border:1px dashed #B9B1A2;background:transparent;border-radius:999px;padding:5px 12px;font:600 11px Inter,system-ui,sans-serif;color:#1E2421;cursor:pointer;white-space:nowrap" title="Send a photo or record for this family line">+ Share a photo or record</button></div>
+          <div class="mt-2"><button type="button" id="line-people-btn" title="See these people on the family wheel" style="border:1px solid #1E2421;background:#fff;border-radius:999px;padding:5px 12px;font:600 11px Inter,system-ui,sans-serif;color:#1E2421;cursor:pointer;white-space:nowrap;margin-right:6px"></button><button type="button" id="line-docs-btn" style="border:1px solid #1E2421;background:#1E2421;border-radius:999px;padding:5px 12px;font:600 11px Inter,system-ui,sans-serif;color:#fff;cursor:pointer;white-space:nowrap;margin-right:6px" title="See every document and photo for this family line">Documents &amp; photos</button><button type="button" id="share-line-btn" class="share-open-btn" style="border:1px dashed #B9B1A2;background:transparent;border-radius:999px;padding:5px 12px;font:600 11px Inter,system-ui,sans-serif;color:#1E2421;cursor:pointer;white-space:nowrap" title="Send a photo or record for this family line">+ Share a photo or record</button></div>
         </div>
 
         <div class="flex items-center justify-between pt-1">
@@ -2426,6 +2428,8 @@
         b.style.borderColor = on ? col : '';
         b.style.color = on ? readableOn(col) : '';
       });
+      const pplBtn = document.getElementById('line-people-btn');
+      if (pplBtn) pplBtn.textContent = `${BRANCH_META[state.branch].people} people`;
       const docsBtn = document.getElementById('line-docs-btn');
       if (docsBtn) {
         const n = lineDocList().length;
@@ -2946,7 +2950,6 @@
         if (line && line !== state.activeLine) setActiveLine(line);
       } finally { state.tlHold = false; }
       if (state.view !== 'storymap') switchView('storymap');
-      if (state.mapLayout === 'compact') setMapLayout('full');   // one map: less to take in when arriving from the Timeline
       setSidecar(true);
       [map, americasMap, europeMap].forEach((m) => m.closePopup());
       setTimeout(() => {
@@ -3724,6 +3727,31 @@
     document.querySelectorAll('.branch-tab').forEach((btn) => {
       btn.addEventListener('click', () => setTimeout(syncShareLink, 0));
     });
+  </script>
+
+  <!-- The branch's slice of the family wheel, in a window over the map -->
+  <div id="people-modal" style="display:none;position:fixed;inset:0;z-index:5000;background:rgba(30,36,33,.55);align-items:center;justify-content:center;padding:18px">
+    <div style="background:#FBFAF6;border:1px solid #DDD6C8;border-radius:14px;width:min(1100px,100%);height:min(760px,100%);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3)">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid #DDD6C8;font-family:Inter,system-ui,sans-serif">
+        <strong id="people-modal-title" style="font:600 15px 'Playfair Display',Georgia,serif;color:#1E2421"></strong>
+        <span style="display:flex;align-items:center;gap:12px"><a id="people-modal-open" href="wheel.html" style="font-size:12px;color:#1E2421;text-decoration:underline">Open the full Wheel</a>
+        <button type="button" onclick="closePeople()" aria-label="Close" style="border:1px solid #DDD6C8;background:#fff;border-radius:999px;width:28px;height:28px;font-size:16px;line-height:1;cursor:pointer">&times;</button></span>
+      </div>
+      <iframe id="people-frame" title="Family wheel" style="flex:1;border:0;width:100%"></iframe>
+    </div>
+  </div>
+  <script>
+    window.openPeople = function () {
+      const b = state.branch;
+      document.getElementById('people-modal-title').textContent = BRANCH_META[b].name + ': ' + BRANCH_META[b].people + ' people';
+      document.getElementById('people-modal-open').href = 'wheel.html?branch=' + b;
+      document.getElementById('people-frame').src = 'wheel.html?branch=' + b + '&embed=1';
+      document.getElementById('people-modal').style.display = 'flex';
+    };
+    window.closePeople = function () { document.getElementById('people-modal').style.display = 'none'; document.getElementById('people-frame').src = 'about:blank'; };
+    document.getElementById('line-people-btn').addEventListener('click', openPeople);
+    document.getElementById('people-modal').addEventListener('click', (e) => { if (e.target.id === 'people-modal') closePeople(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.getElementById('people-modal').style.display === 'flex') closePeople(); });
   </script>
 
   <!-- Share a photo or record: one dialog for the whole site. Set SHARE_FORM.url when the form exists. -->
