@@ -1307,17 +1307,10 @@
           const b = BRANCHES[key];
           const isActive = state.activeFilter === key || state.multiFilter.has(key);
           const btn = document.createElement('button');
-          btn.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] border transition-all ${
-            isActive
-              ? 'bg-ink text-parchment border-ink shadow-sm'
-              : 'bg-paper text-ink border-hairline hover:border-ink/40'
-          }`;
-          btn.title = isActive ? `Take the ${b.name} line off` : `Show the ${b.name} line (${b.surnames}). Pick one to fan it out alone, or two or three to highlight them together`;
-          btn.innerHTML = `
-            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${b.color}; ${isActive ? 'box-shadow:0 0 0 1.5px #F9F7F2' : ''}"></span>
-            <span class="font-semibold">${b.name}</span>
-            <span class="hidden xl:inline ${isActive ? 'text-parchment/80' : 'text-muted'} text-[10px]">— ${b.surnames}</span>
-          `;
+          btn.style.cssText = PILL_CSS;
+          btn.title = isActive ? `Take the ${b.name} branch off` : `${b.name} branch: ${b.surnames}`;
+          btn.innerHTML = isActive ? `<span>${b.name}</span>` : `<span style="width:8px;height:8px;border-radius:999px;background:${b.color};flex-shrink:0"></span><span>${b.name}</span>`;
+          if (isActive) pillOn(btn, b.color);
           btn.addEventListener('click', () => {
             // One line picked: the wheel fans out to that line alone. Two or three picked:
             // the whole wheel stays and the others are dimmed. None or all four: the whole family.
@@ -1346,15 +1339,9 @@
           const c = COUNTRIES[key];
           const isActive = state.countrySel.has(key);
           const btn = document.createElement('button');
-          btn.className = `inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] border transition-all ${
-            isActive
-              ? 'bg-ink text-parchment border-ink shadow-sm'
-              : 'bg-paper text-ink border-hairline hover:border-ink/40'
-          }`;
-          btn.innerHTML = `
-            <span class="w-2 h-2 rounded-full shrink-0" style="background:${c.color}"></span>
-            <span class="font-medium">${c.label}</span>
-          `;
+          btn.style.cssText = PILL_CSS;
+          btn.innerHTML = isActive ? `<span>${c.label}</span>` : `<span style="width:8px;height:8px;border-radius:999px;background:${c.color};flex-shrink:0"></span><span>${c.label}</span>`;
+          if (isActive) pillOn(btn, c.color);
           btn.addEventListener('click', () => {
             if (state.countrySel.has(key)) state.countrySel.delete(key); else state.countrySel.add(key);
             renderLegend();
@@ -1368,7 +1355,8 @@
         const byBranch = state.colorMode === 'branch';
         const none = byBranch ? (!state.activeFilter && !state.multiFilter.size && state.rootAhn === 1) : !state.countrySel.size;
         const allBtn = document.createElement('button');
-        allBtn.className = `inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium border transition-all ${none ? 'bg-ink text-parchment border-ink shadow-sm' : 'bg-paper text-ink border-hairline hover:border-ink/40'}`;
+        allBtn.style.cssText = PILL_CSS;
+        if (none) pillOn(allBtn, '#1E2421');
         allBtn.textContent = byBranch ? 'All branches' : 'All countries';
         allBtn.title = byBranch ? 'Show the whole family wheel' : 'Light up every country';
         allBtn.addEventListener('click', () => {
@@ -1421,6 +1409,13 @@
       if (links[1]) links[1].href = 'storymap.html?view=timeline' + (q ? '&' + q : '');
     }
     // Top left, the same on all three pages: Home, then which branch is on show.
+    // One pill look for the whole site: resting = soft grey with a colour dot; on = filled with its colour.
+    const PILL_CSS = 'display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font:500 12px/1.3 Inter,system-ui,sans-serif;border:1px solid #DDD6C8;background:#EFECE4;color:#1E2421;cursor:pointer;white-space:nowrap;transition:background-color .15s,border-color .15s';
+    function pillOn(btn, col) {
+      const h = String(col).replace('#', ''); const [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
+      btn.style.backgroundColor = col; btn.style.borderColor = col; btn.style.fontWeight = '600';
+      btn.style.color = (0.299 * r + 0.587 * g + 0.114 * b) > 165 ? '#1E2421' : '#FFFFFF';
+    }
     function updateBranchBadge() {
       const em = document.getElementById('branch-emblem'), bd = document.getElementById('branch-badge');
       if (!em || !bd) return;

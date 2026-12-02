@@ -1940,8 +1940,10 @@
             state.multiLines = all.slice(); setActiveLine('MULTI'); return;
           }
           // a click adds this line to the ones showing, or takes it away (the last one stays)
+          if (isMulti() && state.multiLines.length === all.length) { setActiveLine(k); return; }   // from All lines: this one alone
           const cur = new Set(isMulti() ? state.multiLines : [state.activeLine]);
-          if (cur.has(k)) { if (cur.size === 1) return; cur.delete(k); } else cur.add(k);
+          if (cur.has(k)) cur.delete(k); else cur.add(k);
+          if (!cur.size) { state.multiLines = all.slice(); setActiveLine('MULTI'); return; }      // last one off: back to All lines
           state.multiLines = all.filter((x) => cur.has(x));
           setActiveLine(state.multiLines.length > 1 ? 'MULTI' : state.multiLines[0]);
         });
@@ -2372,7 +2374,7 @@
 
     // Frame the whole of the active line: every stop on both sides in view, both panes
     // at one zoom, so an ocean crossing is drawn between two points that are on screen.
-    function refitToActiveLine() {
+    function refitToActiveLine(glide) {
       state.multiFrame = 'wide';
       const pts = activeLinePoints();
       if (!pts.length) return;
@@ -2393,7 +2395,8 @@
         if (euB) europeMap.setView(euB.getCenter(), z, { animate: false });
         renderAtlanticBridge();
       } else {
-        map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [22, 22], paddingBottomRight: [22, 84], maxZoom: 6.4, animate: false });
+        if (glide === true) map.flyToBounds(L.latLngBounds(pts), { paddingTopLeft: [22, 22], paddingBottomRight: [22, 84], maxZoom: 6.4, duration: 1.1 });
+        else map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [22, 22], paddingBottomRight: [22, 84], maxZoom: 6.4, animate: false });
       }
     }
 
@@ -2440,7 +2443,7 @@
       const tints = lineTintsFor(state.branch);
       document.querySelectorAll('#line-filters .line-pill').forEach((b) => {
         const allOn = isMulti() && state.multiLines.length === BRANCH_META[state.branch].lineFilters.filter((f) => f.key !== 'ALL').length;
-        const on = b.dataset.line === 'MULTI' ? allOn : (isMulti() ? state.multiLines.includes(b.dataset.line) : b.dataset.line === state.activeLine);
+        const on = b.dataset.line === 'MULTI' ? allOn : (allOn ? false : (isMulti() ? state.multiLines.includes(b.dataset.line) : b.dataset.line === state.activeLine));
         const col = b.dataset.line === 'MULTI' ? '#1E2421' : (tints[b.dataset.line] || BRANCH_META[state.branch].color);
         b.style.backgroundColor = on ? col : '';
         b.style.borderColor = on ? col : '';
@@ -2552,7 +2555,7 @@
         }
       }
       if (wide) {
-        if (state.multiFrame !== 'wide') { refitToActiveLine(); return 400; }
+        if (state.multiFrame !== 'wide') { const glide = state.multiFrame === 'close' && state.mapLayout !== 'compact'; refitToActiveLine(glide); return glide ? 1200 : 400; }
         return 0;
       }
       if (state.multiFrame === 'home') return 0;
@@ -2892,7 +2895,10 @@
       return order.filter((b) => picked.has(b));
     }
     function tlLinesOf(b) {
-      return [...state.tlLines].filter((x) => x.startsWith(b + '|')).map((x) => x.slice(b.length + 1));
+      const mine = [...state.tlLines].filter((x) => x.startsWith(b + '|')).map((x) => x.slice(b.length + 1));
+      // no picks anywhere: every line of every branch shows. Picks somewhere but none here: nothing from this branch.
+      if (mine.length || !state.tlLines.size) return mine;
+      return ['\u0000none'];
     }
     function tlInLine(b, linesStr) {
       const keys = tlLinesOf(b);
@@ -2908,7 +2914,9 @@
         [...state.tlLines].forEach((x) => { if (x.startsWith(k + '|')) state.tlLines.delete(x); });
         if (state.branch === k) { buildBranchExperience([...s][0]); return; }
       } else {
-        s.add(k);                       // the new branch comes in with all its lines; picks already made stay
+        s.add(k);
+        // picks already made stay; the new branch comes in with all of its lines switched on
+        if (state.tlLines.size) BRANCH_META[k].lineFilters.filter((f) => f.key !== 'ALL').forEach((f) => state.tlLines.add(k + '|' + f.key));
       }
       paintBranchTabs();
       renderTimeline();
@@ -2935,8 +2943,7 @@
         const meta = BRANCH_META[b];
         const picked = tlLinesOf(b);
         meta.lineFilters.filter((f) => f.key !== 'ALL').forEach((f) => {
-          // lit means shown: a line that was picked, or any line of a branch with no picks while picks exist elsewhere
-          const on = picked.includes(f.key) || (!picked.length && state.tlLines.size > 0);
+          const on = picked.includes(f.key);   // lit means shown
           pills.push(`<button type="button" data-b="${b}" data-line="${f.key}" title="${meta.name.split(' ')[0]} branch" class="tl-line-pill px-2.5 py-1 rounded-full text-xs inline-flex items-center gap-1.5 ${on ? 'font-semibold text-white' : 'font-medium bg-parchmentDark text-ink border border-hairline hover:border-ink'} transition" style="${on ? `background:${lineTintsFor(b)[f.key] || meta.color};color:${readableOn(lineTintsFor(b)[f.key] || meta.color)}` : ''}">${on ? '' : `<span class="w-1.5 h-1.5 rounded-full" style="background:${lineTintsFor(b)[f.key] || meta.color}"></span>`}${f.label}</button>`);
         });
       });
@@ -2950,13 +2957,8 @@
             state.tlLines = new Set();
           } else {
             const id = btn.dataset.b + '|' + picked;
-            const mine = tlLinesOf(btn.dataset.b);
-            if (!mine.length && state.tlLines.size) {
-              // this branch was showing all its lines: switch this one off and keep the rest
-              BRANCH_META[btn.dataset.b].lineFilters.filter((f) => f.key !== 'ALL' && f.key !== picked).forEach((f) => state.tlLines.add(btn.dataset.b + '|' + f.key));
-            } else if (state.tlLines.has(id)) {
-              // the last line of a branch stays on while other branches have picks (switch the branch off instead)
-              if (!(mine.length === 1 && state.tlLines.size > 1)) state.tlLines.delete(id);
+            if (state.tlLines.has(id)) {
+              state.tlLines.delete(id);       // taking the last one off returns to All Lines
             } else {
               state.tlLines.add(id);
               // keep the map on the line just picked, without disturbing the other picks
