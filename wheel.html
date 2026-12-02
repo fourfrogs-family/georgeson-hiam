@@ -245,6 +245,7 @@
         <div class="whb-box">
           <label for="gen-select" class="text-[11px] font-medium text-muted mr-1.5">Depth</label>
           <select id="gen-select" class="bg-transparent text-xs font-medium text-ink outline-none cursor-pointer pr-1">
+            <option value="3">3 Generations</option>
             <option value="4">4 Generations</option>
             <option value="5">5 Generations</option>
             <option value="6" selected>6 Generations</option>
@@ -567,6 +568,7 @@
     }
     function shownGen() {
       if (state.depthPickedFor === state.rootAhn) return state.maxGen;
+      if (state.rootAhn > 1 && knownDepthAbove(state.rootAhn) < 1) return Math.min(state.maxGen, 3);
       if (state.rootAhn > 1 && knownDepthAbove(state.rootAhn) < 3) return Math.min(state.maxGen, 4);
       return state.maxGen;
     }
