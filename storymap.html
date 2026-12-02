@@ -139,7 +139,6 @@
       box-shadow: 0 1px 3px rgba(30, 36, 33, 0.3);
       transition: transform 0.2s ease;
     }
-    .era-pin-wrapper.pin-ahead .era-pin-dot { opacity: .3; }
     .era-pin-wrapper.active .era-pin-dot {
       transform: scale(1.25);
       box-shadow: 0 0 0 2px #FFFFFF, 0 1px 4px rgba(30, 36, 33, 0.35);
@@ -424,33 +423,53 @@
 
   <!-- VIEW 2: TIMELINE BLOCK -->
   <section id="view-timeline" class="hidden flex-1 flex-col overflow-hidden bg-[#FAF9F6]">
-    <div class="bg-parchment border-b border-hairline px-4 lg:px-6 py-3 flex flex-wrap items-center justify-between gap-3 shrink-0 z-20 shadow-sm">
-      <div class="flex flex-wrap items-center gap-2">
+    <style>
+      #tl-bar { padding: 10px 24px 12px; }
+      #tl-bar .tlb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+      #tl-bar .tlb-row + .tlb-row { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(221,214,200,.7); }
+      #tl-bar .tlb-label { font: 600 10px/1 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #6B736E; margin-right: 2px; }
+      #tl-bar .tlb-gap { width: 14px; }
+      #tl-bar .tlb-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+      #tl-bar .tlb-switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; background: #fff; border: 1px solid #DDD6C8; border-radius: 8px; padding: 5px 10px; font: 600 12px/1 Inter, system-ui, sans-serif; color: #1E2421; }
+      #tl-count-badge { font: 500 12px/1 Inter, system-ui, sans-serif; color: #57605B; white-space: nowrap; }
+      #tl-docs-badge { font: 600 12px/1 Inter, system-ui, sans-serif; color: #1E2421; background: none; border: 0; padding: 0; cursor: pointer; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
+      #tl-docs-badge:hover { color: #000; }
+      #tl-search-input { width: 260px; max-width: 100%; }
+      @media (max-width: 700px) { #tl-bar { padding: 10px 14px; } #tl-bar .tlb-right { margin-left: 0; width: 100%; } #tl-search-input { width: 100%; } }
+    </style>
+    <div id="tl-bar" class="bg-parchment border-b border-hairline shrink-0 z-20 shadow-sm">
+      <!-- Row 1: which families, and search -->
+      <div class="tlb-row">
+        <span class="tlb-label">Family lines</span>
         <div id="tl-line-filters" class="flex flex-wrap gap-1.5"></div>
-
-        <div class="inline-flex bg-parchmentDark p-0.5 rounded-lg border border-hairline">
-          <button type="button" data-layout="waterfall" class="tl-layout-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-ink text-parchment shadow-sm transition">Waterfall</button>
-          <button type="button" data-layout="compact" class="tl-layout-btn px-2.5 py-1 rounded-md text-xs font-medium text-inkMuted hover:text-ink transition">Compact List</button>
+        <div class="tlb-right">
+          <input type="text" id="tl-search-input" placeholder="Search places, ancestors, years..." class="px-3 py-1.5 text-xs bg-white border border-hairline rounded-lg focus:outline-none focus:border-ink text-ink placeholder:text-inkMuted" />
         </div>
-
-        <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-[#FDF6E9] border border-[#B47B2B]/40 px-2.5 py-1 rounded-lg">
+      </div>
+      <!-- Row 2: what to show, how to lay it out, and what that adds up to -->
+      <div class="tlb-row">
+        <span class="tlb-label">Show</span>
+        <label class="tlb-switch">
           <input type="checkbox" id="tl-history-toggle" checked class="sr-only peer" />
           <div class="w-7 h-4 bg-hairline rounded-full peer peer-checked:bg-[#B47B2B] relative transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:after:translate-x-3"></div>
-          <span class="text-xs font-semibold text-[#7A5117]">Historical Context</span>
+          <span>Historical context</span>
         </label>
-
-        <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-white border border-ink/30 px-2.5 py-1 rounded-lg">
+        <label class="tlb-switch">
           <input type="checkbox" id="tl-docs-toggle" checked class="sr-only peer" />
           <div class="w-7 h-4 bg-hairline rounded-full peer peer-checked:bg-ink relative transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:after:translate-x-3"></div>
-          <span class="text-xs font-semibold text-ink">Photos &amp; Documents</span>
+          <span>Photos &amp; documents</span>
         </label>
-      </div>
-
-      <div class="flex items-center gap-2.5 flex-1 sm:flex-initial justify-end">
-        <input type="text" id="tl-search-input" placeholder="Search places, ancestors, years..." class="w-full sm:w-60 px-3 py-1.5 text-xs bg-white border border-hairline rounded-lg focus:outline-none focus:border-ink text-ink placeholder:text-inkMuted" />
-        <span id="tl-count-badge" class="text-[11px] font-medium text-inkMuted whitespace-nowrap">0 Milestones</span>
-        <button type="button" id="share-tl-btn" class="share-open-btn" style="border:1px dashed #B9B1A2;background:transparent;border-radius:999px;padding:5px 12px;font:600 11px Inter,system-ui,sans-serif;color:#1E2421;cursor:pointer;white-space:nowrap" title="Send a photo or record for these families">+ Share a photo or record</button>
-        <button type="button" id="tl-docs-badge" title="See all of these documents and photos" class="hidden text-[11px] font-semibold text-white bg-ink hover:bg-ink/85 px-2.5 py-1 rounded-full whitespace-nowrap cursor-pointer">0 Documents</button>
+        <span class="tlb-gap"></span>
+        <span class="tlb-label">Layout</span>
+        <div class="inline-flex bg-parchmentDark p-0.5 rounded-lg border border-hairline">
+          <button type="button" data-layout="waterfall" class="tl-layout-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-ink text-parchment shadow-sm transition">Waterfall</button>
+          <button type="button" data-layout="compact" class="tl-layout-btn px-2.5 py-1 rounded-md text-xs font-medium text-inkMuted hover:text-ink transition">Compact list</button>
+        </div>
+        <div class="tlb-right">
+          <span id="tl-count-badge">0 milestones</span>
+          <button type="button" id="tl-docs-badge" title="Open the gallery of these documents and photos" class="hidden">0 documents</button>
+          <button type="button" id="share-tl-btn" class="share-open-btn" style="border:1px dashed #B9B1A2;background:transparent;border-radius:999px;padding:5px 12px;font:600 11px Inter,system-ui,sans-serif;color:#1E2421;cursor:pointer;white-space:nowrap" title="Send a photo or record for these families">+ Share a photo or record</button>
+        </div>
       </div>
     </div>
 
@@ -2599,9 +2618,6 @@
           if (cMarker && !cMarker._targetGroup.hasLayer(cMarker)) cMarker._targetGroup.addLayer(cMarker);
           if (card) card.classList.remove('hidden');
           if (bridge) bridge.classList.remove('hidden');
-          const at = route.findIndex((s) => s.g === era.gIdx);
-          const ahead = state.routePos !== null && at > state.routePos;
-          document.querySelectorAll('.era-pin-idx-' + idx).forEach((el) => el.classList.toggle('pin-ahead', ahead));
           visibleEras++;
         } else {
           if (eraPinsLayer.hasLayer(marker)) eraPinsLayer.removeLayer(marker);
@@ -2826,14 +2842,15 @@
         if (line && line !== state.activeLine) setActiveLine(line);
       } finally { state.tlHold = false; }
       if (state.view !== 'storymap') switchView('storymap');
-      setSidecar(true);
-      state.noPopupUntil = Date.now() + 3000;   // the card on the left tells the story; no pop-up saying it twice
+      setSidecar(false);   // the pop-up on the map tells the story; the column would only repeat it
       [map, americasMap, europeMap].forEach((m) => m.closePopup());
       setTimeout(() => {
         const li = g == null ? -1 : eraMarkers.findIndex((mk) => mk._data.gIdx === g);
         if (li < 0) { if (state.mapLayout === 'compact') refitToActiveLine(); return; }
         selectEra(li, 'locate');
         highlightEra(li, 'center');
+        const pin = state.mapLayout === 'compact' ? compactEraMarkers[li] : eraMarkers[li];
+        setTimeout(() => { if (pin && state.activeEraIndex === li && !state.isPlaying && state.view === 'storymap') pin.openPopup(); }, 1100);
       }, 450);
     }
     window.tlGo = function (kind, idx, ev) {
@@ -2948,12 +2965,12 @@
         .sort((a, b) => a.year - b.year);
 
       const docCount = filtered.filter((it) => it.isDoc).length;
-      document.getElementById('tl-count-badge').textContent = `${filtered.length - docCount} Milestones`;
+      document.getElementById('tl-count-badge').textContent = `Showing ${filtered.length - docCount} ${filtered.length - docCount === 1 ? 'milestone' : 'milestones'}`;
       // every document and photo on show: the featured ones plus those listed under a place
       const allDocs = new Set();
       if (state.tlShowDocs) filtered.forEach((it) => { if (it.isDoc) allDocs.add(DOCS.indexOf(it.doc)); (it.docs || []).forEach((di) => allDocs.add(di)); });
       const docBadge = document.getElementById('tl-docs-badge');
-      docBadge.textContent = `${allDocs.size} ${allDocs.size === 1 ? 'Document' : 'Documents'}`;
+      docBadge.textContent = `${allDocs.size} ${allDocs.size === 1 ? 'document' : 'documents'} \u2192`;
       docBadge.classList.toggle('hidden', !state.tlShowDocs);
       docBadge.style.opacity = allDocs.size ? '1' : '.55';
       docBadge.style.cursor = allDocs.size ? 'pointer' : 'default';
