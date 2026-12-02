@@ -11,7 +11,7 @@ and the "Last updated" line. Run from the repo root after publishing changes:
     --date "3 December 2026"   use this date heading instead of today
     --init                     save the snapshot only (first use, nothing announced)
 
-Lines read "New death certificate for X", "3 new records for X: ...",
+Lines read "New death certificate for X", "A new picture of X", "3 new records for X: ...",
 "New family story for X: Title", "New person: X". Names link to the Wheel.
 Re-cut or re-captioned images are not news; only new files are.
 """
@@ -129,10 +129,15 @@ def build_lines(old, new):
             lines.append('%d new records for %s: %s' % (len(words), who, join(counted)))
     for pids, words in sorted(shared.items(), key=lambda g: people[g[0][0]]):
         who = join(link(p) for p in pids)
-        if len(words) == 1:
-            lines.append('New %s for %s, shared by family' % (words[0], who))
-        else:
-            lines.append('%d new photos and papers for %s, shared by family' % (len(words), who))
+        # Photos and papers relatives sent: plain wording, no "shared by family" on the home page.
+        photos = sum(1 for w in words if w == 'photo')
+        papers = [w for w in words if w != 'photo']
+        if photos == 1:
+            lines.append('A new picture of %s' % who)
+        elif photos:
+            lines.append('%d new pictures of %s' % (photos, who))
+        for w in papers:
+            lines.append('New %s for %s' % (w, who))
     for word, name in loose:
         lines.append('New %s for %s' % (word, html.escape(name)))
     for title in sorted(set(new['lore']) - set(old['lore'])):
