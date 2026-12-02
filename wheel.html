@@ -683,7 +683,8 @@
     });
     function getImages(p) {
       if (!p || p.private) return [];
-      return (p.images || []).concat((p.src || []).map(k => SRC[k]).filter(Boolean));
+      const all = (p.images || []).concat((p.src || []).map(k => SRC[k]).filter(Boolean));
+      return all.filter(im => !im.shared).concat(all.filter(im => im.shared));
     }
 
     // Life map: group a person's dated events into numbered stops, one per place, in time order
@@ -1726,7 +1727,7 @@
       let portraitIdx = imgs.findIndex(im => im.type === 'Portrait' && !im.family);
       if (portraitIdx < 0) portraitIdx = imgs.findIndex(im => im.type === 'Portrait');
       if (imgs.length > 0) {
-        const thumbs = imgs.map((img, idx) => `
+        const thumbOf = (img, idx) => `
           <button
             onclick="openLightbox(${ahn}, ${idx})"
             class="group text-left rounded-md overflow-hidden border border-hairline bg-parchment hover:border-ink transition-all flex flex-col focus:outline-none"
@@ -1743,22 +1744,37 @@
             </div>
             <div class="p-2">
               <div class="text-[11px] font-medium text-ink line-clamp-2 leading-snug">${escapeHtml(img.title)}</div>
-              <div class="text-[10px] text-muted mt-0.5 truncate">${escapeHtml(img.type)}</div>
+              <div class="text-[10px] text-muted mt-0.5 truncate">${escapeHtml(img.shared && img.shows ? img.shows : img.type)}</div>
             </div>
           </button>
-        `).join('');
+        `;
+        const thumbs = imgs.map((img, idx) => img.shared ? '' : thumbOf(img, idx)).join('');
+        const sharedThumbs = imgs.map((img, idx) => img.shared ? thumbOf(img, idx) : '').join('');
+        const nShared = imgs.filter(im => im.shared).length;
+        const sharedHtml = nShared ? `
+          <div class="pt-4 border-t border-hairline">
+            <div class="flex items-center justify-between mb-1">
+              <h3 class="text-[10px] uppercase tracking-widest font-semibold text-muted">Shared by family (${nShared})</h3>
+              <span class="text-[10px] text-muted">Click to inspect</span>
+            </div>
+            <p class="text-[11px] text-muted mb-2.5">Photos and papers sent in by relatives. Names and dates are as the family remembers them.</p>
+            <div class="grid grid-cols-2 gap-2.5">
+              ${sharedThumbs}
+            </div>
+          </div>
+        ` : '';
 
-        imagesHtml = `
+        imagesHtml = (imgs.length > nShared ? `
           <div class="pt-4 border-t border-hairline">
             <div class="flex items-center justify-between mb-2.5">
-              <h3 class="text-[10px] uppercase tracking-widest font-semibold text-muted">Primary Sources &amp; Photos (${imgs.length})</h3>
+              <h3 class="text-[10px] uppercase tracking-widest font-semibold text-muted">Primary Sources &amp; Photos (${imgs.length - nShared})</h3>
               <span class="text-[10px] text-muted">Click to inspect</span>
             </div>
             <div class="grid grid-cols-2 gap-2.5">
               ${thumbs}
             </div>
           </div>
-        `;
+        ` : '') + sharedHtml;
       }
 
       // Deeper Lineage (Gen 8+) section when viewing Gen 7+ ancestors
@@ -2000,7 +2016,7 @@
       document.getElementById('lb-img').src = item.url;
       document.getElementById('lb-img').alt = item.family ? 'Preview needs Google Drive sign-in. Use Open original.' : item.title;
       document.getElementById('lb-title').textContent = item.title;
-      document.getElementById('lb-type').textContent = (item.type || 'Archival Record') + ((item.kd !== undefined ? item.kd : item.year) ? ' • ' + (item.kd !== undefined ? item.kd : item.year) : '');
+      document.getElementById('lb-type').textContent = (item.type || 'Archival Record') + ((item.kd !== undefined ? item.kd : item.year) ? ' • ' + (item.kd !== undefined ? item.kd : item.year) : '') + (item.shared ? ' • Shared by family' : '');
       document.getElementById('lb-caption').textContent = item.caption || item.title;
       document.getElementById('lb-citation').textContent = item.sx !== undefined ? item.sx : (item.citation ? `Source: ${item.citation}` : '');
       document.getElementById('lb-open-raw').href = item.family ? '#' : (item.link || item.url);
@@ -2254,7 +2270,7 @@
   <script>
     // The upload form. Paste the form's link here; {branch}, {line} and {person} are filled in
     // (for a Google Forms pre-filled link, put them where the pre-filled answers go).
-    window.SHARE_FORM = { url: '' };
+    window.SHARE_FORM = { url: 'share.html?person={person}' };
     if (!window.SHARE_FORM.url) document.head.insertAdjacentHTML('beforeend', '<style>.share-open-btn{display:none !important}</style>'); // sharing buttons stay hidden until the form exists
     window.openShare = function (ctx) {
       ctx = ctx || {};
