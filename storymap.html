@@ -267,10 +267,6 @@
 
     <!-- 4-Branch Collection Switcher -->
     <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Grandparent Branches">
-      <button type="button" data-branch="berg" class="branch-tab px-3 py-1.5 rounded-full text-xs font-semibold transition flex items-center gap-1.5 border">
-        <span class="w-2 h-2 rounded-full bg-berg"></span>
-        <span>Berg</span>
-      </button>
       <button type="button" data-branch="georgeson" class="branch-tab px-3 py-1.5 rounded-full text-xs font-semibold transition flex items-center gap-1.5 border">
         <span class="w-2 h-2 rounded-full bg-georgeson"></span>
         <span>Georgeson</span>
@@ -282,6 +278,10 @@
       <button type="button" data-branch="hiam" class="branch-tab px-3 py-1.5 rounded-full text-xs font-semibold transition flex items-center gap-1.5 border">
         <span class="w-2 h-2 rounded-full bg-hiam"></span>
         <span>Hiam</span>
+      </button>
+      <button type="button" data-branch="berg" class="branch-tab px-3 py-1.5 rounded-full text-xs font-semibold transition flex items-center gap-1.5 border">
+        <span class="w-2 h-2 rounded-full bg-berg"></span>
+        <span>Berg</span>
       </button>
       <button type="button" id="all-branches-tab" title="Show all four branches on the Timeline" class="hidden px-3 py-1.5 rounded-full text-xs font-semibold transition flex items-center gap-1.5 border">All branches</button>
     </div>
@@ -2299,7 +2299,7 @@
       if (!state.isPlaying) setPlayCaption('');
       if (source === 'pin') return;                 // the pin's own popup is the response
       if (isMulti() && !state.isPlaying) {
-        if (source !== 'locate') { if (!multiCamera(routePosOfLocal(localIdx), era, hopAtPos(routePosOfLocal(localIdx)))) closeUpIfCrowded(era); }
+        if (source !== 'locate') multiCamera(routePosOfLocal(localIdx), era, hopAtPos(routePosOfLocal(localIdx)));
         if (source === 'card' || source === 'locate') {
           const tgt = state.mapLayout === 'compact' ? compactEraMarkers[localIdx] : marker;
           setTimeout(() => { if (tgt && state.activeEraIndex === localIdx && !state.isPlaying) tgt.openPopup(); }, 300);
@@ -2443,7 +2443,7 @@
       const tints = lineTintsFor(state.branch);
       document.querySelectorAll('#line-filters .line-pill').forEach((b) => {
         const allOn = isMulti() && state.multiLines.length === BRANCH_META[state.branch].lineFilters.filter((f) => f.key !== 'ALL').length;
-        const on = b.dataset.line === 'MULTI' ? allOn : (allOn ? false : (isMulti() ? state.multiLines.includes(b.dataset.line) : b.dataset.line === state.activeLine));
+        const on = b.dataset.line === 'MULTI' ? allOn : (allOn ? true : (isMulti() ? state.multiLines.includes(b.dataset.line) : b.dataset.line === state.activeLine));
         const col = b.dataset.line === 'MULTI' ? '#1E2421' : (tints[b.dataset.line] || BRANCH_META[state.branch].color);
         b.style.backgroundColor = on ? col : '';
         b.style.borderColor = on ? col : '';
@@ -2602,7 +2602,7 @@
       return 1150;
     }
     function zoomToArrival(era, hop) {
-      if (isMulti()) return closeUpIfCrowded(era);
+      if (isMulti()) return 0;   // hold the frame; the halo marks the arrival
       if (!era || !Number.isFinite(era.lat) || !Number.isFinite(era.lng)) return 0;
       const crossing = isAmericasLng(hop.fLng) !== isAmericasLng(hop.tLng);
       if (!crossing && hop.km < 400) return 0;
@@ -2890,7 +2890,7 @@
     // 8. TIMELINE BLOCK RENDERER (PER BRANCH)
     // =========================================================================
     function tlBranchList() {
-      const order = Object.keys(BRANCH_META);
+      const order = ['georgeson', 'rosenow', 'hiam', 'berg'].filter((b) => BRANCH_META[b]);
       const picked = state.tlBranches.size ? state.tlBranches : new Set([state.branch]);
       return order.filter((b) => picked.has(b));
     }
@@ -2943,7 +2943,7 @@
         const meta = BRANCH_META[b];
         const picked = tlLinesOf(b);
         meta.lineFilters.filter((f) => f.key !== 'ALL').forEach((f) => {
-          const on = picked.includes(f.key);   // lit means shown
+          const on = picked.includes(f.key) || !state.tlLines.size;   // lit means shown; with no picks, every line shows
           pills.push(`<button type="button" data-b="${b}" data-line="${f.key}" title="${meta.name.split(' ')[0]} branch" class="tl-line-pill px-2.5 py-1 rounded-full text-xs inline-flex items-center gap-1.5 ${on ? 'font-semibold text-white' : 'font-medium bg-parchmentDark text-ink border border-hairline hover:border-ink'} transition" style="${on ? `background:${lineTintsFor(b)[f.key] || meta.color};color:${readableOn(lineTintsFor(b)[f.key] || meta.color)}` : ''}">${on ? '' : `<span class="w-1.5 h-1.5 rounded-full" style="background:${lineTintsFor(b)[f.key] || meta.color}"></span>`}${f.label}</button>`);
         });
       });
@@ -3737,7 +3737,7 @@
     const urlBranches = (urlParams.get('branches') || '').split(',').filter((b) => SHAREABLE_BRANCHES.includes(b));
     const urlBranch = SHAREABLE_BRANCHES.includes(urlParams.get('branch')) ? urlParams.get('branch') : (urlBranches.length >= 2 ? urlBranches[0] : null);
     if (urlBranch || !saved || !SHAREABLE_BRANCHES.includes(saved.branch)) saved = null;   // a branch in the link wins
-    const startBranch = urlBranch || (saved ? saved.branch : 'berg');
+    const startBranch = urlBranch || (saved ? saved.branch : 'georgeson');
     state.branchExplicit = Boolean(urlBranch) || Boolean(saved && saved.explicit);
     function saveSession() {
       try {
