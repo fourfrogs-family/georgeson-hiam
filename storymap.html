@@ -118,6 +118,7 @@
     }
     /* When a line's story is all in North America, or the map is zoomed in on a place the
        ocean crossing cannot reach, the Europe map steps aside and the left map takes the room. */
+    #sidecar-panel.sidecar-collapsed { display: none; }
     #pane-europe.pane-collapsed { flex: 0 0 0px !important; width: 0; overflow: hidden; }
     /* the Sync switch takes the branch colour when it is on (it used to stay grey either way) */
     #scroll-sync-toggle:checked + div { background-color: var(--branch-color); }
@@ -339,7 +340,7 @@
       <!-- MAP TOOLBAR (sits above the canvas, never over it) -->
       <div class="shrink-0 flex items-center justify-between gap-2 px-3 py-1.5 bg-parchment border-b border-hairline z-[410]">
         <div class="flex items-center gap-1">
-          <span class="text-[10px] font-semibold uppercase tracking-wider text-inkMuted mr-1">Basemap</span>
+          <button type="button" id="sidecar-toggle-btn" title="Hide or show the story column" class="px-2.5 py-1 mr-2 rounded text-[11px] font-semibold text-ink border border-hairline bg-white hover:border-ink transition">&lsaquo; Hide story</button>
           <button data-basemap="positron" class="basemap-btn px-2.5 py-1 rounded text-[11px] font-medium text-inkMuted hover:text-ink transition">Canvas</button>
           <button data-basemap="terrain" class="basemap-btn px-2.5 py-1 rounded text-[11px] font-semibold bg-branch text-white transition">Terrain</button>
           <button data-basemap="satellite" class="basemap-btn px-2.5 py-1 rounded text-[11px] font-medium text-inkMuted hover:text-ink transition">Satellite</button>
@@ -1812,8 +1813,8 @@
       });
 
       document.getElementById('legend-era-label').textContent = `Core Era Stop (${branchEras.length})`;
-      document.getElementById('label-americas').textContent = `North America — ${meta.name.split(' ')[0]}`;
-      document.getElementById('label-europe').textContent = `Europe & Origin — ${meta.name.split(' ')[0]}`;
+      document.getElementById('label-americas').textContent = 'North America';
+      document.getElementById('label-europe').textContent = 'Origin';
 
       // 1. Build Line Filter Pills
       const filtersEl = document.getElementById('line-filters');
@@ -1877,7 +1878,7 @@
 
         const marker = L.marker([era.lat, era.lng], { icon: makeIcon(), zIndexOffset: 200 });
         marker.bindPopup(() => renderEraPopupHtml(era, era.gIdx, meta.color), { maxWidth: 300, autoPan: true, autoPanPadding: [28, 28] });
-        marker.on('click', () => selectEra(localIdx, 'pin'));
+        marker.on('click', () => { setSidecar(false); selectEra(localIdx, 'pin'); });
         marker._data = era;
         marker._idx = localIdx;
         marker.addTo(eraPinsLayer);
@@ -1886,7 +1887,7 @@
         const targetGroup = isAmericasLng(era.lng) ? americasEraLayer : europeEraLayer;
         const cMarker = L.marker([era.lat, era.lng], { icon: makeIcon(), zIndexOffset: 200 });
         cMarker.bindPopup(() => renderEraPopupHtml(era, era.gIdx, meta.color), { autoPan: true, maxWidth: 300, autoPanPadding: [28, 28] });
-        cMarker.on('click', () => selectEra(localIdx, 'pin'));
+        cMarker.on('click', () => { setSidecar(false); selectEra(localIdx, 'pin'); });
         cMarker._data = era;
         cMarker._idx = localIdx;
         cMarker._targetGroup = targetGroup;
@@ -2808,6 +2809,7 @@
         if (line && line !== state.activeLine) setActiveLine(line);
       } finally { state.tlHold = false; }
       if (state.view !== 'storymap') switchView('storymap');
+      setSidecar(true);
       setTimeout(() => {
         const li = g == null ? -1 : eraMarkers.findIndex((mk) => mk._data.gIdx === g);
         if (li < 0) { if (state.mapLayout === 'compact') refitToActiveLine(); return; }
@@ -3314,6 +3316,18 @@
       });
     });
 
+    // The story column can be tucked away so the map has the whole width.
+    function setSidecar(show) {
+      const panel = document.getElementById('sidecar-panel');
+      if (panel.classList.contains('sidecar-collapsed') === !show) return;
+      panel.classList.toggle('sidecar-collapsed', !show);
+      document.getElementById('sidecar-toggle-btn').innerHTML = show ? '&lsaquo; Hide story' : 'Show story &rsaquo;';
+      [map, americasMap, europeMap].forEach((m) => m.invalidateSize({ animate: false }));
+      if (state.mapLayout === 'compact') renderAtlanticBridge();
+    }
+    document.getElementById('sidecar-toggle-btn').addEventListener('click', () => {
+      setSidecar(document.getElementById('sidecar-panel').classList.contains('sidecar-collapsed'));
+    });
     document.getElementById('legend-toggle-btn').addEventListener('click', () => {
       const box = document.getElementById('map-legend');
       const open = box.classList.contains('hidden');
@@ -3383,6 +3397,7 @@
       stopTimeline();
       state.scrollDriven = false;
       setRoutePos(null);
+      refitToActiveLine();     // bring the whole route into view, not just draw it
     });
 
     // Local Photo Loaders
