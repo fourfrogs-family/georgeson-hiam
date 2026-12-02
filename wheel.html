@@ -237,11 +237,12 @@
       <div id="legend-bar" class="shrink-0 bg-parchment/95 border-b border-hairline px-4 py-2 flex flex-wrap items-center justify-between gap-2 z-10">
         <div id="legend-items" class="flex flex-wrap items-center gap-1.5"></div>
         <div class="flex items-center gap-3 text-[11px] text-muted shrink-0">
-          <span class="inline-flex items-center gap-1.5">
-            <span class="inline-block w-3.5 h-2.5 rounded-sm bg-[#EFECE4] border border-dashed border-[#B7AEA0]"></span>
-            Research Gap
+          <span class="inline-flex items-center gap-1.5" title="A dashed, empty wedge is an ancestor not yet found">
+            <span style="display:inline-block;width:18px;height:12px;border-radius:3px;background:#fff;border:1.5px dashed #6B736E"></span>
+            <span class="font-medium text-ink">= research gap</span>
           </span>
-          <span id="tree-stats" class="hidden md:inline text-muted/90 font-medium"></span>
+          <span aria-hidden="true" style="color:#C9C1B2">|</span>
+          <span id="tree-stats" class="hidden md:inline text-ink font-medium"></span>
         </div>
       </div>
 
@@ -2038,6 +2039,10 @@
       syncSectionLinks();
       fitChartToViewport(false);
       if (wantAhn) { if (isOnWheel(+wantAhn)) selectAncestor(+wantAhn, true); else centreWheelOn(+wantAhn); }
+      // ?centre=P024 opens the wheel fanned out from that ancestor (used by the StoryMap's people window)
+      const centrePid = (new URLSearchParams(location.search).get('centre') || '').toUpperCase();
+      const centreAhn = centrePid ? Object.keys(ANCESTORS).find(k => !ANCESTORS[k].private && String(ANCESTORS[k].pid || '').toUpperCase() === centrePid) : null;
+      if (centreAhn) centreWheelOn(+centreAhn, false);
     });
     // A link that opens the wheel with this person's card showing.
     window.copyPersonLink = function (pid, btn) {
