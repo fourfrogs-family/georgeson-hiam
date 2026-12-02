@@ -156,13 +156,13 @@
 <body class="flex flex-col h-screen w-screen overflow-hidden bg-parchment text-ink">
 
   <!-- TOP EDITORIAL HEADER & CONTROLS -->
-  <header class="shrink-0 bg-paper border-b border-hairline px-4 lg:px-6 py-2.5 z-40 relative">
+  <header class="shrink-0 border-b px-4 lg:px-6 py-2.5 z-40 relative" style="background:#FAF8F4;border-color:#E2DDD3">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <!-- Title & Privacy Badge -->
       <div class="flex items-center gap-3 min-w-0">
-        <a href="index.html" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-hairline bg-paper text-xs font-semibold text-ink hover:border-ink/50 transition-colors" title="Back to the archive home page">&larr; Home</a>
+        <a href="index.html" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border bg-white text-xs font-semibold text-ink hover:border-ink transition" style="border-color:#E2DDD3" title="Back to the archive home page">&larr; Home</a>
         <div id="branch-emblem" style="width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font:700 18px 'Playfair Display',Georgia,serif;color:#F9F7F2;background:#1E2421;flex-shrink:0;transition:background-color .2s">A</div>
-        <span id="branch-badge" style="font:600 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:#1E2421;padding:5px 8px;border-radius:4px;white-space:nowrap;transition:background-color .2s">All branches</span>
+        <span id="branch-badge" style="font:600 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:#1E2421;padding:4.5px 8px;border-radius:4px;white-space:nowrap;transition:background-color .2s">All branches</span>
       </div>
 
       <div id="branch-pills" class="flex flex-wrap items-center gap-1.5" aria-label="Grandparent branches"></div>
@@ -184,7 +184,7 @@
   <style>
     #wh-bar { padding: 10px 24px 12px; position: relative; z-index: 30; }
     #wh-bar .tlb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
-    #wh-bar .tlb-row.is-shown + .tlb-row { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(221,214,200,.7); }
+    #wh-bar #wh-country-row.is-shown { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(221,214,200,.7); }
     #wh-bar .tlb-label { font: 600 10px/1 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #6B736E; margin-right: 2px; white-space: nowrap; }
     #wh-bar .tlb-right { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
     #wh-bar .whb-box { display: inline-flex; align-items: center; background: #fff; border: 1px solid #DDD6C8; border-radius: 8px; padding: 4px 10px; }
@@ -193,10 +193,6 @@
     @media (max-width: 700px) { #wh-bar { padding: 10px 14px; } #wh-bar .tlb-right { margin-left: 0; width: 100%; } }
   </style>
   <div id="wh-bar" class="bg-parchment border-b border-hairline shrink-0 shadow-sm">
-    <div class="tlb-row" id="wh-country-row" style="display:none">
-      <span class="tlb-label" id="wh-bar-label">Countries</span>
-      <div id="legend-items" class="flex flex-wrap items-center gap-1.5"></div>
-    </div>
     <div class="tlb-row">
         <!-- Search Input -->
         <div class="relative">
@@ -255,6 +251,10 @@
           <button id="color-country" class="seg-btn px-2.5 py-1 rounded text-[11px] text-muted hover:text-ink" data-color="country">By Country</button>
         </div>
       </div>
+    </div>
+    <div class="tlb-row" id="wh-country-row" style="display:none">
+      <span class="tlb-label" id="wh-bar-label">Countries</span>
+      <div id="legend-items" class="flex flex-wrap items-center gap-1.5"></div>
     </div>
   </div>
 
@@ -1349,10 +1349,10 @@
           const wholeFamily = !state.activeFilter && !state.multiFilter.size && state.rootAhn === 1;
           const isActive = wholeFamily || state.activeFilter === key || state.multiFilter.has(key);   // all four lit when the whole family shows
           const btn = document.createElement('button');
-          btn.style.cssText = PILL_CSS;
+          btn.style.cssText = HEAD_PILL_CSS;
           btn.title = isActive ? `Take the ${b.name} branch off` : `${b.name} branch: ${b.surnames}`;
-          btn.innerHTML = isActive ? `<span>${b.name}</span>` : `<span style="width:8px;height:8px;border-radius:999px;background:${b.color};flex-shrink:0"></span><span>${b.name}</span>`;
-          if (isActive) pillOn(btn, b.color);
+          btn.innerHTML = `<span style="width:8px;height:8px;border-radius:999px;background:${b.color};flex-shrink:0"></span><span>${b.name}</span>`;
+          if (isActive) headPillOn(btn, b.color);
           btn.addEventListener('click', () => {
             // One line picked: the wheel fans out to that line alone. Two or three picked:
             // the whole wheel stays and the others are dimmed. None or all four: the whole family.
@@ -1400,8 +1400,8 @@
       function addAllPill(byBranch) {
         const none = byBranch ? (!state.activeFilter && !state.multiFilter.size && state.rootAhn === 1) : !state.countrySel.size;
         const allBtn = document.createElement('button');
-        allBtn.style.cssText = PILL_CSS;
-        if (none) pillOn(allBtn, '#1E2421');
+        allBtn.style.cssText = byBranch ? HEAD_PILL_CSS : PILL_CSS;
+        if (none) { pillOn(allBtn, '#1E2421'); }
         allBtn.textContent = byBranch ? 'All branches' : 'All countries';
         allBtn.title = byBranch ? 'Show the whole family wheel' : 'Light up every country';
         allBtn.addEventListener('click', () => {
@@ -1464,6 +1464,11 @@
     }
     // One pill look for the whole site: resting = soft grey with a colour dot; on = filled with its colour.
     const PILL_CSS = 'display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font:500 12px/1.3 Inter,system-ui,sans-serif;border:1px solid #DDD6C8;background:#EFECE4;color:#1E2421;cursor:pointer;white-space:nowrap;transition:background-color .15s,border-color .15s';
+    const HEAD_PILL_CSS = 'display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font:600 12px/16px Inter,system-ui,sans-serif;border:1px solid #E2DDD3;background:#FFFFFF;color:#1E2421;cursor:pointer;white-space:nowrap;transition:all .15s';
+    function headPillOn(btn, col) {
+      const h = String(col).replace('#', ''); const [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
+      btn.style.backgroundColor = `rgba(${r}, ${g}, ${b}, 0.12)`; btn.style.borderColor = col; btn.style.boxShadow = `inset 0 0 0 1px ${col}`;
+    }
     function pillOn(btn, col) {
       const h = String(col).replace('#', ''); const [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
       btn.style.backgroundColor = col; btn.style.borderColor = col; btn.style.fontWeight = '600';
