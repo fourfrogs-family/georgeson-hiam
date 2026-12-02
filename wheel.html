@@ -165,6 +165,8 @@
         <span id="branch-badge" style="font:600 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:#1E2421;padding:5px 8px;border-radius:4px;white-space:nowrap;transition:background-color .2s">All branches</span>
       </div>
 
+      <div id="branch-pills" class="flex flex-wrap items-center gap-1.5" aria-label="Grandparent branches"></div>
+
       <!-- Controls Bar -->
       <div class="flex flex-wrap items-center gap-2 lg:gap-2.5">
         <!-- Site sections: Wheel, StoryMap, Timeline -->
@@ -182,7 +184,7 @@
   <style>
     #wh-bar { padding: 10px 24px 12px; position: relative; z-index: 30; }
     #wh-bar .tlb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
-    #wh-bar .tlb-row + .tlb-row { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(221,214,200,.7); }
+    #wh-bar .tlb-row.is-shown + .tlb-row { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(221,214,200,.7); }
     #wh-bar .tlb-label { font: 600 10px/1 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #6B736E; margin-right: 2px; white-space: nowrap; }
     #wh-bar .tlb-right { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
     #wh-bar .whb-box { display: inline-flex; align-items: center; background: #fff; border: 1px solid #DDD6C8; border-radius: 8px; padding: 4px 10px; }
@@ -191,8 +193,8 @@
     @media (max-width: 700px) { #wh-bar { padding: 10px 14px; } #wh-bar .tlb-right { margin-left: 0; width: 100%; } }
   </style>
   <div id="wh-bar" class="bg-parchment border-b border-hairline shrink-0 shadow-sm">
-    <div class="tlb-row">
-      <span class="tlb-label" id="wh-bar-label">Branches</span>
+    <div class="tlb-row" id="wh-country-row" style="display:none">
+      <span class="tlb-label" id="wh-bar-label">Countries</span>
       <div id="legend-items" class="flex flex-wrap items-center gap-1.5"></div>
     </div>
     <div class="tlb-row">
@@ -1003,7 +1005,7 @@
             .attr('class', 'wedge-label')
             .attr('data-ahn', d.ahn)
             .attr('x', 0)
-            .attr('y', isArch ? -10 : 0)
+            .attr('y', isArch ? -Math.round(d.outerR * 0.42) : 0)
             .attr('text-anchor', 'middle')
             .attr('dominant-baseline', 'central')
             .attr('fill', '#4A514D')
@@ -1334,11 +1336,14 @@
     // 6. INTERACTIVE LEGEND
     // =========================================================================
     function renderLegend() {
-      const container = document.getElementById('legend-items');
+      const countryBox = document.getElementById('legend-items');
+      countryBox.innerHTML = '';
+      let container = document.getElementById('branch-pills');   // branch pills always live in the top header
       container.innerHTML = '';
-      const whl = document.getElementById('wh-bar-label'); if (whl) whl.textContent = state.colorMode === 'country' ? 'Countries' : 'Branches';
+      const crow = document.getElementById('wh-country-row');
+      if (crow) { const on = state.colorMode === 'country'; crow.style.display = on ? '' : 'none'; crow.classList.toggle('is-shown', on); }
 
-      if (state.colorMode === 'branch') {
+      {
         Object.keys(BRANCHES).forEach(key => {
           const b = BRANCHES[key];
           const wholeFamily = !state.activeFilter && !state.multiFilter.size && state.rootAhn === 1;
@@ -1361,7 +1366,10 @@
           });
           container.appendChild(btn);
         });
-      } else {
+      }
+      addAllPill(true);
+      if (state.colorMode === 'country') {
+        container = countryBox;
         // Show only countries present in the current visible depth (plus key ones)
         const maxSlot = Math.pow(2, shownGen()) - 1;
         const present = new Set();
@@ -1388,8 +1396,8 @@
         });
       }
 
-      {
-        const byBranch = state.colorMode === 'branch';
+      if (state.colorMode === 'country') addAllPill(false);
+      function addAllPill(byBranch) {
         const none = byBranch ? (!state.activeFilter && !state.multiFilter.size && state.rootAhn === 1) : !state.countrySel.size;
         const allBtn = document.createElement('button');
         allBtn.style.cssText = PILL_CSS;
