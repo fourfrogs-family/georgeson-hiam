@@ -184,6 +184,9 @@
   <style>
     #wh-bar { padding: 10px 24px 12px; position: relative; z-index: 30; }
     #wh-bar .tlb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+    #wh-bar #wh-country-row { flex-wrap: nowrap; align-items: flex-start; }
+    #wh-bar #wh-country-row .tlb-label { padding-top: 8px; }
+    #wh-bar #wh-country-row #legend-items { flex: 1; min-width: 0; }
     #wh-bar #wh-country-row.is-shown { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(221,214,200,.7); }
     #wh-bar .tlb-label { font: 600 10px/1 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #6B736E; margin-right: 2px; white-space: nowrap; }
     #wh-bar .tlb-right { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
@@ -1387,7 +1390,8 @@
           const btn = document.createElement('button');
           btn.style.cssText = PILL_CSS;
           btn.innerHTML = isActive ? `<span>${c.label}</span>` : `<span style="width:8px;height:8px;border-radius:999px;background:${c.color};flex-shrink:0"></span><span>${c.label}</span>`;
-          if (isActive) pillOn(btn, c.color);
+          btn.style.fontWeight = '600';
+          if (isActive) { pillOn(btn, c.color); btn.style.padding = '4px 18px'; }   // 7px each side stands in for the dot, so the pill keeps its width
           btn.addEventListener('click', () => {
             if (state.countryNone) { state.countryNone = false; state.countrySel = new Set([key]); }
             else if (state.countrySel.has(key)) state.countrySel.delete(key); else state.countrySel.add(key);
@@ -1402,6 +1406,7 @@
         const none = byBranch ? (!state.activeFilter && !state.multiFilter.size && state.rootAhn === 1) : (!state.countrySel.size && !state.countryNone);
         const allBtn = document.createElement('button');
         allBtn.style.cssText = byBranch ? HEAD_PILL_CSS : PILL_CSS;
+        if (!byBranch) allBtn.style.fontWeight = '600';
         if (none) { pillOn(allBtn, '#1E2421'); }
         allBtn.textContent = byBranch ? 'All branches' : 'All countries';
         allBtn.title = byBranch ? 'Show the whole family wheel' : 'Light up every country';
