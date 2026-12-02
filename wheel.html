@@ -406,10 +406,24 @@
       const pin = (c0) => Math.max(0, Math.min(100, (c0 - 1 / (2 * s)) / (1 - 1 / s) * 100));
       return `object-position: 50% 50%; transform: scale(${s.toFixed(3)}); transform-origin: ${pin(c.l + w / 2).toFixed(1)}% ${pin(c.t + h / 2).toFixed(1)}%;`;
     }
+    // Scans that were saved lying on their side: turn them this many degrees clockwise wherever they show.
+    const IMG_TURN = { '1Xhj60gBns7fMUfptX8OvsepqJuiKc-Iw': 90, '1YNYCOV7nojcSYFkPDqN_QtTs9DQhgnc6': 90 };
+    function turnOf(item) { return (item && item.id && IMG_TURN[item.id]) || 0; }
+    // In a thumbnail the turned picture has to be sized to the frame's other side, then spun about the middle.
+    function fixTurns(root) {
+      root.querySelectorAll('img[data-turn]').forEach((im) => {
+        const deg = +im.getAttribute('data-turn'); if (!deg) return;
+        const box = im.parentElement; const r = box.getBoundingClientRect();
+        const ratio = r.width && r.height ? r.width / r.height : 4 / 3;
+        if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
+        box.style.overflow = 'hidden';
+        im.style.cssText = `position:absolute;left:50%;top:50%;max-width:none;width:${(100 / ratio).toFixed(2)}%;height:${(100 * ratio).toFixed(2)}%;object-fit:cover;object-position:12% 50%;transform:translate(-50%,-50%) rotate(${deg}deg);`;
+      });
+    }
     // Lightbox: a window the shape of the kept part, with the whole scan slid behind it.
     function applyCrop(img, item) {
       const box = document.getElementById('lb-crop'); const c = cropOf(item);
-      if (!c) { box.style.cssText = 'display:contents'; img.style.cssText = ''; return; }
+      if (!c) { box.style.cssText = 'display:contents'; img.style.cssText = turnOf(item) ? `transform:rotate(${turnOf(item)}deg);max-width:min(62vh,80vw);max-height:62vh;padding:0;` : ''; return; }
       const w = 1 - c.l - c.r, h = 1 - c.t - c.b, keep = c.ratio * w / h;
       box.style.cssText = `display:block;position:relative;overflow:hidden;aspect-ratio:${keep.toFixed(3)};height:min(62vh, calc((100vw - 140px) / ${keep.toFixed(3)}));`;
       img.style.cssText = `position:absolute;max-width:none;max-height:none;padding:0;width:${(100 / w).toFixed(2)}%;height:${(100 / h).toFixed(2)}%;left:${(-c.l / w * 100).toFixed(2)}%;top:${(-c.t / h * 100).toFixed(2)}%;object-fit:fill;`;
@@ -1591,10 +1605,9 @@
                 alt="${escapeHtml(img.title)}"
                 loading="lazy"
                 onerror="this.parentElement.innerHTML='<div class=\\'w-full h-full flex items-center justify-center text-[10px] text-muted p-2 text-center\\'>${img.family ? 'Preview needs Google Drive sign-in. Click, then Open original' : 'Image unavailable offline'}</div>'"
-                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" style="object-position: ${imgFocus(img.url)}; ${cropStyle(img)}"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" style="object-position: ${imgFocus(img.url)}; ${cropStyle(img)}" ${turnOf(img) ? `data-turn="${turnOf(img)}"` : ''}
               />
               ${/\d{4}/.test(img.year || '') ? `<span class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-ink/80 text-parchment text-[9px] font-medium">${escapeHtml(img.year)}</span>` : ''}
-              ${img.family ? `<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-paper/90 border border-hairline text-muted text-[9px] font-medium">Family only</span>` : ''}
             </div>
             <div class="p-2">
               <div class="text-[11px] font-medium text-ink line-clamp-2 leading-snug">${escapeHtml(img.title)}</div>
@@ -1665,7 +1678,7 @@
           <div class="flex items-start gap-3.5">
           ${portraitIdx >= 0 ? `
             <button onclick="openLightbox(${ahn}, ${portraitIdx})" title="${escapeHtml(imgs[portraitIdx].title)}" class="shrink-0 w-[84px] h-[104px] rounded-md overflow-hidden border border-hairline bg-[#ECE7DC] hover:border-ink transition-colors focus:outline-none">
-              <img src="${escapeHtml(imgs[portraitIdx].url)}" alt="${escapeHtml(imgs[portraitIdx].title)}" onerror="this.closest('button').remove()" class="w-full h-full object-cover" style="object-position: ${imgFocus(imgs[portraitIdx].url) === '50% 50%' ? '50% 12%' : imgFocus(imgs[portraitIdx].url)}; ${cropStyle(imgs[portraitIdx])}" />
+              <img src="${escapeHtml(imgs[portraitIdx].url)}" alt="${escapeHtml(imgs[portraitIdx].title)}" onerror="this.closest('button').remove()" class="w-full h-full object-cover" style="object-position: ${imgFocus(imgs[portraitIdx].url) === '50% 50%' ? '50% 12%' : imgFocus(imgs[portraitIdx].url)}; ${cropStyle(imgs[portraitIdx])}" ${turnOf(imgs[portraitIdx]) ? `data-turn="${turnOf(imgs[portraitIdx])}"` : ''} />
             </button>` : ''}
           <div class="min-w-0 flex-1">
             <h2 class="font-serif text-2xl font-semibold text-ink leading-snug">${escapeHtml(p.name)}</h2>
@@ -1756,6 +1769,7 @@
           `) : ''}
         </div>
       `;
+      fixTurns(container); requestAnimationFrame(() => fixTurns(container));
 
       renderLifeMap(p, lifeColor);
 
