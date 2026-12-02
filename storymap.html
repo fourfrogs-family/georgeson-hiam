@@ -270,6 +270,7 @@
 
     <!-- 4-Branch Collection Switcher -->
     <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Grandparent Branches">
+      <button type="button" id="all-branches-tab" title="Show all four branches on the Timeline" class="hidden px-3 py-1.5 rounded-full text-xs font-semibold transition flex items-center gap-1.5 border">All branches</button>
       <button type="button" data-branch="georgeson" class="branch-tab px-3 py-1.5 rounded-full text-xs font-semibold transition flex items-center gap-1.5 border">
         <span class="w-2 h-2 rounded-full bg-georgeson"></span>
         <span>Georgeson</span>
@@ -286,7 +287,6 @@
         <span class="w-2 h-2 rounded-full bg-berg"></span>
         <span>Berg</span>
       </button>
-      <button type="button" id="all-branches-tab" title="Show all four branches on the Timeline" class="hidden px-3 py-1.5 rounded-full text-xs font-semibold transition flex items-center gap-1.5 border">All branches</button>
     </div>
 
     <!-- Site sections: Wheel, StoryMap, Timeline -->
@@ -1932,10 +1932,10 @@
 
       // 1. Build Line Filter Pills
       const filtersEl = document.getElementById('line-filters');
-      filtersEl.innerHTML = meta.lineFilters.map((f) => `
+      filtersEl.innerHTML = (meta.lineFilters.length > 1 ? `
+        <button data-line="MULTI" title="Show every line of this branch together" class="line-pill px-2.5 py-1 rounded-full text-xs font-medium bg-parchmentDark text-ink border border-hairline hover:border-ink transition">All lines</button>` : '') + meta.lineFilters.map((f) => `
         <button data-line="${f.key}" class="line-pill px-2.5 py-1 rounded-full text-xs ${f.key === state.activeLine ? 'font-semibold bg-branch text-white' : 'font-medium bg-parchmentDark text-ink border border-hairline hover:border-ink'} transition">${f.label}</button>
-      `).join('') + (meta.lineFilters.length > 1 ? `
-        <button data-line="MULTI" title="Show every line of this branch together" class="line-pill px-2.5 py-1 rounded-full text-xs font-medium bg-parchmentDark text-ink border border-hairline hover:border-ink transition">All lines</button>` : '');
+      `).join('');
 
       updateLineKey();
       const legendKeysEl = null;   // the line's colour now shows on its pill
@@ -3019,7 +3019,7 @@
         });
       });
       const none = !state.tlLines.size;
-      pills.push(`<button type="button" data-line="ALL" class="tl-line-pill px-2.5 py-1 rounded-full text-xs ${none ? 'font-semibold bg-ink text-white' : 'font-medium bg-parchmentDark text-ink border border-hairline hover:border-ink'} transition">All Lines</button>`);
+      pills.unshift(`<button type="button" data-line="ALL" class="tl-line-pill px-2.5 py-1 rounded-full text-xs ${none ? 'font-semibold bg-ink text-white' : 'font-medium bg-parchmentDark text-ink border border-hairline hover:border-ink'} transition">All lines</button>`);
       el.innerHTML = pills.join('');
       el.querySelectorAll('.tl-line-pill').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -3844,7 +3844,7 @@
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveSession(); });
     if (urlParams.get('view') === 'timeline') switchView('timeline');
     buildBranchExperience(startBranch);
-    const urlLine = urlParams.get('line');
+    const urlLine = urlParams.get('line') || ((!saved && urlBranches.length < 2 && !urlParams.get('stop')) ? 'all' : null);
     const urlStop = parseInt(urlParams.get('stop'), 10);
     if (saved) {
       // back from the Wheel: the same lines, switches and place on the Timeline as before
