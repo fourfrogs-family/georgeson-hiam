@@ -1117,7 +1117,18 @@
             const plusG = labelG.append('g')
               .attr('class', 'wedge-label deeper-plus')
               .attr('data-ahn', d.ahn)
-              .on('click', (event) => { event.stopPropagation(); selectAncestor(d.ahn, true); });
+              .on('click', (event) => {
+                event.stopPropagation();
+                selectAncestor(d.ahn, true);
+                // bring the list of earlier ancestors into view and flash it, so the click visibly does something
+                setTimeout(() => {
+                  const blk = document.getElementById('deeper-block');
+                  if (!blk) return;
+                  blk.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  blk.style.transition = 'background-color .3s'; blk.style.backgroundColor = '#F3E7C9'; blk.style.borderRadius = '8px';
+                  setTimeout(() => { blk.style.backgroundColor = ''; }, 1400);
+                }, 250);
+              });
             plusG.append('title').text(`More ancestors behind ${p.private ? 'this person' : p.name}: open the card to see them listed`);
             plusG.append('circle').attr('cx', px).attr('cy', py).attr('r', 7).attr('fill', 'transparent');
             plusG.append('text')
@@ -1645,7 +1656,7 @@
         `).join('');
 
         deeperHtml = `
-          <div class="pt-4 border-t border-hairline">
+          <div id="deeper-block" class="pt-4 border-t border-hairline">
             <div class="flex items-center justify-between mb-2">
               <h3 class="text-[10px] uppercase tracking-widest font-semibold text-muted">Further back than the wheel shows</h3>
               <span class="text-[10px] font-medium text-muted">${deeperList.length} ${deeperList.length === 1 ? 'ancestor' : 'ancestors'}</span>

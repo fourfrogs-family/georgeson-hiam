@@ -978,6 +978,7 @@
       timeFilterActive: false,
       activeEraIndex: null,
       scrollSync: true,
+      multiLines: [],        // two or more line keys shown together (state.activeLine is then 'MULTI')
       scrollDriven: false,   // true once the reader actually scrolls with sync on
       routePos: null,        // how far along the line's route is drawn (null = all of it)
       sliderYear: null,
@@ -1408,7 +1409,57 @@
     // g = index into ALL_ERAS. To change a line's story, edit its list here.
     const ROUTES = {"berg|Berg":[{"g":23,"y":1789,"f":null,"solid":false},{"g":27,"y":1882,"f":23,"solid":true},{"g":31,"y":1940,"f":27,"solid":true},{"g":32,"y":1956,"f":31,"solid":true}],"berg|Aronson":[{"g":23,"y":1789,"f":null,"solid":false},{"g":27,"y":1893,"f":23,"solid":true}],"berg|Zbytovsky":[{"g":24,"y":1825,"f":null,"solid":false},{"g":25,"y":1875,"f":24,"solid":true},{"g":26,"y":1881,"f":25,"solid":false},{"g":28,"y":1895,"f":25,"solid":true},{"g":30,"y":1900,"f":28,"solid":true},{"g":27,"y":1915,"f":30,"solid":true},{"g":31,"y":1940,"f":27,"solid":false},{"g":32,"y":1956,"f":31,"solid":false}],"berg|JungGroup":[{"g":25,"y":1876,"f":null,"solid":true},{"g":26,"y":1881,"f":25,"solid":true},{"g":29,"y":1898,"f":26,"solid":true},{"g":27,"y":1915,"f":26,"solid":true}],"georgeson|Georgeson":[{"g":4,"y":1762,"f":null,"solid":false},{"g":7,"y":1814,"f":4,"solid":false},{"g":8,"y":1814,"f":7,"solid":false},{"g":13,"y":1863,"f":8,"solid":true},{"g":14,"y":1864,"f":13,"solid":true},{"g":15,"y":1877,"f":14,"solid":false},{"g":18,"y":1918,"f":14,"solid":true},{"g":20,"y":1932,"f":15,"solid":true},{"g":21,"y":1972,"f":15,"solid":true},{"g":22,"y":1987,"f":21,"solid":true}],"georgeson|DaileyGroup":[{"g":6,"y":1800,"f":null,"solid":false},{"g":11,"y":1850,"f":6,"solid":true},{"g":12,"y":1860,"f":6,"solid":true}],"georgeson|Dain":[{"g":3,"y":1700,"f":null,"solid":false},{"g":5,"y":1790,"f":3,"solid":true},{"g":9,"y":1840,"f":5,"solid":true},{"g":12,"y":1855,"f":9,"solid":true},{"g":19,"y":1930,"f":12,"solid":true}],"georgeson|NewEngland":[{"g":0,"y":1525,"f":null,"solid":false},{"g":1,"y":1638,"f":0,"solid":true},{"g":2,"y":1647,"f":null,"solid":true},{"g":3,"y":1700,"f":1,"solid":true},{"g":5,"y":1772,"f":3,"solid":true},{"g":10,"y":1850,"f":5,"solid":false},{"g":16,"y":1880,"f":10,"solid":true},{"g":17,"y":1898,"f":16,"solid":false},{"g":19,"y":1930,"f":17,"solid":true}],"rosenow|Rosenow":[{"g":33,"y":1787,"f":null,"solid":false},{"g":37,"y":1890,"f":33,"solid":false},{"g":40,"y":1923,"f":37,"solid":true},{"g":42,"y":1942,"f":40,"solid":true}],"rosenow|MullerGroup":[{"g":34,"y":1806,"f":null,"solid":false}],"rosenow|RaimannGroup":[{"g":35,"y":1813,"f":null,"solid":false},{"g":38,"y":1909,"f":35,"solid":false},{"g":39,"y":1919,"f":38,"solid":false},{"g":40,"y":1925,"f":39,"solid":true},{"g":41,"y":1925,"f":40,"solid":false},{"g":42,"y":1942,"f":40,"solid":true}],"hiam|Hiam":[{"g":44,"y":1764,"f":null,"solid":false},{"g":50,"y":1816,"f":44,"solid":false},{"g":52,"y":1858,"f":44,"solid":true},{"g":57,"y":1909,"f":52,"solid":true},{"g":59,"y":1926,"f":57,"solid":false},{"g":61,"y":1958,"f":57,"solid":false}],"hiam|Lee":[{"g":47,"y":1795,"f":null,"solid":false},{"g":51,"y":1847,"f":47,"solid":false},{"g":52,"y":1855,"f":51,"solid":true},{"g":53,"y":1880,"f":52,"solid":true},{"g":54,"y":1892,"f":52,"solid":true},{"g":56,"y":1905,"f":54,"solid":true},{"g":57,"y":1909,"f":56,"solid":true}],"hiam|Moldrem":[{"g":48,"y":1801,"f":null,"solid":false},{"g":49,"y":1811,"f":48,"solid":false},{"g":52,"y":1876,"f":48,"solid":false},{"g":54,"y":1892,"f":52,"solid":false}],"hiam|WunderGroup":[{"g":43,"y":1702,"f":null,"solid":false},{"g":45,"y":1766,"f":43,"solid":false},{"g":46,"y":1767,"f":45,"solid":false},{"g":55,"y":1897,"f":46,"solid":false},{"g":58,"y":1909,"f":55,"solid":true},{"g":60,"y":1936,"f":58,"solid":true},{"g":61,"y":1958,"f":58,"solid":true}]};
 
-    function routeFor(branchKey, lineKey) { return ROUTES[branchKey + '|' + lineKey] || []; }
+    const isMulti = () => state.activeLine === 'MULTI';
+    let multiCache = { key: '', route: [], chain: [] };
+    // Merge the chosen lines into one route in date order. A move two lines share (the same
+    // from and to, after they marry in) is kept once and drawn in the branch colour.
+    function mergedLines(branchKey) {
+      const keys = state.multiLines;
+      const ck = branchKey + '|' + keys.join(',');
+      if (multiCache.key === ck) return multiCache;
+      const entries = [];
+      const byHop = {};
+      keys.forEach((k, ki) => {
+        (ROUTES[branchKey + '|' + k] || []).forEach((s, li) => {
+          const start = s.f === null || s.f === undefined;
+          const id = start ? null : s.f + '>' + s.g;
+          if (!start && byHop[id]) { byHop[id].lines.push(k); return; }
+          if (start && entries.some((e) => e.g === s.g)) return;
+          const e = { g: s.g, y: s.y, f: s.f, solid: s.solid, line: k, lines: [k], ki, li };
+          if (id) byHop[id] = e;
+          entries.push(e);
+        });
+      });
+      // a line's first stop may already be on the map as another line's stop: no second card for it
+      entries.sort((a, b) => (a.y - b.y) || (a.ki - b.ki) || (a.li - b.li));
+      // every move must come after the stop it leaves from
+      for (let guard = 0; guard < entries.length * 4; guard++) {
+        let moved = false;
+        for (let i = 0; i < entries.length; i++) {
+          const e = entries[i];
+          if (e.f === null || e.f === undefined) continue;
+          const from = entries.findIndex((x) => x.g === e.f);
+          if (from > i) { entries.splice(from + 1, 0, entries.splice(i, 1)[0]); moved = true; break; }
+        }
+        if (!moved) break;
+      }
+      const chain = [];
+      keys.forEach((k) => {
+        const own = ROUTES[branchKey + '|' + k] || [];
+        routeChainOne(branchKey, k).forEach((hop) => {
+          const s = own[hop.pos];
+          const at = entries.findIndex((e) => e.f === s.f && e.g === s.g);
+          if (at < 0 || entries[at].line !== k) return;       // drawn already for another line
+          hop.pos = at;
+          hop.lineKey = k;
+          if (entries[at].lines.length > 1) { hop.color = BRANCH_META[branchKey].color; hop.shared = entries[at].lines.slice(); }
+          chain.push(hop);
+        });
+      });
+      multiCache = { key: ck, route: entries, chain };
+      return multiCache;
+    }
+    function routeFor(branchKey, lineKey) { return lineKey === 'MULTI' ? mergedLines(branchKey).route : (ROUTES[branchKey + '|' + lineKey] || []); }
     function activeRoute() { return routeFor(state.branch, state.activeLine); }
     function routePosOfLocal(localIdx) {
       const m = eraMarkers[localIdx];
@@ -1624,7 +1675,7 @@
         const ls = [...state.tlLines].filter((x) => x.startsWith(state.branch + '|')).map((x) => x.slice(state.branch.length + 1));
         whole = state.tlBranches.size <= 1 && (!ls.length || (ls.length === 1 && ls[0] === first));
       } else {
-        whole = state.activeLine === first;
+        whole = state.activeLine === first || isMulti();
       }
       const picked = state.view === 'timeline' ? Object.keys(BRANCH_META).filter((b) => state.tlBranches.has(b)) : [];
       if (picked.length >= 2 && picked.length < Object.keys(BRANCH_META).length) { a.href = 'wheel.html?branches=' + picked.join(','); return; }
@@ -1687,8 +1738,9 @@
 
 
     // Hops come straight from the line's route: one hop per stop that has a "from".
-    function routeChainFor(branchKey, lineKey) {
-      const route = routeFor(branchKey, lineKey);
+    function routeChainFor(branchKey, lineKey) { return lineKey === 'MULTI' ? mergedLines(branchKey).chain.slice() : routeChainOne(branchKey, lineKey); }
+    function routeChainOne(branchKey, lineKey) {
+      const route = ROUTES[branchKey + '|' + lineKey] || [];
       const migs = ALL_MIGRATIONS.filter((m) => m.branch === branchKey && matchesLineFilter(m.lines, lineKey));
       const tint = lineTintsFor(branchKey)[lineKey] || BRANCH_META[branchKey].color;
       const out = [];
@@ -1753,7 +1805,7 @@
         const statusLabel = !isSolid ? (arc.statusLabel || 'Probable / Theory') : '';
         const popupHtml = `
           <div class="p-3.5">
-            <div class="text-[10px] font-bold uppercase tracking-wider mb-0.5 pr-5" style="color:${arcColor};">${yrStr} &bull; ${statusLabel || 'Migration'} &bull; ${arc.lines}</div>
+            <div class="text-[10px] font-bold uppercase tracking-wider mb-0.5 pr-5" style="color:${arcColor};">${yrStr} &bull; ${statusLabel || 'Migration'} &bull; ${arc.shared ? arc.shared.join(' + ') : arc.lines}</div>
             <h3 class="font-serif text-base font-bold text-ink leading-snug mb-1.5">${arc.who}</h3>
             <div class="text-xs font-medium mb-2" style="color:${arcColor};">${arc.from} &rarr; ${arc.to}</div>
             ${arc.storyNote ? `<p class="text-xs text-ink italic mb-2 pl-2.5" style="border-left: 2px solid ${arcColor};">${arc.storyNote}</p>` : ''}
@@ -1808,6 +1860,7 @@
       stopTimeline();
       state.branch = branchKey;
       state.activeLine = BRANCH_META[branchKey].lineFilters[0].key;
+      state.multiLines = [];
       state.timeFilterActive = false;
       state.activeEraIndex = null;
       state.scrollDriven = false;
@@ -1851,7 +1904,9 @@
       const filtersEl = document.getElementById('line-filters');
       filtersEl.innerHTML = meta.lineFilters.map((f) => `
         <button data-line="${f.key}" class="line-pill px-2.5 py-1 rounded-full text-xs ${f.key === state.activeLine ? 'font-semibold bg-branch text-white' : 'font-medium bg-parchmentDark text-ink border border-hairline hover:border-ink'} transition">${f.label}</button>
-      `).join('');
+      `).join('') + (meta.lineFilters.length > 1 ? `
+        <button data-line="MULTI" title="Show every line of this branch on the map together" class="line-pill px-2.5 py-1 rounded-full text-xs font-medium bg-parchmentDark text-ink border border-hairline hover:border-ink transition">All lines</button>
+        <span class="hidden lg:inline text-[10px] text-inkMuted self-center ml-1">Shift-click to combine lines</span>` : '');
 
       updateLineKey();
       const legendKeysEl = null;   // the line's colour now shows on its pill
@@ -1865,7 +1920,21 @@
       }
 
       filtersEl.querySelectorAll('.line-pill').forEach((btn) => {
-        btn.addEventListener('click', () => setActiveLine(btn.dataset.line));
+        btn.addEventListener('click', (ev) => {
+          const k = btn.dataset.line;
+          const all = meta.lineFilters.map((f) => f.key).filter((x) => x !== 'ALL');
+          if (k === 'MULTI') { state.multiLines = all.slice(); setActiveLine('MULTI'); return; }
+          if (ev.shiftKey || ev.metaKey || ev.ctrlKey) {
+            // add this line to the ones showing, or take it away
+            const cur = new Set(isMulti() ? state.multiLines : [state.activeLine]);
+            if (cur.has(k)) cur.delete(k); else cur.add(k);
+            if (!cur.size) return;
+            state.multiLines = all.filter((x) => cur.has(x));
+            setActiveLine(state.multiLines.length > 1 ? 'MULTI' : state.multiLines[0]);
+            return;
+          }
+          setActiveLine(k);
+        });
       });
 
       // 2. Build Intro Card
@@ -2231,6 +2300,13 @@
       highlightEra(localIdx, source === 'scroll' ? false : 'nearest');
       if (!state.isPlaying) setPlayCaption('');
       if (source === 'pin') return;                 // the pin's own popup is the response
+      if (isMulti() && !state.isPlaying) {
+        if (source === 'card' || source === 'locate') {
+          const tgt = state.mapLayout === 'compact' ? compactEraMarkers[localIdx] : marker;
+          setTimeout(() => { if (tgt && state.activeEraIndex === localIdx && !state.isPlaying) tgt.openPopup(); }, 300);
+        }
+        return;
+      }
 
       const pos = routePosOfLocal(localIdx);
       if (state.scrollSync && pos >= 0) {
@@ -2358,8 +2434,9 @@
     function paintLinePills() {
       const tints = lineTintsFor(state.branch);
       document.querySelectorAll('#line-filters .line-pill').forEach((b) => {
-        const on = b.dataset.line === state.activeLine;
-        const col = tints[b.dataset.line] || BRANCH_META[state.branch].color;
+        const allOn = isMulti() && state.multiLines.length === BRANCH_META[state.branch].lineFilters.filter((f) => f.key !== 'ALL').length;
+        const on = b.dataset.line === 'MULTI' ? allOn : (isMulti() ? state.multiLines.includes(b.dataset.line) : b.dataset.line === state.activeLine);
+        const col = b.dataset.line === 'MULTI' ? '#1E2421' : (tints[b.dataset.line] || BRANCH_META[state.branch].color);
         b.style.backgroundColor = on ? col : '';
         b.style.borderColor = on ? col : '';
         b.style.color = on ? readableOn(col) : '';
@@ -2376,7 +2453,8 @@
     // Every public document and photo tied to the line on show, oldest first
     function lineDocList() {
       const out = [];
-      DOCS.forEach((d, i) => { if (!d.x && d.b.includes(state.branch) && docInLine(d, state.activeLine)) out.push(i); });
+      const ks = isMulti() ? state.multiLines : [state.activeLine];
+      DOCS.forEach((d, i) => { if (!d.x && d.b.includes(state.branch) && ks.some((k) => docInLine(d, k))) out.push(i); });
       return out.sort((a, b) => (DOCS[a].y || 9999) - (DOCS[b].y || 9999) || a - b);
     }
     function updateLineKey() {
@@ -2442,6 +2520,7 @@
       return L.latLngBounds([[hop.fLat, hop.fLng], [hop.tLat, hop.tLng]]).pad(hop.km < 60 ? 0.9 : 0.3).contains(A);
     }
     function moveCamera(era, hop, animate) {
+      if (isMulti()) { setEuropePane(lineHasEurope()); return 0; }   // several lines: hold the wide frame
       if (state.mapLayout === 'compact' && era && Number.isFinite(era.lat) && Number.isFinite(era.lng)) {
         // if the Europe map has just stepped aside or come back, the left map has a new
         // shape: place the camera directly instead of flying from the old frame
@@ -2451,6 +2530,7 @@
     }
     // After a long move or a crossing has been drawn, come in close on where they arrived.
     function zoomToArrival(era, hop) {
+      if (isMulti()) return 0;
       if (!era || !Number.isFinite(era.lat) || !Number.isFinite(era.lng)) return 0;
       const crossing = isAmericasLng(hop.fLng) !== isAmericasLng(hop.tLng);
       if (!crossing && hop.km < 400) return 0;
@@ -2558,9 +2638,11 @@
     function orderCardsForLine() {
       const list = document.getElementById('era-cards-list');
       if (!list) return;
+      const placed = new Set();
       activeRoute().forEach((s) => {
         const idx = eraMarkers.findIndex((m) => m._data.gIdx === s.g);
-        if (idx < 0) return;
+        if (idx < 0 || placed.has(idx)) return;
+        placed.add(idx);
         const bridge = list.querySelector(`.era-bridge[data-idx="${idx}"]`);
         const card = document.getElementById(`era-card-${idx}`);
         if (bridge) list.appendChild(bridge);
@@ -2573,10 +2655,19 @@
 
     function setActiveLine(key) {
       stopTimeline();
+      const realKeys = BRANCH_META[state.branch].lineFilters.map((f) => f.key).filter((k) => k !== 'ALL');
+      if (key === 'MULTI') {
+        state.multiLines = realKeys.filter((k) => state.multiLines.includes(k));
+        if (state.multiLines.length < 2) { key = state.multiLines[0] || realKeys[0]; state.multiLines = []; }
+      } else {
+        if (!realKeys.includes(key)) key = realKeys[0];
+        state.multiLines = [];
+      }
+      multiCache.key = '';
       state.activeLine = key;
       if (!state.tlHold) {
         [...state.tlLines].forEach((x) => { if (x.startsWith(state.branch + '|')) state.tlLines.delete(x); });
-        state.tlLines.add(state.branch + '|' + key);
+        (key === 'MULTI' ? state.multiLines : [key]).forEach((k) => state.tlLines.add(state.branch + '|' + k));
       }
       syncWheelLink();
       state.scrollDriven = false;
@@ -2842,13 +2933,16 @@
         if (line && line !== state.activeLine) setActiveLine(line);
       } finally { state.tlHold = false; }
       if (state.view !== 'storymap') switchView('storymap');
-      setSidecar(false);   // the pop-up on the map tells the story; the column would only repeat it
+      setSidecar(true);
       [map, americasMap, europeMap].forEach((m) => m.closePopup());
       setTimeout(() => {
         const li = g == null ? -1 : eraMarkers.findIndex((mk) => mk._data.gIdx === g);
         if (li < 0) { if (state.mapLayout === 'compact') refitToActiveLine(); return; }
         selectEra(li, 'locate');
-        highlightEra(li, 'center');
+        highlightEra(li, false);
+        // the pop-up tells this stop's story, so the column goes back to its top instead of repeating it
+        const scTop = document.getElementById('sidecar-scroll-container');
+        if (scTop) { state.scrollGuardUntil = Date.now() + 1500; scTop.scrollTop = 0; }
         const pin = state.mapLayout === 'compact' ? compactEraMarkers[li] : eraMarkers[li];
         setTimeout(() => { if (pin && state.activeEraIndex === li && !state.isPlaying && state.view === 'storymap') pin.openPopup(); }, 1100);
       }, 450);
