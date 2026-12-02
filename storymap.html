@@ -445,17 +445,18 @@
       @media (max-width: 700px) { #tl-bar .tlb-row.tlb-lines { flex-wrap: wrap; } #tl-bar { padding: 10px 14px; } #tl-bar .tlb-right { margin-left: 0; width: 100%; } #tl-search-input { width: 100%; } }
     </style>
     <div id="tl-bar" class="bg-parchment border-b border-hairline shrink-0 z-20 shadow-sm">
-      <!-- Row 1: which families, and search -->
+      <!-- Row 1: which families -->
       <div class="tlb-row tlb-lines">
         <span class="tlb-label">Family lines</span>
         <div id="tl-line-filters" class="flex flex-wrap gap-1.5"></div>
-        <div class="tlb-right">
-          <input type="text" id="tl-search-input" placeholder="Search places, ancestors, years..." class="px-3 py-1.5 text-xs bg-white border border-hairline rounded-lg focus:outline-none focus:border-ink text-ink placeholder:text-inkMuted" />
-        </div>
       </div>
-      <!-- Row 2: what to show, how to lay it out, and what that adds up to -->
+      <!-- Row 2: search and what it finds on the left; what to show and how on the right -->
       <div class="tlb-row">
-        <span class="tlb-label">Show</span>
+          <input type="text" id="tl-search-input" placeholder="Search places, ancestors, years..." class="px-3 py-1.5 text-xs bg-white border border-hairline rounded-lg focus:outline-none focus:border-ink text-ink placeholder:text-inkMuted" />
+          <span id="tl-count-badge">0 milestones</span>
+          <button type="button" id="tl-docs-badge" title="Open the gallery of these documents and photos" class="hidden">0 documents</button>
+          <button type="button" id="share-tl-btn" class="share-open-btn" style="border:1px dashed #B9B1A2;background:transparent;border-radius:999px;padding:5px 12px;font:600 11px Inter,system-ui,sans-serif;color:#1E2421;cursor:pointer;white-space:nowrap" title="Send a photo or record for these families">+ Share a photo or record</button>
+        <div class="tlb-right">
         <label class="tlb-switch">
           <input type="checkbox" id="tl-history-toggle" checked class="sr-only peer" />
           <div class="w-7 h-4 bg-hairline rounded-full peer peer-checked:bg-[#B47B2B] relative transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:after:translate-x-3"></div>
@@ -466,15 +467,10 @@
           <div class="w-7 h-4 bg-hairline rounded-full peer peer-checked:bg-ink relative transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:after:translate-x-3"></div>
           <span>Photos &amp; documents</span>
         </label>
-        <span class="tlb-gap"></span>
         <div class="inline-flex bg-parchmentDark p-0.5 rounded-lg border border-hairline">
           <button type="button" data-layout="waterfall" class="tl-layout-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-ink text-parchment shadow-sm transition">Waterfall</button>
           <button type="button" data-layout="compact" class="tl-layout-btn px-2.5 py-1 rounded-md text-xs font-medium text-inkMuted hover:text-ink transition">Compact list</button>
         </div>
-        <div class="tlb-right">
-          <span id="tl-count-badge">0 milestones</span>
-          <button type="button" id="tl-docs-badge" title="Open the gallery of these documents and photos" class="hidden">0 documents</button>
-          <button type="button" id="share-tl-btn" class="share-open-btn" style="border:1px dashed #B9B1A2;background:transparent;border-radius:999px;padding:5px 12px;font:600 11px Inter,system-ui,sans-serif;color:#1E2421;cursor:pointer;white-space:nowrap" title="Send a photo or record for these families">+ Share a photo or record</button>
         </div>
       </div>
     </div>
@@ -1885,7 +1881,7 @@
       state.sliderYear = null;
       if (!(state.tlBranches.has(branchKey) && state.tlBranches.size > 1)) {
         state.tlBranches = new Set([branchKey]);
-        state.tlLines = new Set([branchKey + '|' + state.activeLine]);
+        state.tlLines = new Set();   // the Timeline opens on all of a branch's lines
       }
 
       const meta = BRANCH_META[branchKey];
@@ -1939,7 +1935,10 @@
         btn.addEventListener('click', (ev) => {
           const k = btn.dataset.line;
           const all = meta.lineFilters.map((f) => f.key).filter((x) => x !== 'ALL');
-          if (k === 'MULTI') { state.multiLines = all.slice(); setActiveLine('MULTI'); return; }
+          if (k === 'MULTI') {
+            if (isMulti() && state.multiLines.length === all.length) { setActiveLine(all[0]); return; }
+            state.multiLines = all.slice(); setActiveLine('MULTI'); return;
+          }
           // a click adds this line to the ones showing, or takes it away (the last one stays)
           const cur = new Set(isMulti() ? state.multiLines : [state.activeLine]);
           if (cur.has(k)) { if (cur.size === 1) return; cur.delete(k); } else cur.add(k);
@@ -2277,7 +2276,7 @@
       const activeCard = document.getElementById(`era-card-${localIdx}`);
       if (activeCard) {
         activeCard.style.borderColor = BRANCH_META[state.branch].color;
-        activeCard.style.boxShadow = `0 0 0 4px ${BRANCH_META[state.branch].soft}, 0 6px 18px rgba(30,36,33,.12)`;
+        activeCard.style.boxShadow = `0 0 0 6px ${BRANCH_META[state.branch].soft}, 0 8px 22px rgba(30,36,33,.16)`;
         if (scrollCard) {
           // Moving the card ourselves must not be mistaken for the reader scrolling.
           state.scrollGuardUntil = Date.now() + 900;
@@ -2298,7 +2297,7 @@
       if (!state.isPlaying) setPlayCaption('');
       if (source === 'pin') return;                 // the pin's own popup is the response
       if (isMulti() && !state.isPlaying) {
-        if (source !== 'locate') multiCamera(routePosOfLocal(localIdx), era, null);
+        if (source !== 'locate') { if (!multiCamera(routePosOfLocal(localIdx), era, hopAtPos(routePosOfLocal(localIdx)))) closeUpIfCrowded(era); }
         if (source === 'card' || source === 'locate') {
           const tgt = state.mapLayout === 'compact' ? compactEraMarkers[localIdx] : marker;
           setTimeout(() => { if (tgt && state.activeEraIndex === localIdx && !state.isPlaying) tgt.openPopup(); }, 300);
@@ -2537,6 +2536,21 @@
       const crossingNow = hop && isAmericasLng(hop.fLng) !== isAmericasLng(hop.tLng);
       const wide = pos === null || pos === undefined || crossingNow || (era && !isAmericasLng(era.lng))
         || route.slice(pos + 1).some((s) => ok(s.g) && (!isAm(s.g) || (s.f !== null && s.f !== undefined && ok(s.f) && !isAm(s.f))));   // a stop abroad, or a crossing, still to come
+      if (hop && !crossingNow) {
+        const mm = state.mapLayout === 'compact' ? paneFor(hop.tLng) : map;
+        const px = mm.latLngToContainerPoint([hop.fLat, hop.fLng]).distanceTo(mm.latLngToContainerPoint([hop.tLat, hop.tLng]));
+        if (px < 60 && hop.km < 150) {
+          // step in until the two places are clearly apart, then the next move steps back out
+          state.multiFrame = 'close';
+          const frame = L.latLngBounds([[hop.fLat, hop.fLng], [hop.tLat, hop.tLng]]).pad(1.4);
+          mm.flyToBounds(frame, { duration: 1.0, maxZoom: 9.5 });
+          return 1150;
+        }
+        if (state.multiFrame === 'close') {
+          if (px > 600) { /* far too close in for this move: fall through and re-frame */ }
+          else if (mm.getBounds().pad(-0.05).contains([[hop.fLat, hop.fLng], [hop.tLat, hop.tLng]])) return 0;
+        }
+      }
       if (wide) {
         if (state.multiFrame !== 'wide') { refitToActiveLine(); return 400; }
         return 0;
@@ -2565,8 +2579,27 @@
       return moveCameraNow(era, hop, animate);
     }
     // After a long move or a crossing has been drawn, come in close on where they arrived.
+    // Several lines: a stop that lands almost on top of another dot gets a close-up, so it is
+    // plain that a second place has appeared. The next move steps back out.
+    function closeUpIfCrowded(era) {
+      if (!era || !Number.isFinite(era.lat) || !Number.isFinite(era.lng)) return 0;
+      const mm = state.mapLayout === 'compact' ? paneFor(era.lng) : map;
+      const here = mm.latLngToContainerPoint([era.lat, era.lng]);
+      const near = [];
+      activeRoute().forEach((s) => {
+        const e = ALL_ERAS[s.g];
+        if (!e || e === era || !Number.isFinite(e.lat) || !Number.isFinite(e.lng)) return;
+        if (isAmericasLng(e.lng) !== isAmericasLng(era.lng)) return;
+        if (Math.abs(e.lat - era.lat) < 1e-6 && Math.abs(e.lng - era.lng) < 1e-6) return;
+        if (mm.latLngToContainerPoint([e.lat, e.lng]).distanceTo(here) < 45) near.push([e.lat, e.lng]);
+      });
+      if (!near.length) return 0;
+      state.multiFrame = 'close';
+      mm.flyToBounds(L.latLngBounds(near.concat([[era.lat, era.lng]])).pad(1.3), { duration: 1.0, maxZoom: 9.5 });
+      return 1150;
+    }
     function zoomToArrival(era, hop) {
-      if (isMulti()) return 0;
+      if (isMulti()) return closeUpIfCrowded(era);
       if (!era || !Number.isFinite(era.lat) || !Number.isFinite(era.lng)) return 0;
       const crossing = isAmericasLng(hop.fLng) !== isAmericasLng(hop.tLng);
       if (!crossing && hop.km < 400) return 0;
@@ -2703,7 +2736,8 @@
       state.activeLine = key;
       if (!state.tlHold) {
         [...state.tlLines].forEach((x) => { if (x.startsWith(state.branch + '|')) state.tlLines.delete(x); });
-        (key === 'MULTI' ? state.multiLines : [key]).forEach((k) => state.tlLines.add(state.branch + '|' + k));
+        // every line showing is the Timeline's "All Lines"; otherwise carry the ones picked
+        if (!(key === 'MULTI' && state.multiLines.length === realKeys.length)) (key === 'MULTI' ? state.multiLines : [key]).forEach((k) => state.tlLines.add(state.branch + '|' + k));
       }
       syncWheelLink();
       state.scrollDriven = false;
@@ -2884,7 +2918,7 @@
       const all = Object.keys(BRANCH_META);
       if (state.tlBranches.size === all.length) {
         state.tlBranches = new Set([state.branch]);
-        state.tlLines = new Set([state.branch + '|' + state.activeLine]);
+        state.tlLines = new Set();
       } else {
         state.tlBranches = new Set(all);
         state.tlLines = new Set();
@@ -3728,6 +3762,11 @@
       renderTimeline();
       state.tlNoAnchor = false;
       if (state.view === 'timeline') setTimeout(() => { const sc = document.getElementById('timeline-scroll'); if (sc) sc.scrollTop = saved.tlScroll || 0; }, 60);
+    } else if (urlLine === 'all') {
+      // from the home page: the whole branch, every line together
+      state.multiLines = BRANCH_META[startBranch].lineFilters.map((f) => f.key).filter((k) => k !== 'ALL');
+      setActiveLine('MULTI');
+      state.tlLines = new Set(); renderTimeline();
     } else if (urlLine && BRANCH_META[startBranch].lineFilters.some((f) => f.key === urlLine)) {
       // a Locate on Map link opened in a new tab
       goToStop(startBranch, urlLine, Number.isFinite(urlStop) ? urlStop : null);
