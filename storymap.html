@@ -463,6 +463,11 @@
           <span>Historical context</span>
         </label>
         <label class="tlb-switch">
+          <input type="checkbox" id="tl-lore-toggle" checked class="sr-only peer" />
+          <div class="w-7 h-4 bg-hairline rounded-full peer peer-checked:bg-[#3E7C73] relative transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:after:translate-x-3"></div>
+          <span>Family lore</span>
+        </label>
+        <label class="tlb-switch">
           <input type="checkbox" id="tl-docs-toggle" checked class="sr-only peer" />
           <div class="w-7 h-4 bg-hairline rounded-full peer peer-checked:bg-ink relative transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:after:translate-x-3"></div>
           <span>Photos &amp; documents</span>
@@ -990,6 +995,7 @@
       suppressScrollObserver: false,
       tlLayout: 'waterfall',
       tlShowHistory: true,
+      tlShowLore: true,
       tlShowDocs: true,
       tlBranches: new Set(),   // branches shown on the Timeline (one or several)
       tlLines: new Set(),      // 'branch|line' picks on the Timeline; none for a branch = all of its lines
@@ -2889,6 +2895,9 @@
     // =========================================================================
     // 8. TIMELINE BLOCK RENDERER (PER BRANCH)
     // =========================================================================
+    // Family lore: the stories told and retold, each at its year. Add one by adding a line here.
+    // b = branch, lk = line key, f = the file name of a clipping or record that goes with it (optional).
+    const FAMILY_LORE = [{"year": 1705, "title": "The sawmill captive", "place": "Lancaster, Massachusetts", "b": "georgeson", "lk": "NewEngland", "f": "P090-P605-P078-P079_Sawyer_John-Lowe-Family-Circle-p86.jpg", "desc": "Thomas Sawyer's son, Thomas Jr., was the 1705 sawmill captive. The John Lowe Family Circle tells the story of the captivity."}, {"year": 1887, "title": "\"A Sneak Thief\"", "place": "Rapid City, Dakota Territory", "b": "georgeson", "lk": "NewEngland", "f": "P052-P053_James-Hoisington_newspaper-sneak-thief_1887_RapidCity.jpg", "desc": "A Rapid City news item reported a stolen wallet that held a note for $15.95 signed by James Hoisington."}, {"year": 1931, "title": "\"Waupaca Farmer Dies, Age of 108\"", "place": "Waupaca, Wisconsin", "b": "georgeson", "lk": "DaileyGroup", "f": "P028_Edward-Dailey_newspaper-death-report_1931_Sheboygan-Press.jpg", "desc": "Newspapers called Edward Dailey 108 when he died. The censuses point to about 101 or 102, and his gravestone says 1823."}];
     function tlBranchList() {
       const order = ['georgeson', 'rosenow', 'hiam', 'berg'].filter((b) => BRANCH_META[b]);
       const picked = state.tlBranches.size ? state.tlBranches : new Set([state.branch]);
@@ -3153,6 +3162,16 @@
         }));
       }
 
+      if (state.tlShowLore) {
+        FAMILY_LORE.forEach((L) => {
+          if (!branches.includes(L.b)) return;
+          const keys = tlLinesOf(L.b);
+          if (keys.length && !keys.includes(L.lk)) return;
+          const di = L.f ? DOCS.findIndex((d) => d.f === L.f && !d.x) : -1;
+          items.push({ year: L.year, title: L.title, place: L.place, category: 'Family lore', desc: L.desc, isHist: false, isLore: true, docs: di >= 0 ? [di] : [], b: L.b, col: '#3E7C73' });
+        });
+      }
+
       const q = state.tlSearch.trim().toLowerCase();
       const filtered = items
         .filter((it) => !q || `${it.year} ${it.title} ${it.place} ${it.category} ${it.desc}`.toLowerCase().includes(q))
@@ -3206,7 +3225,7 @@
             <div data-year="${it.year}" class="relative pl-12 md:pl-0 md:grid md:grid-cols-2 md:gap-8 items-center">
               <div class="absolute left-[13px] md:left-1/2 md:-translate-x-1/2 top-5 w-4 h-4 rounded-full border-2 border-white shadow ${it.isHist ? 'bg-[#B47B2B]' : it.isDoc ? 'bg-ink' : ''}" style="${it.isHist || it.isDoc ? '' : `background:${it.col}`}"></div>
               <div class="${idx % 2 === 0 ? 'md:col-start-1 md:pr-4' : 'md:col-start-2 md:pl-4'}">
-                <article class="rounded-xl border p-4 shadow-sm ${it.isHist ? 'bg-[#FDF6E9] border-[#B47B2B]/40' : it.isDoc ? 'bg-white border-ink/50 border-l-4' : 'bg-white border-hairline'}">
+                <article class="rounded-xl border p-4 shadow-sm ${it.isHist ? 'bg-[#FDF6E9] border-[#B47B2B]/40' : it.isDoc ? 'bg-white border-ink/50 border-l-4' : 'bg-white border-hairline'}" style="${it.isLore ? 'background:#EEF5F3;border-color:#9CC1BA' : ''}">
                   <div class="flex items-center justify-between gap-2 mb-1">
                     <span class="font-serif text-sm font-bold px-2.5 py-0.5 rounded-full ${it.isHist ? 'bg-[#B47B2B] text-white' : it.isDoc ? 'bg-ink text-white' : 'text-white'}" style="${it.isHist || it.isDoc ? '' : `background:${it.col}`}">${it.year}</span>
                     <span class="text-[10px] font-bold uppercase tracking-wider ${it.isHist ? 'text-[#7A5117]' : 'text-inkMuted'}">${it.category}</span>
@@ -3671,6 +3690,10 @@
       state.tlShowDocs = e.target.checked;
       renderTimeline();
     });
+    document.getElementById('tl-lore-toggle').addEventListener('change', (e) => {
+      state.tlShowLore = e.target.checked;
+      renderTimeline();
+    });
     document.getElementById('tl-history-toggle').addEventListener('change', (e) => {
       state.tlShowHistory = e.target.checked;
       renderTimeline();
@@ -3745,7 +3768,7 @@
         sessionStorage.setItem('familySiteStoryMap', JSON.stringify({
           branch: state.branch, line: state.activeLine, explicit: state.branchExplicit,
           tlBranches: [...state.tlBranches], tlLines: [...state.tlLines],
-          hist: state.tlShowHistory, docs: state.tlShowDocs, tlScroll: sc ? sc.scrollTop : 0
+          hist: state.tlShowHistory, lore: state.tlShowLore, docs: state.tlShowDocs, tlScroll: sc ? sc.scrollTop : 0
         }));
       } catch (e) { /* private browsing: nothing to remember */ }
     }
@@ -3763,6 +3786,8 @@
       if (!state.tlBranches.size) state.tlBranches.add(startBranch);
       state.tlLines = new Set(saved.tlLines || []);
       state.tlShowHistory = saved.hist !== false;
+      state.tlShowLore = saved.lore !== false;
+      document.getElementById('tl-lore-toggle').checked = state.tlShowLore;
       state.tlShowDocs = saved.docs !== false;
       document.getElementById('tl-history-toggle').checked = state.tlShowHistory;
       document.getElementById('tl-docs-toggle').checked = state.tlShowDocs;
