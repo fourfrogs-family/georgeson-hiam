@@ -14,3 +14,11 @@ Setup, once:
 After editing the script later, use Deploy > Manage deployments > edit > Version: New version, so the URL stays the same.
 
 Limits: 25 MB per file; photos, scans and PDFs only; 80 submissions a day.
+
+## Name suggestions
+
+Under "Who is in it?" the page suggests people from the Wheel as a cousin types (public people only; old spellings match too). A tapped name is sent in the "Who is in it" column as `[On the Wheel: Name (dates) P123]` after the cousin's own words.
+
+The list is a copy held inside `share.html`. After the Wheel gains or renames people, refresh it from the repo root:
+
+    python3 -I tools/submissions/build_people.py
