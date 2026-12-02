@@ -36,9 +36,9 @@ It converts the file to JPEG, strips camera data (including GPS), names it like 
 
 The cousin's "Credit me by name" tick arrives at the end of the "Their note" cell as `[Credit me by name: yes]`.
 
-`apply_wheel_shared.py` is a one-time change to `wheel.html` that lists shared items in their own "Shared by family" section. Run it once, before the first accepted item is published, then delete it.
+Shared items show in their own "Shared by family" section on the person's Wheel page (any image entry with `"shared": true`).
 
-The Wheel and StoryMap already hold hidden "+ Share a photo or record of ..." buttons (`SHARE_FORM.url`, empty). To switch them on, set it to `share.html?person={person}`; the page then starts "Who is in it?" with that person.
+The "+ Share a photo or record of ..." buttons on the Wheel and StoryMap open `share.html?person=Name` (`SHARE_FORM.url` in each file); the page then starts "Who is in it?" with that person.
 
 ## Dates (the "Add a date" page)
 
