@@ -1305,7 +1305,8 @@
       if (state.colorMode === 'branch') {
         Object.keys(BRANCHES).forEach(key => {
           const b = BRANCHES[key];
-          const isActive = state.activeFilter === key || state.multiFilter.has(key);
+          const wholeFamily = !state.activeFilter && !state.multiFilter.size && state.rootAhn === 1;
+          const isActive = wholeFamily || state.activeFilter === key || state.multiFilter.has(key);   // all four lit when the whole family shows
           const btn = document.createElement('button');
           btn.style.cssText = PILL_CSS;
           btn.title = isActive ? `Take the ${b.name} branch off` : `${b.name} branch: ${b.surnames}`;
@@ -1337,7 +1338,7 @@
         Object.keys(COUNTRIES).forEach(key => {
           if (!present.has(key) && !state.countrySel.has(key)) return;
           const c = COUNTRIES[key];
-          const isActive = state.countrySel.has(key);
+          const isActive = state.countrySel.has(key) || !state.countrySel.size;
           const btn = document.createElement('button');
           btn.style.cssText = PILL_CSS;
           btn.innerHTML = isActive ? `<span>${c.label}</span>` : `<span style="width:8px;height:8px;border-radius:999px;background:${c.color};flex-shrink:0"></span><span>${c.label}</span>`;
@@ -1752,7 +1753,7 @@
           ${p.notes ? `
             <div class="pt-3 border-t border-hairline">
               <h3 class="text-[10px] uppercase tracking-widest font-semibold text-muted mb-1.5">Biographical Notes</h3>
-              <p class="text-[13px] text-ink leading-relaxed">${escapeHtml(p.notes)}</p>
+              <p class="text-[13px] text-ink leading-relaxed">${escapeHtml(String(p.notes).replace(/\s*\((?:P\d{3,4}(?:,\s*|\s+and\s+)?)+\)/g, '').replace(/\bP\d{3,4}\b\s*/g, ''))}</p>
             </div>
           ` : ''}
 
