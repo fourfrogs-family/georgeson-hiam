@@ -1231,9 +1231,6 @@
         ttName.textContent = p.name;
         ttDates.textContent = p.lifespan || `Generation ${p.gen}`;
         const pills = [];
-        if (BRANCHES[p.branch]) {
-          pills.push(`<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-parchment border border-hairline text-ink"><span class="w-1.5 h-1.5 rounded-full" style="background:${BRANCHES[p.branch].color}"></span>${p.branch}</span>`);
-        }
         if (p.country && p.country !== 'Unknown') {
           const cObj = COUNTRIES[p.country];
           pills.push(`<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-parchment border border-hairline text-muted"><span class="w-1.5 h-1.5 rounded-full" style="background:${cObj ? cObj.color : '#999'}"></span>${cObj ? cObj.label : p.country}</span>`);
@@ -1403,7 +1400,8 @@
       if (state.rootAhn === 1) { el.classList.add('hidden'); return; }
       const q = ANCESTORS[state.rootAhn];
       const who = !q ? 'this ancestor' : (q.private ? (q.rel || 'a living relative') : q.name);
-      document.getElementById('root-banner-text').innerHTML = `Wheel centred on <strong class="font-semibold text-ink">${escapeHtml(who)}</strong> &bull; Generation ${rootGen()}`;
+      let known = 0; for (const k in ANCESTORS) { if (+k !== state.rootAhn && relOf(+k) !== null) known++; }
+      document.getElementById('root-banner-text').innerHTML = `Now showing only <strong class="font-semibold text-ink">${escapeHtml(who)}</strong> and ${known === 1 ? 'the 1 known ancestor' : 'the ' + known + ' known ancestors'} behind ${q && q.sex === 'F' ? 'her' : q && q.sex === 'M' ? 'him' : 'them'}`;
       el.classList.remove('hidden');
     }
     // Put any ancestor at the centre: their own fan then runs as far back as the Depth setting.
@@ -1461,50 +1459,28 @@
       const motherP = ANCESTORS[motherAhn] || null;
 
       // Helper for nav buttons
-      function navBtnHtml(label, targetAhn, targetP, direction) {
-        if (!targetAhn) {
-          return `<div class="p-2.5 rounded-md border border-hairline/60 bg-parchment/40 text-[11px] text-muted/60">
-            <div class="uppercase tracking-wider text-[9px] font-semibold">${label}</div>
-            <div class="mt-0.5">Root of Chart</div>
-          </div>`;
-        }
-        const isGap = !targetP;
-        const displayName = isGap ? 'Unknown (Research Gap)' : (targetP.private ? 'Private' : targetP.name);
-        const sub = isGap ? `Ahn #${targetAhn}` : (targetP.private ? `Gen ${targetP.gen}` : (targetP.lifespan || `Ahn #${targetAhn}`));
-        return `
-          <button onclick="selectAncestor(${targetAhn}, true)" class="text-left p-2.5 rounded-md border ${isGap ? 'border-dashed border-hairline bg-parchment/50 hover:bg-parchment' : 'border-hairline bg-parchment/30 hover:bg-parchment hover:border-ink/40'} transition-colors w-full group">
-            <div class="flex items-center justify-between text-[9px] uppercase tracking-wider font-semibold text-muted">
-              <span>${label}</span>
-              <span class="group-hover:text-ink">${direction === 'in' ? '&larr; Inward' : 'Outward &rarr;'}</span>
-            </div>
-            <div class="text-xs font-medium text-ink truncate mt-0.5">${escapeHtml(displayName)}</div>
-            <div class="text-[10px] text-muted truncate">${escapeHtml(sub)}</div>
-          </button>
-        `;
+      // One line per relative: a label, then the name as a link. Nobody known there: plain words, no link.
+      function navBtnHtml(label, targetAhn, targetP) {
+        const lab = `<span class="w-14 shrink-0 text-[10px] uppercase tracking-wider font-semibold text-muted" style="display:inline-block;width:3.5rem">${label}</span>`;
+        if (!targetAhn) return '';
+        if (!targetP) return `<div class="flex items-baseline gap-2 py-1">${lab}<span class="text-xs text-muted italic">unknown</span></div>`;
+        const displayName = targetP.private ? 'Private' : targetP.name;
+        const sub = targetP.private ? '' : (targetP.lifespan || '');
+        return `<div class="flex items-baseline gap-2 py-1">${lab}<button onclick="selectAncestor(${targetAhn}, true)" class="min-w-0 text-left text-xs font-semibold text-ink underline decoration-hairline underline-offset-2 hover:decoration-ink truncate">${escapeHtml(displayName)}</button>${sub ? `<span class="shrink-0 text-[10px] text-muted">${escapeHtml(sub)}</span>` : ''}</div>`;
       }
 
       // One navigation block: the line back to the centre, child and parents, and the
       // neighbours in the same generation.
       const navParts = genNavParts(ahn);
       const treeNavHtml = (showChild, showParents) => `
-        <div class="pt-4 border-t border-hairline">
-          <div class="flex items-center justify-between mb-2">
-            <div class="text-[10px] uppercase tracking-widest font-semibold text-muted">Tree Navigation</div>
-            <span class="text-[10px] text-muted">Line back to the centre</span>
-          </div>
-          <div class="flex flex-wrap items-center gap-1 mb-2.5">${navParts.chips}</div>
-          <div class="space-y-2">
-            ${showChild && ahn > 1 ? navBtnHtml('Child (Inward)', childAhn, childP, 'in') : ''}
-            ${showParents ? `<div class="grid grid-cols-2 gap-2">
-              ${navBtnHtml('Father', fatherAhn, fatherP, 'out')}
-              ${navBtnHtml('Mother', motherAhn, motherP, 'out')}
-            </div>` : ''}
-          </div>
-          ${navParts.sameGen}
+        <div class="pt-3 border-t border-hairline">
+          <div class="text-[10px] uppercase tracking-widest font-semibold text-muted mb-1">Family</div>
+          ${showChild && ahn > 1 ? navBtnHtml('Child', childAhn, childP) : ''}
+          ${showParents ? navBtnHtml('Father', fatherAhn, fatherP) + navBtnHtml('Mother', motherAhn, motherP) : ''}
           ${p && ahn > 1 && state.rootAhn === ahn ? `
-            <button onclick="centreWheelOn(1)" class="mt-2.5 w-full px-3 py-2 rounded-md border border-hairline bg-parchment/40 hover:bg-parchment hover:border-ink/40 text-[11px] font-medium text-ink transition-colors">Show the whole family wheel again</button>
+            <button onclick="centreWheelOn(1)" class="mt-1.5 text-[11px] text-muted underline hover:text-ink">Show the whole family wheel again</button>
           ` : (p && ahn > 1 && (fatherP || motherP) ? `
-            <button onclick="centreWheelOn(${ahn})" title="Redraw the wheel with this person in the middle, so their own ancestors fan out" class="mt-2.5 w-full px-3 py-2 rounded-md border border-hairline bg-parchment/40 hover:bg-parchment hover:border-ink/40 text-[11px] font-medium text-ink transition-colors">Centre the wheel on ${p.private ? 'this person' : escapeHtml(p.given ? p.given.split(' ')[0] : p.name)}</button>
+            <button onclick="centreWheelOn(${ahn})" title="Redraw the wheel with this person in the middle, so their own ancestors fan out" class="mt-1.5 text-[11px] text-muted underline hover:text-ink">Centre the wheel on ${escapeHtml((p.given || p.name).split(' ')[0])}</button>
           ` : '')}
         </div>`;
 
@@ -1513,7 +1489,6 @@
         container.innerHTML = `
           <div class="space-y-5">
             <div class="flex flex-wrap items-center gap-1.5">
-              <span class="px-2 py-0.5 rounded bg-parchment border border-hairline text-[11px] font-semibold text-ink">#${ahn}</span>
               <span class="px-2 py-0.5 rounded bg-parchment border border-hairline text-[11px] text-muted">${escapeHtml(getGenerationLabel(gen, ahn % 2 === 0 ? 'M' : 'F'))}</span>
               ${branchObj ? `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium text-white" style="background:${branchObj.color}">${branchObj.name}</span>` : ''}
             </div>
@@ -1537,7 +1512,6 @@
         container.innerHTML = `
           <div class="space-y-5">
             <div class="flex flex-wrap items-center gap-1.5">
-              <span class="px-2 py-0.5 rounded bg-parchment border border-hairline text-[11px] font-semibold text-ink">#${ahn}</span>
               <span class="px-2 py-0.5 rounded bg-parchment border border-hairline text-[11px] text-muted">Generation ${gen}</span>
               ${branchObj ? `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium text-white" style="background:${branchObj.color}">${branchObj.name}</span>` : ''}
             </div>
@@ -1674,7 +1648,6 @@
         <div class="space-y-4">
           <!-- Top Metadata Pills -->
           <div class="flex flex-wrap items-center gap-1.5">
-            <span class="px-2 py-0.5 rounded bg-parchment border border-hairline text-[11px] font-semibold text-ink">#${ahn}</span>
             <span class="px-2 py-0.5 rounded bg-parchment border border-hairline text-[11px] text-muted">${escapeHtml(getGenerationLabel(gen, p.sex))}</span>
             ${branchObj ? `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium text-white" style="background:${branchObj.color}">${branchObj.name}</span>` : ''}
             ${p.country && p.country !== 'Unknown' ? `<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-parchment border border-hairline text-[11px] text-ink"><span class="w-2 h-2 rounded-full" style="background:${cObj.color}"></span>${escapeHtml(cObj.label)}</span>` : ''}
@@ -1698,7 +1671,7 @@
             <h2 class="font-serif text-2xl font-semibold text-ink leading-snug">${escapeHtml(p.name)}</h2>
             ${p.otherNames ? `<div class="text-xs text-muted italic mt-0.5">Also recorded as: ${escapeHtml(p.otherNames)}</div>` : ''}
             ${p.lifespan ? `<div class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-parchment border border-hairline text-xs font-medium text-ink tracking-wide">${escapeHtml(p.lifespan)}</div>` : ''}
-            ${branchObj ? `<div class="text-[11px] text-muted mt-2 tracking-wide">${branchObj.surnames}</div>` : ''}
+            ${p.pid ? `<div class="mt-2"><button type="button" onclick="copyPersonLink('${p.pid}', this)" title="Copy a link that opens the wheel on this person" class="text-[11px] text-muted underline hover:text-ink">Copy link to ${escapeHtml((p.given || p.name).split(' ')[0])}</button></div>` : ''}
           </div>
           </div>
 
@@ -2012,9 +1985,19 @@
         applyVisualStates();
         updateRootBanner();
       }
+      const wantPid = (new URLSearchParams(location.search).get('person') || '').toUpperCase();
+      const wantAhn = wantPid ? Object.keys(ANCESTORS).find(k => !ANCESTORS[k].private && String(ANCESTORS[k].pid || '').toUpperCase() === wantPid) : null;
       syncSectionLinks();
       fitChartToViewport(false);
+      if (wantAhn) { if (isOnWheel(+wantAhn)) selectAncestor(+wantAhn, true); else centreWheelOn(+wantAhn); }
     });
+    // A link that opens the wheel with this person's card showing.
+    window.copyPersonLink = function (pid, btn) {
+      const url = location.origin + location.pathname + '?person=' + pid;
+      const done = () => { const was = btn.textContent; btn.textContent = 'Link copied'; setTimeout(() => { btn.textContent = was; }, 1600); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, () => window.prompt('Copy this link', url));
+      else window.prompt('Copy this link', url);
+    };
   </script>
 
   <!-- Share a photo or record: one dialog for the whole site. Set SHARE_FORM.url when the form exists. -->
