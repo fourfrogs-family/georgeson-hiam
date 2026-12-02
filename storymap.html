@@ -257,6 +257,22 @@
       .site-nav-spacer { display: block; flex: none; width: 366px; height: 38px; }
     }
   </style>
+  <style>
+    /* ---- phones ---- */
+    @media (max-width: 640px) {
+      body { height: 100dvh !important; }
+      .branch-tab { padding: 5px 8px !important; font-size: 11px !important; gap: 4px !important; }
+      div:has(> .branch-tab) { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+      div:has(> .branch-tab)::-webkit-scrollbar { display: none; }
+      .branch-tab { flex: none !important; }
+      #tl-bar .tlb-right { flex-wrap: wrap !important; gap: 8px !important; }
+      #tl-bar .tlb-right > .tlb-switch { flex: 1 1 calc(50% - 4px); min-width: 0; white-space: nowrap; }
+      #photo-lightbox { padding: 0 !important; }
+      #photo-lightbox > div { height: 100dvh; max-height: 100dvh !important; max-width: none !important; border-radius: 0 !important; border: 0 !important; }
+      #photo-lightbox .zoom-box { min-height: 0 !important; flex: 1 1 0 !important; padding: 6px !important; }
+      #lightbox-img:not(.is-zoomed) { max-height: 100% !important; }
+    }
+  </style>
 </head>
 <body class="h-screen flex flex-col overflow-hidden">
 
