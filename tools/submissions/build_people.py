@@ -1,8 +1,8 @@
-"""Refresh the list of names that share.html suggests under "Who is in it?".
+"""Refresh the names and places that share.html and add-date.html suggest.
 
-Reads the public (non-private) people from wheel.html and rewrites the block
-between PEOPLE-START and PEOPLE-END in share.html. Run from the repo root
-after the Wheel gains or renames people:
+Reads the public (non-private) people and the places from wheel.html and
+rewrites the PEOPLE and PLACES blocks in each page. Run from the repo root
+after the Wheel gains or renames people or places:
 
     python3 -I tools/submissions/build_people.py
 """
@@ -22,10 +22,24 @@ for a in ancestors.values():
                  a.get('otherNames') or '', a.get('gen') or 99])
 rows.sort(key=lambda r: (r[5], r[1]))
 
-block = '/*PEOPLE-START*/' + json.dumps(rows, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + '/*PEOPLE-END*/'
-page = open('share.html', encoding='utf-8').read()
-new, n = re.subn(r'/\*PEOPLE-START\*/.*?/\*PEOPLE-END\*/', lambda m: block, page, flags=re.S)
-if n != 1:
-    sys.exit('share.html: expected exactly one PEOPLE block, found %d' % n)
-open('share.html', 'w', encoding='utf-8').write(new)
-print('share.html: %d people' % len(rows))
+m = re.search(r'const PLACES\s*=\s*', wheel)
+places_raw, _ = json.JSONDecoder().raw_decode(wheel[m.end():])
+places = sorted([[k, v['n']] for k, v in places_raw.items() if v.get('n')], key=lambda r: r[1])
+
+
+def js(data):
+    return json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+
+
+for name in ('share.html', 'add-date.html'):
+    try:
+        page = open(name, encoding='utf-8').read()
+    except FileNotFoundError:
+        continue
+    for tag, data in (('PEOPLE', rows), ('PLACES', places)):
+        block = '/*%s-START*/%s/*%s-END*/' % (tag, js(data), tag)
+        page, n = re.subn(r'/\*%s-START\*/.*?/\*%s-END\*/' % (tag, tag), lambda m: block, page, flags=re.S)
+        if n != 1:
+            sys.exit('%s: expected exactly one %s block, found %d' % (name, tag, n))
+    open(name, 'w', encoding='utf-8').write(page)
+    print('%s: %d people, %d places' % (name, len(rows), len(places)))

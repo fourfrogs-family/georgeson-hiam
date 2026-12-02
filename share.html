@@ -51,8 +51,8 @@
 
   .tick input { width:24px; height:24px; margin:0; accent-color:var(--ink); flex:none; }
   .tick { display:flex; align-items:flex-start; gap:12px; padding:14px; border:1.5px solid #BDB5A6; border-radius:14px; background:#fff; font:500 18px/1.4 Inter,sans-serif; cursor:pointer; }
-  #sugg { margin-top:10px; }
-  #sugg .lab, #tags .lab { display:block; margin:0 0 6px; font:600 15px Inter,sans-serif; color:var(--muted); }
+  #sugg, .sgbox { margin-top:10px; }
+  #sugg .lab, .sgbox .lab, #tags .lab { display:block; margin:0 0 6px; font:600 15px Inter,sans-serif; color:var(--muted); }
   .sg { display:flex; align-items:center; gap:12px; width:100%; min-height:56px; margin:0 0 8px; padding:10px 14px; border:1.5px solid #BDB5A6; border-radius:12px; background:#fff; color:var(--ink); text-align:left; font:600 17px/1.3 Inter,sans-serif; cursor:pointer; }
   .sg:hover, .sg:focus-visible { border-color:var(--ink); outline:none; box-shadow:inset 0 0 0 1px var(--ink); }
   .sg i, .tag i { width:12px; height:12px; border-radius:999px; background:var(--c, #9AA19C); flex:none; }
@@ -105,7 +105,7 @@
       <div class="step">
         <label for="file" id="file-lab">1. Choose the photos or documents</label>
         <span class="hint">Photos from your phone, scans, or PDFs. You can add several that belong together, such as the front and back of one photo.</span>
-        <input type="file" id="file" multiple accept="image/*,application/pdf,.heic,.heif,.tif,.tiff" aria-describedby="file-err" />
+        <input type="file" id="file" multiple accept="image/*,application/pdf" aria-describedby="file-err" />
         <button type="button" class="big" id="pick">Choose photos or files</button>
         <div id="picked" hidden></div>
         <span class="err" id="file-err" role="alert" hidden></span>
@@ -128,7 +128,8 @@
       <div class="step">
         <label for="where">4. Where?</label>
         <span class="hint">A town, a farm, a church, whatever you know.</span>
-        <input type="text" id="where" maxlength="300" />
+        <input type="text" id="where" maxlength="250" autocomplete="off" />
+        <div id="psugg" class="sgbox" aria-live="polite" hidden></div>
       </div>
 
       <div class="step">
@@ -263,6 +264,28 @@
     if (!keep.length) return text;
     return text + '\n[On the Wheel: ' + keep.map(function (p) { return p[1] + (p[2] ? ' (' + p[2] + ')' : '') + ' ' + p[0]; }).join('; ') + ']';
   }
+  // ---- Place suggestions under "Where?" (places already on the site)
+  var PLACES = /*PLACES-START*/[["BALE_ND","Bale Township (Ransom Co., North Dakota)"],["BERGEN_DOUGLAS","Belle River Twp. (Osakis) (Douglas Co., Minnesota)"],["MCLEOD","Bergen / Hale Twp., McLeod Co. (McLeod Co., Minnesota)"],["BERLIN_CHARLOTTENBURG","Berlin-Charlottenburg (Charlottenburg, Charlottenburg-Wilmersdorf, Berlin)"],["FRIEDENAU","Berlin-Friedenau (Friedenau, Tempelhof-Schöneberg, Berlin)"],["BEROUN_MN","Beroun (Pine Co., Minnesota)"],["BETHEL_VT","Bethel (Windsor Co., Vermont)"],["BOLTON_CT","Bolton (Tolland Co., Connecticut)"],["BORGUND_AAL","Borgund (Ålesund) (Ålesund, Møre og Romsdal)"],["BRAINTREE_ESSEX","Braintree, Essex"],["BROOKFIELD_VT","Brookfield (Orange Co., Vermont)"],["CARVER","Carver County (Waconia) (Carver Co., Minnesota)"],["CENTERVILLE_NY","Centerville (Allegany Co., New York)"],["CENTRALIA_WA","Centralia (Lewis Co., Washington)"],["CHARLES_CITY","Charles City area (Floyd Co., Iowa)"],["CHICAGO","Chicago (Cook Co., Illinois)"],["CLAY_MN","Clay County (Moorhead) (Moorhead, Clay Co., Minnesota)"],["CLAYDON","Claydon, Oxfordshire"],["DAMME","Damme (near Prenzlau) (Damme, Grünow (Amt Gramzow), Uckermark, Brandenburg)"],["DAVIK","Davik / Rugsund (Bremanger, Vestland)"],["DELAWARE_IA","Delaware County (Delaware Co., Iowa)"],["DEVILS_LAKE","Devils Lake (Ramsey Co., North Dakota)"],["DICK_CEM","Dick Cemetery, near Englevale (Ransom Co., North Dakota)"],["DOYON","Doyon / Bartlett Twp. (Ramsey Co., North Dakota)"],["ENGLEVALE","Englevale / Hanson Twp. (Ransom Co., North Dakota)"],["EPPING","Epping, Essex"],["FARMINGTON_CT","Farmington / Southington (Hartford Co., Connecticut)"],["SPANAWAY","Fir Lane Memorial Park, Spanaway (Pierce Co., Washington)"],["FITCHBURG","Fitchburg (Worcester Co., Massachusetts)"],["FREDERSDORF_UM","Fredersdorf (near Zichow) (Fredersdorf, Zichow (Amt Gramzow), Uckermark, Brandenburg)"],["FREEMAN_WI","Freeman Township (Ferryville) (Crawford Co., Wisconsin)"],["GAR_CEM_DL","G.A.R. Cemetery, Devils Lake (Devils Lake, Ramsey Co., North Dakota)"],["GERMANY","Germany (place unknown) (Germany)"],["GLENCOE","Glencoe (McLeod Co., Minnesota)"],["GOL","Gol (Gol, Buskerud)"],["GUILFORD_CT","Guilford (New Haven Co., Connecticut)"],["HADDAM","Haddam (Middlesex Co., Connecticut)"],["HAFSLO","Hafslo (Luster, Vestland)"],["HAMBURG","Hamburg (Hamburg, Germany)"],["HELEN_MCLEOD","Helen Township (McLeod Co., Minnesota (around Glencoe))"],["HEMSEDAL","Hemsedal church (Nes parish) (Hemsedal, Buskerud)"],["HERMOSA","Hermosa (Custer Co., South Dakota)"],["HILLSIDE_CEM_MH","Hillside Cemetery (Hillside Cemetery, 1280 10 Ave SW, Medicine Hat, Alberta)"],["HOLMDEL","Holmdel (Monmouth Co., New Jersey)"],["HOLMEDAL","Holmedal, Värmland (Holmedal, Årjäng, Värmland)"],["HOYUM","Høyum farm, Luster (Luster, Vestland)"],["IOLA","Iola (Waupaca Co., Wisconsin)"],["IRELAND","Ireland (county unknown) (Ireland)"],["JANOWO_KROBEN","Janowo, Kreis Kröben (Janowo, Gmina Jutrosin, Rawicz County, Greater Poland)"],["JIMRAMOV","Jimramov, Moravia (Jimramov, Žďár nad Sázavou district)"],["KARLEBY_FALSTER","Karleby, Falster (Guldborgsund, Region Zealand)"],["KULEN","Kulen farm, Vågsøy (Vågsøy, Kinn, Vestland)"],["LACROSSE","La Crosse (La Crosse Co., Wisconsin)"],["BREGNINGE_LOL","Laagerup, Bregninge parish, Lolland (Bregninge (near Sakskøbing), Guldborgsund, Region Zealand)"],["LANCASTER_MA","Lancaster (Worcester Co., Massachusetts)"],["LANESBORO","Lanesboro (Fillmore Co., Minnesota)"],["LEIRMO","Leirmo farm, Gaupne (Gaupne, Luster, Vestland)"],["LIBLIN","Liblín (Liblín, Rokycany district)"],["LISBON_ND","Lisbon (Ransom Co., North Dakota)"],["LONG_PRAIRIE","Long Prairie (Todd Co., Minnesota)"],["LUSTER","Luster (Luster, Vestland)"],["MEDICINE_HAT","Medicine Hat (Medicine Hat, Alberta)"],["MESSING","Messing, Essex"],["MIDGAARD","Midgaard farm, Vågsøy (Vågsøy, Kinn, Vestland)"],["MILWAUKEE","Milwaukee (Milwaukee Co., Wisconsin)"],["MINNEAPOLIS","Minneapolis (Hennepin Co., Minnesota)"],["MOLDREM","Moldrem farm, Utvik (Innvik) (Utvik, Stryn, Vestland)"],["COON_RAPIDS","Morningside Memorial Gardens, Coon Rapids (Anoka Co., Minnesota)"],["MORKRI","Mørkri farm (Mørkridsdalen), Luster (Mørkridsdalen near Skjolden, Luster, Vestland)"],["NES_HALLINGDAL","Nes i Hallingdal (Nesbyen, Buskerud)"],["NEW_YORK","New York City (New York)"],["NEWBURY_VT","Newbury (Orange Co., Vermont)"],["NORWICH_CT","Norwich (New London Co., Connecticut)"],["NYSTED","Nysted, Lolland (Guldborgsund, Region Zealand)"],["OAKWOOD_LISBON","Oakwood Cemetery (Oakwood Cemetery, Lisbon, Ransom Co., North Dakota)"],["OUTAGAMIE_WI","Outagamie County (Appleton) (Outagamie Co., Wisconsin)"],["PASADENA","Pasadena (Los Angeles Co., California)"],["POLICE","Police nad Metují (Police nad Metují, Náchod district)"],["PORTAGE_CO_WI","Portage County (Portage Co., Wisconsin (county seat Stevens Point))"],["PUYALLUP","Puyallup (Pierce Co., Washington)"],["QUEBEC","Quebec City (Quebec)"],["KETTINGE_RAAGELUNDE","Raagelunde, Kettinge parish, Lolland (Kettinge (near Nysted), Guldborgsund, Region Zealand)"],["RADNICE","Radnice, Bohemia (Radnice, Rokycany district)"],["RADSTED","Radsted, Lolland (Guldborgsund, Region Zealand)"],["RAMSEY_MN","Ramsey County (Ramsey Co., Minnesota)"],["RAND","Rand farm (Innvik) (Innvik, Stryn, Vestland)"],["RICHLAND_CENTER","Richland Center (Richland Co., Wisconsin)"],["ROCHESTER_MN","Rochester (Olmsted Co., Minnesota)"],["ROSEBURG_OR","Roseburg (Douglas Co., Oregon)"],["RUTLAND_VT","Rutland (Rutland Co., Vermont)"],["SAULT_MI","Sault Ste. Marie (Chippewa Co., Michigan)"],["SELJE","Selje parish (Vågsøy) (Selje / Kinn, Vestland)"],["SHALFORD","Shalford, Essex"],["SHERBURNE_VT","Sherburne (Killington) (Rutland Co., Vermont)"],["SKAAR","Skaar farm, Luster (Luster (Dale), Vestland)"],["ST_PAUL","St. Paul (Ramsey Co., Minnesota)"],["STEVENS_POINT","Stevens Point (Portage Co., Wisconsin)"],["SWEDEN","Sweden (parish unknown) (Sweden)"],["SZKARADOWO","Szkaradowo (Skaradowo) (Szkaradowo, Gmina Jutrosin, Rawicz County, Greater Poland)"],["SONDER_ALSLEV","Sønder Alslev, Falster (Guldborgsund, Region Zealand)"],["BUENA_VISTA_WI","Town of Buena Vista, Portage Co. (Buena Vista, Portage Co., Wisconsin)"],["HELVETIA_WI","Town of Helvetia (RFD Manawa) (Waupaca Co., Wisconsin)"],["ST_LAWRENCE_WI","Town of St. Lawrence (Ogdensburg) (Waupaca Co., Wisconsin)"],["STERLING_VERNON","Town of Sterling (Vernon Co., Wisconsin)"],["WAUPACA_TOWN","Town of Waupaca (farm 4 mi north of the city) (Waupaca Co., Wisconsin)"],["TULLER_ND","Tuller Township (Ransom Co., North Dakota (north of Lisbon, near Buttzville))"],["VALHALLA_MKE","Valhalla Cemetery, Milwaukee (Valhalla Memorial Park, Milwaukee, Wisconsin)"],["VALLEY_CITY","Valley City (Barnes Co., North Dakota)"],["VECOV","Věcov, Moravia (Věcov, Žďár nad Sázavou district)"],["WACONIA","Waconia (Carver Co., Minnesota)"],["WARTIN","Wartin (Wartin, Casekow, Uckermark, Brandenburg)"],["WATERLOO_IA","Waterloo (Black Hawk Co., Iowa)"],["WAUPACA","Waupaca (Waupaca Co., Wisconsin)"],["WEISSWASSER","Weißwasser (Weißwasser, Saxony)"],["WETHERSFIELD","Wethersfield (Hartford Co., Connecticut)"],["WILLIAMSTOWN_VT","Williamstown (Orange Co., Vermont)"],["WINDHAM_CT","Windham (Windham Co., Connecticut)"],["WINDSOR_CT","Windsor (Hartford Co., Connecticut)"],["LAKETOWN","Zoar Moravian Church, Laketown Twp. (Carver Co., Minnesota)"]]/*PLACES-END*/;
+  var whereIn = $('where'), psugg = $('psugg'), placePick = null;
+  var PINDEX = PLACES.map(function (p) { return { p: p, n: norm(p[1]).split(' ') }; });
+  function suggestPlace() {
+    var q = norm(whereIn.value).split(' ').filter(Boolean);
+    psugg.textContent = '';
+    if (placePick && whereIn.value !== placePick[1]) placePick = null;
+    if (norm(whereIn.value).length < 3 || placePick) { psugg.hidden = true; return; }
+    var hits = PINDEX.filter(function (x) { return has(x.n, q); }).slice(0, 5);
+    if (!hits.length) { psugg.hidden = true; return; }
+    psugg.appendChild(el('span', 'lab', 'Places already on the site. Tap one, or just keep typing:'));
+    hits.forEach(function (h) {
+      var b = el('button', 'sg', h.p[1]); b.type = 'button';
+      b.addEventListener('click', function () { placePick = h.p; whereIn.value = h.p[1]; psugg.hidden = true; psugg.textContent = ''; });
+      psugg.appendChild(b);
+    });
+    psugg.hidden = false;
+  }
+  function whereWithMatch() { var v = whereIn.value.trim(); return placePick && v === placePick[1] ? v + ' [Place: ' + placePick[0] + ']' : v; }
+  whereIn.addEventListener('input', suggestPlace);
+
   // Arriving from a person's page (share.html?person=Name) starts the list with that person.
   try {
     var from = (new URLSearchParams(location.search).get('person') || '').trim().slice(0, 120);
@@ -370,7 +393,7 @@
     if (!files.length) { show('file-err', 'Please choose the photo or document first.'); $('pick').focus(); return; }
     if (!name) { show('name-err', 'Please add your name.'); $('name').focus(); return; }
     var common = {
-      who: whoWithMatches(), when: $('when').value, where: $('where').value,
+      who: whoWithMatches(), when: $('when').value, where: whereWithMatch(),
       note: $('note').value.trim() + ($('credit').checked ? '\n[Credit me by name: yes]' : ''),
       living: $('living').checked ? 'Yes' : '', name: name, contact: $('contact').value,
       okToShow: $('ok').checked, website: $('website').value
@@ -417,7 +440,7 @@
   $('again').addEventListener('click', function () {
     // Keep the sender's name and contact so a second photo is quicker.
     ['who', 'when', 'where', 'note'].forEach(function (id) { $(id).value = ''; });
-    tagged = []; drawTags(); hide('sugg');
+    tagged = []; drawTags(); hide('sugg'); placePick = null; hide('psugg');
     $('ok').checked = false; $('living').checked = false; $('credit').checked = false; fileIn.value = ''; files = []; drawFiles();
     hide('done'); $('formwrap').hidden = false; window.scrollTo(0, 0);
   });
