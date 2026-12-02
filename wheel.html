@@ -163,6 +163,27 @@
     .deeper-plus { cursor: pointer; pointer-events: all; }
     .deeper-plus:hover text { fill: #1E2421; }
   </style>
+  <style>
+    /* ---- phones ---- */
+    @media (max-width: 640px) {
+      body { height: 100dvh !important; }
+      /* a person's page takes the whole screen; Close goes back to the wheel */
+      #dossier-panel { position: fixed !important; inset: 0 !important; height: 100dvh !important; z-index: 60 !important; background: #FBFAF7 !important; }
+      #branch-pills, #legend-items { flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+      #branch-pills::-webkit-scrollbar, #legend-items::-webkit-scrollbar { display: none; }
+      #branch-pills > *, #legend-items > * { flex: none !important; }
+      #branch-pills > button { padding: 5px 8px !important; font-size: 11px !important; gap: 4px !important; }
+      #wh-country-row { flex-wrap: nowrap !important; }
+      #wh-country-row #legend-items { flex: 1; min-width: 0; }
+      #wh-bar-label { display: none !important; }
+      #lightbox-modal { padding: 0 !important; }
+      #lightbox-modal > div { height: 100dvh; max-height: 100dvh !important; border-radius: 0 !important; }
+      #lightbox-modal .zoom-box { max-height: none !important; min-height: 0 !important; flex: 1 1 0 !important; }
+      #lb-img:not(.is-zoomed) { max-height: 100% !important; }
+    }
+    /* touch screens have no hover: the floating name card only gets in the way */
+    @media (hover: none) { #chart-tooltip { display: none !important; } }
+  </style>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden bg-parchment text-ink">
 
