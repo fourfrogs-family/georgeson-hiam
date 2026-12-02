@@ -130,7 +130,7 @@
       <div class="step">
         <label for="note">5. Anything else? <span class="opt">(if you like)</span></label>
         <span class="hint">The story behind it, who had it, what is written on the back.</span>
-        <textarea id="note" maxlength="4000"></textarea>
+        <textarea id="note" maxlength="3900"></textarea>
       </div>
 
       <div class="step">
@@ -147,9 +147,10 @@
 
       <fieldset class="step">
         <legend>8. Sharing</legend>
-        <span class="hint">Tick what applies. Leave both empty if you are not sure.</span>
+        <span class="hint">Tick what applies. Leave them empty if you are not sure.</span>
         <label class="tick"><input type="checkbox" id="ok" /><span>It is fine to show this on the family site.</span></label>
         <label class="tick" style="margin-top:10px"><input type="checkbox" id="living" /><span>Someone in it is still living.</span></label>
+        <label class="tick" style="margin-top:10px"><input type="checkbox" id="credit" /><span>Credit me by name as the person who shared it.</span></label>
       </fieldset>
 
       <div class="trap" aria-hidden="true"><label>Leave this empty <input type="text" id="website" tabindex="-1" autocomplete="off" /></label></div>
@@ -257,6 +258,15 @@
     if (!keep.length) return text;
     return text + '\n[On the Wheel: ' + keep.map(function (p) { return p[1] + (p[2] ? ' (' + p[2] + ')' : '') + ' ' + p[0]; }).join('; ') + ']';
   }
+  // Arriving from a person's page (share.html?person=Name) starts the list with that person.
+  try {
+    var from = (new URLSearchParams(location.search).get('person') || '').trim().slice(0, 120);
+    if (from) {
+      who.value = from + ', ';
+      var same = PEOPLE.filter(function (p) { return p[1] === from; });
+      if (same.length === 1) { tagged.push(same[0]); drawTags(); }
+    }
+  } catch (e) {}
   who.addEventListener('input', suggest);
   who.addEventListener('click', suggest);
 
@@ -317,7 +327,7 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           fileName: chosen.name, data: data,
-          who: whoWithMatches(), when: $('when').value, where: $('where').value, note: $('note').value,
+          who: whoWithMatches(), when: $('when').value, where: $('where').value, note: $('note').value.trim() + ($('credit').checked ? '\n[Credit me by name: yes]' : ''),
           living: $('living').checked ? 'Yes' : '', name: name, contact: $('contact').value,
           okToShow: $('ok').checked, website: $('website').value
         })
@@ -349,7 +359,7 @@
     // Keep the sender's name and contact so a second photo is quicker.
     ['who', 'when', 'where', 'note'].forEach(function (id) { $(id).value = ''; });
     tagged = []; drawTags(); hide('sugg');
-    $('ok').checked = false; $('living').checked = false; fileIn.value = ''; chosen = null;
+    $('ok').checked = false; $('living').checked = false; $('credit').checked = false; fileIn.value = ''; chosen = null;
     hide('picked'); $('pick').textContent = 'Choose a photo or file';
     hide('done'); $('formwrap').hidden = false; window.scrollTo(0, 0);
   });

@@ -22,3 +22,18 @@ Under "Who is in it?" the page suggests people from the Wheel as a cousin types 
 The list is a copy held inside `share.html`. After the Wheel gains or renames people, refresh it from the repo root:
 
     python3 -I tools/submissions/build_people.py
+
+## Accepting a submission
+
+Nothing is automatic. Halley marks rows Accepted in the review sheet; a chat then drafts the title, caption and attachment for each, she approves the wording, and `accept.py` does the mechanical part (see the notes at the top of that file):
+
+    python3 -I tools/submissions/accept.py decisions.json --dry-run
+    python3 -I tools/submissions/accept.py decisions.json
+
+It converts the file to JPEG, strips camera data (including GPS), names it like the other images, adds it to the person on the Wheel with `"shared": true`, and writes `accept_report.json` with the Master Sheet Images row and What's new lines. It refuses rows without the "fine to show" tick, and rows with living people that Halley has not cleared.
+
+The cousin's "Credit me by name" tick arrives at the end of the "Their note" cell as `[Credit me by name: yes]`.
+
+`apply_wheel_shared.py` is a one-time change to `wheel.html` that lists shared items in their own "Shared by family" section. Run it once, before the first accepted item is published, then delete it.
+
+The Wheel and StoryMap already hold hidden "+ Share a photo or record of ..." buttons (`SHARE_FORM.url`, empty). To switch them on, set it to `share.html?person={person}`; the page then starts "Who is in it?" with that person.
