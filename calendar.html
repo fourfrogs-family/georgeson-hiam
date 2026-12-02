@@ -43,7 +43,7 @@
   .dots { display:flex; flex-wrap:wrap; align-items:center; gap:3px; }
   .dots i { width:9px; height:9px; border-radius:999px; background:var(--c); display:inline-block; }
   .dots b { font:600 11px Inter,sans-serif; color:var(--muted); margin-left:2px; }
-  aside h2 { margin:0 0 4px; font:700 26px 'Playfair Display',Georgia,serif; }
+  aside h2 { margin:0 0 14px; font:700 26px 'Playfair Display',Georgia,serif; }
   aside .sub { font:400 13px Inter,sans-serif; color:var(--muted); margin-bottom:14px; }
   .ev { border:1px solid var(--hair); border-left:6px solid var(--c); border-radius:14px; background:#fff; padding:14px 16px; margin-bottom:12px; }
   .ev .k { font:600 11px Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--c); }
@@ -84,7 +84,7 @@
     <span class="site-tab is-current" aria-current="page">Calendar</span>
   </nav>
 </header>
-<div class="bar"><span class="seg" role="group" aria-label="View"><button class="segb on" id="v-cal">Day by day</button><button class="segb" id="v-yrs">Year by year</button></span><span class="lab" style="margin-left:10px">Branches</span><span id="pills"></span></div>
+<div class="bar"><span class="seg" role="group" aria-label="View"><button class="segb on" id="v-cal">Day by day</button><button class="segb" id="v-yrs">Year by year</button></span><span id="pills" role="group" aria-label="Branches" style="margin-left:6px"></span></div>
 <section id="years" aria-label="Every dated event, oldest first" hidden>
   <div class="yhead"><h1>Year by year</h1><div class="sub" id="yrs-sub"></div><div id="yrs-jump" class="yjump"></div></div>
   <div id="yrs-list"></div>
@@ -168,7 +168,7 @@ function nearest(m, d) {
 function renderDay() {
   const ev = onDay(state.m, state.d);
   document.getElementById('day-title').textContent = `${state.d} ${MN[state.m - 1]}`;
-  document.getElementById('day-sub').textContent = ev.length ? `${ev.length} ${ev.length === 1 ? 'thing' : 'things'} happened in the family on this day` : 'On this day in the family';
+  document.getElementById('day-sub').style.display = 'none';
   const box = document.getElementById('day-list');
   if (!ev.length) {
     const n = nearest(state.m, state.d);
