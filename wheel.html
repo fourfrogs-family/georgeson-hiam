@@ -568,8 +568,8 @@
     }
     function shownGen() {
       if (state.depthPickedFor === state.rootAhn) return state.maxGen;
-      if (state.rootAhn > 1 && knownDepthAbove(state.rootAhn) < 1) return Math.min(state.maxGen, 3);
-      if (state.rootAhn > 1 && knownDepthAbove(state.rootAhn) < 3) return Math.min(state.maxGen, 4);
+      // a re-centred fan stops one ring past the last recorded generation (never fewer than three rings)
+      if (state.rootAhn > 1) return Math.min(state.maxGen, Math.max(3, knownDepthAbove(state.rootAhn) + 2));
       return state.maxGen;
     }
     function isOnWheel(ahn) {
