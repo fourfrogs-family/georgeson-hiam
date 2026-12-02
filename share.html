@@ -135,7 +135,7 @@
       <div class="step">
         <label for="note">5. Anything else? <span class="opt">(if you like)</span></label>
         <span class="hint">The story behind it, who had it, what is written on the back.</span>
-        <textarea id="note" maxlength="3900"></textarea>
+        <textarea id="note" maxlength="3850"></textarea>
       </div>
 
       <div class="step">
@@ -155,6 +155,7 @@
         <span class="hint">Tick what applies. Leave them empty if you are not sure.</span>
         <label class="tick"><input type="checkbox" id="ok" /><span>It is fine to show this on the family site.</span></label>
         <label class="tick" style="margin-top:10px"><input type="checkbox" id="living" /><span>Someone in it is still living.</span></label>
+        <label class="tick" style="margin-top:10px"><input type="checkbox" id="minor" /><span>A child who is under 18 today is in it.</span></label>
         <label class="tick" style="margin-top:10px"><input type="checkbox" id="credit" /><span>Credit me by name as the person who shared it.</span></label>
       </fieldset>
 
@@ -395,7 +396,7 @@
     if (!name) { show('name-err', 'Please add your name.'); $('name').focus(); return; }
     var common = {
       who: whoWithMatches(), when: $('when').value, where: whereWithMatch(),
-      note: $('note').value.trim() + ($('credit').checked ? '\n[Credit me by name: yes]' : ''),
+      note: $('note').value.trim() + ($('minor').checked ? '\n[Child under 18 in it: yes]' : '') + ($('credit').checked ? '\n[Credit me by name: yes]' : ''),
       living: $('living').checked ? 'Yes' : '', name: name, contact: $('contact').value,
       okToShow: $('ok').checked, website: $('website').value
     };
@@ -442,7 +443,7 @@
     // Keep the sender's name and contact so a second photo is quicker.
     ['who', 'when', 'where', 'note'].forEach(function (id) { $(id).value = ''; });
     tagged = []; drawTags(); hide('sugg'); placePick = null; hide('psugg');
-    $('ok').checked = false; $('living').checked = false; $('credit').checked = false; fileIn.value = ''; files = []; drawFiles();
+    $('ok').checked = false; $('living').checked = false; $('credit').checked = false; $('minor').checked = false; fileIn.value = ''; files = []; drawFiles();
     hide('done'); $('formwrap').hidden = false; window.scrollTo(0, 0);
   });
 })();
