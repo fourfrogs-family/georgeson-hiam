@@ -1317,7 +1317,7 @@
           }
         }
         Object.keys(COUNTRIES).forEach(key => {
-          if (!present.has(key) && key !== 'England') return;
+          if (!present.has(key) && !state.countrySel.has(key)) return;
           const c = COUNTRIES[key];
           const isActive = state.countrySel.has(key);
           const btn = document.createElement('button');
@@ -1764,7 +1764,7 @@
           ${imagesHtml}
 
           <div class="pt-3 border-t border-hairline">
-            <button type="button" onclick="openShare({ person: ANCESTORS[${ahn}].name, branch: getBranchForSlot(${ahn}) })" style="border:1px dashed #B9B1A2;background:transparent;border-radius:999px;padding:5px 12px;font:600 11px Inter,system-ui,sans-serif;color:#1E2421;cursor:pointer;white-space:nowrap" title="Send a photo or record of this person">+ Share a photo or record of ${escapeHtml(p.given ? p.given.split(' ')[0] : p.name)}</button>
+            <button type="button" class="share-open-btn" onclick="openShare({ person: ANCESTORS[${ahn}].name, branch: getBranchForSlot(${ahn}) })" style="border:1px dashed #B9B1A2;background:transparent;border-radius:999px;padding:5px 12px;font:600 11px Inter,system-ui,sans-serif;color:#1E2421;cursor:pointer;white-space:nowrap" title="Send a photo or record of this person">+ Share a photo or record of ${escapeHtml(p.given ? p.given.split(' ')[0] : p.name)}</button>
           </div>
 
           <!-- Deeper Documented Lineage (Gen 8+) -->
@@ -2044,6 +2044,7 @@
     // The upload form. Paste the form's link here; {branch}, {line} and {person} are filled in
     // (for a Google Forms pre-filled link, put them where the pre-filled answers go).
     window.SHARE_FORM = { url: '' };
+    if (!window.SHARE_FORM.url) document.head.insertAdjacentHTML('beforeend', '<style>.share-open-btn{display:none !important}</style>'); // sharing buttons stay hidden until the form exists
     window.openShare = function (ctx) {
       ctx = ctx || {};
       const bits = [ctx.person, ctx.line && ctx.line !== ctx.branch ? ctx.line + ' line' : '', ctx.branch ? ctx.branch + ' branch' : ''].filter(Boolean);
