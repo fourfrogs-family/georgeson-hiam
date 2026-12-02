@@ -261,10 +261,12 @@
     /* ---- phones ---- */
     @media (max-width: 640px) {
       body { height: 100dvh !important; }
-      .branch-tab { padding: 5px 8px !important; font-size: 11px !important; gap: 4px !important; }
+      .branch-tab, #all-branches-tab { padding: 5px 8px !important; font-size: 11px !important; gap: 4px !important; white-space: nowrap; justify-content: center; }
+      .pl-long { display: none; }
+      #tl-bar .tlb-row.tlb-lines .tlb-label { flex: 0 0 100%; padding-top: 0; }
       div:has(> .branch-tab) { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
       div:has(> .branch-tab)::-webkit-scrollbar { display: none; }
-      .branch-tab { flex: none !important; }
+      .branch-tab, #all-branches-tab { flex: 1 0 auto !important; }
       #tl-bar .tlb-right { flex-wrap: wrap !important; gap: 8px !important; }
       #tl-bar .tlb-right > .tlb-switch { flex: 1 1 calc(50% - 4px); min-width: 0; white-space: nowrap; }
       #photo-lightbox { padding: 0 !important; }
@@ -301,7 +303,7 @@
 
     <!-- 4-Branch Collection Switcher -->
     <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Grandparent Branches">
-      <button type="button" id="all-branches-tab" title="Show all four branches on the Timeline" class="hidden px-3 py-1.5 rounded-full text-xs font-semibold transition flex items-center gap-1.5 border">All branches</button>
+      <button type="button" id="all-branches-tab" title="Show all four branches on the Timeline" class="hidden px-3 py-1.5 rounded-full text-xs font-semibold transition flex items-center gap-1.5 border whitespace-nowrap">All<span class="pl-long">&nbsp;branches</span></button>
       <button type="button" data-branch="georgeson" class="branch-tab px-3 py-1.5 rounded-full text-xs font-semibold transition flex items-center gap-1.5 border">
         <span class="w-2 h-2 rounded-full bg-georgeson"></span>
         <span>Georgeson</span>
@@ -503,7 +505,6 @@
           <input type="text" id="tl-search-input" placeholder="Search places, ancestors, years..." class="px-3 py-1.5 text-xs bg-white border border-hairline rounded-lg focus:outline-none focus:border-ink text-ink placeholder:text-inkMuted" />
           <span id="tl-count-badge">0 milestones</span>
           <button type="button" id="tl-docs-badge" title="Open the gallery of these documents and photos" class="hidden">0 documents</button>
-          <button type="button" id="share-tl-btn" class="share-open-btn" style="border:1px dashed #B9B1A2;background:transparent;border-radius:999px;padding:5px 12px;font:600 11px Inter,system-ui,sans-serif;color:#1E2421;cursor:pointer;white-space:nowrap" title="Send a photo or record for these families">+ Share a photo or record</button>
         <div class="tlb-right">
         <label class="tlb-switch">
           <input type="checkbox" id="tl-history-toggle" checked class="sr-only peer" />
@@ -537,7 +538,11 @@
             Every dated era and migration for this grandparent branch, interleaved with regional history. Click <a id="tl-open-map" href="storymap.html" class="font-semibold underline decoration-dotted hover:text-ink">Locate on Map &rarr;</a> on any entry to open that place on its line's StoryMap.
           </p>
         </div>
-        <div id="timeline-content" class="relative pb-16"></div>
+        <div id="timeline-content" class="relative pb-8"></div>
+        <div class="text-center pb-16">
+          <p class="text-xs sm:text-sm text-inkMuted mb-3">Have a photo or record that belongs on this timeline?</p>
+          <button type="button" id="share-tl-btn" class="share-open-btn" style="border:1px dashed #B9B1A2;background:#fff;border-radius:999px;padding:9px 18px;font:600 13px Inter,system-ui,sans-serif;color:#1E2421;cursor:pointer;white-space:nowrap" title="Send a photo or record for these families">+ Share a photo or record</button>
+        </div>
       </div>
     </div>
   </section>
