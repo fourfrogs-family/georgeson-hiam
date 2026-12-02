@@ -322,22 +322,29 @@
           </div>
           <div id="line-filters" class="flex flex-wrap gap-1.5"></div>
           <div id="line-key" class="hidden mt-2 flex items-center gap-2 text-[10px] text-inkMuted"></div>
-          <div class="mt-2"><button type="button" id="line-people-btn" title="See these people on the family wheel" style="border:1px solid #1E2421;background:#fff;border-radius:999px;padding:5px 12px;font:600 11px Inter,system-ui,sans-serif;color:#1E2421;cursor:pointer;white-space:nowrap;margin-right:6px"></button><button type="button" id="line-docs-btn" style="border:1px solid #1E2421;background:#1E2421;border-radius:999px;padding:5px 12px;font:600 11px Inter,system-ui,sans-serif;color:#fff;cursor:pointer;white-space:nowrap;margin-right:6px" title="See every document and photo for this family line">Documents &amp; photos</button><button type="button" id="share-line-btn" class="share-open-btn" style="border:1px dashed #B9B1A2;background:transparent;border-radius:999px;padding:5px 12px;font:600 11px Inter,system-ui,sans-serif;color:#1E2421;cursor:pointer;white-space:nowrap" title="Send a photo or record for this family line">+ Share a photo or record</button><label id="sm-lore-switch" title="Show family stories as gold book badges on the map" style="display:none;align-items:center;gap:7px;cursor:pointer;user-select:none;vertical-align:middle;font:600 11px Inter,system-ui,sans-serif;color:#1E2421;white-space:nowrap"><input type="checkbox" id="sm-lore-toggle" checked class="sr-only peer" /><span class="w-7 h-4 bg-hairline rounded-full peer-checked:bg-[#C99A2E] relative transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:after:translate-x-3" style="display:inline-block"></span><span>Family lore</span></label></div>
+          <div class="mt-2"><button type="button" id="line-people-btn" title="See these people on the family wheel" style="border:1px solid #1E2421;background:#fff;border-radius:999px;padding:5px 12px;font:600 11px Inter,system-ui,sans-serif;color:#1E2421;cursor:pointer;white-space:nowrap;margin-right:6px"></button><button type="button" id="line-docs-btn" style="border:1px solid #1E2421;background:#1E2421;border-radius:999px;padding:5px 12px;font:600 11px Inter,system-ui,sans-serif;color:#fff;cursor:pointer;white-space:nowrap;margin-right:6px" title="See every document and photo for this family line">Documents &amp; photos</button><button type="button" id="share-line-btn" class="share-open-btn" style="border:1px dashed #B9B1A2;background:transparent;border-radius:999px;padding:5px 12px;font:600 11px Inter,system-ui,sans-serif;color:#1E2421;cursor:pointer;white-space:nowrap" title="Send a photo or record for this family line">+ Share a photo or record</button></div>
         </div>
 
-        <div class="flex items-center justify-between pt-1">
+        <div class="flex items-center justify-between gap-3 pt-1">
           <label class="inline-flex items-center gap-2 cursor-pointer select-none">
             <input type="checkbox" id="scroll-sync-toggle" checked class="sr-only peer" />
             <div class="w-9 h-5 bg-[#D5CFC3] rounded-full peer peer-checked:bg-branch relative transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:shadow-sm after:transition-all peer-checked:after:translate-x-4"></div>
             <span class="text-xs font-medium text-inkMuted">Sync Map to Scroll<strong id="scroll-sync-state" class="sr-only">On</strong></span>
           </label>
+          <label id="sm-lore-switch" title="Show family stories as gold book badges on the map" class="items-center gap-2 cursor-pointer select-none" style="display:none">
+            <input type="checkbox" id="sm-lore-toggle" checked class="sr-only peer" />
+            <div class="w-9 h-5 bg-[#D5CFC3] rounded-full peer peer-checked:bg-branch relative transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:shadow-sm after:transition-all peer-checked:after:translate-x-4"></div>
+            <span class="text-xs font-medium text-inkMuted">Family lore</span>
+          </label>
 
-          <button type="button" id="legend-toggle-btn" class="text-xs font-medium text-branch hover:underline flex items-center gap-1" aria-expanded="false">Legend</button>
+          <div class="flex flex-col items-end gap-1 shrink-0">
+            <button type="button" id="legend-toggle-btn" class="text-xs font-medium text-branch hover:underline flex items-center gap-1" aria-expanded="false">Legend</button>
 
-          <button type="button" id="reset-overview-btn" class="text-xs font-medium text-branch hover:underline flex items-center gap-1">
+            <button type="button" id="reset-overview-btn" class="text-xs font-medium text-branch hover:underline flex items-center gap-1">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
             Reset Framing
           </button>
+          </div>
         </div>
       </div>
 
@@ -2418,7 +2425,7 @@
 
     // Frame the whole of the active line: every stop on both sides in view, both panes
     // at one zoom, so an ocean crossing is drawn between two points that are on screen.
-    function refitToActiveLine(glide) {
+    function refitToActiveLine(glide, secs) {
       state.multiFrame = 'wide';
       const pts = activeLinePoints();
       if (!pts.length) return;
@@ -2439,7 +2446,7 @@
         if (euB) europeMap.setView(euB.getCenter(), z, { animate: false });
         renderAtlanticBridge();
       } else {
-        if (glide === true) map.flyToBounds(L.latLngBounds(pts), { paddingTopLeft: [22, 22], paddingBottomRight: [22, 84], maxZoom: 6.4, duration: 1.1 });
+        if (glide === true) map.flyToBounds(L.latLngBounds(pts), { paddingTopLeft: [22, 22], paddingBottomRight: [22, 84], maxZoom: 6.4, duration: secs || 1.1 });
         else map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [22, 22], paddingBottomRight: [22, 84], maxZoom: 6.4, animate: false });
       }
     }
@@ -2599,8 +2606,24 @@
           else if (mm.getBounds().pad(-0.05).contains([[hop.fLat, hop.fLng], [hop.tLat, hop.tLng]])) return 0;
         }
       }
+      // before anyone has crossed: come in on the old country, where everything is happening
+      const single = state.mapLayout !== 'compact';
+      const origin = single && pos !== null && pos !== undefined && !crossingNow
+        && route.slice(0, pos + 1).every((st) => ok(st.g) && !isAm(st.g)) && route.some((st) => ok(st.g) && isAm(st.g));
+      if (origin) {
+        if (state.multiFrame === 'origin') return 0;
+        const eu = route.filter((st) => ok(st.g) && !isAm(st.g)).map((st) => [ALL_ERAS[st.g].lat, ALL_ERAS[st.g].lng]);
+        state.multiFrame = 'origin';
+        map.flyToBounds(L.latLngBounds(eu), { paddingTopLeft: [60, 60], paddingBottomRight: [60, 110], maxZoom: 6.5, duration: 1.6 });
+        return 2000;
+      }
       if (wide) {
-        if (state.multiFrame !== 'wide') { const glide = state.multiFrame === 'close' && state.mapLayout !== 'compact'; refitToActiveLine(glide); return glide ? 1200 : 400; }
+        if (state.multiFrame !== 'wide') {
+          const glide = single && (state.multiFrame === 'close' || state.multiFrame === 'origin');
+          const slow = state.multiFrame === 'origin';
+          refitToActiveLine(glide, slow ? 2.4 : 1.1);
+          return glide ? (slow ? 3000 : 1200) : 400;
+        }
         return 0;
       }
       if (state.multiFrame === 'home') return 0;
@@ -2614,8 +2637,8 @@
         renderAtlanticBridge();
         return 300;
       }
-      map.flyToBounds(b, { paddingTopLeft: [40, 40], paddingBottomRight: [40, 100], maxZoom: 6.5, duration: 1.1 });
-      return 1200;
+      map.flyToBounds(b, { paddingTopLeft: [40, 40], paddingBottomRight: [40, 100], maxZoom: 6.5, duration: 2.0 });
+      return 2600;
     }
     // true when the story on show reaches America and later returns to a stop in Europe
     function routePingPongs() {
@@ -3608,7 +3631,7 @@
             const moved = moveCamera(era, null, true);
             if (moved && !(await wait(moved, token))) return;
           }
-          if (!(await wait(paced(2000), token))) return;
+          if (!(await wait(Math.max(paced(2000), isMulti() ? 1300 : 0), token))) return;
           continue;
         }
 
@@ -3624,7 +3647,7 @@
           applyFilters();
           const moved = moveCamera(era, null, true);
           if (moved && !(await wait(moved, token))) return;
-          if (!(await wait(paced(1500), token))) return;
+          if (!(await wait(Math.max(paced(1500), isMulti() ? 1300 : 0), token))) return;
           continue;
         }
 
