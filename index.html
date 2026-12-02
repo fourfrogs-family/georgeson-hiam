@@ -19,7 +19,7 @@
   header.top { padding: 56px 0 22px; text-align: center; }
   .quick { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 10px; margin: 26px 0 0; padding-top: 18px; border-top: 1px solid var(--hair); }
   .quick-lab { font: 600 11px/1 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
-  .quick-gap { flex: 1 1 24px; }
+  .quick-gap { flex: 0 0 100%; height: 0; }
   .qp { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--hair); background: var(--paper); font: 600 14px/1 Inter, system-ui, sans-serif; color: var(--ink); text-decoration: none; }
   .qp i { width: 10px; height: 10px; border-radius: 999px; background: var(--c); }
   .qp:hover, .qp:focus-visible { border-color: var(--c, var(--ink)); box-shadow: inset 0 0 0 1px var(--c, var(--ink)); outline: none; }
@@ -64,6 +64,7 @@
     <nav class="quick" aria-label="Shortcuts">
       <a class="qp cal" href="calendar.html" title="On this day in the family"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.500 10h17M8 3v4M16 3v4"/></svg>Calendar</a>
       <a class="qp new" href="#whats-new" title="What has been added lately"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.200 5.400 5.800.500-4.400 3.800 1.300 5.700L12 15.400 7.100 18.400l1.300-5.700L4 8.900l5.800-.500z"/></svg>What's new</a>
+      <a class="qp share" href="share.html" title="Send a family photo or document"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.500V4M7.500 8.500L12 4l4.500 4.500M4.500 14.500v3.500a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3.500"/></svg>Share a photo</a>
       <span class="quick-gap" aria-hidden="true"></span>
       <span class="quick-lab">Jump to your side of the family</span>
       <a class="qp" style="--c:var(--georgeson)" href="storymap.html?branch=georgeson&amp;line=all" title="Georgeson, Dailey, Dain, Hoisington"><i></i>Georgeson</a>
