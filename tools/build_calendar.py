@@ -146,7 +146,7 @@ HTML=r'''<!DOCTYPE html>
   .pill.on { background:color-mix(in srgb, var(--c) 12%, white); border-color:var(--c); box-shadow:inset 0 0 0 1px var(--c); }
   .pill.all.on { background:var(--ink); border-color:var(--ink); color:#fff; box-shadow:none; }
   main { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr); gap:24px; padding:22px 24px 40px; max-width:1320px; margin:0 auto; }
-  @media (max-width:900px){ main { grid-template-columns:1fr; padding:16px 16px 40px; } main > aside { order:-1; } }
+  @media (max-width:900px){ main { grid-template-columns:1fr; padding:16px 16px 40px; } }
   @media (max-width:640px){ .pl-long { display:none; } .pill { padding:5px 8px; font-size:11px; gap:4px; flex:1 0 auto; justify-content:center; white-space:nowrap; } .bar { gap:8px; } #pills { display:flex; flex-wrap:nowrap; gap:6px; overflow-x:auto; scrollbar-width:none; max-width:100%; margin-left:0 !important; } #pills::-webkit-scrollbar { display:none; } nav.site-nav { max-width:100%; } nav.site-nav a { padding-left:12px !important; padding-right:12px !important; width:auto !important; flex:1; } }
   .monthhead { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
   .monthhead h1 { margin:0; font:700 30px 'Playfair Display',Georgia,serif; }
@@ -167,6 +167,7 @@ HTML=r'''<!DOCTYPE html>
   .dots i { width:9px; height:9px; border-radius:999px; background:var(--c); display:inline-block; }
   .dots b { font:600 11px Inter,sans-serif; color:var(--muted); margin-left:2px; }
   aside h2 { margin:0 0 14px; font:700 26px 'Playfair Display',Georgia,serif; }
+  @media (max-width:640px){ .day { min-height:46px; padding:4px 5px; border-radius:9px; } .day.sel { padding:3px 4px; box-shadow:0 0 0 3px #E9E5DC; } .day .n { font-size:14px; } .day.today .n::after { content:''; } .dots { gap:2px; } .dots i { width:6px; height:6px; } .dots b { font-size:9px; } .grid { gap:4px; } aside h2 { font:600 12px/1 Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#6B736E; margin:6px 0 10px; } }
   aside .sub { font:400 13px Inter,sans-serif; color:var(--muted); margin-bottom:14px; }
   .ev { border:1px solid var(--hair); border-left:6px solid var(--c); border-radius:14px; background:#fff; padding:14px 16px; margin-bottom:12px; }
   .ev .k { font:600 11px Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--c); }
@@ -256,6 +257,7 @@ const iconFor = (t) => ICON[t] || ICON[ICON_FOR[t]] || '';
 const MN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const now = new Date();
 const state = { y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate(), sel: new Set() };
+{ const q = /[?&]d=(\d{1,2})-(\d{1,2})/.exec(location.search); if (q && +q[1] >= 1 && +q[1] <= 12 && +q[2] >= 1 && +q[2] <= 31) { state.m = +q[1]; state.d = +q[2]; } }
 const esc = (t) => String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const shown = (e) => !state.sel.size || state.sel.has(e.b) || !e.b;
 const onDay = (m, d) => EVENTS.filter((e) => e.m === m && e.d === d && shown(e));
@@ -285,7 +287,7 @@ function renderGrid() {
     h += `<button class="day ${ev.length ? '' : 'none'} ${isToday ? 'today' : ''} ${d === state.d ? 'sel' : ''}" data-d="${d}" aria-label="${d} ${MN[state.m - 1]}, ${ev.length} ${ev.length === 1 ? 'event' : 'events'}"><span class="n">${d}</span><span class="dots">${dots}</span></button>`;
   }
   const g = document.getElementById('grid'); g.innerHTML = h;
-  g.querySelectorAll('.day[data-d]').forEach((b) => b.addEventListener('click', () => { state.d = +b.dataset.d; render(); }));
+  g.querySelectorAll('.day[data-d]').forEach((b) => b.addEventListener('click', () => { state.d = +b.dataset.d; render(); if (window.matchMedia('(max-width:900px)').matches) document.getElementById('day-title').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }));
 }
 function nearest(m, d) {
   const key = (e) => ((e.m - m + 12) % 12) * 40 + (e.d - d) + (e.m === m && e.d < d ? 480 : 0);
@@ -345,4 +347,5 @@ render();
 '''
 open('site/calendar.html','w',encoding='utf-8').write(HTML.replace('__EVENTS__',json.dumps(E,ensure_ascii=False,separators=(',',':'))).replace('__UNDATED__',json.dumps(U,ensure_ascii=False,separators=(',',':'))))
 import subprocess
+open('site/calendar-data.js','w',encoding='utf-8').write('window.FAMILY_EVENTS='+json.dumps(E,ensure_ascii=False,separators=(',',':'))+';\n')
 open('/tmp/_c.js','w').write(re.findall(r'<script>(.*?)</script>',open('site/calendar.html').read(),flags=re.S)[-1]); print(subprocess.run(['node','--check','/tmp/_c.js']).returncode)
