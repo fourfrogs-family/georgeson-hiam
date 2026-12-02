@@ -191,6 +191,8 @@ HTML=r'''<!DOCTYPE html>
   .yjump button:hover { border-color:var(--ink); }
   .decade { margin:26px 0 10px; padding-top:14px; border-top:1px solid var(--hair); font:700 22px 'Playfair Display',Georgia,serif; scroll-margin-top:12px; }
   .none-msg { border:1px dashed #C9C1B2; border-radius:14px; padding:16px; font:400 14px/1.5 Inter,sans-serif; color:var(--muted); }
+  .adddate { max-width:1320px; margin:0 auto; padding:0 24px 44px; font:400 15px/1.5 Inter,sans-serif; color:var(--muted); text-align:center; }
+  .adddate a { color:var(--ink); font-weight:600; text-underline-offset:3px; }
   .linkbtn { border:0; background:none; padding:0; font:600 14px Inter,sans-serif; color:var(--ink); text-decoration:underline; cursor:pointer; }
 </style>
 </head>
@@ -230,6 +232,7 @@ HTML=r'''<!DOCTYPE html>
     <div id="day-list"></div>
   </aside>
 </main>
+<p class="adddate">Know a family date that is missing? <a href="add-date.html">Add a date</a></p>
 <script>
 const EVENTS = __EVENTS__;
 const UNDATED = __UNDATED__;
