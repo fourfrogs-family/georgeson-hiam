@@ -1937,21 +1937,7 @@
       document.getElementById('branch-intro-card').innerHTML = `
         <div class="text-[11px] uppercase tracking-widest text-branch font-semibold mb-1">${meta.years}</div>
         <h2 class="font-serif text-xl font-bold text-ink mb-2">${meta.headline}</h2>
-        <p class="text-xs sm:text-sm text-inkMuted leading-relaxed mb-3">${meta.summary}</p>
-        <div class="grid grid-cols-3 gap-2 pt-2.5 border-t border-hairline/80 text-center">
-          <div class="bg-parchment rounded-lg py-1.5 px-2 border border-hairline/60">
-            <div class="font-serif font-bold text-branch text-base leading-none">${branchEras.length}</div>
-            <div class="text-[10px] text-inkMuted mt-0.5">Era Stops</div>
-          </div>
-          <div class="bg-parchment rounded-lg py-1.5 px-2 border border-hairline/60">
-            <div class="font-serif font-bold text-branch text-base leading-none">${branchMigs.length}</div>
-            <div class="text-[10px] text-inkMuted mt-0.5">Migration Arcs</div>
-          </div>
-          <div class="bg-parchment rounded-lg py-1.5 px-2 border border-hairline/60">
-            <div class="font-serif font-bold text-ink text-base leading-none">${meta.people}</div>
-            <div class="text-[10px] text-inkMuted mt-0.5">Documented People</div>
-          </div>
-        </div>
+        <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">${meta.summary}</p>
       `;
 
       // 3. Draw the connected route for the chosen family line
@@ -2297,6 +2283,7 @@
       if (!state.isPlaying) setPlayCaption('');
       if (source === 'pin') return;                 // the pin's own popup is the response
       if (isMulti() && !state.isPlaying) {
+        if (source !== 'locate') multiCamera(routePosOfLocal(localIdx), era, null);
         if (source === 'card' || source === 'locate') {
           const tgt = state.mapLayout === 'compact' ? compactEraMarkers[localIdx] : marker;
           setTimeout(() => { if (tgt && state.activeEraIndex === localIdx && !state.isPlaying) tgt.openPopup(); }, 300);
@@ -2372,6 +2359,7 @@
     // Frame the whole of the active line: every stop on both sides in view, both panes
     // at one zoom, so an ocean crossing is drawn between two points that are on screen.
     function refitToActiveLine() {
+      state.multiFrame = 'wide';
       const pts = activeLinePoints();
       if (!pts.length) return;
       if (state.mapLayout === 'compact') {
@@ -2442,8 +2430,7 @@
         const n = lineDocList().length;
         docsBtn.textContent = `${n} ${n === 1 ? 'document' : 'documents'}`;
         docsBtn.disabled = !n;
-        docsBtn.style.opacity = n ? '1' : '.5';
-        docsBtn.style.cursor = n ? 'pointer' : 'default';
+        docsBtn.style.display = n ? '' : 'none';      // nothing to show: no button
       }
     }
     // Every public document and photo tied to the line on show, oldest first
@@ -2515,8 +2502,37 @@
       if (!hop) return haversineKm(A[0], A[1], era.lat, era.lng) < 150;
       return L.latLngBounds([[hop.fLat, hop.fLng], [hop.tLat, hop.tLng]]).pad(hop.km < 60 ? 0.9 : 0.3).contains(A);
     }
+    // Several lines together. The whole picture stays in view for as long as any stop still to
+    // come (or the move being shown) is across the ocean. Once the story is all on one side,
+    // the map closes in on the places there: the Midwest if that is all there is, wider if
+    // someone went on to the West Coast.
+    function multiCamera(pos, era, hop) {
+      const route = activeRoute();
+      const isAm = (g) => { const e = ALL_ERAS[g]; return e && Number.isFinite(e.lng) && isAmericasLng(e.lng); };
+      const ok = (g) => { const e = ALL_ERAS[g]; return e && Number.isFinite(e.lat) && Number.isFinite(e.lng); };
+      const crossingNow = hop && isAmericasLng(hop.fLng) !== isAmericasLng(hop.tLng);
+      const wide = pos === null || pos === undefined || crossingNow || (era && !isAmericasLng(era.lng))
+        || route.slice(pos + 1).some((s) => ok(s.g) && (!isAm(s.g) || (s.f !== null && s.f !== undefined && ok(s.f) && !isAm(s.f))));   // a stop abroad, or a crossing, still to come
+      if (wide) {
+        if (state.multiFrame !== 'wide') { refitToActiveLine(); return 400; }
+        return 0;
+      }
+      if (state.multiFrame === 'home') return 0;
+      const pts = route.filter((s) => ok(s.g) && isAm(s.g)).map((s) => [ALL_ERAS[s.g].lat, ALL_ERAS[s.g].lng]);
+      if (!pts.length) return 0;
+      state.multiFrame = 'home';
+      const b = L.latLngBounds(pts);
+      if (state.mapLayout === 'compact') {
+        setEuropePane(false);
+        americasMap.fitBounds(b, { paddingTopLeft: [40, 50], paddingBottomRight: [40, 100], maxZoom: 6.5, animate: false });
+        renderAtlanticBridge();
+        return 300;
+      }
+      map.flyToBounds(b, { paddingTopLeft: [40, 40], paddingBottomRight: [40, 100], maxZoom: 6.5, duration: 1.1 });
+      return 1200;
+    }
     function moveCamera(era, hop, animate) {
-      if (isMulti()) { setEuropePane(lineHasEurope()); return 0; }   // several lines: hold the wide frame
+      if (isMulti()) return multiCamera(state.routePos, era, hop);
       if (state.mapLayout === 'compact' && era && Number.isFinite(era.lat) && Number.isFinite(era.lng)) {
         // if the Europe map has just stepped aside or come back, the left map has a new
         // shape: place the camera directly instead of flying from the old frame
