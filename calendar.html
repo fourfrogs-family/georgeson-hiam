@@ -29,6 +29,7 @@
   @media (max-width:640px){ .pl-long { display:none; } .pill { padding:5px 8px; font-size:11px; gap:4px; flex:1 0 auto; justify-content:center; white-space:nowrap; } .bar { gap:8px; } #pills { display:flex; flex-wrap:nowrap; gap:6px; overflow-x:auto; scrollbar-width:none; max-width:100%; margin-left:0 !important; } #pills::-webkit-scrollbar { display:none; } nav.site-nav { max-width:100%; } nav.site-nav a { padding-left:12px !important; padding-right:12px !important; width:auto !important; flex:1; } }
   .monthhead { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
   .monthhead h1 { margin:0; font:700 30px 'Playfair Display',Georgia,serif; }
+  @media (max-width:640px){ header.top, .bar { padding-left:16px; padding-right:16px; } .monthhead { flex-wrap:wrap; } .monthhead h1 { flex:0 0 100%; } .monthhead > div { flex:0 0 100%; justify-content:space-between; } .monthhead .navbtn { min-width:64px; } }
   .navbtn { min-width:44px; height:44px; padding:0 14px; border:1px solid var(--hair); border-radius:10px; background:#fff; font:600 14px Inter,sans-serif; color:var(--ink); cursor:pointer; }
   .navbtn:hover { border-color:var(--ink); }
   .grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; }

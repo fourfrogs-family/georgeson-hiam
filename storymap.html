@@ -545,6 +545,7 @@
           <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">
             Every dated era and migration for this grandparent branch, interleaved with regional history. Click <a id="tl-open-map" href="storymap.html" class="font-semibold underline decoration-dotted hover:text-ink">Locate on Map &rarr;</a> on any entry to open that place on its line's StoryMap.
           </p>
+          <button type="button" id="share-tl-btn-top" class="share-open-btn" style="margin-top:14px;border:1px dashed #B9B1A2;background:#fff;border-radius:999px;padding:8px 16px;font:600 12px Inter,system-ui,sans-serif;color:#1E2421;cursor:pointer;white-space:nowrap" title="Send a photo or record for these families">+ Share a photo or record</button>
         </div>
         <div id="timeline-content" class="relative pb-8"></div>
         <div class="text-center pb-16">
@@ -3732,6 +3733,8 @@
       if (!beats.length) return;
       const token = ++state.playToken;
       state.isPlaying = true;
+      // On a phone the story sits on top of the map, so pressing play tucks it away to give the map the screen.
+      if (window.matchMedia('(max-width: 767px)').matches) setSidecar(false);
       state.scrollDriven = false;
       document.getElementById('play-icon').classList.add('hidden');
       document.getElementById('pause-icon').classList.remove('hidden');
@@ -4086,11 +4089,13 @@
     const shareLabel = (b, k) => ((BRANCH_META[b].lineFilters.find((f) => f.key === k) || {}).label || k);
     document.getElementById('line-docs-btn').addEventListener('click', () => { const l = lineDocList(); if (l.length) openDocs(l, 0); });
     document.getElementById('share-line-btn').addEventListener('click', () => openShare({ branch: shareShort(state.branch), line: shareLabel(state.branch, state.activeLine) }));
-    document.getElementById('share-tl-btn').addEventListener('click', () => {
+    const shareTl = () => {
       const bs = tlBranchList();
       const lines = [...state.tlLines].map((x) => { const i = x.indexOf('|'); return shareLabel(x.slice(0, i), x.slice(i + 1)); });
       openShare({ branch: bs.map(shareShort).join(' + '), line: lines.join(' + ') });
-    });
+    };
+    document.getElementById('share-tl-btn').addEventListener('click', shareTl);
+    document.getElementById('share-tl-btn-top').addEventListener('click', shareTl);
     function syncShareLink() {
       if (!window.history || !window.history.replaceState) return;
       try {

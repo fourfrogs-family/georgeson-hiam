@@ -150,6 +150,7 @@ HTML=r'''<!DOCTYPE html>
   @media (max-width:640px){ .pl-long { display:none; } .pill { padding:5px 8px; font-size:11px; gap:4px; flex:1 0 auto; justify-content:center; white-space:nowrap; } .bar { gap:8px; } #pills { display:flex; flex-wrap:nowrap; gap:6px; overflow-x:auto; scrollbar-width:none; max-width:100%; margin-left:0 !important; } #pills::-webkit-scrollbar { display:none; } nav.site-nav { max-width:100%; } nav.site-nav a { padding-left:12px !important; padding-right:12px !important; width:auto !important; flex:1; } }
   .monthhead { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; }
   .monthhead h1 { margin:0; font:700 30px 'Playfair Display',Georgia,serif; }
+  @media (max-width:640px){ header.top, .bar { padding-left:16px; padding-right:16px; } .monthhead { flex-wrap:wrap; } .monthhead h1 { flex:0 0 100%; } .monthhead > div { flex:0 0 100%; justify-content:space-between; } .monthhead .navbtn { min-width:64px; } }
   .navbtn { min-width:44px; height:44px; padding:0 14px; border:1px solid var(--hair); border-radius:10px; background:#fff; font:600 14px Inter,sans-serif; color:var(--ink); cursor:pointer; }
   .navbtn:hover { border-color:var(--ink); }
   .grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; }
@@ -190,8 +191,6 @@ HTML=r'''<!DOCTYPE html>
   .yjump button:hover { border-color:var(--ink); }
   .decade { margin:26px 0 10px; padding-top:14px; border-top:1px solid var(--hair); font:700 22px 'Playfair Display',Georgia,serif; scroll-margin-top:12px; }
   .none-msg { border:1px dashed #C9C1B2; border-radius:14px; padding:16px; font:400 14px/1.5 Inter,sans-serif; color:var(--muted); }
-  .adddate { max-width:1320px; margin:0 auto; padding:0 24px 44px; font:400 15px/1.5 Inter,sans-serif; color:var(--muted); text-align:center; }
-  .adddate a { color:var(--ink); font-weight:600; text-underline-offset:3px; }
   .linkbtn { border:0; background:none; padding:0; font:600 14px Inter,sans-serif; color:var(--ink); text-decoration:underline; cursor:pointer; }
 </style>
 </head>
@@ -231,7 +230,6 @@ HTML=r'''<!DOCTYPE html>
     <div id="day-list"></div>
   </aside>
 </main>
-<p class="adddate">Know a family date that is missing? <a href="add-date.html">Add a date</a></p>
 <script>
 const EVENTS = __EVENTS__;
 const UNDATED = __UNDATED__;
