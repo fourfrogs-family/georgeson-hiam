@@ -161,13 +161,8 @@
       <!-- Title & Privacy Badge -->
       <div class="flex items-center gap-3 min-w-0">
         <a href="index.html" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md border border-hairline bg-paper text-xs font-semibold text-ink hover:border-ink/50 transition-colors" title="Back to the archive home page">&larr; Home</a>
-        <div>
-          <div class="flex items-center gap-2.5">
-            <h1 class="font-serif text-lg lg:text-xl font-semibold tracking-tight text-ink leading-tight">
-              <a href="index.html" class="hover:underline" title="Back to the archive home page">Family Ancestry Archive</a>
-            </h1>
-          </div>
-        </div>
+        <div id="branch-emblem" style="width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font:700 18px 'Playfair Display',Georgia,serif;color:#F9F7F2;background:#1E2421;flex-shrink:0;transition:background-color .2s">A</div>
+        <span id="branch-badge" style="font:600 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:#1E2421;padding:5px 8px;border-radius:4px;white-space:nowrap;transition:background-color .2s">All branches</span>
       </div>
 
       <!-- Controls Bar -->
@@ -1424,7 +1419,21 @@
       if (links[0]) links[0].href = 'storymap.html' + (q ? '?' + q : '');
       if (links[1]) links[1].href = 'storymap.html?view=timeline' + (q ? '&' + q : '');
     }
+    // Top left, the same on all three pages: Home, then which branch is on show.
+    function updateBranchBadge() {
+      const em = document.getElementById('branch-emblem'), bd = document.getElementById('branch-badge');
+      if (!em || !bd) return;
+      let label = 'All branches', col = '#1E2421', letter = 'A';
+      if (state.multiFilter.size) { label = [...state.multiFilter].join(' + '); letter = '+'; }
+      else if (state.rootAhn !== 1) {
+        const key = branchOfRoot() || getBranchForSlot(state.rootAhn);
+        if (BRANCHES[key]) { label = BRANCHES[key].name + ' branch'; col = BRANCHES[key].color; letter = BRANCHES[key].name.charAt(0); }
+      }
+      em.textContent = letter; em.style.backgroundColor = col;
+      bd.textContent = label; bd.style.backgroundColor = col;
+    }
     function updateRootBanner() {
+      updateBranchBadge();
       const el = document.getElementById('root-banner');
       if (!el) return;
       if (state.rootAhn === 1 && state.multiFilter.size) {
@@ -2019,6 +2028,10 @@
         renderLegend();
         applyVisualStates();
         updateRootBanner();
+      }
+      if (new URLSearchParams(location.search).get('embed')) {
+        document.head.insertAdjacentHTML('beforeend', '<style>nav.site-nav, header a[href="index.html"] { display: none !important; }</style>');
+        document.querySelectorAll('a[href]').forEach((a) => { a.target = '_top'; });
       }
       const wantPid = (new URLSearchParams(location.search).get('person') || '').toUpperCase();
       const wantAhn = wantPid ? Object.keys(ANCESTORS).find(k => !ANCESTORS[k].private && String(ANCESTORS[k].pid || '').toUpperCase() === wantPid) : null;
