@@ -167,9 +167,38 @@
 
       <!-- Controls Bar -->
       <div class="flex flex-wrap items-center gap-2 lg:gap-2.5">
+        <!-- Site sections: Wheel, StoryMap, Timeline -->
+        <div class="site-nav-spacer" aria-hidden="true"></div>
+        <nav class="site-nav" aria-label="Sections">
+          <span class="site-tab is-current" aria-current="page">Wheel</span>
+          <a href="storymap.html" class="site-tab">StoryMap</a>
+          <a href="storymap.html?view=timeline" class="site-tab">Timeline</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- FILTER BAR: same two rows as the Timeline -->
+  <style>
+    #wh-bar { padding: 10px 24px 12px; position: relative; z-index: 30; }
+    #wh-bar .tlb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+    #wh-bar .tlb-row + .tlb-row { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(221,214,200,.7); }
+    #wh-bar .tlb-label { font: 600 10px/1 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #6B736E; margin-right: 2px; white-space: nowrap; }
+    #wh-bar .tlb-right { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    #wh-bar .whb-box { display: inline-flex; align-items: center; background: #fff; border: 1px solid #DDD6C8; border-radius: 8px; padding: 4px 10px; }
+    #wh-bar .whb-seg { display: inline-flex; align-items: center; background: #EFECE4; border: 1px solid #DDD6C8; border-radius: 8px; padding: 2px; font-size: 12px; font-weight: 500; }
+    #wh-bar .whb-note { display: inline-flex; align-items: center; gap: 10px; font-size: 11px; color: #6B736E; margin-left: 6px; }
+    @media (max-width: 700px) { #wh-bar { padding: 10px 14px; } #wh-bar .tlb-right { margin-left: 0; width: 100%; } }
+  </style>
+  <div id="wh-bar" class="bg-parchment border-b border-hairline shrink-0 shadow-sm">
+    <div class="tlb-row">
+      <span class="tlb-label" id="wh-bar-label">Branches</span>
+      <div id="legend-items" class="flex flex-wrap items-center gap-1.5"></div>
+    </div>
+    <div class="tlb-row">
         <!-- Search Input -->
         <div class="relative">
-          <div class="flex items-center bg-parchment border border-hairline rounded-md px-2.5 py-1.5 w-48 sm:w-56 focus-within:border-ink focus-within:bg-paper transition-colors">
+          <div class="flex items-center bg-white border border-hairline rounded-lg px-3 py-1.5 focus-within:border-ink" style="width:260px;max-width:100% transition-colors">
             <svg class="w-3.5 h-3.5 text-muted shrink-0 mr-1.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -191,11 +220,19 @@
           <!-- Search Dropdown -->
           <div id="search-results" class="hidden absolute left-0 mt-1 w-72 max-w-[calc(100vw-2rem)] max-h-72 overflow-y-auto bg-paper border border-hairline rounded-md shadow-lg z-50 divide-y divide-hairline/70"></div>
         </div>
-
+      <span class="whb-note">
+        <span class="inline-flex items-center gap-1.5" title="A dashed, empty wedge is an ancestor not yet found">
+            <span style="display:inline-block;width:18px;height:12px;border-radius:3px;background:#fff;border:1.5px dashed #6B736E"></span>
+            <span class="font-medium text-ink">= research gap</span>
+          </span>
+        <span id="tree-stats" class="hidden md:inline text-ink font-medium"></span>
+      </span>
+      <div class="tlb-right">
         <!-- Generations Dropdown -->
-        <div class="flex items-center bg-parchment border border-hairline rounded-md px-2 py-1">
+        <div class="whb-box">
           <label for="gen-select" class="text-[11px] font-medium text-muted mr-1.5">Depth</label>
           <select id="gen-select" class="bg-transparent text-xs font-medium text-ink outline-none cursor-pointer pr-1">
+            <option value="4">4 Generations</option>
             <option value="5">5 Generations</option>
             <option value="6" selected>6 Generations</option>
             <option value="7">7 Generations</option>
@@ -205,46 +242,25 @@
         </div>
 
         <!-- Geometry Toggle -->
-        <div class="inline-flex items-center bg-parchment border border-hairline rounded-md p-0.5 text-xs font-medium">
+        <div class="whb-seg">
           <button id="geom-210" class="seg-btn active px-2.5 py-1 rounded text-[11px]" data-geom="210">210° Fan</button>
           <button id="geom-360" class="seg-btn px-2.5 py-1 rounded text-[11px] text-muted hover:text-ink" data-geom="360">360° Wheel</button>
         </div>
 
         <!-- Color Mode Toggle -->
-        <div class="inline-flex items-center bg-parchment border border-hairline rounded-md p-0.5 text-xs font-medium">
+        <div class="whb-seg">
           <button id="color-branch" class="seg-btn active px-2.5 py-1 rounded text-[11px]" data-color="branch">By Branch</button>
           <button id="color-country" class="seg-btn px-2.5 py-1 rounded text-[11px] text-muted hover:text-ink" data-color="country">By Country</button>
         </div>
-
-        <!-- Site sections: Wheel, StoryMap, Timeline -->
-        <div class="site-nav-spacer" aria-hidden="true"></div>
-        <nav class="site-nav" aria-label="Sections">
-          <span class="site-tab is-current" aria-current="page">Wheel</span>
-          <a href="storymap.html" class="site-tab">StoryMap</a>
-          <a href="storymap.html?view=timeline" class="site-tab">Timeline</a>
-        </nav>
       </div>
     </div>
-  </header>
+  </div>
 
   <!-- MAIN WORKSPACE: CHART STAGE + RIGHT DOSSIER PANEL -->
   <div class="flex-1 flex min-h-0 overflow-hidden relative">
 
     <!-- LEFT: RADIAL FAN CHART STAGE -->
     <main class="flex-1 flex flex-col min-w-0 relative bg-parchment">
-
-      <!-- Interactive Legend Strip -->
-      <div id="legend-bar" class="shrink-0 bg-parchment/95 border-b border-hairline px-4 py-2 flex flex-wrap items-center justify-between gap-2 z-10">
-        <div id="legend-items" class="flex flex-wrap items-center gap-1.5"></div>
-        <div class="flex items-center gap-3 text-[11px] text-muted shrink-0">
-          <span class="inline-flex items-center gap-1.5" title="A dashed, empty wedge is an ancestor not yet found">
-            <span style="display:inline-block;width:18px;height:12px;border-radius:3px;background:#fff;border:1.5px dashed #6B736E"></span>
-            <span class="font-medium text-ink">= research gap</span>
-          </span>
-          <span aria-hidden="true" style="color:#C9C1B2">|</span>
-          <span id="tree-stats" class="hidden md:inline text-ink font-medium"></span>
-        </div>
-      </div>
 
       <!-- SVG Canvas Container -->
       <div id="chart-container" class="flex-1 relative overflow-hidden cursor-grab active:cursor-grabbing">
@@ -528,6 +544,7 @@
       return d;
     }
     function shownGen() {
+      if (state.depthPickedFor === state.rootAhn) return state.maxGen;
       if (state.rootAhn > 1 && knownDepthAbove(state.rootAhn) < 3) return Math.min(state.maxGen, 4);
       return state.maxGen;
     }
@@ -908,6 +925,7 @@
     }
 
     function renderChart() {
+      { const gs = document.getElementById('gen-select'); if (gs) gs.value = String(shownGen()); }
       const slots = buildSlots();
       const arcGen = d3.arc()
         .innerRadius(d => d.innerR)
@@ -1318,6 +1336,7 @@
     function renderLegend() {
       const container = document.getElementById('legend-items');
       container.innerHTML = '';
+      const whl = document.getElementById('wh-bar-label'); if (whl) whl.textContent = state.colorMode === 'country' ? 'Countries' : 'Branches';
 
       if (state.colorMode === 'branch') {
         Object.keys(BRANCHES).forEach(key => {
@@ -1472,6 +1491,7 @@
     }
     // Put any ancestor at the centre: their own fan then runs as far back as the Depth setting.
     function centreWheelOn(ahn, openCard = true, keepSeveral = false) {
+      state.depthPickedFor = null;   // a hand-picked depth lasts only for the person it was picked on
       state.rootAhn = ahn && ahn >= 1 ? ahn : 1;
       if (!keepSeveral) state.multiFilter = new Set();
       state.activeFilter = state.colorMode === 'branch' ? branchOfRoot() : null;
@@ -1935,6 +1955,7 @@
       // Depth dropdown
       document.getElementById('gen-select').addEventListener('change', (e) => {
         state.maxGen = parseInt(e.target.value, 10);
+        state.depthPickedFor = state.rootAhn;
         renderLegend();
         renderChart();
       });
