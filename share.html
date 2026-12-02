@@ -40,10 +40,14 @@
   .big.go { background:var(--ink); color:#fff; }
   .big[disabled] { opacity:.55; cursor:default; }
   #file { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; }
-  #picked { display:flex; align-items:center; gap:14px; margin-top:12px; padding:12px; border:1px solid var(--hair); border-radius:14px; background:#fff; }
-  #picked img { width:84px; height:84px; object-fit:cover; border-radius:10px; flex:none; background:var(--parch2); }
-  #picked .fn { font:600 16px/1.35 Inter,sans-serif; word-break:break-word; }
-  #picked .fs { font:400 14px Inter,sans-serif; color:var(--muted); }
+  #picked { margin-top:12px; }
+  .pk { display:flex; align-items:center; gap:14px; margin-bottom:8px; padding:10px; border:1px solid var(--hair); border-radius:14px; background:#fff; }
+  .pk img, .pk .noimg { width:72px; height:72px; object-fit:cover; border-radius:10px; flex:none; background:var(--parch2); }
+  .pk .noimg { display:flex; align-items:center; justify-content:center; font:600 12px Inter,sans-serif; color:var(--muted); }
+  .pk .meta { flex:1; min-width:0; }
+  .pk .fn { font:600 16px/1.35 Inter,sans-serif; word-break:break-word; }
+  .pk .fs { font:400 14px Inter,sans-serif; color:var(--muted); }
+  .pk .rm { flex:none; min-height:44px; padding:8px 12px; border:1.5px solid #BDB5A6; border-radius:10px; background:#fff; color:var(--ink); font:600 14px Inter,sans-serif; cursor:pointer; }
 
   .tick input { width:24px; height:24px; margin:0; accent-color:var(--ink); flex:none; }
   .tick { display:flex; align-items:flex-start; gap:12px; padding:14px; border:1.5px solid #BDB5A6; border-radius:14px; background:#fff; font:500 18px/1.4 Inter,sans-serif; cursor:pointer; }
@@ -92,18 +96,18 @@
   <div id="formwrap">
     <div class="stripe" aria-hidden="true"><span style="background:var(--georgeson)"></span><span style="background:var(--rosenow)"></span><span style="background:var(--hiam)"></span><span style="background:var(--berg)"></span></div>
     <h1>Share a photo or document</h1>
-    <p class="lede">Have an old family photo, a letter, a certificate or a clipping? Send it here, one at a time. Tell us what you know; a guess is welcome.</p>
+    <p class="lede">Have an old family photo, a letter, a certificate or a clipping? Send it here. Tell us what you know; a guess is welcome.</p>
     <p class="promise">Nothing you send appears on the site by itself. It is looked at first, and only added if it belongs.</p>
 
     <p class="msg bad" id="closed" hidden>This page is not open yet. Please check back soon.</p>
 
     <form id="f" novalidate>
       <div class="step">
-        <label for="file" id="file-lab">1. Choose the photo or document</label>
-        <span class="hint">A photo from your phone, a scan, or a PDF. Up to 25 MB.</span>
-        <input type="file" id="file" accept="image/*,application/pdf,.heic,.heif,.tif,.tiff" aria-describedby="file-err" />
-        <button type="button" class="big" id="pick">Choose a photo or file</button>
-        <div id="picked" hidden><img id="thumb" alt="" /><div><div class="fn" id="fn"></div><div class="fs" id="fs"></div></div></div>
+        <label for="file" id="file-lab">1. Choose the photos or documents</label>
+        <span class="hint">Photos from your phone, scans, or PDFs. You can add several that belong together, such as the front and back of one photo.</span>
+        <input type="file" id="file" multiple accept="image/*,application/pdf,.heic,.heif,.tif,.tiff" aria-describedby="file-err" />
+        <button type="button" class="big" id="pick">Choose photos or files</button>
+        <div id="picked" hidden></div>
         <span class="err" id="file-err" role="alert" hidden></span>
       </div>
 
@@ -172,7 +176,7 @@
 
   <div id="done" role="status" tabindex="-1" hidden>
     <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#2E5E4E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M7.500 12.500l3 3 6-6.500"/></svg>
-    <h2>Thank you. It arrived.</h2>
+    <h2 id="done-h">Thank you. It arrived.</h2>
     <p>It will be looked at before anything is added to the site.</p>
     <button type="button" class="big" id="again">Send another</button>
   </div>
@@ -186,7 +190,8 @@
   var OK_EXT = /\.(jpe?g|png|gif|webp|heic|heif|tiff?|bmp|pdf)$/i;
 
   var $ = function (id) { return document.getElementById(id); };
-  var form = $('f'), fileIn = $('file'), sendBtn = $('send'), chosen = null, thumbUrl = null;
+  var form = $('f'), fileIn = $('file'), sendBtn = $('send'), files = [];
+  var MAX_FILES = 10, batch = { total: 0, sent: 0 };
 
   if (!ENDPOINT) { $('closed').hidden = false; sendBtn.disabled = true; }
 
@@ -272,27 +277,51 @@
 
   $('pick').addEventListener('click', function () { fileIn.click(); });
 
+  var MIME_EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp', 'image/heic': 'heic', 'image/heif': 'heif', 'image/tiff': 'tif', 'image/bmp': 'bmp', 'application/pdf': 'pdf' };
+  // Returns a problem in plain words, or '' if the file can be sent.
+  function problem(f) {
+    if (/^video\//.test(f.type) || /\.(mov|mp4|m4v|avi)$/i.test(f.name)) return 'is a video. Only photos, scans and PDFs can be sent here.';
+    if (!OK_EXT.test(f.name) && !MIME_EXT[f.type]) return 'is a kind of file that cannot be sent here. Please choose a photo, a scan or a PDF.';
+    if (f.size === 0) return 'came through empty. If it is kept in iCloud or another online album, open it in your Photos app first so it downloads to this phone, then choose it again.';
+    if (f.size > MAX) return 'is too large to send here (over 25 MB). Try a smaller copy.';
+    return '';
+  }
+  function sendName(f) { return OK_EXT.test(f.name) ? f.name : (f.name || 'photo') + '.' + MIME_EXT[f.type]; }
+  function sizeText(n) { return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1) + ' MB'; }
+
+  function drawFiles() {
+    var box = $('picked'); box.textContent = '';
+    files.forEach(function (it) {
+      var row = el('div', 'pk');
+      if (/^image\//.test(it.file.type) || /\.(jpe?g|png|gif|webp|bmp)$/i.test(it.file.name)) {
+        var img = el('img'); img.alt = '';
+        img.onerror = function () { var n = el('div', 'noimg', 'Photo'); if (img.parentNode) row.replaceChild(n, img); };
+        if (!it.url) it.url = URL.createObjectURL(it.file);
+        img.src = it.url; row.appendChild(img);
+      } else row.appendChild(el('div', 'noimg', 'PDF'));
+      var meta = el('div', 'meta'); meta.appendChild(el('div', 'fn', it.file.name)); meta.appendChild(el('div', 'fs', sizeText(it.file.size)));
+      row.appendChild(meta);
+      var rm = el('button', 'rm', 'Remove'); rm.type = 'button'; rm.setAttribute('aria-label', 'Remove ' + it.file.name);
+      rm.addEventListener('click', function () { if (it.url) URL.revokeObjectURL(it.url); files.splice(files.indexOf(it), 1); drawFiles(); });
+      row.appendChild(rm); box.appendChild(row);
+    });
+    box.hidden = !files.length;
+    $('pick').textContent = files.length ? 'Add another' : 'Choose photos or files';
+  }
+
   fileIn.addEventListener('change', function () {
-    var f = fileIn.files && fileIn.files[0];
+    var picked = Array.prototype.slice.call(fileIn.files || []), bad = [];
     hide('file-err'); hide('fail');
-    if (!f) return;
-    if (!OK_EXT.test(f.name)) { chosen = null; hide('picked'); show('file-err', 'That kind of file cannot be sent here. Please choose a photo, a scan or a PDF.'); return; }
-    if (f.size > MAX) { chosen = null; hide('picked'); show('file-err', 'That file is too large to send here (over 25 MB). Try a smaller copy.'); return; }
-    chosen = f;
-    $('fn').textContent = f.name;
-    $('fs').textContent = f.size < 1048576 ? Math.max(1, Math.round(f.size / 1024)) + ' KB' : (f.size / 1048576).toFixed(1) + ' MB';
-    var img = $('thumb');
-    if (thumbUrl) URL.revokeObjectURL(thumbUrl);
-    thumbUrl = null;
-    img.hidden = true;
-    if (/^image\//.test(f.type) || /\.(jpe?g|png|gif|webp|bmp)$/i.test(f.name)) {
-      img.onload = function () { img.hidden = false; };
-      img.onerror = function () { img.hidden = true; };
-      thumbUrl = URL.createObjectURL(f);
-      img.src = thumbUrl;
-    }
-    $('pick').textContent = 'Choose a different one';
-    show('picked');
+    picked.forEach(function (f) {
+      var why = problem(f);
+      if (why) { bad.push('\u201c' + (f.name || 'That file') + '\u201d ' + why); return; }
+      if (files.some(function (it) { return it.file.name === f.name && it.file.size === f.size && it.file.lastModified === f.lastModified; })) return;
+      if (files.length >= MAX_FILES) { if (bad.indexOf('Only ' + MAX_FILES + ' can be sent at once. Send these, then send the rest.') < 0) bad.push('Only ' + MAX_FILES + ' can be sent at once. Send these, then send the rest.'); return; }
+      files.push({ file: f, url: null });
+    });
+    fileIn.value = '';   // so the same file can be chosen again after a Remove
+    drawFiles();
+    if (bad.length) show('file-err', bad.join(' '));
   });
 
   function toBase64(file) {
@@ -310,38 +339,68 @@
     busy: 'A lot has been sent today. Please try again tomorrow.',
     name: 'Please add your name, then press Send again.'
   };
-  var TRY_AGAIN = 'It did not go through. Everything you typed is still here. Please check your connection and press Send again, or use the email address below.';
+  var TRY_AGAIN = 'did not go through. Everything you typed is still here. Please check your connection and press Send again, or use the email address below.';
+  var READ_FAIL = 'could not be read from this phone. If it is kept in iCloud or another online album, open it in your Photos app first so it downloads, then remove it here and choose it again.';
+
+  function sendOne(it, i, total, common) {
+    return toBase64(it.file).then(function (data) {
+      if (!data) { var e = new Error('read'); e.read = true; throw e; }
+      var body = { fileName: sendName(it.file), data: data };
+      Object.keys(common).forEach(function (k) { body[k] = common[k]; });
+      if (total > 1) body.note = (body.note ? body.note + '\n' : '') + '[Sent together: ' + (i + 1) + ' of ' + total + ']';
+      return fetch(ENDPOINT, {
+        method: 'POST',
+        // Sent as plain text so the browser does not need a pre-check Google's script cannot answer.
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body)
+      });
+    }, function () { var e = new Error('read'); e.read = true; throw e; }).then(function (res) {
+      if (!res.ok) throw new Error('http');
+      return res.json();
+    }).then(function (out) {
+      if (!out || out.ok !== true) { var e = new Error('refused'); e.why = out && out.error; throw e; }
+    });
+  }
 
   form.addEventListener('submit', function (ev) {
     ev.preventDefault();
     if (!ENDPOINT || sendBtn.disabled) return;
     hide('fail'); hide('file-err'); hide('name-err');
     var name = $('name').value.trim();
-    if (!chosen) { show('file-err', 'Please choose the photo or document first.'); $('pick').focus(); return; }
+    if (!files.length) { show('file-err', 'Please choose the photo or document first.'); $('pick').focus(); return; }
     if (!name) { show('name-err', 'Please add your name.'); $('name').focus(); return; }
-    sendBtn.disabled = true; sendBtn.textContent = 'Sending…'; show('wait');
-    toBase64(chosen).then(function (data) {
-      return fetch(ENDPOINT, {
-        method: 'POST',
-        // Sent as plain text so the browser does not need a pre-check Google's script cannot answer.
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          fileName: chosen.name, data: data,
-          who: whoWithMatches(), when: $('when').value, where: $('where').value, note: $('note').value.trim() + ($('credit').checked ? '\n[Credit me by name: yes]' : ''),
-          living: $('living').checked ? 'Yes' : '', name: name, contact: $('contact').value,
-          okToShow: $('ok').checked, website: $('website').value
-        })
-      });
-    }).then(function (res) {
-      if (!res.ok) throw new Error('http');
-      return res.json();
-    }).then(function (out) {
-      if (!out || out.ok !== true) { var e = new Error('refused'); e.why = out && out.error; throw e; }
+    var common = {
+      who: whoWithMatches(), when: $('when').value, where: $('where').value,
+      note: $('note').value.trim() + ($('credit').checked ? '\n[Credit me by name: yes]' : ''),
+      living: $('living').checked ? 'Yes' : '', name: name, contact: $('contact').value,
+      okToShow: $('ok').checked, website: $('website').value
+    };
+    // After a partial send, the rest keep their place in the same set ("3 of 5"), so the rows can be matched up.
+    if (!(batch.total && files.length === batch.total - batch.sent)) batch = { total: files.length, sent: 0 };
+    var queue = files.slice(), total = batch.total, sent = batch.sent;
+    sendBtn.disabled = true; $('pick').disabled = true; sendBtn.textContent = 'Sending\u2026';
+    function next() {
+      if (!queue.length) return Promise.resolve();
+      var it = queue[0];
+      show('wait', total > 1 ? 'Sending ' + (sent + 1) + ' of ' + total + '. Please keep this page open.' : 'Sending. A large photo can take a minute. Please keep this page open.');
+      return sendOne(it, sent, total, common).then(function () {
+        sent++; batch.sent = sent; queue.shift();
+        if (it.url) URL.revokeObjectURL(it.url);
+        files.splice(files.indexOf(it), 1); drawFiles();
+        return next();
+      }, function (err) { err.item = it; throw err; });
+    }
+    next().then(function () {
+      batch = { total: 0, sent: 0 };
+      $('done-h').textContent = total > 1 ? 'Thank you. All ' + total + ' arrived.' : 'Thank you. It arrived.';
       $('formwrap').hidden = true; show('done'); $('done').focus(); window.scrollTo(0, 0);
     }).catch(function (err) {
-      show('fail', (err && WHY[err.why]) || TRY_AGAIN);
+      var label = '\u201c' + ((err.item && err.item.file.name) || 'It') + '\u201d ';
+      var msg = err.read ? label + READ_FAIL : (err.why && WHY[err.why]) ? WHY[err.why] : label + TRY_AGAIN;
+      if (sent) msg = sent + ' of ' + total + ' arrived safely. ' + msg;
+      show('fail', msg);
     }).then(function () {
-      sendBtn.disabled = false; sendBtn.textContent = 'Send'; hide('wait');
+      sendBtn.disabled = false; $('pick').disabled = false; sendBtn.textContent = 'Send'; hide('wait');
     });
   });
 
@@ -359,8 +418,7 @@
     // Keep the sender's name and contact so a second photo is quicker.
     ['who', 'when', 'where', 'note'].forEach(function (id) { $(id).value = ''; });
     tagged = []; drawTags(); hide('sugg');
-    $('ok').checked = false; $('living').checked = false; $('credit').checked = false; fileIn.value = ''; chosen = null;
-    hide('picked'); $('pick').textContent = 'Choose a photo or file';
+    $('ok').checked = false; $('living').checked = false; $('credit').checked = false; fileIn.value = ''; files = []; drawFiles();
     hide('done'); $('formwrap').hidden = false; window.scrollTo(0, 0);
   });
 })();
