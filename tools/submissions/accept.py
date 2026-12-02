@@ -20,12 +20,17 @@ after Halley has approved the wording:
      "ok_to_show": true,             # the cousin's "fine to show" tick
      "living": false,                # the cousin's "someone is still living" tick
      "living_cleared": false,        # true only when Halley has said this one may be shown
-     "minor": false}                 # the cousin's "a child who is under 18 today is in it" tick
+     "minor": false,                 # the cousin's "a child who is under 18 today is in it" tick
+     "place_id": "LACROSSE",         # from "[Place: ID]" in the Where cell, when the cousin tapped a suggestion
+     "where_typed": ""}              # what the cousin typed, when it is not a place already on the site
 
 It refuses anything without ok_to_show, anything with living people that
 Halley has not cleared, and anything showing a child who is under 18 today
 (no override: nobody under 18 appears on a public page). It strips camera data (including GPS) from every image.
 It writes accept_report.json: the Master Sheet Images rows and What's new lines.
+Every photo should carry a Place ID. A known place_id fills the Place ID and
+coordinates of the Images row; a typed place that is not on the site yet is
+listed under "places_to_add" so a Places row can be proposed to Halley.
 """
 import argparse
 import datetime
@@ -88,10 +93,12 @@ def main():
     if json.dumps(ancestors, ensure_ascii=False) != page[start:start + length]:
         fail('wheel.html data would not be rewritten exactly; do not edit it with this tool.')
     by_pid = {a['pid']: a for a in ancestors.values() if a.get('pid')}
+    m = re.search(r'const PLACES\s*=\s*', page)
+    places = json.JSONDecoder().raw_decode(page[m.end():])[0] if m else {}
 
     decisions = json.load(open(args.decisions, encoding='utf-8'))
     year_now = datetime.date.today().year
-    report = {'images_rows': [], 'whats_new': [], 'files': [], 'review_rows_done': []}
+    report = {'images_rows': [], 'whats_new': [], 'files': [], 'review_rows_done': [], 'places_to_add': []}
     jobs = []
 
     # Check everything first, so a problem in one entry changes nothing.
@@ -142,11 +149,20 @@ def main():
         if not args.dry_run:
             im.save(os.path.join(args.site, name), 'JPEG', quality=90, optimize=True)  # no camera data is written
         report['files'].append({'file': name, 'size': list(im.size)})
+        place_id = str(d.get('place_id') or '').strip()
+        place = places.get(place_id)
+        lat = '%.6f' % place['lat'] if place else ''
+        lon = '%.6f' % place['lon'] if place else ''
+        if not place:
+            typed = str(d.get('where_typed') or '').strip()
+            report['places_to_add'].append({'row': d.get('row'), 'file': name, 'place_id': place_id, 'typed': typed,
+                                            'note': 'No Place ID on the site for this photo. Propose a Places row, or confirm it has no place.'})
+            place_id = place_id if place_id else ''
         report['images_rows'].append([
-            name, ', '.join(d['pids']), entry['title'], year, '', citation,
+            name, ', '.join(d['pids']), entry['title'], year, place_id, citation,
             'Yes (shared by family for the site)', people[0].get('branch') or '', d.get('drive_link') or '',
-            entry['type'], 'No', 'Yes', '', '', '', '', BASE + name,
-            entry['title'], entry['caption'], 'Source: ' + citation, ''])
+            entry['type'], 'No', 'Yes', 'Hold-Exclude', '', lat, lon, BASE + name,
+            entry['title'], entry['caption'], 'Source: ' + citation, '', '', 'No'])
         kind_word = 'photo' if entry['type'] in ('Family photo', 'Portrait') else 'document'
         for person in people:
             report['whats_new'].append({'text': 'New %s for %s' % (kind_word, person['name']),
