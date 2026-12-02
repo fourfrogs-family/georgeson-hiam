@@ -2851,7 +2851,7 @@
     function buildLoreMarkers() {
       loreMarkers = FAMILY_LORE.map((lo) => {
         let ll = lo.ll.slice();
-        let best = 30;   // sit exactly on a stop of the story when one is within 30 km
+        let best = 8;   // sit exactly on a stop of the story when one is within 8 km
         ALL_ERAS.forEach((e) => { if (!Number.isFinite(e.lat)) return; const d = haversineKm(ll[0], ll[1], e.lat, e.lng); if (d < best) { best = d; ll = [e.lat, e.lng]; } });
         const doc = lo.f ? DOCS.find((d) => d.f === lo.f && !d.x) : null;
         const html = `<div style="max-width:260px"><div style="font:600 10px Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#7A5A12">&#9733; Family lore &middot; ${lo.year}</div>`
