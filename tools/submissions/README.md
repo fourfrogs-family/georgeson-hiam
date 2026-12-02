@@ -15,6 +15,8 @@ After editing the script later, use Deploy > Manage deployments > edit > Version
 
 Limits: 25 MB per file; photos, scans and PDFs only; 80 submissions a day.
 
+A cousin can add up to 10 files in one send. Each file is its own request and its own row, with the same answers; the "Their note" cell ends with `[Sent together: 2 of 3]` so the rows can be matched up.
+
 ## Name suggestions
 
 Under "Who is in it?" the page suggests people from the Wheel as a cousin types (public people only; old spellings match too). A tapped name is sent in the "Who is in it" column as `[On the Wheel: Name (dates) P123]` after the cousin's own words.
