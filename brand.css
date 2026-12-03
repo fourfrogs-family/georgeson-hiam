@@ -1,0 +1,46 @@
+/* Rana Chura Žába Groda brand touches (fourfrogs.family). Chosen by Halley, 3 Dec 2026.
+   Light touch only: a purple top line, purple instead of near-black on "selected" buttons and dark boxes,
+   purple number cards, and a "Made by" band at the foot of scrolling pages (added by brand.js).
+   Reading text, layout and the four branch colours are not changed. To undo: remove the two lines
+   tools/brand_touches.py added to each page's <head>, or empty this file. */
+
+@font-face { font-family: "Grandstander"; font-style: normal; font-weight: 700; font-display: swap;
+  src: url("grandstander-latin-ext-700-normal.woff2") format("woff2");
+  unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Grandstander"; font-style: normal; font-weight: 700; font-display: swap;
+  src: url("grandstander-latin-700-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+:root { --ff-purple: #351f38; --ff-lavender: #8a6a8d; --ff-cream: #f1e7cf; --ff-lime: #cad942; }
+
+/* 1. thin purple line across the very top of every page */
+body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 4px; background: var(--ff-purple); z-index: 9999; pointer-events: none; }
+
+/* 2. purple instead of near-black on selected buttons and dark boxes */
+.site-home.is-here,
+nav.site-nav .site-tab.is-current, .dseg .site-tab.is-current,
+.fam a.all, .pill.all.on, .chip.on, .segb.on,
+.xspeed button[aria-pressed="true"], .zoom-btn[aria-expanded="true"], .lens-sets button.on,
+.big.go, .xctl .btn { background: var(--ff-purple) !important; border-color: var(--ff-purple) !important; color: #fff !important; }
+.badge, .disc-fact, .factcard, .maths p, #otd .leaf .mo, .rung.on, .rung:hover, .ystrip .yb.now::after { background: var(--ff-purple) !important; }
+#otd .leaf { border-color: var(--ff-purple) !important; }
+.add-btn:hover, .add-btn:focus-visible, .disc-links a:hover, .disc-links a:focus-visible { background: var(--ff-purple) !important; border-color: var(--ff-purple) !important; color: #fff !important; }
+.site-home:hover, .site-home:focus-visible { border-color: var(--ff-purple); }
+
+/* 3. number cards on the home page */
+.wn-tally div { border: 1.5px solid var(--ff-lavender) !important; box-shadow: inset 0 4px 0 var(--ff-purple); }
+.wn-tally b { color: var(--ff-purple) !important; }
+
+/* 4. proven / probable note under the home-page cards */
+.proof-note { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 16px 0 24px; padding: 14px 18px; border-left: 4px solid var(--ff-lavender); background: #fff; border-radius: 10px; font: 500 16px/1.45 Inter, system-ui, sans-serif; color: #1E2421; text-align: left; }
+.proof-note svg { flex: none; width: 22px; height: 22px; color: var(--ff-purple); }
+
+/* 5. "Made by" band (brand.js adds it on scrolling pages and hides the old footer line) */
+html.ff-has-band { background: var(--ff-purple); }
+html.ff-has-band footer { display: none !important; }
+.ff-band { margin: 40px 0 0; background: var(--ff-purple); color: var(--ff-cream); text-align: center; padding: 18px 16px 22px; }
+.ff-band a { color: var(--ff-cream); text-decoration: none; display: inline-flex; align-items: center; gap: 10px; font: 700 17px/1.2 "Grandstander", Georgia, serif; letter-spacing: .02em; word-spacing: .2em; }
+.ff-band a:hover .n, .ff-band a:focus-visible .n { text-decoration: underline; text-underline-offset: 4px; }
+.ff-band a:focus-visible { outline: 2px solid var(--ff-cream); outline-offset: 4px; border-radius: 4px; }
+.ff-band small { display: block; margin-top: 6px; font: 500 15px/1.4 Inter, system-ui, sans-serif; color: #e6dbe7; }
+.ff-frog { width: 30px; height: 30px; flex: none; }
