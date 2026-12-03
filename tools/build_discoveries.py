@@ -70,6 +70,67 @@ def parse_date(text):
     return out
 
 
+# ---- Star signs -------------------------------------------------------------------------------------------
+# Sun sign and Moon sign for everyone with a full birth date, worked out from where the Sun and Moon really
+# were (tropical zodiac), not from a table of dates. No birth times are recorded, so:
+#   * a sign is given as certain only if it holds for the whole of that day wherever the person was born;
+#     otherwise both possible signs are kept (the Moon changes sign about every two and a half days);
+#   * a rising sign cannot be worked out at all (it changes every two hours) and is never guessed.
+# England and its American colonies used the old (Julian) calendar until September 1752, so earlier dates
+# there are read as old-style dates; such people get os = 1. A date marked "about" gets no signs.
+import math
+OLD_STYLE_UNTIL = {'England': (1752, 9, 14), 'United States': (1752, 9, 14), 'Ireland': (1752, 9, 14), 'Canada': (1752, 9, 14)}
+NORTH_AMERICA = ('United States', 'Canada')
+
+
+def julian_day(y, m, d, old_style):
+    if m <= 2:
+        y, m = y - 1, m + 12
+    b = 0 if old_style else 2 - y // 100 + y // 400
+    return math.floor(365.25 * (y + 4716)) + math.floor(30.6001 * (m + 1)) + d + b - 1524.5
+
+
+def sun_longitude(jd):
+    t = (jd - 2451545.0) / 36525.0
+    l0 = 280.46646 + 36000.76983 * t + 0.0003032 * t * t
+    m = math.radians(357.52911 + 35999.05029 * t - 0.0001537 * t * t)
+    c = ((1.914602 - 0.004817 * t - 0.000014 * t * t) * math.sin(m) + (0.019993 - 0.000101 * t) * math.sin(2 * m)
+         + 0.000289 * math.sin(3 * m))
+    return (l0 + c) % 360
+
+
+def moon_longitude(jd):
+    t = (jd - 2451545.0) / 36525.0
+    lp = 218.3164477 + 481267.88123421 * t
+    d = math.radians(297.8501921 + 445267.1114034 * t)
+    m = math.radians(357.5291092 + 35999.0502909 * t)
+    mp = math.radians(134.9633964 + 477198.8675055 * t)
+    f = math.radians(93.2720950 + 483202.0175233 * t)
+    terms = ((6.288774, mp), (1.274027, 2 * d - mp), (0.658314, 2 * d), (0.213618, 2 * mp), (-0.185116, m),
+             (-0.114332, 2 * f), (0.058793, 2 * d - 2 * mp), (0.057066, 2 * d - m - mp), (0.053322, 2 * d + mp),
+             (0.045758, 2 * d - m), (-0.040923, m - mp), (-0.034720, d), (-0.030383, m + mp),
+             (0.015327, 2 * d - 2 * f), (-0.012528, mp + 2 * f), (0.010980, mp - 2 * f), (0.010675, 4 * d - mp),
+             (0.010034, 3 * mp), (0.008548, 4 * d - 2 * mp), (-0.007888, 2 * d + m - mp), (-0.006766, 2 * d + m),
+             (-0.005163, d - mp), (0.004987, d + m), (0.004036, 2 * d - m + mp))
+    return (lp + sum(a * math.sin(x) for a, x in terms)) % 360
+
+
+def star_signs(b, country):
+    """[sun, moon, old_style]; each sign is 0-11 (Aries first) or a pair when the day could be either."""
+    if not b or b.get('q') or 'm' not in b or 'd' not in b:
+        return None
+    lim = OLD_STYLE_UNTIL.get(country)
+    old = bool(lim and (b['y'], b['m'], b['d']) < lim) or b['y'] < 1582
+    jd = julian_day(b['y'], b['m'], b['d'], old)
+    # the hours of Universal Time that this calendar day could cover, anywhere the family lived on that side of the ocean
+    lo, hi = (4.5, 32.5) if country in NORTH_AMERICA else (-3.5, 24.5)
+    out = []
+    for fn in (sun_longitude, moon_longitude):
+        a, z = int(fn(jd + lo / 24) // 30), int(fn(jd + hi / 24) // 30)
+        out.append(a if a == z else [a, z])
+    return out + [1 if old else 0]
+
+
 def load_ancestors(path):
     s = open(path, encoding='utf8').read()
     m = re.search(r'const\s+ANCESTORS\s*=\s*', s)
@@ -526,6 +587,11 @@ def main():
             still.append('%s %s' % (pid, a['name']))
         if b:
             p['b'] = b
+            z = star_signs(b, p['c'])
+            if z:
+                p['z'] = z[:2]
+                if z[2]:
+                    p['os'] = 1
         if d:
             p['d'] = d
         if a.get('emigrationYear'):
@@ -550,6 +616,10 @@ def main():
     print('With a birth year: %d; with a death year: %d; with both: %d' % (
         sum(1 for p in people if 'b' in p), sum(1 for p in people if 'd' in p),
         sum(1 for p in people if 'b' in p and 'd' in p)))
+    zs = [p for p in people if 'z' in p]
+    print('Star signs: %d people with a full birth date; Sun sign certain for %d, Moon sign certain for %d; read as old-style dates: %d' % (
+        len(zs), sum(1 for p in zs if isinstance(p['z'][0], int)), sum(1 for p in zs if isinstance(p['z'][1], int)),
+        sum(1 for p in zs if p.get('os'))))
     print('Place in the tree: proven %d, probable %d, unproven %d' % tuple(
         sum(1 for p in people if p['u'] == w) for w in RANK_WORD))
     print('Countries guessed from the family: %d' % len(guessed))
