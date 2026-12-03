@@ -27,3 +27,9 @@ Run it from the repo root after publishing new records, stories or people. Commi
     python3 -I tools/build_source_packet.py OUT.pdf PART1.pdf PART2.pdf ... [--max-mb 3.0]
 
 Check a record page by eye before uploading. If a readable copy can't get that small, rerun with a higher `--max-mb` and have the site owner upload it by hand. Needs qpdf, pypdf and Pillow.
+
+## Public file-name check
+
+`check_public_names.py` checks every public image name (Public_OK = Yes or With_Credit) before it goes to GitHub. Export the Images tab as CSV; columns are found by header ("File name", "Public_OK"), not letter. It lists names that aren't NFC, doubled or non-`.jpg` extensions, stray spaces, duplicates and names off the house pattern (`[PersonIDs]_[Surname]_[record-type]_[year]_[Place].jpg`, a note only). With `--drive` it compares each name with the Drive file names letter for letter; with `--hosted` it lists files in the repo that aren't on the public list and should come off. It changes nothing.
+
+    python3 -I tools/check_public_names.py images.csv [--drive drive_names.txt] [--hosted repo_names.txt]
