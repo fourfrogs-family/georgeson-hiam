@@ -66,3 +66,12 @@ Run it before a check-in that adds, renumbers or removes moves, and again after 
 `repo_orphans.py` lists image files in the repo that don't match any "File name" on the Images tab, letter for letter, and sorts them: exact copies of a file that has a row (safe to remove), accent-form mismatches (rename to NFC), other copies of a record that has a row (compare by eye; the owner decides which one keeps the row), and files with no match (need a row, or come off). It changes nothing.
 
     python3 -I tools/repo_orphans.py images.csv [REPO_DIR]
+
+## Discoveries
+
+`build_discoveries.py` writes `discoveries-data.js`, the people list behind `discoveries.html` (By the numbers). It reads only the Wheel's published data in `wheel.html`, never the Master Sheet, leaves out private people and anyone who may be living, and prints who it left out.
+
+    python3 -I tools/build_discoveries.py --dry-run
+    python3 -I tools/build_discoveries.py
+
+Run it from the repo root after people or dates change on the Wheel, and commit `discoveries-data.js`.
