@@ -135,7 +135,7 @@ BLOCK = r'''
         bands: [['Alive', '#2E5E4E'], ['Not born yet', '#BCD2E8'], ['Had died', '#8F877B'], ['No dates', LENS_BLANK]],
         band: (p) => { const [b, d] = lensSpan(p); if (b === null) return 3; const y = state.lensYear; return y < b ? 1 : (d !== null ? y > d : y > b + 100) ? 2 : 0; } },
       { key: 'met', group: 'when', litBands: [0, 1, 2], label: 'Could have met', note: 'Tap anyone on the wheel to see who was alive at the same time as them.',
-        dyn: () => { const t = state.lensMeet ? ANCESTORS[state.lensMeet] : null; return t ? 'Could have met ' + t.name : 'Could have met'; },
+        dyn: () => { const t = state.lensMeet ? ANCESTORS[state.lensMeet] : null; return t ? t.name : ''; },
         bands: [['The person you tapped', '#1E2421'], ['Alive at the same time', '#2E7D6B'], ['Perhaps: no death year on record', '#A9D3C5'], ['Died before they were born', '#B9B2A6'], ['Born after they died', '#C9D3E6'], ['No dates', LENS_BLANK], ['Tap anyone on the wheel', '#DDE7E2']],
         band: (p) => lensMet(p) },
       { key: 'age', group: 'when', label: 'Age at death', note: 'How long each ancestor lived.',
@@ -272,7 +272,8 @@ BLOCK = r'''
       if (!l) {
         const ks = Object.keys(BRANCHES), n = ks.map(() => 0);
         LENS_PEOPLE().forEach((p) => { const i = ks.findIndex((k) => BRANCHES[k].name === p.branch || k === p.branch); if (i >= 0) n[i]++; });
-        row.innerHTML = '<span class="tlb-label" title="The four grandparent branches. Tap a pill at the top to see one on its own.">Branch</span>' + ks.map((k, i) => chip(i, BRANCHES[k].name, BRANCHES[k].color, true)).join('');
+        row.title = 'The four grandparent branches. Tap a pill at the top to see one on its own.';
+        row.innerHTML = ks.map((k, i) => chip(i, BRANCHES[k].name, BRANCHES[k].color, true)).join('');
         row.querySelectorAll('[data-band]').forEach((el) => { el.querySelector('b').textContent = n[+el.dataset.band]; });
         return;
       }
@@ -284,7 +285,8 @@ BLOCK = r'''
         ctl = `<span style="display:inline-flex;align-items:center;gap:8px;flex:0 0 210px;margin-left:auto"><button type="button" id="lens-play" aria-label="Play" style="width:30px;height:30px;flex:none;border:0;border-radius:999px;background:#1E2421;color:#fff;font-size:11px;cursor:pointer">▶</button><b id="lens-year-out" style="font:700 16px 'Playfair Display',Georgia,serif;min-width:42px">${state.lensYear}</b><input id="lens-year" type="range" min="${lo}" max="${hi}" step="1" value="${state.lensYear}" aria-label="Year" style="flex:1;min-width:120px;accent-color:#1E2421;cursor:pointer"></span>`;
       }
       if (l.sets) ctl = `<span class="lens-sets" role="group" aria-label="Group by">${l.sets.map((x, i) => `<button type="button" data-set="${i}" class="${i === l.setAt ? 'on' : ''}">${x.name}</button>`).join('')}</span>`;
-      row.innerHTML = `<span class="tlb-label" title="${l.note}">${l.dyn ? l.dyn() : l.label}</span>` + (l.sets ? ctl : '') + l.bands.map((b, i) => chip(i, b[0], b[1])).join('') + (l.year ? ctl : '');
+      row.title = l.note;
+      row.innerHTML = (l.sets ? ctl : '') + l.bands.map((b, i) => chip(i, i === 0 && l.dyn && l.dyn() ? l.dyn() : b[0], b[1])).join('') + (l.year ? ctl : '');
       row.querySelectorAll('.lens-sets [data-set]').forEach((b) => b.addEventListener('click', () => { lensUseSet(l, +b.dataset.set); state.lensSel = new Set(); lensKey(); renderChart(); lensMenuPaint(); }));
       row.querySelectorAll('.lens-chip').forEach((b) => b.addEventListener('click', () => {
         // tap a colour to see only that group; tap more to add them; all on again shows everyone
@@ -369,6 +371,8 @@ BLOCK = r'''
         #wh-bar > .tlb-row:first-child > .tlb-right { order:-1; margin-left:0; }
         #wh-bar > .tlb-row:first-child > .relative { margin-left:auto; }
         #lens-panel { left:0; right:auto; }
+        #wh-bar #lens-btn { width:340px; }   /* wide enough for the longest colouring's name, so it is never cut off */
+        @media (max-width:700px) { #wh-bar #lens-btn { width:calc(100vw - 110px); max-width:340px; } }
         @media (max-width:700px) { #wh-bar > .tlb-row:first-child > .relative { margin-left:0; width:100%; } #wh-bar > .tlb-row:first-child > .relative > div { width:100% !important; } }
         .lens-sets { display:inline-flex; padding:2px; border:1px solid #DDD6C8; border-radius:999px; background:#EFECE4; }
         .lens-sets button { height:24px; padding:0 11px; border:0; border-radius:999px; background:transparent; font:600 11.5px/1 Inter,system-ui,sans-serif; color:#6B736E; cursor:pointer; }
@@ -376,6 +380,7 @@ BLOCK = r'''
         #wh-bar #wh-lens-row { gap:8px; }
         #wh-bar #wh-lens-row.more { -webkit-mask-image:linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image:linear-gradient(to right, #000 calc(100% - 40px), transparent); }
         #wh-lens-row .tlb-label { margin-right:4px; }
+        #wh-bar #wh-country-row > .tlb-label { display:none; }   /* Colour by already says Country */
         #wh-dock { position:absolute; left:60px; bottom:16px; z-index:10; display:flex; align-items:center; gap:8px; }
         #wh-dock .whb-seg { display:inline-flex; align-items:center; background:#EFECE4; border:1px solid #DDD6C8; border-radius:8px; padding:2px; font-size:12px; font-weight:500; box-shadow:0 1px 2px rgba(30,36,33,.06); }
         #wh-reset { height:32px; padding:0 12px; border:1px solid #DDD6C8; border-radius:8px; background:#fff; font:600 12px/1 Inter,system-ui,sans-serif; color:#1E2421; cursor:pointer; box-shadow:0 1px 2px rgba(30,36,33,.06); }
