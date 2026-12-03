@@ -24,16 +24,42 @@ Limits: it does not copy the page's coordinate rule (documents that carry `la` a
 site's DOCS use coordinates, check the list against the page in a browser as well.
 """
 import json
+import subprocess
 import re
 import sys
 
 
+def js_array(s, name):
+    """The text of `const NAME = [ ... ]`, found by bracket matching (strings and comments skipped)."""
+    i = s.index('const %s = [' % name) + len('const %s = ' % name)
+    depth, j, q = 0, i, None
+    while j < len(s):
+        c = s[j]
+        if q:
+            if c == '\\': j += 1
+            elif c == q: q = None
+        elif c in '\'"`': q = c
+        elif s.startswith('//', j): j = s.index('\n', j)
+        elif c == '[': depth += 1
+        elif c == ']':
+            depth -= 1
+            if depth == 0: return s[i:j + 1]
+        j += 1
+    raise ValueError('no end to ' + name)
+
+
+def to_json(js):
+    try:
+        return json.loads(js)
+    except ValueError:      # a JavaScript literal (unquoted keys, comments): let node read it
+        out = subprocess.run(['node', '-e', 'process.stdout.write(JSON.stringify(eval(require("fs").readFileSync(0,"utf8"))))'],
+                             input='(' + js + ')', capture_output=True, text=True, check=True).stdout
+        return json.loads(out)
+
+
 def load(path):
     s = open(path, encoding='utf-8').read()
-    eras_txt = re.search(r'const ALL_ERAS = \[\n(.*?)\n    \];', s, re.S).group(1)
-    eras = [json.loads(line.strip().rstrip(',')) for line in eras_txt.split('\n')]
-    docs = json.loads(re.search(r'const DOCS = (\[.*?\]);\n', s).group(1))
-    return eras, docs
+    return to_json(js_array(s, 'ALL_ERAS')), to_json(js_array(s, 'DOCS'))
 
 
 def line_match(lines, key):
