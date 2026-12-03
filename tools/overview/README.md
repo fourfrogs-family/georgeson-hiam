@@ -1,13 +1,19 @@
-# All-branches view on the StoryMap
+# The shared map on the StoryMap (two or more branches at once)
 
-Live in `storymap.html` since 2 Dec 2026 (round 1, "Journeys"). The All pill opens it; `?branch=all` opens it directly.
-The view is the last `<script>` block before `</body>` (functions `ovEnter`, `ovTeardown`, `ovDraw`); edit it there.
+Live in `storymap.html` since 2 Dec 2026. `?branch=all` opens it; `&show=everyone` opens the Everyone side.
+The view is the last `<script>` block before `</body>` (`ovEnter`, `ovTeardown`, `ovDraw`, `ovPick`, `ovShow`).
 
-- Each branch is drawn by the line it is named for (`OV_TRUNK`). Family stories are off in this view.
-- A move shorter than `OV_LOCAL_KM` (150 km on this site) does not move the dot; the label still takes the new place name.
-  Pick this distance per family, from the gap in that family's own moves.
-- `overview_block.html` and `apply_overview.py` are how the view was first added (to a clean copy of the page). Kept for
-  building the same view on another family's site; they refuse to run on a page that already has it.
+How it behaves
+- Branch pills work as on the Wheel and Timeline: each switches its branch on or off. Two or more on = the shared map.
+  One on = that branch's own map. The All pill switches all four on; pressed again, back to one branch.
+- Journeys: each branch drawn by the line it is named for (`OV_TRUNK`). A move shorter than `OV_LOCAL_KM` (150 km here)
+  does not move the dot; the label still takes the new place name. Pick this distance per family, from the gap in that
+  family's own moves.
+- Everyone: every stop in `ALL_ERAS` as a dot. Filled = lived in that year, ring = already left. Opens on the year with
+  the most homes at once. Play moves a decade at a time.
+- Family stories are off in this view. On a phone, play hides the story column, as on a branch map.
 
-Round 2, the "Journeys | Everyone" switch, is being tried on `storymap-trial-all.html` (not linked from the site).
-Delete that page when round 2 is live.
+Changing it
+- Edit `overview_block.html`, then `python3 -I tools/overview/update_overview.py storymap.html storymap.html`.
+  Add `--trial` and a different output name to make an unlinked trial copy for the owner to look at first.
+- `apply_overview.py` adds the view to a page that has never had it (another family's site), then run the updater once.
