@@ -74,13 +74,13 @@
   /* On this day: a tear-off calendar leaf and one line per event; the whole strip opens the Calendar */
   #otd { display: flex; align-items: stretch; gap: 14px; max-width: 760px; margin: 0 auto 24px; padding: 12px 14px 12px 12px; border: 1px solid var(--hair); border-radius: 14px; background: var(--paper); text-decoration: none; color: var(--ink); }
   #otd[hidden] { display: none; }
-  #otd:hover, #otd:focus-visible { border-color: var(--ink); outline: none; }
   #otd .leaf { flex: none; width: 58px; border-radius: 10px; overflow: hidden; border: 1px solid var(--ink); text-align: center; align-self: flex-start; background: #fff; }
   #otd .leaf .mo { display: block; background: var(--ink); color: #fff; font: 600 10px/1 Inter, system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; padding: 5px 0 4px; }
   #otd .leaf .dd { display: block; font: 700 26px/1 'Playfair Display', Georgia, serif; padding: 7px 0 8px; }
   #otd .lines { flex: 1; min-width: 0; text-align: left; }
   #otd .lab { font: 600 10px/1 Inter, system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 2px 0 6px; }
-  #otd .ln { font: 400 14.5px/1.4 Inter, system-ui, sans-serif; margin: 0 0 3px; }
+  #otd .ln { font: 400 15px/1.45 Inter, system-ui, sans-serif; margin: 0 0 6px; }
+  #otd .ln a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: #B9B1A2; text-underline-offset: 3px; }
   #otd .ln b { font-weight: 600; margin-right: 6px; }
   #otd .ln i { display: inline-block; width: 8px; height: 8px; border-radius: 999px; background: var(--c, #545E58); margin-right: 7px; }
   #otd .chev { flex: none; align-self: center; font: 400 22px/1 Inter, system-ui, sans-serif; color: var(--muted); }
@@ -111,11 +111,10 @@
   </header>
 
   <main>
-    <a id="otd" href="calendar.html" aria-label="On this day in the family. Open the calendar" hidden>
+    <section id="otd" aria-label="On this day in the family" hidden>
       <span class="leaf"><span class="mo" id="otd-mo"></span><span class="dd" id="otd-dd"></span></span>
       <span class="lines"><span class="lab" style="display:block">On this day in the family</span><span id="otd-list"></span></span>
-      <span class="chev" aria-hidden="true">&rsaquo;</span>
-    </a>
+    </section>
     <div class="cards">
       <a class="card" href="wheel.html">
         <svg viewBox="0 0 300 150" aria-hidden="true">
@@ -223,20 +222,19 @@
   var ev = E.filter(function (e) { return e.m === m && e.d === d; }).sort(function (a, b) { return (a.y || 0) - (b.y || 0); });
   var VERB = { Birth: ['was born', 'were born'], Death: ['died', 'died'], Marriage: ['married', 'married'], Baptism: ['was baptized', 'were baptized'], Burial: ['was buried', 'were buried'], Engagement: ['was engaged', 'were engaged'], Emigration: ['emigrated', 'emigrated'], Immigration: ['arrived', 'arrived'], Naturalization: ['became a citizen', 'became citizens'] };
   var line = function (e) {
-    var who = e.p.map(function (p) { return esc(p[0]); }).join(' &amp; '), v = VERB[e.e];
+    var who = e.p.map(function (p) { return p[1] ? '<a href="wheel.html?person=' + esc(p[1]) + '">' + esc(p[0]) + '</a>' : esc(p[0]); }).join(' &amp; '), v = VERB[e.e];
     var text = v ? who + ' ' + v[e.p.length > 1 ? 1 : 0] : esc(e.e) + ': ' + who;
     return '<span class="ln" style="display:block;--c:' + (BR[e.b] || '#545E58') + '"><i></i>' + (e.y ? '<b>' + e.y + '</b>' : '') + text + '</span>';
   };
   document.getElementById('otd-mo').textContent = MN[m - 1].slice(0, 3);
   document.getElementById('otd-dd').textContent = d;
-  var box = document.getElementById('otd-list'), a = document.getElementById('otd');
+  var box = document.getElementById('otd-list');
   if (ev.length) {
     box.innerHTML = ev.slice(0, 3).map(line).join('') + (ev.length > 3 ? '<span class="ln" style="display:block;color:#57605B">and ' + (ev.length - 3) + ' more</span>' : '');
   } else {
     var key = function (e) { return ((e.m - m + 12) % 12) * 40 + (e.d - d) + (e.m === m && e.d < d ? 480 : 0); };
     var n = E.slice().sort(function (a, b) { return key(a) - key(b); })[0];
-    box.innerHTML = '<span class="ln" style="display:block;color:#57605B">Nothing recorded for today. Next: ' + n.d + ' ' + MN[n.m - 1] + '</span>';
-    a.href = 'calendar.html?d=' + n.m + '-' + n.d;
+    box.innerHTML = '<span class="ln" style="display:block;color:#57605B">Nothing recorded for today. Next: <a href="calendar.html?d=' + n.m + '-' + n.d + '">' + n.d + ' ' + MN[n.m - 1] + '</a></span>';
   }
   document.getElementById('otd').hidden = false;
 })();
