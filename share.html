@@ -80,11 +80,21 @@
   #done p { margin:0 0 22px; font:400 18px/1.55 Inter,sans-serif; color:#3C4540; }
   [hidden] { display:none !important; }
 </style>
+<style id="site-home-css">
+/* One round button at the far right of every header: Home on every page, Discoveries on the home page.
+   Same size and same spot everywhere, so the section switch never moves from page to page. Branch pills start at the left edge.
+   On a phone: the switch and this button are the first row, the pills the second. (Owner's decision, 2 Dec 2026.) */
+.site-home { box-sizing:border-box; flex:none; width:38px; height:38px; display:inline-flex; align-items:center; justify-content:center; border-radius:999px; border:1px solid #DDD6C8; background:#fff; color:#1E2421; text-decoration:none; }
+.site-home:hover, .site-home:focus-visible { border-color:#1E2421; outline:none; }
+.site-home svg { width:18px; height:18px; display:block; }
+@media (max-width: 899px) { nav.site-nav { flex:1 1 auto; min-width:0; max-width:none !important; } nav.site-nav > .site-tab { flex:1 1 0; width:auto !important; min-width:0; padding:0 !important; font-size:12.5px; } }
+header.top { padding-top:9px !important; padding-bottom:9px !important; min-height:57px; } header.top nav.site-nav { margin-left:auto; } header.top .site-home { margin-left:-4px; }
+@media (max-width: 899px) { header.top { padding-left:16px !important; padding-right:16px !important; } header.top nav.site-nav { order:-2; margin-left:0; } header.top .site-home { order:-1; } header.top > div:first-child { flex:0 0 100%; } }
+</style>
 </head>
 <body>
 <header class="top">
   <div style="display:flex;align-items:center;gap:12px">
-    <a class="home" href="index.html">&larr; Home</a>
     <span class="badge">Share a photo</span>
   </div>
   <nav class="site-nav" aria-label="Sections">
@@ -93,6 +103,7 @@
     <a href="storymap.html?view=timeline" class="site-tab">Timeline</a>
     <a href="calendar.html" class="site-tab">Calendar</a>
   </nav>
+  <a class="site-home" href="index.html" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></a>
 </header>
 
 <main>

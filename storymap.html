@@ -292,6 +292,19 @@
        The two elements stay in the page, hidden, because the scripts still write to them. */
     #branch-emblem, #branch-emblem + div { display: none !important; }
   </style>
+<style id="site-home-css">
+/* One round button at the far right of every header: Home on every page, Discoveries on the home page.
+   Same size and same spot everywhere, so the section switch never moves from page to page. Branch pills start at the left edge.
+   On a phone: the switch and this button are the first row, the pills the second. (Owner's decision, 2 Dec 2026.) */
+.site-home { box-sizing:border-box; flex:none; width:38px; height:38px; display:inline-flex; align-items:center; justify-content:center; border-radius:999px; border:1px solid #DDD6C8; background:#fff; color:#1E2421; text-decoration:none; }
+.site-home:hover, .site-home:focus-visible { border-color:#1E2421; outline:none; }
+.site-home svg { width:18px; height:18px; display:block; }
+@media (max-width: 899px) { nav.site-nav { flex:1 1 auto; min-width:0; max-width:none !important; } nav.site-nav > .site-tab { flex:1 1 0; width:auto !important; min-width:0; padding:0 !important; font-size:12.5px; } }
+@media (min-width: 900px) { nav.site-nav { right:70px !important; } .site-home { position:fixed; top:9px; right:24px; z-index:45; } }
+header > div:has(> #branch-emblem) { display:none !important; }
+body > header { padding-top:9px !important; padding-bottom:9px !important; min-height:57px; }
+@media (max-width: 899px) { header > nav.site-nav { order:-2; } header > .site-home { order:-1; margin-left:-4px; } header > div[role="tablist"] { flex:0 0 100%; } }
+</style>
 </head>
 <body class="h-screen flex flex-col overflow-hidden">
 
@@ -299,7 +312,6 @@
   <header class="bg-parchment border-b border-hairline px-4 lg:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 z-30 shrink-0">
     <!-- Home link, Active Branch Emblem & Subtitle -->
     <div class="flex items-center gap-3">
-      <a href="index.html" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-hairline bg-white text-xs font-semibold text-ink hover:border-ink transition" title="Back to the archive home page">&larr; Home</a>
       <div id="branch-emblem" class="w-8 h-8 rounded-lg bg-branch text-parchment flex items-center justify-center font-serif font-bold text-lg shadow-sm shrink-0 transition-colors">
         B
       </div>
@@ -320,7 +332,7 @@
 
     <!-- 4-Branch Collection Switcher -->
     <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Grandparent Branches">
-      <button type="button" id="all-branches-tab" title="Show all four branches on the Timeline" class="hidden px-3 py-1.5 rounded-full text-xs font-semibold transition flex items-center gap-1.5 border whitespace-nowrap">All<span class="pl-long">&nbsp;branches</span></button>
+      <button type="button" id="all-branches-tab" title="Show all four branches on the Timeline" class="hidden px-3 py-1.5 rounded-full text-xs font-semibold transition flex items-center gap-1.5 border whitespace-nowrap"><span>All<span class="pl-long">&nbsp;branches</span></span></button>
       <button type="button" data-branch="georgeson" class="branch-tab px-3 py-1.5 rounded-full text-xs font-semibold transition flex items-center gap-1.5 border">
         <span class="w-2 h-2 rounded-full bg-georgeson"></span>
         <span>Georgeson</span>
@@ -347,6 +359,7 @@
       <button type="button" id="tab-timeline" class="site-tab">Timeline</button>
       <a href="calendar.html" class="site-tab">Calendar</a>
         </nav>
+    <a class="site-home" href="index.html" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></a>
   </header>
 
   <!-- VIEW 1: MAIN SIDECAR & MAP WORKSPACE -->
@@ -4220,7 +4233,7 @@
        The header keeps the top-right corner clear for the section switch, so no pill can slide underneath it
        at any window width; when there is not room, the pills drop to their own row. */
     @media (min-width: 900px) {
-      header:has(> .site-nav-spacer) { justify-content: flex-start !important; column-gap: 18px; padding-right: 404px !important; }
+      header:has(> .site-nav-spacer) { justify-content: flex-start !important; column-gap: 18px; padding-right: 450px !important; }
       header > .site-nav-spacer { display: none !important; }
     }
   </style>
