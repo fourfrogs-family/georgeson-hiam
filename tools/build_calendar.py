@@ -261,11 +261,21 @@ HTML=r'''<!DOCTYPE html>
   .adddate a { color:var(--ink); font-weight:600; text-underline-offset:3px; }
   .linkbtn { border:0; background:none; padding:0; font:600 14px Inter,sans-serif; color:var(--ink); text-decoration:underline; cursor:pointer; }
 </style>
+<style id="site-home-css">
+/* One round button at the far right of every header: Home on every page, Discoveries on the home page.
+   Same size and same spot everywhere, so the section switch never moves from page to page. Branch pills start at the left edge.
+   On a phone: the switch and this button are the first row, the pills the second. (Owner's decision, 2 Dec 2026.) */
+.site-home { box-sizing:border-box; flex:none; width:38px; height:38px; display:inline-flex; align-items:center; justify-content:center; border-radius:999px; border:1px solid #DDD6C8; background:#fff; color:#1E2421; text-decoration:none; }
+.site-home:hover, .site-home:focus-visible { border-color:#1E2421; outline:none; }
+.site-home svg { width:18px; height:18px; display:block; }
+@media (max-width: 899px) { nav.site-nav { flex:1 1 auto; min-width:0; max-width:none !important; } nav.site-nav > .site-tab { flex:1 1 0; width:auto !important; min-width:0; padding:0 !important; font-size:12.5px; } }
+header.top { padding-top:9px !important; padding-bottom:9px !important; min-height:57px; } header.top nav.site-nav { margin-left:auto; } header.top .site-home { margin-left:-4px; }
+@media (max-width: 899px) { header.top { padding-left:16px !important; padding-right:16px !important; } header.top nav.site-nav { order:-2; margin-left:0; } header.top .site-home { order:-1; } header.top > div:first-child { flex:0 0 100%; } header.top .lead > #pills { flex:1 1 auto; } }
+</style>
 </head>
 <body>
 <header class="top">
   <div class="lead">
-    <a class="home" href="index.html">&larr; Home</a>
     <span id="pills" role="group" aria-label="Branches"></span>
   </div>
   <nav class="site-nav" aria-label="Sections">
@@ -274,6 +284,7 @@ HTML=r'''<!DOCTYPE html>
     <a href="storymap.html?view=timeline" class="site-tab">Timeline</a>
     <span class="site-tab is-current" aria-current="page">Calendar</span>
   </nav>
+  <a class="site-home" href="index.html" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></a>
 </header>
 <div class="bar"><span class="seg" role="group" aria-label="View"><button class="segb on" id="v-cal">Day by day</button><button class="segb" id="v-yrs">Year by year</button></span></div>
 <section id="years" aria-label="Every dated event, oldest first" hidden>
@@ -328,7 +339,7 @@ const shown = (e) => !state.sel.size || state.sel.has(e.b) || !e.b;
 const onDay = (m, d) => EVENTS.filter((e) => e.m === m && e.d === d && shown(e));
 function renderPills() {
   const all = !state.sel.size;
-  let h = `<button class="pill all ${all ? 'on' : ''}" data-b="">All<span class="pl-long">&nbsp;branches</span></button> `;
+  let h = `<button class="pill all ${all ? 'on' : ''}" data-b=""><span>All<span class="pl-long">&nbsp;branches</span></span></button> `;
   Object.keys(BR).forEach((k) => { const on = all || state.sel.has(k); h += `<button class="pill ${on ? 'on' : ''}" style="--c:${BR[k][1]}" data-b="${k}"><span class="dot"></span>${BR[k][0]}</button> `; });
   const box = document.getElementById('pills'); box.innerHTML = h;
   box.querySelectorAll('.pill').forEach((b) => b.addEventListener('click', () => {
