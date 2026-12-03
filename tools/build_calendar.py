@@ -203,13 +203,13 @@ HTML=r'''<!DOCTYPE html>
   #yrs-list h2.decade span { font:500 12px Inter,sans-serif; color:var(--muted); letter-spacing:0; }
   .ledger { border:1px solid var(--hair); border-radius:12px; background:#fff; overflow:hidden; }
   .yr + .yr { border-top:1px solid #F0ECE3; }
-  .yr > summary { list-style:none; display:grid; grid-template-columns:50px 104px minmax(0,1fr); align-items:baseline; gap:0 10px; padding:6px 14px 6px 10px; border-left:5px solid var(--c); cursor:pointer; }
+  .yr > summary { list-style:none; display:grid; grid-template-columns:50px 104px minmax(0,1fr); align-items:baseline; gap:0 10px; padding:4px 14px 4px 10px; border-left:5px solid var(--c); cursor:pointer; }
   .yr > summary::-webkit-details-marker { display:none; }
   .yr > summary:hover, .yr[open] > summary { background:#FAF8F4; }
   .yr .y { font:700 15px/1.3 'Playfair Display',Georgia,serif; font-variant-numeric:tabular-nums; }
   .yr .t { display:inline-flex; align-items:center; gap:6px; font:600 10.5px/1.3 Inter,sans-serif; letter-spacing:.07em; text-transform:uppercase; color:var(--c); }
   .yr .t svg { flex:none; width:14px; height:14px; }
-  .yr .w b { font:600 14.5px/1.4 Inter,sans-serif; }
+  .yr .w b { font:600 14px/1.3 Inter,sans-serif; }
   .yr .w b a { text-decoration:none; }
   .yr .w b a:hover { text-decoration:underline; text-underline-offset:3px; }
   .yr .w i { font:400 13px/1.4 Inter,sans-serif; font-style:normal; color:var(--muted); margin-left:8px; }
@@ -223,18 +223,20 @@ HTML=r'''<!DOCTYPE html>
   .lanehead, .lanes { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; }
   .lanehead { position:sticky; top:92px; z-index:5; padding:8px 0; background:var(--parch); border-bottom:1px solid var(--hair); }
   .lanehead button, .ystarts button { display:flex; align-items:center; gap:7px; padding:0; border:0; background:transparent; font:600 13px Inter,sans-serif; color:var(--ink); cursor:pointer; text-align:left; }
-  .lanehead small { font:500 11.5px Inter,sans-serif; color:var(--muted); }
+  .lanehead button { font-size:15px; }
+  .lanehead small, .ystarts button { display:inline-flex; align-items:center; padding:5px 11px; border:1.5px solid var(--c); border-radius:999px; background:#fff; font:600 12.5px Inter,sans-serif; color:var(--ink); }
+  .lanehead small { margin-left:4px; }
   .lanehead button:hover small, .ystarts button:hover { text-decoration:underline; text-underline-offset:3px; }
   .ystarts { display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; padding:10px 2px 0; font:500 12px Inter,sans-serif; color:var(--muted); }
-  .ystarts button { font-size:12.5px; }
+  .ystarts > span { font:600 11px Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; }
   .ystarts i { width:9px; height:9px; border-radius:999px; background:var(--c); }
   .lanehead i { width:9px; height:9px; border-radius:999px; background:var(--c); }
   #years.lanes-on #yrs-list h2.decade { scroll-margin-top:140px; }
   .lanes { align-items:start; }
   .lanes .ledger.none { border-style:dashed; background:transparent; min-height:38px; }
-  .lanes .yr > summary { grid-template-columns:40px minmax(0,1fr); padding:6px 10px 6px 8px; }
-  .lanes .yr .t, .lanes .yr .w { grid-column:2; }
-  .lanes .yr .w i { display:block; margin-left:0; }
+  .lanes .yr > summary { grid-template-columns:40px minmax(0,1fr); padding:4px 10px 4px 8px; grid-template-columns:40px auto minmax(0,1fr); gap:0 8px; }
+  .lanes .yr .t span { display:none; }
+  .lanes .yr .w i { display:inline; margin-left:6px; font-size:12px; }
   .lanes .yr > .ev { margin:0 8px 8px 10px; padding:10px 12px; }
   .lanes .yr > .ev .who { font-size:16px; }
   @media (max-width:640px){
