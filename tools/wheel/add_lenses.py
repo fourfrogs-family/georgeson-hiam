@@ -390,7 +390,8 @@ BLOCK = r'''
         #wh-bar .lens-pick > .whb-box { cursor:pointer; }
         /* A small list icon at the left end of each name says "tap here for the whole list", well away from the › arrow. */
         #wh-bar .lens-pick > #lens-btn, #wh-bar .lens-pick > .whb-box { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236B736E' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M6 4h7M6 8h7M6 12h7'/%3E%3Ccircle cx='3' cy='4' r='.6' fill='%236B736E'/%3E%3Ccircle cx='3' cy='8' r='.6' fill='%236B736E'/%3E%3Ccircle cx='3' cy='12' r='.6' fill='%236B736E'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-size:14px 14px; background-position:10px 50%; padding-left:31px !important; }
-        @media (max-width:700px) { #wh-bar > .tlb-row:first-child > .relative { margin-left:0; width:100%; } #wh-bar > .tlb-row:first-child > .relative > div { width:100% !important; } }
+        /* On a phone the search box comes first, full width, as on the Timeline, so it never moves between the two (owner, 3 Dec 2026) */
+        @media (max-width:700px) { #wh-bar > .tlb-row:first-child > .relative { order:-2; margin-left:0; width:100%; } #wh-bar > .tlb-row:first-child > .relative > div { width:100% !important; } }
         .lens-sets { display:inline-flex; padding:2px; border:1px solid #DDD6C8; border-radius:999px; background:#EFECE4; }
         .lens-sets button { height:24px; padding:0 11px; border:0; border-radius:999px; background:transparent; font:600 11.5px/1 Inter,system-ui,sans-serif; color:#6B736E; cursor:pointer; }
         .lens-sets button.on { background:#1E2421; color:#fff; }
