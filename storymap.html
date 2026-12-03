@@ -356,6 +356,11 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
   #lightbox-nav { min-width: 4.2em; text-align: right; }
   #lightbox-title { height: 2.6em; min-height: 0 !important; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }   /* at most two lines, so the bar never changes height */
 </style>
+<style id="hdr-steady-css">
+  /* pills sit where they sit on the Wheel, so switching pages does not hop */
+  @media(max-width:1199px){body>header.shrink-0{align-content:flex-start}}
+  @media(min-width:1200px){body>header.shrink-0>[role=tablist]{margin-top:-2px}}
+</style>
 </head>
 <body class="h-screen flex flex-col overflow-hidden">
 
@@ -448,7 +453,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
           </div>
 
           <div class="flex flex-col items-end gap-1 shrink-0">
-            <button type="button" id="legend-toggle-btn" class="text-xs font-medium text-branch hover:underline flex items-center gap-1" aria-expanded="false">Legend</button>
+            <button type="button" id="legend-toggle-btn" class="text-xs font-medium text-branch hover:underline flex items-center gap-1" aria-expanded="false">Map key</button>
 
             <button type="button" id="reset-overview-btn" class="text-xs font-medium text-branch hover:underline flex items-center gap-1">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
@@ -512,25 +517,27 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
 
       <!-- BOTTOM-LEFT LEGEND -->
       <div id="map-legend" class="absolute bottom-24 sm:bottom-20 left-3 z-[400] bg-parchment/95 backdrop-blur-sm border border-hairline rounded-lg shadow-md px-3 py-2.5 text-[11px] text-ink space-y-1.5 hidden">
-        <div class="font-semibold uppercase tracking-wider text-[10px] text-inkMuted mb-1">Map Legend</div>
-        <div class="flex items-center gap-2">
-          <span class="w-5 h-0.5 bg-branch inline-block rounded"></span>
-          <span>Migration Route</span>
+        <div class="font-semibold uppercase tracking-wider text-[10px] text-inkMuted mb-1">Map key</div>
+        <div id="legend-journey-row" class="flex items-center gap-2">
+          <span class="lgd-sw w-5 h-0.5 bg-branch inline-block rounded"></span>
+          <span class="lgd-tx">Their journey</span>
+        </div>
+        <div id="legend-line-keys" class="hidden space-y-1"></div>
+        <div class="hidden">
         </div>
         <div class="flex items-center gap-2">
           <span class="w-5 h-0.5 bg-branch inline-block rounded" style="opacity:.45"></span>
-          <span>Fainter: probable, or ports not documented</span>
+          <span>Paler line: likely route, or ports not on record</span>
         </div>
         <div class="flex items-center gap-2">
           <span class="w-3 h-3 rounded-full inline-block ml-1" style="box-sizing:border-box;background:#fff;border:3px solid var(--branch-color)"></span>
-          <span id="legend-era-label">Core Era Stop</span>
+          <span id="legend-era-label">A place in their story</span>
         </div>
         <div id="legend-lore-row" class="flex items-center gap-2" style="display:none">
           <span style="display:inline-flex;width:20px;justify-content:center"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="10.6" fill="#EDB73C" stroke="#1E2421" stroke-width="1.6"/><path d="M12 8.3v8.4M12 8.3c-1.9-1.4-4.2-1.4-5.6-.5v8.4c1.4-.9 3.7-.9 5.6.5M12 8.3c1.9-1.4 4.2-1.4 5.6-.5v8.4c-1.4-.9-3.7-.9-5.6.5" fill="none" stroke="#1E2421" stroke-width="1.35" stroke-linejoin="round" stroke-linecap="round"/></svg></span>
-          <span>Family lore story</span>
+          <span>A family story</span>
         </div>
-        <div class="pt-1.5 mt-1 border-t border-hairline/70 text-inkMuted">Click any stop, book or line for its story.</div>
-        <div id="legend-line-keys" class="hidden"></div>
+        <div class="pt-1.5 mt-1 border-t border-hairline/70 text-inkMuted">Tap any place, book or line to read about it.</div>
       </div>
 
       <!-- DOCKED TIME SLIDER -->
@@ -2191,7 +2198,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
         arc.eraIdx = bestScore > 0 ? best : null;
       });
 
-      document.getElementById('legend-era-label').textContent = `Core Era Stop (${branchEras.length})`;
+      
       document.getElementById('label-americas').textContent = 'North America';
       document.getElementById('label-europe').textContent = 'Origin';
 
@@ -2767,6 +2774,23 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
           <span class="w-4 h-0.5 rounded inline-block" style="background:${col}"></span>${f ? f.label : state.activeLine}
         </span>
         <span class="opacity-70">brighter = proven · fainter = probable</span>`;
+      paintLegendLines();
+    }
+    function paintLegendLines() {
+      const box = document.getElementById('legend-line-keys'), main = document.getElementById('legend-journey-row');
+      if (!box || !main) return;
+      const meta = BRANCH_META[state.branch], tints = lineTintsFor(state.branch);
+      const real = meta.lineFilters.map((f) => f.key).filter((k) => k !== 'ALL');
+      const keys = state.activeLine === 'MULTI' ? state.multiLines : (state.activeLine === 'ALL' ? real : [state.activeLine]);
+      const one = keys.length < 2, sw = main.querySelector('.lgd-sw');
+      sw.style.display = one ? '' : 'none';
+      sw.style.background = one ? (tints[keys[0]] || meta.color) : '';
+      main.querySelector('.lgd-tx').textContent = one ? 'Their journey' : 'Their journeys, one colour per family line:';
+      box.classList.toggle('hidden', one);
+      box.innerHTML = one ? '' : keys.map((k) => {
+        const f = meta.lineFilters.find((x) => x.key === k);
+        return '<div class="flex items-center gap-2 pl-1"><span class="w-5 inline-block rounded" style="height:3px;background:' + (tints[k] || meta.color) + '"></span><span>' + (f ? f.label : k) + '</span></div>';
+      }).join('');
     }
 
     // The camera rules, in one place. Returns how long (ms) the move takes.
