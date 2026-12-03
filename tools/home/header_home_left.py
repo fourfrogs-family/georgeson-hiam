@@ -15,7 +15,10 @@ CSS = """<style id="site-home-left-css">
   header > div:has(> #branch-pills) { padding-right:470px !important; }
 }
 @media (max-width: 899px) {
-  .site-home { order:-1; margin-left:0 !important; }
+  /* On a phone Home comes first on every page, with the switch after it, so neither moves from page to page. */
+  .site-home { order:-3 !important; margin-left:0 !important; }
+  nav.site-nav { order:-2 !important; margin-left:0 !important; }
+  :is(header, header div, .sitebar):has(> .site-home) { column-gap:8px !important; }
   nav.site-nav > .site-tab { font-size:11.5px !important; letter-spacing:-.01em; }
 }
 @media (max-width: 520px) { .site-home { padding:0 !important; width:38px !important; } .site-home::after { content:none; } }
@@ -24,6 +27,9 @@ CSS = """<style id="site-home-left-css">
 FILES = ['index.html', 'wheel.html', 'storymap.html', 'calendar.html', 'share.html', 'add-date.html', 'discoveries.html', 'tools/build_calendar.py']
 for f in FILES:
     s = open(f, encoding='utf-8').read(); notes = []
+    old = re.search(r'<style id="site-home-left-css">.*?</style>\n?', s, flags=re.S)
+    if old and old.group(0) != CSS:
+        s = s[:old.start()] + CSS + s[old.end():]; notes.append('home-left styles refreshed')
     if 'id="site-home-left-css"' not in s:
         m = re.search(r'<style id="site-home-css">.*?</style>\n?', s, flags=re.S)
         if not m:
