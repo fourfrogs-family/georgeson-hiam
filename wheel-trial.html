@@ -2339,7 +2339,7 @@
         bands: [['Under 40', '#F3E2BE'], ['40 to 59', '#E7C47E'], ['60 to 74', '#D6A040'], ['75 to 89', '#B0742A'], ['90 or more', '#754716'], ['Not known', LENS_BLANK]],
         band: (p) => { const a = p.ageAtDeath; return a === null || a === undefined || a === '' ? 5 : a < 40 ? 0 : a < 60 ? 1 : a < 75 ? 2 : a < 90 ? 3 : 4; } },
       { key: 'alive', group: 'lives', label: 'Alive in a year', note: 'Slide the year, or press play, to see who was living then.', year: true,
-        bands: [['Alive', '#2E5E4E'], ['Not yet born', '#F6F2EA'], ['Had died', '#CFC8B8'], ['No dates', LENS_BLANK]],
+        bands: [['Alive', '#2E5E4E'], ['Not born', '#F6F2EA'], ['Died', '#CFC8B8'], ['No dates', LENS_BLANK]],
         band: (p) => { const [b, d] = lensSpan(p); if (b === null) return 3; const y = state.lensYear; return y < b ? 1 : (d !== null ? y > d : y > b + 100) ? 2 : 0; } },
       { key: 'names', group: 'lives', label: 'Shared first names', note: 'First names as the records spell them.', names: true, bands: [], band: () => 0 },
       { key: 'military', group: 'lives', label: 'Served in the military', note: 'Ancestors with service on record.',
@@ -2420,15 +2420,22 @@
       lensStop();
       const l = lensOf();
       row.style.display = state.colorMode === 'country' && !l ? 'none' : '';   // Country has its own row of pills, the same height
-      if (!l) { row.innerHTML = '<span class="lens-note">Each branch has its own colour. Tap a pill at the top to see one branch on its own.</span>'; return; }
+      const chip = (i, name, col) => `<span data-band="${i}" style="display:inline-flex;align-items:center;gap:6px;font:500 12px/1.3 Inter,system-ui,sans-serif;color:#1E2421;white-space:nowrap"><span style="width:14px;height:14px;border-radius:4px;background:${col};border:1px solid rgba(30,36,33,.18)"></span>${name} <b style="font-weight:500;color:#6B736E"></b></span>`;
+      if (!l) {
+        const ks = Object.keys(BRANCHES), n = ks.map(() => 0);
+        LENS_PEOPLE().forEach((p) => { const i = ks.findIndex((k) => BRANCHES[k].name === p.branch || k === p.branch); if (i >= 0) n[i]++; });
+        row.innerHTML = ks.map((k, i) => chip(i, BRANCHES[k].name, BRANCHES[k].color)).join('') + '<span class="lens-note">The four grandparent branches. Tap a pill at the top to see one on its own.</span>';
+        row.querySelectorAll('[data-band]').forEach((el) => { el.querySelector('b').textContent = n[+el.dataset.band]; });
+        return;
+      }
       let ctl = '';
       if (l.year) {
         const ys = []; LENS_PEOPLE().forEach((p) => { const [b, d] = lensSpan(p); if (b !== null) ys.push(b); if (d !== null) ys.push(d); });
         const lo = Math.min(...ys), hi = Math.max(...ys);
         lensYearInit();
-        ctl = `<span style="display:inline-flex;align-items:center;gap:8px;flex:0 0 250px;margin-left:auto"><button type="button" id="lens-play" aria-label="Play" style="width:30px;height:30px;flex:none;border:0;border-radius:999px;background:#1E2421;color:#fff;font-size:11px;cursor:pointer">▶</button><b id="lens-year-out" style="font:700 16px 'Playfair Display',Georgia,serif;min-width:42px">${state.lensYear}</b><input id="lens-year" type="range" min="${lo}" max="${hi}" step="1" value="${state.lensYear}" aria-label="Year" style="flex:1;min-width:120px;accent-color:#1E2421;cursor:pointer"></span>`;
+        ctl = `<span style="display:inline-flex;align-items:center;gap:8px;flex:0 0 210px;margin-left:auto"><button type="button" id="lens-play" aria-label="Play" style="width:30px;height:30px;flex:none;border:0;border-radius:999px;background:#1E2421;color:#fff;font-size:11px;cursor:pointer">▶</button><b id="lens-year-out" style="font:700 16px 'Playfair Display',Georgia,serif;min-width:42px">${state.lensYear}</b><input id="lens-year" type="range" min="${lo}" max="${hi}" step="1" value="${state.lensYear}" aria-label="Year" style="flex:1;min-width:120px;accent-color:#1E2421;cursor:pointer"></span>`;
       }
-      row.innerHTML = l.bands.map((b, i) => `<span data-band="${i}" style="display:inline-flex;align-items:center;gap:6px;font:500 12px/1.3 Inter,system-ui,sans-serif;color:#1E2421;white-space:nowrap"><span style="width:14px;height:14px;border-radius:4px;background:${b[1]};border:1px solid rgba(30,36,33,.18)"></span>${b[0]} <b style="font-weight:500;color:#6B736E"></b></span>`).join('')
+      row.innerHTML = l.bands.map((b, i) => chip(i, b[0], b[1])).join('')
         + (l.year ? ctl : `<span class="lens-note">${l.note}</span>`);
       lensCounts();
       if (l.year) {
@@ -2470,14 +2477,14 @@
       if (!sel) return;
       const css = document.createElement('style');
       css.textContent = `
-        #wh-row2 { display:flex; align-items:center; gap:14px; margin-top:10px; padding-top:10px; border-top:1px solid rgba(221,214,200,.7); }
+        #wh-row2 { display:flex; align-items:center; gap:10px; margin-top:10px; padding-top:10px; border-top:1px solid rgba(221,214,200,.7); }
         #wh-keys { flex:1 1 0; min-width:0; }
         #wh-bar #wh-keys #wh-country-row.is-shown { overflow:hidden; gap:8px; }
         #wh-bar #wh-country-row #legend-items { overflow-x:auto; scrollbar-width:none; scroll-behavior:smooth; }
         #wh-bar #wh-country-row #legend-items::-webkit-scrollbar { display:none; }
         .cty-arr { flex:none; height:30px; padding:0 10px; border:1px solid #DDD6C8; border-radius:999px; background:#fff; font:600 12px/1 Inter,system-ui,sans-serif; color:#1E2421; cursor:pointer; white-space:nowrap; }
         .cty-arr[hidden] { display:none; }
-        @media (max-width:700px) { #wh-row2 { flex-direction:column-reverse; align-items:stretch; gap:8px; } }
+        @media (max-width:860px) { #wh-row2 { flex-wrap:wrap; } #wh-keys { order:9; flex:0 0 100%; } }
         #wh-bar #wh-lens-row, #wh-bar #wh-keys #wh-country-row.is-shown { margin-top:0; padding-top:0; border-top:0; height:34px; box-sizing:content-box; display:flex; align-items:center; flex-wrap:nowrap; gap:14px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; }
         #wh-lens-row::-webkit-scrollbar, #wh-bar #wh-country-row::-webkit-scrollbar { display:none; }
         #wh-bar #wh-country-row.is-shown .tlb-label { padding-top:0; }
@@ -2488,7 +2495,7 @@
         .lens-pick { position:relative; display:inline-flex; align-items:center; gap:4px; }
         .lens-pick .arr { width:30px; height:32px; border:1px solid #DDD6C8; border-radius:8px; background:#fff; color:#1E2421; font:600 16px/1 Inter,system-ui,sans-serif; cursor:pointer; }
         .lens-pick .arr:hover, #lens-btn:hover { border-color:#1E2421; }
-        #lens-btn { display:inline-flex; align-items:center; gap:8px; height:32px; padding:0 10px; min-width:214px; border:1px solid #DDD6C8; border-radius:8px; background:#fff; cursor:pointer; font:600 12px/1 Inter,system-ui,sans-serif; color:#1E2421; }
+        #lens-btn { display:inline-flex; align-items:center; gap:8px; height:32px; padding:0 10px; min-width:200px; border:1px solid #DDD6C8; border-radius:8px; background:#fff; cursor:pointer; font:600 12px/1 Inter,system-ui,sans-serif; color:#1E2421; }
         #lens-btn::before { content:'Colour by'; font:600 10px/1 Inter,system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#6B736E; }
         #lens-btn::after { content:''; margin-left:auto; width:7px; height:7px; border-right:1.6px solid #1E2421; border-bottom:1.6px solid #1E2421; transform:rotate(45deg) translateY(-2px); }
         #lens-panel { position:absolute; right:0; top:calc(100% + 6px); z-index:60; width:min(640px, calc(100vw - 28px)); padding:14px; border:1px solid #DDD6C8; border-radius:14px; background:#fff; box-shadow:0 12px 32px rgba(30,36,33,.16); display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px 16px; }
@@ -2543,7 +2550,7 @@
       const gen = document.getElementById('gen-select'), gbox = gen && gen.closest('.whb-box');
       if (gbox) {
         const wrap = document.createElement('span'); wrap.className = 'lens-pick';
-        gbox.parentNode.insertBefore(wrap, gbox);
+        row2.insertBefore(wrap, box);
         const arrow = (d, label, ch) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'arr'; b.title = label; b.setAttribute('aria-label', label); b.innerHTML = ch;
           b.addEventListener('click', () => { const i = gen.selectedIndex + d; if (i < 0 || i >= gen.options.length) return; gen.selectedIndex = i; gen.dispatchEvent(new Event('change', { bubbles: true })); }); return b; };
         wrap.append(arrow(-1, 'Fewer generations', '&lsaquo;'), gbox, arrow(1, 'More generations', '&rsaquo;'));
