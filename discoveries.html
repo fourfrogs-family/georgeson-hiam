@@ -74,7 +74,7 @@
   .maths p b { font:700 22px/1 'Playfair Display',Georgia,serif; color:#fff; font-variant-numeric:tabular-nums; }
   .maths p a { color:#fff; }
   .factcard { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:10px 22px; margin:0 0 14px; padding:12px 22px; border-radius:18px; background:var(--ink); color:#F5F0E4; }
-  .factcard .num { text-align:center; min-width:150px; }
+  .factcard .num { text-align:center; min-width:76px; }
   .factcard .num small { display:block; font:600 11px/1 Inter,sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#B9C2BD; margin-bottom:4px; }
   .slot { display:inline-flex; font:700 68px/1 'Playfair Display',Georgia,serif; color:#fff; font-variant-numeric:tabular-nums lining-nums; }
   .slot .reel { display:inline-block; height:1em; overflow:hidden; border-radius:8px; background:#2C3330; margin:0 2px; padding:0 .08em; box-shadow:inset 0 10px 10px -8px rgba(0,0,0,.6), inset 0 -10px 10px -8px rgba(0,0,0,.6); }
@@ -258,7 +258,7 @@
   .shelfrow::after { content:''; position:absolute; left:0; right:0; bottom:-12px; height:3px; background:rgba(255,235,200,.28); }
   .bookcase > .shelfrow:last-of-type { border-bottom-color:transparent; box-shadow:none; }
   .bookcase > .shelfrow:last-of-type::after { display:none; }
-  /* Books. Three bindings (gilt bands, a paper label, two-tone cloth) so the shelf reads as books, not bars.
+  /* Books. Every book has gilt bands, in three patterns, so the shelf reads as books, not bars (owner: no paper labels, no two-tone, no pale cards).
      No CSS filter on a book: it blurs the title. Shade comes from --dk, which only ever darkens the branch colour,
      so white lettering keeps at least 4.5:1 contrast on every spine. */
   .book { flex:none; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:space-between; margin:0; padding:22px 0 7px; border:0; border-radius:5px 5px 1px 1px; cursor:pointer; color:#fff; font:inherit;
@@ -268,19 +268,16 @@
   .book::before, .book::after { content:''; position:absolute; left:0; right:0; pointer-events:none; }
   .book::before { top:9px; height:4px; border-top:2px solid #E6CB7C; border-bottom:1px solid #E6CB7C; }
   .book::after { bottom:26px; height:0; border-top:2px solid #E6CB7C; }
-  .book.s1::before { top:8px; height:0; border-bottom:0; }
-  .book.s1::after { display:none; }
-  .book.s2 { background-image:linear-gradient(rgba(0,0,0,.34) 0 20px, rgba(0,0,0,0) 20px calc(100% - 30px), rgba(0,0,0,.34) calc(100% - 30px)), linear-gradient(90deg, rgba(0,0,0,.30), rgba(255,255,255,.10) 16%, rgba(255,255,255,0) 42%, rgba(0,0,0,0) 72%, rgba(0,0,0,.26)); }
-  .book.s2::before, .book.s2::after { display:none; }
+  .book.s1::before { height:0; border-bottom:0; }
+  .book.s2::before { height:12px; border-bottom-width:2px; }
   .book:hover { transform:translateY(-6px); }
   .book:focus-visible { outline:3px solid #1E2421; outline-offset:2px; }
   .book.out { transform:translateY(-16px); box-shadow:inset 0 0 0 1px rgba(0,0,0,.22), 0 16px 10px -8px rgba(40,25,10,.5); }
   .book .ttl { flex:none; box-sizing:border-box; overflow:hidden; writing-mode:vertical-rl; font:600 13px/1.3 Inter,sans-serif; text-align:left; padding:6px 0; }
-  .book.s1 .ttl { margin:0 0 4px; padding:8px 3px; border-radius:2px; background:#F6EEDA; color:#1E2421; box-shadow:0 0 0 1px rgba(0,0,0,.3); }
   .book .yr { flex:none; font:700 11px/1 Inter,sans-serif; letter-spacing:.03em; color:#F6E3A6; }
-  /* A divider card stands on the shelf where each group starts (a century, a branch or a place). */
-  .divider { flex:none; align-self:flex-end; width:26px; height:150px; display:flex; align-items:center; justify-content:center; border-radius:3px 3px 0 0; background:linear-gradient(90deg, #EFE3C2, #FBF4E0 40%, #E9DCB8); box-shadow:inset 0 0 0 1px #A58B4E, inset 0 0 0 3px #FBF4E0, inset 0 0 0 4px #C9B17A; }
-  .divider span { writing-mode:vertical-rl; max-height:140px; overflow:hidden; white-space:nowrap; font:700 10.5px/1 Inter,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:#2A2010; }
+  /* A wooden block stands on the shelf where each group starts (a century, a branch or a place). */
+  .divider { flex:none; align-self:flex-end; width:26px; height:150px; display:flex; align-items:center; justify-content:center; border-radius:3px 3px 0 0; background:linear-gradient(90deg, #4E3A26, #7A5C3E 45%, #5A4129); box-shadow:inset 0 0 0 1px #3A2A1A, inset 0 2px 0 rgba(255,235,200,.25); }
+  .divider span { writing-mode:vertical-rl; max-height:140px; overflow:hidden; white-space:nowrap; font:700 10.5px/1 Inter,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:#F3E3B0; }
   .openbook { margin:14px 0 18px; border-radius:8px; background:#FFFDF8; border:1px solid #CFC3AC; box-shadow:0 10px 22px -10px rgba(40,25,10,.55), inset 0 0 0 5px #FFFDF8, inset 0 0 0 6px #E6DCC6; padding:22px 22px 18px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 28px; position:relative; }
   @media (min-width:641px){ .openbook { max-height:max(250px, calc(100vh - 350px)); overflow-y:auto; } }
   .openbook::before { content:''; position:absolute; top:12px; bottom:12px; left:50%; width:1px; background:linear-gradient(#E6DCC6, #CFC3AC, #E6DCC6); box-shadow:0 0 12px 4px rgba(120,100,70,.12); }
@@ -858,7 +855,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       return '<div class="shelfrow">' + r.map(function (i) {
         var x = S[i], z = bookSize(x), h = 0; for (var c = 0; c < x.t.length; c++) h = (h * 31 + x.t.charCodeAt(c)) % 9973;   // steady per title, so a book looks the same however the shelf is sorted
         return (shelf.label[i] ? '<div class="divider"><span>' + esc(shelf.label[i]) + '</span></div>' : '') +
-          '<button type="button" class="book s' + (h % 3) + '" data-book="' + i + '" aria-expanded="false" aria-label="' + esc(x.y + ': ' + x.t) + '" style="--c:' + col(x.b) + ';--dk:' + [0, 8, 14, 4, 18][h % 5] + '%;width:' + (z.w + [0, 2, 4][h % 3]) + 'px;height:' + z.h + 'px"><span class="ttl" style="' + (h % 3 === 1 ? 'max-height:' : 'height:') + (z.h - 48) + 'px">' + esc(x.t) + '</span><span class="yr">' + esc(x.y) + '</span></button>';
+          '<button type="button" class="book s' + (h % 3) + '" data-book="' + i + '" aria-expanded="false" aria-label="' + esc(x.y + ': ' + x.t) + '" style="--c:' + col(x.b) + ';--dk:' + [0, 8, 14, 4, 18][h % 5] + '%;width:' + (z.w + [0, 2, 4][h % 3]) + 'px;height:' + z.h + 'px"><span class="ttl" style="' + 'height:' + (z.h - 48) + 'px">' + esc(x.t) + '</span><span class="yr">' + esc(x.y) + '</span></button>';
       }).join('') + '</div>';
     }).join('');
     shelf.width = box.clientWidth;
