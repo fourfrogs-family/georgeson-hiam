@@ -579,6 +579,16 @@ def main():
         f.write('window.DISCOVERY_LAND=' + json.dumps(land, separators=(',', ':')) + ';\n')
         f.write('window.DISCOVERY_STORIES=' + json.dumps(stories, ensure_ascii=False, separators=(',', ':')) + ';\n')
     print('Wrote discoveries-data.js')
+    # The home page shows one fun fact a day. It gets its own small file so it does not have to load everything.
+    home = []
+    for k, z in enumerate(stories):
+        if 'fact' in z:
+            home.append({'n': z['fact']['n'], 't': z['fact']['t'], 'pre': z['fact'].get('pre', ''), 'year': z['fact'].get('year', 0),
+                         'b': z['b'], 'href': 'discoveries.html?view=stories&book=%d' % k})
+    with open('discoveries-home.js', 'w', encoding='utf8') as f:
+        f.write('/* Written by tools/build_discoveries.py. Do not edit by hand. */\n')
+        f.write('window.FAMILY_FUN_FACTS=' + json.dumps(home, ensure_ascii=False, separators=(',', ':')) + ';\n')
+    print('Wrote discoveries-home.js (%d fun facts for the home page)' % len(home))
 
 
 if __name__ == '__main__':
