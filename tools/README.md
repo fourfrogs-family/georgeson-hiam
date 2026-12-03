@@ -33,3 +33,11 @@ Check a record page by eye before uploading. If a readable copy can't get that s
 `check_public_names.py` checks every public image name (Public_OK = Yes or With_Credit) before it goes to GitHub. Export the Images tab as CSV; columns are found by header ("File name", "Public_OK"), not letter. It lists names that aren't NFC, doubled or non-`.jpg` extensions, stray spaces, duplicates and names off the house pattern (`[PersonIDs]_[Surname]_[record-type]_[year]_[Place].jpg`, a note only). With `--drive` it compares each name with the Drive file names letter for letter; with `--hosted` it lists files in the repo that aren't on the public list and should come off. It changes nothing.
 
     python3 -I tools/check_public_names.py images.csv [--drive drive_names.txt] [--hosted repo_names.txt]
+
+## Checkbox to-do tables in a Google Doc
+
+`doc_checkbox_tables.py` builds the Google Docs requests that append a line's "before going public" list to the StoryMap to-do doc: a heading, a short intro, then one numbered section per round, each a five-column table with a bold header and a Done box (☐). It never touches the doc itself; send each round's output with the Docs connector's `update_doc`. Spec format and the round-by-round steps are in the script's header.
+
+    python3 -I tools/doc_checkbox_tables.py SPEC.json --section K --end BODY_END --revision REV > reqK.json
+
+Read the doc right before round 0. After each round, use the revision ID in the reply and the end index the script prints. If Docs rejects the index, nothing was applied: rerun with the end index Docs names. Check the finished section with a fresh read.
