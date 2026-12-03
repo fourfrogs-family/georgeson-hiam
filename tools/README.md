@@ -69,9 +69,11 @@ Run it before a check-in that adds, renumbers or removes moves, and again after 
 
 ## Discoveries
 
-`build_discoveries.py` writes `discoveries-data.js`, the data behind `discoveries.html`: the people list for By the numbers, and the family stories for the Story shelf. It reads only what the site already publishes (`ANCESTORS` in `wheel.html`, `FAMILY_LORE` in `storymap.html`), never the Master Sheet, leaves out private people and anyone who may be living, and prints who it left out.
+`build_discoveries.py` writes `discoveries-data.js`, the data behind `discoveries.html`: the people list for By the numbers, the family stories for the Story shelf, and the Atlantic moves, ports and sea routes for Crossings. It reads only what the site already publishes (`ANCESTORS` in `wheel.html`; `FAMILY_LORE`, `ALL_MIGRATIONS`, `CROSSINGS` and the port waypoints in `storymap.html`), never the Master Sheet, leaves out private people and anyone who may be living, and prints who it left out.
 
     python3 -I tools/build_discoveries.py --dry-run
     python3 -I tools/build_discoveries.py
 
 Run it from the repo root after people or dates change on the Wheel, or stories change on the StoryMap, and commit `discoveries-data.js`. The Seasons charts read `calendar-data.js` directly, so they follow the Calendar.
+
+The builder needs node. It prints which Wheel emigrant it placed on which crossing (matched by name and year); read that list when moves change. Which moves get ports, and the wording of any port theory, is the `PORTS_FOR_MOVE` table at the top of the script. The coastline on the small maps is `discoveries_land.json`, drawn once by `discoveries_land.js` from Natural Earth data (public domain).

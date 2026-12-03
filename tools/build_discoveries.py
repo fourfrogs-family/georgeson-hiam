@@ -7,8 +7,10 @@ Run from the repo root after the Wheel's people or dates change:
     python3 -I tools/build_discoveries.py
 
 It reads ANCESTORS from wheel.html (already masked for privacy) and FAMILY_LORE
-from storymap.html (the family stories already shown there), and never the
-Master Sheet, so nothing private can reach the page through it.
+and the moves and sea routes from storymap.html (the stories and crossings
+already shown there), and never the Master Sheet, so nothing private can reach
+the page through it. Needs node (to read the StoryMap's data) and
+tools/discoveries_land.json (the coastline; see tools/discoveries_land.js).
 
 Left out, always:
   - anyone the Wheel marks private;
@@ -31,7 +33,9 @@ import datetime
 import json
 import os
 import re
+import subprocess
 import sys
+import unicodedata
 
 MONTHS = {m: i + 1 for i, m in enumerate(
     ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'])}
@@ -98,6 +102,181 @@ def chain_ratings(anc):
         pid = a.get('pid') or ''
         best[pid] = min(best.get(pid, 9), worst)
     return best
+
+
+# ---- Crossings -------------------------------------------------------------
+
+# Ports for a move, by the StoryMap's CROSSINGS entry for that line.
+#   'doc'      the record names this move's own port(s); the StoryMap's note is shown.
+#   'probable' no record for this move itself; the owner allows strong theories,
+#              shown fainter and labelled. The sentence is ours, so keep it to
+#              what the StoryMap note supports.
+PORTS_FOR_MOVE = {
+    'M34': ('berg|Zbytovsky|25', 'doc', ''),
+    'M35': ('berg|Zbytovsky|25', 'doc', ''),
+    'GEO-M01': ('georgeson|Georgeson|13', 'doc', ''),
+    'M01': ('georgeson|NewEngland|1', 'doc', ''),
+    'ROS-M01': ('rosenow|Rosenow|40', 'doc', ''),
+    'ROS-M03': ('rosenow|Rosenow|40', 'doc', ''),
+    'M13': ('rosenow|Rosenow|40', 'probable',
+            'Probably Bremen to New York, the way other Rosenows sailed in 1923 and 1925. His own passenger list is not yet found.'),
+    'RAI-M02': ('rosenow|RaimannGroup|40', 'doc', ''),
+    'M15': ('rosenow|RaimannGroup|40', 'probable',
+            'Probably Hamburg to New York, the way Wilhelmine and Georg Dörfert sailed in October 1925. Her own passenger list is not yet found.'),
+    'M39': ('hiam|WunderGroup|58', 'doc', ''),
+    'M20': ('hiam|Lee|51', 'perhaps',
+            'Perhaps Le Havre to New York: a passenger list of 22 August 1845 may be this family. Held until the Nes register settles the year.'),
+}
+# Ports a theory needs that the StoryMap does not draw yet.
+EXTRA_PORTS = {'Le Havre': ([49.49, 0.11], [[50.0, -1.6], [49.6, -5.3]])}
+THEORY_PORTS = {'M20': ('Le Havre', 'New York')}
+
+
+def js_literal(src, name):
+    """Read a JavaScript object or array literal from a page, by way of node."""
+    m = re.search(r'(?:const|var|let)\s+' + name + r'\s*=\s*', src)
+    if not m:
+        sys.exit(name + ' not found in storymap.html')
+    i = j = m.end()
+    opener = src[i]
+    closer = {'[': ']', '{': '}'}[opener]
+    depth, quote = 0, None
+    while True:
+        ch = src[j]
+        if quote:
+            if ch == '\\':
+                j += 1
+            elif ch == quote:
+                quote = None
+        elif ch in '\'"`':
+            quote = ch
+        elif ch == '/' and src[j + 1] == '/':
+            j = src.index('\n', j)
+        elif ch == opener:
+            depth += 1
+        elif ch == closer:
+            depth -= 1
+            if depth == 0:
+                break
+        j += 1
+    run = subprocess.run(
+        ['node', '-e', 'console.log(JSON.stringify(eval("(" + require("fs").readFileSync(0, "utf8") + ")")))'],
+        input=src[i:j + 1], capture_output=True, text=True)
+    if run.returncode:
+        sys.exit('node could not read %s: %s' % (name, run.stderr[:300]))
+    return json.loads(run.stdout)
+
+
+def name_tokens(text):
+    t = unicodedata.normalize('NFKD', text or '').encode('ascii', 'ignore').decode().lower()
+    return set(w for w in re.findall(r'[a-z]+', t) if len(w) > 2)
+
+
+def sea_route(eu, am, dep, arr, via, ports, exits, approaches):
+    """The course the StoryMap's seaRouteFor() draws, as [lat, lng] points."""
+    pts = [eu]
+    northern = not dep and eu[0] > 57.5
+    if dep:
+        pts.append(ports[dep])
+        pts.extend(exits[dep])
+        pts.append([49.5, -10])
+    elif northern:
+        pts.extend([[59.7, -1.8], [57.8, -12]])
+    elif eu[1] < -5.5 and eu[0] > 51:
+        pts.append([51.2, -11])
+    else:
+        pts.append([49.5, -8])
+    pts.append([53.5, -30] if northern else [49.5, -30])
+    pts.append([47.8, -45])
+    if arr:
+        pts.extend(approaches[arr])
+        pts.append(ports[arr])
+    else:
+        pts.append([44.3, -56])
+    pts.extend(via or [])
+    pts.append(am)
+    return pts
+
+
+def load_crossings(path, anc, people_ids):
+    src = open(path, encoding='utf8').read()
+    moves = js_literal(src, 'ALL_MIGRATIONS')
+    cross = js_literal(src, 'CROSSINGS')
+    ports = js_literal(src, 'PORTS')
+    exits = js_literal(src, 'PORT_EXIT')
+    approaches = js_literal(src, 'PORT_APPROACH')
+    for name, (at, out) in EXTRA_PORTS.items():
+        ports.setdefault(name, at)
+        exits.setdefault(name, out)
+    land = json.load(open('tools/discoveries_land.json', encoding='utf8'))
+
+    def xy(p):
+        return [round((p[1] - land['lng0']) * land['k'], 1), round(land['lat1'] - p[0], 1)]
+
+    atl = [m for m in moves if m.get('branch') in BRANCHES and m['fLng'] > -30 and m['tLng'] < -30]
+    ids = set(m['id'] for m in atl)
+    for mid, (key, _, _) in PORTS_FOR_MOVE.items():
+        if mid not in ids:
+            sys.exit('PORTS_FOR_MOVE names move %s, which is no longer an Atlantic move on the StoryMap' % mid)
+        if key not in cross:
+            sys.exit('PORTS_FOR_MOVE names crossing %s, which is no longer in the StoryMap' % key)
+
+    # Each Wheel emigrant goes with the one move that names them best, in the same branch and years.
+    emig = {}
+    for a in anc.values():
+        if a.get('pid') in people_ids and a.get('emigrationYear'):
+            emig[a['pid']] = a
+    pairs, unmatched = {}, []
+    for pid, a in sorted(emig.items()):
+        given = name_tokens((a.get('given') or '').split()[0] if a.get('given') else '')
+        sur = name_tokens(a.get('surname')) | name_tokens(a.get('otherNames'))
+        best = None
+        for m in atl:
+            if m['branch'] != (a.get('branch') or '').lower():
+                continue
+            if not (m['yL'] - 1 <= a['emigrationYear'] <= m['yA'] + 1):
+                continue
+            who = name_tokens(m['who'])
+            score = (1 if given & who else 0) + (1 if sur & who else 0)
+            if not score:
+                continue
+            rank = (score, -abs(m['yL'] - a['emigrationYear']))
+            if best is None or rank > best[0]:
+                best = (rank, m['id'], score)
+        if best:
+            pairs.setdefault(best[1], []).append((pid, a['name'], best[2]))
+        else:
+            unmatched.append('%s %s (%s)' % (pid, a['name'], a['emigrationYear']))
+
+    out = []
+    for m in sorted(atl, key=lambda z: (z['yL'], z['yA'], z['id'])):
+        c = {'id': m['id'], 'b': m['branch'], 'who': m['who'], 'from': m['from'], 'to': m['to'],
+             'yL': m['yL'], 'yA': m['yA'], 'note': m.get('storyNote') or ''}
+        if m.get('st') != 'solid':
+            c['st'] = (m.get('statusLabel') or 'Probable').capitalize()
+        dep = arr = None
+        via = None
+        if m['id'] in PORTS_FOR_MOVE:
+            key, kind, sentence = PORTS_FOR_MOVE[m['id']]
+            info = cross[key]
+            dep, arr, via = info.get('dep'), info.get('arr'), info.get('via')
+            if m['id'] in THEORY_PORTS:
+                dep, arr = THEORY_PORTS[m['id']]
+            c['pk'] = kind
+            c['pt'] = info.get('note', '') if kind == 'doc' else sentence
+        if abs(m['tLat'] - (ports.get(arr) or [0, 0])[0]) < 0.3 and abs(m['tLng'] - (ports.get(arr) or [0, 0])[1]) < 0.3:
+            via = None   # the move ends at the port itself
+        line = sea_route([m['fLat'], m['fLng']], [m['tLat'], m['tLng']], dep, arr, via, ports, exits, approaches)
+        c['path'] = [xy(p) for p in line]
+        c['dots'] = [xy(ports[x]) for x in (dep, arr) if x]
+        c['ppl'] = [pid for pid, _, _ in pairs.get(m['id'], [])]
+        out.append(c)
+    report = []
+    for m in sorted(atl, key=lambda z: z['yL']):
+        for pid, name, score in pairs.get(m['id'], []):
+            report.append('  %s %s  ->  %s %s (%s)%s' % (pid, name, m['id'], m['who'], m['yL'],
+                                                     '' if score == 2 else '   [one name only]'))
+    return out, {'w': land['w'], 'h': land['h'], 'd': land['d']}, report, unmatched
 
 
 def load_stories(path):
@@ -179,6 +358,14 @@ def main():
     print('Family stories written: %d (%d with a picture)' % (len(stories), sum(1 for z in stories if 'f' in z)))
     for line in missing:
         print('  ' + line)
+    crossings, land, report, unmatched = load_crossings('storymap.html', anc, set(p['id'] for p in people))
+    print('Atlantic crossings written: %d (%d with ports from a record, %d from a theory)' % (
+        len(crossings), sum(1 for c in crossings if c.get('pk') == 'doc'),
+        sum(1 for c in crossings if c.get('pk') in ('probable', 'perhaps'))))
+    print('Wheel emigrants placed on a crossing, by name and year:')
+    for line in report:
+        print(line)
+    print('Wheel emigrants not placed on any crossing: %s' % (', '.join(unmatched) or 'none'))
     if dry:
         print('Dry run: nothing written.')
         return
@@ -186,6 +373,8 @@ def main():
     with open('discoveries-data.js', 'w', encoding='utf8') as f:
         f.write('/* Written by tools/build_discoveries.py from wheel.html. Do not edit by hand. */\n')
         f.write('window.DISCOVERY_PEOPLE=' + body + ';\n')
+        f.write('window.DISCOVERY_CROSSINGS=' + json.dumps(crossings, ensure_ascii=False, separators=(',', ':')) + ';\n')
+        f.write('window.DISCOVERY_LAND=' + json.dumps(land, separators=(',', ':')) + ';\n')
         f.write('window.DISCOVERY_STORIES=' + json.dumps(stories, ensure_ascii=False, separators=(',', ':')) + ';\n')
     print('Wrote discoveries-data.js')
 
