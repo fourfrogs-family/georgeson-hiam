@@ -4207,10 +4207,12 @@
   </script>
   <!-- All four branches on one map. The All pill opens it; a branch pill, a path or a card opens that branch. -->
   <style>
-    /* Narrow computer windows: the branch pills drop to their own row instead of sliding under the section switch. */
-    @media (min-width: 900px) and (max-width: 1199px) {
-      header > .site-nav-spacer { order: 1; }
-      header > div[role="tablist"] { order: 2; }
+    /* Computer windows: the All pill and the branch pills sit together just after the badge, as on the Wheel.
+       The header keeps the top-right corner clear for the section switch, so no pill can slide underneath it
+       at any window width; when there is not room, the pills drop to their own row. */
+    @media (min-width: 900px) {
+      header:has(> .site-nav-spacer) { justify-content: flex-start !important; column-gap: 18px; padding-right: 404px !important; }
+      header > .site-nav-spacer { display: none !important; }
     }
   </style>
   <script>
