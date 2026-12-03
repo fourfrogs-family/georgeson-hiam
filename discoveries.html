@@ -973,10 +973,19 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     place: ['By place', function (x) { var parts = String(x.pl || '').split(','); return parts[parts.length - 1].trim() || 'Place unknown'; }],
     topic: ['By topic', function (x) { return x.tp || 'Not sorted yet'; }]
   };
+  /* Surprise me draws from the starred stories (st, chosen in tools/build_discoveries.py, STORY_STARS), shuffled like a
+     deck so none comes up twice until all have been seen. A branch with fewer than 3 starred stories uses all of its books. */
   function surpriseBook() {
     var n = shelf.list.length; if (!n) return;
-    var i = Math.floor(Math.random() * n); if (n > 1 && i === shelf.open) i = (i + 1) % n;
-    openBook(i);
+    var pool = []; shelf.list.forEach(function (x, k) { if (x.st) pool.push(k); });
+    if (pool.length < 3) pool = shelf.list.map(function (x, k) { return k; });
+    var key = pool.join(',');
+    if (shelf.deckKey !== key || !shelf.deck || !shelf.deck.length) {
+      shelf.deckKey = key; shelf.deck = pool.slice();
+      for (var a = shelf.deck.length - 1; a > 0; a--) { var b = Math.floor(Math.random() * (a + 1)), t = shelf.deck[a]; shelf.deck[a] = shelf.deck[b]; shelf.deck[b] = t; }
+      if (shelf.deck.length > 1 && shelf.deck[shelf.deck.length - 1] === shelf.open) shelf.deck.unshift(shelf.deck.pop());
+    }
+    openBook(shelf.deck.pop());
   }
   function renderStories() {
     shelf.list = (window.DISCOVERY_STORIES || []).filter(function (x) { return has(x.b); });
