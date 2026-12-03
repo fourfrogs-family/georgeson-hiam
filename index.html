@@ -153,18 +153,30 @@
   }
   .quick { justify-content: center; }
 </style>
+<style id="site-home-css">
+/* One round button at the far right of every header: Home on every page, Discoveries on the home page.
+   Same size and same spot everywhere, so the section switch never moves from page to page. Branch pills start at the left edge.
+   On a phone: the switch and this button are the first row, the pills the second. (Owner's decision, 2 Dec 2026.) */
+.site-home { box-sizing:border-box; flex:none; width:38px; height:38px; display:inline-flex; align-items:center; justify-content:center; border-radius:999px; border:1px solid #DDD6C8; background:#fff; color:#1E2421; text-decoration:none; }
+.site-home:hover, .site-home:focus-visible { border-color:#1E2421; outline:none; }
+.site-home svg { width:18px; height:18px; display:block; }
+@media (max-width: 860px) { nav.site-nav { flex:1 1 auto; min-width:0; max-width:none !important; } nav.site-nav > .site-tab { flex:1 1 0; width:auto !important; min-width:0; padding:0 !important; font-size:12.5px; } }
+.sitebar .site-home { margin-left:-10px; }
+@media (max-width: 860px) { .sitebar { justify-content:flex-start !important; padding:0 16px !important; height:57px !important; gap:8px !important; } .sitebar .site-home { margin-left:0; } .fam-phone { justify-content:flex-start !important; padding:0 16px !important; margin-top:2px; gap:6px; } .fam-phone a { flex:1 0 auto; justify-content:center; padding:5px 8px !important; font-size:11px !important; gap:4px !important; } .fam-phone a i { width:8px; height:8px; } }
+</style>
 </head>
 <body>
 <div class="sitebar">
-  <div class="fam" aria-label="Go to one side of the family"><a class="all" href="storymap.html?branch=all" title="All four branches on one map">All<span class="pl-long">&nbsp;branches</span></a><a style="--c:var(--georgeson)" href="storymap.html?branch=georgeson&amp;line=all" title="Georgeson, Dailey, Dain, Hoisington"><i></i>Georgeson</a><a style="--c:var(--rosenow)" href="storymap.html?branch=rosenow&amp;line=all" title="Rosenow, M&uuml;ller, Raimann"><i></i>Rosenow</a><a style="--c:var(--hiam)" href="storymap.html?branch=hiam&amp;line=all" title="Hiam, Lee, Moldrem, Wunder"><i></i>Hiam</a><a style="--c:var(--berg)" href="storymap.html?branch=berg&amp;line=all" title="Berg, Aronson, Zbytovsky, Jung"><i></i>Berg</a></div>
+  <div class="fam" aria-label="Go to one side of the family"><a class="all" href="storymap.html?branch=all" title="All four branches on one map"><span>All<span class="pl-long">&nbsp;branches</span></span></a><a style="--c:var(--georgeson)" href="storymap.html?branch=georgeson&amp;line=all" title="Georgeson, Dailey, Dain, Hoisington"><i></i>Georgeson</a><a style="--c:var(--rosenow)" href="storymap.html?branch=rosenow&amp;line=all" title="Rosenow, M&uuml;ller, Raimann"><i></i>Rosenow</a><a style="--c:var(--hiam)" href="storymap.html?branch=hiam&amp;line=all" title="Hiam, Lee, Moldrem, Wunder"><i></i>Hiam</a><a style="--c:var(--berg)" href="storymap.html?branch=berg&amp;line=all" title="Berg, Aronson, Zbytovsky, Jung"><i></i>Berg</a></div>
   <nav class="site-nav" aria-label="Sections">
     <a href="wheel.html" class="site-tab">Wheel</a>
     <a href="storymap.html" class="site-tab">StoryMap</a>
     <a href="storymap.html?view=timeline" class="site-tab">Timeline</a>
     <a href="calendar.html" class="site-tab">Calendar</a>
   </nav>
+  <a class="site-home" href="discoveries.html" title="Discoveries" aria-label="Discoveries"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8-4.3-4.1 5.9-.8z"/></svg></a>
 </div>
-<div class="fam fam-phone" aria-label="Go to one side of the family"><a class="all" href="storymap.html?branch=all" title="All four branches on one map">All<span class="pl-long">&nbsp;branches</span></a><a style="--c:var(--georgeson)" href="storymap.html?branch=georgeson&amp;line=all" title="Georgeson, Dailey, Dain, Hoisington"><i></i>Georgeson</a><a style="--c:var(--rosenow)" href="storymap.html?branch=rosenow&amp;line=all" title="Rosenow, M&uuml;ller, Raimann"><i></i>Rosenow</a><a style="--c:var(--hiam)" href="storymap.html?branch=hiam&amp;line=all" title="Hiam, Lee, Moldrem, Wunder"><i></i>Hiam</a><a style="--c:var(--berg)" href="storymap.html?branch=berg&amp;line=all" title="Berg, Aronson, Zbytovsky, Jung"><i></i>Berg</a></div>
+<div class="fam fam-phone" aria-label="Go to one side of the family"><a class="all" href="storymap.html?branch=all" title="All four branches on one map"><span>All<span class="pl-long">&nbsp;branches</span></span></a><a style="--c:var(--georgeson)" href="storymap.html?branch=georgeson&amp;line=all" title="Georgeson, Dailey, Dain, Hoisington"><i></i>Georgeson</a><a style="--c:var(--rosenow)" href="storymap.html?branch=rosenow&amp;line=all" title="Rosenow, M&uuml;ller, Raimann"><i></i>Rosenow</a><a style="--c:var(--hiam)" href="storymap.html?branch=hiam&amp;line=all" title="Hiam, Lee, Moldrem, Wunder"><i></i>Hiam</a><a style="--c:var(--berg)" href="storymap.html?branch=berg&amp;line=all" title="Berg, Aronson, Zbytovsky, Jung"><i></i>Berg</a></div>
 <div class="wrap">
   <header class="top">
     <div class="stripe" aria-hidden="true"><span style="background:var(--georgeson)"></span><span style="background:var(--rosenow)"></span><span style="background:var(--hiam)"></span><span style="background:var(--berg)"></span></div>
@@ -242,7 +254,7 @@
         <p>Three playful ways into the family: every ocean crossing as a boat race, the family stories as books on a shelf, and charts you can play with.</p>
         <div class="disc-links">
           <a href="discoveries.html?view=crossings"><svg viewBox="0 0 48 34" width="34" height="24" aria-hidden="true"><g stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M14 4v21M25 2v23M36 5v20M2 20l12-13v13zM16 5h6l1 6h-8zM15 12.500h8l1 8h-10zM27 3h6l1 6h-8zM26 10.500h8l1 10h-10z"/><path d="M3 25h43l-4 7H8z" fill="currentColor"/></g></svg>Crossings</a>
-          <a href="discoveries.html?view=stories"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v18M10 3v18M5 3h5M5 21h5M14.500 5.500l4.500-1.200 3.500 14-4.500 1.200z"/><path d="M2 21h20"/></svg>Story shelf</a>
+          <a href="discoveries.html?view=stories"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v18M10 3v18M5 3h5M5 21h5M14.500 5.500l4.500-1.200 3.500 14-4.500 1.200z"/><path d="M2 21h20"/></svg>Bookshelf</a>
           <a href="discoveries.html?view=numbers"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V11M12 21V4M19 21v-7M2 21h20"/></svg>By the numbers</a>
         </div>
       </div>
