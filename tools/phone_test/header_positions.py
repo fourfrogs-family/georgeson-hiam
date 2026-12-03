@@ -37,7 +37,9 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
         res={}
-        for w,h,tag in [(1440,900,'d'),(393,760,'p')]:
+        sizes=[(1440,900,'d'),(393,760,'p')]
+        if os.environ.get('MID'): sizes.insert(1,(1024,768,'m'))   # MID=1 adds a narrow computer window
+        for w,h,tag in sizes:
             pg=await b.new_page(viewport={'width':w,'height':h}); await pg.route('**/*',route)
             errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)[:120]))
             for name in pages:

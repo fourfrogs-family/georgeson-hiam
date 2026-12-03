@@ -22,6 +22,9 @@ CSS = """<style id="site-home-left-css">
   nav.site-nav > .site-tab { font-size:11.5px !important; letter-spacing:-.01em; }
 }
 @media (max-width: 520px) { .site-home { padding:0 !important; width:38px !important; } .site-home::after { content:none; } }
+/* The Wheel's and the StoryMap's headers are the same height, so everything under them (the search box) starts at the same spot. */
+@media (min-width: 1200px) { body > header.shrink-0 { min-height:58px; } }
+@media (max-width: 1199px) { body > header.shrink-0 { min-height:98px; } }
 </style>
 """
 FILES = ['index.html', 'wheel.html', 'storymap.html', 'calendar.html', 'share.html', 'add-date.html', 'discoveries.html', 'tools/build_calendar.py']

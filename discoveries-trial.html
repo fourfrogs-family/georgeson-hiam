@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <!-- TRIAL COPY of discoveries.html (Bookshelf caption above the picture). Not linked from the site. Delete once the change is live. -->
+  <!-- TRIAL COPY of discoveries.html (open book: titles level, details at the foot of the pages). Not linked from the site. Delete once the change is live. -->
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Family Discoveries</title>
@@ -407,7 +407,7 @@
   .btn[disabled]:hover { border-color:var(--hair); }
   /* On a computer the picture is held small enough that the shelf and the whole open book can be seen at once. */
   .openbook .pic img { display:block; max-width:100%; width:auto; height:auto; max-height:max(150px, min(450px, calc(100vh - 300px))); margin:0 auto; border:1px solid var(--hair); border-radius:6px; background:var(--parch2); }
-  .openbook .pic .cap { margin:0 0 10px; text-align:center;   /* above the picture, so it sits in the same place in every book (owner, 3 Dec) */ font:400 13px/1.35 Inter,sans-serif; color:var(--muted); }
+  .openbook .pic .cap { margin-top:8px; text-align:center; font:400 13px/1.35 Inter,sans-serif; color:var(--muted); }
   .openbook .pic .cap b { display:block; font:600 14px/1.35 Inter,sans-serif; color:var(--ink); }
   .openbook .pic.blank { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:8px 12px; }
   .openbook .pic.blank .by { font:700 64px/1 'Playfair Display',Georgia,serif; color:var(--c, #545E58); opacity:.28; }
@@ -601,6 +601,18 @@
 .dseg .site-tab { display:inline-flex; align-items:center; padding:7px 14px; border-radius:999px; font:600 12px Inter,sans-serif; color:var(--muted); text-decoration:none; white-space:nowrap; }
 .dseg .site-tab:hover { color:var(--ink); }
 .dseg .site-tab.is-current { background:var(--ink); color:#fff; }
+</style>
+<style id="book-pages-css">
+/* Open book (owner, 3 Dec 2026): the story's title and the picture's title start level at the top of their pages;
+   the year and branch, and what the picture is, sit at the foot of each page, in the same place in every book. */
+@media (min-width:641px) { #bookstage .openbook.opened { grid-template-rows:auto minmax(0,1fr); } }
+.openbook .page, .openbook .pic:not(.blank) { display:flex; flex-direction:column; min-height:100%; }
+.openbook .page h3 { margin-top:0; }
+.openbook .pic .cap { margin:0 0 10px; }
+.openbook .pfoot { margin-top:auto; padding-top:16px; font:500 12.5px/1.4 Inter,sans-serif; color:var(--muted); }
+.openbook .page .pfoot.k { font:600 11px/1.4 Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--c, #545E58); }
+.openbook .pic .pfoot { text-align:center; }
+@media (max-width:640px) { .openbook .page, .openbook .pic:not(.blank) { min-height:0; } .openbook .pfoot { margin-top:12px; padding-top:0; } }
 </style>
 <style id="site-home-css">
 /* One round button at the far right of every header: Home on every page, Discoveries on the home page.
@@ -1042,10 +1054,11 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     // A cloth-bound cover: spine on the left, gilt frame, title stamped in gold. Its inside face is a marbled endpaper.
     el.innerHTML = '<div class="cover" aria-hidden="true"><div class="cv-front"><div class="cv-frame"><i class="cv-orn">&#10086;</i><span class="cv-t">' + esc(x.t) + '</span><i class="cv-rule"></i><small>' + esc(x.y) + ' &middot; ' + esc(BRNAME[x.b]) + '</small></div></div><div class="cv-back"></div></div>' +
       '<div class="bar2"><button type="button" class="btn" data-close-book>&larr; Put it back on the shelf</button></div>' +
-      '<div class="page"><div class="k">' + esc(x.y) + ' &middot; ' + esc(BRNAME[x.b]) + ' branch</div><h3 tabindex="-1">' + esc(x.t) + '</h3>' +
-      (x.pl ? '<div class="where">' + PIN + '<span>' + esc(x.pl) + '</span></div>' : '') + '<p>' + esc(x.d) + '</p></div>' +
-      (x.f ? '<div class="pic">' + x.f.map(function (f, n) { return '<div class="cap"><b>' + esc(f.t) + '</b>' + '<span>' + esc([f.k, f.kd].filter(Boolean).concat(['tap the picture to open it']).join(' \u00B7 ')) + '</span></div>' +
-        '<button type="button" class="open" data-view-pic="' + n + '" aria-label="' + esc('Open in the viewer: ' + f.t) + '"><img alt="' + esc(f.t) + '" src="' + src(f.f) + '"></button>'; }).join('') + '</div>'
+      '<div class="page"><h3 tabindex="-1">' + esc(x.t) + '</h3>' +
+      (x.pl ? '<div class="where">' + PIN + '<span>' + esc(x.pl) + '</span></div>' : '') + '<p>' + esc(x.d) + '</p><div class="pfoot k">' + esc(x.y) + ' &middot; ' + esc(BRNAME[x.b]) + ' branch</div></div>' +
+      (x.f ? '<div class="pic">' + x.f.map(function (f, n) { return '<div class="cap"><b>' + esc(f.t) + '</b></div>' +
+        '<button type="button" class="open" data-view-pic="' + n + '" aria-label="' + esc('Open in the viewer: ' + f.t) + '"><img alt="' + esc(f.t) + '" src="' + src(f.f) + '"></button>'; }).join('') +
+        '<div class="pfoot">' + x.f.map(function (f) { return esc([f.k, f.kd].filter(Boolean).concat(['tap the picture to open it']).join(' \u00B7 ')); }).join('<br>') + '</div></div>'
         // A story with no picture still opens as two pages: the right-hand page shows the year and asks for a picture.
         : '<div class="pic blank"><div class="by">' + esc(x.y) + '</div><p>No picture goes with this story yet.</p><a class="btn" href="share.html">Share a photo or document</a></div>');
     // The book comes off the shelf: it flies from its place to the middle of the screen, then its cover swings open.
