@@ -89,22 +89,6 @@
   /* Phones: number on the left, words on the right, so the card stays short and the chart shows without scrolling. */
   @media (max-width:640px){ .factcard { grid-template-columns:auto minmax(0,1fr); padding:12px 14px; gap:8px 14px; } .factcard .num { min-width:0; } .slot { font-size:42px; } .factcard p { font-size:15px; margin-top:4px; } .factcard .btn { grid-column:1 / -1; min-height:36px; } }
   @media (prefers-reduced-motion: reduce) { .slot .strip { transition:none !important; } }
-  .ztop { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 16px; margin-bottom:12px; }
-  .ztog { display:inline-flex; gap:4px; padding:4px; border:1px solid var(--hair); border-radius:999px; background:var(--parch2); }
-  .ztog button { min-height:32px; padding:0 16px; border:0; border-radius:999px; background:none; font:600 13px Inter,sans-serif; color:var(--muted); cursor:pointer; }
-  .ztog button.on { background:var(--ink); color:#fff; }
-  .zel { display:flex; flex-wrap:wrap; gap:6px 16px; font:500 14px Inter,sans-serif; color:var(--muted); } .zel b { color:var(--ink); font-variant-numeric:tabular-nums; }
-  .zgrid { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:8px; }
-  .ztile { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:2px 8px; padding:10px 12px; border:1px solid var(--hair); border-radius:12px; background:var(--parch); text-align:left; cursor:pointer; color:var(--ink); font:inherit; }
-  .ztile:hover { border-color:var(--ink); }
-  .ztile.on { border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink); background:#fff; }
-  .ztile .zg { grid-row:1 / span 2; font:400 26px/1 'Segoe UI Symbol','Apple Symbols','Noto Sans Symbols2',sans-serif; }
-  .ztile .zn { font:600 12px/1.2 Inter,sans-serif; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .ztile b { font:700 22px/1 'Playfair Display',Georgia,serif; font-variant-numeric:tabular-nums; }
-  .ztile .zbar { grid-column:1 / -1; display:flex; gap:2px; height:6px; margin-top:6px; }
-  .ztile .zbar u { background:var(--c); border-radius:3px; text-decoration:none; }
-  .znote { margin:14px 0 0; font:400 13px/1.55 Inter,sans-serif; color:var(--muted); max-width:760px; }
-  @media (max-width:640px){ .zgrid { grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; } .ztile { padding:8px 9px; } .ztile { gap:2px 6px; } .ztile .zg { font-size:18px; } .ztile .zn { font-size:11px; } .ztile b { font-size:19px; } }
   /* The chart names sit in one row with an arrow at each end (owner: no scrolling down to change chart). */
   .chooserrow { display:flex; align-items:center; gap:8px; margin:0 0 14px; }
   .chooser { display:flex; flex-wrap:wrap; gap:8px; flex:0 1 auto; min-width:0; }
@@ -560,7 +544,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       </svg>
       <span class="eyebrow">Family records</span>
       <h2>By the numbers</h2>
-      <p>Charts to play with: who was alive in any year, the names the family used most, birthdays and weddings, countries and star signs.</p>
+      <p>Charts to play with: who was alive in any year, the names the family used most, birthdays and weddings, and the countries they came from.</p>
       <span class="go">Open By the numbers &rarr;</span>
     </a>
     <a class="card" href="discoveries.html?view=stories" data-view="stories">
@@ -1294,6 +1278,9 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   function facts(P) {
     var out = [], L = lives(P), add = function (n, text, pre, year) { out.push({ n: n, t: text, pre: pre || '', year: !!year }); };
     add(P.length, 'ancestors on the Wheel' + selIn() + '.');
+    var sun = topSign(P, 0), moon = topSign(P, 1);
+    if (sun[0] > 1) add(sun[0], 'ancestors' + selIn() + ' were born under ' + sun[1] + ', the most common Sun sign among those with a full birth date. <a href="wheel.html">Colour the Wheel by Star signs</a> to see them all.');
+    if (moon[0] > 1) add(moon[0], 'ancestors' + selIn() + ' were born with the Moon in ' + moon[1] + '. Without a time of birth, many Moon signs cannot be told for sure, and rising signs not at all.');
     var women = P.filter(function (p) { return p.s === 'F' && p.f; }), cnt = {}; women.forEach(function (p) { cnt[p.f] = (cnt[p.f] || 0) + 1; });
     var top = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; })[0];
     if (top && cnt[top] >= 3) add(cnt[top], 'women named ' + esc(top) + '. That is 1 in every ' + Math.round(women.length / cnt[top]) + ' women on the Wheel.');
@@ -1412,7 +1399,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   /* One chart at a time, chosen from a row of names, so the page does not have to be scrolled. */
   var CHARTS = [['alive', 'Who was alive when', function (P) { return aliveSection(P); }], ['names', 'Names', function (P) { return nameBubbles(P); }],
     ['seasons', 'Birthdays and weddings', function () { return seasons(); }], ['countries', 'Countries', function (P) { return countryBar(P); }],
-    ['stars', 'Star signs', function (P) { return starSigns(P); }], ['branches', 'Branch against branch', function () { return faceOff(); }]];
+    ['branches', 'Branch against branch', function () { return faceOff(); }]];
   function showChart(keepPlace) {
     toggleAlive(false);
     var P = pick(), i = 0; CHARTS.forEach(function (c, k) { if (c[0] === state.chart) i = k; });
@@ -1427,36 +1414,15 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     var on = document.querySelector('#num-chooser .chip.on'); if (on && on.scrollIntoView && keepPlace) on.scrollIntoView({ block: 'nearest', inline: 'center' });
   }
 
-  /* --- Star signs: Sun and Moon signs worked out by tools/build_discoveries.py from each full birth date (p.z = [sun, moon];
-     a pair means the day could be either sign, because no birth time is recorded). Rising signs need a birth time, so there are none. --- */
-  var ZOD = [['Aries', '21 Mar to 19 Apr'], ['Taurus', '20 Apr to 20 May'], ['Gemini', '21 May to 20 Jun'], ['Cancer', '21 Jun to 22 Jul'], ['Leo', '23 Jul to 22 Aug'], ['Virgo', '23 Aug to 22 Sep'],
-    ['Libra', '23 Sep to 22 Oct'], ['Scorpio', '23 Oct to 21 Nov'], ['Sagittarius', '22 Nov to 21 Dec'], ['Capricorn', '22 Dec to 19 Jan'], ['Aquarius', '20 Jan to 18 Feb'], ['Pisces', '19 Feb to 20 Mar']];
-  var ELEMENTS = ['Fire', 'Earth', 'Air', 'Water'];
-  function zGlyph(i) { return String.fromCharCode(0x2648 + i) + '\uFE0E'; }
-  function zText(z) { return typeof z === 'number' ? ZOD[z][0] : ZOD[z[0]][0] + ' or ' + ZOD[z[1]][0]; }
-  function starSigns(P) {
-    var Z = P.filter(function (p) { return p.z; }), m = state.zmode === 'moon' ? 1 : 0, word = m ? 'Moon' : 'Sun';
-    var h = '<section class="rec"><h2>Star signs</h2><p class="how">Sun and Moon signs for the ' + Z.length + ' ancestors' + selIn() + ' with a full birth date, worked out from where the Sun and Moon really were that day. Tap a sign to see who.</p>';
-    if (!Z.length) return h + '<div class="empty">Nobody' + selIn() + ' has a full birth date yet.</div></section>';
-    var sure = ZOD.map(function () { return []; }), maybe = ZOD.map(function () { return []; });
-    Z.forEach(function (p) { var z = p.z[m]; if (typeof z === 'number') sure[z].push(p); else { maybe[z[0]].push(p); maybe[z[1]].push(p); } });
-    var max = Math.max.apply(null, sure.map(function (a) { return a.length; })) || 1, pickd = state.zsign;
-    if (pickd === null || pickd === undefined || pickd < 0) { pickd = 0; sure.forEach(function (a, i) { if (a.length > sure[pickd].length) pickd = i; }); }
-    h += '<div class="panel"><div class="ztop"><span class="ztog" role="group" aria-label="Sun or Moon"><button type="button" data-zmode="sun" class="' + (m ? '' : 'on') + '" aria-pressed="' + !m + '">Sun signs</button><button type="button" data-zmode="moon" class="' + (m ? 'on' : '') + '" aria-pressed="' + !!m + '">Moon signs</button></span>' +
-      '<span class="zel">' + ELEMENTS.map(function (e, k) { var n = 0; sure.forEach(function (a, i) { if (i % 4 === k) n += a.length; }); return '<span><b>' + n + '</b> ' + e + '</span>'; }).join('') + '</span></div>';
-    h += '<div class="zgrid">' + ZOD.map(function (zd, i) {
-      var dots = BR.map(function (b) { var n = sure[i].filter(function (p) { return p.br === b[0]; }).length; return n ? '<u style="--c:' + col(b[0]) + ';flex:' + n + '"></u>' : ''; }).join('');
-      return '<button type="button" class="ztile' + (i === pickd ? ' on' : '') + '" data-zsign="' + i + '" aria-pressed="' + (i === pickd) + '"><span class="zg" aria-hidden="true">' + zGlyph(i) + '</span><span class="zn">' + zd[0] + '</span><b>' + sure[i].length + '</b><span class="zbar" style="width:' + Math.max(8, Math.round(sure[i].length / max * 100)) + '%">' + dots + '</span></button>';
-    }).join('') + '</div>';
-    var row = function (p, unsure) { var other = p.z[m ? 0 : 1]; return '<div class="row" style="--c:' + col(p.br) + '"><i></i><span class="nm">' + link(p) + '<small>Born ' + esc(p.b.t) + (p.os ? ' (old-style date)' : '') + ' &middot; ' + (unsure ? word + ' in ' + zText(p.z[m]) + ' &middot; ' : '') + (m ? 'Sun' : 'Moon') + ' in ' + zText(other) + '</small></span></div>'; };
-    h += '<p class="next">' + word + ' in ' + ZOD[pickd][0] + (m ? '' : ' &middot; ' + ZOD[pickd][1]) + ' &middot; ' + sure[pickd].length + (sure[pickd].length === 1 ? ' ancestor' : ' ancestors') + '</p>';
-    h += sure[pickd].length ? '<div class="rows">' + sure[pickd].map(function (p) { return row(p, false); }).join('') + '</div>' : '<div class="empty">Nobody for certain.</div>';
-    if (maybe[pickd].length) h += '<p class="next">Could be ' + ZOD[pickd][0] + ': the ' + word + ' changed sign on their birthday</p><div class="rows">' + maybe[pickd].map(function (p) { return row(p, true); }).join('') + '</div>';
-    var unsureAll = Z.filter(function (p) { return typeof p.z[m] !== 'number'; }).length, os = Z.filter(function (p) { return p.os; }).length;
-    h += '<p class="znote"><b>No rising signs.</b> A rising sign changes every two hours, so it needs a time of birth, and no record we have gives one. ' +
-      (unsureAll ? 'For the same reason ' + unsureAll + (m ? ' Moon' : ' Sun') + (unsureAll === 1 ? ' sign is' : ' signs are') + ' down as one of two: the ' + word + ' changed sign that day' + (m ? ', which it does about every two and a half days' : '') + '. ' : '') +
-      (os ? os + ' birthdays from England and the American colonies before 1752 are read as old-style calendar dates, as the records wrote them.' : '') + '</p>';
-    return h + '</div></section>';
+  /* Star signs are a colouring on the Wheel (owner's one-place rule), so here they are only two fun facts.
+     tools/build_discoveries.py works them out from each full birth date: p.z = [sun, moon], a number 0-11 (Aries first),
+     or a pair when the day could be either sign. No birth times are recorded, so there are no rising signs. */
+  var ZOD = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
+  function topSign(P, m) {   // the most common sign we can be sure of: [how many, its name]
+    var n = ZOD.map(function () { return 0; }), best = 0;
+    P.forEach(function (p) { if (p.z && typeof p.z[m] === 'number') n[p.z[m]]++; });
+    n.forEach(function (c, k) { if (c > n[best]) best = k; });
+    return [n[best], ZOD[best]];
   }
 
   /* --- Alive in a year: drag the year and the count, the oldest and the youngest all change together. --- */
@@ -1702,10 +1668,6 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     if (sb) { toggleBranch(sb.getAttribute('data-set-branch')); history.replaceState(null, '', url()); renderPills(); renderNumbers(); return; }
     var so = e.target.closest('[data-set-only]');
     if (so) { state.branch = so.getAttribute('data-set-only'); history.replaceState(null, '', url()); renderPills(); if (VIEWS[state.view]) VIEWS[state.view][1](); else renderFact(); return; }
-    var zm = e.target.closest('[data-zmode]');
-    if (zm) { state.zmode = zm.getAttribute('data-zmode'); state.zsign = null; showChart(true); return; }
-    var zs = e.target.closest('[data-zsign]');
-    if (zs) { state.zsign = +zs.getAttribute('data-zsign'); showChart(true); return; }
     var ch = e.target.closest('[data-chart]');
     if (ch) { state.chart = ch.getAttribute('data-chart'); history.replaceState(null, '', url()); showChart(true); return; }
     if (e.target.closest('#fact-next')) { state.fact = (state.fact || 0) >= factList.length ? 0 : (state.fact || 0) + 1; showFact(); return; }
