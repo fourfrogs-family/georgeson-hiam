@@ -2397,11 +2397,16 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     const STAR_SUN = /*STAR-SUN-START*/{"P004": 3, "P005": 8, "P007": 4, "P008": 8, "P009": 0, "P010": 4, "P011": 3, "P012": 0, "P013": 4, "P014": 6, "P015": 6, "P017": 11, "P018": 6, "P019": 3, "P020": 9, "P022": 8, "P023": [8, 9], "P024": 2, "P025": 11, "P026": 3, "P027": 4, "P029": 11, "P030": 11, "P031": [8, 9], "P032": 8, "P033": 6, "P034": 1, "P035": 5, "P036": 0, "P037": 6, "P038": 2, "P039": 6, "P042": 5, "P043": 2, "P045": 6, "P046": 8, "P048": 9, "P049": 3, "P050": 11, "P054": 9, "P055": 8, "P056": 0, "P057": 9, "P058": 10, "P060": 11, "P061": 5, "P062": 5, "P063": 11, "P065": 1, "P068": 9, "P069": 2, "P070": 11, "P072": 6, "P073": 1, "P075": 7, "P076": 3, "P080": 6, "P081": 6, "P082": 7, "P084": 11, "P085": 3, "P088": 4, "P095": 8, "P096": 2, "P097": 7, "P098": 2, "P104": 8, "P105": 10, "P126": 10, "P127": 11, "P138": 10, "P139": 11, "P140": 8, "P141": 2, "P142": 1, "P143": [0, 1], "P154": 4, "P201": 8, "P202": 9, "P205": 7, "P422": 5, "P500": 8, "P503": 0, "P602": 9, "P608": 7, "P616": 10, "P618": 5, "P620": 9, "P621": 3, "P629": 11}/*STAR-SUN-END*/;
     const STAR_NAMES = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
     const STAR_COLS = ['#C8553D', '#6E8B3D', '#E3C55A', '#3B6FA0', '#E07B39', '#4F7A4A', '#F0DC8C', '#274E78', '#A63A2A', '#8A9A5B', '#CDAE3C', '#6FA3C7'];   // fire reds, earth greens, air yellows, water blues
-    // Generation born in North America, counted along the line that has been there longest: 0 = born elsewhere.
+    // How long the family had been in North America when this person was born, counted along the line that had been there longest.
+    // 0 = born overseas; 1 = born here to parents born overseas; 2 = a parent born here, grandparents overseas; and so on.
+    // -1 = born here, but no parent on the wheel to count back through. null = birthplace not known.
     function lensUsGen(p, depth) {
-      if (!p || !/United States|Canada/.test(p.country || '')) return 0;
-      if ((depth || 0) > 20) return 1;
-      return 1 + Math.max(lensUsGen(ANCESTORS[p.ahn * 2], (depth || 0) + 1), lensUsGen(ANCESTORS[p.ahn * 2 + 1], (depth || 0) + 1));
+      if (!p || !p.country || p.country === 'Unknown') return null;
+      if (!/United States|Canada/.test(p.country)) return 0;
+      if ((depth || 0) > 20) return -1;
+      const ps = [ANCESTORS[p.ahn * 2], ANCESTORS[p.ahn * 2 + 1]].map((q) => lensUsGen(q, (depth || 0) + 1)).filter((g) => g !== null);
+      if (!ps.length) return -1;
+      return 1 + Math.max(...ps.map((g) => (g === -1 ? 1 : g)));   // a parent born here with no one behind them counts as at least one generation
     }
     // Could have met: everyone is judged against the person the visitor tapped (state.lensMeet = their place on the wheel).
     function lensMet(p) {
@@ -2422,9 +2427,9 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       { key: 'crossed', group: 'origin', label: 'Who crossed the ocean', note: 'The ancestors who made the crossing themselves, those born in North America, and those who stayed in Europe.',
         bands: [['Crossed the ocean', '#2F5D8A'], ['Born in North America', '#C98B4A'], ['Stayed in Europe', '#7E9A6A'], ['Not known', LENS_BLANK]],
         band: (p) => p.emigrationYear ? 0 : /United States|Canada/.test(p.country || '') ? 1 : (p.country && p.country !== 'Unknown') ? 2 : 3 },
-      { key: 'usgen', group: 'origin', label: 'Generation born in America', note: 'How many generations of the family had been born in North America by then, counted along the line that had been there longest.',
-        bands: [['Born across the ocean', '#B8C7D6'], ['1st born here', '#F3E2BE'], ['2nd', '#E7C47E'], ['3rd', '#D6A040'], ['4th', '#B0742A'], ['5th or more', '#754716'], ['Not known', LENS_BLANK]],
-        band: (p) => (!p.country || p.country === 'Unknown') ? 6 : Math.min(5, lensUsGen(p)) },
+      { key: 'usgen', group: 'origin', label: 'Generation born in America', note: 'How long the family had been in North America when each ancestor was born, counted back along the line that had been here longest.',
+        bands: [['Born overseas', '#B8C7D6'], ['Parents born overseas', '#F3E2BE'], ['Grandparents born overseas', '#E7C47E'], ['Great-grandparents born overseas', '#D6A040'], ['Family here 4 generations or more', '#8C5A22'], ['Born here, earlier family not traced', '#D9D3C7'], ['Birthplace not known', LENS_BLANK]],
+        band: (p) => { const g = lensUsGen(p); return g === null ? 6 : g === -1 ? 5 : Math.min(4, g); } },
       { key: 'century', group: 'when', label: 'Century born', note: 'When each ancestor was born.',
         bands: [['1500s', '#3A2E5E'], ['1600s', '#5E4E90'], ['1700s', '#8D7DB9'], ['1800s', '#BFB4DA'], ['1900s', '#E4DFF0'], ['Not known', LENS_BLANK]],
         band: (p) => { const y = lensYear(p); return y === null ? 5 : Math.max(0, Math.min(4, Math.floor(y / 100) - 15)); } },
@@ -2432,7 +2437,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         bands: [['Alive', '#2E5E4E'], ['Not born yet', '#BCD2E8'], ['Had died', '#8F877B'], ['No dates', LENS_BLANK]],
         band: (p) => { const [b, d] = lensSpan(p); if (b === null) return 3; const y = state.lensYear; return y < b ? 1 : (d !== null ? y > d : y > b + 100) ? 2 : 0; } },
       { key: 'met', group: 'when', litBands: [0, 1, 2], label: 'Could have met', note: 'Tap anyone on the wheel to see who was alive at the same time as them.',
-        dyn: () => { const t = state.lensMeet ? ANCESTORS[state.lensMeet] : null; return t ? 'Could have met ' + t.name : 'Could have met'; },
+        dyn: () => { const t = state.lensMeet ? ANCESTORS[state.lensMeet] : null; return t ? t.name : ''; },
         bands: [['The person you tapped', '#1E2421'], ['Alive at the same time', '#2E7D6B'], ['Perhaps: no death year on record', '#A9D3C5'], ['Died before they were born', '#B9B2A6'], ['Born after they died', '#C9D3E6'], ['No dates', LENS_BLANK], ['Tap anyone on the wheel', '#DDE7E2']],
         band: (p) => lensMet(p) },
       { key: 'age', group: 'when', label: 'Age at death', note: 'How long each ancestor lived.',
@@ -2569,7 +2574,8 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       if (!l) {
         const ks = Object.keys(BRANCHES), n = ks.map(() => 0);
         LENS_PEOPLE().forEach((p) => { const i = ks.findIndex((k) => BRANCHES[k].name === p.branch || k === p.branch); if (i >= 0) n[i]++; });
-        row.innerHTML = '<span class="tlb-label" title="The four grandparent branches. Tap a pill at the top to see one on its own.">Branch</span>' + ks.map((k, i) => chip(i, BRANCHES[k].name, BRANCHES[k].color, true)).join('');
+        row.title = 'The four grandparent branches. Tap a pill at the top to see one on its own.';
+        row.innerHTML = ks.map((k, i) => chip(i, BRANCHES[k].name, BRANCHES[k].color, true)).join('');
         row.querySelectorAll('[data-band]').forEach((el) => { el.querySelector('b').textContent = n[+el.dataset.band]; });
         return;
       }
@@ -2581,7 +2587,8 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         ctl = `<span style="display:inline-flex;align-items:center;gap:8px;flex:0 0 210px;margin-left:auto"><button type="button" id="lens-play" aria-label="Play" style="width:30px;height:30px;flex:none;border:0;border-radius:999px;background:#1E2421;color:#fff;font-size:11px;cursor:pointer">▶</button><b id="lens-year-out" style="font:700 16px 'Playfair Display',Georgia,serif;min-width:42px">${state.lensYear}</b><input id="lens-year" type="range" min="${lo}" max="${hi}" step="1" value="${state.lensYear}" aria-label="Year" style="flex:1;min-width:120px;accent-color:#1E2421;cursor:pointer"></span>`;
       }
       if (l.sets) ctl = `<span class="lens-sets" role="group" aria-label="Group by">${l.sets.map((x, i) => `<button type="button" data-set="${i}" class="${i === l.setAt ? 'on' : ''}">${x.name}</button>`).join('')}</span>`;
-      row.innerHTML = `<span class="tlb-label" title="${l.note}">${l.dyn ? l.dyn() : l.label}</span>` + (l.sets ? ctl : '') + l.bands.map((b, i) => chip(i, b[0], b[1])).join('') + (l.year ? ctl : '');
+      row.title = l.note;
+      row.innerHTML = (l.sets ? ctl : '') + l.bands.map((b, i) => chip(i, i === 0 && l.dyn && l.dyn() ? l.dyn() : b[0], b[1])).join('') + (l.year ? ctl : '');
       row.querySelectorAll('.lens-sets [data-set]').forEach((b) => b.addEventListener('click', () => { lensUseSet(l, +b.dataset.set); state.lensSel = new Set(); lensKey(); renderChart(); lensMenuPaint(); }));
       row.querySelectorAll('.lens-chip').forEach((b) => b.addEventListener('click', () => {
         // tap a colour to see only that group; tap more to add them; all on again shows everyone
@@ -2662,12 +2669,32 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         .lens-chip.on { border-color:#1E2421; box-shadow:inset 0 0 0 1px #1E2421; font-weight:600; }
         .lens-chip.off { opacity:.5; }
         .lens-chip.nopick { cursor:default; }
+        /* Colour by and Depth come first, search last (owner, 3 Dec 2026) */
+        #wh-bar > .tlb-row:first-child > .tlb-right { order:-1; margin-left:0; }
+        #wh-bar > .tlb-row:first-child > .relative { margin-left:auto; }
+        #lens-panel { left:0; right:auto; }
+        #wh-bar #lens-btn { width:340px; }   /* wide enough for the longest colouring's name, so it is never cut off */
+        @media (max-width:700px) { #wh-bar #lens-btn { width:calc(100vw - 110px); max-width:340px; } }
+        /* Each control is one joined piece: ‹ | name | ›. The name opens the list, so it needs no down arrow of its own. */
+        #wh-bar .lens-pick { gap:0; }
+        #wh-bar .lens-pick > .arr { height:34px; border-radius:0; position:relative; z-index:1; }
+        #wh-bar .lens-pick > .arr:first-child { border-radius:9px 0 0 9px; }
+        #wh-bar .lens-pick > .arr:last-child { border-radius:0 9px 9px 0; }
+        #wh-bar .lens-pick > #lens-btn, #wh-bar .lens-pick > .whb-box { box-sizing:border-box; height:34px; border-radius:0; margin:0 -1px; border:1px solid #DDD6C8; background:#fff; }
+        #wh-bar .lens-pick > .arr:hover, #wh-bar .lens-pick > #lens-btn:hover, #wh-bar .lens-pick > .whb-box:hover { border-color:#1E2421; z-index:2; }
+        #wh-bar #lens-btn::after { content:none; }
+        #wh-bar #gen-select { -webkit-appearance:none; appearance:none; background-image:none; padding-right:4px; }
+        #wh-bar .lens-pick > .whb-box { cursor:pointer; }
+        /* A small list icon at the left end of each name says "tap here for the whole list", well away from the › arrow. */
+        #wh-bar .lens-pick > #lens-btn, #wh-bar .lens-pick > .whb-box { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236B736E' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M6 4h7M6 8h7M6 12h7'/%3E%3Ccircle cx='3' cy='4' r='.6' fill='%236B736E'/%3E%3Ccircle cx='3' cy='8' r='.6' fill='%236B736E'/%3E%3Ccircle cx='3' cy='12' r='.6' fill='%236B736E'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-size:14px 14px; background-position:10px 50%; padding-left:31px !important; }
+        @media (max-width:700px) { #wh-bar > .tlb-row:first-child > .relative { margin-left:0; width:100%; } #wh-bar > .tlb-row:first-child > .relative > div { width:100% !important; } }
         .lens-sets { display:inline-flex; padding:2px; border:1px solid #DDD6C8; border-radius:999px; background:#EFECE4; }
         .lens-sets button { height:24px; padding:0 11px; border:0; border-radius:999px; background:transparent; font:600 11.5px/1 Inter,system-ui,sans-serif; color:#6B736E; cursor:pointer; }
         .lens-sets button.on { background:#1E2421; color:#fff; }
         #wh-bar #wh-lens-row { gap:8px; }
         #wh-bar #wh-lens-row.more { -webkit-mask-image:linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image:linear-gradient(to right, #000 calc(100% - 40px), transparent); }
         #wh-lens-row .tlb-label { margin-right:4px; }
+        #wh-bar #wh-country-row > .tlb-label { display:none; }   /* Colour by already says Country */
         #wh-dock { position:absolute; left:60px; bottom:16px; z-index:10; display:flex; align-items:center; gap:8px; }
         #wh-dock .whb-seg { display:inline-flex; align-items:center; background:#EFECE4; border:1px solid #DDD6C8; border-radius:8px; padding:2px; font-size:12px; font-weight:500; box-shadow:0 1px 2px rgba(30,36,33,.06); }
         #wh-reset { height:32px; padding:0 12px; border:1px solid #DDD6C8; border-radius:8px; background:#fff; font:600 12px/1 Inter,system-ui,sans-serif; color:#1E2421; cursor:pointer; box-shadow:0 1px 2px rgba(30,36,33,.06); }
