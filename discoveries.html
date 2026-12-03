@@ -103,12 +103,15 @@
   .openbook .where { display:flex; align-items:center; gap:6px; margin-top:8px; font:500 14px/1.3 Inter,sans-serif; color:#3C4540; }
   .openbook .where svg { flex:none; color:var(--muted); }
   .openbook p { margin:12px 0 0; font:400 16px/1.6 Georgia,'Times New Roman',serif; }
-  .openbook .bar2 { grid-column:1 / -1; margin:-4px 0 12px; }
-  .openbook .bar2 .btn { margin-top:0; }
+  .bar2 { grid-column:1 / -1; margin:-4px 0 12px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
+  .bar2 .btn { margin-top:0; }
+  .bar2 .steps { display:flex; gap:8px; }
+  .btn[disabled] { color:#A7ADA9; cursor:default; border-color:var(--hair); }
+  .btn[disabled]:hover { border-color:var(--hair); }
   .openbook .pic a { display:block; }
   .openbook .pic a + a { margin-top:8px; }
-  /* On a computer the picture is held to the height of the screen, so the whole open book can be seen at once. */
-  .openbook .pic img { display:block; max-width:100%; width:auto; height:auto; max-height:min(560px, calc(100vh - 190px)); margin:0 auto; border:1px solid var(--hair); border-radius:6px; background:var(--parch2); }
+  /* On a computer the picture is held small enough that the shelf and the whole open book can be seen at once. */
+  .openbook .pic img { display:block; max-width:100%; width:auto; height:auto; max-height:max(200px, min(560px, calc(100vh - 470px))); margin:0 auto; border:1px solid var(--hair); border-radius:6px; background:var(--parch2); }
   .openbook .pic .hint { margin-top:8px; font:500 12px/1.3 Inter,sans-serif; color:var(--muted); text-align:center; }
   @media (max-width:640px){
     .bookcase { border-width:7px; border-bottom-width:9px; padding:0 5px; }
@@ -117,22 +120,44 @@
     .openbook::before { display:none; }
     .openbook .pic { margin-top:14px; }
     .openbook .pic img { width:100%; max-height:none; }
+    .bar2 .steps { width:100%; }
+    .bar2 .steps .btn { flex:1; }
     .openbook h3 { font-size:22px; }
   }
   @media (prefers-reduced-motion: reduce) { .book { transition:none; } }
   /* Crossings */
-  .xing { border:1px solid var(--hair); border-left:6px solid var(--c, #545E58); border-radius:14px; background:#fff; padding:14px 16px; margin-bottom:14px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:6px 22px; align-items:start; }
-  .xing .k { font:600 11px Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--c, #545E58); }
-  .xing h3 { margin:6px 0 0; font:700 21px/1.25 'Playfair Display',Georgia,serif; }
-  .xing .route { margin-top:6px; font:500 14px/1.4 Inter,sans-serif; color:#3C4540; }
-  .xing p { margin:10px 0 0; font:400 15px/1.55 Inter,sans-serif; }
-  .xing p.ports { color:#3C4540; font-size:14px; }
-  .xing p.ports b { font-weight:600; }
-  .xing .wheel { margin-top:10px; font:400 14px/1.5 Inter,sans-serif; }
-  .xing .wheel a { font-weight:600; text-decoration:underline; text-decoration-color:#C9C1B2; text-underline-offset:3px; }
-  .xing svg.map { display:block; width:100%; height:auto; border-radius:10px; border:1px solid var(--hair); background:#EEF2F1; }
+  .xctl { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin:0 0 16px; }
+  .xctl .btn { margin-top:0; min-width:120px; background:var(--ink); border-color:var(--ink); color:#fff; }
+  .xctl span { flex:1; min-width:260px; font:400 14px/1.45 Inter,sans-serif; color:var(--muted); }
+  .shores { display:flex; justify-content:space-between; margin:0 0 6px; font:600 11px/1 Inter,sans-serif; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+  .lanewrap { margin-bottom:12px; }
+  .cap { font:400 15px/1.35 Inter,sans-serif; margin-bottom:5px; }
+  .cap b { font:700 16px 'Playfair Display',Georgia,serif; color:var(--c); margin-right:6px; }
+  .cap small { display:block; font:400 13px/1.35 Inter,sans-serif; color:var(--muted); margin-top:1px; }
+  .lane { display:block; position:relative; width:100%; height:52px; padding:0; margin:0; border:1px solid #C5D3D6; border-radius:12px; cursor:pointer; overflow:hidden; font:inherit; text-align:left;
+    background:linear-gradient(90deg, #E6DFD0 0, #E6DFD0 22px, rgba(230,223,208,0) 23px, rgba(230,223,208,0) calc(100% - 23px), #E6DFD0 calc(100% - 22px)), repeating-linear-gradient(180deg, #DCE9EC 0, #DCE9EC 12px, #E4EFF1 12px, #E4EFF1 13px), #DCE9EC; }
+  .lane:hover, .lane.out { border-color:var(--c); box-shadow:inset 0 0 0 1px var(--c); }
+  .lane:focus-visible { outline:3px solid #1E2421; outline-offset:2px; }
+  .lane .boat { position:absolute; left:0; top:8px; width:48px; height:34px; will-change:transform; }
+  .lane .boat svg { display:block; }
+  .lane.theory .boat svg { opacity:.55; }
+  .lane .wake { position:absolute; top:38px; height:2px; border-radius:2px; background:#fff; }
+  .xopen { margin:0 0 18px; border:1px solid var(--hair); border-left:6px solid var(--c, #545E58); border-radius:14px; background:#fff; padding:16px 18px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:6px 22px; align-items:start; }
+  .xopen .bar2 { margin:0 0 10px; }
+  .xopen .k { font:600 11px Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--c, #545E58); }
+  .xopen h3 { margin:6px 0 0; font:700 22px/1.25 'Playfair Display',Georgia,serif; }
+  .xopen h3:focus { outline:none; }
+  .xopen .route { margin-top:6px; font:500 14px/1.4 Inter,sans-serif; color:#3C4540; }
+  .xopen p { margin:10px 0 0; font:400 15px/1.55 Inter,sans-serif; }
+  .xopen p.ports { color:#3C4540; font-size:14px; }
+  .xopen p.ports b { font-weight:600; }
+  .xopen .wheel { margin-top:10px; font:400 14px/1.5 Inter,sans-serif; }
+  .xopen .wheel a { font-weight:600; text-decoration:underline; text-decoration-color:#C9C1B2; text-underline-offset:3px; }
+  .xopen svg.map { display:block; width:100%; height:auto; border-radius:10px; border:1px solid var(--hair); background:#EEF2F1; }
+  .xopen .hint { margin-top:6px; font:500 12px/1.3 Inter,sans-serif; color:var(--muted); }
   .more { display:inline-block; margin-top:14px; font:600 14px Inter,sans-serif; text-decoration:underline; text-decoration-color:#C9C1B2; text-underline-offset:3px; }
-  @media (max-width:760px){ .xing { grid-template-columns:1fr; } .xing .mapcol { order:-1; margin-bottom:6px; } }
+  @media (max-width:760px){ .xopen { grid-template-columns:1fr; } .xopen .mapcol { margin-top:10px; } }
+  @media (max-width:640px){ .lane { background:linear-gradient(90deg, #E6DFD0 0, #E6DFD0 14px, rgba(230,223,208,0) 15px, rgba(230,223,208,0) calc(100% - 15px), #E6DFD0 calc(100% - 14px)), repeating-linear-gradient(180deg, #DCE9EC 0, #DCE9EC 12px, #E4EFF1 12px, #E4EFF1 13px), #DCE9EC; } }
   .btn { margin-top:12px; min-height:44px; padding:0 14px; border:1px solid var(--hair); border-radius:10px; background:#fff; font:600 14px Inter,sans-serif; color:var(--ink); cursor:pointer; }
   .btn:hover { border-color:var(--ink); }
   .count { margin:0 0 14px; font:500 14px/1.4 Inter,sans-serif; color:var(--muted); }
@@ -219,7 +244,7 @@
       </svg>
       <span class="eyebrow">Leaving home</span>
       <h2>Crossings</h2>
-      <p>Every ocean crossing we know of, from 1615 to 1925: who went, how old they were, and the ship and ports where a record or a strong theory gives them.</p>
+      <p>Every ocean crossing we know of, from 1615 to 1925: who went, how old they were, and the ship and ports where a record or a strong theory gives them. Each family has its own boat.</p>
       <span class="go">Open Crossings &rarr;</span>
     </a>
   </div>
@@ -234,8 +259,9 @@
 
 <main id="view-crossings" hidden>
   <h1>Crossings</h1>
-  <p class="sub">Every move across the Atlantic on the StoryMap, in the order they left. The course on each map follows the usual shipping lane; it is drawn fainter where no record names the ports.</p>
+  <p class="sub">Every family that crossed the Atlantic has its own boat, in the order they left. Tap a boat for its story: where they came from, where they landed, and who was aboard.</p>
   <p class="count" id="x-count"></p>
+  <div class="xctl" id="x-controls"><button type="button" class="btn" id="sail" aria-pressed="false">Set sail</button><span>The boats leave one after another, oldest first. The real crossings were spread over three centuries. Sailing ships before 1870, steamships after; a fainter boat means the route is a theory.</span></div>
   <div id="x-list"></div>
 </main>
 
@@ -437,7 +463,8 @@
     el.className = 'openbook' + (x.f ? '' : ' nopic');
     el.style.setProperty('--c', col(x.b));
     var src = function (f) { return encodeURI(f).replace(/#/g, '%23').replace(/\?/g, '%3F'); };
-    el.innerHTML = '<div class="bar2"><button type="button" class="btn" data-close-book>&larr; Put it back on the shelf</button></div>' +
+    el.innerHTML = '<div class="bar2"><button type="button" class="btn" data-close-book>&larr; Put it back on the shelf</button>' +
+      '<span class="steps"><button type="button" class="btn" data-book-step="-1"' + (i > 0 ? '' : ' disabled') + '>&lsaquo; Previous book</button><button type="button" class="btn" data-book-step="1"' + (i < shelf.list.length - 1 ? '' : ' disabled') + '>Next book &rsaquo;</button></span></div>' +
       '<div class="page"><div class="k">' + esc(x.y) + ' &middot; ' + esc(BRNAME[x.b]) + ' branch</div><h3 tabindex="-1">' + esc(x.t) + '</h3>' +
       (x.pl ? '<div class="where">' + PIN + '<span>' + esc(x.pl) + '</span></div>' : '') + '<p>' + esc(x.d) + '</p></div>' +
       (x.f ? '<div class="pic">' + x.f.map(function (f) { return '<a href="' + src(f) + '" target="_blank" rel="noopener" title="Open the picture full size"><img alt="' + esc(x.t) + '" src="' + src(f) + '"></a>'; }).join('') + '<div class="hint">Tap the picture to open it full size.</div></div>' : '');
@@ -458,7 +485,15 @@
       if (img && !img.complete) img.addEventListener('load', place, { once: true });
     }
   }
+  function stepBook(d) { var n = shelf.open + d; if (shelf.open >= 0 && n >= 0 && n < shelf.list.length) openBook(n); }
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+    var d = e.key === 'ArrowRight' ? 1 : -1;
+    if (state.view === 'stories' && shelf.open >= 0) { e.preventDefault(); stepBook(d); }
+    else if (state.view === 'crossings' && race.open >= 0) { var n = race.open + d; if (n >= 0 && n < race.list.length) { e.preventDefault(); openCrossing(n); } }
+  });
   window.addEventListener('resize', function () {
+    if (state.view === 'crossings') measureLanes();
     if (state.view === 'stories' && document.getElementById('st-list').clientWidth !== shelf.width) packShelves();
   });
 
@@ -473,24 +508,97 @@
       '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="' + r + '" fill="#fff" stroke="' + col(c.b) + '" stroke-width=".7"/>' +
       '<circle cx="' + z[0] + '" cy="' + z[1] + '" r="' + r + '" fill="' + col(c.b) + '"/></svg>';
   }
+  /* Each crossing has its own lane and its own boat: Europe on the right, America on the left.
+     Nothing moves until "Set sail" is pressed. Then the boats leave one after another, in the order
+     the families did, and the whole fleet starts over when the last one is in. */
+  var race = { list: [], open: -1, on: false, t: 0, last: 0, raf: 0, GAP: 0.55, SAIL: 7, REST: 2.5 };
+  var BOAT = {
+    sail: '<svg viewBox="0 0 48 34" width="48" height="34" aria-hidden="true"><path d="M21 3v22M21 4L6 23h15zM23 8l13 15H23z" fill="#FFFDF8" stroke="#1E2421" stroke-width="1.2" stroke-linejoin="round"/><path d="M3 25h42l-5 7H8z" fill="var(--c)" stroke="#1E2421" stroke-width="1.2" stroke-linejoin="round"/></svg>',
+    steam: '<svg viewBox="0 0 48 34" width="48" height="34" aria-hidden="true"><circle cx="33" cy="4" r="2.6" fill="#C9C1B2"/><circle cx="38.500" cy="7" r="1.900" fill="#D9D3C6"/><path d="M24 9h6v9h-6z" fill="#1E2421"/><path d="M14 18h22v7H14z" fill="#FFFDF8" stroke="#1E2421" stroke-width="1.2" stroke-linejoin="round"/><path d="M2 25h44l-5 7H8z" fill="var(--c)" stroke="#1E2421" stroke-width="1.2" stroke-linejoin="round"/></svg>'
+  };
+  function yearsOf(c) { return c.yL === c.yA ? String(c.yL) : c.yL + ' to ' + c.yA; }
   function renderCrossings() {
-    var byId = {}; PEOPLE.forEach(function (p) { byId[p.id] = p; });
-    var C = (window.DISCOVERY_CROSSINGS || []).filter(function (c) { return state.branch === 'all' || c.b === state.branch; });
-    document.getElementById('x-count').textContent = C.length + (C.length === 1 ? ' crossing' : ' crossings') + (state.branch === 'all' ? '' : ' in the ' + BRNAME[state.branch] + ' branch') + (C.length ? ', from ' + C[0].yL + ' to ' + C[C.length - 1].yA + '. On each map the open circle is the old home and the filled one the new.' : '.');
-    document.getElementById('x-list').innerHTML = C.length ? C.map(function (c) {
-      var ppl = c.ppl.map(function (id) { return byId[id]; }).filter(Boolean).map(function (p) {
-        var a = ageBetween(p.b, { y: p.em, q: '' });
-        return link(p) + (a ? ', age ' + esc(a.text) : '');
-      });
-      var t = []; if (c.st) t.push(c.st); if (c.pk === 'probable') t.push('Ports: probable'); if (c.pk === 'perhaps') t.push('Ports: a possibility');
-      return '<article class="xing" style="--c:' + col(c.b) + '"><div><div class="k">' + (c.yL === c.yA ? c.yL : c.yL + ' to ' + c.yA) + ' &middot; ' + esc(BRNAME[c.b]) + '</div><h3>' + esc(c.who) + '</h3>' +
-        '<div class="route">' + esc(c.from) + ' to ' + esc(c.to) + '</div>' +
-        (c.note ? '<p>' + esc(c.note) + '</p>' : '') +
-        (c.pt ? '<p class="ports"><b>' + (c.pk === 'doc' ? 'From the records:' : 'Ports:') + '</b> ' + esc(c.pt) + '</p>' : '') +
-        (ppl.length ? '<div class="wheel">On the Wheel: ' + ppl.join('; ') + '</div>' : '') +
-        (t.length ? '<div class="tags">' + t.map(function (x) { return '<span class="tag">' + esc(x) + '</span>'; }).join('') + '</div>' : '') +
-        '</div><div class="mapcol">' + crossingMap(c) + '</div></article>';
+    race.list = (window.DISCOVERY_CROSSINGS || []).filter(function (c) { return state.branch === 'all' || c.b === state.branch; });
+    race.open = -1;
+    var C = race.list;
+    document.getElementById('x-count').textContent = C.length + (C.length === 1 ? ' crossing' : ' crossings') + (state.branch === 'all' ? '' : ' in the ' + BRNAME[state.branch] + ' branch') + (C.length ? ', from ' + C[0].yL + ' to ' + C[C.length - 1].yA + '.' : '.');
+    document.getElementById('x-controls').hidden = !C.length;
+    document.getElementById('x-list').innerHTML = C.length ? '<div class="shores" aria-hidden="true"><span>America</span><span>Europe</span></div>' + C.map(function (c, i) {
+      return '<div class="lanewrap" style="--c:' + col(c.b) + '"><div class="cap"><b>' + yearsOf(c) + '</b> ' + esc(c.who) + '<small>' + esc(c.from) + ' to ' + esc(c.to) + '</small></div>' +
+        '<button type="button" class="lane' + (c.st ? ' theory' : '') + '" data-x="' + i + '" aria-expanded="false" aria-label="' + esc(yearsOf(c) + ': ' + c.who + ', ' + c.from + ' to ' + c.to + '. Open the story') + '">' +
+        '<span class="wake"></span><span class="boat">' + BOAT[c.yL < 1870 ? 'sail' : 'steam'] + '</span></button></div>';
     }).join('') : '<div class="empty">No ocean crossings recorded in this branch yet.</div>';
+    measureLanes(); drawBoats();
+  }
+  function measureLanes() {
+    var l = document.querySelector('.lane');
+    race.run = l ? l.clientWidth - 48 - 2 * (window.innerWidth <= 640 ? 14 : 22) : 0;
+    race.bank = window.innerWidth <= 640 ? 14 : 22;
+    drawBoats();
+  }
+  function drawBoats() {
+    var n = race.list.length; if (!n) return;
+    var T = (n - 1) * race.GAP + race.SAIL + race.REST, t = race.t % T;
+    var fade = t > T - 0.5 ? (T - t) / 0.5 : 1;
+    var lanes = document.querySelectorAll('.lane');
+    for (var i = 0; i < lanes.length; i++) {
+      var u = Math.max(0, Math.min(1, (t - i * race.GAP) / race.SAIL));
+      var p = race.started ? u * u * (3 - 2 * u) : 0, x = race.bank + (1 - p) * race.run;
+      var boat = lanes[i].children[1], wake = lanes[i].children[0];
+      boat.style.transform = 'translate(' + x.toFixed(1) + 'px,' + (p > 0 && p < 1 ? (Math.sin(race.t * 3 + i) * 1.5).toFixed(1) : 0) + 'px)';
+      boat.style.opacity = p >= 1 ? fade : 1;
+      wake.style.left = (x + 44) + 'px'; wake.style.width = Math.max(0, race.bank + race.run - x) + 'px';
+      wake.style.opacity = p >= 1 ? fade * .9 : .9;
+    }
+  }
+  function tick(now) {
+    if (!race.on) return;
+    race.t += Math.min(0.1, (now - race.last) / 1000); race.last = now;
+    if (state.view === 'crossings') drawBoats();
+    race.raf = requestAnimationFrame(tick);
+  }
+  function toggleSail() {
+    race.on = !race.on; race.started = true;
+    var b = document.getElementById('sail');
+    b.textContent = race.on ? 'Pause' : 'Set sail';
+    b.setAttribute('aria-pressed', String(race.on));
+    if (race.on) { race.last = performance.now(); race.raf = requestAnimationFrame(tick); } else cancelAnimationFrame(race.raf);
+  }
+  function closeCrossing(refocus) {
+    var old = document.querySelector('.xopen'), l = document.querySelector('.lane.out');
+    if (old) old.remove();
+    if (l) { l.classList.remove('out'); l.setAttribute('aria-expanded', 'false'); if (refocus) l.focus(); }
+    race.open = -1;
+  }
+  function openCrossing(i) {
+    var same = race.open === i;
+    closeCrossing(false);
+    if (same) return;
+    var c = race.list[i], lane = document.querySelector('.lane[data-x="' + i + '"]');
+    if (!c || !lane) return;
+    var byId = {}; PEOPLE.forEach(function (p) { byId[p.id] = p; });
+    var ppl = c.ppl.map(function (id) { return byId[id]; }).filter(Boolean).map(function (p) {
+      var a = ageBetween(p.b, { y: p.em, q: '' });
+      return link(p) + (a ? ', age ' + esc(a.text) : '');
+    });
+    var t = []; if (c.st) t.push(c.st); if (c.pk === 'probable') t.push('Ports: probable'); if (c.pk === 'perhaps') t.push('Ports: a possibility');
+    lane.classList.add('out'); lane.setAttribute('aria-expanded', 'true');
+    var el = document.createElement('div');
+    el.className = 'xopen'; el.style.setProperty('--c', col(c.b));
+    el.innerHTML = '<div class="bar2"><button type="button" class="btn" data-close-x>&larr; Close the story</button>' +
+      '<span class="steps"><button type="button" class="btn" data-x-step="-1"' + (i > 0 ? '' : ' disabled') + '>&lsaquo; Earlier boat</button><button type="button" class="btn" data-x-step="1"' + (i < race.list.length - 1 ? '' : ' disabled') + '>Later boat &rsaquo;</button></span></div>' +
+      '<div><div class="k">' + yearsOf(c) + ' &middot; ' + esc(BRNAME[c.b]) + ' branch</div><h3 tabindex="-1">' + esc(c.who) + '</h3>' +
+      '<div class="route">' + esc(c.from) + ' to ' + esc(c.to) + '</div>' +
+      (c.note ? '<p>' + esc(c.note) + '</p>' : '') +
+      (c.pt ? '<p class="ports"><b>' + (c.pk === 'doc' ? 'From the records:' : 'Ports:') + '</b> ' + esc(c.pt) + '</p>' : '') +
+      (ppl.length ? '<div class="wheel">On the Wheel: ' + ppl.join('; ') + '</div>' : '') +
+      (t.length ? '<div class="tags">' + t.map(function (x) { return '<span class="tag">' + esc(x) + '</span>'; }).join('') + '</div>' : '') +
+      '</div><div class="mapcol">' + crossingMap(c) + '<div class="hint">The open circle is the old home, the filled one the new.</div></div>';
+    lane.parentNode.insertAdjacentElement('afterend', el);
+    race.open = i;
+    el.querySelector('h3').focus({ preventScroll: true });
+    var top = lane.parentNode.getBoundingClientRect().top + window.scrollY - 16;
+    window.scrollTo({ top: Math.max(0, top), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
 
   function renderNumbers() {
@@ -544,6 +652,14 @@
     var book = e.target.closest('.book');
     if (book) { openBook(+book.getAttribute('data-book')); return; }
     if (e.target.closest('[data-close-book]')) { closeBook(true); return; }
+    var step = e.target.closest('[data-book-step]');
+    if (step) { stepBook(+step.getAttribute('data-book-step')); return; }
+    var lane = e.target.closest('.lane');
+    if (lane) { openCrossing(+lane.getAttribute('data-x')); return; }
+    if (e.target.closest('[data-close-x]')) { closeCrossing(true); return; }
+    var xs = e.target.closest('[data-x-step]');
+    if (xs) { var n = race.open + +xs.getAttribute('data-x-step'); if (n >= 0 && n < race.list.length) openCrossing(n); return; }
+    if (e.target.closest('#sail')) { toggleSail(); return; }
     var more = e.target.closest('a[data-view]');
     if (more) { e.preventDefault(); go(more.getAttribute('data-view'), true); }
   });
