@@ -118,6 +118,8 @@
   #sub-map .sub-faint { opacity:.22; }
   #sub-map .sub-jl { opacity:.3; transition:opacity .4s; }
   #sub-map .sub-jl.on { opacity:1; }
+  .xnow .xnowmore { display:block; margin-top:4px; font-size:.95em; }
+  .linkbtn { background:none; border:0; padding:0; font:inherit; font-weight:600; color:inherit; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
   .sub-train rect:first-child { filter:drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
   .sub-card { position:relative; max-width:760px; margin:10px auto 0; padding:16px 18px; border:1px solid var(--hair); border-radius:14px; background:#fff; }
   .sub-card .k { font:700 11px Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; }
@@ -1449,7 +1451,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     race.T = (race.dep.length ? race.dep[race.dep.length - 1] : 0) + race.SAIL + race.REST;
     var sc = document.getElementById('x-scrub'); sc.max = race.T.toFixed(2);
     if (race.list.length) { document.getElementById('x-y0').textContent = race.list[0].yL; document.getElementById('x-y1').textContent = race.list[race.list.length - 1].yL; }
-    if (race.follow === undefined) { setFollow(window.innerWidth >= 900); race.hidden = false; }
+    if (race.follow === undefined) { setFollow(window.innerWidth >= 900); race.hidden = false; race.phoneHide = window.innerWidth < 900; }
     var C = race.list, L = window.DISCOVERY_LAND;
     document.getElementById('x-count').textContent = C.length + (C.length === 1 ? ' crossing' : ' crossings') + selIn() + (C.length ? ', from ' + C[0].yL + ' to ' + C[C.length - 1].yA + '.' : '.');
     document.getElementById('x-stage').hidden = !C.length;
@@ -1468,6 +1470,9 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       return '<div class="xrowwrap" style="--c:' + col(c.b) + '"><button type="button" class="xrow" data-x="' + i + '" aria-expanded="false"><i></i><b>' + yearsOf(c) + '</b><span>' + esc(c.who) + '<small>' + esc(c.from) + ' to ' + esc(c.to) + '</small></span><em></em></button></div>';
     }).join('');
     renderShipKey();
+    // on a phone the list starts folded away: the line under the ships names the people and opens each boat's story
+    if (race.phoneHide) { race.phoneHide = false; setListHidden(true); }
+    else if (race.hidden) setListHidden(true);
     if (state.boat) { var wb2 = -1; C.forEach(function (c, k) { if (c.id === state.boat) wb2 = k; }); state.boat = null; if (wb2 >= 0) setTimeout(function () { openCrossing(wb2); }, 0); }
     drawBoats();
   }
@@ -1545,7 +1550,11 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     return 'By the early 1900s, a liner crossed in eight or nine days.';
   }
   function nowLine(c) {
-    return '<b>' + esc(c.who) + (c.yL === c.yA ? '' : ' (' + yearsOf(c) + ')') + '.</b> ' + (c.note ? esc(c.note) + ' ' : '') + '<span>' + esc(crossingTime(c)) + '</span>';
+    // the people on the Wheel are links, and the whole crossing opens from here, so the list is not needed to reach them
+    var byId = {}; PEOPLE.forEach(function (p) { byId[p.id] = p; });
+    var ppl = (c.ppl || []).map(function (id) { return byId[id]; }).filter(Boolean).map(link);
+    return '<b>' + esc(c.who) + (c.yL === c.yA ? '' : ' (' + yearsOf(c) + ')') + '.</b> ' + (c.note ? esc(c.note) + ' ' : '') + '<span>' + esc(crossingTime(c)) + '</span>' +
+      '<span class="xnowmore">' + (ppl.length ? 'On the Wheel: ' + ppl.join(', ') + ' &middot; ' : '') + '<button type="button" class="linkbtn" data-x-open="' + race.list.indexOf(c) + '">This boat&rsquo;s story &rsaquo;</button></span>';
   }
   /* The list keeps up with the clock unless it is locked: the boat that has just left sits at the top. */
   function listBox() { return document.getElementById('x-list'); }
@@ -1573,7 +1582,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     document.getElementById('x-wrap').classList.toggle('nolist', hide);
     listBox().hidden = hide;
     document.getElementById('x-follow').hidden = hide;
-    document.getElementById('x-hide').textContent = hide ? 'Show the list' : 'Hide the list';
+    document.getElementById('x-hide').textContent = hide ? (window.innerWidth < 900 ? 'Show every crossing (' + race.list.length + ')' : 'Show the list') : 'Hide the list';
     if (hide) closeCrossing(false);
   }
   /* Dragging the timeline moves the whole fleet back or forward; it works whether the boats are running or paused. */
