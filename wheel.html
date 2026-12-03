@@ -197,6 +197,12 @@
        branches are on, and every page now starts the same way: Home, the branch pills, the section switch.
        The two elements stay in the page, hidden, because the scripts still write to them. */
     #branch-emblem, #branch-badge { display: none !important; }
+    /* Computer windows: the pills sit just after Home, in the same spot as on the StoryMap and Timeline, and the row
+       keeps the top-right corner clear for the section switch so no pill can slide underneath it. */
+    @media (min-width: 900px) {
+      header > div:has(> #branch-pills) { justify-content: flex-start !important; column-gap: 18px; padding-right: 380px; }
+      header .site-nav-spacer { display: none !important; }
+    }
   </style>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden bg-parchment text-ink">
