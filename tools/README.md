@@ -41,3 +41,11 @@ Check a record page by eye before uploading. If a readable copy can't get that s
     python3 -I tools/doc_checkbox_tables.py SPEC.json --section K --end BODY_END --revision REV > reqK.json
 
 Read the doc right before round 0. After each round, use the revision ID in the reply and the end index the script prints. If Docs rejects the index, nothing was applied: rerun with the end index Docs names. Check the finished section with a fresh read.
+
+## Route check
+
+`check_routes.py` checks that the Master Sheet's route data agrees with itself. Export the Migrations, Routes and Places tabs as CSV; columns are found by header. It lists moves with no Route ID or one that isn't on the Routes tab, routes whose stop numbers skip or repeat or run backwards in time, Routes rows whose "Number of moves", "Move IDs" or "Years" don't match the moves, unused routes, and (with `--places`) places missing the branch or family line of a move that uses them. It changes nothing.
+
+    python3 -I tools/check_routes.py migrations.csv routes.csv [--places places.csv]
+
+Run it before a check-in that adds, renumbers or removes moves, and again after writing.
