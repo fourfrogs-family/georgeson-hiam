@@ -372,6 +372,16 @@
   .openbook .cv-back { transform:rotateY(180deg); background:#EFE6D2;
     background-image:radial-gradient(circle at 20% 30%, rgba(122,62,92,.18) 0 18%, transparent 19%), radial-gradient(circle at 70% 60%, rgba(59,91,140,.16) 0 22%, transparent 23%), radial-gradient(circle at 40% 85%, rgba(46,94,78,.16) 0 16%, transparent 17%), repeating-linear-gradient(115deg, rgba(140,90,43,.10) 0 6px, transparent 6px 14px); }
   .openbook.opened .cover { transform:rotateY(-178deg); }
+  /* computer: the cover is the right-hand page's size and hinges on the spine; the left half opens up as it swings */
+  @media (min-width:641px) {
+    #bookstage .openbook .cover { left:50%; }
+    #bookstage .openbook { clip-path:inset(0 0 0 0 round 8px); transition:clip-path .9s cubic-bezier(.45,.05,.3,1); }
+    #bookstage .openbook.closedbk { clip-path:inset(0 0 0 50% round 8px); }
+    #bookstage .openbook.fly.closedbk { transition:transform .42s cubic-bezier(.2,.7,.2,1); }
+    #bookstage .openbook.fly:not(.closedbk) { transition:transform .42s cubic-bezier(.2,.7,.2,1), clip-path .9s cubic-bezier(.45,.05,.3,1); }
+  }
+  @media (max-width:640px) { .openbook.opened .cover { transform:rotateY(-100deg); opacity:0; transition:transform .9s ease, opacity .9s ease; } }
+  .openbook .cover.gone > div { opacity:0; transition:opacity .35s ease; }   /* fade the faces, not the cover, so the 3D (and the hidden front) holds */
   /* Page turn when stepping to another book */
   .openbook.turning > :not(.pgturn) { animation:pgfade .7s ease both; }
   @keyframes pgfade { 0%, 35% { opacity:0; } 100% { opacity:1; } }
@@ -1098,22 +1108,29 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     var still = quiet || shelf.stepping || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (still) { el.classList.add('opened'); var cv = el.querySelector('.cover'); if (cv) cv.remove(); }
     else {
-      var r = btn.getBoundingClientRect(), e = el.getBoundingClientRect();
-      el.style.transform = 'translate(' + (r.left + r.width / 2 - e.left - e.width / 2) + 'px,' + (r.top + r.height / 2 - e.top - e.height / 2) + 'px) scale(' + (r.width / e.width) + ',' + (r.height / e.height) + ')';
+      // On a computer the closed book is the right-hand half of the spread: it flies off the shelf at that size, the cover
+      // swings over on the spine to lie on the left as the inside cover, a few pages riffle over, then the story shows.
+      // On a phone (one page) the cover swings away and fades.
+      var phone = window.innerWidth <= 640, r = btn.getBoundingClientRect(), e = el.getBoundingClientRect();
+      var half = phone ? 1 : 0.5, s = r.width / (e.width * half), sy = r.height / e.height;
+      var tx = r.left + r.width / 2 - (e.left + e.width / 2) - (phone ? 0 : s * e.width * 0.25);
+      el.classList.add('closedbk', 'riffling');
+      el.style.transform = 'translate(' + tx + 'px,' + (r.top + r.height / 2 - e.top - e.height / 2) + 'px) scale(' + s + ',' + sy + ')';
       el.getBoundingClientRect();   // start from the spine
       el.classList.add('fly'); el.style.transform = '';
-      setTimeout(function () { if (el.isConnected) el.classList.add('opened'); }, 450);
-      // then a handful of pages riffle over from right to left, and the story's page is there underneath
-      el.classList.add('riffling');
-      var phone = window.innerWidth <= 640;
-      for (var q = 0; q < 6; q++) (function (q) {
-        var sh = document.createElement('div'); sh.className = 'pgturn fwd riff' + (phone ? ' full' : ''); sh.setAttribute('aria-hidden', 'true');
-        sh.style.transitionDelay = (q * 0.11) + 's, ' + (q * 0.11 + 0.42) + 's'; el.appendChild(sh);
-        setTimeout(function () { if (sh.isConnected) sh.classList.add('go'); }, 980);
-        setTimeout(function () { sh.remove(); }, 980 + q * 110 + 700);
-      })(q);
-      setTimeout(function () { el.classList.remove('riffling'); }, 980 + 5 * 110 + 380);
-      setTimeout(function () { var c = el.querySelector('.cover'); if (c) c.remove(); }, 1500);
+      setTimeout(function () { if (el.isConnected) { el.classList.add('opened'); el.classList.remove('closedbk'); } }, 450);
+      var R0 = 1250, GAPR = 110;
+      setTimeout(function () {
+        if (!el.isConnected) return;
+        for (var q = 0; q < 6; q++) (function (q) {
+          var sh = document.createElement('div'); sh.className = 'pgturn fwd riff' + (phone ? ' full' : ''); sh.setAttribute('aria-hidden', 'true');
+          sh.style.transitionDelay = (q * GAPR / 1000) + 's, ' + (q * GAPR / 1000 + 0.42) + 's'; el.appendChild(sh);
+          sh.getBoundingClientRect(); sh.classList.add('go');
+          setTimeout(function () { sh.remove(); }, q * GAPR + 700);
+        })(q);
+      }, R0);
+      setTimeout(function () { el.classList.remove('riffling'); var c = el.querySelector('.cover'); if (c) c.classList.add('gone'); }, R0 + 5 * GAPR + 380);
+      setTimeout(function () { var c = el.querySelector('.cover'); if (c) c.remove(); }, R0 + 5 * GAPR + 900);
     }
     if (!quiet) el.querySelector('h3').focus({ preventScroll: true });
   }
