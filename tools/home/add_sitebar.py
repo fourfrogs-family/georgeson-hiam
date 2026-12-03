@@ -77,6 +77,10 @@ s = s.replace('__FAM__', pills)
 s = re.sub(r'\n\s*<a class="qp" style="--c:var\(--\w+\)"[^\n]*</a>', '', s)
 s = re.sub(r'\n\s*<span class="quick-gap"[^\n]*</span>', '', s)
 s = re.sub(r'\n\s*<span class="quick-lab">[^\n]*</span>', '', s)
+# The shortcut row is empty now (What's new dropped at the owner's request; the section is still further down the page).
+s, n = re.subn(r'\n\s*<nav class="quick".*?</nav>', '', s, count=1, flags=re.S)
+if n != 1:
+    sys.exit('Could not find the shortcut row.')
 if '--trial' in sys.argv:
     s = s.replace('<head>', '<head>\n<meta name="robots" content="noindex">\n<!-- TRIAL COPY of index.html. Not linked from the site. Delete once the change is live. -->', 1)
 open(dst, 'w', encoding='utf-8').write(s)
