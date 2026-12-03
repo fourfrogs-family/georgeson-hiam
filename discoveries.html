@@ -178,7 +178,9 @@
   }
   @media (prefers-reduced-motion: reduce) { .gen .track b, .face .r .track b, .seg b, .vsbar b, .bub { transition:none; } }
   section.rec { margin:0 0 34px; }
-  section.rec > h2 { margin:0 0 4px; font:700 24px/1.2 'Playfair Display',Georgia,serif; }
+  /* The chart's name is its title: large, so it reads at a glance even though the chart row above names it too. */
+  section.rec > h2 { margin:2px 0 6px; font:700 36px/1.1 'Playfair Display',Georgia,serif; letter-spacing:-.005em; }
+  @media (max-width:640px){ section.rec > h2 { font-size:28px; } }
   section.rec > .how { margin:0 0 14px; font:400 14px/1.5 Inter,sans-serif; color:var(--muted); max-width:680px; }
   .two { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px; }
   .ev { border:1px solid var(--hair); border-left:6px solid var(--c, #545E58); border-radius:14px; background:#fff; padding:14px 16px; margin-bottom:12px; }
@@ -471,6 +473,13 @@
   }
   @media (max-width:520px){ header.top { padding:10px 14px; } nav.site-nav .site-tab { width:auto; padding:0 11px; } }
   @media (prefers-reduced-motion: reduce) { .card { transition:none; } .card:hover { transform:none; } }
+</style>
+<style id="disc-sub-place-css">
+/* Crossings / Bookshelf / Numbers sit directly under the five-tab switch, lined up with its right edge,
+   so they read as Discoveries' own pages (owner, 3 Dec 2026). Kept apart from disc-sub-css, which
+   tools/home/discoveries_header.py writes. */
+#disc-sub { justify-content:flex-end; padding:6px 24px 8px; border-bottom:1px solid var(--hair); }
+@media (max-width: 899px) { #disc-sub { padding:6px 16px 8px; } }
 </style>
 <style id="disc-sub-css">
 .dseg { display:inline-flex; padding:3px; border:1px solid var(--hair); border-radius:999px; background:var(--parch2); }
