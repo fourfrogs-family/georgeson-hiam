@@ -282,6 +282,24 @@ HTML=r'''<!DOCTYPE html>
 header.top { padding-top:9px !important; padding-bottom:9px !important; min-height:57px; } header.top nav.site-nav { margin-left:auto; } header.top .site-home { margin-left:-4px; }
 @media (max-width: 899px) { header.top { padding-left:16px !important; padding-right:16px !important; } header.top nav.site-nav { order:-2; margin-left:0; } header.top .site-home { order:-1; } header.top > div:first-child { flex:0 0 100%; } header.top .lead > #pills { flex:1 1 auto; } }
 </style>
+<style id="site-home-left-css">
+/* Home sits at the top left, as a word, on every page; Discoveries is a tab in the switch. (Owner's decision, 2 Dec 2026, late.) */
+.site-home { width:auto !important; padding:0 14px 0 11px; gap:7px; font:600 13px/1 Inter,system-ui,sans-serif; }
+.site-home::after { content:'Home'; }
+.site-home.is-here { background:#1E2421; border-color:#1E2421; color:#fff; cursor:default; }
+@media (min-width: 900px) {
+  nav.site-nav { right:24px !important; }
+  .site-home { left:24px; right:auto !important; margin-left:0 !important; }
+  body > header, .sitebar { padding-left:128px !important; }
+  body > header:has(> .site-nav-spacer) { padding-right:494px !important; }
+  header > div:has(> #branch-pills) { padding-right:470px !important; }
+}
+@media (max-width: 899px) {
+  .site-home { order:-1; margin-left:0 !important; }
+  nav.site-nav > .site-tab { font-size:11.5px !important; letter-spacing:-.01em; }
+}
+@media (max-width: 520px) { .site-home { padding:0 !important; width:38px !important; } .site-home::after { content:none; } }
+</style>
 </head>
 <body>
 <header class="top">
@@ -293,6 +311,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     <a href="storymap.html" class="site-tab">StoryMap</a>
     <a href="storymap.html?view=timeline" class="site-tab">Timeline</a>
     <span class="site-tab is-current" aria-current="page">Calendar</span>
+    <a href="discoveries.html" class="site-tab">Discoveries</a>
   </nav>
   <a class="site-home" href="index.html" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></a>
 </header>
