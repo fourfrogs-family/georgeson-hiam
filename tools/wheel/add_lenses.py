@@ -70,7 +70,7 @@ BLOCK = r'''
         bands: [['Under 40', '#F3E2BE'], ['40 to 59', '#E7C47E'], ['60 to 74', '#D6A040'], ['75 to 89', '#B0742A'], ['90 or more', '#754716'], ['Not known', LENS_BLANK]],
         band: (p) => { const a = p.ageAtDeath; return a === null || a === undefined || a === '' ? 5 : a < 40 ? 0 : a < 60 ? 1 : a < 75 ? 2 : a < 90 ? 3 : 4; } },
       { key: 'alive', group: 'lives', label: 'Alive in a year', note: 'Slide the year, or press play, to see who was living then.', year: true,
-        bands: [['Alive that year', '#2E5E4E'], ['Not yet born', '#F6F2EA'], ['Had died', '#CFC8B8'], ['Dates not known', LENS_BLANK]],
+        bands: [['Alive', '#2E5E4E'], ['Not yet born', '#F6F2EA'], ['Had died', '#CFC8B8'], ['No dates', LENS_BLANK]],
         band: (p) => { const [b, d] = lensSpan(p); if (b === null) return 3; const y = state.lensYear; return y < b ? 1 : (d !== null ? y > d : y > b + 100) ? 2 : 0; } },
       { key: 'names', group: 'lives', label: 'Shared first names', note: 'First names as the records spell them.', names: true, bands: [], band: () => 0 },
       { key: 'military', group: 'lives', label: 'Served in the military', note: 'Ancestors with service on record.',
@@ -138,21 +138,22 @@ BLOCK = r'''
       lensStop();
       const l = lensOf();
       row.style.display = state.colorMode === 'country' && !l ? 'none' : '';   // Country has its own row of pills, the same height
-      if (!l) { row.innerHTML = '<span class="tlb-label">Branch</span><span class="lens-note">Each branch has its own colour. Tap a pill at the top to see one branch on its own.</span>'; return; }
+      if (!l) { row.innerHTML = '<span class="lens-note">Each branch has its own colour. Tap a pill at the top to see one branch on its own.</span>'; return; }
       let ctl = '';
       if (l.year) {
         const ys = []; LENS_PEOPLE().forEach((p) => { const [b, d] = lensSpan(p); if (b !== null) ys.push(b); if (d !== null) ys.push(d); });
         const lo = Math.min(...ys), hi = Math.max(...ys);
         if (!(state.lensYear >= lo && state.lensYear <= hi)) {
           // open on the first year when at least 60% of the most ever alive at once are alive: never on an empty wheel
-          const alive = (y) => LENS_PEOPLE().filter((p) => { const [b, d] = lensSpan(p); return b !== null && y >= b && (d !== null ? y <= d : y <= b + 100); }).length;
+          const deep = typeof shownGen === 'function' ? shownGen() : 99;   // judged on the generations the wheel is showing
+          const alive = (y) => LENS_PEOPLE().filter((p) => { if (p.gen > deep) return false; const [b, d] = lensSpan(p); return b !== null && y >= b && (d !== null ? y <= d : y <= b + 100); }).length;
           let peak = 0; for (let y = lo; y <= hi; y += 5) peak = Math.max(peak, alive(y));
           let pick = lo; for (let y = Math.ceil(lo / 10) * 10; y <= hi; y += 10) { if (alive(y) >= peak * 0.6) { pick = y; break; } }
           state.lensYear = pick;
         }
-        ctl = `<span style="display:inline-flex;align-items:center;gap:8px;flex:0 0 300px;margin-left:auto"><button type="button" id="lens-play" aria-label="Play" style="width:30px;height:30px;flex:none;border:0;border-radius:999px;background:#1E2421;color:#fff;font-size:11px;cursor:pointer">▶</button><b id="lens-year-out" style="font:700 16px 'Playfair Display',Georgia,serif;min-width:42px">${state.lensYear}</b><input id="lens-year" type="range" min="${lo}" max="${hi}" step="1" value="${state.lensYear}" aria-label="Year" style="flex:1;min-width:120px;accent-color:#1E2421;cursor:pointer"></span>`;
+        ctl = `<span style="display:inline-flex;align-items:center;gap:8px;flex:0 0 250px;margin-left:auto"><button type="button" id="lens-play" aria-label="Play" style="width:30px;height:30px;flex:none;border:0;border-radius:999px;background:#1E2421;color:#fff;font-size:11px;cursor:pointer">▶</button><b id="lens-year-out" style="font:700 16px 'Playfair Display',Georgia,serif;min-width:42px">${state.lensYear}</b><input id="lens-year" type="range" min="${lo}" max="${hi}" step="1" value="${state.lensYear}" aria-label="Year" style="flex:1;min-width:120px;accent-color:#1E2421;cursor:pointer"></span>`;
       }
-      row.innerHTML = `<span class="tlb-label">${l.label}</span>` + l.bands.map((b, i) => `<span data-band="${i}" style="display:inline-flex;align-items:center;gap:6px;font:500 12px/1.3 Inter,system-ui,sans-serif;color:#1E2421;white-space:nowrap"><span style="width:14px;height:14px;border-radius:4px;background:${b[1]};border:1px solid rgba(30,36,33,.18)"></span>${b[0]} <b style="font-weight:500;color:#6B736E"></b></span>`).join('')
+      row.innerHTML = l.bands.map((b, i) => `<span data-band="${i}" style="display:inline-flex;align-items:center;gap:6px;font:500 12px/1.3 Inter,system-ui,sans-serif;color:#1E2421;white-space:nowrap"><span style="width:14px;height:14px;border-radius:4px;background:${b[1]};border:1px solid rgba(30,36,33,.18)"></span>${b[0]} <b style="font-weight:500;color:#6B736E"></b></span>`).join('')
         + (l.year ? ctl : `<span class="lens-note">${l.note}</span>`);
       lensCounts();
       if (l.year) {
@@ -201,7 +202,7 @@ BLOCK = r'''
         .cty-arr { flex:none; height:30px; padding:0 10px; border:1px solid #DDD6C8; border-radius:999px; background:#fff; font:600 12px/1 Inter,system-ui,sans-serif; color:#1E2421; cursor:pointer; white-space:nowrap; }
         .cty-arr[hidden] { display:none; }
         @media (max-width:700px) { #wh-row2 { flex-direction:column-reverse; align-items:stretch; gap:8px; } }
-        #wh-lens-row, #wh-bar #wh-keys #wh-country-row.is-shown { margin-top:0; padding-top:0; border-top:0; height:34px; box-sizing:content-box; display:flex; align-items:center; flex-wrap:nowrap; gap:14px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; }
+        #wh-bar #wh-lens-row, #wh-bar #wh-keys #wh-country-row.is-shown { margin-top:0; padding-top:0; border-top:0; height:34px; box-sizing:content-box; display:flex; align-items:center; flex-wrap:nowrap; gap:14px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; }
         #wh-lens-row::-webkit-scrollbar, #wh-bar #wh-country-row::-webkit-scrollbar { display:none; }
         #wh-bar #wh-country-row.is-shown .tlb-label { padding-top:0; }
         #wh-bar #wh-country-row.is-shown #legend-items { flex-wrap:nowrap !important; }
@@ -249,7 +250,7 @@ BLOCK = r'''
         next.addEventListener('click', () => items.scrollBy({ left: items.clientWidth * 0.8 }));
         items.addEventListener('scroll', paint, { passive: true }); window.addEventListener('resize', paint);
         const count = {}; LENS_PEOPLE().forEach((p) => { const k = p.country || 'Unknown'; count[k] = (count[k] || 0) + 1; });
-        const byLabel = {}; Object.keys(COUNTRIES).forEach((k) => { byLabel[(COUNTRIES[k].label || k).trim()] = count[k] || 0; byLabel[k] = count[k] || 0; });
+        const byLabel = {}; Object.keys(COUNTRIES).forEach((k) => { const n = k === 'Unknown' ? -1 : (count[k] || 0); byLabel[(COUNTRIES[k].label || k).trim()] = n; byLabel[k] = n; });
         const inner = renderLegend;
         renderLegend = function () {
           const at = items.scrollLeft;
