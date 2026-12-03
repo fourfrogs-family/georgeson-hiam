@@ -498,6 +498,17 @@ STORY_TOPICS = {
 }
 TOPIC_OF = {t: k for k, v in STORY_TOPICS.items() for t in v}
 
+# "Surprise me" on the Bookshelf draws only from these, the most surprising or moving stories (draft picks by the
+# Discoveries chat, 3 Dec 2026, for the owner to edit). Picked for drama, oddity, humour, mystery or a turn of fate,
+# and mostly ones with a picture. Each becomes st: 1 on its story. If a branch has fewer than 3, Surprise me uses all of it.
+STORY_STARS = [
+    'One pewter platter', 'The house Deacon John built', 'The sawmill captive', 'A great story-teller',
+    'The forty foot barn', "Colonel Joab's Rangers", 'Lost at sea', 'Lucian at Andersonville', 'Gold fever',
+    '"A Sneak Thief"', 'The first waltz at 88', '"George Hiam has bought a team of mules"', 'Born on the way',
+    "Jenny's father", 'Richard at the Somme', 'Sixty-one and starting over', '"Waupaca Farmer Dies, Age of 108"',
+    'The Z stood for Zbytovsky', "The Old Man's Draft", 'On her birthday',
+]
+
 
 # A fun fact drawn from a family story: (number, the words after it, word above the number, is it a year).
 # Each one says only what the story itself says. The page adds a link to the book.
@@ -589,8 +600,13 @@ def load_stories(path):
     for t in TOPIC_OF:
         if t not in titles:
             missing.append('STORY_TOPICS names "%s", which is no longer a story on the StoryMap' % t)
+    for t in STORY_STARS:
+        if t not in titles:
+            missing.append('STORY_STARS names "%s", which is no longer a story on the StoryMap' % t)
     for z in out:
         z['tp'] = TOPIC_OF.get(z['t'], 'Not sorted yet')
+        if z['t'] in STORY_STARS:
+            z['st'] = 1
         if z['t'] in STORY_FACTS:
             n, words, pre, year = STORY_FACTS[z['t']]
             z['fact'] = {'n': n, 't': words}
