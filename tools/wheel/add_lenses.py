@@ -122,6 +122,11 @@ BLOCK = r'''
     // The menu: Branch first, then three sections. Country (built into the page) leads 'origin'.
     const LENS_GROUPS = [['origin', 'Where they came from'], ['when', 'When they lived'], ['who', 'Who they were'], ['know', 'What we know']];
     const WHEEL_LENSES = [
+      // Branch, drawn as a colouring so its key pills work like every other key: tap one to see only that branch.
+      // Hidden from the list: the menu's own "Branch" entry selects it.
+      { key: 'branch', group: 'origin', hidden: true, quiet: -1, label: 'Branch', note: 'The four grandparent branches. Tap a colour to see only that branch.',
+        bands: Object.keys(BRANCHES).map((k) => [BRANCHES[k].name, BRANCHES[k].color]),
+        band: (p) => Math.max(0, Object.keys(BRANCHES).indexOf(getBranchForSlot(p.ahn))) },
       { key: 'crossed', group: 'origin', label: 'Who crossed the ocean', note: 'The ancestors who made the crossing themselves, those born in North America, and those who stayed in Europe.',
         bands: [['Crossed the ocean', '#2F5D8A'], ['Born in North America', '#C98B4A'], ['Stayed in Europe', '#7E9A6A'], ['Not known', LENS_BLANK]],
         band: (p) => p.emigrationYear ? 0 : /United States|Canada/.test(p.country || '') ? 1 : (p.country && p.country !== 'Unknown') ? 2 : 3 },
@@ -478,7 +483,7 @@ BLOCK = r'''
       const step = (d) => { const i = opts.findIndex((o) => o.v === lensCurrent()); setColour(opts[(i + d + opts.length) % opts.length].v); };
       document.getElementById('lens-prev').addEventListener('click', () => step(-1));
       document.getElementById('lens-next').addEventListener('click', () => step(1));
-      lensKey(); lensMenuPaint();
+      if (!state.lens && state.colorMode === 'branch') setColour('branch'); else { lensKey(); lensMenuPaint(); }
     })();
   </script>
 '''
