@@ -57,18 +57,19 @@ BLOCK = r'''
     const lensYear = (p) => { const m = /(\d{4})/.exec(p.birthDate || '') || /(\d{4})/.exec(p.lifespan || ''); return m ? +m[1] : null; };
     // Which Wheel people have a family story, worked out from the stories on the StoryMap. Refreshed by this tool.
     const STORY_PEOPLE = /*STORY-PEOPLE-START*/{}/*STORY-PEOPLE-END*/;
-    // group 'family' lenses sit at the top of the menu with Branch and Country; 'research' ones go at the bottom
+    // The menu: Branch first, then three sections. Country (built into the page) leads 'origin'.
+    const LENS_GROUPS = [['origin', 'Where they came from'], ['lives', 'Their lives'], ['research', 'Our research']];
     const WHEEL_LENSES = [
-      { key: 'crossed', group: 'family', before: 'country', label: 'Who crossed the ocean', note: 'The ancestors who made the crossing themselves.',
+      { key: 'crossed', group: 'origin', label: 'Who crossed the ocean', note: 'The ancestors who made the crossing themselves.',
         bands: [['Crossed the ocean', '#2F5D8A'], ['Born in America, or stayed in Europe', '#E3DED2']],
         band: (p) => p.emigrationYear ? 0 : 1 },
-      { key: 'century', group: 'family', label: 'Century born', note: 'When each ancestor was born.',
+      { key: 'century', group: 'lives', label: 'Century born', note: 'When each ancestor was born.',
         bands: [['1500s', '#3A2E5E'], ['1600s', '#5E4E90'], ['1700s', '#8D7DB9'], ['1800s', '#BFB4DA'], ['1900s', '#E4DFF0'], ['Not known', LENS_BLANK]],
         band: (p) => { const y = lensYear(p); return y === null ? 5 : Math.max(0, Math.min(4, Math.floor(y / 100) - 15)); } },
-      { key: 'age', group: 'family', label: 'Age at death', note: 'How long each ancestor lived.',
+      { key: 'age', group: 'lives', label: 'Age at death', note: 'How long each ancestor lived.',
         bands: [['Under 40', '#F3E2BE'], ['40 to 59', '#E7C47E'], ['60 to 74', '#D6A040'], ['75 to 89', '#B0742A'], ['90 or more', '#754716'], ['Not known', LENS_BLANK]],
         band: (p) => { const a = p.ageAtDeath; return a === null || a === undefined || a === '' ? 5 : a < 40 ? 0 : a < 60 ? 1 : a < 75 ? 2 : a < 90 ? 3 : 4; } },
-      { key: 'stories', group: 'family', label: 'Family stories', note: 'Ancestors who appear in a family story.',
+      { key: 'stories', group: 'lives', label: 'Family stories', note: 'Ancestors who appear in a family story.',
         bands: [['In a family story', '#B8860B'], ['No story yet', '#E9E4DA']],
         band: (p) => STORY_PEOPLE[p.pid] ? 0 : 1 },
       { key: 'proof', group: 'research', label: 'Proof', note: 'How sure the link to today\'s family is.',
@@ -99,9 +100,11 @@ BLOCK = r'''
     (function () {
       const sel = document.getElementById('color-by');
       if (!sel) return;
-      const opt = (l) => `<option value="${l.key}">${l.label}</option>`, fam = WHEEL_LENSES.filter((l) => l.group !== 'research'), res = WHEEL_LENSES.filter((l) => l.group === 'research');
-      sel.innerHTML = '<optgroup label="The family"><option value="branch">Branch</option>' + fam.filter((l) => l.before === 'country').map(opt).join('') + '<option value="country">Country</option>' + fam.filter((l) => l.before !== 'country').map(opt).join('') + '</optgroup>'
-        + (res.length ? '<optgroup label="The research">' + res.map(opt).join('') + '</optgroup>' : '');
+      const opt = (l) => `<option value="${l.key}">${l.label}</option>`;
+      sel.innerHTML = '<option value="branch">Branch</option>' + LENS_GROUPS.map(([g, name]) => {
+        const items = (g === 'origin' ? '<option value="country">Country</option>' : '') + WHEEL_LENSES.filter((l) => l.group === g && !l.hidden).map(opt).join('');
+        return items ? `<optgroup label="${name}">${items}</optgroup>` : '';
+      }).join('');
       sel.addEventListener('change', () => {
         const v = sel.value, lens = WHEEL_LENSES.some((l) => l.key === v) ? v : null;
         state.lens = lens;
