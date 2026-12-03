@@ -217,7 +217,8 @@ SHIPS = {
     'HIAM-M03': ('sail', False, 'Probably a full-rigged ship or a bark, as most Norwegian emigrant ships were by the 1860s.'),
     'DAIL-M11': ('sail', False, 'Probably a full-rigged sailing packet out of Liverpool, still the usual way across in the 1850s.'),
     'DAIL-M12': ('bark', False, 'Probably still under sail: steam did not overtake sail in the emigrant trade until later in the 1860s.'),
-    'GEO-M01': ('sail', False, 'Probably a sailing ship: most emigrants who landed at Quebec in 1863 still came under sail.'),
+    # First leg documented 3 Dec 2026 (claude/georgsen-1863-hamburg-passenger-list.md); the ocean ship is still unknown.
+    'GEO-M01': ('steam', False, 'The first leg is on record: the English steamship Best Bower left Hamburg on 23 May 1863 for Leith, and the family crossed Scotland to Glasgow. The ocean ship from Glasgow is not known. It was perhaps a steamer too, since the agent booked the whole journey as one passage.'),
     'GEO-M04': ('steam', False, 'Perhaps an early steamer: sail and steam shared the emigrant trade in 1864.'),
     'M12': ('steam', False, 'Probably a steamer from Bremen or Hamburg, as steam took over the German emigrant trade.'),
     'GEO-M06': ('steamb', False, 'Probably a steamship by way of England: sailing ships had left the main routes by 1873.'),
@@ -530,7 +531,7 @@ STORY_FACTS = {
     'A wedding on her birthday': (19, 'candles and a wedding: Jenny Raymann married Walter Rosenow on her 19th birthday, 30 June 1928.', '', False),
     'A banker and a milkman': (2, 'witnesses when Wilhelmine became a citizen in 1933: a Czech banker and a Czech milkman.', '', False),
     'Three spellings and a lost farm': (3, 'spellings of one name on one farm: Georgsen, Yorkson and Georgeson.', '', False),
-    'The Z stood for Zbytovsky': (1, 'letter kept the family name: James Z. Marsh. The Z stood for Zbytovsky.', '', False),
+    'The Z stood for Zbytovsky': (1936, 'is when Frank Zbytovsky\'s youngest brother married as James Z. Marsh. The Z stood for Zbytovsky.', '', True),
     "The Old Man's Draft": (53, 'was Frank Zbytovsky\'s age when he had to register for the 1942 \u201cOld Man\u2019s Draft\u201d.', '', False),
     'Ninety on Roosevelt Avenue': (90, 'candles for Kate Georgson in 1946, in the house her son-in-law built.', '', False),
     'Sworn to, 46 years later': (46, 'years late: in 1941 Louie Georgson swore to his sister Cassie\'s 1895 birth, because she had no birth certificate.', '', False),
