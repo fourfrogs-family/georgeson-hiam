@@ -52,13 +52,21 @@
   .maths p { margin:0; padding:14px 16px; border-radius:14px; background:var(--ink); color:#F5F0E4; font:400 15px/1.5 Inter,sans-serif; }
   .maths p b { font:700 22px/1 'Playfair Display',Georgia,serif; color:#fff; font-variant-numeric:tabular-nums; }
   .maths p a { color:#fff; }
-  .factcard { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:0 0 22px; padding:16px 18px; border-radius:16px; background:var(--ink); color:#F5F0E4; }
+  .factcard { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:10px 22px; margin:0 0 22px; padding:18px 22px; border-radius:18px; background:var(--ink); color:#F5F0E4; }
+  .factcard .num { text-align:center; min-width:150px; }
+  .factcard .num small { display:block; font:600 11px/1 Inter,sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#B9C2BD; margin-bottom:4px; }
+  .slot { display:inline-flex; font:700 68px/1 'Playfair Display',Georgia,serif; color:#fff; font-variant-numeric:tabular-nums lining-nums; }
+  .slot .reel { display:inline-block; height:1em; overflow:hidden; border-radius:8px; background:#2C3330; margin:0 2px; padding:0 .08em; box-shadow:inset 0 10px 10px -8px rgba(0,0,0,.6), inset 0 -10px 10px -8px rgba(0,0,0,.6); }
+  .slot .strip { display:block; transition-property:transform; transition-timing-function:cubic-bezier(.15,.85,.25,1); }
+  .slot .strip i { display:block; height:1em; font-style:normal; text-align:center; }
+  .slot .sep { align-self:flex-end; margin:0 1px; }
   .factcard .eyebrow { color:#B9C2BD; }
-  .factcard p { margin:6px 0 0; font:400 18px/1.45 Inter,sans-serif; }
-  .factcard p b { font:700 26px/1 'Playfair Display',Georgia,serif; color:#fff; font-variant-numeric:tabular-nums; }
+  .factcard p { margin:6px 0 0; font:400 19px/1.45 Inter,sans-serif; }
   .factcard a { color:#fff; font-weight:600; }
-  .factcard .btn { flex:none; margin-top:0; background:transparent; border-color:#5B6661; color:#fff; }
+  .factcard .btn { margin-top:0; background:transparent; border-color:#5B6661; color:#fff; }
   .factcard .btn:hover { border-color:#fff; }
+  @media (max-width:640px){ .factcard { grid-template-columns:1fr; text-align:center; padding:18px 16px; } .slot { font-size:60px; } .factcard p { font-size:17px; } }
+  @media (prefers-reduced-motion: reduce) { .slot .strip { transition:none !important; } }
   .chooser { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 18px; }
   .chip { min-height:40px; padding:0 14px; border:1px solid var(--hair); border-radius:999px; background:#fff; font:600 13px Inter,sans-serif; color:var(--ink); cursor:pointer; white-space:nowrap; }
   .chip:hover { border-color:var(--ink); }
@@ -109,6 +117,13 @@
   .seg { display:flex; height:34px; border-radius:10px; overflow:hidden; background:var(--parch2); }
   .seg b { display:block; height:100%; width:0; transition:width 1s cubic-bezier(.2,.7,.2,1); border-right:2px solid #fff; }
   .seg b:last-child { border-right:0; }
+  .seg b em { display:block; padding:0 6px; font:700 13px/34px Inter,sans-serif; font-style:normal; color:#fff; white-space:nowrap; overflow:hidden; }
+  .sides { display:grid; gap:8px; }
+  .side { display:grid; grid-template-columns:96px minmax(0,1fr) 150px; gap:10px; align-items:center; font:600 13px Inter,sans-serif; }
+  .side .seg { height:22px; border-radius:7px; }
+  .side button { padding:0; border:0; background:none; font:inherit; color:var(--c); cursor:pointer; text-align:left; text-decoration:underline; text-underline-offset:3px; text-decoration-color:#C9C1B2; }
+  .side small { font:500 12px Inter,sans-serif; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  @media (max-width:640px){ .side { grid-template-columns:80px minmax(0,1fr); } .side small { display:none; } }
   .seglist { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px,1fr)); gap:6px 16px; margin-top:12px; font:500 14px/1.3 Inter,sans-serif; }
   .seglist i { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:7px; background:var(--c); vertical-align:-1px; }
   .seglist b { font-variant-numeric:tabular-nums; }
@@ -121,7 +136,6 @@
   @media (max-width:640px){
     .hero { grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; } .hero .tile b { font-size:36px; }
     .maths { grid-template-columns:1fr; }
-    .factcard { flex-direction:column; align-items:stretch; } .factcard p { font-size:16px; }
     .chooser { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin-right:-16px; padding-right:16px; } .chooser::-webkit-scrollbar { display:none; }
     .chartnav .btn { flex:1; font-size:13px; padding:0 8px; }
     .alive-top .big { font-size:52px; }
@@ -282,6 +296,19 @@
   .xspeed button { min-height:32px; padding:0 12px; border:1px solid var(--hair); border-radius:999px; background:#fff; font:600 12px Inter,sans-serif; letter-spacing:0; text-transform:none; color:var(--ink); cursor:pointer; }
   .xspeed button[aria-pressed="true"] { background:var(--ink); border-color:var(--ink); color:#fff; }
   .xnote { margin:12px 0 8px; font:400 15px/1.55 Inter,sans-serif; color:#3C4540; }
+  #x-key { margin-top:14px; }
+  .keyrow { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px; }
+  .keyrow::-webkit-scrollbar { display:none; }
+  .keyrow button { flex:1 0 78px; min-width:78px; padding:8px 4px 7px; border:1px solid var(--hair); border-radius:12px; background:#fff; cursor:pointer; text-align:center; font:700 11px/1.25 Inter,sans-serif; color:var(--ink); }
+  .keyrow button svg { display:block; margin:0 auto 3px; }
+  .keyrow button small { display:block; font:500 10px/1.3 Inter,sans-serif; color:var(--muted); }
+  .keyrow button[aria-pressed="true"] { border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink); }
+  .keyrow button.none { opacity:.4; }
+  .keycard { margin-top:8px; padding:12px 14px; border:1px solid var(--hair); border-left:6px solid #545E58; border-radius:12px; background:#fff; font:400 14px/1.5 Inter,sans-serif; }
+  .keycard b { font-weight:700; }
+  .keycard .fam { margin-top:8px; }
+  .keycard .fam button { padding:0; margin:0 0 0 2px; border:0; background:none; font:600 14px Inter,sans-serif; color:var(--c); cursor:pointer; text-decoration:underline; text-underline-offset:3px; text-decoration-color:#C9C1B2; }
+  .keycard .tx-note { margin-top:8px; font:500 11px/1.4 Inter,sans-serif; color:#7A5A12; }
   .xfine { margin:12px 0 16px; font:400 12px/1.5 Inter,sans-serif; color:var(--muted); }
   .xlistbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 10px; }
   .xlistbar .btn { margin-top:0; }
@@ -319,7 +346,7 @@
   @media (max-width:899px){
     #x-wrap { display:flex; flex-direction:column; }
     #x-left, #x-side { display:contents; }
-    #x-head { order:1; } #x-stage { order:2; } #x-right { order:4; } .xfine { order:5; margin-top:14px; }
+    #x-head { order:1; } #x-stage { order:2; } #x-key { order:3; margin:4px 0 14px; } #x-right { order:4; } .xfine { order:5; margin-top:14px; }
     .xnow { gap:12px; min-height:7.2em; } .xnow > b { font-size:32px; } .xnow p { font-size:13px; line-height:1.45; }
     .scrub .ends span:nth-child(2) { display:none; }
     .xrow { padding:9px 12px; }
@@ -445,6 +472,11 @@
         <div class="xspeed" role="group" aria-label="Speed"><span>Speed</span><button type="button" data-speed="0.5" aria-pressed="false">Slow</button><button type="button" data-speed="1" aria-pressed="true">Normal</button><button type="button" data-speed="2.5" aria-pressed="false">Fast</button></div>
         <div class="xnow"><b id="x-year"></b><p id="x-era"></p></div>
       </div>
+      <div id="x-key">
+        <p class="next" style="margin:0 0 8px">The ships: tap one</p>
+        <div class="keyrow" id="x-keyrow" role="group" aria-label="Kinds of ship"></div>
+        <div class="keycard" id="x-keycard" hidden></div>
+      </div>
       <p class="xfine">Each branch has its own lane, drawn for the race and not the real route; each story has its own map. Four ships are named in the records (the Susan and Ellen, the Lake Michigan, the Resolute and the George Washington). Every other boat is an educated guess from the year, the country and the usual route, and its story says so. A fainter boat means the route is a theory. Crossing times: T. J. Hatton, &ldquo;Time on the crossing&rdquo; (European Review of Economic History, 2024); Norway Heritage; the Loomis dates are from the family story &ldquo;Ashore from the Susan and Ellen&rdquo;.</p>
     </div>
     <div id="x-side">
@@ -461,7 +493,6 @@
 <main id="view-numbers" hidden>
   <h1>By the numbers</h1>
   <p class="sub" id="num-sub"></p>
-  <div class="hero" id="num-tiles"></div>
   <div class="factcard" id="num-fact" hidden></div>
   <div class="chooser" id="num-chooser" role="group" aria-label="Choose a chart"></div>
   <div id="num-body"></div>
@@ -873,6 +904,7 @@
     document.getElementById('x-list').innerHTML = C.map(function (c, i) {
       return '<div class="xrowwrap" style="--c:' + col(c.b) + '"><button type="button" class="xrow" data-x="' + i + '" aria-expanded="false"><i></i><b>' + yearsOf(c) + '</b><span>' + esc(c.who) + '<small>' + esc(c.from) + ' to ' + esc(c.to) + '</small></span><em></em></button></div>';
     }).join('');
+    renderShipKey();
     drawBoats();
   }
   function measureLanes() {}
@@ -906,6 +938,36 @@
         rows[i].lastChild.textContent = st === 'sea' ? 'At sea' : (st === 'in' ? 'Landed' : '');
       }
     }
+  }
+  /* The key to the ships: every drawing, what it was, and which of our crossings it stands for. The lines about
+     the ships are general history; which family sailed in which kind is the builder's SHIPS table. */
+  var SHIPKEY = [
+    ['1600', 'Merchant ship', '1600s', 'A small wooden trading ship with square sails and a high stern. Passengers shared the hold with the cargo, and the crossing took months.'],
+    ['brig', 'Brig', '1840s', 'Two masts, both square-rigged. Small and handy: the early Norwegian emigrant ships were mostly small vessels like this.'],
+    ['bark', 'Bark', '1850s and 1860s', 'Three masts, the last one rigged fore-and-aft so that a smaller crew could sail her. A workhorse of the emigrant years: five to eight weeks at sea.'],
+    ['sail', 'Full-rigged ship', '1850s and 1860s', 'Three masts, all square-rigged: the classic sailing packet. Five to eight weeks to cross, depending on the wind.'],
+    ['steam', 'Steamer under sail', '1860s to 1880s', 'An iron steamship that still carried masts and sails beside her engine. She cut the crossing to about twelve days.'],
+    ['steamb', 'Two-masted steamer', '1870s and 1880s', 'A steamship of the same years with sail on both masts. Scandinavian emigrants usually joined one in England.'],
+    ['steam2', 'Mail steamer', '1890s', 'A steel hull, one tall funnel, and masts kept mostly for signals and cargo. Under two weeks to cross.'],
+    ['liner1', 'Emigrant steamer', '1900s', 'One funnel and four masts, built to carry many passengers in steerage more than to be fast.'],
+    ['liner', 'Two-funnel liner', '1900s to 1920s', 'A large ocean liner. By the early 1900s a ship like this crossed in eight or nine days.'],
+    ['liner3', 'Three-funnel liner', '1920s', 'One of the big liners of the 1920s. The Resolute, named in the record of the Dörferts’ 1925 crossing, had three funnels.']];
+  function renderShipKey() {
+    var row = document.getElementById('x-keyrow'); if (!row) return;
+    row.innerHTML = SHIPKEY.map(function (k) {
+      var n = race.list.filter(function (c) { return c.ship.k === k[0]; }).length;
+      return '<button type="button" data-ship="' + k[0] + '" aria-pressed="' + (race.key === k[0]) + '"' + (n ? '' : ' class="none"') + '><svg viewBox="0 0 48 34" width="44" height="31" style="--c:#545E58" aria-hidden="true"><use href="#b-' + k[0] + '"/></svg>' + k[1] + '<small>' + k[2] + '</small></button>';
+    }).join('');
+    showShipKey(race.key || null);
+  }
+  function showShipKey(kind) {
+    race.key = kind;
+    var card = document.getElementById('x-keycard'), k = null; SHIPKEY.forEach(function (x) { if (x[0] === kind) k = x; });
+    document.querySelectorAll('#x-keyrow button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-ship') === kind)); });
+    if (!k) { card.hidden = true; return; }
+    var fam = []; race.list.forEach(function (c, i) { if (c.ship.k === kind) fam.push('<button type="button" data-x-open="' + i + '" style="--c:' + col(c.b) + '">' + esc(c.who) + ' (' + c.yL + ')</button>' + (c.ship.n ? '' : ' probably')); });
+    card.hidden = false;
+    card.innerHTML = '<b>' + k[1] + ', ' + k[2] + '.</b> ' + esc(k[3]) + '<div class="fam"><b>In our family:</b> ' + (fam.length ? fam.join('; ') + '.' : 'none' + selIn() + '.') + '</div>' + (fam.length ? '<div class="tx-note">Tap a family to open their crossing. "Probably" marks an educated guess; the others are named in a record.</div>' : '');
   }
   /* Beside the year: the family whose boat has just left, in the words of their own story, and then what
      that kind of crossing was like. Family first, history second. */
@@ -1048,48 +1110,57 @@
       tile(P.filter(function (p) { return p.em; }).length, 'em', 'crossed an ocean') + tile(Object.keys(countryCounts(P)).length, 'c', 'countries') +
       tile((window.DISCOVERY_STORIES || []).filter(function (x) { return has(x.b); }).length, 'st', 'family stories');
   }
-  /* Family facts, shown one at a time. (The same list could feed a "fact of the day" on the home page.) */
+  /* Family facts, one at a time: a single number on the left that rolls into place like a slot machine, and
+     the words for it on the right. (The same list could feed a "fact of the day" on the home page.) */
   var factList = [];
   function facts(P) {
-    var out = [], L = lives(P);
+    var out = [], L = lives(P), add = function (n, text, pre) { out.push({ n: n, t: text, pre: pre || '' }); };
+    add(P.length, 'ancestors on the Wheel' + selIn() + '.');
     var women = P.filter(function (p) { return p.s === 'F' && p.f; }), cnt = {}; women.forEach(function (p) { cnt[p.f] = (cnt[p.f] || 0) + 1; });
     var top = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; })[0];
-    if (top && cnt[top] >= 3) out.push('1 woman in every ' + num(Math.round(women.length / cnt[top]), 'm-mary') + ' on the Wheel is ' + (/^[AEIOUÅÆØ]/i.test(top) ? 'an ' : 'a ') + esc(top) + ': ' + num(cnt[top], 'm-maryn') + ' of ' + women.length + '.');
+    if (top && cnt[top] >= 3) add(cnt[top], 'women named ' + esc(top) + '. That is 1 in every ' + Math.round(women.length / cnt[top]) + ' women on the Wheel.');
     if (L.length > 4) {
       var y0 = Math.min.apply(null, L.map(function (x) { return x.p.b.y; })), y1 = Math.max.apply(null, L.map(function (x) { return x.p.d.y; })), peak = 0, at = y0;
       for (var y = y0; y <= y1; y++) { var n = 0; L.forEach(function (x) { if (x.p.b.y <= y && x.p.d.y >= y) n++; }); if (n > peak) { peak = n; at = y; } }
-      out.push('The fullest year was ' + at + ', when ' + num(peak, 'm-peak') + ' of our ancestors were alive at the same time.');
+      add(peak, 'ancestors were alive at the same time in ' + at + ', the fullest year.');
     }
     var E = P.filter(function (p) { return p.em; }), EA = E.map(function (p) { return { p: p, a: ageBetween(p.b, { y: p.em, q: '' }) }; }).filter(function (x) { return x.a; }).sort(function (a, b) { return a.a.n - b.a.n; });
-    if (E.length > 1) { var ys = E.map(function (p) { return p.em; }); out.push(num(E.length, 'm-em') + ' ancestors crossed an ocean, the first in ' + Math.min.apply(null, ys) + ' and the last in ' + Math.max.apply(null, ys) + '.'); }
-    if (EA.length > 1) out.push('The youngest to cross was about ' + num(EA[0].a.n, 'm-y') + ' and the oldest about ' + num(EA[EA.length - 1].a.n, 'm-o') + ': ' + link(EA[0].p) + ' and ' + link(EA[EA.length - 1].p) + '.');
+    if (E.length > 1) { var ys = E.map(function (p) { return p.em; }); add(E.length, 'ancestors crossed an ocean, the first in ' + Math.min.apply(null, ys) + ' and the last in ' + Math.max.apply(null, ys) + '. <a href="discoveries.html?view=crossings" data-view="crossings">See the crossings</a>.'); }
+    if (EA.length > 1) add(EA[EA.length - 1].a.n - EA[0].a.n, 'years in age between the youngest to cross, ' + link(EA[0].p) + ', and the oldest, ' + link(EA[EA.length - 1].p) + '.');
     var W = (window.FAMILY_EVENTS || []).filter(function (e) { return e.m && e.e === 'Marriage' && has(e.b); }), wc = [0,0,0,0,0,0,0,0,0,0,0,0]; W.forEach(function (e) { wc[e.m - 1]++; });
-    var wm = Math.max.apply(null, wc); if (W.length >= 12 && wc.filter(function (v) { return v === wm; }).length === 1) out.push(MN[wc.indexOf(wm)] + ' was the month for weddings: ' + num(wm, 'm-wed') + ' of the ' + W.length + ' we can date.');
+    var wm = Math.max.apply(null, wc); if (W.length >= 12 && wc.filter(function (v) { return v === wm; }).length === 1) add(wm, 'of the ' + W.length + ' weddings we can date were in ' + MN[wc.indexOf(wm)] + ', the favourite month.');
     var cc = countryCounts(P), ck = Object.keys(cc).sort(function (a, b) { return cc[b] - cc[a]; });
-    if (ck.length > 1) out.push('More of them lived in ' + esc(ck[0]) + ' than anywhere else: ' + num(cc[ck[0]], 'm-cty') + ' ancestors, with ' + (ck.length - 1) + ' other countries behind it.');
+    if (ck.length > 1) { add(ck.length, 'countries on the Wheel' + selIn() + '.'); add(cc[ck[0]], 'ancestors lived in ' + esc(ck[0]) + ', more than in any other country.'); }
+    var gens = P.reduce(function (m, p) { return Math.max(m, p.g || 0); }, 0); if (gens) add(gens, 'generations deep: that is how far back the Wheel goes' + selIn() + '.');
     var wb = P.filter(function (p) { return p.b && p.b.q !== 'a' && p.b.q !== 'b'; }).sort(function (a, b) { return a.b.y - b.b.y; })[0];
-    if (wb) out.push('The oldest name here is ' + link(wb) + ', born ' + (wb.b.q === 'c' ? 'about ' : '') + '<b>' + wb.b.y + '</b>.');
-    var deep = P.filter(function (p) { return p.g >= 4; }), poss = 0, maxg = deep.reduce(function (m, p) { return Math.max(m, p.g); }, 0);
-    for (var g = 4; g <= maxg; g++) poss += Math.pow(2, g - 1) * SEL().length / 4;
-    if (poss) out.push('Back to generation ' + maxg + ' there is room for ' + num(poss, 'm-poss') + ' ancestors. We have found ' + num(deep.length, 'm-found') + ', so there is plenty left to discover.');
+    if (wb) add(wb.b.y, 'is the earliest birth year on the Wheel: ' + link(wb) + '.', wb.b.q === 'c' ? 'about' : '');
     var St = (window.DISCOVERY_STORIES || []).filter(function (x) { return has(x.b); });
-    if (St.length) out.push('The <a href="discoveries.html?view=stories" data-view="stories">Story shelf</a> holds ' + num(St.length, 'm-st') + ' family stories. The oldest is from <b>' + St[0].y + '</b>.');
+    if (St.length) add(St.length, 'family stories on the <a href="discoveries.html?view=stories" data-view="stories">Story shelf</a>. The oldest is from ' + St[0].y + '.');
     var old = L.slice().sort(function (a, b) { return b.a - a.a; })[0];
-    if (old) out.push(link(old.p) + ' saw ' + (old.p.b.q === 'c' || old.p.d.q === 'c' ? 'about ' : '') + num(old.a, 'm-old') + ' birthdays, more than anyone else on the Wheel.');
+    if (old) add(old.a, 'birthdays for ' + link(old.p) + ', more than anyone else on the Wheel.', old.p.b.q === 'c' || old.p.d.q === 'c' ? 'about' : '');
     return out;
+  }
+  function reels(n, plainYear) {
+    var txt = plainYear ? String(n) : fmt(n), h = '';
+    txt.split('').forEach(function (ch, k) {
+      if (!/\d/.test(ch)) { h += '<span class="sep">' + ch + '</span>'; return; }
+      var strip = ''; for (var r = 0; r < 3; r++) for (var d = 0; d < 10; d++) strip += '<i>' + d + '</i>';
+      h += '<span class="reel"><span class="strip" data-to="' + (20 + +ch) + '" style="transition-duration:' + (900 + k * 260) + 'ms;transform:translateY(-' + Math.floor(Math.random() * 10) + 'em)">' + strip + '</span></span>';
+    });
+    return '<span class="slot" role="img" aria-label="' + txt + '">' + h + '</span>';
   }
   function showFact() {
     var box = document.getElementById('num-fact'); if (!box) return;
     if (!factList.length) { box.hidden = true; return; }
-    var i = (state.fact || 0) % factList.length;
+    var i = (state.fact || 0) % factList.length, f = factList[i];
     box.hidden = false;
-    box.innerHTML = '<div><span class="eyebrow">Family fact ' + (i + 1) + ' of ' + factList.length + '</span><p>' + factList[i] + '</p></div><button type="button" class="btn" id="fact-next">Another fact &rsaquo;</button>';
-    runCounts(box);
+    box.innerHTML = '<div class="num">' + (f.pre ? '<small>' + f.pre + '</small>' : '') + reels(f.n, f.n > 1500 && f.n < 2100) + '</div><div class="say"><span class="eyebrow">Family fact ' + (i + 1) + ' of ' + factList.length + '</span><p>' + f.t + '</p></div><button type="button" class="btn" id="fact-next">Another fact &rsaquo;</button>';
+    requestAnimationFrame(function () { requestAnimationFrame(function () { box.querySelectorAll('.strip').forEach(function (st) { st.style.transform = 'translateY(-' + st.getAttribute('data-to') + 'em)'; }); }); });
   }
   /* One chart at a time, chosen from a row of names, so the page does not have to be scrolled. */
-  var CHARTS = [['alive', 'Who was alive when', function (P) { return aliveSection(P); }], ['wheel', 'How full is the Wheel', function (P) { return generations(P); }], ['names', 'Names', function (P) { return nameBubbles(P); }],
-    ['seasons', 'Birthdays and weddings', function () { return seasons(); }], ['crossing', 'Crossing the ocean', function (P) { return crossings(P); }], ['countries', 'Countries', function (P) { return countryBar(P); }],
-    ['branches', 'Branch against branch', function () { return faceOff(); }], ['lives', 'Long lives', function (P) { return lifespans(P); }], ['first', 'Earliest ancestors', function (P) { return earliest(P); }]];
+  var CHARTS = [['alive', 'Who was alive when', function (P) { return aliveSection(P); }], ['names', 'Names', function (P) { return nameBubbles(P); }],
+    ['seasons', 'Birthdays and weddings', function () { return seasons(); }], ['countries', 'Countries', function (P) { return countryBar(P); }],
+    ['branches', 'Branch against branch', function () { return faceOff(); }], ['first', 'Earliest ancestors', function (P) { return earliest(P); }]];
   function showChart(keepPlace) {
     toggleAlive(false);
     var P = pick(), i = 0; CHARTS.forEach(function (c, k) { if (c[0] === state.chart) i = k; });
@@ -1249,19 +1320,31 @@
     return h + '</div></section>';
   }
   var COUNTRY_COLS = ['#2E5E4E', '#3B5B8C', '#7A3E5C', '#8C5A2B', '#5B6F3A', '#4E6E8E', '#9A6A7F', '#B08A4E', '#6B7A75', '#A7ADA9'];
+  /* Each country keeps one colour in every bar, so the bars can be compared. */
+  function countryColours() { var c = countryCounts(PEOPLE), m = {}; Object.keys(c).sort(function (a, b) { return c[b] - c[a] || a.localeCompare(b); }).forEach(function (n, i) { m[n] = COUNTRY_COLS[i % 10]; }); return m; }
+  function oneCountryBar(P, colours, withText) {
+    var c = countryCounts(P), L = Object.keys(c).sort(function (a, b) { return c[b] - c[a] || a.localeCompare(b); }), tot = L.reduce(function (t, n) { return t + c[n]; }, 0);
+    if (!tot) return '<div class="empty">No countries recorded yet.</div>';
+    return '<div class="seg">' + L.map(function (n) { var pc = c[n] / tot * 100; return '<b data-w="' + pc.toFixed(2) + '%" style="background:' + colours[n] + '" title="' + esc(n + ': ' + c[n] + ' (' + Math.round(pc) + '%)') + '">' + (withText && pc >= 9 ? '<em>' + Math.round(pc) + '%</em>' : '') + '</b>'; }).join('') + '</div>';
+  }
   function countryBar(P) {
-    var c = countryCounts(P), L = Object.keys(c).sort(function (a, b) { return c[b] - c[a] || a.localeCompare(b); }), tot = L.reduce(function (t, n) { return t + c[n]; }, 0), none = P.length - tot;
-    var h = '<section class="rec"><h2>Countries</h2><p class="how">Where the Wheel places each ancestor (its By Country view).' + (none ? ' ' + none + ' have no country recorded yet and are left out of the bar.' : '') + '</p>';
-    if (!L.length) return h + '<div class="empty">No countries recorded in this branch yet.</div></section>';
-    return h + '<div class="panel"><div class="seg">' + L.map(function (n, i) { return '<b data-w="' + (c[n] / tot * 100).toFixed(2) + '%" style="background:' + COUNTRY_COLS[i % 10] + '" title="' + esc(n + ': ' + c[n]) + '"></b>'; }).join('') + '</div><div class="seglist">' +
-      L.map(function (n, i) { return '<span><i style="--c:' + COUNTRY_COLS[i % 10] + '"></i>' + esc(n) + ' <b>' + c[n] + '</b> &middot; ' + Math.round(c[n] / tot * 100) + '%</span>'; }).join('') + '</div></div></section>';
+    var colours = countryColours(), c = countryCounts(P), L = Object.keys(c).sort(function (a, b) { return c[b] - c[a] || a.localeCompare(b); }), tot = L.reduce(function (t, n) { return t + c[n]; }, 0), none = P.length - tot, sel = SEL();
+    var h = '<section class="rec"><h2>Countries</h2><p class="how">The share of ancestors the Wheel places in each country, by head count.' + (none ? ' ' + none + ' have no country recorded yet and are left out.' : '') + ' A DNA estimate measures something different, so expect the two to disagree.</p>';
+    if (!L.length) return h + '<div class="empty">No countries recorded' + selIn() + ' yet.</div></section>';
+    h += '<div class="panel"><p class="next" style="margin-top:0">' + (isAll() ? 'Together: the whole family' : sel.length > 1 ? 'Together: ' + esc(selNames()) : esc(selNames())) + ' &middot; ' + tot + ' ancestors</p>' + oneCountryBar(P, colours, true) +
+      '<div class="seglist">' + L.map(function (n) { return '<span><i style="--c:' + colours[n] + '"></i>' + esc(n) + ' <b>' + Math.round(c[n] / tot * 100) + '%</b> &middot; ' + c[n] + '</span>'; }).join('') + '</div>';
+    if (sel.length > 1) {
+      h += '<p class="next">Side by side</p><div class="sides">' + sel.map(function (b) {
+        var Pb = PEOPLE.filter(function (p) { return p.br === b; }), cb = countryCounts(Pb), tb = Object.keys(cb).reduce(function (t, n) { return t + cb[n]; }, 0), lead = Object.keys(cb).sort(function (x, y) { return cb[y] - cb[x]; })[0];
+        return '<div class="side" style="--c:' + col(b) + '"><button type="button" data-set-only="' + b + '">' + BRNAME[b] + '</button>' + oneCountryBar(Pb, colours, false) + '<small>' + (lead ? esc(lead) + ' ' + Math.round(cb[lead] / tb * 100) + '%' : '') + '</small></div>';
+      }).join('') + '</div>';
+    }
+    return h + '</div></section>';
   }
 
   function renderNumbers() {
     var P = pick();
-    document.getElementById('num-sub').textContent = 'The family in figures, for ' + selWhere() + '. Pick a chart, and switch branches on and off: the numbers move.';
-    document.getElementById('num-tiles').innerHTML = hero(P);
-    runCounts(document.getElementById('num-tiles'));
+    document.getElementById('num-sub').textContent = 'Charts to play with, for ' + selWhere() + '. Pick one, and switch branches on and off.';
     factList = facts(P); showFact();
     showChart(false);
     var noB = P.length - P.filter(function (p) { return p.b; }).length;
@@ -1319,11 +1402,17 @@
     if (dot) { pickLife(+dot.getAttribute('data-life'), dot); return; }
     var sb = e.target.closest('[data-set-branch]');
     if (sb) { toggleBranch(sb.getAttribute('data-set-branch')); history.replaceState(null, '', url()); renderPills(); renderNumbers(); return; }
+    var so = e.target.closest('[data-set-only]');
+    if (so) { state.branch = so.getAttribute('data-set-only'); history.replaceState(null, '', url()); renderPills(); VIEWS[state.view][1](); return; }
     var ch = e.target.closest('[data-chart]');
     if (ch) { state.chart = ch.getAttribute('data-chart'); history.replaceState(null, '', url()); showChart(true); return; }
     if (e.target.closest('#fact-next')) { state.fact = (state.fact || 0) + 1; showFact(); return; }
     var sp = e.target.closest('[data-speed]');
     if (sp) { race.speed = +sp.getAttribute('data-speed'); document.querySelectorAll('[data-speed]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === sp)); }); return; }
+    var sk = e.target.closest('[data-ship]');
+    if (sk) { showShipKey(race.key === sk.getAttribute('data-ship') ? null : sk.getAttribute('data-ship')); return; }
+    var xo = e.target.closest('[data-x-open]');
+    if (xo) { if (race.hidden) setListHidden(false); race.open = -1; openCrossing(+xo.getAttribute('data-x-open')); return; }
     if (e.target.closest('#x-follow')) { setFollow(!race.follow); return; }
     if (e.target.closest('#x-hide')) { setListHidden(!race.hidden); return; }
     var more = e.target.closest('a[data-view]');
