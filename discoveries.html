@@ -80,14 +80,15 @@
   .slot .reel { display:inline-block; height:1em; overflow:hidden; border-radius:8px; background:#2C3330; margin:0 2px; padding:0 .08em; box-shadow:inset 0 10px 10px -8px rgba(0,0,0,.6), inset 0 -10px 10px -8px rgba(0,0,0,.6); }
   .slot .strip { display:block; transition-property:transform; transition-timing-function:cubic-bezier(.15,.85,.25,1); }
   .slot .strip i { display:block; height:1em; font-style:normal; text-align:center; }
+  .slot .reel.lead i { color:rgba(255,255,255,.32); }
   .slot .sep { align-self:flex-end; margin:0 1px; }
   .factcard .eyebrow { color:#B9C2BD; }
-  .factcard p { margin:6px 0 0; font:400 19px/1.45 Inter,sans-serif; }
+  .factcard p { margin:6px 0 0; font:400 19px/1.45 Inter,sans-serif; min-height:4.35em; }   /* room for three lines, so the card keeps one height */
   .factcard a { color:#fff; font-weight:600; }
   .factcard .btn { margin-top:0; background:transparent; border-color:#5B6661; color:#fff; }
   .factcard .btn:hover { border-color:#fff; }
   /* Phones: number on the left, words on the right, so the card stays short and the chart shows without scrolling. */
-  @media (max-width:640px){ .factcard { grid-template-columns:auto minmax(0,1fr); padding:12px 14px; gap:8px 14px; } .factcard .num { min-width:0; } .slot { font-size:42px; } .factcard p { font-size:15px; margin-top:4px; } .factcard .btn { grid-column:1 / -1; min-height:36px; } }
+  @media (max-width:640px){ .factcard { grid-template-columns:auto minmax(0,1fr); padding:12px 14px; gap:8px 14px; } .factcard .num { min-width:0; text-align:left; } .factcard .say { grid-column:1 / -1; } .slot { font-size:42px; } .factcard p { font-size:15px; margin-top:4px; min-height:7.25em; } .factcard .btn { grid-column:1 / -1; min-height:36px; } }
   @media (prefers-reduced-motion: reduce) { .slot .strip { transition:none !important; } }
   /* Subway map */
   main#view-subway { max-width:none; padding-top:14px; }
@@ -1712,10 +1713,15 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     out.push({ n: 1, t: 'fabulous Halley, who gathered every bit of this.', pre: '', year: false });
     return out;
   }
+  /* Every number gets as many reels as the longest number in the list (1 shows as 0001), so the counter and the
+     text beside it never change size from one fact to the next. Leading zeros are dimmed so the real number reads first. */
+  function factDigits() { var w = 1; factList.forEach(function (f) { w = Math.max(w, String(f.n).replace(/\D/g, '').length); }); return w; }
   function reels(n, plainYear) {
-    var txt = plainYear ? String(n) : fmt(n), h = '';
-    txt.split('').forEach(function (ch, k) {
+    var txt = plainYear ? String(n) : fmt(n), h = '', W = factDigits(), digits = txt.replace(/\D/g, '').length, pad = '';
+    for (var z = digits; z < W; z++) pad += '0';
+    (pad + txt).split('').forEach(function (ch, k) {
       if (!/\d/.test(ch)) { h += '<span class="sep">' + ch + '</span>'; return; }
+      if (k < pad.length) { h += '<span class="reel lead"><span class="strip"><i>0</i></span></span>'; return; }
       var strip = ''; for (var r = 0; r < 3; r++) for (var d = 0; d < 10; d++) strip += '<i>' + d + '</i>';
       h += '<span class="reel"><span class="strip" data-to="' + (20 + +ch) + '" style="transition-duration:' + (900 + k * 260) + 'ms;transform:translateY(-' + Math.floor(Math.random() * 10) + 'em)">' + strip + '</span></span>';
     });
@@ -1728,7 +1734,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     if (!factList.length) { box.hidden = true; return; }
     var n = factList.length, i = (state.fact || 0) % (n + 1), done = i === n, f = done ? { n: 0, t: 'fun facts left! Come back when there is more data.', pre: '' } : factList[i], left = n - i;
     box.hidden = false;
-    box.innerHTML = '<div class="num">' + (f.pre ? '<small>' + f.pre + '</small>' : '') + reels(f.n, f.year) + '</div><div class="say"><span class="eyebrow">' + (done ? 'That is all of them' : left + ' fun ' + (left === 1 ? 'fact' : 'facts') + ' to go') + '</span><p>' + f.t + '</p></div><button type="button" class="btn" id="fact-next">' + (done ? 'Start again &rsaquo;' : 'Another fact &rsaquo;') + '</button>';
+    box.innerHTML = '<div class="num">' + '<small' + (f.pre ? '>' + f.pre : ' aria-hidden="true">&nbsp;') + '</small>' + reels(f.n, f.year) + '</div><div class="say"><span class="eyebrow">' + (done ? 'That is all of them' : left + ' fun ' + (left === 1 ? 'fact' : 'facts') + ' to go') + '</span><p>' + f.t + '</p></div><button type="button" class="btn" id="fact-next">' + (done ? 'Start again &rsaquo;' : 'Another fact &rsaquo;') + '</button>';
     requestAnimationFrame(function () { requestAnimationFrame(function () { box.querySelectorAll('.strip').forEach(function (st) { st.style.transform = 'translateY(-' + st.getAttribute('data-to') + 'em)'; }); }); });
   }
   /* One chart at a time, chosen from a row of names, so the page does not have to be scrolled. */
