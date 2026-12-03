@@ -109,8 +109,6 @@
   .bar2 .steps { display:flex; gap:8px; }
   .btn[disabled] { color:#A7ADA9; cursor:default; border-color:var(--hair); }
   .btn[disabled]:hover { border-color:var(--hair); }
-  .openbook .pic a { display:block; }
-  .openbook .pic a + a { margin-top:8px; }
   /* On a computer the picture is held small enough that the shelf and the whole open book can be seen at once. */
   .openbook .pic img { display:block; max-width:100%; width:auto; height:auto; max-height:max(150px, min(560px, calc(100vh - 430px))); margin:0 auto; border:1px solid var(--hair); border-radius:6px; background:var(--parch2); }
   .openbook .pic .hint { margin-top:8px; font:500 12px/1.3 Inter,sans-serif; color:var(--muted); text-align:center; }
@@ -126,6 +124,50 @@
     .openbook h3 { font-size:22px; }
   }
   @media (prefers-reduced-motion: reduce) { .book { transition:none; } }
+  /* Document viewer (matches the Wheel and StoryMap viewer) */
+  #viewer { position:fixed; inset:0; z-index:700; background:rgba(30,36,33,.85); display:flex; align-items:center; justify-content:center; padding:24px; }
+  #viewer .vbox { display:flex; flex-direction:column; width:100%; max-width:900px; max-height:92vh; overflow:hidden; background:var(--parch); border:1px solid var(--hair); border-radius:16px; box-shadow:0 20px 50px rgba(0,0,0,.4); }
+  #viewer .vtop { display:flex; align-items:flex-start; gap:14px; padding:13px 20px; background:#fff; border-bottom:1px solid var(--hair); flex:none; }
+  #viewer .vhead { flex:1; min-width:0; }
+  #v-meta { font:700 10px/1.3 Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--c, #545E58); margin-bottom:2px; }
+  #v-title { margin:0; font:700 18px/1.3 'Playfair Display',Georgia,serif; }
+  #v-count { flex:none; align-self:center; font:600 12px Inter,sans-serif; color:var(--muted); white-space:nowrap; }
+  #v-close { flex:none; width:32px; height:32px; border:0; border-radius:999px; background:var(--parch2); color:var(--ink); font-size:18px; line-height:1; cursor:pointer; }
+  #v-close:hover { background:var(--hair); }
+  #v-close .bk { display:none; }
+  #viewer .zoom-box { position:relative; flex:1 1 auto; min-height:260px; display:flex; align-items:center; justify-content:center; overflow:auto; padding:18px; background:#181C1A; }
+  #v-img { max-width:100%; max-height:65vh; object-fit:contain; border-radius:4px; cursor:zoom-in; box-shadow:0 6px 18px rgba(0,0,0,.4); }
+  #v-img.is-zoomed { cursor:zoom-out; max-width:none; max-height:none; width:240%; }
+  #viewer .varrow { position:absolute; top:50%; transform:translateY(-50%); width:46px; height:46px; border-radius:999px; border:1px solid rgba(255,255,255,.5); background:rgba(24,28,26,.72); color:#fff; font-size:28px; line-height:1; cursor:pointer; }
+  #v-prev { left:14px; } #v-next { right:14px; }
+  #viewer .vbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:8px; padding:12px 20px; border-top:1px solid var(--hair); flex:none; }
+  #v-caption { flex:1 1 100%; margin:0 0 4px; font:400 14px/1.55 Inter,sans-serif; }
+  .zoom-btn { display:inline-flex; align-items:center; gap:7px; padding:7px 13px; border-radius:999px; border:1px solid #1E2421; background:#fff; color:#1E2421; font:600 12px Inter,system-ui,sans-serif; cursor:pointer; white-space:nowrap; flex-shrink:0; }
+  .zoom-btn:hover { background:#F2EEE6; }
+  .zoom-btn[aria-expanded="true"] { background:#1E2421; color:#fff; }
+  .tx-panel { flex:none; max-height:34vh; overflow:auto; padding:14px 20px 16px; background:#fff; border-top:1px solid #E2DDD3; }
+  .tx-panel h4 { margin:0 0 8px; font:600 11px Inter,system-ui,sans-serif; letter-spacing:.1em; text-transform:uppercase; color:#545E58; }
+  .tx-panel p { margin:0 0 8px; font:400 14px/1.6 Georgia,'Times New Roman',serif; color:#1E2421; }
+  .tx-panel p.plain { font-family:Inter,system-ui,sans-serif; line-height:1.5; }
+  .tx-panel p.people { font-family:Inter,system-ui,sans-serif; line-height:1.5; display:flex; flex-wrap:wrap; gap:6px 26px; margin:0 0 6px; }
+  .tx-panel p.people a { font-weight:600; text-decoration:underline; text-underline-offset:3px; white-space:nowrap; }
+  .tx-panel dl { margin:0 0 8px; display:grid; grid-template-columns:minmax(120px,30%) 1fr; gap:6px 14px; font:400 13px/1.5 Inter,system-ui,sans-serif; color:#1E2421; }
+  .tx-panel dt { color:#545E58; font-weight:600; } .tx-panel dd { margin:0; }
+  .tx-panel .tx-note { margin:10px 0 0; font:500 11px/1.4 Inter,system-ui,sans-serif; color:#7A5A12; }
+  @media (max-width:640px){
+    #viewer { padding:0; }
+    #viewer .vbox { height:100dvh; max-height:100dvh; max-width:none; border-radius:0; border:0; }
+    #viewer .vtop { align-items:center; gap:0; padding:10px 14px; }
+    #v-close { order:-1; width:auto; height:auto; margin-right:10px; padding:7px 10px; border:1px solid #DDD6C8; border-radius:8px; background:#fff; font:600 13px/1 Inter,system-ui,sans-serif; }
+    #v-close .x { display:none; } #v-close .bk { display:inline; }
+    #v-count { order:9; margin-left:10px; }
+    #v-title { font-size:15px; }
+    #viewer .zoom-box { min-height:0; flex:1 1 0; padding:6px; }
+    #v-img:not(.is-zoomed) { max-height:100%; }
+    #viewer .vbar { padding:10px 14px; }
+  }
+  .openbook .pic button.open { display:block; width:100%; padding:0; margin:0; border:0; background:none; cursor:zoom-in; }
+  .openbook .pic button.open + button.open { margin-top:8px; }
   /* Crossings */
   #x-stage { position:sticky; top:0; z-index:5; background:var(--parch); padding:8px 0 10px; margin:0 0 4px; }
   #ocean svg { display:block; width:100%; height:auto; border:1px solid #C5D3D6; border-radius:14px; }
@@ -135,7 +177,12 @@
   .xctl .yr { display:flex; align-items:baseline; gap:8px; }
   .xctl .yr small { font:600 11px/1 Inter,sans-serif; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
   .xctl .yr b { font:700 34px/1 'Playfair Display',Georgia,serif; font-variant-numeric:tabular-nums; min-width:4ch; text-align:right; }
-  .xnote { margin:0 0 16px; font:400 14px/1.5 Inter,sans-serif; color:var(--muted); max-width:760px; }
+  .xera { margin:10px 0 0; min-height:2.9em; font:600 15px/1.45 Inter,sans-serif; color:var(--ink); }
+  .xnote { margin:10px 0 8px; font:400 15px/1.55 Inter,sans-serif; color:#3C4540; max-width:760px; }
+  .xfine { margin:0 0 16px; font:400 12px/1.5 Inter,sans-serif; color:var(--muted); max-width:760px; }
+  .xlistbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 10px; }
+  .xlistbar .btn { margin-top:0; }
+  .xlistbar span { font:500 13px/1.3 Inter,sans-serif; color:var(--muted); }
   .xrowwrap { margin-bottom:8px; }
   .xrow { display:flex; align-items:baseline; gap:10px; width:100%; min-height:52px; padding:10px 14px; margin:0; border:1px solid var(--hair); border-left:6px solid var(--c); border-radius:12px; background:#fff; cursor:pointer; text-align:left; font:400 15px/1.35 Inter,sans-serif; color:var(--ink); }
   .xrow:hover, .xrow.out { border-color:var(--c); }
@@ -167,6 +214,9 @@
   @media (min-width:900px){
     #x-wrap { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:26px; align-items:start; }
     #x-left { position:sticky; top:12px; }
+    #x-right { position:sticky; top:12px; }
+    #x-list { max-height:calc(100vh - 82px); overflow-y:auto; padding:2px 6px 2px 2px; position:relative; }
+    #x-wrap.nolist { grid-template-columns:minmax(0,820px); }
     #x-stage { position:static; padding:0; }
     .xopen { grid-template-columns:1fr; }
     .xopen .mapcol { margin-top:10px; }
@@ -279,9 +329,11 @@
     <div id="ocean"></div>
     <div class="xctl"><button type="button" class="btn" id="sail" aria-pressed="false">Set sail</button><span class="yr"><small>Year</small><b id="x-year"></b></span></div>
   </div>
-  <p class="xnote">Each branch has its own lane, in its colour. As the years run, each family's boat leaves on its branch's lane: sailing ships before 1870, steamships after, and a fainter boat where the route is a theory. The lanes are for the race, not the real routes; each story has its own map.</p>
+  <p class="xera" id="x-era" aria-live="off"></p>
+  <p class="xnote">In 1638 the Loomis family left England on 11 April and reached Boston on 17 July, more than three months at sea. Two centuries later an emigrant sailing ship still needed five to eight weeks. By the 1870s steamships had cut the crossing to about twelve days, and by the early 1900s a liner made it in eight or nine.</p>
+  <p class="xfine">Each branch has its own lane, drawn for the race and not the real route; each story has its own map. A fainter boat means the route is a theory. Crossing times: T. J. Hatton, &ldquo;Time on the crossing&rdquo; (European Review of Economic History, 2024); Norway Heritage; the Loomis dates are from the family story &ldquo;Ashore from the Susan and Ellen&rdquo;.</p>
   </div>
-  <div id="x-list"></div></div>
+  <div id="x-right"><div class="xlistbar"><button type="button" class="btn" id="x-follow" aria-pressed="false">Lock the list</button><button type="button" class="btn" id="x-hide">Hide the list</button><span id="x-follow-say"></span></div><div id="x-list"></div></div></div>
 </main>
 
 <main id="view-numbers" hidden>
@@ -296,6 +348,30 @@
     <p id="num-missing"></p>
   </div>
 </main>
+
+<!-- The document viewer: same parts, order and wording as the viewer on the Wheel and StoryMap (site rules, section 3). -->
+<div id="viewer" hidden role="dialog" aria-modal="true" aria-labelledby="v-title">
+  <div class="vbox">
+    <div class="vtop">
+      <div class="vhead"><div id="v-meta"></div><h3 id="v-title"></h3></div>
+      <span id="v-count"></span>
+      <button type="button" id="v-close" aria-label="Close"><span class="x">&times;</span><span class="bk">&larr;&nbsp;Back</span></button>
+    </div>
+    <div class="zoom-box">
+      <img id="v-img" alt="">
+      <button type="button" class="varrow" id="v-prev" aria-label="Previous picture">&lsaquo;</button>
+      <button type="button" class="varrow" id="v-next" aria-label="Next picture">&rsaquo;</button>
+    </div>
+    <div class="vbar">
+      <p id="v-caption"></p>
+      <button type="button" class="zoom-btn" id="v-read-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v13M12 6C9.500 4.300 6.500 4.300 4 5.500v13c2.500-1.200 5.500-1.200 8 .5M12 6c2.500-1.700 5.500-1.700 8-.5v13c-2.500-1.200-5.500-1.200-8 .5"/></svg><span> Read the text</span></button>
+      <button type="button" class="zoom-btn" id="v-src-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.5"/></svg><span> Source</span></button>
+      <button type="button" class="zoom-btn" id="v-ppl-btn" aria-label="People in this record"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-7 8-7s8 2.600 8 7"/></svg><span> 0</span></button>
+      <button type="button" class="zoom-btn" id="v-zoom-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.300-4.300M11 8v6M8 11h6"/></svg><span> Zoom in</span></button>
+    </div>
+    <div id="v-tx" class="tx-panel" hidden></div>
+  </div>
+</div>
 
 <script src="calendar-data.js"></script>
 <script src="discoveries-data.js"></script>
@@ -486,7 +562,7 @@
       '<span class="steps"><button type="button" class="btn" data-book-step="-1"' + (i > 0 ? '' : ' disabled') + '>&lsaquo; Previous book</button><button type="button" class="btn" data-book-step="1"' + (i < shelf.list.length - 1 ? '' : ' disabled') + '>Next book &rsaquo;</button></span></div>' +
       '<div class="page"><div class="k">' + esc(x.y) + ' &middot; ' + esc(BRNAME[x.b]) + ' branch</div><h3 tabindex="-1">' + esc(x.t) + '</h3>' +
       (x.pl ? '<div class="where">' + PIN + '<span>' + esc(x.pl) + '</span></div>' : '') + '<p>' + esc(x.d) + '</p></div>' +
-      (x.f ? '<div class="pic">' + x.f.map(function (f) { return '<a href="' + src(f) + '" target="_blank" rel="noopener" title="Open the picture full size"><img alt="' + esc(x.t) + '" src="' + src(f) + '"></a>'; }).join('') + '<div class="hint">Tap the picture to open it full size.</div></div>' : '');
+      (x.f ? '<div class="pic">' + x.f.map(function (f, n) { return '<button type="button" class="open" data-view-pic="' + n + '" aria-label="' + esc('Open in the viewer: ' + f.t) + '"><img alt="' + esc(f.t) + '" src="' + src(f.f) + '"></button>'; }).join('') + '<div class="hint">Tap the picture to open it in the viewer' + (x.f.length > 1 ? ', with arrows to this story\u2019s other pictures.' : '.') + '</div></div>' : '');
     btn.parentNode.insertAdjacentElement('afterend', el);
     shelf.open = i;
     if (!quiet) {
@@ -504,10 +580,82 @@
       if (img && !img.complete) img.addEventListener('load', place, { once: true });
     }
   }
+  /* ---- Document viewer ---- */
+  var viewer = { list: [], pos: 0, open: null, back: null, c: '' };
+  function fileSrc(f) { return encodeURI(f).replace(/#/g, '%23').replace(/\?/g, '%3F'); }
+  function txHtml(tx) {
+    var h = '<h4>' + esc(tx.k) + '</h4>';
+    if (tx.r) h += '<dl>' + tx.r.map(function (r) { return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl>';
+    if (tx.p) h += tx.p.map(function (q) { return '<p>' + esc(q) + '</p>'; }).join('');
+    if (tx.n) h += '<div class="tx-note">' + esc(tx.n) + '</div>';
+    return h;
+  }
+  function setZoom(on) {
+    var img = document.getElementById('v-img'), box = img.parentNode;
+    img.classList.toggle('is-zoomed', on);
+    box.style.alignItems = on ? 'flex-start' : ''; box.style.justifyContent = on ? 'flex-start' : '';
+    if (!on) { box.scrollTop = 0; box.scrollLeft = 0; }
+    document.getElementById('v-zoom-btn').lastChild.textContent = on ? ' Fit to window' : ' Zoom in';
+  }
+  function toggleZoom(ev) {
+    var img = document.getElementById('v-img'), on = !img.classList.contains('is-zoomed'), fx = .5, fy = .5;
+    if (on && ev && ev.target === img) { var r = img.getBoundingClientRect(); fx = (ev.clientX - r.left) / r.width; fy = (ev.clientY - r.top) / r.height; }
+    setZoom(on);
+    if (on) requestAnimationFrame(function () { var box = img.parentNode; box.scrollLeft = img.offsetWidth * fx - box.clientWidth / 2; box.scrollTop = img.offsetHeight * fy - box.clientHeight / 2; });
+  }
+  function showPanel(k) {
+    var d = viewer.list[viewer.pos], panel = document.getElementById('v-tx'), ppl = d.pp || [], src = (d.sx || '').replace(/^Source: /, '');
+    viewer.open = viewer.open === k ? null : k;
+    var html = '';
+    if (viewer.open === 'read') html = txHtml(d.tx);
+    if (viewer.open === 'src') html = '<h4>Where this comes from</h4><p class="plain">' + esc(src) + '</p>';
+    if (viewer.open === 'ppl') html = '<h4>People in this record</h4><p class="people">' + ppl.map(function (q) { return q[1] ? '<a href="wheel.html?person=' + esc(q[1]) + '">' + esc(q[0]) + '</a>' : '<span>' + esc(q[0]) + '</span>'; }).join('') + '</p>' + (ppl.some(function (q) { return q[1]; }) ? '<div class="tx-note">Tap a name to open that person on the Wheel.</div>' : '');
+    panel.hidden = !viewer.open; panel.innerHTML = html; panel.scrollTop = 0;
+    ['read', 'src', 'ppl'].forEach(function (j) { document.getElementById('v-' + j + '-btn').setAttribute('aria-expanded', String(viewer.open === j)); });
+  }
+  function showInViewer() {
+    var d = viewer.list[viewer.pos], n = viewer.list.length, ppl = d.pp || [];
+    document.getElementById('viewer').style.setProperty('--c', viewer.c);
+    document.getElementById('v-meta').textContent = d.k + (d.kd ? ' \u2022 ' + d.kd : '') + (d.sh ? ' \u2022 Shared by family' : '');
+    document.getElementById('v-title').textContent = d.t;
+    setZoom(false);
+    document.getElementById('v-img').src = fileSrc(d.f); document.getElementById('v-img').alt = d.t;
+    document.getElementById('v-caption').textContent = d.c;
+    document.getElementById('v-count').textContent = n > 1 ? (viewer.pos + 1) + ' / ' + n : '';
+    document.getElementById('v-prev').hidden = document.getElementById('v-next').hidden = n < 2;
+    document.getElementById('v-read-btn').hidden = !d.tx;
+    document.getElementById('v-src-btn').hidden = !d.sx;
+    document.getElementById('v-ppl-btn').hidden = !ppl.length;
+    document.getElementById('v-ppl-btn').lastChild.textContent = ' ' + ppl.length;
+    viewer.open = null; document.getElementById('v-tx').hidden = true;
+    ['read', 'src', 'ppl'].forEach(function (j) { document.getElementById('v-' + j + '-btn').setAttribute('aria-expanded', 'false'); });
+  }
+  function openViewer(list, pos, colour, from) {
+    viewer.list = list; viewer.pos = pos || 0; viewer.c = colour || ''; viewer.back = from || null;
+    showInViewer();
+    document.getElementById('viewer').hidden = false; document.body.style.overflow = 'hidden';
+    document.getElementById('v-close').focus();
+  }
+  function closeViewer() {
+    document.getElementById('viewer').hidden = true; document.body.style.overflow = '';
+    if (viewer.back && viewer.back.isConnected) viewer.back.focus();
+  }
+  function stepViewer(by) { var n = viewer.list.length; if (n < 2) return; viewer.pos = (viewer.pos + by + n) % n; showInViewer(); }
+  document.getElementById('v-close').addEventListener('click', closeViewer);
+  document.getElementById('v-prev').addEventListener('click', function () { stepViewer(-1); });
+  document.getElementById('v-next').addEventListener('click', function () { stepViewer(1); });
+  document.getElementById('v-img').addEventListener('click', toggleZoom);
+  document.getElementById('v-zoom-btn').addEventListener('click', function () { toggleZoom(); });
+  ['read', 'src', 'ppl'].forEach(function (j) { document.getElementById('v-' + j + '-btn').addEventListener('click', function () { showPanel(j); }); });
+  document.getElementById('viewer').addEventListener('click', function (e) { if (e.target === this) closeViewer(); });
+
   function stepBook(d) { var n = shelf.open + d; if (shelf.open >= 0 && n >= 0 && n < shelf.list.length) openBook(n); }
   document.addEventListener('keydown', function (e) {
+    var vOpen = !document.getElementById('viewer').hidden;
+    if (vOpen && e.key === 'Escape') { closeViewer(); return; }
     if (e.altKey || e.ctrlKey || e.metaKey || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
     var d = e.key === 'ArrowRight' ? 1 : -1;
+    if (vOpen) { stepViewer(d); return; }
     if (state.view === 'stories' && shelf.open >= 0) { e.preventDefault(); stepBook(d); }
     else if (state.view === 'crossings' && race.open >= 0) { var n = race.open + d; if (n >= 0 && n < race.list.length) { e.preventDefault(); openCrossing(n); } }
   });
@@ -551,7 +699,8 @@
   }
   function renderCrossings() {
     race.list = (window.DISCOVERY_CROSSINGS || []).filter(function (c) { return state.branch === 'all' || c.b === state.branch; });
-    race.open = -1; race.state = [];
+    race.open = -1; race.state = []; race.lastK = -2;
+    if (race.follow === undefined) { setFollow(window.innerWidth >= 900); race.hidden = false; }
     var C = race.list, L = window.DISCOVERY_LAND;
     document.getElementById('x-count').textContent = C.length + (C.length === 1 ? ' crossing' : ' crossings') + (state.branch === 'all' ? '' : ' in the ' + BRNAME[state.branch] + ' branch') + (C.length ? ', from ' + C[0].yL + ' to ' + C[C.length - 1].yA + '.' : '.');
     document.getElementById('x-stage').hidden = !C.length;
@@ -579,6 +728,9 @@
     var k = Math.max(0, Math.min(n - 1, t / race.GAP)), k0 = Math.floor(k);
     var year = !race.started ? C[0].yL : (k0 >= n - 1 ? C[n - 1].yL : Math.round(C[k0].yL + (C[k0 + 1].yL - C[k0].yL) * (k - k0)));
     var yEl = document.getElementById('x-year'); if (yEl.textContent !== String(year)) yEl.textContent = year;
+    var era = !race.started ? 'Press Set sail to run the years.' : eraLine(year), eEl = document.getElementById('x-era');
+    if (eEl.textContent !== era) eEl.textContent = era;
+    followList(!race.started || t < 0 ? -1 : Math.min(n - 1, Math.floor(t / race.GAP)));
     var ships = document.getElementById('fleet').children, rows = document.querySelectorAll('.xrow');
     for (var i = 0; i < n; i++) {
       var local = t - i * race.GAP, u = local / race.SAIL, st = t < 0 || local < 0 ? 'wait' : (u < 1 ? 'sea' : 'in');
@@ -597,6 +749,43 @@
         rows[i].lastChild.textContent = st === 'sea' ? 'At sea' : (st === 'in' ? 'Landed' : '');
       }
     }
+  }
+  /* What a crossing was like in the year on the clock. */
+  function eraLine(y) {
+    if (y < 1700) return 'The 1600s: under sail, and months at sea. The Loomis family took more than three in 1638.';
+    if (y < 1840) return 'The 1700s and early 1800s: under sail, usually six to twelve weeks, longer against the wind.';
+    if (y < 1870) return 'The 1840s to 1860s: emigrant sailing ships, about five to eight weeks. From Norway the average was 53 days.';
+    if (y < 1900) return 'The 1870s to 1890s: steam has taken over, and the crossing is down to about twelve days.';
+    return 'The 1900s: a steam liner crosses in about eight or nine days.';
+  }
+  /* The list keeps up with the clock unless it is locked: the boat that has just left sits at the top. */
+  function listBox() { return document.getElementById('x-list'); }
+  function scrollRowToTop(row, smooth) {
+    var box = listBox(), how = smooth && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto';
+    if (window.innerWidth >= 900) box.scrollTo({ top: Math.max(0, row.offsetTop - 4), behavior: how });
+    else window.scrollTo({ top: Math.max(0, row.getBoundingClientRect().top + window.scrollY - document.getElementById('x-stage').offsetHeight - 10), behavior: how });
+  }
+  function followList(k) {
+    if (k === race.lastK) return;
+    race.lastK = k;
+    if (!race.follow || !race.on || race.open >= 0 || race.hidden || k < 0) return;
+    var row = document.querySelector('.xrow[data-x="' + k + '"]');
+    if (row) scrollRowToTop(row.parentNode, true);
+  }
+  function setFollow(on) {
+    race.follow = on;
+    var b = document.getElementById('x-follow');
+    b.textContent = on ? 'Lock the list' : 'Follow the timeline';
+    b.setAttribute('aria-pressed', String(!on));
+    document.getElementById('x-follow-say').textContent = on ? 'The list is following the timeline.' : 'The list is locked.';
+  }
+  function setListHidden(hide) {
+    race.hidden = hide;
+    document.getElementById('x-wrap').classList.toggle('nolist', hide);
+    listBox().hidden = hide;
+    document.getElementById('x-follow').hidden = hide; document.getElementById('x-follow-say').hidden = hide;
+    document.getElementById('x-hide').textContent = hide ? 'Show the list' : 'Hide the list';
+    if (hide) closeCrossing(false);
   }
   function tick(now) {
     if (!race.on) return;
@@ -644,9 +833,8 @@
     lane.parentNode.insertAdjacentElement('afterend', el);
     race.open = i;
     el.querySelector('h3').focus({ preventScroll: true });
-    var stage = document.getElementById('x-stage');
-    var top = lane.parentNode.getBoundingClientRect().top + window.scrollY - (window.innerWidth >= 900 ? 12 : stage.offsetHeight + 10);
-    window.scrollTo({ top: Math.max(0, top), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    if (race.follow) setFollow(false);   // a story is being read: the list stops moving until it is told to follow again
+    scrollRowToTop(lane.parentNode, true);
   }
 
   function renderNumbers() {
@@ -700,14 +888,18 @@
     var book = e.target.closest('.book');
     if (book) { openBook(+book.getAttribute('data-book')); return; }
     if (e.target.closest('[data-close-book]')) { closeBook(true); return; }
+    var vp = e.target.closest('[data-view-pic]');
+    if (vp && shelf.open >= 0) { var st = shelf.list[shelf.open]; openViewer(st.f, +vp.getAttribute('data-view-pic'), col(st.b), vp); return; }
     var step = e.target.closest('[data-book-step]');
     if (step) { stepBook(+step.getAttribute('data-book-step')); return; }
     var lane = e.target.closest('.xrow, .ship');
-    if (lane) { openCrossing(+lane.getAttribute('data-x')); return; }
+    if (lane) { if (race.hidden) setListHidden(false); openCrossing(+lane.getAttribute('data-x')); return; }
     if (e.target.closest('[data-close-x]')) { closeCrossing(true); return; }
     var xs = e.target.closest('[data-x-step]');
     if (xs) { var n = race.open + +xs.getAttribute('data-x-step'); if (n >= 0 && n < race.list.length) openCrossing(n); return; }
     if (e.target.closest('#sail')) { toggleSail(); return; }
+    if (e.target.closest('#x-follow')) { setFollow(!race.follow); return; }
+    if (e.target.closest('#x-hide')) { setListHidden(!race.hidden); return; }
     var more = e.target.closest('a[data-view]');
     if (more) { e.preventDefault(); go(more.getAttribute('data-view'), true); }
   });

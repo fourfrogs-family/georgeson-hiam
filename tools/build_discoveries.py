@@ -285,6 +285,9 @@ def load_stories(path):
     if not m:
         sys.exit('FAMILY_LORE not found in ' + path)
     data, _ = json.JSONDecoder().raw_decode(s[m.end():])
+    md = re.search(r'const\s+DOCS\s*=\s*', s)
+    docs, _ = json.JSONDecoder().raw_decode(s[md.end():]) if md else ([], 0)
+    by_file = dict((d.get('f'), d) for d in docs if not d.get('x'))
     out, missing = [], []
     for x in data:
         if x.get('b') not in BRANCHES:
@@ -297,7 +300,25 @@ def load_stories(path):
                 missing.append('%s: picture %s is not in the repo, left off' % (st['t'], f))
         pics = [f for f in pics if os.path.exists(f)]
         if pics:
-            st['f'] = pics
+            # What the site's document viewer shows for each picture: title, kind and date,
+            # caption, source line, transcript and the people in it (all from the StoryMap's DOCS).
+            st['f'] = []
+            for f in pics:
+                d = by_file.get(f) or {}
+                pic = {'f': f, 't': d.get('t') or st['t'], 'k': d.get('k') or '',
+                       'kd': d.get('kd') if d.get('kd') is not None else (d.get('y') or ''), 'c': d.get('c') or ''}
+                src = d.get('sx') if d.get('sx') is not None else ('Source: ' + d['s'] if d.get('s') else '')
+                if src:
+                    pic['sx'] = src
+                if d.get('tx'):
+                    pic['tx'] = d['tx']
+                if d.get('pp'):
+                    pic['pp'] = d['pp']
+                if d.get('sh'):
+                    pic['sh'] = 1
+                if f not in by_file:
+                    missing.append('%s: picture %s has no entry in the StoryMap documents, shown without caption or source' % (st['t'], f))
+                st['f'].append(pic)
         out.append(st)
     out.sort(key=lambda z: (z['y'] or 0, z['t']))
     return out, missing
