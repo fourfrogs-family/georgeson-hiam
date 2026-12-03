@@ -184,8 +184,31 @@
         ovFit(OV.fitWhat || 'all');
       }
       const b = document.getElementById('ov-play'); b.textContent = '❚❚'; b.setAttribute('aria-label', 'Pause');
-      ovDraw(OV.years[k]);
-      OV.timer = setInterval(() => { k++; if (k >= OV.years.length) { ovStop(); return; } ovDraw(OV.years[k]); }, OV.ms);
+      // Once nobody on the map is still in Europe, the map glides in to North America (only from the "Whole map" framing).
+      const over = (!OV.fitWhat || OV.fitWhat === 'all') ? ovEuropeOver() : null;
+      if (k === 0 && OV.states) ovFit('all');
+      const closeIn = () => { if (over !== null && !OV.states && OV.years[k] >= over) ovFitStates(); };
+      ovDraw(OV.years[k]); closeIn();
+      OV.timer = setInterval(() => { k++; if (k >= OV.years.length) { ovStop(); return; } ovDraw(OV.years[k]); closeIn(); }, OV.ms);
+    }
+    // The year from which nobody on the map is still in Europe: null when the map never was there, or never leaves.
+    function ovEuropeOver() {
+      const east = (lng) => lng > -30;
+      if (OV.mode === 'everyone') { const st = ovStops(), eu = st.filter((e) => east(e.lng)); return eu.length && eu.length < st.length ? Math.max(...eu.map((e) => e.e)) : null; }
+      const ys = [];
+      ovSelChains().forEach((c) => { if (!c.groups.some((g) => east(g.lng))) return; const am = c.groups.filter((g) => !east(g.lng)); if (am.length) ys.push(Math.min(...am.map((g) => g.y))); });
+      return ys.length ? Math.max(...ys) : null;
+    }
+    function ovFitStates() {
+      const pts = [];
+      if (OV.mode === 'everyone') ovStops().forEach((e) => { if (e.lng <= -30) pts.push([e.lat, e.lng]); });
+      else ovSelChains().forEach((c) => c.route.forEach((st) => { const e = ALL_ERAS[st.g]; if (e.lng <= -30) pts.push([e.lat, e.lng]); }));
+      if (!pts.length) return;
+      const wide = OV.mode === 'journeys' && !OV.phone;
+      const pad = OV.phone ? { paddingTopLeft: [14, 34], paddingBottomRight: [22, 84] } : { paddingTopLeft: [30, 40], paddingBottomRight: [wide ? 150 : 30, 90] };
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (still) map.fitBounds(L.latLngBounds(pts), pad); else map.flyToBounds(L.latLngBounds(pts), Object.assign({ duration: 1.8 }, pad));
+      OV.states = true;
     }
 
     // ---- Written for this family. Another family's site gets its own summary and its own waves. ----
@@ -268,7 +291,7 @@
       ovWaveMarks();
     }
     function ovFit(what) {
-      let pts; OV.fitWhat = what;
+      let pts; OV.fitWhat = what; OV.states = false;
       if (OV.mode === 'everyone') {
         const all = ovStops();
         const pick = what === 'midwest' ? all.filter((e) => e.lng > -105 && e.lng < -82 && e.lat > 38 && e.lat < 50)
