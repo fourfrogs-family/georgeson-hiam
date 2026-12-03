@@ -52,4 +52,6 @@ Accepted dates are added by hand: a row in the Master Sheet Events tab, then reb
 
 With `"storymap": true` in a decision and a place that is on the site, `accept.py` also adds the item to `DOCS` in `storymap.html`, marked `"sh": true`. The StoryMap and Timeline then attach it to the nearest stop of that person's branch (within 35 km), the way they place every other record. Without a known place it stays on the Wheel only, and the report says so.
 
-The viewer shows "Shared by family" for these once this line in `showDocInLightbox()` ends with `${d.sh ? ' • Shared by family' : ''}` (held until Halley has seen the trial). Attaching a shared photo to a Family Lore story is not built: a story holds one image.
+The StoryMap is about migration. Use `"storymap": true` only for a place the family lived in or moved through, never for where an occasion happened to be held (Halley, 2 Dec 2026: her wedding reception photo belongs on Grandpa Tom's Wheel page only).
+
+With `"lore": "Story title"` the item joins that Family Lore story as an extra picture: its file name is added to the story's `more` list and it is not pinned to a stop. A story with more than one picture shows a small row of thumbnails in its map popup; tapping one makes it the main picture. On the Timeline the story's pictures open together in the viewer. The viewer marks shared items "Shared by family".

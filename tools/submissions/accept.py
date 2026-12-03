@@ -24,7 +24,8 @@ after Halley has approved the wording:
      "place_id": "LACROSSE",         # from "[Place: ID]" in the Where cell, when the cousin tapped a suggestion
      "where_typed": "",              # what the cousin typed, when it is not a place already on the site
      "event_id": "",                 # the Events tab row this image belongs to (a wedding photo -> that marriage), if any
-     "storymap": false}              # true to show it on the StoryMap and Timeline too (needs a place_id that is on the site)
+     "storymap": false,              # true only if it shows somewhere the family lived or moved through (needs a place_id on the site)
+     "lore": ""}                     # exact title of the Family Lore story it belongs with, if any
 
 It refuses anything without ok_to_show, anything with living people that
 Halley has not cleared, and anything showing a child who is under 18 today
@@ -38,6 +39,11 @@ With "storymap": true and a known place, the item is also added to DOCS in
 storymap.html, marked as shared ("sh"). The StoryMap and Timeline attach it
 to the nearest stop of that person's branch (within 35 km), the same way they
 place every other record. Without a known place it stays on the Wheel only.
+The StoryMap is about migration: use "storymap" only for a place the family
+lived in or moved through, not for where an occasion happened to be held.
+
+With "lore": "Story title", the item joins that family story as an extra
+picture (the story's "more" list) and is not pinned to a stop.
 """
 import argparse
 import datetime
@@ -110,6 +116,10 @@ def main():
     if sm and json.dumps(docs, ensure_ascii=False, separators=(',', ':')) != story[sm.end():sm.end() + docs_len]:
         fail('storymap.html record list would not be rewritten exactly; do not edit it with this tool.')
     docs_added = 0
+    lm = re.search(r'(?:const|let|var) FAMILY_LORE\s*=\s*', story)
+    lore, lore_len = (json.JSONDecoder().raw_decode(story[lm.end():]) if lm else ([], 0))
+    if lm and json.dumps(lore, ensure_ascii=False) != story[lm.end():lm.end() + lore_len]:
+        fail('storymap.html story list would not be rewritten exactly; do not edit it with this tool.')
 
     decisions = json.load(open(args.decisions, encoding='utf-8'))
     year_now = datetime.date.today().year
@@ -132,6 +142,8 @@ def main():
             fail(tag + ': file not found: ' + d['source_file'])
         if not d.get('pids'):
             fail(tag + ': no Wheel person to attach it to.')
+        if str(d.get('lore') or '').strip() and not any(st['title'] == d['lore'].strip() for st in lore):
+            fail(tag + ': no family story is titled "%s".' % d['lore'].strip())
         for pid in d['pids']:
             if pid not in by_pid:
                 fail(tag + ': %s is not on the Wheel.' % pid)
@@ -173,20 +185,33 @@ def main():
             report['places_to_add'].append({'row': d.get('row'), 'file': name, 'place_id': place_id, 'typed': typed,
                                             'note': 'No Place ID on the site for this photo. Propose a Places row, or confirm it has no place.'})
             place_id = place_id if place_id else ''
-        if d.get('storymap'):
+        story_title = str(d.get('lore') or '').strip()
+
+        def doc_entry(lat, lon, words_for_place):
+            names = [p['name'] for p in people]
+            words = sorted({w for n in names for w in re.sub(r'[^\w\s-]', ' ', n.lower()).split()})
+            e = {'u': BASE + name, 'f': name, 't': entry['title'], 'y': int(year) if year.isdigit() else None,
+                 'c': entry['caption'], 's': citation, 'k': entry['type'], 'h': False,
+                 'b': sorted({(p.get('branch') or '').lower() for p in people} - {''}),
+                 'n': names, 'l': ' '.join(words + [name.lower()]), 'w': words_for_place}
+            if lat is not None:
+                e['la'], e['lo'] = lat, lon
+            e.update({'sx': 'Source: ' + citation, 'kd': year, 'pp': [[p['name'], p['pid']] for p in people], 'sh': True})
+            return e
+
+        if story_title:
+            docs.append(doc_entry(None, None, []))       # no place: it belongs to the story, not to a stop
+            st = next(x for x in lore if x['title'] == story_title)
+            st.setdefault('more', []).append(name)
+            docs_added += 1
+            report['storymap'].append({'row': d.get('row'), 'file': name, 'added': True, 'story': story_title})
+        elif d.get('storymap'):
             if not place or not sm:
                 report['storymap'].append({'row': d.get('row'), 'file': name, 'added': False,
                                            'why': 'No place on the site to pin it to; it is on the Wheel only.'})
             else:
-                names = [p['name'] for p in people]
-                words = sorted({w for n in names for w in re.sub(r'[^\w\s-]', ' ', n.lower()).split()})
-                docs.append({'u': BASE + name, 'f': name, 't': entry['title'], 'y': int(year) if year.isdigit() else None,
-                             'c': entry['caption'], 's': citation, 'k': entry['type'], 'h': False,
-                             'b': sorted({(p.get('branch') or '').lower() for p in people} - {''}),
-                             'n': names, 'l': ' '.join(words + [name.lower()]),
-                             'w': list(dict.fromkeys(w for w in re.sub(r'[^\w\s]', ' ', place['n'].lower()).split() if len(w) > 3))[:3],
-                             'la': place['lat'], 'lo': place['lon'], 'sx': 'Source: ' + citation, 'kd': year,
-                             'pp': [[p['name'], p['pid']] for p in people], 'sh': True})
+                docs.append(doc_entry(place['lat'], place['lon'],
+                                      list(dict.fromkeys(w for w in re.sub(r'[^\w\s]', ' ', place['n'].lower()).split() if len(w) > 3))[:3]))
                 docs_added += 1
                 report['storymap'].append({'row': d.get('row'), 'file': name, 'added': True, 'place': place['n']})
         report['images_rows'].append([
@@ -203,8 +228,10 @@ def main():
     new_page = page[:start] + json.dumps(ancestors, ensure_ascii=False) + page[start + length:]
     if not args.dry_run:
         if docs_added:
-            open(story_path, 'w', encoding='utf-8').write(
-                story[:sm.end()] + json.dumps(docs, ensure_ascii=False, separators=(',', ':')) + story[sm.end() + docs_len:])
+            # the story list sits after the record list in the page, so write it first
+            out = story[:lm.end()] + json.dumps(lore, ensure_ascii=False) + story[lm.end() + lore_len:]
+            out = out[:sm.end()] + json.dumps(docs, ensure_ascii=False, separators=(',', ':')) + out[sm.end() + docs_len:]
+            open(story_path, 'w', encoding='utf-8').write(out)
         open(wheel_path, 'w', encoding='utf-8').write(new_page)
         json.dump(report, open('accept_report.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
     print(json.dumps(report, ensure_ascii=False, indent=1))
