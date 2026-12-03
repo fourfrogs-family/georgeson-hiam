@@ -174,7 +174,10 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   header > div:has(> #branch-pills) { padding-right:470px !important; }
 }
 @media (max-width: 899px) {
-  .site-home { order:-1; margin-left:0 !important; }
+  /* On a phone Home comes first on every page, with the switch after it, so neither moves from page to page. */
+  .site-home { order:-3 !important; margin-left:0 !important; }
+  nav.site-nav { order:-2 !important; margin-left:0 !important; }
+  :is(header, header div, .sitebar):has(> .site-home) { column-gap:8px !important; }
   nav.site-nav > .site-tab { font-size:11.5px !important; letter-spacing:-.01em; }
 }
 @media (max-width: 520px) { .site-home { padding:0 !important; width:38px !important; } .site-home::after { content:none; } }
