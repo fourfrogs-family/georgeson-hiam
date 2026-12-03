@@ -347,7 +347,7 @@
   body.reading { overflow:hidden; }
   #bookstage { position:fixed; inset:0; z-index:600; display:flex; align-items:center; justify-content:center; padding:24px; background:rgba(35,24,12,.66); }
   #bookstage[hidden] { display:none; }
-  #bookstage .openbook { margin:0; width:min(1000px, 100%); max-height:calc(100vh - 48px); overflow-y:auto; overflow-x:hidden; box-shadow:0 30px 60px -20px rgba(0,0,0,.7), inset 0 0 0 5px #FFFDF8, inset 0 0 0 6px #E6DCC6; }
+  #bookstage .openbook { margin:0; width:min(1000px, 100%); height:min(620px, calc(100vh - 48px)); max-height:calc(100vh - 48px); align-content:start; overflow-y:auto; overflow-x:hidden; box-shadow:0 30px 60px -20px rgba(0,0,0,.7), inset 0 0 0 5px #FFFDF8, inset 0 0 0 6px #E6DCC6; }
   .openbook.fly { transition:transform .42s cubic-bezier(.2,.7,.2,1); }
   /* The cover: cloth with a faint weave, a darker spine on the left, a gilt frame and a stamped title.
      It swings open on the spine and shows a marbled endpaper on its inside face. */
@@ -385,7 +385,7 @@
   .turnpg[disabled] { opacity:.25; cursor:default; } .turnpg[disabled]:hover span { transform:none; }
   .turnpg.tp-prev { left:max(8px, calc(50% - 500px - 84px)); } .turnpg.tp-next { right:max(8px, calc(50% - 500px - 84px)); }
   @media (max-width:1180px) { .turnpg small { display:none; } .turnpg span { width:48px; height:48px; font-size:34px; } .turnpg.tp-prev { left:max(6px, calc(50% - 500px - 60px)); } .turnpg.tp-next { right:max(6px, calc(50% - 500px - 60px)); } }
-  @media (max-width:640px) { .turnpg { top:auto; bottom:18px; transform:none; } .turnpg span { width:46px; height:46px; } #bookstage .openbook { max-height:calc(100vh - 92px); margin-bottom:62px; } .openbook .cv-t { font-size:26px; } .openbook .cv-front { padding:20px 20px 20px 44px; } }
+  @media (max-width:640px) { .turnpg { top:auto; bottom:18px; transform:none; } .turnpg span { width:46px; height:46px; } #bookstage .openbook { height:calc(100vh - 92px); max-height:calc(100vh - 92px); margin-bottom:62px; } .openbook .cv-t { font-size:26px; } .openbook .cv-front { padding:20px 20px 20px 44px; } }
   .book.out { opacity:0; }
   .openbook::before { content:''; position:absolute; top:12px; bottom:12px; left:50%; width:1px; background:linear-gradient(#E6DCC6, #CFC3AC, #E6DCC6); box-shadow:0 0 12px 4px rgba(120,100,70,.12); }
   .openbook .k { font:600 11px Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--c, #545E58); }
@@ -401,7 +401,7 @@
   .btn[disabled] { color:#A7ADA9; cursor:default; border-color:var(--hair); }
   .btn[disabled]:hover { border-color:var(--hair); }
   /* On a computer the picture is held small enough that the shelf and the whole open book can be seen at once. */
-  .openbook .pic img { display:block; max-width:100%; width:auto; height:auto; max-height:max(150px, min(560px, calc(100vh - 260px))); margin:0 auto; border:1px solid var(--hair); border-radius:6px; background:var(--parch2); }
+  .openbook .pic img { display:block; max-width:100%; width:auto; height:auto; max-height:max(150px, min(450px, calc(100vh - 300px))); margin:0 auto; border:1px solid var(--hair); border-radius:6px; background:var(--parch2); }
   .openbook .pic .cap { margin-top:8px; text-align:center; font:400 13px/1.35 Inter,sans-serif; color:var(--muted); }
   .openbook .pic .cap b { display:block; font:600 14px/1.35 Inter,sans-serif; color:var(--ink); }
   .openbook .pic.blank { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:8px 12px; }
@@ -1092,7 +1092,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     var html = '';
     if (viewer.open === 'read') html = txHtml(d.tx);
     if (viewer.open === 'src') html = '<h4>Where this comes from</h4><p class="plain">' + esc(src) + '</p>';
-    if (viewer.open === 'ppl') html = '<h4>People in this record</h4><p class="people">' + ppl.map(function (q) { return q[1] ? '<a href="wheel.html?person=' + esc(q[1]) + '">' + esc(q[0]) + '</a>' : '<span>' + esc(q[0]) + '</span>'; }).join('') + '</p>' + (ppl.some(function (q) { return q[1]; }) ? '<div class="tx-note">Tap a name to open that person on the Wheel.</div>' : '');
+    if (viewer.open === 'ppl') html = '<h4>People in this record</h4><p class="people">' + ppl.map(function (q) { return q[1] ? '<a href="wheel.html?person=' + esc(q[1]) + '">' + esc(q[0]) + '</a>' : '<span>' + esc(q[0]) + '</span>'; }).join('') + '</p>';
     panel.hidden = !viewer.open; panel.innerHTML = html; panel.scrollTop = 0;
     ['read', 'src', 'ppl'].forEach(function (j) { document.getElementById('v-' + j + '-btn').setAttribute('aria-expanded', String(viewer.open === j)); });
   }
