@@ -34,13 +34,13 @@ nav.site-nav .site-tab.is-current, .dseg .site-tab.is-current,
 /* 4. proven / probable note under the home-page cards */
 .proof-note { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 16px 0 24px; padding: 14px 18px; border-left: 4px solid var(--ff-lavender); background: #fff; border-radius: 10px; font: 500 16px/1.45 Inter, system-ui, sans-serif; color: #1E2421; text-align: left; }
 .proof-note svg { flex: none; width: 22px; height: 22px; color: var(--ff-purple); }
+.proof-note svg.seal { width: 38px; height: 42px; }
 
 /* 5. "Made by" band (brand.js adds it on scrolling pages and hides the old footer line) */
 html.ff-has-band { background: var(--ff-purple); }
 html.ff-has-band footer { display: none !important; }
 .ff-band { margin: 40px 0 0; background: var(--ff-purple); color: var(--ff-cream); text-align: center; padding: 18px 16px 22px; }
 .ff-band a { color: var(--ff-cream); text-decoration: none; display: inline-flex; align-items: center; gap: 10px; font: 700 17px/1.2 "Grandstander", Georgia, serif; letter-spacing: .02em; word-spacing: .2em; }
-.ff-band a:hover .n, .ff-band a:focus-visible .n { text-decoration: underline; text-underline-offset: 4px; }
 .ff-band a:focus-visible { outline: 2px solid var(--ff-cream); outline-offset: 4px; border-radius: 4px; }
 .ff-band small { display: block; margin-top: 6px; font: 500 15px/1.4 Inter, system-ui, sans-serif; color: #e6dbe7; }
 .ff-frog { width: 30px; height: 30px; flex: none; }
