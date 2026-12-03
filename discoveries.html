@@ -112,8 +112,8 @@
   .charrow:hover { border-color:var(--ink); }
   /* By the numbers starts high on the page so the chart itself shows without scrolling. */
   main#view-numbers { padding-top:16px; }
-  #view-numbers h1 { font-size:26px; margin-bottom:10px; }
-  #num-sub { display:none; }
+  .sronly { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  #view-cards .factcard { margin:4px 0 22px; }
   .chip { min-height:40px; padding:0 14px; border:1px solid var(--hair); border-radius:999px; background:#fff; font:600 13px Inter,sans-serif; color:var(--ink); cursor:pointer; white-space:nowrap; }
   .chip:hover { border-color:var(--ink); }
   .chip.on { background:var(--ink); border-color:var(--ink); color:#fff; }
@@ -534,6 +534,8 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
 <main id="view-cards">
   <h1>Discoveries</h1>
   <p class="sub">Other ways to look at the family, worked out from the same records as the Wheel.</p>
+  <!-- Fun facts live here and on the home page only (owner's decision); the Numbers page is charts alone. -->
+  <div class="factcard" id="num-fact" hidden></div>
   <div class="cards">
     <a class="card" href="discoveries.html?view=numbers" data-view="numbers">
       <svg viewBox="0 0 300 110" aria-hidden="true">
@@ -545,7 +547,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       </svg>
       <span class="eyebrow">Family records</span>
       <h2>By the numbers</h2>
-      <p>The longest lives, the earliest ancestors we know of, who crossed the ocean youngest and oldest, and the names the family used most.</p>
+      <p>Charts to play with: who was alive in any year, the names the family used most, birthdays and weddings, countries and star signs.</p>
       <span class="go">Open By the numbers &rarr;</span>
     </a>
     <a class="card" href="discoveries.html?view=stories" data-view="stories">
@@ -622,9 +624,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
 </main>
 
 <main id="view-numbers" hidden>
-  <h1>By the numbers</h1>
-  <p class="sub" id="num-sub"></p>
-  <div class="factcard" id="num-fact" hidden></div>
+  <h1 class="sronly">By the numbers</h1>
   <div class="chooserrow"><button type="button" class="charrow" id="num-prev" aria-label="Previous chart">&lsaquo;</button><div class="chooser" id="num-chooser" role="group" aria-label="Choose a chart"></div><button type="button" class="charrow" id="num-next" aria-label="Next chart">&rsaquo;</button></div>
   <div id="num-body"></div>
   <div class="foot">
@@ -838,7 +838,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     var wantBook = state.book; state.book = null;
     var S = shelf.list;
     var ys = S.map(function (x) { return x.y; });
-    document.getElementById('st-count').textContent = S.length + (S.length === 1 ? ' story' : ' stories') + selIn() + (S.length ? ', ' + Math.min.apply(null, ys) + ' to ' + Math.max.apply(null, ys) + '. Tap a book to read it.' : '.');
+    document.getElementById('st-count').textContent = S.length + (S.length === 1 ? ' family story' : ' family stories') + selIn();
     // Sort the shelf: the same books grouped another way, each group behind a divider card. The data is already oldest first.
     var sort = SORTS[state.sort] ? state.sort : 'time', key = SORTS[sort][1], order = [], groups = {};
     S.forEach(function (x) { var k = key(x, S); if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(x); });
@@ -1618,10 +1618,11 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     return h + '</div></section>';
   }
 
+  function renderFact() {   // the fun-fact card on the Discoveries front page
+    factList = facts(pick()); if (state.factFor !== state.branch) { state.fact = 0; state.factFor = state.branch; } showFact();
+  }
   function renderNumbers() {
     var P = pick();
-    document.getElementById('num-sub').textContent = 'Charts to play with, for ' + selWhere() + '. Pick one, and switch branches on and off.';
-    factList = facts(P); if (state.factFor !== state.branch) { state.fact = 0; state.factFor = state.branch; } showFact();
     showChart(false);
     var noB = P.length - P.filter(function (p) { return p.b; }).length;
     document.getElementById('num-missing').innerHTML = '<b>What is not counted.</b> Living people are left out, and ' + noB + ' of these ' + P.length + ' ancestors have no birth year yet, so they cannot appear in charts that need one.';
@@ -1641,6 +1642,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     Object.keys(VIEWS).concat('cards').forEach(function (v) { document.getElementById('view-' + v).hidden = v !== state.view; });
     Array.prototype.forEach.call(document.querySelectorAll('#switch .site-tab'), function (a) { var on = a.getAttribute('data-view') === state.view; a.classList.toggle('is-current', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     renderPills();
+    if (!VIEWS[state.view]) renderFact();
     document.title = inside ? VIEWS[state.view][0] + ': Family Discoveries' : 'Family Discoveries';
     if (inside) {
       VIEWS[state.view][1]();
@@ -1662,7 +1664,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     var back = e.target.closest('#back');
     if (back && state.view !== 'cards') { e.preventDefault(); state.branch = 'all'; go('cards', true); return; }
     var pill = e.target.closest('.pill');
-    if (pill) { toggleBranch(pill.getAttribute('data-b')); history.replaceState(null, '', url()); renderPills(); if (VIEWS[state.view]) VIEWS[state.view][1](); return; }
+    if (pill) { toggleBranch(pill.getAttribute('data-b')); history.replaceState(null, '', url()); renderPills(); if (VIEWS[state.view]) VIEWS[state.view][1](); else renderFact(); return; }
     var book = e.target.closest('.book');
     if (book) { openBook(+book.getAttribute('data-book')); return; }
     if (e.target.closest('[data-close-book]')) { closeBook(true); return; }
@@ -1686,7 +1688,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     var sb = e.target.closest('[data-set-branch]');
     if (sb) { toggleBranch(sb.getAttribute('data-set-branch')); history.replaceState(null, '', url()); renderPills(); renderNumbers(); return; }
     var so = e.target.closest('[data-set-only]');
-    if (so) { state.branch = so.getAttribute('data-set-only'); history.replaceState(null, '', url()); renderPills(); if (VIEWS[state.view]) VIEWS[state.view][1](); return; }
+    if (so) { state.branch = so.getAttribute('data-set-only'); history.replaceState(null, '', url()); renderPills(); if (VIEWS[state.view]) VIEWS[state.view][1](); else renderFact(); return; }
     var zm = e.target.closest('[data-zmode]');
     if (zm) { state.zmode = zm.getAttribute('data-zmode'); state.zsign = null; showChart(true); return; }
     var zs = e.target.closest('[data-zsign]');
