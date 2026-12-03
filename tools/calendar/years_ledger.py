@@ -4,7 +4,7 @@ template inside tools/build_calendar.py.   python3 -I tools/calendar/years_ledge
 import sys
 src, dst = sys.argv[1], sys.argv[2]
 s = open(src, encoding='utf-8').read()
-if 'class="ledger"' in s:
+if 'function yearGroups' in s:
     sys.exit('Already has the ledger.')
 a = s.find('function renderYears() {'); b = s.find("state.view = /[?&]view=years/", a)
 css_at = '  .yjump { display:flex;'
@@ -44,14 +44,17 @@ function renderYears() {
     + `<span class="seg ylay" role="group" aria-label="Layout"><button class="segb ${lanes ? '' : 'on'}" data-lay="list">One list</button><button class="segb ${lanes ? 'on' : ''}" data-lay="lanes">Side by side</button></span>`;
   sub.querySelectorAll('[data-lay]').forEach((b) => b.addEventListener('click', () => { state.lanes = b.dataset.lay === 'lanes'; renderYears(); }));
   document.getElementById('years').classList.toggle('lanes-on', lanes);
-  const groups = yearGroups(all), keys = Object.keys(BR);
-  let h = lanes ? `<div class="lanehead">${keys.map((k) => `<span style="--c:${BR[k][1]}"><i></i>${BR[k][0]}</span>`).join('')}</div>` : '';
+  const groups = yearGroups(all), allKeys = Object.keys(BR), keys = allKeys.filter((k) => !state.sel.size || state.sel.has(k));
+  // where each branch's own events begin, so a late-starting branch is one tap away and not a long scroll
+  const starts = keys.map((k) => { const e = all.find((x) => x.b === k); const g = e && groups.find((gr) => e.y >= gr.from && e.y < gr.to); return e ? [k, e.y, g.id] : null; }).filter(Boolean);
+  let h = lanes ? `<div class="lanehead" style="grid-template-columns:repeat(${keys.length}, minmax(0,1fr))">${keys.map((k) => { const st = starts.find((x) => x[0] === k); return `<button type="button" style="--c:${BR[k][1]}" ${st ? `data-go="${st[2]}"` : 'disabled'} title="Go to where the ${BR[k][0]} events begin"><i></i>${BR[k][0]}${st ? `<small>from ${st[1]} &darr;</small>` : ''}</button>`; }).join('')}</div>`
+    : (starts.length > 1 ? `<div class="ystarts"><span>Go to the first</span>${starts.map((st) => `<button type="button" style="--c:${BR[st[0]][1]}" data-go="${st[2]}"><i></i>${BR[st[0]][0]} ${st[1]}</button>`).join('')}</div>` : '');
   groups.forEach((g) => {
     if (!g.list.length) return;
     h += `<h2 class="decade" id="${g.id}">${g.label}<span>${g.list.length} ${g.list.length === 1 ? 'event' : 'events'}</span></h2>`;
     if (lanes) {
       // one column for each branch, so the same years can be read across the family
-      h += '<div class="lanes">' + keys.map((k) => { let prev = null; const mine = g.list.filter((e) => e.b === k);
+      h += `<div class="lanes" style="grid-template-columns:repeat(${keys.length}, minmax(0,1fr))">` + keys.map((k) => { let prev = null; const mine = g.list.filter((e) => e.b === k);
         return `<div class="ledger${mine.length ? '' : ' none'}">${mine.map((e) => { const r = yearRow(e, prev); prev = e.y; return r; }).join('')}</div>`; }).join('') + '</div>';
       const rest = g.list.filter((e) => !BR[e.b]);
       if (rest.length) { let prev = null; h += '<div class="ledger" style="margin-top:8px">' + rest.map((e) => { const r = yearRow(e, prev); prev = e.y; return r; }).join('') + '</div>'; }
@@ -61,6 +64,7 @@ function renderYears() {
     }
   });
   document.getElementById('yrs-list').innerHTML = h;
+  document.querySelectorAll('#yrs-list [data-go]').forEach((b) => b.addEventListener('click', () => document.getElementById(b.dataset.go).scrollIntoView({ behavior: 'smooth', block: 'start' })));
   // the strip: one bar per decade (or per joined group), coloured by branch; tap a bar to go there
   const j = document.getElementById('yrs-jump');
   j.className = 'ystrip';
@@ -69,7 +73,7 @@ function renderYears() {
   let max = 1; groups.forEach((g) => { if (!g.merged && g.list.length > max) max = g.list.length; });
   j.innerHTML = groups.map((g, n) => {
     const list = g.list;
-    const segs = keys.map((k) => { const c = list.filter((e) => e.b === k).length; return c ? `<span style="flex:${c};background:${BR[k][1]}"></span>` : ''; }).join('')
+    const segs = allKeys.map((k) => { const c = list.filter((e) => e.b === k).length; return c ? `<span style="flex:${c};background:${BR[k][1]}"></span>` : ''; }).join('')
       + (list.some((e) => !BR[e.b]) ? `<span style="flex:${list.filter((e) => !BR[e.b]).length};background:#8A918C"></span>` : '');
     const lastOne = n === groups.length - 1;
     return `<button type="button" class="yb${g.merged ? ' merged' : ''}${n && groups[n - 1].merged ? ' am' : ''}" data-g="${g.id}" ${list.length ? '' : 'disabled'} title="${g.label}: ${list.length} ${list.length === 1 ? 'event' : 'events'}" aria-label="${g.label}, ${list.length} events"><span class="col" style="height:${list.length ? Math.max(6, Math.min(100, Math.round(list.length / max * 100))) : 0}%">${segs}</span>${g.short ? `<em${lastOne && g.merged ? ' style="left:auto;right:0"' : ''}>${g.short}</em>` : ''}</button>`;
@@ -99,7 +103,7 @@ CSS = '''  /* Year by year: decade bars on top (they stay in view), a compact le
   #yrs-list h2.decade span { font:500 12px Inter,sans-serif; color:var(--muted); letter-spacing:0; }
   .ledger { border:1px solid var(--hair); border-radius:12px; background:#fff; overflow:hidden; }
   .yr + .yr { border-top:1px solid #F0ECE3; }
-  .yr > summary { list-style:none; display:grid; grid-template-columns:50px 104px minmax(0,1fr); align-items:baseline; gap:0 10px; padding:9px 14px 9px 10px; border-left:5px solid var(--c); cursor:pointer; }
+  .yr > summary { list-style:none; display:grid; grid-template-columns:50px 104px minmax(0,1fr); align-items:baseline; gap:0 10px; padding:6px 14px 6px 10px; border-left:5px solid var(--c); cursor:pointer; }
   .yr > summary::-webkit-details-marker { display:none; }
   .yr > summary:hover, .yr[open] > summary { background:#FAF8F4; }
   .yr .y { font:700 15px/1.3 'Playfair Display',Georgia,serif; font-variant-numeric:tabular-nums; }
@@ -118,12 +122,17 @@ CSS = '''  /* Year by year: decade bars on top (they stay in view), a compact le
   #years.lanes-on { max-width:1320px; }
   .lanehead, .lanes { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; }
   .lanehead { position:sticky; top:92px; z-index:5; padding:8px 0; background:var(--parch); border-bottom:1px solid var(--hair); }
-  .lanehead span { display:flex; align-items:center; gap:7px; font:600 13px Inter,sans-serif; }
+  .lanehead button, .ystarts button { display:flex; align-items:center; gap:7px; padding:0; border:0; background:transparent; font:600 13px Inter,sans-serif; color:var(--ink); cursor:pointer; text-align:left; }
+  .lanehead small { font:500 11.5px Inter,sans-serif; color:var(--muted); }
+  .lanehead button:hover small, .ystarts button:hover { text-decoration:underline; text-underline-offset:3px; }
+  .ystarts { display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; padding:10px 2px 0; font:500 12px Inter,sans-serif; color:var(--muted); }
+  .ystarts button { font-size:12.5px; }
+  .ystarts i { width:9px; height:9px; border-radius:999px; background:var(--c); }
   .lanehead i { width:9px; height:9px; border-radius:999px; background:var(--c); }
   #years.lanes-on #yrs-list h2.decade { scroll-margin-top:140px; }
   .lanes { align-items:start; }
   .lanes .ledger.none { border-style:dashed; background:transparent; min-height:38px; }
-  .lanes .yr > summary { grid-template-columns:40px minmax(0,1fr); padding:8px 10px 8px 8px; }
+  .lanes .yr > summary { grid-template-columns:40px minmax(0,1fr); padding:6px 10px 6px 8px; }
   .lanes .yr .t, .lanes .yr .w { grid-column:2; }
   .lanes .yr .w i { display:block; margin-left:0; }
   .lanes .yr > .ev { margin:0 8px 8px 10px; padding:10px 12px; }
