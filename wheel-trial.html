@@ -2484,7 +2484,7 @@
         #wh-bar #wh-country-row #legend-items::-webkit-scrollbar { display:none; }
         .cty-arr { flex:none; height:30px; padding:0 10px; border:1px solid #DDD6C8; border-radius:999px; background:#fff; font:600 12px/1 Inter,system-ui,sans-serif; color:#1E2421; cursor:pointer; white-space:nowrap; }
         .cty-arr[hidden] { display:none; }
-        @media (max-width:860px) { #wh-row2 { flex-wrap:wrap; } #wh-keys { order:9; flex:0 0 100%; } }
+        
         #wh-bar #wh-lens-row, #wh-bar #wh-keys #wh-country-row.is-shown { margin-top:0; padding-top:0; border-top:0; height:34px; box-sizing:content-box; display:flex; align-items:center; flex-wrap:nowrap; gap:14px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; }
         #wh-lens-row::-webkit-scrollbar, #wh-bar #wh-country-row::-webkit-scrollbar { display:none; }
         #wh-bar #wh-country-row.is-shown .tlb-label { padding-top:0; }
@@ -2516,9 +2516,10 @@
       box.innerHTML = `<button type="button" class="arr" id="lens-prev" aria-label="Previous colouring" title="Previous colouring">&lsaquo;</button><button type="button" id="lens-btn" aria-haspopup="true" aria-expanded="false"><span></span></button><button type="button" class="arr" id="lens-next" aria-label="Next colouring" title="Next colouring">&rsaquo;</button>
         <div id="lens-panel" hidden><div class="top">${opts.filter((o) => !o.group).map(item).join('')}</div>${groups.map((g) => `<div><h4>${g}</h4>${opts.filter((o) => o.group === g).map(item).join('')}</div>`).join('')}</div>`;
       (sel.closest('label') || sel).remove();
-      // Row 2: the key on the left, the colour menu on the right, under the fan / wheel switch
+      // Row 1 keeps the controls together: Depth, Colour by, then the fan / wheel switch. Row 2 is the key, full width.
       const row2 = document.createElement('div'), keys = document.createElement('div');
-      row2.id = 'wh-row2'; keys.id = 'wh-keys'; row2.append(keys, box);
+      row2.id = 'wh-row2'; keys.id = 'wh-keys'; row2.append(keys);
+      const right = document.querySelector('#wh-bar .tlb-right'); right.insertBefore(box, right.firstChild);
       document.getElementById('wh-bar').appendChild(row2);
       const crow = document.getElementById('wh-country-row');
       if (crow) {
@@ -2550,7 +2551,7 @@
       const gen = document.getElementById('gen-select'), gbox = gen && gen.closest('.whb-box');
       if (gbox) {
         const wrap = document.createElement('span'); wrap.className = 'lens-pick';
-        row2.insertBefore(wrap, box);
+        right.insertBefore(wrap, box);
         const arrow = (d, label, ch) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'arr'; b.title = label; b.setAttribute('aria-label', label); b.innerHTML = ch;
           b.addEventListener('click', () => { const i = gen.selectedIndex + d; if (i < 0 || i >= gen.options.length) return; gen.selectedIndex = i; gen.dispatchEvent(new Event('change', { bubbles: true })); }); return b; };
         wrap.append(arrow(-1, 'Fewer generations', '&lsaquo;'), gbox, arrow(1, 'More generations', '&rsaquo;'));
