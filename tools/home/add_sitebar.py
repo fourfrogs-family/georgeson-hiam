@@ -43,7 +43,6 @@ CSS = """
   .quick { justify-content: center; }
 """
 BAR = """<div class="sitebar">
-  <a class="brand" href="index.html">Family Ancestry Archive</a>
   <div class="fam" aria-label="Go to one side of the family">__FAM__</div>
   <nav class="site-nav" aria-label="Sections">
     <a href="wheel.html" class="site-tab">Wheel</a>
