@@ -379,6 +379,13 @@
   .pgturn.fwd { left:50%; transform-origin:left center; } .pgturn.fwd.go { transform:rotateY(-180deg); opacity:0; }
   .pgturn.back { left:0; transform-origin:right center; } .pgturn.back.go { transform:rotateY(180deg); opacity:0; }
   .pgturn.full { width:100%; left:0; }
+  .pgturn.riff { transition:transform .55s cubic-bezier(.35,.1,.35,1), opacity .14s ease; box-shadow:-2px 0 6px rgba(60,40,20,.18); }
+  .pgturn.riff:nth-of-type(even) { background:linear-gradient(90deg, #EFE6D2, #FBF6EA 55%, #EAE0CA); }
+  .openbook.riffling > .page, .openbook.riffling > .pic, .openbook.riffling > .bar2 { opacity:0; }
+  .openbook > .page, .openbook > .pic, .openbook > .bar2 { transition:opacity .35s ease; }
+  /* the page block: thin lines down the right and along the bottom, so the book has thickness */
+  #bookstage .openbook { background-image:repeating-linear-gradient(90deg, transparent 0 1px, rgba(150,130,100,.28) 1px 2px), repeating-linear-gradient(0deg, transparent 0 1px, rgba(150,130,100,.28) 1px 2px);
+    background-size:7px 100%, 100% 5px; background-position:right top, left bottom; background-repeat:no-repeat; }
   .pgturn.full.fwd { transform-origin:left center; } .pgturn.full.back { transform-origin:right center; }
   /* Previous and Next sit either side of the open book, like the edges of the pages. */
   .turnpg { position:absolute; top:50%; z-index:2; transform:translateY(-50%); display:flex; flex-direction:column; align-items:center; gap:6px; padding:0; border:0; background:none; color:#FBF3DF; cursor:pointer; }
@@ -1076,9 +1083,8 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       '<div class="bar2"><button type="button" class="btn" data-close-book>&larr; Put it back on the shelf</button></div>' +
       '<div class="page"><h3 tabindex="-1">' + esc(x.t) + '</h3>' +
       (x.pl ? '<div class="where">' + PIN + '<span>' + esc(x.pl) + '</span></div>' : '') + '<p>' + esc(x.d) + '</p><div class="pfoot k">' + esc(x.y) + ' &middot; ' + esc(BRNAME[x.b]) + ' branch</div></div>' +
-      (x.f ? '<div class="pic">' + x.f.map(function (f, n) { return '<div class="cap"><b>' + esc(f.t) + '</b></div>' +
-        '<button type="button" class="open" data-view-pic="' + n + '" aria-label="' + esc('Open in the viewer: ' + f.t) + '"><img alt="' + esc(f.t) + '" src="' + src(f.f) + '"></button>'; }).join('') +
-        '<div class="pfoot">' + x.f.map(function (f) { return esc([f.k, f.kd].filter(Boolean).concat(['tap the picture to open it']).join(' \u00B7 ')); }).join('<br>') + '</div></div>'
+      (x.f ? '<div class="pic">' + x.f.map(function (f, n) { return '<button type="button" class="open" data-view-pic="' + n + '" aria-label="' + esc('Open in the viewer: ' + f.t) + '"><img alt="' + esc(f.t) + '" src="' + src(f.f) + '"></button>'; }).join('') +
+        '<div class="pfoot">' + x.f.map(function (f) { return esc([f.t, f.k, f.kd].filter(Boolean).join(' \u00B7 ')); }).join('<br>') + '</div></div>'
         // A story with no picture still opens as two pages: the right-hand page shows the year and asks for a picture.
         : '<div class="pic blank"><div class="by">' + esc(x.y) + '</div><p>No picture goes with this story yet.</p><a class="btn" href="share.html">Share a photo or document</a></div>');
     // The book comes off the shelf: it flies from its place to the middle of the screen, then its cover swings open.
@@ -1097,6 +1103,16 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       el.getBoundingClientRect();   // start from the spine
       el.classList.add('fly'); el.style.transform = '';
       setTimeout(function () { if (el.isConnected) el.classList.add('opened'); }, 450);
+      // then a handful of pages riffle over from right to left, and the story's page is there underneath
+      el.classList.add('riffling');
+      var phone = window.innerWidth <= 640;
+      for (var q = 0; q < 6; q++) (function (q) {
+        var sh = document.createElement('div'); sh.className = 'pgturn fwd riff' + (phone ? ' full' : ''); sh.setAttribute('aria-hidden', 'true');
+        sh.style.transitionDelay = (q * 0.11) + 's, ' + (q * 0.11 + 0.42) + 's'; el.appendChild(sh);
+        setTimeout(function () { if (sh.isConnected) sh.classList.add('go'); }, 980);
+        setTimeout(function () { sh.remove(); }, 980 + q * 110 + 700);
+      })(q);
+      setTimeout(function () { el.classList.remove('riffling'); }, 980 + 5 * 110 + 380);
       setTimeout(function () { var c = el.querySelector('.cover'); if (c) c.remove(); }, 1500);
     }
     if (!quiet) el.querySelector('h3').focus({ preventScroll: true });
