@@ -2371,7 +2371,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       { key: 'stories', group: 'lives', label: 'Family stories', note: 'How many family stories each ancestor appears in.',
         bands: [['In 3 or more stories', '#7A5606'], ['In 2', '#B8860B'], ['In 1', '#E0C272'], ['No story yet', '#E9E4DA']],
         band: (p) => { const n = (STORY_PEOPLE[p.pid] || []).length; return n >= 3 ? 0 : n === 2 ? 1 : n === 1 ? 2 : 3; } },
-      { key: 'proof', group: 'research', label: 'Proof', note: 'How sure the link to today\'s family is.',
+      { key: 'proof', group: 'research', quiet: -1, label: 'Proof', note: 'How sure the link to today\'s family is.',
         bands: [['Proven by records', '#3F6B57'], ['Probable', '#DDBB5C'], ['Working theory', '#D58A5A'], ['Educated guess', '#B5544A']],
         band: (p) => ({ 'Probable': 1, 'Working Theory': 2, 'Educated Guess': 3 })[p.uncertainty] || 0 },
       { key: 'twice', group: 'research', label: 'Twice in the tree', note: 'The family descends from these ancestors by two different lines, so they fill two places on the wheel.',
@@ -2436,6 +2436,17 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
           state.lensYear = pick;
         }
     }
+    // Rule (owner, 2 Dec 2026): if nothing is lit at the depth showing, open the wheel out to the generation that shows everyone who is.
+    // The last band of a colouring is its quiet one ("Once", "No story yet", "Not known"); a colouring with no quiet band sets quiet: -1.
+    function lensDepthFix() {
+      const l = lensOf(); if (!l || typeof shownGen !== 'function') return;
+      const quiet = l.quiet !== undefined ? l.quiet : l.bands.length - 1;
+      const lit = LENS_PEOPLE().filter((p) => l.band(p) !== quiet);
+      if (!lit.length || lit.some((p) => p.gen <= shownGen())) return;
+      const need = Math.max(...lit.map((p) => p.gen)), g = document.getElementById('gen-select'); if (!g) return;
+      const vals = [...g.options].map((o) => +o.value), pick = vals.find((v) => v >= need) || Math.max(...vals);
+      if (pick > +g.value) { g.value = String(pick); g.dispatchEvent(new Event('change', { bubbles: true })); }
+    }
     function lensKey() {
       let row = document.getElementById('wh-lens-row');
       if (!row) { row = document.createElement('div'); row.id = 'wh-lens-row'; row.className = 'tlb-row'; (document.getElementById('wh-keys') || document.getElementById('wh-bar')).appendChild(row); }
@@ -2493,6 +2504,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       const base = lens ? 'branch' : v;          // under a lens the branch pills keep working as usual
       if (state.colorMode !== base) document.getElementById('color-' + base).click();   // redraws the wheel
       else { renderLegend(); renderChart(); }
+      lensDepthFix();
       lensKey(); lensMenuPaint();
     }
     function lensMenuPaint() {
