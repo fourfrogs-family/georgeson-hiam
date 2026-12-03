@@ -297,13 +297,14 @@
   .xspeed button[aria-pressed="true"] { background:var(--ink); border-color:var(--ink); color:#fff; }
   .xnote { margin:12px 0 8px; font:400 15px/1.55 Inter,sans-serif; color:#3C4540; }
   #x-key { margin-top:14px; }
-  .keyrow { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; padding-bottom:2px; }
-  .keyrow::-webkit-scrollbar { display:none; }
-  .keyrow button { flex:1 0 78px; min-width:78px; padding:8px 4px 7px; border:1px solid var(--hair); border-radius:12px; background:#fff; cursor:pointer; text-align:center; font:700 11px/1.25 Inter,sans-serif; color:var(--ink); }
+  .keyrow { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:6px; }
+  .keyrow button { position:relative; min-width:0; padding:8px 3px 7px; overflow-wrap:anywhere; border:1px solid var(--hair); border-radius:12px; background:#fff; cursor:pointer; text-align:center; font:700 11px/1.25 Inter,sans-serif; color:var(--ink); }
   .keyrow button svg { display:block; margin:0 auto 3px; }
   .keyrow button small { display:block; font:500 10px/1.3 Inter,sans-serif; color:var(--muted); }
   .keyrow button[aria-pressed="true"] { border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink); }
   .keyrow button.none { opacity:.4; }
+  .keyrow button .ct { position:absolute; top:5px; right:5px; min-width:18px; height:18px; padding:0 5px; border-radius:999px; background:var(--ink); color:#fff; font:700 11px/18px Inter,sans-serif; }
+  @media (max-width:640px){ .keyrow button { font-size:10px; padding:8px 1px 6px; } .keyrow button svg { width:36px; height:26px; } .keyrow button small { font-size:9px; } .keyrow button .ct { top:3px; right:3px; min-width:16px; height:16px; line-height:16px; font-size:10px; padding:0 4px; } }
   .keycard { margin-top:8px; padding:12px 14px; border:1px solid var(--hair); border-left:6px solid #545E58; border-radius:12px; background:#fff; font:400 14px/1.5 Inter,sans-serif; }
   .keycard b { font-weight:700; }
   .keycard .fam { margin-top:8px; }
@@ -473,7 +474,7 @@
         <div class="xnow"><b id="x-year"></b><p id="x-era"></p></div>
       </div>
       <div id="x-key">
-        <p class="next" style="margin:0 0 8px">The ships: tap one</p>
+        <p class="next" style="margin:0 0 8px">The ships, and how many crossings were probably made in each. Tap one.</p>
         <div class="keyrow" id="x-keyrow" role="group" aria-label="Kinds of ship"></div>
         <div class="keycard" id="x-keycard" hidden></div>
       </div>
@@ -956,7 +957,7 @@
     var row = document.getElementById('x-keyrow'); if (!row) return;
     row.innerHTML = SHIPKEY.map(function (k) {
       var n = race.list.filter(function (c) { return c.ship.k === k[0]; }).length;
-      return '<button type="button" data-ship="' + k[0] + '" aria-pressed="' + (race.key === k[0]) + '"' + (n ? '' : ' class="none"') + '><svg viewBox="0 0 48 34" width="44" height="31" style="--c:#545E58" aria-hidden="true"><use href="#b-' + k[0] + '"/></svg>' + k[1] + '<small>' + k[2] + '</small></button>';
+      return '<button type="button" data-ship="' + k[0] + '" aria-pressed="' + (race.key === k[0]) + '"' + (n ? '' : ' class="none"') + ' aria-label="' + esc(k[1] + ', ' + k[2] + ': ' + n + (n === 1 ? ' crossing' : ' crossings')) + '">' + (n ? '<span class="ct">' + n + '</span>' : '') + '<svg viewBox="0 0 48 34" width="44" height="31" style="--c:#545E58" aria-hidden="true"><use href="#b-' + k[0] + '"/></svg>' + k[1] + '<small>' + k[2] + '</small></button>';
     }).join('');
     showShipKey(race.key || null);
   }
@@ -1114,7 +1115,7 @@
      the words for it on the right. (The same list could feed a "fact of the day" on the home page.) */
   var factList = [];
   function facts(P) {
-    var out = [], L = lives(P), add = function (n, text, pre) { out.push({ n: n, t: text, pre: pre || '' }); };
+    var out = [], L = lives(P), add = function (n, text, pre, year) { out.push({ n: n, t: text, pre: pre || '', year: !!year }); };
     add(P.length, 'ancestors on the Wheel' + selIn() + '.');
     var women = P.filter(function (p) { return p.s === 'F' && p.f; }), cnt = {}; women.forEach(function (p) { cnt[p.f] = (cnt[p.f] || 0) + 1; });
     var top = Object.keys(cnt).sort(function (a, b) { return cnt[b] - cnt[a]; })[0];
@@ -1133,11 +1134,63 @@
     if (ck.length > 1) { add(ck.length, 'countries on the Wheel' + selIn() + '.'); add(cc[ck[0]], 'ancestors lived in ' + esc(ck[0]) + ', more than in any other country.'); }
     var gens = P.reduce(function (m, p) { return Math.max(m, p.g || 0); }, 0); if (gens) add(gens, 'generations deep: that is how far back the Wheel goes' + selIn() + '.');
     var wb = P.filter(function (p) { return p.b && p.b.q !== 'a' && p.b.q !== 'b'; }).sort(function (a, b) { return a.b.y - b.b.y; })[0];
-    if (wb) add(wb.b.y, 'is the earliest birth year on the Wheel: ' + link(wb) + '.', wb.b.q === 'c' ? 'about' : '');
+    if (wb) add(wb.b.y, 'is the earliest birth year on the Wheel: ' + link(wb) + '.', wb.b.q === 'c' ? 'about' : '', true);
     var St = (window.DISCOVERY_STORIES || []).filter(function (x) { return has(x.b); });
     if (St.length) add(St.length, 'family stories on the <a href="discoveries.html?view=stories" data-view="stories">Story shelf</a>. The oldest is from ' + St[0].y + '.');
     var old = L.slice().sort(function (a, b) { return b.a - a.a; })[0];
     if (old) add(old.a, 'birthdays for ' + link(old.p) + ', more than anyone else on the Wheel.', old.p.b.q === 'c' || old.p.d.q === 'c' ? 'about' : '');
+
+    /* --- the playful ones; these go to the front of the list --- */
+    var fun = [], f = function (n, text, pre, year) { fun.push({ n: n, t: text, pre: pre || '', year: !!year }); };
+    var EV = (window.FAMILY_EVENTS || []).filter(function (e) { return e.m && e.d && has(e.b); });
+    var who = function (e) { return e.p.map(function (q) { return q[1] ? '<a href="wheel.html?person=' + esc(q[1]) + '">' + esc(q[0]) + '</a>' : esc(q[0]); }).join(' and '); };
+    // birthdays shared on the Wheel
+    var bd = {}; P.forEach(function (p) { if (p.b && p.b.m && p.b.d && p.b.q !== 'c') (bd[p.b.m + '-' + p.b.d] = bd[p.b.m + '-' + p.b.d] || []).push(p); });
+    var shared = Object.keys(bd).filter(function (k) { return bd[k].length > 1; }).sort(function (a, b) { return bd[b].length - bd[a].length; });
+    if (shared.length) { var g = bd[shared[0]], md = shared[0].split('-'); f(g.length, 'ancestors share a birthday, ' + md[1] + ' ' + MN[md[0] - 1] + ': ' + g.map(link).join(', ').replace(/, ([^,]*)$/, ' and $1') + '.'); }
+    if (shared.length > 1) f(shared.length, 'different birthdays on the Wheel are shared by two or more ancestors.');
+    var leap = P.filter(function (p) { return p.b && p.b.m === 2 && p.b.d === 29; })[0];
+    if (leap) f(29, 'February: a leap-day birthday for ' + link(leap) + ', born in ' + leap.b.y + '.');
+    [[1, 1, 'New Year’s Day'], [12, 25, 'Christmas Day'], [12, 24, 'Christmas Eve'], [2, 14, 'Valentine’s Day'], [7, 4, 'the Fourth of July'], [10, 31, 'Halloween']].forEach(function (h) {
+      var L2 = EV.filter(function (e) { return e.m === h[0] && e.d === h[1] && (e.e === 'Birth' || e.e === 'Marriage') && e.y; }).sort(function (a, b) { return a.y - b.y; });
+      if (L2.length) f(L2[0].y, 'had a ' + (L2[0].e === 'Birth' ? 'birth' : 'wedding') + ' on ' + h[2] + ': ' + who(L2[0]) + '.' + (L2.length > 1 ? ' ' + (L2.length - 1) + ' more family ' + (L2.length === 2 ? 'event falls' : 'events fall') + ' on that day.' : ''), '', true);
+    });
+    var bm = [0,0,0,0,0,0,0,0,0,0,0,0]; P.forEach(function (p) { if (p.b && p.b.m) bm[p.b.m - 1]++; });
+    var bmx = Math.max.apply(null, bm); if (bmx > 2 && bm.filter(function (v) { return v === bmx; }).length === 1) f(bmx, 'ancestors have a birthday in ' + MN[bm.indexOf(bmx)] + ', the busiest month for cake.');
+    var men = {}; P.forEach(function (p) { if (p.s === 'M' && p.f) men[p.f] = (men[p.f] || 0) + 1; });
+    var mk = Object.keys(men).sort(function (a, b) { return men[b] - men[a] || a.localeCompare(b); });
+    if (mk.length && men[mk[0]] >= 3) { var tie = mk.filter(function (n) { return men[n] === men[mk[0]]; }); f(men[mk[0]], 'men named ' + tie.slice(0, 3).map(esc).join(tie.length > 2 ? ', ' : ' and ') + (tie.length > 1 ? ' each' : '') + ': the favourite name for a son.'); }
+    var dat = P.filter(function (p) { return /d[ao]tter\b/i.test(p.n); }).length;
+    if (dat >= 3) f(dat, 'women whose last name ends in “datter” or “dotter”. It means “daughter of”: they were named for their fathers.');
+    var letters = function (p) { return p.n.replace(/\([^)]*\)|"[^"]*"/g, '').replace(/[^A-Za-z\u00C0-\u024F]/g, '').length; };
+    var longest = P.slice().sort(function (a, b) { return letters(b) - letters(a); })[0];
+    if (longest) f(letters(longest), 'letters in the longest name on the Wheel: ' + link(longest) + '.');
+    var cen = {}; P.forEach(function (p) { if (p.b && p.b.q !== 'a' && p.b.q !== 'b') { var c = Math.floor(p.b.y / 100) * 100; cen[c] = (cen[c] || 0) + 1; } });
+    var ck2 = Object.keys(cen).sort(function (a, b) { return cen[b] - cen[a]; }); if (ck2.length > 1) f(cen[ck2[0]], 'ancestors were born in the ' + ck2[0] + 's, more than in any other century.');
+    var dec = {}; E.forEach(function (p) { var d = Math.floor(p.em / 10) * 10; dec[d] = (dec[d] || 0) + 1; });
+    var dk = Object.keys(dec).sort(function (a, b) { return dec[b] - dec[a]; }); if (dk.length > 1 && dec[dk[0]] > 2) f(dec[dk[0]], 'ancestors left for America in the ' + dk[0] + 's, the busiest decade for packing a trunk.');
+    var teens = EA.filter(function (x) { return x.a.n >= 13 && x.a.n <= 19; }); if (teens.length) f(teens.length, (teens.length === 1 ? 'ancestor crossed the ocean as a teenager: ' : 'ancestors crossed the ocean as teenagers, among them ') + link(teens[0].p) + '.');
+    var X = (window.DISCOVERY_CROSSINGS || []).filter(function (c) { return has(c.b); });
+    if (X.length > 2) {
+      f(X.length, 'boats on the <a href="discoveries.html?view=crossings" data-view="crossings">Crossings</a> page, one for every family that sailed.');
+      var gap = 0, ga = 0, gb = 0; for (var q = 1; q < X.length; q++) if (X[q].yL - X[q - 1].yL > gap) { gap = X[q].yL - X[q - 1].yL; ga = X[q - 1].yL; gb = X[q].yL; }
+      if (gap > 20) f(gap, 'years with nobody at sea, between the crossings of ' + ga + ' and ' + gb + '.');
+      var named = X.filter(function (c) { return c.ship.n; }).length; if (named) f(named, (named === 1 ? 'ship' : 'ships') + ' we know by name. Every other boat on the Crossings page is an educated guess.');
+    }
+    if (St.length > 3) {
+      var sy = {}; St.forEach(function (x) { sy[x.y] = (sy[x.y] || 0) + 1; }); var syk = Object.keys(sy).sort(function (a, b) { return sy[b] - sy[a]; });
+      if (sy[syk[0]] > 1) f(sy[syk[0]], 'family stories come from ' + syk[0] + ' alone, the busiest year on the Story shelf.');
+      f(St[St.length - 1].y - St[0].y, 'years of storytelling on the shelf, from ' + St[0].y + ' to ' + St[St.length - 1].y + '.');
+    }
+    if (EV.length > 20) {
+      f(EV.length, 'dated family events on the <a href="calendar.html">Calendar</a>: births, weddings and more.');
+      var day = {}; EV.forEach(function (e) { day[e.m + '-' + e.d] = (day[e.m + '-' + e.d] || 0) + 1; }); var dyk = Object.keys(day).sort(function (a, b) { return day[b] - day[a]; }), dd = dyk[0].split('-');
+      if (day[dyk[0]] >= 3) f(day[dyk[0]], 'family events share one date, ' + dd[1] + ' ' + MN[dd[0] - 1] + ': the busiest day on the <a href="calendar.html?d=' + dd[0] + '-' + dd[1] + '">Calendar</a>.');
+    }
+    var gens2 = P.reduce(function (m, p) { return Math.max(m, p.g || 0); }, 0); if (gens2 > 5) f(gens2 - 3, '“greats” in front of “grandparents” for the farthest ancestors we can name.');
+    var fw = EV.filter(function (e) { return e.e === 'Marriage' && e.y; }).sort(function (a, b) { return a.y - b.y; })[0];
+    if (fw) f(fw.y, 'is the earliest wedding we can put a date on: ' + who(fw) + ', ' + fw.d + ' ' + MN[fw.m - 1] + '.', '', true);
+    out = fun.concat(out);
     return out;
   }
   function reels(n, plainYear) {
@@ -1149,12 +1202,14 @@
     });
     return '<span class="slot" role="img" aria-label="' + txt + '">' + h + '</span>';
   }
+  /* The eyebrow counts down how many facts are left. After the last one the number rolls to zero and says so;
+     the next press starts again. New facts are added at the front of the list, so a returning visitor meets them first. */
   function showFact() {
     var box = document.getElementById('num-fact'); if (!box) return;
     if (!factList.length) { box.hidden = true; return; }
-    var i = (state.fact || 0) % factList.length, f = factList[i];
+    var n = factList.length, i = (state.fact || 0) % (n + 1), done = i === n, f = done ? { n: 0, t: 'Zero more fun facts! Come back when there is more data.', pre: '' } : factList[i], left = n - 1 - i;
     box.hidden = false;
-    box.innerHTML = '<div class="num">' + (f.pre ? '<small>' + f.pre + '</small>' : '') + reels(f.n, f.n > 1500 && f.n < 2100) + '</div><div class="say"><span class="eyebrow">Family fact ' + (i + 1) + ' of ' + factList.length + '</span><p>' + f.t + '</p></div><button type="button" class="btn" id="fact-next">Another fact &rsaquo;</button>';
+    box.innerHTML = '<div class="num">' + (f.pre ? '<small>' + f.pre + '</small>' : '') + reels(f.n, f.year) + '</div><div class="say"><span class="eyebrow">' + (done ? 'That is all of them' : left === 0 ? 'The last fun fact' : left + ' more fun ' + (left === 1 ? 'fact' : 'facts')) + '</span><p>' + f.t + '</p></div><button type="button" class="btn" id="fact-next">' + (done ? 'Start again &rsaquo;' : 'Another fact &rsaquo;') + '</button>';
     requestAnimationFrame(function () { requestAnimationFrame(function () { box.querySelectorAll('.strip').forEach(function (st) { st.style.transform = 'translateY(-' + st.getAttribute('data-to') + 'em)'; }); }); });
   }
   /* One chart at a time, chosen from a row of names, so the page does not have to be scrolled. */
@@ -1329,7 +1384,8 @@
   }
   function countryBar(P) {
     var colours = countryColours(), c = countryCounts(P), L = Object.keys(c).sort(function (a, b) { return c[b] - c[a] || a.localeCompare(b); }), tot = L.reduce(function (t, n) { return t + c[n]; }, 0), none = P.length - tot, sel = SEL();
-    var h = '<section class="rec"><h2>Countries</h2><p class="how">The share of ancestors the Wheel places in each country, by head count.' + (none ? ' ' + none + ' have no country recorded yet and are left out.' : '') + ' A DNA estimate measures something different, so expect the two to disagree.</p>';
+    var guessed = P.filter(function (p) { return p.cg; }).length;
+    var h = '<section class="rec"><h2>Countries</h2><p class="how">The share of ancestors in each country, by head count.' + (guessed ? ' ' + guessed + ' of them have no country on the Wheel yet and are placed by an educated guess from their own family: where they died, or where their husband or wife, parents or child lived.' : '') + (none ? ' ' + none + ' are still left out, because their family gives no clue.' : '') + ' A DNA estimate measures something different, so expect the two to disagree.</p>';
     if (!L.length) return h + '<div class="empty">No countries recorded' + selIn() + ' yet.</div></section>';
     h += '<div class="panel"><p class="next" style="margin-top:0">' + (isAll() ? 'Together: the whole family' : sel.length > 1 ? 'Together: ' + esc(selNames()) : esc(selNames())) + ' &middot; ' + tot + ' ancestors</p>' + oneCountryBar(P, colours, true) +
       '<div class="seglist">' + L.map(function (n) { return '<span><i style="--c:' + colours[n] + '"></i>' + esc(n) + ' <b>' + Math.round(c[n] / tot * 100) + '%</b> &middot; ' + c[n] + '</span>'; }).join('') + '</div>';
@@ -1345,7 +1401,7 @@
   function renderNumbers() {
     var P = pick();
     document.getElementById('num-sub').textContent = 'Charts to play with, for ' + selWhere() + '. Pick one, and switch branches on and off.';
-    factList = facts(P); showFact();
+    factList = facts(P); if (state.factFor !== state.branch) { state.fact = 0; state.factFor = state.branch; } showFact();
     showChart(false);
     var noB = P.length - P.filter(function (p) { return p.b; }).length;
     document.getElementById('num-missing').innerHTML = '<b>What is not counted.</b> Living people are left out, and ' + noB + ' of these ' + P.length + ' ancestors have no birth year yet, so they cannot appear in charts that need one.';
@@ -1354,7 +1410,7 @@
   /* ---- pills, views, history ---- */
   var VIEWS = { numbers: ['By the numbers', renderNumbers], stories: ['Story shelf', renderStories], crossings: ['Crossings', renderCrossings] };
   function renderPills() {
-    var h = '<button type="button" class="pill all' + (isAll() ? ' on' : '') + '" data-b="all" aria-pressed="' + isAll() + '">All<span class="pl-long">&nbsp;branches</span></button>';
+    var h = '<button type="button" class="pill all' + (isAll() ? ' on' : '') + '" data-b="all" aria-pressed="' + isAll() + '"><span>All<span class="pl-long"> branches</span></span></button>';
     BR.forEach(function (b) { h += '<button type="button" class="pill' + (!isAll() && has(b[0]) ? ' on' : '') + '" style="--c:' + col(b[0]) + '" data-b="' + b[0] + '" aria-pressed="' + (!isAll() && has(b[0])) + '"><span class="dot"></span>' + b[1] + '</button>'; });
     document.getElementById('pills').innerHTML = h;
   }
@@ -1406,7 +1462,7 @@
     if (so) { state.branch = so.getAttribute('data-set-only'); history.replaceState(null, '', url()); renderPills(); VIEWS[state.view][1](); return; }
     var ch = e.target.closest('[data-chart]');
     if (ch) { state.chart = ch.getAttribute('data-chart'); history.replaceState(null, '', url()); showChart(true); return; }
-    if (e.target.closest('#fact-next')) { state.fact = (state.fact || 0) + 1; showFact(); return; }
+    if (e.target.closest('#fact-next')) { state.fact = (state.fact || 0) >= factList.length ? 0 : (state.fact || 0) + 1; showFact(); return; }
     var sp = e.target.closest('[data-speed]');
     if (sp) { race.speed = +sp.getAttribute('data-speed'); document.querySelectorAll('[data-speed]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === sp)); }); return; }
     var sk = e.target.closest('[data-ship]');
