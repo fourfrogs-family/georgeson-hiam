@@ -276,7 +276,7 @@ def load_crossings(path, anc, people_ids):
         for pid, name, score in pairs.get(m['id'], []):
             report.append('  %s %s  ->  %s %s (%s)%s' % (pid, name, m['id'], m['who'], m['yL'],
                                                      '' if score == 2 else '   [one name only]'))
-    return out, {'w': land['w'], 'h': land['h'], 'd': land['d']}, report, unmatched
+    return out, {'w': land['w'], 'h': land['h'], 'd': land['d'], 'lng0': land['lng0'], 'lat1': land['lat1'], 'k': land['k']}, report, unmatched
 
 
 def load_stories(path):
