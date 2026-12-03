@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Build discoveries-data.js for discoveries.html from the Wheel's published data.
+"""Build discoveries-data.js for discoveries.html from data the site already publishes.
 
 Run from the repo root after the Wheel's people or dates change:
 
     python3 -I tools/build_discoveries.py --dry-run
     python3 -I tools/build_discoveries.py
 
-It reads ANCESTORS from wheel.html (already masked for privacy) and never the
+It reads ANCESTORS from wheel.html (already masked for privacy) and FAMILY_LORE
+from storymap.html (the family stories already shown there), and never the
 Master Sheet, so nothing private can reach the page through it.
 
 Left out, always:
@@ -28,6 +29,7 @@ Dates are parsed into {y, m, d, q}; q says how exact the record is:
 """
 import datetime
 import json
+import os
 import re
 import sys
 
@@ -98,6 +100,30 @@ def chain_ratings(anc):
     return best
 
 
+def load_stories(path):
+    s = open(path, encoding='utf8').read()
+    m = re.search(r'const\s+FAMILY_LORE\s*=\s*', s)
+    if not m:
+        sys.exit('FAMILY_LORE not found in ' + path)
+    data, _ = json.JSONDecoder().raw_decode(s[m.end():])
+    out, missing = [], []
+    for x in data:
+        if x.get('b') not in BRANCHES:
+            continue
+        st = {'y': x.get('year'), 't': x.get('title') or '', 'pl': x.get('mp') or x.get('place') or '',
+              'b': x['b'], 'd': x.get('desc') or ''}
+        pics = [f for f in [x.get('f')] + [(m_.get('f') if isinstance(m_, dict) else m_) for m_ in (x.get('more') or [])] if f]
+        for f in pics:
+            if not os.path.exists(f):
+                missing.append('%s: picture %s is not in the repo, left off' % (st['t'], f))
+        pics = [f for f in pics if os.path.exists(f)]
+        if pics:
+            st['f'] = pics
+        out.append(st)
+    out.sort(key=lambda z: (z['y'] or 0, z['t']))
+    return out, missing
+
+
 def main():
     dry = '--dry-run' in sys.argv
     this_year = datetime.date.today().year
@@ -149,6 +175,10 @@ def main():
         sum(1 for p in people if 'b' in p and 'd' in p)))
     print('Place in the tree: proven %d, probable %d, unproven %d' % tuple(
         sum(1 for p in people if p['u'] == w) for w in RANK_WORD))
+    stories, missing = load_stories('storymap.html')
+    print('Family stories written: %d (%d with a picture)' % (len(stories), sum(1 for z in stories if 'f' in z)))
+    for line in missing:
+        print('  ' + line)
     if dry:
         print('Dry run: nothing written.')
         return
@@ -156,6 +186,7 @@ def main():
     with open('discoveries-data.js', 'w', encoding='utf8') as f:
         f.write('/* Written by tools/build_discoveries.py from wheel.html. Do not edit by hand. */\n')
         f.write('window.DISCOVERY_PEOPLE=' + body + ';\n')
+        f.write('window.DISCOVERY_STORIES=' + json.dumps(stories, ensure_ascii=False, separators=(',', ':')) + ';\n')
     print('Wrote discoveries-data.js')
 
 

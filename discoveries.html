@@ -70,6 +70,31 @@
   .barrow .track { grid-column:1 / 2; height:8px; border-radius:999px; background:var(--parch2); overflow:hidden; }
   .barrow .track b { display:block; height:100%; border-radius:999px; background:var(--c, #545E58); }
   .barrow .n { grid-row:1 / 3; grid-column:2; font:600 15px Inter,sans-serif; text-align:right; }
+  .months { display:grid; grid-template-columns:repeat(12, minmax(0,1fr)); gap:3px; align-items:end; height:120px; padding:10px 12px 0; }
+  .months .col { display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; }
+  .months .col b { font:600 11px/1 Inter,sans-serif; color:var(--muted); margin-bottom:3px; }
+  .months .col i { display:block; width:100%; border-radius:4px 4px 0 0; background:var(--c, #545E58); opacity:.45; min-height:2px; }
+  .months .col.top i { opacity:1; }
+  .months .col.top b { color:var(--ink); }
+  .mlabs { display:grid; grid-template-columns:repeat(12, minmax(0,1fr)); gap:3px; padding:5px 12px 10px; font:600 10px/1 Inter,sans-serif; color:var(--muted); text-align:center; }
+  .season { border:1px solid var(--hair); border-radius:14px; background:#fff; margin-bottom:12px; }
+  .season h3 { margin:0; padding:14px 16px 0; font:700 19px/1.25 'Playfair Display',Georgia,serif; }
+  .season p { margin:4px 0 0; padding:0 16px; font:400 14px/1.45 Inter,sans-serif; color:var(--muted); }
+  .three { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:14px; }
+  .three .season { margin-bottom:0; }
+  .shelf { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:14px; align-items:start; }
+  .story { border:1px solid var(--hair); border-left:6px solid var(--c, #545E58); border-radius:14px; background:#fff; padding:14px 16px; }
+  .story .k { font:600 11px Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--c, #545E58); }
+  .story h3 { margin:6px 0 0; font:700 20px/1.25 'Playfair Display',Georgia,serif; }
+  .story .where { display:flex; align-items:center; gap:6px; margin-top:6px; font:500 14px/1.3 Inter,sans-serif; color:#3C4540; }
+  .story .where svg { flex:none; color:var(--muted); }
+  .story p { margin:10px 0 0; font:400 15px/1.55 Inter,sans-serif; }
+  .story .pic { margin-top:12px; }
+  .story .pic img { display:block; width:100%; height:auto; border:1px solid var(--hair); border-radius:10px; background:var(--parch2); }
+  .story .pic img + img { margin-top:8px; }
+  .btn { margin-top:12px; min-height:44px; padding:0 14px; border:1px solid var(--hair); border-radius:10px; background:#fff; font:600 14px Inter,sans-serif; color:var(--ink); cursor:pointer; }
+  .btn:hover { border-color:var(--ink); }
+  .count { margin:0 0 14px; font:500 14px/1.4 Inter,sans-serif; color:var(--muted); }
   .empty { padding:14px 16px; border:1px dashed var(--hair); border-radius:14px; font:400 14px/1.5 Inter,sans-serif; color:var(--muted); }
   .foot { margin-top:8px; padding:16px 18px; border:1px solid var(--hair); border-radius:14px; background:var(--parch2); font:400 14px/1.6 Inter,sans-serif; color:#3C4540; }
   .foot p { margin:0 0 8px; } .foot p:last-child { margin:0; }
@@ -79,11 +104,15 @@
     main { padding:20px 16px 40px; }
     h1 { font-size:28px; }
     .pl-long { display:none; }
-    #pills { flex-wrap:nowrap; gap:6px; width:100%; }
-    .pill { flex:1 1 0; justify-content:center; padding:6px 4px; font-size:11px; gap:4px; white-space:nowrap; min-width:0; }
+    #pills { flex-wrap:nowrap; gap:6px; width:100%; overflow-x:auto; scrollbar-width:none; }
+    #pills::-webkit-scrollbar { display:none; }
+    .pill { flex:1 0 auto; justify-content:center; padding:6px 7px; font-size:11px; gap:4px; white-space:nowrap; }
+    .pill .dot { flex:none; width:7px; height:7px; }
     .tiles { grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
     .tile b { font-size:26px; }
-    .two { grid-template-columns:1fr; }
+    .two, .three { grid-template-columns:1fr; }
+    .three .season { margin-bottom:0; }
+    .shelf { grid-template-columns:1fr; }
     .ev .fig { font-size:24px; }
   }
   @media (max-width:520px){ header.top { padding:10px 14px; } nav.site-nav .site-tab { width:auto; padding:0 11px; } }
@@ -123,7 +152,29 @@
       <p>The longest lives, the earliest ancestors we know of, who crossed the ocean youngest and oldest, and the names the family used most.</p>
       <span class="go">Open By the numbers &rarr;</span>
     </a>
+    <a class="card" href="discoveries.html?view=stories" data-view="stories">
+      <svg viewBox="0 0 300 110" aria-hidden="true">
+        <rect x="40" y="22" width="26" height="80" rx="4" fill="#3B5B8C" opacity=".7"/>
+        <rect x="70" y="34" width="22" height="68" rx="4" fill="#7A3E5C" opacity=".7"/>
+        <rect x="96" y="14" width="30" height="88" rx="4" fill="#2E5E4E" opacity=".7"/>
+        <rect x="130" y="40" width="20" height="62" rx="4" fill="#8C5A2B" opacity=".7"/>
+        <rect x="154" y="26" width="26" height="76" rx="4" fill="#3B5B8C" opacity=".45"/>
+        <rect x="186" y="34" width="24" height="70" rx="4" fill="#7A3E5C" opacity=".45" transform="rotate(12 198 102)"/>
+        <rect x="28" y="102" width="244" height="4" rx="2" fill="#1E2421" opacity=".5"/>
+      </svg>
+      <span class="eyebrow">Family stories</span>
+      <h2>Story shelf</h2>
+      <p>Every family story on the site in one place, oldest first: a pewter platter in a will, a first waltz at 88, a team of mules.</p>
+      <span class="go">Open the Story shelf &rarr;</span>
+    </a>
   </div>
+</main>
+
+<main id="view-stories" hidden>
+  <h1>Story shelf</h1>
+  <p class="sub">The family stories from the StoryMap, gathered in one place and told oldest first. Each one comes from a record, a newspaper or a relative's memory; the picture, where there is one, is the paper it comes from.</p>
+  <p class="count" id="st-count"></p>
+  <div class="shelf" id="st-list"></div>
 </main>
 
 <main id="view-numbers" hidden>
@@ -139,6 +190,7 @@
   </div>
 </main>
 
+<script src="calendar-data.js"></script>
 <script src="discoveries-data.js"></script>
 <script>
 (function () {
@@ -254,6 +306,43 @@
     return h + '</section>';
   }
 
+  function seasons() {
+    var E = (window.FAMILY_EVENTS || []).filter(function (e) { return e.m && (state.branch === 'all' || e.b === state.branch); });
+    var kinds = [['Birth', 'Births', 'born'], ['Marriage', 'Weddings', 'married'], ['Death', 'Deaths', 'died']];
+    var h = '<section class="rec"><h2>Seasons</h2><p class="how">The months the family was born, married and died in, from every event on the Calendar that has an exact date.</p><div class="three">';
+    kinds.forEach(function (k) {
+      var c = [0,0,0,0,0,0,0,0,0,0,0,0], n = 0;
+      E.forEach(function (e) { if (e.e === k[0]) { c[e.m - 1]++; n++; } });
+      var max = Math.max.apply(null, c);
+      h += '<div class="season"' + (state.branch === 'all' ? '' : ' style="--c:' + col(state.branch) + '"') + '><h3>' + k[1] + '</h3>';
+      if (n < 12) { h += '<p style="padding-bottom:14px">Only ' + n + ' dated ' + k[1].toLowerCase() + ' here so far, too few to show a pattern.</p></div>'; return; }
+      var tops = []; c.forEach(function (v, i) { if (v === max) tops.push(MN[i]); });
+      h += '<p>' + (tops.length <= 2 ? 'Most often in ' + tops.join(' and ') + ': ' + max + ' of ' + n + (tops.length === 2 ? ' each' : '') + '.' : n + ' with an exact date; no one month stands out.') + '</p>';
+      h += '<div class="months" role="img" aria-label="' + esc(k[1] + ' by month: ' + c.map(function (v, i) { return MN[i] + ' ' + v; }).join(', ')) + '">' + c.map(function (v) { return '<span class="col' + (v === max ? ' top' : '') + '"><b>' + v + '</b><i style="height:' + Math.round(78 * v / max) + 'px"></i></span>'; }).join('') + '</div>';
+      h += '<div class="mlabs" aria-hidden="true">' + MN.map(function (x) { return '<span>' + x.charAt(0) + '</span>'; }).join('') + '</div></div>';
+    });
+    return h + '</div></section>';
+  }
+
+  var PIN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.600-6-10.200A6 6 0 0 1 18 10.800c0 4.600-6 10.200-6 10.200z"/><circle cx="12" cy="10.500" r="2.200"/></svg>';
+  function renderStories() {
+    var S = (window.DISCOVERY_STORIES || []).filter(function (x) { return state.branch === 'all' || x.b === state.branch; });
+    document.getElementById('st-count').textContent = S.length + (S.length === 1 ? ' story' : ' stories') + (state.branch === 'all' ? '' : ' in the ' + BRNAME[state.branch] + ' branch') + (S.length ? ', from ' + S[0].y + ' to ' + S[S.length - 1].y + '.' : '.');
+    document.getElementById('st-list').innerHTML = S.length ? S.map(function (x, i) {
+      return '<article class="story" style="--c:' + col(x.b) + '"><div class="k">' + esc(x.y) + ' &middot; ' + esc(BRNAME[x.b]) + '</div><h3>' + esc(x.t) + '</h3>' +
+        (x.pl ? '<div class="where">' + PIN + '<span>' + esc(x.pl) + '</span></div>' : '') + '<p>' + esc(x.d) + '</p>' +
+        (x.f ? '<button type="button" class="btn" data-pic="' + i + '" aria-expanded="false">Show the picture</button><div class="pic" hidden></div>' : '') + '</article>';
+    }).join('') : '<div class="empty">No stories in this branch yet.</div>';
+    renderStories.shown = S;
+  }
+  function togglePic(btn) {
+    var x = renderStories.shown[+btn.getAttribute('data-pic')], box = btn.nextElementSibling, open = box.hidden;
+    if (open && !box.innerHTML) box.innerHTML = x.f.map(function (f) { return '<img alt="' + esc(x.t) + '" src="' + encodeURI(f).replace(/#/g, '%23').replace(/\?/g, '%3F') + '">'; }).join('');
+    box.hidden = !open;
+    btn.textContent = open ? 'Hide the picture' : 'Show the picture';
+    btn.setAttribute('aria-expanded', String(open));
+  }
+
   function renderNumbers() {
     var P = pick(), withB = P.filter(function (p) { return p.b && p.b.q !== 'a' && p.b.q !== 'b'; });
     var first = withB.length ? withB.reduce(function (a, p) { return p.b.y < a.b.y ? p : a; }) : null;
@@ -265,12 +354,13 @@
       tile(P.length, 'ancestors counted') + tile(gens, 'generations on record') +
       tile(first ? (first.b.q === 'c' ? 'about ' : '') + first.b.y : 'None', 'earliest birth year') +
       tile(Object.keys(countryCounts(P)).length, 'countries');
-    document.getElementById('num-body').innerHTML = longestLives(P) + earliest(P) + crossings(P) + names(P) + countries(P);
+    document.getElementById('num-body').innerHTML = longestLives(P) + earliest(P) + crossings(P) + names(P) + seasons() + countries(P);
     var noB = P.length - P.filter(function (p) { return p.b; }).length, noD = P.length - P.filter(function (p) { return p.d; }).length;
-    document.getElementById('num-missing').innerHTML = '<b>What is not counted.</b> ' + noB + ' of these ' + P.length + ' ancestors have no birth year yet and ' + noD + ' have no death year, so they cannot appear in the records above. Marriages, moves and family sizes are still to come.';
+    document.getElementById('num-missing').innerHTML = '<b>What is not counted.</b> ' + noB + ' of these ' + P.length + ' ancestors have no birth year yet and ' + noD + ' have no death year, so they cannot appear in the records above. Longest marriages and farthest moves are still to come.';
   }
 
   /* ---- pills, views, history ---- */
+  var VIEWS = { numbers: ['By the numbers', renderNumbers], stories: ['Story shelf', renderStories] };
   function renderPills() {
     var h = '<button type="button" class="pill all' + (state.branch === 'all' ? ' on' : '') + '" data-b="all" aria-pressed="' + (state.branch === 'all') + '">All<span class="pl-long">&nbsp;branches</span></button>';
     BR.forEach(function (b) { h += '<button type="button" class="pill' + (state.branch === b[0] ? ' on' : '') + '" style="--c:' + col(b[0]) + '" data-b="' + b[0] + '" aria-pressed="' + (state.branch === b[0]) + '"><span class="dot"></span>' + b[1] + '</button>'; });
@@ -278,19 +368,18 @@
   }
   function url() { var q = []; if (state.view !== 'cards') q.push('view=' + state.view); if (state.branch !== 'all') q.push('branch=' + state.branch); return 'discoveries.html' + (q.length ? '?' + q.join('&') : ''); }
   function show() {
-    var numbers = state.view === 'numbers';
-    document.getElementById('view-cards').hidden = numbers;
-    document.getElementById('view-numbers').hidden = !numbers;
-    document.getElementById('bar').hidden = !numbers;
+    var inside = state.view !== 'cards';
+    Object.keys(VIEWS).concat('cards').forEach(function (v) { document.getElementById('view-' + v).hidden = v !== state.view; });
+    document.getElementById('bar').hidden = !inside;
     var back = document.getElementById('back');
-    back.innerHTML = numbers ? '&larr; Back' : '&larr; Home';
-    back.setAttribute('href', numbers ? 'discoveries.html' : 'index.html');
-    document.title = numbers ? 'By the numbers: Family Discoveries' : 'Family Discoveries';
-    if (numbers) { renderPills(); renderNumbers(); }
+    back.innerHTML = inside ? '&larr; Back' : '&larr; Home';
+    back.setAttribute('href', inside ? 'discoveries.html' : 'index.html');
+    document.title = inside ? VIEWS[state.view][0] + ': Family Discoveries' : 'Family Discoveries';
+    if (inside) { renderPills(); VIEWS[state.view][1](); }
   }
   function read() {
     var q = new URLSearchParams(location.search), v = q.get('view'), b = q.get('branch');
-    state.view = v === 'numbers' ? 'numbers' : 'cards';
+    state.view = VIEWS[v] ? v : 'cards';
     state.branch = BRNAME[b] ? b : 'all';
   }
   function go(view, push) { state.view = view; if (push) history.pushState(null, '', url()); show(); window.scrollTo(0, 0); }
@@ -301,7 +390,9 @@
     var back = e.target.closest('#back');
     if (back && state.view !== 'cards') { e.preventDefault(); state.branch = 'all'; go('cards', true); return; }
     var pill = e.target.closest('.pill');
-    if (pill) { state.branch = pill.getAttribute('data-b'); history.replaceState(null, '', url()); renderPills(); renderNumbers(); }
+    if (pill) { state.branch = pill.getAttribute('data-b'); history.replaceState(null, '', url()); renderPills(); VIEWS[state.view][1](); return; }
+    var pic = e.target.closest('button[data-pic]');
+    if (pic) togglePic(pic);
   });
   window.addEventListener('popstate', function () { read(); show(); });
   read(); show();
