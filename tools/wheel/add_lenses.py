@@ -17,6 +17,16 @@ def story_people(page_dir, wheel_text):
             if i in known:
                 out.setdefault(i, []).append(x['title'])
     return out
+def star_signs(page_dir):
+    """Sun sign per person ID, worked out by tools/build_discoveries.py (z = [sun, moon]; a pair = one of two)."""
+    d = open(os.path.join(page_dir, 'discoveries-data.js'), encoding='utf-8').read()
+    m = re.search(r'window\.DISCOVERY_PEOPLE\s*=\s*', d)
+    people, _ = json.JSONDecoder().raw_decode(d[m.end():])
+    return {x['id']: x['z'][0] for x in people if x.get('z')}
+def fill_signs(text):
+    a, b = '/*STAR-SUN-START*/', '/*STAR-SUN-END*/'
+    z = star_signs(os.path.dirname(os.path.abspath(src)) or '.')
+    return text[:text.index(a) + len(a)] + json.dumps(z) + text[text.index(b):], len(z)
 def fill_stories(text):
     a, b = '/*STORY-PEOPLE-START*/', '/*STORY-PEOPLE-END*/'
     sp = story_people(os.path.dirname(os.path.abspath(src)) or '.', text)
@@ -57,18 +67,48 @@ BLOCK = r'''
     const lensYear = (p) => { const m = /(\d{4})/.exec(p.birthDate || '') || /(\d{4})/.exec(p.lifespan || ''); return m ? +m[1] : null; };
     // Which Wheel people have a family story, worked out from the stories on the StoryMap. Refreshed by this tool.
     const STORY_PEOPLE = /*STORY-PEOPLE-START*/{}/*STORY-PEOPLE-END*/;
+    // Sun signs by person ID (0 = Aries ... 11 = Pisces; a pair = the day could be either). Refreshed by this tool from discoveries-data.js.
+    const STAR_SUN = /*STAR-SUN-START*/{}/*STAR-SUN-END*/;
+    const STAR_NAMES = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
+    const STAR_COLS = ['#C8553D', '#6E8B3D', '#E3C55A', '#3B6FA0', '#E07B39', '#4F7A4A', '#F0DC8C', '#274E78', '#A63A2A', '#8A9A5B', '#CDAE3C', '#6FA3C7'];   // fire reds, earth greens, air yellows, water blues
+    // Generation born in North America, counted along the line that has been there longest: 0 = born elsewhere.
+    function lensUsGen(p, depth) {
+      if (!p || !/United States|Canada/.test(p.country || '')) return 0;
+      if ((depth || 0) > 20) return 1;
+      return 1 + Math.max(lensUsGen(ANCESTORS[p.ahn * 2], (depth || 0) + 1), lensUsGen(ANCESTORS[p.ahn * 2 + 1], (depth || 0) + 1));
+    }
+    // Could have met: everyone is judged against the person the visitor tapped (state.lensMeet = their place on the wheel).
+    function lensMet(p) {
+      const t = state.lensMeet ? ANCESTORS[state.lensMeet] : null;
+      if (!t) return 6;
+      if (p.pid === t.pid) return 0;
+      const [b, d] = lensSpan(p), [tb, td] = lensSpan(t);
+      if (b === null || tb === null) return 5;
+      if ((d !== null ? d : b + 100) < tb) return 3;
+      if (b > (td !== null ? td : tb + 100)) return 4;
+      // sure when one was born during the other's known lifetime; only "perhaps" when it hangs on a death year we do not have
+      if ((d !== null && tb >= b && tb <= d) || (td !== null && b >= tb && b <= td) || (d !== null && td !== null)) return 1;
+      return 2;
+    }
     // The menu: Branch first, then three sections. Country (built into the page) leads 'origin'.
     const LENS_GROUPS = [['origin', 'Where they came from'], ['when', 'When they lived'], ['who', 'Who they were'], ['know', 'What we know']];
     const WHEEL_LENSES = [
       { key: 'crossed', group: 'origin', label: 'Who crossed the ocean', note: 'The ancestors who made the crossing themselves, those born in North America, and those who stayed in Europe.',
         bands: [['Crossed the ocean', '#2F5D8A'], ['Born in North America', '#C98B4A'], ['Stayed in Europe', '#7E9A6A'], ['Not known', LENS_BLANK]],
         band: (p) => p.emigrationYear ? 0 : /United States|Canada/.test(p.country || '') ? 1 : (p.country && p.country !== 'Unknown') ? 2 : 3 },
+      { key: 'usgen', group: 'origin', label: 'Generation born in America', note: 'How many generations of the family had been born in North America by then, counted along the line that had been there longest.',
+        bands: [['Born across the ocean', '#B8C7D6'], ['1st born here', '#F3E2BE'], ['2nd', '#E7C47E'], ['3rd', '#D6A040'], ['4th', '#B0742A'], ['5th or more', '#754716'], ['Not known', LENS_BLANK]],
+        band: (p) => (!p.country || p.country === 'Unknown') ? 6 : Math.min(5, lensUsGen(p)) },
       { key: 'century', group: 'when', label: 'Century born', note: 'When each ancestor was born.',
         bands: [['1500s', '#3A2E5E'], ['1600s', '#5E4E90'], ['1700s', '#8D7DB9'], ['1800s', '#BFB4DA'], ['1900s', '#E4DFF0'], ['Not known', LENS_BLANK]],
         band: (p) => { const y = lensYear(p); return y === null ? 5 : Math.max(0, Math.min(4, Math.floor(y / 100) - 15)); } },
       { key: 'alive', group: 'when', litBands: [0], label: 'Alive in a year', note: 'Slide the year, or press play, to see who was living then.', year: true,
         bands: [['Alive', '#2E5E4E'], ['Not born yet', '#BCD2E8'], ['Had died', '#8F877B'], ['No dates', LENS_BLANK]],
         band: (p) => { const [b, d] = lensSpan(p); if (b === null) return 3; const y = state.lensYear; return y < b ? 1 : (d !== null ? y > d : y > b + 100) ? 2 : 0; } },
+      { key: 'met', group: 'when', litBands: [0, 1, 2], label: 'Could have met', note: 'Tap anyone on the wheel to see who was alive at the same time as them.',
+        dyn: () => { const t = state.lensMeet ? ANCESTORS[state.lensMeet] : null; return t ? 'Could have met ' + t.name : 'Could have met'; },
+        bands: [['The person you tapped', '#1E2421'], ['Alive at the same time', '#2E7D6B'], ['Perhaps: no death year on record', '#A9D3C5'], ['Died before they were born', '#B9B2A6'], ['Born after they died', '#C9D3E6'], ['No dates', LENS_BLANK], ['Tap anyone on the wheel', '#DDE7E2']],
+        band: (p) => lensMet(p) },
       { key: 'age', group: 'when', label: 'Age at death', note: 'How long each ancestor lived.',
         bands: [['Under 40', '#F3E2BE'], ['40 to 59', '#E7C47E'], ['60 to 74', '#D6A040'], ['75 to 89', '#B0742A'], ['90 or more', '#754716'], ['Not known', LENS_BLANK]],
         band: (p) => { const a = p.ageAtDeath; return a === null || a === undefined || a === '' ? 5 : a < 40 ? 0 : a < 60 ? 1 : a < 75 ? 2 : a < 90 ? 3 : 4; } },
@@ -76,6 +116,13 @@ BLOCK = r'''
       { key: 'military', group: 'who', label: 'Served in the military', note: 'Ancestors with service on record, by the war or era of their first service.',
         bands: [['French & Indian War', '#5B3A29'], ['Revolution', '#8A3B3B'], ['War of 1812', '#B5544A'], ['Civil War', '#3B5B8C'], ['World War I', '#6E8B3D'], ['World War II era', '#2E5E4E'], ['Other', '#8C7BB5'], ['None', '#E9E4DA']],
         band: (p) => { const m = (p.military || [])[0]; if (!m) return 7; const c = String(m.conflict || ''); const i = ['French and Indian', 'American Revolution', '1812', 'Civil War', 'World War I', 'World War II'].findIndex((w) => c.includes(w)); return c.includes('World War II') ? 5 : i < 0 ? 6 : i; } },
+      { key: 'signs', group: 'who', label: 'Star signs', note: 'Sun signs, for ancestors whose full birth date is on record. No birth times were recorded, so there are no rising signs.',
+        sets: [
+          { name: 'Signs', bands: STAR_NAMES.map((n, i) => [n, STAR_COLS[i]]).concat([['On the cusp', '#B9B2A6'], ['No full birth date', LENS_BLANK]]),
+            band: (p) => { const z = STAR_SUN[p.pid]; return z === undefined ? 13 : Array.isArray(z) ? 12 : z; } },
+          { name: 'Elements', bands: [['Fire', '#C8553D'], ['Earth', '#6E8B3D'], ['Air', '#E3C55A'], ['Water', '#3B6FA0'], ['On the cusp', '#B9B2A6'], ['No full birth date', LENS_BLANK]],
+            band: (p) => { const z = STAR_SUN[p.pid]; return z === undefined ? 5 : Array.isArray(z) ? 4 : z % 4; } }],
+        bands: [], band: () => 0 },
       // Switched off here: only 41 of 209 have an occupation and most say Farmer. Remove "hidden" for a family with richer data.
       { key: 'work', sparse: true, group: 'who', hidden: true, label: 'Occupation', note: 'What each ancestor did for a living, where a record says.',
         bands: [['Farming', '#6E8B3D'], ['Trade or craft', '#B0742A'], ['Other work', '#5E7A9A'], ['Not recorded', LENS_BLANK]],
@@ -83,6 +130,9 @@ BLOCK = r'''
       { key: 'stories', sparse: true, group: 'know', label: 'Family stories', note: 'How many family stories each ancestor appears in.',
         bands: [['In 3 or more stories', '#7A5606'], ['In 2', '#B8860B'], ['In 1', '#E0C272'], ['No story yet', '#E9E4DA']],
         band: (p) => { const n = (STORY_PEOPLE[p.pid] || []).length; return n >= 3 ? 0 : n === 2 ? 1 : n === 1 ? 2 : 3; } },
+      { key: 'dates', group: 'know', label: 'Exact date, year only, or estimate', note: 'How exactly each ancestor\'s birth is known.',
+        bands: [['Exact day', '#2A6652'], ['Month and year', '#5F9A84'], ['Year only', '#9DC4B2'], ['Estimate', '#E0C272'], ['No birth date', LENS_BLANK]],
+        band: (p) => { const b = String(p.birthDate || '').trim(); return !b ? 4 : /^(c\.|ca\.?|about|abt\.?|circa|before|after|bef\.?|aft\.?|~)/i.test(b) ? 3 : /^\d{1,2} \S+ \d{4}$/.test(b) ? 0 : /^[A-Za-z]+ \d{4}$/.test(b) ? 1 : /^\d{4}$/.test(b) ? 2 : 3; } },
       { key: 'proof', group: 'know', quiet: -1, label: 'Proof', note: 'How sure the link to today\'s family is.',
         bands: [['Proven by records', '#3F6B57'], ['Probable', '#DDBB5C'], ['Working theory', '#D58A5A'], ['Educated guess', '#B5544A']],
         band: (p) => ({ 'Probable': 1, 'Working Theory': 2, 'Educated Guess': 3 })[p.uncertainty] || 0 },
@@ -112,6 +162,16 @@ BLOCK = r'''
         if (!top.length) l.hidden = true;
     } }
     WHEEL_LENSES.forEach((l) => { if (l.key === 'twice' && !LENS_TWICE.size) l.hidden = true; });
+    // A colouring with two ways of grouping (Star signs: signs or elements) carries both in "sets"; the switch in the key picks one.
+    function lensUseSet(l, i) { l.setAt = i; l.bands = l.sets[i].bands; l.band = l.sets[i].band; }
+    WHEEL_LENSES.forEach((l) => { if (l.sets) lensUseSet(l, 0); if (l.key === 'signs' && !Object.keys(STAR_SUN).length) l.hidden = true; });
+    // Could have met: tapping a person on the wheel opens their card as usual and also makes them the one everyone is measured against.
+    { const inner = selectAncestor;
+      selectAncestor = function (ahn) {
+        const out = inner.apply(this, arguments), p = ANCESTORS[ahn];
+        if (state.lens === 'met' && p && !p.private) { state.lensMeet = ahn; state.lensSel = new Set(); renderChart(); lensKey(); lensDepthFix(); }
+        return out;
+      }; }
     const lensOf = () => WHEEL_LENSES.find((l) => l.key === state.lens);
     const LENS_DIM = '#F6F3EC';
     function lensFill(p) { const l = lensOf(); if (!l || !p || p.private) return LENS_BLANK; const i = l.band(p); return state.lensSel && state.lensSel.size && !state.lensSel.has(i) ? LENS_DIM : l.bands[i][1]; }
@@ -194,7 +254,9 @@ BLOCK = r'''
         lensYearInit();
         ctl = `<span style="display:inline-flex;align-items:center;gap:8px;flex:0 0 210px;margin-left:auto"><button type="button" id="lens-play" aria-label="Play" style="width:30px;height:30px;flex:none;border:0;border-radius:999px;background:#1E2421;color:#fff;font-size:11px;cursor:pointer">▶</button><b id="lens-year-out" style="font:700 16px 'Playfair Display',Georgia,serif;min-width:42px">${state.lensYear}</b><input id="lens-year" type="range" min="${lo}" max="${hi}" step="1" value="${state.lensYear}" aria-label="Year" style="flex:1;min-width:120px;accent-color:#1E2421;cursor:pointer"></span>`;
       }
-      row.innerHTML = `<span class="tlb-label" title="${l.note}">${l.label}</span>` + l.bands.map((b, i) => chip(i, b[0], b[1])).join('') + (l.year ? ctl : '');
+      if (l.sets) ctl = `<span class="lens-sets" role="group" aria-label="Group by">${l.sets.map((x, i) => `<button type="button" data-set="${i}" class="${i === l.setAt ? 'on' : ''}">${x.name}</button>`).join('')}</span>`;
+      row.innerHTML = `<span class="tlb-label" title="${l.note}">${l.dyn ? l.dyn() : l.label}</span>` + (l.sets ? ctl : '') + l.bands.map((b, i) => chip(i, b[0], b[1])).join('') + (l.year ? ctl : '');
+      row.querySelectorAll('.lens-sets [data-set]').forEach((b) => b.addEventListener('click', () => { lensUseSet(l, +b.dataset.set); state.lensSel = new Set(); lensKey(); renderChart(); lensMenuPaint(); }));
       row.querySelectorAll('.lens-chip').forEach((b) => b.addEventListener('click', () => {
         // tap a colour to see only that group; tap more to add them; all on again shows everyone
         const i = +b.dataset.band, s = state.lensSel = state.lensSel || new Set();
@@ -274,6 +336,9 @@ BLOCK = r'''
         .lens-chip.on { border-color:#1E2421; box-shadow:inset 0 0 0 1px #1E2421; font-weight:600; }
         .lens-chip.off { opacity:.5; }
         .lens-chip.nopick { cursor:default; }
+        .lens-sets { display:inline-flex; padding:2px; border:1px solid #DDD6C8; border-radius:999px; background:#EFECE4; }
+        .lens-sets button { height:24px; padding:0 11px; border:0; border-radius:999px; background:transparent; font:600 11.5px/1 Inter,system-ui,sans-serif; color:#6B736E; cursor:pointer; }
+        .lens-sets button.on { background:#1E2421; color:#fff; }
         #wh-bar #wh-lens-row { gap:8px; }
         #wh-bar #wh-lens-row.more { -webkit-mask-image:linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image:linear-gradient(to right, #000 calc(100% - 40px), transparent); }
         #wh-lens-row .tlb-label { margin-right:4px; }
@@ -369,7 +434,9 @@ BLOCK = r'''
 swap('</body>', BLOCK + '</body>')
 s, _n = fill_stories(s)
 print('People with a story:', _n)
+s, _n = fill_signs(s)
+print('People with a Sun sign:', _n)
 if '--trial' in sys.argv:
-    s = s.replace('<head>', '<head>\n  <meta name="robots" content="noindex">\n  <!-- TRIAL COPY of wheel.html. Not linked from the site. Delete once the change is live. -->', 1)
+    s = s.replace('<head>', '<head>\n  <!-- TRIAL COPY of wheel.html. Not linked from the site. Delete once the change is live. -->', 1)
 open(dst, 'w', encoding='utf-8').write(s)
 print('Wrote ' + dst)
