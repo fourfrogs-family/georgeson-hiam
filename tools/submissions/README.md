@@ -47,3 +47,9 @@ The "+ Share a photo or record of ..." buttons on the Wheel and StoryMap open `s
 Accepted dates are added by hand: a row in the Master Sheet Events tab, then rebuild the calendar (see `tools/README.md`). Dates ticked "still living" are not published.
 
 "Where?" on both pages suggests places from the Wheel's place list; a tapped place arrives as `Name [Place: PLACE_ID]`.
+
+## Accepted items on the StoryMap
+
+With `"storymap": true` in a decision and a place that is on the site, `accept.py` also adds the item to `DOCS` in `storymap.html`, marked `"sh": true`. The StoryMap and Timeline then attach it to the nearest stop of that person's branch (within 35 km), the way they place every other record. Without a known place it stays on the Wheel only, and the report says so.
+
+The viewer shows "Shared by family" for these once this line in `showDocInLightbox()` ends with `${d.sh ? ' • Shared by family' : ''}` (held until Halley has seen the trial). Attaching a shared photo to a Family Lore story is not built: a story holds one image.
