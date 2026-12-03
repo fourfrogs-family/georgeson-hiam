@@ -615,9 +615,7 @@
    so they read as Discoveries' own pages (owner, 3 Dec 2026). Kept apart from disc-sub-css, which
    tools/home/discoveries_header.py writes. */
 #disc-sub { justify-content:flex-end; padding:6px 24px 8px; border-bottom:1px solid var(--hair); }
-@media (max-width: 899px) { #disc-sub { padding:6px 16px 8px; }
-  header.top > #disc-sub { order:-1; flex:0 0 100%; padding:0; border:0; justify-content:flex-start; background:none; }
-  header.top > #disc-sub .dseg { width:100%; } header.top > #disc-sub .dseg .site-tab { flex:1 1 0; justify-content:center; padding:7px 6px; } }
+@media (max-width: 899px) { #disc-sub { padding:6px 16px 8px; } }
 </style>
 <style id="disc-sub-css">
 .dseg { display:inline-flex; padding:3px; border:1px solid var(--hair); border-radius:999px; background:var(--parch2); }
@@ -701,16 +699,6 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   <a href="discoveries.html?view=numbers" data-view="numbers" class="site-tab">Numbers</a>
   <a href="discoveries.html?view=subway" data-view="subway" class="site-tab">Subway map</a>
 </span></div>
-<script>
-/* On a phone Discoveries' own pages come straight after the five tabs, before the branch pills (owner, 3 Dec 2026):
-   the row moves into the header there, and back under it on a computer. */
-(function () {
-  var sub = document.getElementById('disc-sub'), head = document.querySelector('header.top'), lead = head && head.querySelector('.lead');
-  if (!sub || !head || !lead) return;
-  function place() { if (window.innerWidth < 900) { if (sub.parentNode !== head) head.insertBefore(sub, lead); } else if (sub.parentNode === head) head.insertAdjacentElement('afterend', sub); }
-  place(); window.addEventListener('resize', place);
-})();
-</script>
 
 <main id="view-cards">
   <h1>Discoveries</h1>
