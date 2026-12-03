@@ -300,12 +300,43 @@
   #bookstage[hidden] { display:none; }
   #bookstage .openbook { margin:0; width:min(1000px, 100%); max-height:calc(100vh - 48px); overflow-y:auto; overflow-x:hidden; box-shadow:0 30px 60px -20px rgba(0,0,0,.7), inset 0 0 0 5px #FFFDF8, inset 0 0 0 6px #E6DCC6; }
   .openbook.fly { transition:transform .42s cubic-bezier(.2,.7,.2,1); }
-  .openbook .cover { position:absolute; inset:0; z-index:3; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:28px; text-align:center; border-radius:8px; color:#F3E3B0;
-    background-color:var(--c, #545E58); background-image:linear-gradient(90deg, rgba(0,0,0,.35), rgba(255,255,255,.08) 6%, rgba(0,0,0,0) 14%, rgba(0,0,0,.18)); box-shadow:inset 0 0 0 10px rgba(0,0,0,.12), inset 0 0 0 12px #E6CB7C;
-    transform-origin:left center; transition:transform .6s ease-in, opacity .12s linear .5s; }
-  .openbook .cover span { font:700 30px/1.2 'Playfair Display',Georgia,serif; max-width:16em; }
-  .openbook .cover small { font:700 14px/1 Inter,sans-serif; letter-spacing:.12em; }
-  .openbook.opened .cover { transform:perspective(1800px) rotateY(-94deg); opacity:0; pointer-events:none; }
+  /* The cover: cloth with a faint weave, a darker spine on the left, a gilt frame and a stamped title.
+     It swings open on the spine and shows a marbled endpaper on its inside face. */
+  .openbook { perspective:2200px; }
+  .openbook .cover { position:absolute; inset:0; z-index:3; transform-origin:left center; transform-style:preserve-3d; transition:transform .95s cubic-bezier(.45,.05,.3,1); border-radius:4px 10px 10px 4px; }
+  .openbook .cover > div { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; border-radius:4px 10px 10px 4px; }
+  .openbook .cv-front { display:flex; align-items:center; justify-content:center; padding:26px 30px 26px 56px; color:#E9CF80;
+    background-color:var(--c, #545E58);
+    background-image:linear-gradient(90deg, rgba(0,0,0,.42) 0, rgba(0,0,0,.18) 22px, rgba(255,255,255,.10) 26px, rgba(0,0,0,.25) 30px, rgba(0,0,0,0) 44px, rgba(0,0,0,0) 85%, rgba(0,0,0,.22)),
+      repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 1px, transparent 1px 3px);
+    box-shadow:inset 0 0 40px rgba(0,0,0,.35), inset -3px 0 0 rgba(255,255,255,.08); }
+  .openbook .cv-frame { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; width:100%; height:100%; padding:18px; text-align:center;
+    border:2px solid #C9A955; outline:1px solid rgba(201,169,85,.55); outline-offset:-9px; border-radius:3px; }
+  .openbook .cv-t { font:700 34px/1.18 'Playfair Display',Georgia,serif; max-width:15em; color:#ECD38A; text-shadow:0 1px 0 rgba(0,0,0,.55), 0 -1px 0 rgba(255,240,200,.18); }
+  .openbook .cv-orn { font-style:normal; font-size:26px; line-height:1; color:#C9A955; }
+  .openbook .cv-rule { width:90px; height:0; border-top:1px solid #C9A955; border-bottom:1px solid #C9A955; padding-top:3px; }
+  .openbook .cover small { font:700 13px/1 Inter,sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#D9BD6A; }
+  .openbook .cv-back { transform:rotateY(180deg); background:#EFE6D2;
+    background-image:radial-gradient(circle at 20% 30%, rgba(122,62,92,.18) 0 18%, transparent 19%), radial-gradient(circle at 70% 60%, rgba(59,91,140,.16) 0 22%, transparent 23%), radial-gradient(circle at 40% 85%, rgba(46,94,78,.16) 0 16%, transparent 17%), repeating-linear-gradient(115deg, rgba(140,90,43,.10) 0 6px, transparent 6px 14px); }
+  .openbook.opened .cover { transform:rotateY(-178deg); }
+  /* Page turn when stepping to another book */
+  .openbook.turning > :not(.pgturn) { animation:pgfade .7s ease both; }
+  @keyframes pgfade { 0%, 35% { opacity:0; } 100% { opacity:1; } }
+  .pgturn { position:absolute; top:0; bottom:0; z-index:4; width:50%; background:linear-gradient(90deg, #F3EBDA, #FFFDF8 55%, #EDE3CE); box-shadow:0 0 30px rgba(60,40,20,.35); pointer-events:none; transition:transform .68s cubic-bezier(.4,.1,.3,1), opacity .2s ease .5s; }
+  .pgturn.fwd { left:50%; transform-origin:left center; } .pgturn.fwd.go { transform:rotateY(-180deg); opacity:0; }
+  .pgturn.back { left:0; transform-origin:right center; } .pgturn.back.go { transform:rotateY(180deg); opacity:0; }
+  .pgturn.full { width:100%; left:0; }
+  .pgturn.full.fwd { transform-origin:left center; } .pgturn.full.back { transform-origin:right center; }
+  /* Previous and Next sit either side of the open book, like the edges of the pages. */
+  .turnpg { position:absolute; top:50%; z-index:2; transform:translateY(-50%); display:flex; flex-direction:column; align-items:center; gap:6px; padding:0; border:0; background:none; color:#FBF3DF; cursor:pointer; }
+  .turnpg span { display:flex; align-items:center; justify-content:center; width:58px; height:58px; border-radius:999px; background:rgba(251,243,223,.95); color:#1E2421; font:400 40px/1 Georgia,serif; padding-bottom:5px; box-shadow:0 6px 16px rgba(0,0,0,.35); transition:transform .15s ease; }
+  .turnpg small { font:600 12px/1.2 Inter,sans-serif; text-shadow:0 1px 2px rgba(0,0,0,.6); }
+  .turnpg:hover span { transform:scale(1.07); }
+  .turnpg:focus-visible span { outline:3px solid #F3E3B0; outline-offset:3px; }
+  .turnpg[disabled] { opacity:.25; cursor:default; } .turnpg[disabled]:hover span { transform:none; }
+  .turnpg.tp-prev { left:max(8px, calc(50% - 500px - 84px)); } .turnpg.tp-next { right:max(8px, calc(50% - 500px - 84px)); }
+  @media (max-width:1180px) { .turnpg small { display:none; } .turnpg span { width:48px; height:48px; font-size:34px; } .turnpg.tp-prev { left:max(6px, calc(50% - 500px - 60px)); } .turnpg.tp-next { right:max(6px, calc(50% - 500px - 60px)); } }
+  @media (max-width:640px) { .turnpg { top:auto; bottom:18px; transform:none; } .turnpg span { width:46px; height:46px; } #bookstage .openbook { max-height:calc(100vh - 92px); margin-bottom:62px; } .openbook .cv-t { font-size:26px; } .openbook .cv-front { padding:20px 20px 20px 44px; } }
   .book.out { opacity:0; }
   .openbook::before { content:''; position:absolute; top:12px; bottom:12px; left:50%; width:1px; background:linear-gradient(#E6DCC6, #CFC3AC, #E6DCC6); box-shadow:0 0 12px 4px rgba(120,100,70,.12); }
   .openbook .k { font:600 11px Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--c, #545E58); }
@@ -334,7 +365,7 @@
     .crown { padding:8px 8px 9px; border-radius:10px 10px 0 0; } .crown h1 { font-size:19px; } .crown .name p { font-size:12px; } .sortlab { display:none; }
     .crownctl { flex-wrap:nowrap; gap:6px; width:100%; justify-content:space-between; } .sortseg button { padding:0 9px; font-size:12.5px; } .surprise { min-height:38px; padding:0 12px; white-space:nowrap; }
     .shelfrow { height:220px; gap:2px; padding:0 2px; }
-    #bookstage { padding:10px; } #bookstage .openbook { max-height:calc(100vh - 20px); } .openbook .cover span { font-size:24px; }
+    #bookstage { padding:10px; } #bookstage .openbook { max-height:calc(100vh - 20px); }
     .openbook { grid-template-columns:1fr; padding:18px 16px 14px; }
     .openbook::before { display:none; }
     .openbook .pic { margin-top:14px; }
@@ -931,8 +962,9 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     el.className = 'openbook';
     el.style.setProperty('--c', col(x.b));
     var src = function (f) { return encodeURI(f).replace(/#/g, '%23').replace(/\?/g, '%3F'); };
-    el.innerHTML = '<div class="cover" aria-hidden="true"><span>' + esc(x.t) + '</span><small>' + esc(x.y) + '</small></div><div class="bar2"><button type="button" class="btn" data-close-book>&larr; Put it back on the shelf</button>' +
-      '<span class="steps"><button type="button" class="btn" data-book-step="-1"' + (i > 0 ? '' : ' disabled') + '>&lsaquo; Previous book</button><button type="button" class="btn" data-book-step="1"' + (i < shelf.list.length - 1 ? '' : ' disabled') + '>Next book &rsaquo;</button></span></div>' +
+    // A cloth-bound cover: spine on the left, gilt frame, title stamped in gold. Its inside face is a marbled endpaper.
+    el.innerHTML = '<div class="cover" aria-hidden="true"><div class="cv-front"><div class="cv-frame"><i class="cv-orn">&#10086;</i><span class="cv-t">' + esc(x.t) + '</span><i class="cv-rule"></i><small>' + esc(x.y) + ' &middot; ' + esc(BRNAME[x.b]) + '</small></div></div><div class="cv-back"></div></div>' +
+      '<div class="bar2"><button type="button" class="btn" data-close-book>&larr; Put it back on the shelf</button></div>' +
       '<div class="page"><div class="k">' + esc(x.y) + ' &middot; ' + esc(BRNAME[x.b]) + ' branch</div><h3 tabindex="-1">' + esc(x.t) + '</h3>' +
       (x.pl ? '<div class="where">' + PIN + '<span>' + esc(x.pl) + '</span></div>' : '') + '<p>' + esc(x.d) + '</p></div>' +
       (x.f ? '<div class="pic">' + x.f.map(function (f, n) { return '<button type="button" class="open" data-view-pic="' + n + '" aria-label="' + esc('Open in the viewer: ' + f.t) + '"><img alt="' + esc(f.t) + '" src="' + src(f.f) + '"></button>' +
@@ -943,7 +975,9 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     // Stepping to the next book, a resize, or "reduce motion" skips the flight and just shows the open book.
     var stage = document.getElementById('bookstage');
     if (!stage) { stage = document.createElement('div'); stage.id = 'bookstage'; document.body.appendChild(stage); }
-    stage.innerHTML = ''; stage.appendChild(el); stage.hidden = false; document.body.classList.add('reading');
+    stage.innerHTML = '<button type="button" class="turnpg tp-prev" data-book-step="-1" aria-label="Previous book"' + (i > 0 ? '' : ' disabled') + '><span aria-hidden="true">&lsaquo;</span><small>Previous book</small></button>' +
+      '<button type="button" class="turnpg tp-next" data-book-step="1" aria-label="Next book"' + (i < shelf.list.length - 1 ? '' : ' disabled') + '><span aria-hidden="true">&rsaquo;</span><small>Next book</small></button>';
+    stage.insertBefore(el, stage.lastChild); stage.hidden = false; document.body.classList.add('reading');
     shelf.open = i;
     var still = quiet || shelf.stepping || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (still) { el.classList.add('opened'); var cv = el.querySelector('.cover'); if (cv) cv.remove(); }
@@ -952,8 +986,8 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       el.style.transform = 'translate(' + (r.left + r.width / 2 - e.left - e.width / 2) + 'px,' + (r.top + r.height / 2 - e.top - e.height / 2) + 'px) scale(' + (r.width / e.width) + ',' + (r.height / e.height) + ')';
       el.getBoundingClientRect();   // start from the spine
       el.classList.add('fly'); el.style.transform = '';
-      setTimeout(function () { if (el.isConnected) el.classList.add('opened'); }, 430);
-      setTimeout(function () { var c = el.querySelector('.cover'); if (c) c.remove(); }, 1100);
+      setTimeout(function () { if (el.isConnected) el.classList.add('opened'); }, 450);
+      setTimeout(function () { var c = el.querySelector('.cover'); if (c) c.remove(); }, 1500);
     }
     if (!quiet) el.querySelector('h3').focus({ preventScroll: true });
   }
@@ -1026,7 +1060,18 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   ['read', 'src', 'ppl'].forEach(function (j) { document.getElementById('v-' + j + '-btn').addEventListener('click', function () { showPanel(j); }); });
   document.getElementById('viewer').addEventListener('click', function (e) { if (e.target === this) closeViewer(); });
 
-  function stepBook(d) { var n = shelf.open + d; if (shelf.open >= 0 && n >= 0 && n < shelf.list.length) { shelf.stepping = true; openBook(n); shelf.stepping = false; } }
+  // Turning to the next or previous book: a page sweeps across the spine while the new story appears underneath.
+  function stepBook(d) {
+    var n = shelf.open + d; if (shelf.open < 0 || n < 0 || n >= shelf.list.length) return;
+    shelf.stepping = true; openBook(n); shelf.stepping = false;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var el = document.querySelector('#bookstage .openbook'); if (!el) return;
+    var phone = window.innerWidth <= 640, sheet = document.createElement('div');
+    sheet.className = 'pgturn ' + (d > 0 ? 'fwd' : 'back') + (phone ? ' full' : ''); sheet.setAttribute('aria-hidden', 'true');
+    el.appendChild(sheet); el.classList.add('turning');
+    sheet.getBoundingClientRect(); sheet.classList.add('go');
+    setTimeout(function () { sheet.remove(); el.classList.remove('turning'); }, 720);
+  }
   document.addEventListener('keydown', function (e) {
     var vOpen = !document.getElementById('viewer').hidden;
     if (vOpen && e.key === 'Escape') { closeViewer(); return; }
