@@ -82,16 +82,51 @@
   .season p { margin:4px 0 0; padding:0 16px; font:400 14px/1.45 Inter,sans-serif; color:var(--muted); }
   .three { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:14px; }
   .three .season { margin-bottom:0; }
-  .shelf { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:14px; align-items:start; }
-  .story { border:1px solid var(--hair); border-left:6px solid var(--c, #545E58); border-radius:14px; background:#fff; padding:14px 16px; }
-  .story .k { font:600 11px Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--c, #545E58); }
-  .story h3 { margin:6px 0 0; font:700 20px/1.25 'Playfair Display',Georgia,serif; }
-  .story .where { display:flex; align-items:center; gap:6px; margin-top:6px; font:500 14px/1.3 Inter,sans-serif; color:#3C4540; }
-  .story .where svg { flex:none; color:var(--muted); }
-  .story p { margin:10px 0 0; font:400 15px/1.55 Inter,sans-serif; }
-  .story .pic { margin-top:12px; }
-  .story .pic img { display:block; width:100%; height:auto; border:1px solid var(--hair); border-radius:10px; background:var(--parch2); }
-  .story .pic img + img { margin-top:8px; }
+  /* Story shelf: a bookcase. Each story is a book; tapping one pulls it down and opens it under its shelf. */
+  .bookcase { border:10px solid #6E5237; border-bottom-width:12px; border-radius:10px; background:#E9E0CE; box-shadow:inset 0 0 0 1px #4E3A26, inset 0 10px 24px rgba(60,40,20,.18), 0 2px 0 #4E3A26; padding:0 10px; }
+  .shelfrow { display:flex; align-items:flex-end; gap:3px; height:236px; padding:0 4px; border-bottom:12px solid #7A5C3E; box-shadow:0 5px 8px -4px rgba(40,25,10,.55); position:relative; }
+  .shelfrow::after { content:''; position:absolute; left:0; right:0; bottom:-12px; height:3px; background:rgba(255,235,200,.28); }
+  .bookcase > .shelfrow:last-of-type { border-bottom-color:transparent; box-shadow:none; }
+  .bookcase > .shelfrow:last-of-type::after { display:none; }
+  .book { flex:none; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:space-between; margin:0; padding:12px 0 8px; border:0; border-radius:3px 3px 1px 1px; cursor:pointer; color:#FBF3DF; background-color:var(--c, #545E58); background-image:linear-gradient(90deg, rgba(255,255,255,.22), rgba(255,255,255,0) 28%, rgba(0,0,0,0) 70%, rgba(0,0,0,.26)); box-shadow:inset 0 9px 0 -7px rgba(255,236,190,.75), inset 0 -22px 0 -20px rgba(255,236,190,.75); filter:brightness(var(--lum, 1)); transition:transform .18s ease; font:inherit; }
+  .book:hover { transform:translateY(-6px); }
+  .book:focus-visible { outline:3px solid #1E2421; outline-offset:2px; }
+  .book.out { transform:translateY(-16px); box-shadow:inset 0 9px 0 -7px rgba(255,236,190,.75), inset 0 -22px 0 -20px rgba(255,236,190,.75), 0 16px 10px -8px rgba(40,25,10,.5); }
+  .book .ttl { flex:1; min-height:0; overflow:hidden; writing-mode:vertical-rl; font:700 13px/1.25 'Playfair Display',Georgia,serif; letter-spacing:.01em; text-align:left; padding:6px 0; }
+  .book .yr { flex:none; font:600 10px/1 Inter,sans-serif; letter-spacing:.04em; opacity:.92; }
+  .openbook { margin:14px 0 18px; border-radius:8px; background:#FFFDF8; border:1px solid #CFC3AC; box-shadow:0 10px 22px -10px rgba(40,25,10,.55), inset 0 0 0 5px #FFFDF8, inset 0 0 0 6px #E6DCC6; padding:22px 22px 18px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 28px; position:relative; }
+  .openbook.nopic { grid-template-columns:1fr; }
+  .openbook:not(.nopic)::before { content:''; position:absolute; top:12px; bottom:12px; left:50%; width:1px; background:linear-gradient(#E6DCC6, #CFC3AC, #E6DCC6); box-shadow:0 0 12px 4px rgba(120,100,70,.12); }
+  .openbook .k { font:600 11px Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--c, #545E58); }
+  .openbook h3 { margin:6px 0 0; font:700 24px/1.2 'Playfair Display',Georgia,serif; }
+  .openbook h3:focus { outline:none; }
+  .openbook .where { display:flex; align-items:center; gap:6px; margin-top:8px; font:500 14px/1.3 Inter,sans-serif; color:#3C4540; }
+  .openbook .where svg { flex:none; color:var(--muted); }
+  .openbook p { margin:12px 0 0; font:400 16px/1.6 Georgia,'Times New Roman',serif; }
+  .openbook .pic img { display:block; width:100%; height:auto; border:1px solid var(--hair); border-radius:6px; background:var(--parch2); }
+  .openbook .pic img + img { margin-top:8px; }
+  @media (max-width:640px){
+    .bookcase { border-width:7px; border-bottom-width:9px; padding:0 5px; }
+    .shelfrow { height:226px; gap:2px; padding:0 2px; }
+    .openbook { grid-template-columns:1fr; padding:18px 16px 14px; }
+    .openbook::before { display:none; }
+    .openbook .pic { margin-top:14px; }
+    .openbook h3 { font-size:22px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .book { transition:none; } }
+  /* Crossings */
+  .xing { border:1px solid var(--hair); border-left:6px solid var(--c, #545E58); border-radius:14px; background:#fff; padding:14px 16px; margin-bottom:14px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:6px 22px; align-items:start; }
+  .xing .k { font:600 11px Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--c, #545E58); }
+  .xing h3 { margin:6px 0 0; font:700 21px/1.25 'Playfair Display',Georgia,serif; }
+  .xing .route { margin-top:6px; font:500 14px/1.4 Inter,sans-serif; color:#3C4540; }
+  .xing p { margin:10px 0 0; font:400 15px/1.55 Inter,sans-serif; }
+  .xing p.ports { color:#3C4540; font-size:14px; }
+  .xing p.ports b { font-weight:600; }
+  .xing .wheel { margin-top:10px; font:400 14px/1.5 Inter,sans-serif; }
+  .xing .wheel a { font-weight:600; text-decoration:underline; text-decoration-color:#C9C1B2; text-underline-offset:3px; }
+  .xing svg.map { display:block; width:100%; height:auto; border-radius:10px; border:1px solid var(--hair); background:#EEF2F1; }
+  .more { display:inline-block; margin-top:14px; font:600 14px Inter,sans-serif; text-decoration:underline; text-decoration-color:#C9C1B2; text-underline-offset:3px; }
+  @media (max-width:760px){ .xing { grid-template-columns:1fr; } .xing .mapcol { order:-1; margin-bottom:6px; } }
   .btn { margin-top:12px; min-height:44px; padding:0 14px; border:1px solid var(--hair); border-radius:10px; background:#fff; font:600 14px Inter,sans-serif; color:var(--ink); cursor:pointer; }
   .btn:hover { border-color:var(--ink); }
   .count { margin:0 0 14px; font:500 14px/1.4 Inter,sans-serif; color:var(--muted); }
@@ -112,7 +147,6 @@
     .tile b { font-size:26px; }
     .two, .three { grid-template-columns:1fr; }
     .three .season { margin-bottom:0; }
-    .shelf { grid-template-columns:1fr; }
     .ev .fig { font-size:24px; }
   }
   @media (max-width:520px){ header.top { padding:10px 14px; } nav.site-nav .site-tab { width:auto; padding:0 11px; } }
@@ -164,17 +198,39 @@
       </svg>
       <span class="eyebrow">Family stories</span>
       <h2>Story shelf</h2>
-      <p>Every family story on the site in one place, oldest first: a pewter platter in a will, a first waltz at 88, a team of mules.</p>
+      <p>Every family story as a book on a shelf, oldest first. Pull one down: a pewter platter in a will, a first waltz at 88, a team of mules.</p>
       <span class="go">Open the Story shelf &rarr;</span>
+    </a>
+    <a class="card" href="discoveries.html?view=crossings" data-view="crossings">
+      <svg viewBox="0 0 300 110" aria-hidden="true">
+        <rect x="14" y="10" width="272" height="92" rx="10" fill="#EEF2F1"/>
+        <path d="M14 30 Q50 22 70 40 Q84 60 66 80 Q50 96 14 98 Z" fill="#E6DFD0"/>
+        <path d="M286 18 Q244 20 232 40 Q222 58 240 74 Q258 92 286 94 Z" fill="#E6DFD0"/>
+        <path d="M238 46 C200 30 120 34 64 62" fill="none" stroke="#2E5E4E" stroke-width="3" stroke-linecap="round"/>
+        <path d="M244 62 C200 54 130 58 60 72" fill="none" stroke="#7A3E5C" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+        <circle cx="238" cy="46" r="5" fill="#2E5E4E"/><circle cx="64" cy="62" r="5" fill="#2E5E4E"/>
+        <circle cx="244" cy="62" r="5" fill="#7A3E5C"/><circle cx="60" cy="72" r="5" fill="#7A3E5C"/>
+      </svg>
+      <span class="eyebrow">Leaving home</span>
+      <h2>Crossings</h2>
+      <p>Every ocean crossing we know of, from 1615 to 1925: who went, how old they were, and the ship and ports where a record or a strong theory gives them.</p>
+      <span class="go">Open Crossings &rarr;</span>
     </a>
   </div>
 </main>
 
 <main id="view-stories" hidden>
   <h1>Story shelf</h1>
-  <p class="sub">The family stories from the StoryMap, gathered in one place and told oldest first. Each one comes from a record, a newspaper or a relative's memory; the picture, where there is one, is the paper it comes from.</p>
+  <p class="sub">Every family story is a book, oldest on the top shelf. Tap a book to pull it down and read it. Each one comes from a record, a newspaper or a relative's memory.</p>
   <p class="count" id="st-count"></p>
-  <div class="shelf" id="st-list"></div>
+  <div class="bookcase" id="st-list"></div>
+</main>
+
+<main id="view-crossings" hidden>
+  <h1>Crossings</h1>
+  <p class="sub">Every move across the Atlantic on the StoryMap, in the order they left. The course on each map follows the usual shipping lane; it is drawn fainter where no record names the ports.</p>
+  <p class="count" id="x-count"></p>
+  <div id="x-list"></div>
 </main>
 
 <main id="view-numbers" hidden>
@@ -279,7 +335,7 @@
     var card = function (x, k) {
       return '<div class="ev" style="--c:' + col(x.p.br) + '"><div class="k">' + k + '</div><p class="fig">Age ' + esc(x.a.text) + '</p><p class="who">' + link(x.p) + '</p><div class="dates">Born ' + esc(dateText(x.p.b)) + '; emigrated ' + x.p.em + '</div>' + tags(x.p, x.p.b.q === 'c' ? ['Birth year is an estimate'] : []) + '</div>';
     };
-    h += '<div class="two">' + card(A[0], 'Youngest emigrant') + (A.length > 1 ? card(A[A.length - 1], 'Oldest emigrant') : '') + '</div>';
+    h += '<div class="two">' + card(A[0], 'Youngest emigrant') + (A.length > 1 ? card(A[A.length - 1], 'Oldest emigrant') : '') + '</div><a class="more" href="discoveries.html?view=crossings" data-view="crossings">See every crossing &rarr;</a>';
     return h + '</section>';
   }
 
@@ -325,22 +381,100 @@
   }
 
   var PIN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.600-6-10.200A6 6 0 0 1 18 10.800c0 4.600-6 10.200-6 10.200z"/><circle cx="12" cy="10.500" r="2.200"/></svg>';
-  function renderStories() {
-    var S = (window.DISCOVERY_STORIES || []).filter(function (x) { return state.branch === 'all' || x.b === state.branch; });
-    document.getElementById('st-count').textContent = S.length + (S.length === 1 ? ' story' : ' stories') + (state.branch === 'all' ? '' : ' in the ' + BRNAME[state.branch] + ' branch') + (S.length ? ', from ' + S[0].y + ' to ' + S[S.length - 1].y + '.' : '.');
-    document.getElementById('st-list').innerHTML = S.length ? S.map(function (x, i) {
-      return '<article class="story" style="--c:' + col(x.b) + '"><div class="k">' + esc(x.y) + ' &middot; ' + esc(BRNAME[x.b]) + '</div><h3>' + esc(x.t) + '</h3>' +
-        (x.pl ? '<div class="where">' + PIN + '<span>' + esc(x.pl) + '</span></div>' : '') + '<p>' + esc(x.d) + '</p>' +
-        (x.f ? '<button type="button" class="btn" data-pic="' + i + '" aria-expanded="false">Show the picture</button><div class="pic" hidden></div>' : '') + '</article>';
-    }).join('') : '<div class="empty">No stories in this branch yet.</div>';
-    renderStories.shown = S;
+  /* ---- Story shelf: books packed into shelves that fit the width ---- */
+  var shelf = { list: [], open: -1 };
+  function bookSize(x) {
+    var n = x.t.length, two = n > 21, chars = two ? Math.ceil(n / 2) + 3 : n;
+    return { w: two ? 56 : 40, h: Math.max(132, Math.min(212, 58 + Math.round(chars * 7.6))) };
   }
-  function togglePic(btn) {
-    var x = renderStories.shown[+btn.getAttribute('data-pic')], box = btn.nextElementSibling, open = box.hidden;
-    if (open && !box.innerHTML) box.innerHTML = x.f.map(function (f) { return '<img alt="' + esc(x.t) + '" src="' + encodeURI(f).replace(/#/g, '%23').replace(/\?/g, '%3F') + '">'; }).join('');
-    box.hidden = !open;
-    btn.textContent = open ? 'Hide the picture' : 'Show the picture';
-    btn.setAttribute('aria-expanded', String(open));
+  function renderStories() {
+    shelf.list = (window.DISCOVERY_STORIES || []).filter(function (x) { return state.branch === 'all' || x.b === state.branch; });
+    shelf.open = -1;
+    var S = shelf.list;
+    document.getElementById('st-count').textContent = S.length + (S.length === 1 ? ' story' : ' stories') + (state.branch === 'all' ? '' : ' in the ' + BRNAME[state.branch] + ' branch') + (S.length ? ', from ' + S[0].y + ' to ' + S[S.length - 1].y + '.' : '.');
+    packShelves();
+  }
+  function packShelves() {
+    var box = document.getElementById('st-list'), S = shelf.list;
+    if (!S.length) { box.innerHTML = '<div class="empty" style="margin:14px 0">No stories in this branch yet.</div>'; return; }
+    var cs = getComputedStyle(box), phone = window.innerWidth <= 640;
+    var room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - (phone ? 4 : 8), gap = phone ? 2 : 3;
+    var rows = [[]], used = 0;
+    S.forEach(function (x, i) {
+      var z = bookSize(x);
+      if (used + z.w > room && rows[rows.length - 1].length) { rows.push([]); used = 0; }
+      rows[rows.length - 1].push(i); used += z.w + gap;
+    });
+    box.innerHTML = rows.map(function (r) {
+      return '<div class="shelfrow">' + r.map(function (i) {
+        var x = S[i], z = bookSize(x), lum = [1, .9, 1.08, .95, 1.03, .86][(i * 7 + x.t.length) % 6];
+        return '<button type="button" class="book" data-book="' + i + '" aria-expanded="false" aria-label="' + esc(x.y + ': ' + x.t) + '" style="--c:' + col(x.b) + ';--lum:' + lum + ';width:' + z.w + 'px;height:' + z.h + 'px"><span class="ttl">' + esc(x.t) + '</span><span class="yr">' + esc(x.y) + '</span></button>';
+      }).join('') + '</div>';
+    }).join('');
+    shelf.width = box.clientWidth;
+    if (shelf.open >= 0) { var o = shelf.open; shelf.open = -1; openBook(o, true); }
+  }
+  function closeBook(refocus) {
+    var old = document.querySelector('.openbook'), b = document.querySelector('.book.out');
+    if (old) old.remove();
+    if (b) { b.classList.remove('out'); b.setAttribute('aria-expanded', 'false'); if (refocus) b.focus(); }
+    shelf.open = -1;
+  }
+  function openBook(i, quiet) {
+    var same = shelf.open === i;
+    closeBook(false);
+    if (same) return;
+    var x = shelf.list[i], btn = document.querySelector('.book[data-book="' + i + '"]');
+    if (!x || !btn) return;
+    btn.classList.add('out'); btn.setAttribute('aria-expanded', 'true');
+    var el = document.createElement('div');
+    el.className = 'openbook' + (x.f ? '' : ' nopic');
+    el.style.setProperty('--c', col(x.b));
+    el.innerHTML = '<div class="page"><div class="k">' + esc(x.y) + ' &middot; ' + esc(BRNAME[x.b]) + ' branch</div><h3 tabindex="-1">' + esc(x.t) + '</h3>' +
+      (x.pl ? '<div class="where">' + PIN + '<span>' + esc(x.pl) + '</span></div>' : '') + '<p>' + esc(x.d) + '</p>' +
+      '<button type="button" class="btn" data-close-book>Put it back on the shelf</button></div>' +
+      (x.f ? '<div class="pic">' + x.f.map(function (f) { return '<img alt="' + esc(x.t) + '" src="' + encodeURI(f).replace(/#/g, '%23').replace(/\?/g, '%3F') + '">'; }).join('') + '</div>' : '');
+    btn.parentNode.insertAdjacentElement('afterend', el);
+    shelf.open = i;
+    if (!quiet) {
+      el.querySelector('h3').focus({ preventScroll: true });
+      var top = btn.parentNode.getBoundingClientRect().top + window.scrollY - 70;
+      window.scrollTo({ top: top, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+  }
+  window.addEventListener('resize', function () {
+    if (state.view === 'stories' && document.getElementById('st-list').clientWidth !== shelf.width) packShelves();
+  });
+
+  /* ---- Crossings ---- */
+  function crossingMap(c) {
+    var L = window.DISCOVERY_LAND, a = c.path[0], z = c.path[c.path.length - 1], sure = c.pk === 'doc';
+    var r = 1.5;
+    return '<svg class="map" viewBox="0 0 ' + L.w + ' ' + L.h + '" role="img" aria-label="' + esc('Map: ' + c.from + ' to ' + c.to) + '">' +
+      '<path d="' + L.d + '" fill="#E6DFD0" stroke="#C9C1B2" stroke-width=".2"/>' +
+      '<polyline points="' + c.path.map(function (p) { return p[0] + ',' + p[1]; }).join(' ') + '" fill="none" stroke="' + col(c.b) + '" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="' + (sure ? 1 : .5) + '"/>' +
+      c.dots.map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r=".9" fill="#fff" stroke="' + col(c.b) + '" stroke-width=".45"/>'; }).join('') +
+      '<circle cx="' + a[0] + '" cy="' + a[1] + '" r="' + r + '" fill="#fff" stroke="' + col(c.b) + '" stroke-width=".7"/>' +
+      '<circle cx="' + z[0] + '" cy="' + z[1] + '" r="' + r + '" fill="' + col(c.b) + '"/></svg>';
+  }
+  function renderCrossings() {
+    var byId = {}; PEOPLE.forEach(function (p) { byId[p.id] = p; });
+    var C = (window.DISCOVERY_CROSSINGS || []).filter(function (c) { return state.branch === 'all' || c.b === state.branch; });
+    document.getElementById('x-count').textContent = C.length + (C.length === 1 ? ' crossing' : ' crossings') + (state.branch === 'all' ? '' : ' in the ' + BRNAME[state.branch] + ' branch') + (C.length ? ', from ' + C[0].yL + ' to ' + C[C.length - 1].yA + '. On each map the open circle is the old home and the filled one the new.' : '.');
+    document.getElementById('x-list').innerHTML = C.length ? C.map(function (c) {
+      var ppl = c.ppl.map(function (id) { return byId[id]; }).filter(Boolean).map(function (p) {
+        var a = ageBetween(p.b, { y: p.em, q: '' });
+        return link(p) + (a ? ', age ' + esc(a.text) : '');
+      });
+      var t = []; if (c.st) t.push(c.st); if (c.pk === 'probable') t.push('Ports: probable'); if (c.pk === 'perhaps') t.push('Ports: a possibility');
+      return '<article class="xing" style="--c:' + col(c.b) + '"><div><div class="k">' + (c.yL === c.yA ? c.yL : c.yL + ' to ' + c.yA) + ' &middot; ' + esc(BRNAME[c.b]) + '</div><h3>' + esc(c.who) + '</h3>' +
+        '<div class="route">' + esc(c.from) + ' to ' + esc(c.to) + '</div>' +
+        (c.note ? '<p>' + esc(c.note) + '</p>' : '') +
+        (c.pt ? '<p class="ports"><b>' + (c.pk === 'doc' ? 'From the records:' : 'Ports:') + '</b> ' + esc(c.pt) + '</p>' : '') +
+        (ppl.length ? '<div class="wheel">On the Wheel: ' + ppl.join('; ') + '</div>' : '') +
+        (t.length ? '<div class="tags">' + t.map(function (x) { return '<span class="tag">' + esc(x) + '</span>'; }).join('') + '</div>' : '') +
+        '</div><div class="mapcol">' + crossingMap(c) + '</div></article>';
+    }).join('') : '<div class="empty">No ocean crossings recorded in this branch yet.</div>';
   }
 
   function renderNumbers() {
@@ -360,7 +494,7 @@
   }
 
   /* ---- pills, views, history ---- */
-  var VIEWS = { numbers: ['By the numbers', renderNumbers], stories: ['Story shelf', renderStories] };
+  var VIEWS = { numbers: ['By the numbers', renderNumbers], stories: ['Story shelf', renderStories], crossings: ['Crossings', renderCrossings] };
   function renderPills() {
     var h = '<button type="button" class="pill all' + (state.branch === 'all' ? ' on' : '') + '" data-b="all" aria-pressed="' + (state.branch === 'all') + '">All<span class="pl-long">&nbsp;branches</span></button>';
     BR.forEach(function (b) { h += '<button type="button" class="pill' + (state.branch === b[0] ? ' on' : '') + '" style="--c:' + col(b[0]) + '" data-b="' + b[0] + '" aria-pressed="' + (state.branch === b[0]) + '"><span class="dot"></span>' + b[1] + '</button>'; });
@@ -391,8 +525,11 @@
     if (back && state.view !== 'cards') { e.preventDefault(); state.branch = 'all'; go('cards', true); return; }
     var pill = e.target.closest('.pill');
     if (pill) { state.branch = pill.getAttribute('data-b'); history.replaceState(null, '', url()); renderPills(); VIEWS[state.view][1](); return; }
-    var pic = e.target.closest('button[data-pic]');
-    if (pic) togglePic(pic);
+    var book = e.target.closest('.book');
+    if (book) { openBook(+book.getAttribute('data-book')); return; }
+    if (e.target.closest('[data-close-book]')) { closeBook(true); return; }
+    var more = e.target.closest('a[data-view]');
+    if (more) { e.preventDefault(); go(more.getAttribute('data-view'), true); }
   });
   window.addEventListener('popstate', function () { read(); show(); });
   read(); show();
