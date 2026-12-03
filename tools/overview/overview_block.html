@@ -78,7 +78,8 @@
             <div style="margin-top:4px;color:#545E58">${escAttr(String(e.lines || '').split(';').map((x) => x.trim()).filter(Boolean).join(', '))}</div>
             <button type="button" style="margin-top:9px;padding:6px 11px;border:0;border-radius:999px;background:${col};color:#fff;font:600 12px Inter,system-ui,sans-serif;cursor:pointer">Open the ${ovName(e.branch)} branch &rarr;</button>`;
           box.querySelector('button').addEventListener('click', () => { map.closePopup(); ovOpenBranch(e.branch); });
-          L.popup({ offset: [0, -4] }).setLatLng([e.lat, e.lng]).setContent(box).openOn(map);
+          m.closeTooltip();
+          L.popup({ offset: [0, -4], autoPanPaddingTopLeft: [12, 12], autoPanPaddingBottomRight: [12, 92] }).setLatLng([e.lat, e.lng]).setContent(box).openOn(map);
         });
         m.addTo(OV.layer);
       };
@@ -235,7 +236,8 @@
       OV.bar = document.getElementById('play-pause-btn').closest('.absolute'); OV.bar.dataset.ovHid = '1'; OV.bar.style.display = 'none';
       const legend = document.getElementById('map-legend'); if (legend) { legend.dataset.ovWas = legend.classList.contains('hidden') ? '1' : '0'; legend.classList.add('hidden'); }
       const ctl = document.createElement('div'); ctl.id = 'ov-controls';
-      ctl.className = 'absolute bottom-3 left-3 right-3 z-[400] bg-parchment/95 backdrop-blur-md border border-hairline rounded-xl shadow-lg px-3.5 py-2.5 flex items-center gap-3';
+      ctl.style.zIndex = '470';   // stays above the map while a dot's card is open
+      ctl.className = 'absolute bottom-3 left-3 right-3 bg-parchment/95 backdrop-blur-md border border-hairline rounded-xl shadow-lg px-3.5 py-2.5 flex items-center gap-3';
       ctl.innerHTML = `<button type="button" id="ov-play" aria-label="Play" style="width:40px;height:40px;flex:none;border:0;border-radius:999px;background:#1E2421;color:#fff;font:600 14px Inter,system-ui,sans-serif;cursor:pointer">▶</button>
         <div style="flex:1;min-width:0"><div id="ov-year" style="font:700 15px 'Playfair Display',Georgia,serif;color:#1E2421;height:20px"></div>
         <input id="ov-slider" type="range" min="${OV.min}" max="${OV.max}" step="1" value="${OV.rng[OV.mode].open}" class="time-slider w-full cursor-pointer" aria-label="Year" /></div>`;
