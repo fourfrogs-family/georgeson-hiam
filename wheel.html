@@ -302,8 +302,10 @@
           <button id="geom-360" class="seg-btn px-2.5 py-1 rounded text-[11px] text-muted hover:text-ink" data-geom="360">360° Wheel</button>
         </div>
 
-        <!-- Color Mode Toggle -->
-        <div class="whb-seg">
+        <!-- Colour by: one menu. The two original buttons stay in the page, hidden, and the menu presses them. -->
+        <label class="whb-box" style="gap:6px;cursor:pointer"><span style="font:600 10px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#6B736E;white-space:nowrap">Colour by</span>
+          <select id="color-by" aria-label="Colour the wheel by" style="border:0;background:transparent;font:600 12px/1.6 Inter,system-ui,sans-serif;color:#1E2421;cursor:pointer;outline:none;max-width:170px"></select></label>
+        <div class="whb-seg" style="display:none">
           <button id="color-branch" class="seg-btn active px-2.5 py-1 rounded text-[11px]" data-color="branch">By Branch</button>
           <button id="color-country" class="seg-btn px-2.5 py-1 rounded text-[11px] text-muted hover:text-ink" data-color="country">By Country</button>
         </div>
@@ -526,6 +528,7 @@
       maxGen: 6,
       geometry: '210',       // '210' or '360'
       colorMode: 'branch',   // 'branch' or 'country'
+      lens: null,            // a key from WHEEL_LENSES when the wheel is coloured by something else
       activeFilter: null,    // branch key or country key
       selectedAhn: null,     // nobody is selected until the visitor clicks a person
       searchQuery: '',
@@ -662,6 +665,7 @@
       if (eg <= 2) {
         return eg === 1 ? '#EAE4D8' : '#F0ECE2';
       }
+      if (state.lens) return lensFill(p);
       if (state.colorMode === 'branch') {
         const bKey = getBranchForSlot(slot.ahn);
         const base = (BRANCHES[bKey] && BRANCHES[bKey].color) || '#6B7280';
@@ -683,6 +687,7 @@
       const p = slot.person;
       const eg = effGen(slot);
       if (eg <= 2) return '#4A514D';
+      if (state.lens) return lensText(p);
       if (eg === 3) return '#FFFFFF';
       if (eg === 4 && state.colorMode === 'branch') return '#FFFFFF';
       return '#1E2421';
@@ -2308,6 +2313,71 @@
     window.closeShare = function () { document.getElementById('share-modal').style.display = 'none'; };
     document.getElementById('share-modal').addEventListener('click', (e) => { if (e.target.id === 'share-modal') closeShare(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeShare(); });
+  </script>
+
+  <!-- More ways to colour the wheel. One entry per lens: remove an entry to drop that option. -->
+  <script>
+    const LENS_BLANK = '#EFEBE2';   // nothing known, or a living person
+    const lensYear = (p) => { const m = /(\d{4})/.exec(p.birthDate || '') || /(\d{4})/.exec(p.lifespan || ''); return m ? +m[1] : null; };
+    // Which Wheel people have a family story, worked out from the stories on the StoryMap. Refreshed by this tool.
+    const STORY_PEOPLE = /*STORY-PEOPLE-START*/{"P611": ["One pewter platter", "Joseph's say in the matter"], "P093": ["One pewter platter", "Joseph's say in the matter", "Ashore from the Susan and Ellen", "The house Deacon John built"], "P092": ["One pewter platter", "Joseph's say in the matter", "Ashore from the Susan and Ellen", "The house Deacon John built"], "P609": ["Ashore from the Susan and Ellen", "The house Deacon John built"], "P094": ["\"Zacheus, a cripple\""], "P615": ["\"Zacheus, a cripple\""], "P090": ["The sawmill captive"], "P605": ["The sawmill captive"], "P078": ["The sawmill captive"], "P079": ["The sawmill captive"], "P085": ["Baptized in her mother's name"], "P608": ["Baptized in her mother's name"], "P216": ["Ninety-eight winters at Høyum"], "P086": ["A great story-teller"], "P082": ["A great story-teller"], "P083": ["A great story-teller"], "P209": ["A mother and son, one week"], "P208": ["A mother and son, one week"], "P076": ["The forty foot barn", "The first framed house on the Common", "Brothers next door", "A letter never collected"], "P081": ["The forty foot barn", "The first framed house on the Common", "The widow goes north"], "P080": ["Colonel Joab's Rangers", "The widow goes north"], "P065": ["From Gol to Wisconsin"], "P148": ["Raised by another couple"], "P147": ["Raised by another couple"], "P098": ["Two families, tied twice"], "P096": ["Two families, tied twice"], "P056": ["The journeyman tinsmith"], "P057": ["The journeyman tinsmith"], "P060": ["The neighbors next door", "The Dakota detour"], "P061": ["The neighbors next door", "The Dakota detour"], "P142": ["A new porch, then America", "The first waltz at 88"], "P143": ["A new porch, then America", "The first waltz at 88"], "P140": ["A new porch, then America", "The first waltz at 88", "Sworn to, 46 years later"], "P028": ["Married in the cathedral", "\"Waupaca Farmer Dies, Age of 108\""], "P141": ["Sixteen and leaving Nysted", "Sworn to, 46 years later", "Ninety on Roosevelt Avenue", "Brought home to Waupaca"], "P052": ["Gold fever", "\"A Sneak Thief\"", "The widow's patent", "Levi of the cavalry", "The obituary that tied it together"], "P053": ["Gold fever", "\"A Sneak Thief\"", "The widow's patent", "The Canadian mystery", "Levi of the cavalry", "The obituary that tied it together"], "P038": ["The Dakota detour", "Two valleys, one wedding"], "P026": ["Born in McLeod County", "The Old Man's Draft"], "P039": ["Two valleys, one wedding"], "P020": ["The last report card", "A banker and a milkman", "On her birthday"], "P034": ["The last report card"], "P016": ["The girl next door"], "P017": ["The girl next door"], "P008": ["7:30 on a Sunday morning"], "P138": ["7:30 on a Sunday morning"], "P139": ["7:30 on a Sunday morning"], "P021": ["\"George Hiam has bought a team of mules\"", "Farming alone in Alberta"], "P048": ["Twelve at Belle River"], "P126": ["Antonia's last service", "What the newspaper said"], "P046": ["Home through Newport News", "The Z stood for Zbytovsky"], "P018": ["Sixty-one and starting over"], "P047": ["The Z stood for Zbytovsky"], "P031": ["The obituary that tied it together"]}/*STORY-PEOPLE-END*/;
+    // The menu: Branch first, then three sections. Country (built into the page) leads 'origin'.
+    const LENS_GROUPS = [['origin', 'Where they came from'], ['lives', 'Their lives'], ['research', 'Our research']];
+    const WHEEL_LENSES = [
+      { key: 'crossed', group: 'origin', label: 'Who crossed the ocean', note: 'The ancestors who made the crossing themselves.',
+        bands: [['Crossed the ocean', '#2F5D8A'], ['Born in America, or stayed in Europe', '#E3DED2']],
+        band: (p) => p.emigrationYear ? 0 : 1 },
+      { key: 'century', group: 'lives', label: 'Century born', note: 'When each ancestor was born.',
+        bands: [['1500s', '#3A2E5E'], ['1600s', '#5E4E90'], ['1700s', '#8D7DB9'], ['1800s', '#BFB4DA'], ['1900s', '#E4DFF0'], ['Not known', LENS_BLANK]],
+        band: (p) => { const y = lensYear(p); return y === null ? 5 : Math.max(0, Math.min(4, Math.floor(y / 100) - 15)); } },
+      { key: 'age', group: 'lives', label: 'Age at death', note: 'How long each ancestor lived.',
+        bands: [['Under 40', '#F3E2BE'], ['40 to 59', '#E7C47E'], ['60 to 74', '#D6A040'], ['75 to 89', '#B0742A'], ['90 or more', '#754716'], ['Not known', LENS_BLANK]],
+        band: (p) => { const a = p.ageAtDeath; return a === null || a === undefined || a === '' ? 5 : a < 40 ? 0 : a < 60 ? 1 : a < 75 ? 2 : a < 90 ? 3 : 4; } },
+      { key: 'stories', group: 'lives', label: 'Family stories', note: 'Ancestors who appear in a family story.',
+        bands: [['In a family story', '#B8860B'], ['No story yet', '#E9E4DA']],
+        band: (p) => STORY_PEOPLE[p.pid] ? 0 : 1 },
+      { key: 'proof', group: 'research', label: 'Proof', note: 'How sure the link to today\'s family is.',
+        bands: [['Proven by records', '#3F6B57'], ['Probable', '#DDBB5C'], ['Working theory', '#D58A5A'], ['Educated guess', '#B5544A']],
+        band: (p) => ({ 'Probable': 1, 'Working Theory': 2, 'Educated Guess': 3 })[p.uncertainty] || 0 },
+      { key: 'records', group: 'research', label: 'How much we have', note: 'Records and pictures on each person\'s page. Pale wedges are where to dig next.',
+        bands: [['Nothing yet', '#F4F0E7'], ['1 or 2', '#CFE1D8'], ['3 to 5', '#9DC4B2'], ['6 to 10', '#5F9A84'], ['11 or more', '#2A6652']],
+        band: (p) => { const n = (p.src || []).length + (p.images || []).length; return n === 0 ? 0 : n <= 2 ? 1 : n <= 5 ? 2 : n <= 10 ? 3 : 4; } },
+    ];
+    const lensOf = () => WHEEL_LENSES.find((l) => l.key === state.lens);
+    function lensFill(p) { const l = lensOf(); if (!l || !p || p.private) return LENS_BLANK; return l.bands[l.band(p)][1]; }
+    function lensText(p) {
+      const h = lensFill(p).replace('#', ''), r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+      return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#1E2421' : '#FFFFFF';
+    }
+    // the key: what each colour means, with how many ancestors are in it
+    function lensKey() {
+      let row = document.getElementById('wh-lens-row');
+      if (!row) { row = document.createElement('div'); row.id = 'wh-lens-row'; row.className = 'tlb-row'; row.style.cssText = 'margin-top:10px;padding-top:10px;border-top:1px solid rgba(221,214,200,.7);gap:6px 14px'; document.getElementById('wh-bar').appendChild(row); }
+      const l = lensOf();
+      row.style.display = l ? '' : 'none';
+      if (!l) return;
+      const counts = l.bands.map(() => 0);
+      Object.values(ANCESTORS).forEach((p) => { if (p && !p.private) counts[l.band(p)]++; });
+      row.innerHTML = `<span class="tlb-label">${l.label}</span>` + l.bands.map((b, i) => counts[i] ? `<span style="display:inline-flex;align-items:center;gap:6px;font:500 12px/1.3 Inter,system-ui,sans-serif;color:#1E2421;white-space:nowrap"><span style="width:14px;height:14px;border-radius:4px;background:${b[1]};border:1px solid rgba(30,36,33,.18)"></span>${b[0]} <span style="color:#6B736E">${counts[i]}</span></span>` : '').join('')
+        + `<span style="font:400 12px/1.3 Inter,system-ui,sans-serif;color:#6B736E">${l.note}</span>`;
+    }
+    (function () {
+      const sel = document.getElementById('color-by');
+      if (!sel) return;
+      const opt = (l) => `<option value="${l.key}">${l.label}</option>`;
+      sel.innerHTML = '<option value="branch">Branch</option>' + LENS_GROUPS.map(([g, name]) => {
+        const items = (g === 'origin' ? '<option value="country">Country</option>' : '') + WHEEL_LENSES.filter((l) => l.group === g && !l.hidden).map(opt).join('');
+        return items ? `<optgroup label="${name}">${items}</optgroup>` : '';
+      }).join('');
+      sel.addEventListener('change', () => {
+        const v = sel.value, lens = WHEEL_LENSES.some((l) => l.key === v) ? v : null;
+        state.lens = lens;
+        const base = lens ? 'branch' : v;          // under a lens the branch pills keep working as usual
+        if (state.colorMode !== base) document.getElementById('color-' + base).click();   // redraws the wheel
+        else { renderLegend(); renderChart(); }
+        lensKey();
+      });
+    })();
   </script>
 </body>
 </html>
