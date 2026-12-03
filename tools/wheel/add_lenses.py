@@ -161,8 +161,12 @@ BLOCK = r'''
       const quiet = l.quiet !== undefined ? l.quiet : l.bands.length - 1;
       const sel = state.lensSel && state.lensSel.size ? state.lensSel : null;
       const lit = LENS_PEOPLE().filter((p) => lensRing(p) !== null && (sel ? sel.has(l.band(p)) : l.litBands ? l.litBands.includes(l.band(p)) : l.band(p) !== quiet));
-      if (!lit.length || lit.some((p) => lensRing(p) <= shownGen())) return;
-      const need = Math.max(...lit.map(lensRing)), g = document.getElementById('gen-select'); if (!g) return;
+      if (!lit.length) return;
+      const seen = lit.filter((p) => lensRing(p) <= shownGen()).length;
+      if (l.litBands ? seen >= lit.length * 0.5 : seen > 0) return;
+      // a year colouring fans out a ring at a time: just far enough to show most of who is lit, not the whole tree
+      const rings = lit.map(lensRing).sort((x, y) => x - y);
+      const need = l.litBands ? rings[Math.min(rings.length - 1, Math.floor(rings.length * 0.6))] : rings[rings.length - 1], g = document.getElementById('gen-select'); if (!g) return;
       const vals = [...g.options].map((o) => +o.value), pick = vals.find((v) => v >= need) || Math.max(...vals);
       if (pick > +g.value) { g.value = String(pick); g.dispatchEvent(new Event('change', { bubbles: true })); }
     }
