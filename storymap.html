@@ -4243,7 +4243,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
        The header keeps the top-right corner clear for the section switch, so no pill can slide underneath it
        at any window width; when there is not room, the pills drop to their own row. */
     @media (min-width: 900px) {
-      header:has(> .site-nav-spacer) { justify-content: flex-start !important; column-gap: 18px; padding-right: 450px !important; }
+      header:has(> .site-nav-spacer) { justify-content: flex-start !important; column-gap: 18px; padding-right: 404px !important; }
       header > .site-nav-spacer { display: none !important; }
     }
   </style>
@@ -4466,7 +4466,8 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
     function ovWaveMarks() {
       document.querySelectorAll('[data-ov-wave]').forEach((b) => {
         const on = Number(b.dataset.ovWave) === OV.wave;
-        b.style.background = on ? '#F3EFE6' : '#fff'; b.style.borderColor = on ? '#1E2421' : '#DDD6C8'; b.setAttribute('aria-pressed', String(on));
+        const edge = on ? '#1E2421' : '#DDD6C8';
+        b.style.background = on ? '#F3EFE6' : '#fff'; b.style.borderTopColor = edge; b.style.borderRightColor = edge; b.style.borderBottomColor = edge;   // the left edge keeps its branch colour b.setAttribute('aria-pressed', String(on));
       });
     }
     function ovWaveClear() { OV.wave = -1; if (OV.hl) OV.hl.clearLayers(); ovWaveMarks(); }
@@ -4479,11 +4480,11 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
         : 'Each coloured path follows the family the branch is named for. Short moves between neighbouring places are shown as one stop; each branch\'s own map shows every move. Tap a path to open that branch.';
       const waves = ovWaves();
       const rows = waves.map(({ w, n }) => `<button type="button" data-ov-wave="${n}" aria-pressed="false" style="display:block;width:100%;text-align:left;padding:9px 12px;border:1px solid #DDD6C8;border-left:5px solid ${BRANCH_META[w.b].color};border-radius:10px;background:#fff;cursor:pointer">
-            <span style="display:block;font:600 13.5px/1.35 Inter,system-ui,sans-serif;color:#1E2421"><span style="display:inline-block;min-width:76px;font-variant-numeric:tabular-nums">${w.y0 === w.y1 ? w.y0 : w.y0 + '–' + w.y1}</span>${escAttr(w.from)} &rarr; ${escAttr(w.to)}</span>
+            <span style="display:block;font:600 13.5px/1.35 Inter,system-ui,sans-serif;color:#1E2421"><span style="display:inline-block;min-width:98px;margin-right:10px;font-variant-numeric:tabular-nums">${w.y0 === w.y1 ? w.y0 : w.y0 + '–' + w.y1}</span>${escAttr(w.from)} &rarr; ${escAttr(w.to)}</span>
             <span style="display:block;margin-top:2px;font:400 12.5px/1.4 Inter,system-ui,sans-serif;color:#545E58">${escAttr(w.who)}</span>
           </button>`).join('');
       return `<div role="group" aria-label="What the map shows" style="display:flex;gap:4px;padding:4px;border:1px solid #DDD6C8;border-radius:999px;background:#F3EFE6">${seg('journeys', 'Journeys')}${seg('everyone', 'Everyone')}</div>
-        ${every ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><span style="font:500 12px Inter,system-ui,sans-serif;color:#545E58">Zoom to</span>${chip('all', 'Whole map')}${chip('midwest', 'Midwest')}${chip('europe', 'Europe')}</div>` : ''}
+        ${every ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><span style="font:500 12px Inter,system-ui,sans-serif;color:#545E58">Zoom to</span>${chip('midwest', 'Midwest')}${chip('europe', 'Europe')}${chip('all', 'Whole map')}</div>` : ''}
         <div class="bg-parchmentDark/70 border border-hairline rounded-xl p-4">
           <div style="font:600 11px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#545E58">${OV.min}–${OV.max}</div>
           <h2 style="margin:4px 0 8px;font:700 24px/1.2 'Playfair Display',Georgia,serif;color:#1E2421;display:flex;align-items:center;gap:8px">${all ? 'All four branches' : ovList().map(ovName).join(' + ')} <button type="button" id="ov-info" aria-label="How to read this map" aria-expanded="false" title="${escAttr(note)}" style="width:20px;height:20px;flex:none;border:1px solid #B9B2A3;border-radius:999px;background:transparent;color:#545E58;font:italic 600 12px Georgia,serif;line-height:1;cursor:pointer;padding:0">i</button></h2>
@@ -4527,6 +4528,8 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
       ovFit('all'); ovDraw(OV.open); ovLink();
     }
 
+    function ovTipsOff() { const p = map.getPane('tooltipPane'); if (p) p.style.display = 'none'; }
+    function ovTipsOn() { const p = map.getPane('tooltipPane'); if (p) p.style.display = ''; }
     function ovEnter(mode) {
       if (state.overview || state.view !== 'storymap') return;
       stopTimeline();
@@ -4541,6 +4544,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
       OV.prevMinZoom = map.getMinZoom(); map.setMinZoom(1);   // a phone needs to step further out to hold Europe and America together
       OV.layer = L.layerGroup().addTo(map); OV.hl = L.layerGroup().addTo(map); OV.labels = L.layerGroup().addTo(map); OV.wave = -1;
       map.on('zoomend moveend', ovLabels);
+      map.on('popupopen', ovTipsOff); map.on('popupclose', ovTipsOn);
 
       const aside = document.getElementById('sidecar-panel'), panel = document.getElementById('ov-panel');
       [...aside.children].forEach((ch) => { if (ch !== panel) { ch.dataset.ovHid = ch.classList.contains('hidden') ? '1' : '0'; ch.classList.add('hidden'); } });
@@ -4572,6 +4576,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
       ovStop(); map.closePopup();
       state.overview = false;
       map.off('zoomend moveend', ovLabels);
+      map.off('popupopen', ovTipsOff); map.off('popupclose', ovTipsOn); ovTipsOn();
       if (OV.layer) { map.removeLayer(OV.layer); map.removeLayer(OV.labels); map.removeLayer(OV.hl); OV.layer = OV.labels = OV.hl = null; }
       map.setMinZoom(OV.prevMinZoom || 2);
       document.getElementById('sidecar-panel').style.height = '';
