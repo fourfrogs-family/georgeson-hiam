@@ -4518,6 +4518,8 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
       const pts = [];
       if (OV.mode === 'everyone') ovStops().forEach((e) => { if (e.lng <= -30) pts.push([e.lat, e.lng]); });
       else ovSelChains().forEach((c) => c.route.forEach((st) => { const e = ALL_ERAS[st.g]; if (e.lng <= -30) pts.push([e.lat, e.lng]); }));
+      // ...and the coast where the crossings came ashore (the St. Lawrence, New York, Boston), so arrivals are not cut off at the edge
+      ovSelChains().forEach((c) => c.hops.forEach((h) => (h.sea || []).forEach((q) => { if (q[1] > -76 && q[1] < -69.5) pts.push([q[0], q[1]]); })));
       if (!pts.length) return;
       const wide = OV.mode === 'journeys' && !OV.phone;
       const pad = OV.phone ? { paddingTopLeft: [14, 34], paddingBottomRight: [22, 84] } : { paddingTopLeft: [30, 40], paddingBottomRight: [wide ? 150 : 30, 90] };

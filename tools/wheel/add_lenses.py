@@ -95,11 +95,16 @@ BLOCK = r'''
     const STAR_SUN = /*STAR-SUN-START*/{}/*STAR-SUN-END*/;
     const STAR_NAMES = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
     const STAR_COLS = ['#C8553D', '#6E8B3D', '#E3C55A', '#3B6FA0', '#E07B39', '#4F7A4A', '#F0DC8C', '#274E78', '#A63A2A', '#8A9A5B', '#CDAE3C', '#6FA3C7'];   // fire reds, earth greens, air yellows, water blues
-    // Generation born in North America, counted along the line that has been there longest: 0 = born elsewhere.
+    // How long the family had been in North America when this person was born, counted along the line that had been there longest.
+    // 0 = born overseas; 1 = born here to parents born overseas; 2 = a parent born here, grandparents overseas; and so on.
+    // -1 = born here, but no parent on the wheel to count back through. null = birthplace not known.
     function lensUsGen(p, depth) {
-      if (!p || !/United States|Canada/.test(p.country || '')) return 0;
-      if ((depth || 0) > 20) return 1;
-      return 1 + Math.max(lensUsGen(ANCESTORS[p.ahn * 2], (depth || 0) + 1), lensUsGen(ANCESTORS[p.ahn * 2 + 1], (depth || 0) + 1));
+      if (!p || !p.country || p.country === 'Unknown') return null;
+      if (!/United States|Canada/.test(p.country)) return 0;
+      if ((depth || 0) > 20) return -1;
+      const ps = [ANCESTORS[p.ahn * 2], ANCESTORS[p.ahn * 2 + 1]].map((q) => lensUsGen(q, (depth || 0) + 1)).filter((g) => g !== null);
+      if (!ps.length) return -1;
+      return 1 + Math.max(...ps.map((g) => (g === -1 ? 1 : g)));   // a parent born here with no one behind them counts as at least one generation
     }
     // Could have met: everyone is judged against the person the visitor tapped (state.lensMeet = their place on the wheel).
     function lensMet(p) {
@@ -120,9 +125,9 @@ BLOCK = r'''
       { key: 'crossed', group: 'origin', label: 'Who crossed the ocean', note: 'The ancestors who made the crossing themselves, those born in North America, and those who stayed in Europe.',
         bands: [['Crossed the ocean', '#2F5D8A'], ['Born in North America', '#C98B4A'], ['Stayed in Europe', '#7E9A6A'], ['Not known', LENS_BLANK]],
         band: (p) => p.emigrationYear ? 0 : /United States|Canada/.test(p.country || '') ? 1 : (p.country && p.country !== 'Unknown') ? 2 : 3 },
-      { key: 'usgen', group: 'origin', label: 'Generation born in America', note: 'How many generations of the family had been born in North America by then, counted along the line that had been there longest.',
-        bands: [['Born across the ocean', '#B8C7D6'], ['1st born here', '#F3E2BE'], ['2nd', '#E7C47E'], ['3rd', '#D6A040'], ['4th', '#B0742A'], ['5th or more', '#754716'], ['Not known', LENS_BLANK]],
-        band: (p) => (!p.country || p.country === 'Unknown') ? 6 : Math.min(5, lensUsGen(p)) },
+      { key: 'usgen', group: 'origin', label: 'Generation born in America', note: 'How long the family had been in North America when each ancestor was born, counted back along the line that had been here longest.',
+        bands: [['Born overseas', '#B8C7D6'], ['Parents born overseas', '#F3E2BE'], ['Grandparents born overseas', '#E7C47E'], ['Great-grandparents born overseas', '#D6A040'], ['Family here 4 generations or more', '#8C5A22'], ['Born here, earlier family not traced', '#D9D3C7'], ['Birthplace not known', LENS_BLANK]],
+        band: (p) => { const g = lensUsGen(p); return g === null ? 6 : g === -1 ? 5 : Math.min(4, g); } },
       { key: 'century', group: 'when', label: 'Century born', note: 'When each ancestor was born.',
         bands: [['1500s', '#3A2E5E'], ['1600s', '#5E4E90'], ['1700s', '#8D7DB9'], ['1800s', '#BFB4DA'], ['1900s', '#E4DFF0'], ['Not known', LENS_BLANK]],
         band: (p) => { const y = lensYear(p); return y === null ? 5 : Math.max(0, Math.min(4, Math.floor(y / 100) - 15)); } },
@@ -360,6 +365,11 @@ BLOCK = r'''
         .lens-chip.on { border-color:#1E2421; box-shadow:inset 0 0 0 1px #1E2421; font-weight:600; }
         .lens-chip.off { opacity:.5; }
         .lens-chip.nopick { cursor:default; }
+        /* Colour by and Depth come first, search last (owner, 3 Dec 2026) */
+        #wh-bar > .tlb-row:first-child > .tlb-right { order:-1; margin-left:0; }
+        #wh-bar > .tlb-row:first-child > .relative { margin-left:auto; }
+        #lens-panel { left:0; right:auto; }
+        @media (max-width:700px) { #wh-bar > .tlb-row:first-child > .relative { margin-left:0; width:100%; } #wh-bar > .tlb-row:first-child > .relative > div { width:100% !important; } }
         .lens-sets { display:inline-flex; padding:2px; border:1px solid #DDD6C8; border-radius:999px; background:#EFECE4; }
         .lens-sets button { height:24px; padding:0 11px; border:0; border-radius:999px; background:transparent; font:600 11.5px/1 Inter,system-ui,sans-serif; color:#6B736E; cursor:pointer; }
         .lens-sets button.on { background:#1E2421; color:#fff; }
