@@ -396,6 +396,97 @@ def load_crossings(path, anc, people_ids):
     return out, {'w': land['w'], 'h': land['h'], 'd': land['d'], 'lng0': land['lng0'], 'lat1': land['lat1'], 'k': land['k']}, report, unmatched
 
 
+# DRAFT topics for "Sort the shelf: By topic" on the Bookshelf. One topic per story, by story title.
+# These are the Discoveries chat's first guess (2 Dec 2026), not yet approved by the owner. The right home for them
+# is a "Topic" column on the Family Lore tab of the Master Sheet, carried through the StoryMap like everything else;
+# when that column exists, read it from the StoryMap and delete this table. A story not listed gets "Not sorted yet".
+STORY_TOPICS = {
+    'War and soldiers': [
+        "Lancaster burns",
+        "The sawmill captive",
+        "Joab marches for Fort William Henry",
+        "Colonel Joab's Rangers",
+        "Home from Yorktown",
+        "Lucian at Andersonville",
+        "Richard at the Somme",
+        "Home through Newport News",
+        "Levi of the cavalry",
+        "The Old Man's Draft",
+    ],
+    'On the move': [
+        "Ashore from the Susan and Ellen",
+        "The colony called Zimmermann",
+        "The widow goes north",
+        "The journeyman tinsmith",
+        "The sermon book",
+        "Sixteen and leaving Nysted",
+        "Gold fever",
+        "The Dakota detour",
+        "Born on the way",
+        "The door opens",
+        "Sixty-one and starting over",
+        "Farming alone in Alberta",
+    ],
+    'Weddings': [
+        "Two families, tied twice",
+        "Married in the cathedral",
+        "Two valleys, one wedding",
+        "The first waltz at 88",
+        "The girl next door",
+        "A wedding on her birthday",
+    ],
+    'Home and land': [
+        "The house Deacon John built",
+        "The forty foot barn",
+        "The first framed house on the Common",
+        "Brothers next door",
+        "Land in her own name",
+        "The neighbors next door",
+        "A new porch, then America",
+        "The widow's patent",
+        "Three spellings and a lost farm",
+        "Ninety on Roosevelt Avenue",
+    ],
+    'Children': [
+        "Baptized in her mother's name",
+        "Raised by another couple",
+        "A name kept",
+        "The last report card",
+        "7:30 on a Sunday morning",
+        "Jenny's father",
+        "Eleven children, all living",
+        "Twelve at Belle River",
+    ],
+    'Goodbyes': [
+        "Ninety-eight winters at Høyum",
+        "A mother and son, one week",
+        "Lost at sea",
+        "Antonia's last service",
+        "The Canadian mystery",
+        "\"Waupaca Farmer Dies, Age of 108\"",
+        "Brought home to Waupaca",
+        "On her birthday",
+    ],
+    'In the records': [
+        "Joseph's say in the matter",
+        "One pewter platter",
+        "\"Zacheus, a cripple\"",
+        "A great story-teller",
+        "From Gol to Wisconsin",
+        "A letter never collected",
+        "\"A Sneak Thief\"",
+        "Born in McLeod County",
+        "\"George Hiam has bought a team of mules\"",
+        "What the newspaper said",
+        "A banker and a milkman",
+        "The Z stood for Zbytovsky",
+        "Sworn to, 46 years later",
+        "The obituary that tied it together",
+    ],
+}
+TOPIC_OF = {t: k for k, v in STORY_TOPICS.items() for t in v}
+
+
 # A fun fact drawn from a family story: (number, the words after it, word above the number, is it a year).
 # Each one says only what the story itself says. The page adds a link to the book.
 STORY_FACTS = {
@@ -481,7 +572,11 @@ def load_stories(path):
     for t in STORY_FACTS:
         if t not in titles:
             missing.append('STORY_FACTS names "%s", which is no longer a story on the StoryMap; its fact is left out' % t)
+    for t in TOPIC_OF:
+        if t not in titles:
+            missing.append('STORY_TOPICS names "%s", which is no longer a story on the StoryMap' % t)
     for z in out:
+        z['tp'] = TOPIC_OF.get(z['t'], 'Not sorted yet')
         if z['t'] in STORY_FACTS:
             n, words, pre, year = STORY_FACTS[z['t']]
             z['fact'] = {'n': n, 't': words}
