@@ -41,6 +41,10 @@ trio = re.search(r'\n\s*<nav class="trio".*?</nav>', s, flags=re.S)
 if not trio:
     sys.exit('Could not find the three big buttons.')
 s = s[:trio.start()] + s[trio.end():]
+# Calendar is in the bar now, so its pill in the shortcut row goes (and the four family pills fit on one line again).
+cal = re.search(r'\n\s*<a class="qp cal" href="calendar.html".*?</a>', s, flags=re.S)
+if cal:
+    s = s[:cal.start()] + s[cal.end():]
 if '--trial' in sys.argv:
     s = s.replace('<head>', '<head>\n<meta name="robots" content="noindex">\n<!-- TRIAL COPY of index.html. Not linked from the site. Delete once the change is live. -->', 1)
 open(dst, 'w', encoding='utf-8').write(s)
