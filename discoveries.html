@@ -1775,6 +1775,19 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     // The countdown ends on purpose: a fact whose number is 3, one whose number is 2, then 1 fabulous Halley, then 0.
     var pull = function (k) { for (var q2 = out.length - 1; q2 >= 0; q2--) if (out[q2].n === k && !out[q2].year && !out[q2].pre) return out.splice(q2, 1)[0]; return null; };
     var three = pull(3), two = pull(2);
+    // The big number should move around: never two single-digit facts in a row, and the fact just before the
+    // 3, 2, 1, 0 finale is a bigger number, so the finale is the only run of single digits.
+    var big = out.filter(function (f) { return f.n >= 10; }), small = out.filter(function (f) { return f.n < 10; }), mix = [];
+    var gap = Math.max(1, Math.floor(big.length / Math.max(1, small.length)));
+    while (big.length || small.length) {
+      var lastSmall = mix.length && mix[mix.length - 1].n < 10;
+      var bigsSince = 0; for (var q3 = mix.length - 1; q3 >= 0 && mix[q3].n >= 10; q3--) bigsSince++;
+      if (small.length && !lastSmall && (bigsSince >= gap || !big.length) && (big.length || small.length === 1)) mix.push(small.shift());
+      else if (big.length) mix.push(big.shift());
+      else mix.push(small.shift());
+    }
+    if (mix.length > 1 && mix[mix.length - 1].n < 10) { for (var q4 = mix.length - 2; q4 >= 0; q4--) if (mix[q4].n >= 10) { mix.push(mix.splice(q4, 1)[0]); break; } }
+    out = mix;
     if (three) out.push(three); if (two) out.push(two);
     out.push({ n: 1, t: 'fabulous Halley, who gathered every bit of this.', pre: '', year: false });
     return out;
