@@ -10,50 +10,80 @@ a = s.find('function renderYears() {'); b = s.find("state.view = /[?&]view=years
 css_at = '  .yjump { display:flex;'
 if a < 0 or b < 0 or s.count(css_at) != 1:
     sys.exit('Calendar page has changed; not edited.')
-JS = r'''function renderYears() {
+JS = r'''// Year by year. A century with fewer than this many events is not split into decades: it is shown as one group,
+// and small centuries next to each other are joined ("Before 1700"). Set per family.
+const SMALL_CENTURY = 20;
+function yearGroups(all) {
+  const perC = new Map(); all.forEach((e) => { const c = Math.floor(e.y / 100) * 100; perC.set(c, (perC.get(c) || 0) + 1); });
+  const cs = [...perC.keys()].sort((a, b) => a - b), first = cs[0], last = cs[cs.length - 1], groups = [];
+  let run = null;
+  const close = () => { if (!run) return; const lo = run[0], hi = run[run.length - 1];
+    groups.push({ id: 'g' + lo, merged: true, from: lo, to: hi + 100, label: lo === first ? 'Before ' + (hi + 100) : hi === last ? lo + ' and after' : lo === hi ? lo + 's' : lo + ' to ' + (hi + 99), short: lo === first ? 'Before ' + (hi + 100) : String(lo) }); run = null; };
+  cs.forEach((c) => {
+    if (perC.get(c) < SMALL_CENTURY) { if (run && run[run.length - 1] !== c - 100) close(); (run = run || []).push(c); return; }
+    close();
+    for (let d = c; d < c + 100; d += 10) groups.push({ id: 'd' + d, from: d, to: d + 10, label: d + 's', short: d % 100 === 0 ? String(d) : '' });
+  });
+  close();
+  groups.forEach((g) => { g.list = all.filter((e) => e.y >= g.from && e.y < g.to); });
+  // empty decades at the two ends are dropped; empty ones in the middle stay so the strip keeps its time scale
+  while (groups.length && !groups[0].list.length) groups.shift();
+  while (groups.length && !groups[groups.length - 1].list.length) groups.pop();
+  return groups;
+}
+function yearRow(e, prev) {
+  const c = (BR[e.b] || ['', '#545E58'])[1];
+  const who = e.p.map((p) => p[1] ? `<a href="wheel.html?person=${esc(p[1])}" title="Open on the Wheel">${esc(p[0])}</a>` : esc(p[0])).join(' &amp; ');
+  return `<details class="yr" style="--c:${c}"><summary><span class="y">${e.y !== prev ? e.y : ''}</span><span class="t">${iconFor(e.e)}<span>${esc(e.e)}</span></span><span class="w"><b>${who}</b>${e.pl ? `<i>${esc(e.pl)}</i>` : ''}</span></summary>${card(e, true)}</details>`;
+}
+function renderYears() {
   const all = EVENTS.concat(UNDATED).filter((e) => e.y && shown(e)).sort((a, b) => a.y - b.y || a.m - b.m || a.d - b.d);
-  document.getElementById('yrs-sub').textContent = all.length ? `${all.length} dated events, from ${all[0].y} to ${all[all.length - 1].y}, oldest first. Tap a line for the details.` : 'Nothing to show for this choice of branches';
-  const byDec = new Map();
-  all.forEach((e) => { const d = Math.floor(e.y / 10) * 10; if (!byDec.has(d)) byDec.set(d, []); byDec.get(d).push(e); });
-  // the ledger: one line per event, the year shown once
-  let h = '';
-  byDec.forEach((list, d) => {
-    h += `<h2 class="decade" id="d${d}">${d}s<span>${list.length} ${list.length === 1 ? 'event' : 'events'}</span></h2><div class="ledger">`;
-    let prev = null;
-    list.forEach((e) => {
-      const c = (BR[e.b] || ['', '#545E58'])[1];
-      const who = e.p.map((p) => p[1] ? `<a href="wheel.html?person=${esc(p[1])}" title="Open on the Wheel">${esc(p[0])}</a>` : esc(p[0])).join(' &amp; ');
-      h += `<details class="yr" style="--c:${c}"><summary><span class="y">${e.y !== prev ? e.y : ''}</span><span class="t">${iconFor(e.e)}<span>${esc(e.e)}</span></span><span class="w"><b>${who}</b>${e.pl ? `<i>${esc(e.pl)}</i>` : ''}</span></summary>${card(e, true)}</details>`;
-      prev = e.y;
-    });
-    h += '</div>';
+  const wide = window.matchMedia('(min-width:1000px)').matches, lanes = wide && state.lanes;
+  const sub = document.getElementById('yrs-sub');
+  sub.innerHTML = (all.length ? `${all.length} dated events, from ${all[0].y} to ${all[all.length - 1].y}, oldest first. Tap a line for the details.` : 'Nothing to show for this choice of branches')
+    + `<span class="seg ylay" role="group" aria-label="Layout"><button class="segb ${lanes ? '' : 'on'}" data-lay="list">One list</button><button class="segb ${lanes ? 'on' : ''}" data-lay="lanes">Side by side</button></span>`;
+  sub.querySelectorAll('[data-lay]').forEach((b) => b.addEventListener('click', () => { state.lanes = b.dataset.lay === 'lanes'; renderYears(); }));
+  document.getElementById('years').classList.toggle('lanes-on', lanes);
+  const groups = yearGroups(all), keys = Object.keys(BR);
+  let h = lanes ? `<div class="lanehead">${keys.map((k) => `<span style="--c:${BR[k][1]}"><i></i>${BR[k][0]}</span>`).join('')}</div>` : '';
+  groups.forEach((g) => {
+    if (!g.list.length) return;
+    h += `<h2 class="decade" id="${g.id}">${g.label}<span>${g.list.length} ${g.list.length === 1 ? 'event' : 'events'}</span></h2>`;
+    if (lanes) {
+      // one column for each branch, so the same years can be read across the family
+      h += '<div class="lanes">' + keys.map((k) => { let prev = null; const mine = g.list.filter((e) => e.b === k);
+        return `<div class="ledger${mine.length ? '' : ' none'}">${mine.map((e) => { const r = yearRow(e, prev); prev = e.y; return r; }).join('')}</div>`; }).join('') + '</div>';
+      const rest = g.list.filter((e) => !BR[e.b]);
+      if (rest.length) { let prev = null; h += '<div class="ledger" style="margin-top:8px">' + rest.map((e) => { const r = yearRow(e, prev); prev = e.y; return r; }).join('') + '</div>'; }
+    } else {
+      let prev = null;
+      h += '<div class="ledger">' + g.list.map((e) => { const r = yearRow(e, prev); prev = e.y; return r; }).join('') + '</div>';
+    }
   });
   document.getElementById('yrs-list').innerHTML = h;
-  // the strip: one bar per decade, coloured by branch; tap a bar to go there
+  // the strip: one bar per decade (or per joined group), coloured by branch; tap a bar to go there
   const j = document.getElementById('yrs-jump');
   j.className = 'ystrip';
   if (j.parentElement.id !== 'years') document.getElementById('years').insertBefore(j, document.getElementById('yrs-list'));
   if (!all.length) { j.innerHTML = ''; return; }
-  const d0 = Math.floor(all[0].y / 10) * 10, d1 = Math.floor(all[all.length - 1].y / 10) * 10;
-  let max = 1; byDec.forEach((l) => { if (l.length > max) max = l.length; });
-  let bars = '';
-  for (let d = d0; d <= d1; d += 10) {
-    const list = byDec.get(d) || [];
-    const segs = Object.keys(BR).map((k) => { const n = list.filter((e) => e.b === k).length; return n ? `<span style="flex:${n};background:${BR[k][1]}"></span>` : ''; }).join('')
+  let max = 1; groups.forEach((g) => { if (!g.merged && g.list.length > max) max = g.list.length; });
+  j.innerHTML = groups.map((g, n) => {
+    const list = g.list;
+    const segs = keys.map((k) => { const c = list.filter((e) => e.b === k).length; return c ? `<span style="flex:${c};background:${BR[k][1]}"></span>` : ''; }).join('')
       + (list.some((e) => !BR[e.b]) ? `<span style="flex:${list.filter((e) => !BR[e.b]).length};background:#8A918C"></span>` : '');
-    bars += `<button type="button" class="yb" data-d="${d}" ${list.length ? '' : 'disabled'} title="${d}s: ${list.length} ${list.length === 1 ? 'event' : 'events'}" aria-label="${d}s, ${list.length} events"><span class="col" style="height:${list.length ? Math.max(6, Math.round(list.length / max * 100)) : 0}%">${segs}</span>${d % 100 === 0 ? `<em>${d}</em>` : ''}</button>`;
-  }
-  j.innerHTML = bars;
-  j.querySelectorAll('.yb:not([disabled])').forEach((b) => b.addEventListener('click', () => document.getElementById('d' + b.dataset.d).scrollIntoView({ behavior: 'smooth', block: 'start' })));
-  // the bar for the decade being read is marked as the page scrolls
+    const lastOne = n === groups.length - 1;
+    return `<button type="button" class="yb${g.merged ? ' merged' : ''}${n && groups[n - 1].merged ? ' am' : ''}" data-g="${g.id}" ${list.length ? '' : 'disabled'} title="${g.label}: ${list.length} ${list.length === 1 ? 'event' : 'events'}" aria-label="${g.label}, ${list.length} events"><span class="col" style="height:${list.length ? Math.max(6, Math.min(100, Math.round(list.length / max * 100))) : 0}%">${segs}</span>${g.short ? `<em${lastOne && g.merged ? ' style="left:auto;right:0"' : ''}>${g.short}</em>` : ''}</button>`;
+  }).join('');
+  j.querySelectorAll('.yb:not([disabled])').forEach((b) => b.addEventListener('click', () => document.getElementById(b.dataset.g).scrollIntoView({ behavior: 'smooth', block: 'start' })));
+  // the bar for the group being read is marked as the page scrolls
   const heads = [...document.querySelectorAll('#yrs-list h2.decade')];
   const spy = () => {
     if (document.getElementById('years').hidden) return;
-    const line = j.getBoundingClientRect().bottom + 30; let cur = heads[0];
+    const line = j.getBoundingClientRect().bottom + 60; let cur = heads[0];
     heads.forEach((hd) => { if (hd.getBoundingClientRect().top <= line) cur = hd; });
-    j.querySelectorAll('.yb').forEach((b) => b.classList.toggle('now', cur && 'd' + b.dataset.d === cur.id));
+    j.querySelectorAll('.yb').forEach((b) => b.classList.toggle('now', !!cur && b.dataset.g === cur.id));
   };
-  if (!window.__yrsSpy) { window.__yrsSpy = true; window.addEventListener('scroll', () => window.__yrsSpyFn && window.__yrsSpyFn(), { passive: true }); }
+  if (!window.__yrsSpy) { window.__yrsSpy = true; window.addEventListener('scroll', () => window.__yrsSpyFn && window.__yrsSpyFn(), { passive: true }); window.addEventListener('resize', () => { if (!document.getElementById('years').hidden) renderYears(); }); }
   window.__yrsSpyFn = spy; spy();
 }
 '''
@@ -80,7 +110,26 @@ CSS = '''  /* Year by year: decade bars on top (they stay in view), a compact le
   .yr .w b a:hover { text-decoration:underline; text-underline-offset:3px; }
   .yr .w i { font:400 13px/1.4 Inter,sans-serif; font-style:normal; color:var(--muted); margin-left:8px; }
   .yr > .ev { margin:0 12px 12px 15px; }
+  .ystrip .yb.merged { flex:4 1 0; }
+  .ystrip .yb em { white-space:nowrap; }
+  .ylay { display:none; margin-left:14px; vertical-align:middle; }
+  @media (min-width:1000px){ .ylay { display:inline-flex; } }
+  /* Side by side: one column for each branch */
+  #years.lanes-on { max-width:1320px; }
+  .lanehead, .lanes { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; }
+  .lanehead { position:sticky; top:92px; z-index:5; padding:8px 0; background:var(--parch); border-bottom:1px solid var(--hair); }
+  .lanehead span { display:flex; align-items:center; gap:7px; font:600 13px Inter,sans-serif; }
+  .lanehead i { width:9px; height:9px; border-radius:999px; background:var(--c); }
+  #years.lanes-on #yrs-list h2.decade { scroll-margin-top:140px; }
+  .lanes { align-items:start; }
+  .lanes .ledger.none { border-style:dashed; background:transparent; min-height:38px; }
+  .lanes .yr > summary { grid-template-columns:40px minmax(0,1fr); padding:8px 10px 8px 8px; }
+  .lanes .yr .t, .lanes .yr .w { grid-column:2; }
+  .lanes .yr .w i { display:block; margin-left:0; }
+  .lanes .yr > .ev { margin:0 8px 8px 10px; padding:10px 12px; }
+  .lanes .yr > .ev .who { font-size:16px; }
   @media (max-width:640px){
+    .ystrip .yb.am em { display:none; }
     .yr > summary { grid-template-columns:44px minmax(0,1fr); padding:8px 10px 8px 8px; }
     .yr .t { grid-column:2; }
     .yr .w { grid-column:2; }
