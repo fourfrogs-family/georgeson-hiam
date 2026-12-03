@@ -654,6 +654,23 @@ def guess_countries(anc):
     return guess
 
 
+# ---- Miles travelled -------------------------------------------------------------------------------------
+# Every move the StoryMap draws, with its distance as the crow flies (great circle, miles). The sea route was
+# longer, so the chart says "at least". [branch, year left, miles, from, to, who, dashed]
+def load_moves(path):
+    src = open(path, encoding='utf8').read()
+    out = []
+    for m in js_literal(src, 'ALL_MIGRATIONS'):
+        if m.get('branch') not in BRANCHES or not m.get('yL'):
+            continue
+        la1, lo1, la2, lo2 = map(math.radians, (m['fLat'], m['fLng'], m['tLat'], m['tLng']))
+        h = math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
+        mi = round(2 * 3958.8 * math.asin(math.sqrt(h)))
+        out.append([m['branch'], int(m['yL']), mi, m.get('from') or '', m.get('to') or '', m.get('who') or '', 1 if m.get('st') == 'dashed' else 0])
+    out.sort(key=lambda r: r[1])
+    return out
+
+
 # ---- At your age ---------------------------------------------------------------------------------------
 # What each ancestor did at what age, for the "At your age" chart: marriages, children in our line, crossings,
 # citizenship, war service, land, milestones from the Calendar, and the family stories they are in.
@@ -808,6 +825,8 @@ def main():
     for line in missing:
         print('  ' + line)
     print('At your age: %d dated life events for %d ancestors' % (life_events(people, anc, stories), sum(1 for p in people if p.get('ev'))))
+    moves = load_moves('storymap.html')
+    print('Moves for Miles travelled: %d, %d miles in all' % (len(moves), sum(r[2] for r in moves)))
     crossings, land, report, unmatched = load_crossings('storymap.html', anc, set(p['id'] for p in people))
     print('Atlantic crossings written: %d (%d with ports from a record, %d from a theory)' % (
         len(crossings), sum(1 for c in crossings if c.get('pk') == 'doc'),
@@ -826,6 +845,7 @@ def main():
         f.write('window.DISCOVERY_CROSSINGS=' + json.dumps(crossings, ensure_ascii=False, separators=(',', ':')) + ';\n')
         f.write('window.DISCOVERY_LAND=' + json.dumps(land, separators=(',', ':')) + ';\n')
         f.write('window.DISCOVERY_STORIES=' + json.dumps(stories, ensure_ascii=False, separators=(',', ':')) + ';\n')
+        f.write('window.DISCOVERY_MOVES=' + json.dumps(moves, ensure_ascii=False, separators=(',', ':')) + ';\n')
     print('Wrote discoveries-data.js')
     # The home page shows one fun fact a day. It gets its own small file so it does not have to load everything.
     home = []
