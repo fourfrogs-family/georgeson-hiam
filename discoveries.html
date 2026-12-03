@@ -171,17 +171,16 @@
   /* Crossings */
   #view-crossings { max-width:1360px; }
   #x-stage { position:sticky; top:0; z-index:5; background:var(--parch); padding:8px 0 10px; }
-  #ocean-box { position:relative; }
   #ocean svg { display:block; width:100%; height:auto; border:1px solid #C5D3D6; border-radius:14px; }
   #ocean .ship { cursor:pointer; }
-  /* The year, and what a crossing was like then, sit on the open water south of the lanes. */
-  .hud { position:absolute; left:39%; bottom:5%; width:44%; pointer-events:none; color:var(--ink); }
-  .hud small { display:block; font:600 10px/1 Inter,sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#4F6166; }
-  .hud b { display:block; font:700 44px/1.05 'Playfair Display',Georgia,serif; font-variant-numeric:tabular-nums; }
-  .hud span { display:block; margin-top:4px; font:600 13px/1.4 Inter,sans-serif; color:#2C3A3D; }
-  .xctl { display:flex; align-items:center; gap:14px; margin-top:10px; }
-  .xctl .btn { flex:none; margin-top:0; min-width:130px; background:var(--ink); border-color:var(--ink); color:#fff; }
-  .xera2 { flex:1; margin:0; font:600 14px/1.4 Inter,sans-serif; color:var(--ink); }
+  .xctl { display:flex; align-items:flex-start; gap:14px; margin-top:10px; }
+  .xctl .btn { flex:none; margin-top:0; min-width:120px; background:var(--ink); border-color:var(--ink); color:#fff; }
+  .scrub { flex:1; min-width:0; padding-top:8px; }
+  .scrub input { display:block; width:100%; margin:0; height:28px; accent-color:#1E2421; cursor:pointer; }
+  .scrub .ends { display:flex; justify-content:space-between; gap:8px; font:600 11px/1.2 Inter,sans-serif; color:var(--muted); }
+  .xnow { display:flex; align-items:center; gap:16px; margin-top:8px; min-height:56px; }
+  .xnow b { flex:none; font:700 44px/1 'Playfair Display',Georgia,serif; font-variant-numeric:tabular-nums; min-width:4.1ch; }
+  .xnow p { flex:1; margin:0; font:600 15px/1.4 Inter,sans-serif; color:var(--ink); }
   .xnote { margin:12px 0 8px; font:400 15px/1.55 Inter,sans-serif; color:#3C4540; }
   .xfine { margin:0 0 16px; font:400 12px/1.5 Inter,sans-serif; color:var(--muted); }
   .xlistbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 10px; }
@@ -221,11 +220,10 @@
     #x-wrap { display:flex; flex-direction:column; }
     #x-left, #x-side { display:contents; }
     #x-head { order:1; } #x-stage { order:2; } .xnote { order:3; } #x-right { order:4; } .xfine { order:5; margin-top:14px; }
-    .hud { left:40%; bottom:4%; width:auto; }
-    .hud b { font-size:26px; } .hud small { font-size:9px; } .hud span { display:none; }
+    .xnow { gap:12px; min-height:50px; } .xnow b { font-size:32px; } .xnow p { font-size:13px; }
+    .scrub .ends span:nth-child(2) { display:none; }
     .xrow { padding:9px 12px; }
   }
-  @media (min-width:900px){ .xera2 { display:none; } }
   @media (min-width:900px){
     #x-wrap { display:grid; grid-template-columns:minmax(0,2fr) minmax(300px,1fr); gap:28px; align-items:start; }
     #x-left { position:sticky; top:12px; }
@@ -341,11 +339,13 @@
   <div id="x-wrap">
     <div id="x-left">
       <div id="x-stage">
-        <div id="ocean-box"><div id="ocean"></div><div class="hud"><small>Year</small><b id="x-year"></b><span id="x-era"></span></div></div>
-        <div class="xctl"><button type="button" class="btn" id="sail" aria-pressed="false">Set sail</button><p class="xera2" id="x-era2"></p></div>
+        <div id="ocean"></div>
+        <div class="xctl"><button type="button" class="btn" id="sail" aria-pressed="false">Set sail</button>
+          <div class="scrub"><input type="range" id="x-scrub" min="0" max="100" step="0.05" value="0" aria-label="Timeline: drag to go back or forward"><div class="ends"><span id="x-y0"></span><span>Drag to go back or forward</span><span id="x-y1"></span></div></div></div>
+        <div class="xnow"><b id="x-year"></b><p id="x-era"></p></div>
       </div>
       <p class="xnote">In 1638 the Loomis family left England on 11 April and reached Boston on 17 July, more than three months at sea. Two centuries later an emigrant sailing ship still needed five to eight weeks. By the 1870s steamships had cut the crossing to about twelve days, and by the early 1900s a liner made it in eight or nine.</p>
-      <p class="xfine">Each branch has its own lane, drawn for the race and not the real route; each story has its own map. The boats change with the times: a small merchant ship in the 1600s; full-rigged ships and two-masted brigs until the 1860s; steamers that still carried sail, then mail steamers; and two-funnel liners after 1900. They show the kind of ship of those years, not the family's own vessel. A fainter boat means the route is a theory. Crossing times: T. J. Hatton, &ldquo;Time on the crossing&rdquo; (European Review of Economic History, 2024); Norway Heritage; the Loomis dates are from the family story &ldquo;Ashore from the Susan and Ellen&rdquo;.</p>
+      <p class="xfine">Each branch has its own lane, drawn for the race and not the real route; each story has its own map. Four ships are named in the records (the Susan and Ellen, the Lake Michigan, the Resolute and the George Washington). Every other boat is an educated guess from the year, the country and the usual route, and its story says so. A fainter boat means the route is a theory. Crossing times: T. J. Hatton, &ldquo;Time on the crossing&rdquo; (European Review of Economic History, 2024); Norway Heritage; the Loomis dates are from the family story &ldquo;Ashore from the Susan and Ellen&rdquo;.</p>
     </div>
     <div id="x-side">
       <div id="x-head">
@@ -701,7 +701,7 @@
      "Set sail" is pressed. Then the years run, each family's boat leaves on its branch's lane when
      its year comes, and the whole thing starts over at the end. The lanes are for the race, not the
      real routes; every story carries its own map. */
-  var race = { list: [], open: -1, on: false, started: false, t: 0, last: 0, raf: 0, GAP: 1.15, SAIL: 9, REST: 3, lanes: {}, state: [] };
+  var race = { list: [], open: -1, on: false, started: false, t: 0, last: 0, raf: 0, GAP: 1.15, SAIL: 5.5, REST: 2.5, lanes: {}, state: [], dep: [], T: 1 };
   var LANES = {   // [lat, lng] points, Europe first
     hiam:      [[61.0, 4.4], [61.3, -3.5], [55.0, -30], [46.6, -50], [45.9, -55.5], [47.3, -60], [48.8, -63.5]],
     berg:      [[57.6, 7.2], [59.4, -2.2], [52.0, -30], [45.0, -50], [44.4, -62.5]],
@@ -709,10 +709,8 @@
     rosenow:   [[53.9, 8.2], [53.4, 4.3], [51.15, 1.6], [50.0, -1.5], [49.2, -5.5], [48.2, -9.5], [45.5, -30], [41.0, -50], [40.3, -72.8]]
   };
   var VIEWBOX = { lng0: -84, lng1: 16, lat0: 33, lat1: 67 };
-  /* The kind of ship a family would have crossed in: a small merchant ship in the 1600s; a full-rigged ship or a
-     two-masted brig to the 1860s (they alternate: the real vessel is known for only a few crossings); a steamer
-     that still carried sail to the mid 1880s; a mail steamer to 1899; then a two-funnel liner. */
-  function shipFor(y, i) { return y < 1700 ? '1600' : y < 1870 ? (i % 2 ? 'brig' : 'sail') : y < 1885 ? 'steam' : y < 1900 ? 'steam2' : 'liner'; }
+  /* Each crossing's ship comes from the builder: the named ship where a record gives one, otherwise an
+     educated guess from the year, the home country and the usual route (tools/build_discoveries.py, SHIPS). */
   function yearsOf(c) { return c.yL === c.yA ? String(c.yL) : c.yL + ' to ' + c.yA; }
   function mapXY(p) { var L = window.DISCOVERY_LAND; return [(p[1] - L.lng0) * L.k, L.lat1 - p[0]]; }
   function smoothPath(pts) {   // a curve through every point
@@ -726,6 +724,14 @@
   function renderCrossings() {
     race.list = (window.DISCOVERY_CROSSINGS || []).filter(function (c) { return state.branch === 'all' || c.b === state.branch; });
     race.open = -1; race.state = []; race.lastK = -2;
+    /* When each boat leaves. Families who left within three years of each other follow closely, so they race.
+       After a longer gap the next boat waits until the one before has landed, so a ship of 1638 is not still
+       at sea when the clock reads 1851. The year holds while boats are out, then runs on to the next sailing. */
+    race.dep = [];
+    race.list.forEach(function (c, i) { race.dep.push(i ? race.dep[i - 1] + (c.yL - race.list[i - 1].yL <= 3 ? race.GAP : race.SAIL + 1) : 0); });
+    race.T = (race.dep.length ? race.dep[race.dep.length - 1] : 0) + race.SAIL + race.REST;
+    var sc = document.getElementById('x-scrub'); sc.max = race.T.toFixed(2);
+    if (race.list.length) { document.getElementById('x-y0').textContent = race.list[0].yL; document.getElementById('x-y1').textContent = race.list[race.list.length - 1].yL; }
     if (race.follow === undefined) { setFollow(window.innerWidth >= 900); race.hidden = false; }
     var C = race.list, L = window.DISCOVERY_LAND;
     document.getElementById('x-count').textContent = C.length + (C.length === 1 ? ' crossing' : ' crossings') + (state.branch === 'all' ? '' : ' in the ' + BRNAME[state.branch] + ' branch') + (C.length ? ', from ' + C[0].yL + ' to ' + C[C.length - 1].yA + '.' : '.');
@@ -735,10 +741,10 @@
     var show = BR.map(function (b) { return b[0]; }).filter(function (b) { return state.branch === 'all' || b === state.branch; });
     document.getElementById('ocean').innerHTML =
       '<svg viewBox="' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) + ' ' + (z[0] - a[0]).toFixed(1) + ' ' + (z[1] - a[1]).toFixed(1) + '" role="img" aria-label="The Atlantic, with one lane for each branch of the family">' +
-      '<defs><symbol id="b-1600" viewBox="0 0 48 34"><g stroke="#1E2421" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M17 3v21M31 6v18M7 23L1 18" fill="none"/><path d="M10 6q7 2 14 0v7q-7 2-14 0zM11 15q6 2 12 0v6q-6 2-12 0zM26 9q5 1.500 10 0v9q-5 1.500-10 0z" fill="#FFFDF8"/><path d="M17 3h5l-5 2.200z" fill="var(--c)"/><path d="M5 24h29v-4h10v4l-3 8H10z" fill="var(--c)"/></g></symbol><symbol id="b-sail" viewBox="0 0 48 34"><g stroke="#1E2421" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M14 4v21M25 2v23M36 5v20M8 25L1 20" fill="none"/><path d="M2 20l12-13v13z" fill="#FFFDF8"/><path d="M16 5h6l1 6h-8zM15 12.500h8l1 8h-10zM27 3h6l1 6h-8zM26 10.500h8l1 10h-10zM37 8l7 13h-7z" fill="#FFFDF8"/><path d="M3 25h43l-4 7H8z" fill="var(--c)"/></g></symbol><symbol id="b-steam" viewBox="0 0 48 34"><g stroke="#1E2421" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><circle cx="31" cy="4" r="2.400" fill="#B9B1A2" stroke="none"/><circle cx="37" cy="6.500" r="1.800" fill="#C9C1B2" stroke="none"/><path d="M11 6v19M38 9v16M11 8l-7 12h7" fill="#FFFDF8"/><path d="M22 8h5.500v11H22z" fill="#1E2421"/><path d="M14 19h22v6H14z" fill="#FFFDF8"/><path d="M2 25h44l-4 7H7z" fill="var(--c)"/></g></symbol><symbol id="b-liner" viewBox="0 0 48 34"><g stroke="#1E2421" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><circle cx="24" cy="3.500" r="2.200" fill="#B9B1A2" stroke="none"/><circle cx="34" cy="3" r="2.400" fill="#B9B1A2" stroke="none"/><circle cx="40" cy="5.500" r="1.800" fill="#C9C1B2" stroke="none"/><path d="M6 12v13M43 14v11" fill="none"/><path d="M16 7h5l1 9h-5zM27 7h5l1 9h-5z" fill="#F0E2B6"/><path d="M16 7h5l.300 2.700h-5zM27 7h5l.300 2.700h-5z" fill="#1E2421"/><path d="M12 16h26v4H12zM9 20h32v5H9z" fill="#FFFDF8"/><path d="M12.500 22.500h25" fill="none" stroke-width=".9" stroke-dasharray=".1 2.600"/><path d="M1 25h46l-3 7H6z" fill="var(--c)"/></g></symbol><symbol id="b-brig" viewBox="0 0 48 34"><g stroke="#1E2421" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M18 3v22M32 5v20M9 25L2 20" fill="none"/><path d="M3 20l15-14v14z" fill="#FFFDF8"/><path d="M20 5h7l1 7h-9zM19 13.500h9l1 7.500h-11zM34 7h6l1 6h-8zM33 14.500h8l3 6.500h-11z" fill="#FFFDF8"/><path d="M5 25h40l-4 7H10z" fill="var(--c)"/></g></symbol><symbol id="b-steam2" viewBox="0 0 48 34"><g stroke="#1E2421" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><circle cx="29" cy="3.500" r="2.400" fill="#B9B1A2" stroke="none"/><circle cx="35" cy="5.500" r="1.900" fill="#C9C1B2" stroke="none"/><circle cx="40" cy="8.500" r="1.400" fill="#D9D3C6" stroke="none"/><path d="M8 7v18M41 9v16M8 9l8 9M41 11l-7 8" fill="none"/><path d="M21 7h6l1 12h-6z" fill="#F0E2B6"/><path d="M21 7h6l.300 3h-6z" fill="#1E2421"/><path d="M12 19h26v6H12z" fill="#FFFDF8"/><path d="M15 22h20" fill="none" stroke-width=".9" stroke-dasharray=".1 2.800"/><path d="M1 25h46l-3 7H6z" fill="var(--c)"/></g></symbol></defs>' +
+      '<defs><symbol id="b-1600" viewBox="0 0 48 34"><g stroke="#1E2421" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M17 3v21M31 6v18M7 23L1 18" fill="none"/><path d="M10 6q7 2 14 0v7q-7 2-14 0zM11 15q6 2 12 0v6q-6 2-12 0zM26 9q5 1.500 10 0v9q-5 1.500-10 0z" fill="#FFFDF8"/><path d="M17 3h5l-5 2.200z" fill="var(--c)"/><path d="M5 24h29v-4h10v4l-3 8H10z" fill="var(--c)"/></g></symbol><symbol id="b-sail" viewBox="0 0 48 34"><g stroke="#1E2421" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M14 4v21M25 2v23M36 5v20M8 25L1 20" fill="none"/><path d="M2 20l12-13v13z" fill="#FFFDF8"/><path d="M16 5h6l1 6h-8zM15 12.500h8l1 8h-10zM27 3h6l1 6h-8zM26 10.500h8l1 10h-10zM37 8l7 13h-7z" fill="#FFFDF8"/><path d="M3 25h43l-4 7H8z" fill="var(--c)"/></g></symbol><symbol id="b-steam" viewBox="0 0 48 34"><g stroke="#1E2421" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><circle cx="31" cy="4" r="2.400" fill="#B9B1A2" stroke="none"/><circle cx="37" cy="6.500" r="1.800" fill="#C9C1B2" stroke="none"/><path d="M11 6v19M38 9v16M11 8l-7 12h7" fill="#FFFDF8"/><path d="M22 8h5.500v11H22z" fill="#1E2421"/><path d="M14 19h22v6H14z" fill="#FFFDF8"/><path d="M2 25h44l-4 7H7z" fill="var(--c)"/></g></symbol><symbol id="b-liner" viewBox="0 0 48 34"><g stroke="#1E2421" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><circle cx="24" cy="3.500" r="2.200" fill="#B9B1A2" stroke="none"/><circle cx="34" cy="3" r="2.400" fill="#B9B1A2" stroke="none"/><circle cx="40" cy="5.500" r="1.800" fill="#C9C1B2" stroke="none"/><path d="M6 12v13M43 14v11" fill="none"/><path d="M16 7h5l1 9h-5zM27 7h5l1 9h-5z" fill="#F0E2B6"/><path d="M16 7h5l.300 2.700h-5zM27 7h5l.300 2.700h-5z" fill="#1E2421"/><path d="M12 16h26v4H12zM9 20h32v5H9z" fill="#FFFDF8"/><path d="M12.500 22.500h25" fill="none" stroke-width=".9" stroke-dasharray=".1 2.600"/><path d="M1 25h46l-3 7H6z" fill="var(--c)"/></g></symbol><symbol id="b-brig" viewBox="0 0 48 34"><g stroke="#1E2421" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M18 3v22M32 5v20M9 25L2 20" fill="none"/><path d="M3 20l15-14v14z" fill="#FFFDF8"/><path d="M20 5h7l1 7h-9zM19 13.500h9l1 7.500h-11zM34 7h6l1 6h-8zM33 14.500h8l3 6.500h-11z" fill="#FFFDF8"/><path d="M5 25h40l-4 7H10z" fill="var(--c)"/></g></symbol><symbol id="b-steam2" viewBox="0 0 48 34"><g stroke="#1E2421" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><circle cx="29" cy="3.500" r="2.400" fill="#B9B1A2" stroke="none"/><circle cx="35" cy="5.500" r="1.900" fill="#C9C1B2" stroke="none"/><circle cx="40" cy="8.500" r="1.400" fill="#D9D3C6" stroke="none"/><path d="M8 7v18M41 9v16M8 9l8 9M41 11l-7 8" fill="none"/><path d="M21 7h6l1 12h-6z" fill="#F0E2B6"/><path d="M21 7h6l.300 3h-6z" fill="#1E2421"/><path d="M12 19h26v6H12z" fill="#FFFDF8"/><path d="M15 22h20" fill="none" stroke-width=".9" stroke-dasharray=".1 2.800"/><path d="M1 25h46l-3 7H6z" fill="var(--c)"/></g></symbol><symbol id="b-bark" viewBox="0 0 48 34"><g stroke="#1E2421" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M14 4v21M25 2v23M37 6v19M8 25L1 20" fill="none"/><path d="M2 20l12-13v13z" fill="#FFFDF8"/><path d="M16 5h6l1 6h-8zM15 12.500h8l1 8h-10zM27 3h6l1 6h-8zM26 10.500h8l1 10h-10z" fill="#FFFDF8"/><path d="M37 8l8 9v4h-8z" fill="#FFFDF8"/><path d="M3 25h43l-4 7H8z" fill="var(--c)"/></g></symbol><symbol id="b-steamb" viewBox="0 0 48 34"><g stroke="#1E2421" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><circle cx="29" cy="4.500" r="2.300" fill="#B9B1A2" stroke="none"/><circle cx="35" cy="7" r="1.700" fill="#C9C1B2" stroke="none"/><path d="M10 5v20M39 7v18" fill="none"/><path d="M6 8h8l1 8H5zM36 10h6l1 6h-8z" fill="#FFFDF8"/><path d="M21 9h5.500v10H21z" fill="#1E2421"/><path d="M15 19h20v6H15z" fill="#FFFDF8"/><path d="M2 25h44l-4 7H7z" fill="var(--c)"/></g></symbol><symbol id="b-liner1" viewBox="0 0 48 34"><g stroke="#1E2421" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><circle cx="29" cy="3.500" r="2.300" fill="#B9B1A2" stroke="none"/><circle cx="35" cy="5.500" r="1.800" fill="#C9C1B2" stroke="none"/><path d="M6 10v15M14 8v12M36 8v12M43 11v14" fill="none"/><path d="M22 6h6l1 11h-6z" fill="#F0E2B6"/><path d="M22 6h6l.300 3h-6z" fill="#1E2421"/><path d="M17 17h16v3H17zM10 20h29v5H10z" fill="#FFFDF8"/><path d="M13 22.500h23" fill="none" stroke-width=".9" stroke-dasharray=".1 2.600"/><path d="M1 25h46l-3 7H6z" fill="var(--c)"/></g></symbol><symbol id="b-liner3" viewBox="0 0 48 34"><g stroke="#1E2421" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><circle cx="19" cy="3.500" r="1.900" fill="#B9B1A2" stroke="none"/><circle cx="28" cy="3" r="2.100" fill="#B9B1A2" stroke="none"/><circle cx="37" cy="3" r="2.200" fill="#B9B1A2" stroke="none"/><circle cx="42.500" cy="5.500" r="1.600" fill="#C9C1B2" stroke="none"/><path d="M5 12v13M44 14v11" fill="none"/><path d="M13 7h4.500l1 9h-4.500zM22 7h4.500l1 9h-4.500zM31 7h4.500l1 9h-4.500z" fill="#F0E2B6"/><path d="M13 7h4.500l.300 2.700h-4.500zM22 7h4.500l.300 2.700h-4.500zM31 7h4.500l.300 2.700h-4.500z" fill="#1E2421"/><path d="M10 16h30v4H10zM7 20h36v5H7z" fill="#FFFDF8"/><path d="M10 22.500h30" fill="none" stroke-width=".9" stroke-dasharray=".1 2.600"/><path d="M0.700 25h46.600l-3 7H5z" fill="var(--c)"/></g></symbol></defs>' +
       '<rect x="0" y="0" width="' + L.w + '" height="' + L.h + '" fill="#DCE9EC"/><path d="' + L.d + '" fill="#E6DFD0" stroke="#C9C1B2" stroke-width=".2"/>' +
       show.map(function (b) { return '<path class="lanepath" id="lane-' + b + '" d="' + smoothPath(LANES[b]) + '" fill="none" stroke="' + col(b) + '" stroke-width=".55" stroke-linecap="round" opacity=".75"/>'; }).join('') +
-      '<g id="fleet">' + C.map(function (c, i) { return '<use class="ship' + (c.st ? ' theory' : '') + '" data-x="' + i + '" href="#b-' + shipFor(c.yL, i) + '" width="7.4" height="5.24" style="--c:' + col(c.b) + ';display:none"><title>' + esc(yearsOf(c) + ': ' + c.who) + '</title></use>'; }).join('') + '</g></svg>';
+      '<g id="fleet">' + C.map(function (c, i) { return '<use class="ship' + (c.st ? ' theory' : '') + '" data-x="' + i + '" href="#b-' + c.ship.k + '" width="7.4" height="5.24" style="--c:' + col(c.b) + ';display:none"><title>' + esc(yearsOf(c) + ': ' + c.who) + '</title></use>'; }).join('') + '</g></svg>';
     race.lanes = {};
     show.forEach(function (b) { var el = document.getElementById('lane-' + b); race.lanes[b] = { el: el, len: el.getTotalLength() }; });
     document.getElementById('x-list').innerHTML = C.map(function (c, i) {
@@ -749,16 +755,19 @@
   function measureLanes() {}
   function drawBoats() {
     var C = race.list, n = C.length; if (!n) return;
-    var T = (n - 1) * race.GAP + race.SAIL + race.REST, t = race.started ? race.t % T : -1;
-    var k = Math.max(0, Math.min(n - 1, t / race.GAP)), k0 = Math.floor(k);
-    var year = !race.started ? C[0].yL : (k0 >= n - 1 ? C[n - 1].yL : Math.round(C[k0].yL + (C[k0 + 1].yL - C[k0].yL) * (k - k0)));
+    var T = race.T, t = race.started ? race.t % T : -1, dep = race.dep;
+    var k = -1; for (var q = 0; q < n; q++) { if (dep[q] <= t) k = q; else break; }
+    var year = C[Math.max(0, k)].yL;
+    if (k >= 0 && k < n - 1) { var run = Math.min(0.8, dep[k + 1] - dep[k]), left = dep[k + 1] - t; if (left < run) year = Math.round(C[k].yL + (C[k + 1].yL - C[k].yL) * (1 - left / run)); }
     var yEl = document.getElementById('x-year'); if (yEl.textContent !== String(year)) yEl.textContent = year;
     var era = !race.started ? 'Press Set sail to run the years.' : eraLine(year), eEl = document.getElementById('x-era');
-    if (eEl.textContent !== era) { eEl.textContent = era; document.getElementById('x-era2').textContent = era; }
-    followList(!race.started || t < 0 ? -1 : Math.min(n - 1, Math.floor(t / race.GAP)));
+    if (eEl.textContent !== era) eEl.textContent = era;
+    followList(k);
+    var sc = document.getElementById('x-scrub'); if (!race.dragging) sc.value = Math.max(0, t).toFixed(2);
+    sc.setAttribute('aria-valuetext', String(year));
     var ships = document.getElementById('fleet').children, rows = document.querySelectorAll('.xrow');
     for (var i = 0; i < n; i++) {
-      var local = t - i * race.GAP, u = local / race.SAIL, st = t < 0 || local < 0 ? 'wait' : (u < 1 ? 'sea' : 'in');
+      var local = t - dep[i], u = local / race.SAIL, st = t < 0 || local < 0 ? 'wait' : (u < 1 ? 'sea' : 'in');
       var ship = ships[i], lane = race.lanes[C[i].b];
       if (st === 'wait' || u > 1.12) ship.style.display = 'none';
       else {
@@ -812,6 +821,12 @@
     document.getElementById('x-hide').textContent = hide ? 'Show the list' : 'Hide the list';
     if (hide) closeCrossing(false);
   }
+  /* Dragging the timeline moves the whole fleet back or forward; it works whether the boats are running or paused. */
+  (function () {
+    var sc = document.getElementById('x-scrub');
+    sc.addEventListener('input', function () { race.started = true; race.dragging = true; race.t = +sc.value; drawBoats(); });
+    ['change', 'pointerup', 'touchend', 'blur'].forEach(function (ev) { sc.addEventListener(ev, function () { race.dragging = false; }); });
+  })();
   function tick(now) {
     if (!race.on) return;
     race.t += Math.min(0.1, (now - race.last) / 1000); race.last = now;
@@ -842,7 +857,7 @@
       var a = ageBetween(p.b, { y: p.em, q: '' });
       return link(p) + (a ? ', age ' + esc(a.text) : '');
     });
-    var t = []; if (c.st) t.push(c.st); if (c.pk === 'probable') t.push('Ports: probable'); if (c.pk === 'perhaps') t.push('Ports: a possibility');
+    var t = []; if (c.st) t.push(c.st); if (c.pk === 'probable') t.push('Ports: probable'); if (c.pk === 'perhaps') t.push('Ports: a possibility'); if (c.ship.t && !c.ship.n) t.push('Ship: educated guess');
     lane.classList.add('out'); lane.setAttribute('aria-expanded', 'true');
     var el = document.createElement('div');
     el.className = 'xopen'; el.style.setProperty('--c', col(c.b));
@@ -852,6 +867,7 @@
       '<div class="route">' + esc(c.from) + ' to ' + esc(c.to) + '</div>' +
       (c.note ? '<p>' + esc(c.note) + '</p>' : '') +
       (c.pt ? '<p class="ports"><b>' + (c.pk === 'doc' ? 'From the records:' : 'Ports:') + '</b> ' + esc(c.pt) + '</p>' : '') +
+      (c.ship.t ? '<p class="ports"><b>The ship:</b> ' + esc(c.ship.t) + '</p>' : '') +
       (ppl.length ? '<div class="wheel">On the Wheel: ' + ppl.join('; ') + '</div>' : '') +
       (t.length ? '<div class="tags">' + t.map(function (x) { return '<span class="tag">' + esc(x) + '</span>'; }).join('') + '</div>' : '') +
       '</div><div class="mapcol">' + crossingMap(c) + '<div class="hint">The open circle is the old home, the filled one the new.</div></div>';
