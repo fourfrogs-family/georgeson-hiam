@@ -203,10 +203,23 @@
     /* Computer windows: the pills sit just after Home, in the same spot as on the StoryMap and Timeline, and the row
        keeps the top-right corner clear for the section switch so no pill can slide underneath it. */
     @media (min-width: 900px) {
-      header > div:has(> #branch-pills) { justify-content: flex-start !important; column-gap: 18px; padding-right: 380px; }
+      header > div:has(> #branch-pills) { justify-content: flex-start !important; column-gap: 18px; padding-right: 426px; }
       header .site-nav-spacer { display: none !important; }
     }
   </style>
+<style id="site-home-css">
+/* One round button at the far right of every header: Home on every page, Discoveries on the home page.
+   Same size and same spot everywhere, so the section switch never moves from page to page. Branch pills start at the left edge.
+   On a phone: the switch and this button are the first row, the pills the second. (Owner's decision, 2 Dec 2026.) */
+.site-home { box-sizing:border-box; flex:none; width:38px; height:38px; display:inline-flex; align-items:center; justify-content:center; border-radius:999px; border:1px solid #DDD6C8; background:#fff; color:#1E2421; text-decoration:none; }
+.site-home:hover, .site-home:focus-visible { border-color:#1E2421; outline:none; }
+.site-home svg { width:18px; height:18px; display:block; }
+@media (max-width: 899px) { nav.site-nav { flex:1 1 auto; min-width:0; max-width:none !important; } nav.site-nav > .site-tab { flex:1 1 0; width:auto !important; min-width:0; padding:0 !important; font-size:12.5px; } }
+@media (min-width: 900px) { nav.site-nav { right:70px !important; } .site-home { position:fixed; top:9px; right:24px; z-index:45; } }
+header div:has(> #branch-emblem) { display:none !important; }
+body > header { padding-top:9px !important; } body > header > div:first-child { min-height:38px; }
+@media (max-width: 899px) { header > div > div:has(> nav.site-nav) { order:-1; flex:0 0 100%; flex-wrap:nowrap !important; gap:8px !important; } #branch-pills { flex:0 0 100%; } }
+</style>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden bg-parchment text-ink">
 
@@ -215,7 +228,6 @@
     <div class="flex flex-wrap items-center justify-between gap-3">
       <!-- Title & Privacy Badge -->
       <div class="flex items-center gap-3 min-w-0">
-        <a href="index.html" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border bg-white text-xs font-semibold text-ink hover:border-ink transition" style="border-color:#E2DDD3" title="Back to the archive home page">&larr; Home</a>
         <div id="branch-emblem" style="width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font:700 18px 'Playfair Display',Georgia,serif;color:#F9F7F2;background:#1E2421;flex-shrink:0;transition:background-color .2s">A</div>
         <span id="branch-badge" style="font:600 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:#1E2421;padding:4.5px 8px;border-radius:4px;white-space:nowrap;transition:background-color .2s">All branches</span>
       </div>
@@ -232,6 +244,7 @@
           <a href="storymap.html?view=timeline" class="site-tab">Timeline</a>
           <a href="calendar.html" class="site-tab">Calendar</a>
         </nav>
+        <a class="site-home" href="index.html" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></a>
       </div>
     </div>
   </header>
@@ -1477,7 +1490,7 @@
         allBtn.style.cssText = byBranch ? HEAD_PILL_CSS : PILL_CSS;
         if (!byBranch) allBtn.style.fontWeight = '600';
         if (none) { pillOn(allBtn, '#1E2421'); }
-        allBtn.innerHTML = 'All<span class="pl-long"> ' + (byBranch ? 'branches' : 'countries') + '</span>';
+        allBtn.innerHTML = '<span>All<span class="pl-long"> ' + (byBranch ? 'branches' : 'countries') + '</span></span>';
         allBtn.title = byBranch ? 'Show the whole family wheel' : 'Light up every country';
         allBtn.addEventListener('click', () => {
           if (!byBranch) state.countryNone = none;   // all on -> all off; anything else -> all on
