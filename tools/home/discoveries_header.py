@@ -28,6 +28,7 @@ new = '''<!-- The same header as every other page: branch pills, the five-tab se
   <a href="discoveries.html?view=crossings" data-view="crossings" class="site-tab">Crossings</a>
   <a href="discoveries.html?view=stories" data-view="stories" class="site-tab">Bookshelf</a>
   <a href="discoveries.html?view=numbers" data-view="numbers" class="site-tab">Numbers</a>
+  <a href="discoveries.html?view=subway" data-view="subway" class="site-tab">Subway map</a>
 </span></div>'''
 s = s[:a] + new + s[b:]
 css = '''<style id="disc-sub-css">
