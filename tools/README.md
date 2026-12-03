@@ -55,3 +55,14 @@ Run it before a check-in that adds, renumbers or removes moves, and again after 
 `check_where_when.py` checks the Where & When tab (exported as CSV; columns found by header text): ISO dates must be plain-text `YYYY-01-01` / `YYYY-12-31` and match the Start year and End year, "Era / Years" must match both years, and every row needs a Place ID, a pop-up hook and a unique Place ID + Start year key. Run it after changing any start or end year. It changes nothing.
 
     python3 -I tools/check_where_when.py where_when.csv
+## GPS from the owner's own photos and videos
+
+`photo_gps.py` prints the latitude, longitude and date taken for each photo (EXIF GPS) or phone video (QuickTime ISO 6709 tag). Use it to pin a hero stop (a church, a village, a farm) to where the owner actually stood, and say so in the Places coordinate-precision cell, for example "church (GPS from the owner's photo, 25 Mar 2024)". Files with no GPS come out with blank coordinates; nothing is guessed. Needs Pillow, and ffprobe for videos.
+
+    python3 -I tools/photo_gps.py IMG_0863.MOV IMG_1234.JPG > gps.csv
+
+## Repo images with no Images-tab row
+
+`repo_orphans.py` lists image files in the repo that don't match any "File name" on the Images tab, letter for letter, and sorts them: exact copies of a file that has a row (safe to remove), accent-form mismatches (rename to NFC), other copies of a record that has a row (compare by eye; the owner decides which one keeps the row), and files with no match (need a row, or come off). It changes nothing.
+
+    python3 -I tools/repo_orphans.py images.csv [REPO_DIR]
