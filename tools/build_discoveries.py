@@ -173,6 +173,7 @@ def chain_ratings(anc):
 #              shown fainter and labelled. The sentence is ours, so keep it to
 #              what the StoryMap note supports.
 PORTS_FOR_MOVE = {
+    # move id: (the StoryMap crossing it follows, how sure, a sentence of its own or '' to use the crossing's note)
     'M34': ('berg|Zbytovsky|25', 'doc', ''),
     'M35': ('berg|Zbytovsky|25', 'doc', ''),
     'GEO-M01': ('georgeson|Georgeson|13', 'doc', ''),
@@ -187,10 +188,19 @@ PORTS_FOR_MOVE = {
     'M39': ('hiam|WunderGroup|58', 'doc', ''),
     'M20': ('hiam|Lee|51', 'perhaps',
             'Perhaps Le Havre to New York: a passenger list of 22 August 1845 may be this family. Held until the Nes register settles the year.'),
+    # no record yet: these follow the usual route of their time, as the StoryMap draws it
+    'M16': ('hiam|Hiam|52', 'probable', ''),
+    'HIAM-M03': ('hiam|Hiam|52', 'probable', ''),
+    'M24': ('hiam|Moldrem|52', 'probable', ''),
+    'M10': ('georgeson|DaileyGroup|11', 'probable', ''),
+    'DAIL-M11': ('georgeson|DaileyGroup|12', 'probable', ''),
+    'DAIL-M12': ('georgeson|DaileyGroup|12', 'probable', ''),
+    'BERG-M01': ('berg|Berg|27', 'probable', ''),
+    'M31': ('berg|Berg|27', 'probable', ''),
+    'M32': ('berg|Aronson|27', 'probable', ''),
+    'M33': ('berg|Aronson|27', 'probable', ''),
+    'BERG-M02': ('berg|Aronson|27', 'probable', ''),
 }
-# Ports a theory needs that the StoryMap does not draw yet.
-EXTRA_PORTS = {'Le Havre': ([49.49, 0.11], [[50.0, -1.6], [49.6, -5.3]])}
-THEORY_PORTS = {'M20': ('Le Havre', 'New York')}
 
 
 # The ship drawn for each crossing, and the line about it in the story.
@@ -277,13 +287,13 @@ def name_tokens(text):
 
 
 def sea_route(eu, am, dep, arr, via, ports, exits, approaches):
-    """The course the StoryMap's seaRouteFor() draws, as [lat, lng] points."""
+    """The course the StoryMap's seaRouteFor() draws, as [lat, lng] points. dep is a key of the StoryMap's EU_PATHS."""
     pts = [eu]
     northern = not dep and eu[0] > 57.5
-    if dep:
-        pts.append(ports[dep])
-        pts.extend(exits[dep])
-        pts.append([49.5, -10])
+    path = exits.get(dep) if dep else None
+    if path:
+        pts.extend([p[0], p[1]] for p in path['pts'])
+        northern = bool(path.get('north'))
     elif northern:
         pts.extend([[59.7, -1.8], [57.8, -12]])
     elif eu[1] < -5.5 and eu[0] > 51:
@@ -305,13 +315,14 @@ def sea_route(eu, am, dep, arr, via, ports, exits, approaches):
 def load_crossings(path, anc, people_ids):
     src = open(path, encoding='utf8').read()
     moves = js_literal(src, 'ALL_MIGRATIONS')
-    cross = js_literal(src, 'CROSSINGS')
-    ports = js_literal(src, 'PORTS')
-    exits = js_literal(src, 'PORT_EXIT')
-    approaches = js_literal(src, 'PORT_APPROACH')
-    for name, (at, out) in EXTRA_PORTS.items():
-        ports.setdefault(name, at)
-        exits.setdefault(name, out)
+    a = src.index('    const PORTS = {')
+    b = src.index('    // Round each corner a little', a)
+    run = subprocess.run(['node', '-e', 'const block = require("fs").readFileSync(0, "utf8"); console.log(JSON.stringify(eval("(function(){" + block + "; return { cross: CROSSINGS, ports: PORTS, approaches: PORT_APPROACH, eu: EU_PATHS }; })()")))'],
+                         input=src[a:b], capture_output=True, text=True)
+    if run.returncode:
+        sys.exit('node could not read the sea-route tables in storymap.html: ' + run.stderr[:300])
+    sea = json.loads(run.stdout)
+    cross, ports, approaches, exits = sea['cross'], sea['ports'], sea['approaches'], sea['eu']
     land = json.load(open('tools/discoveries_land.json', encoding='utf8'))
 
     def xy(p):
@@ -366,16 +377,16 @@ def load_crossings(path, anc, people_ids):
         if m['id'] in PORTS_FOR_MOVE:
             key, kind, sentence = PORTS_FOR_MOVE[m['id']]
             info = cross[key]
-            dep, arr, via = info.get('dep'), info.get('arr'), info.get('via')
-            if m['id'] in THEORY_PORTS:
-                dep, arr = THEORY_PORTS[m['id']]
+            usual = info.get('usual') or {}
+            dep = info.get('depPath') or info.get('dep') or usual.get('eu')
+            arr, via = info.get('arr') or usual.get('arr'), info.get('via')
             c['pk'] = kind
-            c['pt'] = info.get('note', '') if kind == 'doc' else sentence
+            c['pt'] = sentence or info.get('note', '')
         if abs(m['tLat'] - (ports.get(arr) or [0, 0])[0]) < 0.3 and abs(m['tLng'] - (ports.get(arr) or [0, 0])[1]) < 0.3:
             via = None   # the move ends at the port itself
         line = sea_route([m['fLat'], m['fLng']], [m['tLat'], m['tLng']], dep, arr, via, ports, exits, approaches)
         c['path'] = [xy(p) for p in line]
-        c['dots'] = [xy(ports[x]) for x in (dep, arr) if x]
+        c['dots'] = [xy(ports[x]) for x in ((info.get('dep') if m['id'] in PORTS_FOR_MOVE else None) or dep, arr) if x and x in ports]
         c['ppl'] = [pid for pid, _, _ in pairs.get(m['id'], [])]
         if m['id'] in SHIPS:
             kind, named, line = SHIPS[m['id']]
