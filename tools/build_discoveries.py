@@ -335,6 +335,45 @@ def load_crossings(path, anc, people_ids):
     return out, {'w': land['w'], 'h': land['h'], 'd': land['d'], 'lng0': land['lng0'], 'lat1': land['lat1'], 'k': land['k']}, report, unmatched
 
 
+# A fun fact drawn from a family story: (number, the words after it, word above the number, is it a year).
+# Each one says only what the story itself says. The page adds a link to the book.
+STORY_FACTS = {
+    'One pewter platter': (1, 'pewter platter, left in a will of 1617, is the line that proves who Mary White\'s parents were.', '', False),
+    "Joseph's say in the matter": (2, 'of three people had to agree before Robert White\'s unmarried daughters could marry and keep their full portion. Joseph Loomis was one of the three.', '', False),
+    'Ashore from the Susan and Ellen': (21, 'acres for a home lot: what Joseph Loomis was granted at Windsor the year after he came ashore.', '', False),
+    'The house Deacon John built': (1688, 'is when Deacon John Loomis built the Loomis Homestead, one of the oldest houses in New England.', '', True),
+    'The sawmill captive': (1, 'sawmill won Thomas Sawyer Jr. his freedom, after raiders carried him to Canada in 1705.', '', False),
+    'A great story-teller': (100, 'years later, Southington still answered a tall tale with \u201cO, that is one of old Horsington\u2019s stories.\u201d', 'more than', False),
+    'The forty foot barn': (40, 'feet of barn: Joab Hoisington\'s was claimed as the first framed building in Woodstock, and it stood a little over a hundred years.', '', False),
+    'Ninety-eight winters at H\u00f8yum': (98, 'years: the age given for Peder Thorsen H\u00f8yum in 1744, in the oldest proven record on the Hiam line.', '', False),
+    'The colony called Zimmermann': (1, 'on the first list of settlers was Georg Henrich Zimmermann\'s. He was mayor of the Volga colony, which was itself first called Zimmermann.', 'family no.', False),
+    'Two families, tied twice': (2, 'weddings bound the same two families: Agathe and Christopher, and then, eight years later, her brother and his sister.', '', False),
+    'The journeyman tinsmith': (125, 'miles from home: Franti\u0161ek Raimann probably arrived in Radnice as a travelling journeyman tinsmith, and stayed to marry.', 'about', False),
+    'Land in her own name': (125, 'years of home ground followed the land patent Eleuthera Dain took out in her own name in 1855.', '', False),
+    'The neighbors next door': (2, 'censuses in a row, 1860 and 1870, found the Lees and the Hiams living next door to each other.', '', False),
+    'Sixteen and leaving Nysted': (16, 'was Kirsten Rasmussen\'s age when she registered to emigrate in April 1873.', '', False),
+    'Gold fever': (1880, 'found Isaac Earl and Margaret Hoisington mining for gold at Rockerville in the Black Hills.', '', True),
+    'Brothers next door': (1790, 'brought the first federal census, which found Isaac Hoisington living next door to his brother Bliss.', '', True),
+    'The last report card': (8, 'years at the Radnice girls\' school ended with Wilhelmine\'s last report card, signed by her father.', '', False),
+    'The first waltz at 88': (88, 'was John Yorkson\'s age when he danced the first waltz at his 60th wedding anniversary.', '', False),
+    '"George Hiam has bought a team of mules"': (1, 'team of mules made the newspaper: The Fargo Forum reported George Hiam\'s purchase on 19 March 1907.', '', False),
+    'Born on the way': (4, 'children left Hussenbach with Henry and Marie Wunder in 1909, and one more was born on the way: Katherine.', '', False),
+    'Eleven children, all living': (11, 'children for Kirsten Georgson in the 1910 census, and all eleven were living.', '', False),
+    'Twelve at Belle River': (12, 'children grew up on Julius and Maria Jung\'s 40-acre farm, and in 1910 all twelve were living.', '', False),
+    'What the newspaper said': (36, 'days apart: the sailing date in Antonia Zbytovsky\'s obituary and the one on the Hamburg passenger list. The newspaper was probably working from memory.', '', False),
+    'Levi of the cavalry': (2, 'cavalry troops for Levi Hoisington: Troop M of the 4th U.S. Cavalry and Troop E of the 3rd U.S. Volunteer Cavalry.', '', False),
+    'The door opens': (56, 'years after Friedrich Wilhelm Rosenow left Prussia, his German grandchildren followed him to America.', '', False),
+    'Sixty-one and starting over': (61, 'was Ernst Rosenow\'s age when he landed in New York in 1925 to start over.', '', False),
+    'A wedding on her birthday': (19, 'candles and a wedding: Jenny Raymann married Walter Rosenow on her 19th birthday, 30 June 1928.', '', False),
+    'A banker and a milkman': (2, 'witnesses when Wilhelmine became a citizen in 1933: a Czech banker and a Czech milkman.', '', False),
+    'Three spellings and a lost farm': (3, 'spellings of one name on one farm: Georgsen, Yorkson and Georgeson.', '', False),
+    'The Z stood for Zbytovsky': (1, 'letter kept the family name: James Z. Marsh. The Z stood for Zbytovsky.', '', False),
+    "The Old Man's Draft": (53, 'was Frank Zbytovsky\'s age when he had to register for the 1942 \u201cOld Man\u2019s Draft\u201d.', '', False),
+    'Ninety on Roosevelt Avenue': (90, 'candles for Kate Georgson in 1946, in the house her son-in-law built.', '', False),
+    'Sworn to, 46 years later': (46, 'years late: in 1941 Louie Georgson swore to his sister Cassie\'s 1895 birth, because she had no birth certificate.', '', False),
+}
+
+
 def load_stories(path):
     s = open(path, encoding='utf8').read()
     m = re.search(r'const\s+FAMILY_LORE\s*=\s*', s)
@@ -377,6 +416,18 @@ def load_stories(path):
                 st['f'].append(pic)
         out.append(st)
     out.sort(key=lambda z: (z['y'] or 0, z['t']))
+    titles = set(z['t'] for z in out)
+    for t in STORY_FACTS:
+        if t not in titles:
+            missing.append('STORY_FACTS names "%s", which is no longer a story on the StoryMap; its fact is left out' % t)
+    for z in out:
+        if z['t'] in STORY_FACTS:
+            n, words, pre, year = STORY_FACTS[z['t']]
+            z['fact'] = {'n': n, 't': words}
+            if pre:
+                z['fact']['pre'] = pre
+            if year:
+                z['fact']['year'] = 1
     return out, missing
 
 
@@ -479,6 +530,16 @@ def main():
             p['d'] = d
         if a.get('emigrationYear'):
             p['em'] = int(a['emigrationYear'])
+        # Military: the war, and whether the record shows service (1) or only a draft card (0).
+        # Entries that are only a note to go and look ("to check", "Possible") are left out.
+        mil = []
+        for m_ in a.get('military') or []:
+            unit = (m_.get('unit') or '')
+            if re.search(r'to check|Possible', unit):
+                continue
+            mil.append([m_.get('conflict') or '', 0 if re.search(r'Draft registration', unit) else 1])
+        if mil:
+            p['mil'] = mil
         people.append(p)
 
     people.sort(key=lambda p: p['id'])
