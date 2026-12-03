@@ -4249,7 +4249,11 @@
       OV.stops = ALL_ERAS.filter((e) => BRANCH_META[e.branch] && Number.isFinite(e.lat) && Number.isFinite(e.lng));
       const lo = Math.min(...OV.stops.map((e) => e.s)), hi = Math.max(...OV.stops.map((e) => e.e));
       const ey = [lo]; for (let y = Math.ceil((lo + 1) / 10) * 10; y < hi; y += 10) ey.push(y); ey.push(hi);
-      OV.rng.everyone = { min: lo, max: hi, years: ey, ms: 420 };
+      // Everyone opens on the year with the most homes lived in at once, so the first thing seen is the family at its widest
+      let busy = lo, most = -1;
+      for (let y = lo; y <= hi; y++) { const n = OV.stops.filter((e) => e.s <= y && e.e >= y).length; if (n > most) { most = n; busy = y; } }
+      OV.rng.everyone = { min: lo, max: hi, years: ey, ms: 420, open: busy };
+      OV.rng.journeys.open = OV.rng.journeys.max;
       ovRange();
       return OV.chains;
     }
@@ -4273,7 +4277,7 @@
         const col = BRANCH_META[e.branch].color;
         const m = L.circleMarker([e.lat, e.lng], here
           ? { radius: 6.5, color: '#fff', weight: 1.5, fillColor: col, fillOpacity: 0.95 }
-          : { radius: 4.5, color: col, weight: 1.8, opacity: 0.75, fillColor: '#fff', fillOpacity: 0.55 });
+          : { radius: 4.5, color: col, weight: 2, opacity: 0.9, fillColor: '#fff', fillOpacity: 0.7 });
         m.bindTooltip(`${ovName(e.branch)}: ${ovShort(e.loc)}, ${e.era}`, { direction: 'top', offset: [0, -6] });
         m.on('click', () => {
           const box = document.createElement('div');
@@ -4350,7 +4354,8 @@
     }
     function ovPlay() {
       if (OV.timer) { ovStop(); return; }
-      let k = OV.year >= OV.max ? 0 : Math.max(0, OV.years.findIndex((y) => y > OV.year));
+      let k = (OV.fresh || OV.year >= OV.max) ? 0 : Math.max(0, OV.years.findIndex((y) => y > OV.year));
+      OV.fresh = false;
       const b = document.getElementById('ov-play'); b.textContent = '❚❚'; b.setAttribute('aria-label', 'Pause');
       ovDraw(OV.years[k]);
       OV.timer = setInterval(() => { k++; if (k >= OV.years.length) { ovStop(); return; } ovDraw(OV.years[k]); }, OV.rng[OV.mode].ms);
@@ -4410,8 +4415,9 @@
       ovStop(); map.closePopup();
       OV.mode = m; ovRange();
       ovPanelRender();
-      const sl = document.getElementById('ov-slider'); if (sl) { sl.min = OV.min; sl.max = OV.max; sl.value = OV.max; }
-      ovFit('all'); ovDraw(OV.max); ovLink();
+      const sl = document.getElementById('ov-slider'); if (sl) { sl.min = OV.min; sl.max = OV.max; sl.value = OV.rng[m].open; }
+      OV.fresh = true;   // the first press of play starts from the beginning
+      ovFit('all'); ovDraw(OV.rng[m].open); ovLink();
     }
 
     function ovEnter(mode) {
@@ -4441,13 +4447,14 @@
       ctl.className = 'absolute bottom-3 left-3 right-3 z-[400] bg-parchment/95 backdrop-blur-md border border-hairline rounded-xl shadow-lg px-3.5 py-2.5 flex items-center gap-3';
       ctl.innerHTML = `<button type="button" id="ov-play" aria-label="Play" style="width:40px;height:40px;flex:none;border:0;border-radius:999px;background:#1E2421;color:#fff;font:600 14px Inter,system-ui,sans-serif;cursor:pointer">▶</button>
         <div style="flex:1;min-width:0"><div id="ov-year" style="font:700 15px 'Playfair Display',Georgia,serif;color:#1E2421;height:20px"></div>
-        <input id="ov-slider" type="range" min="${OV.min}" max="${OV.max}" step="1" value="${OV.max}" class="time-slider w-full cursor-pointer" aria-label="Year" /></div>`;
+        <input id="ov-slider" type="range" min="${OV.min}" max="${OV.max}" step="1" value="${OV.rng[OV.mode].open}" class="time-slider w-full cursor-pointer" aria-label="Year" /></div>`;
       stage.appendChild(ctl);
       document.getElementById('ov-play').addEventListener('click', ovPlay);
-      document.getElementById('ov-slider').addEventListener('input', (ev) => { ovStop(); ovDraw(Number(ev.target.value)); });
+      document.getElementById('ov-slider').addEventListener('input', (ev) => { ovStop(); OV.fresh = false; ovDraw(Number(ev.target.value)); });
 
       paintBranchTabs(); paintHeaderBadge();
-      setTimeout(() => { map.invalidateSize(); ovFit('all'); ovDraw(OV.max); ovLink(); }, 120);
+      OV.fresh = true;
+      setTimeout(() => { map.invalidateSize(); ovFit('all'); ovDraw(OV.rng[OV.mode].open); ovLink(); }, 120);
     }
 
     // Puts the page back as it was. Whoever calls this then draws a branch.
