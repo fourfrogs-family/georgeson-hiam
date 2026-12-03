@@ -4208,6 +4208,13 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeShare(); });
   </script>
   <!-- All four branches on one map. The All pill opens it; a branch pill, a path or a card opens that branch. -->
+  <style>
+    /* Narrow computer windows: the branch pills drop to their own row instead of sliding under the section switch. */
+    @media (min-width: 900px) and (max-width: 1199px) {
+      header > .site-nav-spacer { order: 1; }
+      header > div[role="tablist"] { order: 2; }
+    }
+  </style>
   <script>
     // The family line that stands for each branch in the overview (the line the branch is named for).
     const OV_TRUNK = { georgeson: 'Georgeson', rosenow: 'Rosenow', hiam: 'Hiam', berg: 'Berg' };
@@ -4297,7 +4304,7 @@
       return `<div class="bg-parchmentDark/70 border border-hairline rounded-xl p-4">
           <div style="font:600 11px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#545E58">${OV.min}–${OV.max}</div>
           <h2 style="margin:4px 0 8px;font:700 24px/1.2 'Playfair Display',Georgia,serif;color:#1E2421">All four branches</h2>
-          <p style="margin:0;font:400 14.5px/1.55 Inter,system-ui,sans-serif;color:#1E2421">Four families, four starting points, one Midwest. Each coloured path follows the family the branch is named for. Press play to watch them arrive in order, or open a branch for its full story.</p>
+          <p style="margin:0;font:400 14.5px/1.55 Inter,system-ui,sans-serif;color:#1E2421">Four families, four starting points in northern Europe, four roads across America. Each coloured path follows the family the branch is named for. Press play to watch them set out in order, or open a branch for its full story.</p>
         </div>${cards}`;
     }
 
