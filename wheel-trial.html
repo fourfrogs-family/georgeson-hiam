@@ -2676,6 +2676,16 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         #lens-panel { left:0; right:auto; }
         #wh-bar #lens-btn { width:340px; }   /* wide enough for the longest colouring's name, so it is never cut off */
         @media (max-width:700px) { #wh-bar #lens-btn { width:calc(100vw - 110px); max-width:340px; } }
+        /* Each control is one joined piece: ‹ | name | ›. The name opens the list, so it needs no down arrow of its own. */
+        #wh-bar .lens-pick { gap:0; }
+        #wh-bar .lens-pick > .arr { height:34px; border-radius:0; position:relative; z-index:1; }
+        #wh-bar .lens-pick > .arr:first-child { border-radius:9px 0 0 9px; }
+        #wh-bar .lens-pick > .arr:last-child { border-radius:0 9px 9px 0; }
+        #wh-bar .lens-pick > #lens-btn, #wh-bar .lens-pick > .whb-box { box-sizing:border-box; height:34px; border-radius:0; margin:0 -1px; border:1px solid #DDD6C8; background:#fff; }
+        #wh-bar .lens-pick > .arr:hover, #wh-bar .lens-pick > #lens-btn:hover, #wh-bar .lens-pick > .whb-box:hover { border-color:#1E2421; z-index:2; }
+        #wh-bar #lens-btn::after { content:none; }
+        #wh-bar #gen-select { -webkit-appearance:none; appearance:none; background-image:none; padding-right:4px; }
+        #wh-bar .lens-pick > .whb-box { cursor:pointer; }
         @media (max-width:700px) { #wh-bar > .tlb-row:first-child > .relative { margin-left:0; width:100%; } #wh-bar > .tlb-row:first-child > .relative > div { width:100% !important; } }
         .lens-sets { display:inline-flex; padding:2px; border:1px solid #DDD6C8; border-radius:999px; background:#EFECE4; }
         .lens-sets button { height:24px; padding:0 11px; border:0; border-radius:999px; background:transparent; font:600 11.5px/1 Inter,system-ui,sans-serif; color:#6B736E; cursor:pointer; }
