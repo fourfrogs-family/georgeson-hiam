@@ -49,3 +49,9 @@ Read the doc right before round 0. After each round, use the revision ID in the 
     python3 -I tools/check_routes.py migrations.csv routes.csv [--places places.csv]
 
 Run it before a check-in that adds, renumbers or removes moves, and again after writing.
+
+## Where & When date check
+
+`check_where_when.py` checks the Where & When tab (exported as CSV; columns found by header text): ISO dates must be plain-text `YYYY-01-01` / `YYYY-12-31` and match the Start year and End year, "Era / Years" must match both years, and every row needs a Place ID, a pop-up hook and a unique Place ID + Start year key. Run it after changing any start or end year. It changes nothing.
+
+    python3 -I tools/check_where_when.py where_when.csv
