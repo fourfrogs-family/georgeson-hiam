@@ -178,11 +178,16 @@
   .scrub { flex:1; min-width:0; padding-top:8px; }
   .scrub input { display:block; width:100%; margin:0; height:28px; accent-color:#1E2421; cursor:pointer; }
   .scrub .ends { display:flex; justify-content:space-between; gap:8px; font:600 11px/1.2 Inter,sans-serif; color:var(--muted); }
-  .xnow { display:flex; align-items:center; gap:16px; margin-top:8px; min-height:56px; }
-  .xnow b { flex:none; font:700 44px/1 'Playfair Display',Georgia,serif; font-variant-numeric:tabular-nums; min-width:4.1ch; }
-  .xnow p { flex:1; margin:0; font:600 15px/1.4 Inter,sans-serif; color:var(--ink); }
+  .xnow { display:flex; align-items:flex-start; gap:16px; margin-top:10px; min-height:5.6em; }
+  .xnow > b { flex:none; font:700 44px/1 'Playfair Display',Georgia,serif; font-variant-numeric:tabular-nums; min-width:4.1ch; }
+  .xnow p { flex:1; margin:2px 0 0; font:400 15px/1.5 Inter,sans-serif; color:var(--ink); }
+  .xnow p b { font-weight:700; }
+  .xnow p span { color:#3C4540; font-weight:600; }
+  .xspeed { display:flex; align-items:center; justify-content:flex-end; gap:6px; margin-top:6px; font:600 11px/1 Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+  .xspeed button { min-height:32px; padding:0 12px; border:1px solid var(--hair); border-radius:999px; background:#fff; font:600 12px Inter,sans-serif; letter-spacing:0; text-transform:none; color:var(--ink); cursor:pointer; }
+  .xspeed button[aria-pressed="true"] { background:var(--ink); border-color:var(--ink); color:#fff; }
   .xnote { margin:12px 0 8px; font:400 15px/1.55 Inter,sans-serif; color:#3C4540; }
-  .xfine { margin:0 0 16px; font:400 12px/1.5 Inter,sans-serif; color:var(--muted); }
+  .xfine { margin:12px 0 16px; font:400 12px/1.5 Inter,sans-serif; color:var(--muted); }
   .xlistbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 10px; }
   .xlistbar .btn { margin-top:0; }
   .xlistbar span { font:500 13px/1.3 Inter,sans-serif; color:var(--muted); }
@@ -219,8 +224,8 @@
   @media (max-width:899px){
     #x-wrap { display:flex; flex-direction:column; }
     #x-left, #x-side { display:contents; }
-    #x-head { order:1; } #x-stage { order:2; } .xnote { order:3; } #x-right { order:4; } .xfine { order:5; margin-top:14px; }
-    .xnow { gap:12px; min-height:50px; } .xnow b { font-size:32px; } .xnow p { font-size:13px; }
+    #x-head { order:1; } #x-stage { order:2; } #x-right { order:4; } .xfine { order:5; margin-top:14px; }
+    .xnow { gap:12px; min-height:7.2em; } .xnow > b { font-size:32px; } .xnow p { font-size:13px; line-height:1.45; }
     .scrub .ends span:nth-child(2) { display:none; }
     .xrow { padding:9px 12px; }
   }
@@ -342,9 +347,9 @@
         <div id="ocean"></div>
         <div class="xctl"><button type="button" class="btn" id="sail" aria-pressed="false">Set sail</button>
           <div class="scrub"><input type="range" id="x-scrub" min="0" max="100" step="0.05" value="0" aria-label="Timeline: drag to go back or forward"><div class="ends"><span id="x-y0"></span><span>Drag to go back or forward</span><span id="x-y1"></span></div></div></div>
+        <div class="xspeed" role="group" aria-label="Speed"><span>Speed</span><button type="button" data-speed="0.5" aria-pressed="false">Slow</button><button type="button" data-speed="1" aria-pressed="true">Normal</button><button type="button" data-speed="2.5" aria-pressed="false">Fast</button></div>
         <div class="xnow"><b id="x-year"></b><p id="x-era"></p></div>
       </div>
-      <p class="xnote">In 1638 the Loomis family left England on 11 April and reached Boston on 17 July, more than three months at sea. Two centuries later an emigrant sailing ship still needed five to eight weeks. By the 1870s steamships had cut the crossing to about twelve days, and by the early 1900s a liner made it in eight or nine.</p>
       <p class="xfine">Each branch has its own lane, drawn for the race and not the real route; each story has its own map. Four ships are named in the records (the Susan and Ellen, the Lake Michigan, the Resolute and the George Washington). Every other boat is an educated guess from the year, the country and the usual route, and its story says so. A fainter boat means the route is a theory. Crossing times: T. J. Hatton, &ldquo;Time on the crossing&rdquo; (European Review of Economic History, 2024); Norway Heritage; the Loomis dates are from the family story &ldquo;Ashore from the Susan and Ellen&rdquo;.</p>
     </div>
     <div id="x-side">
@@ -760,8 +765,8 @@
     var year = C[Math.max(0, k)].yL;
     if (k >= 0 && k < n - 1) { var run = Math.min(0.8, dep[k + 1] - dep[k]), left = dep[k + 1] - t; if (left < run) year = Math.round(C[k].yL + (C[k + 1].yL - C[k].yL) * (1 - left / run)); }
     var yEl = document.getElementById('x-year'); if (yEl.textContent !== String(year)) yEl.textContent = year;
-    var era = !race.started ? 'Press Set sail to run the years.' : eraLine(year), eEl = document.getElementById('x-era');
-    if (eEl.textContent !== era) eEl.textContent = era;
+    var era = !race.started || k < 0 ? 'Press Set sail to run the years, or drag the timeline.' : nowLine(C[k]), eEl = document.getElementById('x-era');
+    if (race.eraShown !== era) { race.eraShown = era; eEl.innerHTML = era; }
     followList(k);
     var sc = document.getElementById('x-scrub'); if (!race.dragging) sc.value = Math.max(0, t).toFixed(2);
     sc.setAttribute('aria-valuetext', String(year));
@@ -784,13 +789,19 @@
       }
     }
   }
-  /* What a crossing was like in the year on the clock. */
-  function eraLine(y) {
-    if (y < 1700) return 'The 1600s: under sail, and months at sea. The Loomis family took more than three in 1638.';
-    if (y < 1840) return 'The 1700s and early 1800s: under sail, usually six to twelve weeks, longer against the wind.';
-    if (y < 1870) return 'The 1840s to 1860s: emigrant sailing ships, about five to eight weeks. From Norway the average was 53 days.';
-    if (y < 1900) return 'The 1870s to 1890s: steam has taken over, and the crossing is down to about twelve days.';
-    return 'The 1900s: a steam liner crosses in about eight or nine days.';
+  /* Beside the year: the family whose boat has just left, in the words of their own story, and then what
+     that kind of crossing was like. Family first, history second. */
+  function crossingTime(c) {
+    if (c.id === 'M01') return 'They left England on 11 April and reached Boston on 17 July: more than three months at sea.';
+    var k = c.ship.k;
+    if (k === '1600') return 'Under sail in the 1600s, a crossing took months.';
+    if (k === 'brig' || k === 'bark' || k === 'sail') return /Norway|Hallingdal|Sogn|Luster|Gol/.test(c.from) ? 'Under sail from Norway, the crossing averaged 53 days.' : 'Under sail, the crossing took five to eight weeks.';
+    if (k === 'steam' || k === 'steamb') return 'By steamer, the crossing was down to about twelve days.';
+    if (k === 'steam2') return 'By steamer, the crossing took under two weeks.';
+    return 'By the early 1900s, a liner crossed in eight or nine days.';
+  }
+  function nowLine(c) {
+    return '<b>' + esc(c.who) + (c.yL === c.yA ? '' : ' (' + yearsOf(c) + ')') + '.</b> ' + (c.note ? esc(c.note) + ' ' : '') + '<span>' + esc(crossingTime(c)) + '</span>';
   }
   /* The list keeps up with the clock unless it is locked: the boat that has just left sits at the top. */
   function listBox() { return document.getElementById('x-list'); }
@@ -829,7 +840,7 @@
   })();
   function tick(now) {
     if (!race.on) return;
-    race.t += Math.min(0.1, (now - race.last) / 1000); race.last = now;
+    race.t += Math.min(0.1, (now - race.last) / 1000) * (race.speed || 1); race.last = now;
     if (state.view === 'crossings') drawBoats();
     race.raf = requestAnimationFrame(tick);
   }
@@ -939,6 +950,8 @@
     var xs = e.target.closest('[data-x-step]');
     if (xs) { var n = race.open + +xs.getAttribute('data-x-step'); if (n >= 0 && n < race.list.length) openCrossing(n); return; }
     if (e.target.closest('#sail')) { toggleSail(); return; }
+    var sp = e.target.closest('[data-speed]');
+    if (sp) { race.speed = +sp.getAttribute('data-speed'); document.querySelectorAll('[data-speed]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === sp)); }); return; }
     if (e.target.closest('#x-follow')) { setFollow(!race.follow); return; }
     if (e.target.closest('#x-hide')) { setListHidden(!race.hidden); return; }
     var more = e.target.closest('a[data-view]');
