@@ -1743,6 +1743,9 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       if (gap > 20) f(gap, 'years with nobody at sea, between the crossings of ' + ga + ' and ' + gb + '.');
       var named = X.filter(function (c) { return c.ship.n; }).length; if (named) f(named, (named === 1 ? 'ship' : 'ships') + ' we know by name. Every other boat on the Crossings page is an educated guess.');
     }
+    // the longest single move (a big number for every branch, even one with few crossings)
+    var MV = (window.DISCOVERY_MOVES || []).filter(function (m) { return has(m[0]) && m[2] >= 100; }).sort(function (a, b) { return b[2] - a[2] || a[1] - b[1]; });
+    if (MV.length) f(MV[0][2], 'miles as the crow flies: ' + esc(MV[0][5]) + ' from ' + esc(MV[0][3]) + ' to ' + esc(MV[0][4]) + ' in ' + MV[0][1] + ', the longest single move' + (SEL().length === 1 ? ' in the ' + BRNAME[SEL()[0]] + ' branch' : ' in the family') + '. <a href="discoveries.html?view=numbers&amp;chart=miles" data-view="numbers">See every mile</a>.');
     if (St.length > 3) {
       var sy = {}; St.forEach(function (x) { sy[x.y] = (sy[x.y] || 0) + 1; }); var syk = Object.keys(sy).sort(function (a, b) { return sy[b] - sy[a]; });
       if (sy[syk[0]] > 1) f(sy[syk[0]], 'family stories come from ' + syk[0] + ' alone, the busiest year on the Bookshelf.');
@@ -1796,7 +1799,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
      text beside it never change size from one fact to the next. Leading zeros are dimmed so the real number reads first. */
   function factDigits() { var w = 1; factList.forEach(function (f) { w = Math.max(w, String(f.n).replace(/\D/g, '').length); }); return w; }
   function reels(n, plainYear) {
-    var txt = plainYear ? String(n) : fmt(n), h = '', W = factDigits(), digits = txt.replace(/\D/g, '').length, pad = '';
+    var txt = plainYear || n < 10000 ? String(n) : fmt(n), h = '', W = factDigits()   /* no comma under 10,000, so every number is just its reels */, digits = txt.replace(/\D/g, '').length, pad = '';
     for (var z = digits; z < W; z++) pad += '0';
     (pad + txt).split('').forEach(function (ch, k) {
       if (!/\d/.test(ch)) { h += '<span class="sep">' + ch + '</span>'; return; }
