@@ -671,6 +671,71 @@ def load_moves(path):
     return out
 
 
+# ---- Subway map --------------------------------------------------------------------------------------------
+# Each family line on the StoryMap (its ROUTES) is a subway line through its towns (ALL_ERAS), oldest first.
+# Lines join where a wedding joined the families (JOINS, hand-kept: line, line it joins, the station on that line,
+# the year, and the words shown). The branch lines meet at the end and run to one last stop, "The next generation":
+# no living person is named (owner's privacy rule). Lane order top to bottom is SUBWAY_ORDER; the trunk of each
+# branch sits next to the branch it meets.
+SUBWAY_ORDER = ['georgeson|NewEngland', 'georgeson|Dain', 'georgeson|DaileyGroup', 'georgeson|Georgeson',
+                'rosenow|Rosenow', 'rosenow|RaimannGroup', 'rosenow|MullerGroup',
+                'hiam|WunderGroup', 'hiam|Moldrem', 'hiam|Lee', 'hiam|Hiam',
+                'berg|Berg', 'berg|Aronson', 'berg|Zbytovsky', 'berg|JungGroup']
+SUBWAY_TRUNK = {'georgeson': 'georgeson|Georgeson', 'rosenow': 'rosenow|Rosenow', 'hiam': 'hiam|Hiam', 'berg': 'berg|Berg'}
+SUBWAY_MEET = [['georgeson', 'rosenow'], ['hiam', 'berg']]
+JOINS = [
+    # (line, joins this line, at its station (ALL_ERAS index), year or None, words)
+    ('georgeson|NewEngland', 'georgeson|Dain', 12, 1878, 'James Addison Dain marries Mary Catherine Hoisington'),
+    ('georgeson|Dain', 'georgeson|DaileyGroup', 12, 1905, 'Frank Dailey marries Lucy Dain'),
+    ('georgeson|DaileyGroup', 'georgeson|Georgeson', 18, 1929, 'Clitus Georgeson marries Mary Dailey'),
+    ('rosenow|MullerGroup', 'rosenow|Rosenow', 37, 1890, 'Ernst Rosenow marries Bertha Müller'),
+    ('rosenow|RaimannGroup', 'rosenow|Rosenow', 40, 1928, 'Walter Rosenow marries Jenny Raymann'),
+    ('hiam|Moldrem', 'hiam|Lee', 54, 1892, 'Tom Lee marries Agnes Moldrem'),
+    ('hiam|Lee', 'hiam|Hiam', 57, 1909, 'George Hiam marries Thea Lee'),
+    ('hiam|WunderGroup', 'hiam|Hiam', 57, 1929, 'Clifford Hiam marries Katherine Wunder'),
+    ('berg|Aronson', 'berg|Berg', 27, None, 'Carl Justin Berg marries Anna Maria Aronson'),
+    ('berg|JungGroup', 'berg|Zbytovsky', 27, 1912, 'Frank Zbytovsky marries Minnie Jung'),
+    ('berg|Zbytovsky', 'berg|Berg', 27, 1937, 'Elmo Berg marries Emily Zbytovsky'),
+]
+
+
+def short_place(loc):
+    t = re.split(r'[,;(]', loc)[0].strip()
+    t = re.sub(r'^(Town|City) of ', '', t)
+    return re.split(r' & | and ', t)[0].strip()
+
+
+def load_subway(path):
+    src = open(path, encoding='utf8').read()
+    m = re.search(r'const\s+ROUTES\s*=\s*', src)
+    routes, _ = json.JSONDecoder().raw_decode(src[m.end():])
+    eras = js_literal(src, 'ALL_ERAS')
+    labels = dict(re.findall(r"\{ key: '(\w+)', label: '([^']+)' \}", src))
+    lines, used = [], set()
+    for k in SUBWAY_ORDER:
+        if k not in routes:
+            sys.exit('Subway: route %s is not on the StoryMap any more; update SUBWAY_ORDER' % k)
+        stops = sorted(((x['g'], x['y']) for x in routes[k]), key=lambda t: (t[1], t[0]))
+        seen, clean = set(), []
+        for g, y in stops:
+            if g not in seen:
+                seen.add(g); clean.append([g, y]); used.add(g)
+        b, key = k.split('|')
+        lines.append({'k': k, 'b': b, 'lab': labels.get(key, key), 'trunk': SUBWAY_TRUNK[b] == k, 'stops': clean})
+    for r in sorted(set(routes) - set(SUBWAY_ORDER)):
+        sys.exit('Subway: new StoryMap route %s; add it to SUBWAY_ORDER' % r)
+    joins = []
+    for f, t, g, y, words in JOINS:
+        if not any(st[0] == g for ln in lines if ln['k'] == t for st in ln['stops']):
+            sys.exit('Subway: join %s -> %s names station %s, which is not on %s' % (f, t, g, t))
+        joins.append({'f': f, 't': t, 'g': g, 'y': y, 'w': words})
+    st = {}
+    for g in sorted(used):
+        e = eras[g]
+        st[g] = [short_place(e.get('loc') or ''), e.get('loc') or '', e.get('s'), e.get('e'), e.get('lines') or '', e.get('anc') or '']
+    return {'st': st, 'ln': lines, 'jn': joins, 'meet': SUBWAY_MEET}
+
+
 # ---- At your age ---------------------------------------------------------------------------------------
 # What each ancestor did at what age, for the "At your age" chart: marriages, children in our line, crossings,
 # citizenship, war service, land, milestones from the Calendar, and the family stories they are in.
@@ -825,6 +890,8 @@ def main():
     for line in missing:
         print('  ' + line)
     print('At your age: %d dated life events for %d ancestors' % (life_events(people, anc, stories), sum(1 for p in people if p.get('ev'))))
+    subway = load_subway('storymap.html')
+    print('Subway map: %d lines, %d stations, %d joins' % (len(subway['ln']), len(subway['st']), len(subway['jn'])))
     moves = load_moves('storymap.html')
     print('Moves for Miles travelled: %d, %d miles in all' % (len(moves), sum(r[2] for r in moves)))
     crossings, land, report, unmatched = load_crossings('storymap.html', anc, set(p['id'] for p in people))
@@ -846,6 +913,7 @@ def main():
         f.write('window.DISCOVERY_LAND=' + json.dumps(land, separators=(',', ':')) + ';\n')
         f.write('window.DISCOVERY_STORIES=' + json.dumps(stories, ensure_ascii=False, separators=(',', ':')) + ';\n')
         f.write('window.DISCOVERY_MOVES=' + json.dumps(moves, ensure_ascii=False, separators=(',', ':')) + ';\n')
+        f.write('window.DISCOVERY_SUBWAY=' + json.dumps(subway, ensure_ascii=False, separators=(',', ':')) + ';\n')
     print('Wrote discoveries-data.js')
     # The home page shows one fun fact a day. It gets its own small file so it does not have to load everything.
     home = []
