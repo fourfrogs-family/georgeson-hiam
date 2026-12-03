@@ -132,6 +132,49 @@ EXTRA_PORTS = {'Le Havre': ([49.49, 0.11], [[50.0, -1.6], [49.6, -5.3]])}
 THEORY_PORTS = {'M20': ('Le Havre', 'New York')}
 
 
+# The ship drawn for each crossing, and the line about it in the story.
+#   kind: which drawing (see the symbols in discoveries.html)
+#   named: True when a record names the ship; otherwise the line is an educated guess
+#          (the owner allows these) and must read as one: "probably", "perhaps".
+SHIPS = {
+    'DAIL-M04': ('1600', False, 'Probably a small merchant ship, the kind that carried the Puritan migration to New England.'),
+    'DAIL-M02': ('1600', False, 'Probably a small merchant ship, the kind that carried the Puritan migration to New England.'),
+    'M01': ('1600', True, 'The Susan and Ellen, named in the family\'s records.'),
+    'M20': ('brig', False, 'Probably a small brig: the Norwegian emigrant vessels of the 1840s were mostly small ships.'),
+    'M10': ('bark', False, 'Probably a bark, the three-masted workhorse of the famine years.'),
+    'M16': ('bark', False, 'Probably a bark; Norwegian emigrant ships were growing larger through the 1850s.'),
+    'HIAM-M03': ('sail', False, 'Probably a full-rigged ship or a bark, as most Norwegian emigrant ships were by the 1860s.'),
+    'DAIL-M11': ('sail', False, 'Probably a full-rigged sailing packet out of Liverpool, still the usual way across in the 1850s.'),
+    'DAIL-M12': ('bark', False, 'Probably still under sail: steam did not overtake sail in the emigrant trade until later in the 1860s.'),
+    'GEO-M01': ('sail', False, 'Probably a sailing ship: most emigrants who landed at Quebec in 1863 still came under sail.'),
+    'GEO-M04': ('steam', False, 'Perhaps an early steamer: sail and steam shared the emigrant trade in 1864.'),
+    'M12': ('steam', False, 'Probably a steamer from Bremen or Hamburg, as steam took over the German emigrant trade.'),
+    'GEO-M06': ('steamb', False, 'Probably a steamship by way of England: sailing ships had left the main routes by 1873.'),
+    'ZBYT-M03': ('steam', False, 'Probably a steamer from Bremen or Hamburg.'),
+    'M34': ('steam', False, 'Probably one of the Hamburg line\'s steamers: the passenger list gives the port and the date.'),
+    'M35': ('steam', False, 'Probably one of the Hamburg line\'s steamers: the passenger list gives the port and the date.'),
+    'M24': ('steamb', False, 'Probably a steamship by way of England: the last emigrant sailing ships left Norway for Quebec in 1874.'),
+    'ZBYT-M01': ('steam', False, 'Probably a steamer from Bremen or Hamburg.'),
+    'ZBYT-M02': ('steamb', False, 'Probably a steamer from Bremen or Hamburg.'),
+    'BERG-M01': ('steamb', False, 'Probably a steamship by way of Gothenburg and England, the usual Swedish route.'),
+    'M31': ('steam2', False, 'Probably a mail steamer by way of Gothenburg and England.'),
+    'M32': ('steam2', False, 'Probably a mail steamer by way of Gothenburg and England.'),
+    'M33': ('steam2', False, 'Probably a mail steamer by way of Gothenburg and England.'),
+    'BERG-M02': ('steam2', False, 'Probably a mail steamer by way of Gothenburg and England.'),
+    'M39': ('liner1', True, 'The Lake Michigan, named in the record of their arrival at Quebec on 13 August 1909.'),
+    'M13': ('liner', False, 'Probably a liner from Bremen, the way other Rosenows sailed. His own passenger list is not yet found.'),
+    'ROS-M01': ('liner', False, 'A liner from Bremen in October 1923; the ship\'s name is not recorded here yet.'),
+    'ROS-M02': ('liner1', False, 'Probably a liner from Bremen, the way other Rosenows sailed.'),
+    'M15': ('liner3', False, 'Probably the SS Resolute, with Wilhelmine and Georg Dörfert. Her own passenger list is not yet found.'),
+    'RAI-M02': ('liner3', True, 'The SS Resolute, Hamburg to New York, arriving on 16 October 1925.'),
+    'ROS-M03': ('liner', True, 'The SS George Washington, Bremen to New York, arriving on 18 May 1925.'),
+}
+
+
+def era_ship(year):
+    return '1600' if year < 1700 else 'sail' if year < 1870 else 'steam' if year < 1885 else 'steam2' if year < 1900 else 'liner'
+
+
 def js_literal(src, name):
     """Read a JavaScript object or array literal from a page, by way of node."""
     m = re.search(r'(?:const|var|let)\s+' + name + r'\s*=\s*', src)
@@ -248,7 +291,10 @@ def load_crossings(path, anc, people_ids):
         else:
             unmatched.append('%s %s (%s)' % (pid, a['name'], a['emigrationYear']))
 
-    out = []
+    out, no_ship = [], []
+    for mid in SHIPS:
+        if mid not in ids:
+            sys.exit('SHIPS names move %s, which is no longer an Atlantic move on the StoryMap' % mid)
     for m in sorted(atl, key=lambda z: (z['yL'], z['yA'], z['id'])):
         c = {'id': m['id'], 'b': m['branch'], 'who': m['who'], 'from': m['from'], 'to': m['to'],
              'yL': m['yL'], 'yA': m['yA'], 'note': m.get('storyNote') or ''}
@@ -270,8 +316,18 @@ def load_crossings(path, anc, people_ids):
         c['path'] = [xy(p) for p in line]
         c['dots'] = [xy(ports[x]) for x in (dep, arr) if x]
         c['ppl'] = [pid for pid, _, _ in pairs.get(m['id'], [])]
+        if m['id'] in SHIPS:
+            kind, named, line = SHIPS[m['id']]
+            c['ship'] = {'k': kind, 't': line}
+            if named:
+                c['ship']['n'] = 1
+        else:
+            c['ship'] = {'k': era_ship(m['yL']), 't': ''}
+            no_ship.append('%s %s (%s)' % (m['id'], m['who'], m['yL']))
         out.append(c)
     report = []
+    if no_ship:
+        report.append('  NEW crossings with no ship line yet (drawn by era; add them to SHIPS): ' + '; '.join(no_ship))
     for m in sorted(atl, key=lambda z: z['yL']):
         for pid, name, score in pairs.get(m['id'], []):
             report.append('  %s %s  ->  %s %s (%s)%s' % (pid, name, m['id'], m['who'], m['yL'],
