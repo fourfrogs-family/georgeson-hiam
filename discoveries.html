@@ -254,7 +254,7 @@
   .surprise { min-height:38px; padding:0 16px; border:1px solid #F3E3B0; border-radius:999px; background:#F6EBD0; font:700 13px Inter,sans-serif; color:#2A2010; cursor:pointer; }
   .surprise:hover { background:#fff; }
   .bookcase { border:10px solid #6E5237; border-top-width:0; border-bottom-width:12px; border-radius:0 0 10px 10px; background:#E9E0CE; box-shadow:inset 0 0 0 1px #4E3A26, inset 0 10px 24px rgba(60,40,20,.18), 0 2px 0 #4E3A26; padding:0 10px; }
-  .shelfrow { display:flex; align-items:flex-end; gap:3px; height:246px; padding:0 4px; border-bottom:12px solid #7A5C3E; box-shadow:0 5px 8px -4px rgba(40,25,10,.55); position:relative; }
+  .shelfrow { display:flex; align-items:flex-end; gap:3px; height:224px; padding:0 4px; border-bottom:12px solid #7A5C3E; box-shadow:0 5px 8px -4px rgba(40,25,10,.55); position:relative; }
   .shelfrow::after { content:''; position:absolute; left:0; right:0; bottom:-12px; height:3px; background:rgba(255,235,200,.28); }
   .bookcase > .shelfrow:last-of-type { border-bottom-color:transparent; box-shadow:none; }
   .bookcase > .shelfrow:last-of-type::after { display:none; }
@@ -273,13 +273,25 @@
   .book:hover { transform:translateY(-6px); }
   .book:focus-visible { outline:3px solid #1E2421; outline-offset:2px; }
   .book.out { transform:translateY(-16px); box-shadow:inset 0 0 0 1px rgba(0,0,0,.22), 0 16px 10px -8px rgba(40,25,10,.5); }
-  .book .ttl { flex:none; box-sizing:border-box; overflow:hidden; writing-mode:vertical-rl; font:600 13px/1.3 Inter,sans-serif; text-align:left; padding:6px 0; }
+  .book .ttl { flex:none; box-sizing:border-box; overflow:hidden; writing-mode:vertical-rl; font:600 12.5px/1.25 Inter,sans-serif; text-align:left; padding:6px 0; }
   .book .yr { flex:none; font:700 11px/1 Inter,sans-serif; letter-spacing:.03em; color:#F6E3A6; }
   /* A wooden block stands on the shelf where each group starts (a century, a branch or a place). */
-  .divider { flex:none; align-self:flex-end; width:26px; height:150px; display:flex; align-items:center; justify-content:center; border-radius:3px 3px 0 0; background:linear-gradient(90deg, #4E3A26, #7A5C3E 45%, #5A4129); box-shadow:inset 0 0 0 1px #3A2A1A, inset 0 2px 0 rgba(255,235,200,.25); }
-  .divider span { writing-mode:vertical-rl; max-height:140px; overflow:hidden; white-space:nowrap; font:700 10.5px/1 Inter,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:#F3E3B0; }
+  .divider { flex:none; align-self:flex-end; width:26px; height:140px; display:flex; align-items:center; justify-content:center; border-radius:3px 3px 0 0; background:linear-gradient(90deg, #4E3A26, #7A5C3E 45%, #5A4129); box-shadow:inset 0 0 0 1px #3A2A1A, inset 0 2px 0 rgba(255,235,200,.25); }
+  .divider span { writing-mode:vertical-rl; max-height:130px; overflow:hidden; white-space:nowrap; font:700 10.5px/1 Inter,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:#F3E3B0; }
   .openbook { margin:14px 0 18px; border-radius:8px; background:#FFFDF8; border:1px solid #CFC3AC; box-shadow:0 10px 22px -10px rgba(40,25,10,.55), inset 0 0 0 5px #FFFDF8, inset 0 0 0 6px #E6DCC6; padding:22px 22px 18px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 28px; position:relative; }
-  @media (min-width:641px){ .openbook { max-height:max(250px, calc(100vh - 350px)); overflow-y:auto; } }
+  /* The open book sits in the middle of the screen over the darkened bookcase. */
+  body.reading { overflow:hidden; }
+  #bookstage { position:fixed; inset:0; z-index:600; display:flex; align-items:center; justify-content:center; padding:24px; background:rgba(35,24,12,.66); }
+  #bookstage[hidden] { display:none; }
+  #bookstage .openbook { margin:0; width:min(1000px, 100%); max-height:calc(100vh - 48px); overflow-y:auto; overflow-x:hidden; box-shadow:0 30px 60px -20px rgba(0,0,0,.7), inset 0 0 0 5px #FFFDF8, inset 0 0 0 6px #E6DCC6; }
+  .openbook.fly { transition:transform .42s cubic-bezier(.2,.7,.2,1); }
+  .openbook .cover { position:absolute; inset:0; z-index:3; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:28px; text-align:center; border-radius:8px; color:#F3E3B0;
+    background-color:var(--c, #545E58); background-image:linear-gradient(90deg, rgba(0,0,0,.35), rgba(255,255,255,.08) 6%, rgba(0,0,0,0) 14%, rgba(0,0,0,.18)); box-shadow:inset 0 0 0 10px rgba(0,0,0,.12), inset 0 0 0 12px #E6CB7C;
+    transform-origin:left center; transition:transform .6s ease-in, opacity .12s linear .5s; }
+  .openbook .cover span { font:700 30px/1.2 'Playfair Display',Georgia,serif; max-width:16em; }
+  .openbook .cover small { font:700 14px/1 Inter,sans-serif; letter-spacing:.12em; }
+  .openbook.opened .cover { transform:perspective(1800px) rotateY(-94deg); opacity:0; pointer-events:none; }
+  .book.out { opacity:0; }
   .openbook::before { content:''; position:absolute; top:12px; bottom:12px; left:50%; width:1px; background:linear-gradient(#E6DCC6, #CFC3AC, #E6DCC6); box-shadow:0 0 12px 4px rgba(120,100,70,.12); }
   .openbook .k { font:600 11px Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--c, #545E58); }
   .openbook h3 { margin:6px 0 0; font:700 24px/1.2 'Playfair Display',Georgia,serif; }
@@ -293,7 +305,7 @@
   .btn[disabled] { color:#A7ADA9; cursor:default; border-color:var(--hair); }
   .btn[disabled]:hover { border-color:var(--hair); }
   /* On a computer the picture is held small enough that the shelf and the whole open book can be seen at once. */
-  .openbook .pic img { display:block; max-width:100%; width:auto; height:auto; max-height:max(150px, min(560px, calc(100vh - 530px))); margin:0 auto; border:1px solid var(--hair); border-radius:6px; background:var(--parch2); }
+  .openbook .pic img { display:block; max-width:100%; width:auto; height:auto; max-height:max(150px, min(560px, calc(100vh - 260px))); margin:0 auto; border:1px solid var(--hair); border-radius:6px; background:var(--parch2); }
   .openbook .pic .cap { margin-top:8px; text-align:center; font:400 13px/1.35 Inter,sans-serif; color:var(--muted); }
   .openbook .pic .cap b { display:block; font:600 14px/1.35 Inter,sans-serif; color:var(--ink); }
   .openbook .pic.blank { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:8px 12px; }
@@ -306,7 +318,8 @@
     .bookcase { border-width:7px; border-top-width:0; border-bottom-width:9px; padding:0 5px; }
     .crown { padding:8px 8px 9px; border-radius:10px 10px 0 0; } .crown h1 { font-size:19px; } .crown .name p { font-size:12px; } .sortlab { display:none; }
     .crownctl { flex-wrap:nowrap; gap:6px; width:100%; justify-content:space-between; } .sortseg button { padding:0 9px; font-size:12.5px; } .surprise { min-height:38px; padding:0 12px; white-space:nowrap; }
-    .shelfrow { height:240px; gap:2px; padding:0 2px; }
+    .shelfrow { height:220px; gap:2px; padding:0 2px; }
+    #bookstage { padding:10px; } #bookstage .openbook { max-height:calc(100vh - 20px); } .openbook .cover span { font-size:24px; }
     .openbook { grid-template-columns:1fr; padding:18px 16px 14px; }
     .openbook::before { display:none; }
     .openbook .pic { margin-top:14px; }
@@ -806,7 +819,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   var shelf = { list: [], open: -1, label: [] };
   function bookSize(x) {
     var n = x.t.length, two = n > 21, chars = two ? Math.ceil(n / 2) + 3 : n;
-    return { w: two ? 56 : 40, h: Math.max(140, Math.min(226, 70 + Math.round(chars * 8.8))) };
+    return { w: two ? 50 : 36, h: Math.max(128, Math.min(206, 64 + Math.round(chars * 8.2))) };
   }
   /* Ways to sort the shelf: [button label, group name for a story]. A century with more than 20 stories is split in half. */
   var SORTS = {
@@ -862,8 +875,10 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     if (shelf.open >= 0) { var o = shelf.open; shelf.open = -1; openBook(o, true); }
   }
   function closeBook(refocus) {
-    var old = document.querySelector('.openbook'), b = document.querySelector('.book.out');
+    var old = document.querySelector('.openbook'), b = document.querySelector('.book.out'), stage = document.getElementById('bookstage');
     if (old) old.remove();
+    if (stage) stage.hidden = true;
+    document.body.classList.remove('reading');
     if (b) { b.classList.remove('out'); b.setAttribute('aria-expanded', 'false'); if (refocus) b.focus(); }
     shelf.open = -1;
   }
@@ -878,7 +893,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     el.className = 'openbook';
     el.style.setProperty('--c', col(x.b));
     var src = function (f) { return encodeURI(f).replace(/#/g, '%23').replace(/\?/g, '%3F'); };
-    el.innerHTML = '<div class="bar2"><button type="button" class="btn" data-close-book>&larr; Put it back on the shelf</button>' +
+    el.innerHTML = '<div class="cover" aria-hidden="true"><span>' + esc(x.t) + '</span><small>' + esc(x.y) + '</small></div><div class="bar2"><button type="button" class="btn" data-close-book>&larr; Put it back on the shelf</button>' +
       '<span class="steps"><button type="button" class="btn" data-book-step="-1"' + (i > 0 ? '' : ' disabled') + '>&lsaquo; Previous book</button><button type="button" class="btn" data-book-step="1"' + (i < shelf.list.length - 1 ? '' : ' disabled') + '>Next book &rsaquo;</button></span></div>' +
       '<div class="page"><div class="k">' + esc(x.y) + ' &middot; ' + esc(BRNAME[x.b]) + ' branch</div><h3 tabindex="-1">' + esc(x.t) + '</h3>' +
       (x.pl ? '<div class="where">' + PIN + '<span>' + esc(x.pl) + '</span></div>' : '') + '<p>' + esc(x.d) + '</p></div>' +
@@ -886,22 +901,23 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
         '<div class="cap"><b>' + esc(f.t) + '</b>' + '<span>' + esc([f.k, f.kd].filter(Boolean).concat(['tap the picture to open it']).join(' \u00B7 ')) + '</span></div>'; }).join('') + '</div>'
         // A story with no picture still opens as two pages: the right-hand page shows the year and asks for a picture.
         : '<div class="pic blank"><div class="by">' + esc(x.y) + '</div><p>No picture goes with this story yet.</p><a class="btn" href="share.html">Share a photo or document</a></div>');
-    btn.parentNode.insertAdjacentElement('afterend', el);
+    // The book comes off the shelf: it flies from its place to the middle of the screen, then its cover swings open.
+    // Stepping to the next book, a resize, or "reduce motion" skips the flight and just shows the open book.
+    var stage = document.getElementById('bookstage');
+    if (!stage) { stage = document.createElement('div'); stage.id = 'bookstage'; document.body.appendChild(stage); }
+    stage.innerHTML = ''; stage.appendChild(el); stage.hidden = false; document.body.classList.add('reading');
     shelf.open = i;
-    if (!quiet) {
-      el.querySelector('h3').focus({ preventScroll: true });
-      // The shelf the book came from always stays at the top of the screen, so the next book can be picked from it.
-      // On a computer the open book is held to the space left under the shelf (it scrolls inside if it must).
-      var place = function () {
-        if (shelf.open !== i || !el.isConnected) return;
-        var row = btn.parentNode.getBoundingClientRect(), bk = el.getBoundingClientRect(), vh = window.innerHeight;
-        var crown = document.querySelector('.crown'), top = row.top - 8 - (crown ? crown.offsetHeight : 0) + window.scrollY;   // the crown stays stuck to the top of the screen
-        window.scrollTo({ top: Math.max(0, top), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-      };
-      place();
-      var img = el.querySelector('img');
-      if (img && !img.complete) img.addEventListener('load', place, { once: true });
+    var still = quiet || shelf.stepping || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still) { el.classList.add('opened'); var cv = el.querySelector('.cover'); if (cv) cv.remove(); }
+    else {
+      var r = btn.getBoundingClientRect(), e = el.getBoundingClientRect();
+      el.style.transform = 'translate(' + (r.left + r.width / 2 - e.left - e.width / 2) + 'px,' + (r.top + r.height / 2 - e.top - e.height / 2) + 'px) scale(' + (r.width / e.width) + ',' + (r.height / e.height) + ')';
+      el.getBoundingClientRect();   // start from the spine
+      el.classList.add('fly'); el.style.transform = '';
+      setTimeout(function () { if (el.isConnected) el.classList.add('opened'); }, 430);
+      setTimeout(function () { var c = el.querySelector('.cover'); if (c) c.remove(); }, 1100);
     }
+    if (!quiet) el.querySelector('h3').focus({ preventScroll: true });
   }
   /* ---- Document viewer ---- */
   var viewer = { list: [], pos: 0, open: null, back: null, c: '' };
@@ -972,10 +988,11 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   ['read', 'src', 'ppl'].forEach(function (j) { document.getElementById('v-' + j + '-btn').addEventListener('click', function () { showPanel(j); }); });
   document.getElementById('viewer').addEventListener('click', function (e) { if (e.target === this) closeViewer(); });
 
-  function stepBook(d) { var n = shelf.open + d; if (shelf.open >= 0 && n >= 0 && n < shelf.list.length) openBook(n); }
+  function stepBook(d) { var n = shelf.open + d; if (shelf.open >= 0 && n >= 0 && n < shelf.list.length) { shelf.stepping = true; openBook(n); shelf.stepping = false; } }
   document.addEventListener('keydown', function (e) {
     var vOpen = !document.getElementById('viewer').hidden;
     if (vOpen && e.key === 'Escape') { closeViewer(); return; }
+    if (!vOpen && e.key === 'Escape' && shelf.open >= 0) { closeBook(true); return; }
     if (e.altKey || e.ctrlKey || e.metaKey || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
     var d = e.key === 'ArrowRight' ? 1 : -1;
     if (vOpen) { stepViewer(d); return; }
@@ -1651,6 +1668,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     if (e.target.closest('[data-close-book]')) { closeBook(true); return; }
     var vp = e.target.closest('[data-view-pic]');
     if (vp && shelf.open >= 0) { var st = shelf.list[shelf.open]; openViewer(st.f, +vp.getAttribute('data-view-pic'), col(st.b), vp); return; }
+    if (e.target.id === 'bookstage') { closeBook(true); return; }   // a tap on the dark area beside the book puts it back
     var so = e.target.closest('[data-sort]');
     if (so) { state.sort = so.getAttribute('data-sort'); renderStories(); return; }
     if (e.target.closest('#st-surprise')) { surpriseBook(); return; }
