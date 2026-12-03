@@ -121,17 +121,19 @@ CSS = '''  /* Year by year: decade bars on top (they stay in view), a compact le
   /* Side by side: one column for each branch */
   #years.lanes-on { max-width:1320px; }
   .lanehead, .lanes { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:10px; }
-  .lanehead { position:sticky; top:92px; z-index:5; padding:8px 0; background:var(--parch); border-bottom:1px solid var(--hair); }
+  .lanehead { position:sticky; top:92px; z-index:5; padding:10px 0 8px; background:var(--parch); }
   .lanehead button, .ystarts button { display:flex; align-items:center; gap:7px; padding:0; border:0; background:transparent; font:600 13px Inter,sans-serif; color:var(--ink); cursor:pointer; text-align:left; }
-  .lanehead button { font-size:15px; }
-  .lanehead small, .ystarts button { display:inline-flex; align-items:center; padding:5px 11px; border:1.5px solid var(--c); border-radius:999px; background:#fff; font:600 12.5px Inter,sans-serif; color:var(--ink); }
-  .lanehead small { margin-left:4px; }
+  /* each column heading is one large button: the branch and the year its events begin */
+  .lanehead button, .ystarts button { display:inline-flex; align-items:center; gap:9px; justify-self:start; padding:9px 18px; border:2px solid var(--c); border-radius:999px; background:#fff; font:700 16px Inter,sans-serif; color:var(--ink); }
+  .lanehead small { font:600 14px Inter,sans-serif; color:var(--ink); }
+  .lanehead button:hover, .ystarts button:hover { background:color-mix(in srgb, var(--c) 10%, white); text-decoration:none; }
+  .lanehead + h2.decade { margin-top:8px; padding-top:0; border-top:0; }
   .lanehead button:hover small, .ystarts button:hover { text-decoration:underline; text-underline-offset:3px; }
   .ystarts { display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; padding:10px 2px 0; font:500 12px Inter,sans-serif; color:var(--muted); }
   .ystarts > span { font:600 11px Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; }
   .ystarts i { width:9px; height:9px; border-radius:999px; background:var(--c); }
   .lanehead i { width:9px; height:9px; border-radius:999px; background:var(--c); }
-  #years.lanes-on #yrs-list h2.decade { scroll-margin-top:140px; }
+  #years.lanes-on #yrs-list h2.decade { scroll-margin-top:160px; }
   .lanes { align-items:start; }
   .lanes .ledger.none { border-style:dashed; background:transparent; min-height:38px; }
   .lanes .yr > summary { grid-template-columns:40px minmax(0,1fr); padding:4px 10px 4px 8px; grid-template-columns:40px auto minmax(0,1fr); gap:0 8px; }
