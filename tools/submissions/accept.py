@@ -56,7 +56,8 @@ import tempfile
 
 from PIL import Image, ImageOps
 
-BASE = 'https://halleyarchives.github.io/familyimages/'
+BASE = 'https://halleyarchives.github.io/familyimages/'   # full address: only for the sheet's report row
+PAGE_BASE = ''   # pages name pictures by relative address, so the live copy serves its own (3 Dec 2026)
 KEY = 'const ANCESTORS = '
 MAX_SIDE = 3200
 
@@ -166,7 +167,7 @@ def main():
         im = load_image(d['source_file'])
         by = str(d.get('shared_by') or '').strip()
         citation = 'Family collection; shared by %s, %d.' % (by or 'a family member', year_now)
-        entry = {'url': BASE + name, 'title': d['title'].strip(), 'year': year, 'caption': d['caption'].strip(),
+        entry = {'url': PAGE_BASE + name, 'title': d['title'].strip(), 'year': year, 'caption': d['caption'].strip(),
                  'citation': citation, 'type': d.get('type') or 'Family photo', 'hero': False, 'shared': True}
         if str(d.get('shows') or '').strip():
             entry['shows'] = d['shows'].strip()
@@ -190,7 +191,7 @@ def main():
         def doc_entry(lat, lon, words_for_place):
             names = [p['name'] for p in people]
             words = sorted({w for n in names for w in re.sub(r'[^\w\s-]', ' ', n.lower()).split()})
-            e = {'u': BASE + name, 'f': name, 't': entry['title'], 'y': int(year) if year.isdigit() else None,
+            e = {'u': PAGE_BASE + name, 'f': name, 't': entry['title'], 'y': int(year) if year.isdigit() else None,
                  'c': entry['caption'], 's': citation, 'k': entry['type'], 'h': False,
                  'b': sorted({(p.get('branch') or '').lower() for p in people} - {''}),
                  'n': names, 'l': ' '.join(words + [name.lower()]), 'w': words_for_place}
