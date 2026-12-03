@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Family Discoveries</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+  :root { --ink:#1E2421; --muted:#545E58; --hair:#E2DDD3; --parch:#FAF8F4; --parch2:#F2EEE6; --georgeson:#3B5B8C; --rosenow:#7A3E5C; --hiam:#2E5E4E; --berg:#8C5A2B; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--parch); color:var(--ink); font-family:Inter,system-ui,sans-serif; }
+  a { color:inherit; }
+  [hidden] { display:none !important; }
+  header.top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:10px 24px; border-bottom:1px solid var(--hair); background:var(--parch); }
+  .home { display:inline-flex; align-items:center; gap:4px; padding:6px 10px; border:1px solid var(--hair); border-radius:8px; background:#fff; font:600 12px Inter,sans-serif; text-decoration:none; }
+  .badge { font:600 10px/1 Inter,sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#fff; background:var(--ink); padding:5px 8px; border-radius:4px; }
+  nav.site-nav { display:inline-flex; align-items:center; gap:4px; padding:4px; height:38px; border:1px solid var(--hair); border-radius:999px; background:var(--parch2); }
+  nav.site-nav .site-tab { width:86px; height:28px; display:inline-flex; align-items:center; justify-content:center; border-radius:999px; font:500 12px Inter,sans-serif; color:var(--muted); text-decoration:none; }
+  nav.site-nav .site-tab:hover { color:var(--ink); }
+  .bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; padding:10px 24px 12px; border-bottom:1px solid var(--hair); background:var(--parch); }
+  #pills { display:flex; flex-wrap:wrap; gap:8px; }
+  .pill { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; border:1px solid var(--hair); background:#fff; font:600 12px/16px Inter,sans-serif; color:var(--ink); cursor:pointer; }
+  .pill .dot { width:8px; height:8px; border-radius:999px; background:var(--c); }
+  .pill.on { background:color-mix(in srgb, var(--c) 12%, white); border-color:var(--c); box-shadow:inset 0 0 0 1px var(--c); }
+  .pill.all.on { background:var(--ink); border-color:var(--ink); color:#fff; box-shadow:none; }
+  main { max-width:1040px; margin:0 auto; padding:26px 24px 48px; }
+  h1 { margin:0 0 8px; font:700 34px/1.15 'Playfair Display',Georgia,serif; }
+  .sub { margin:0 0 22px; font:400 15px/1.55 Inter,sans-serif; color:var(--muted); max-width:680px; }
+
+  /* The page of cards */
+  .cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:22px; }
+  .card { display:flex; flex-direction:column; padding:26px; border:1px solid var(--hair); border-radius:16px; background:#fff; text-decoration:none; transition:transform .15s, border-color .15s; }
+  .card:hover { border-color:var(--ink); transform:translateY(-2px); }
+  .card svg { width:100%; height:110px; margin-bottom:16px; }
+  .eyebrow { font:600 11px/1 Inter,sans-serif; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+  .card h2 { margin:8px 0 8px; font:700 26px/1.2 'Playfair Display',Georgia,serif; }
+  .card p { margin:0 0 16px; flex:1; font:400 15px/1.55 Inter,sans-serif; color:var(--muted); }
+  .card .go { font:600 14px Inter,sans-serif; }
+
+  /* By the numbers */
+  .tiles { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:12px; margin-bottom:30px; }
+  .tile { padding:16px 16px 14px; border:1px solid var(--hair); border-radius:14px; background:#fff; }
+  .tile b { display:block; font:700 30px/1.1 'Playfair Display',Georgia,serif; }
+  .tile span { display:block; margin-top:6px; font:500 13px/1.35 Inter,sans-serif; color:var(--muted); }
+  section.rec { margin:0 0 34px; }
+  section.rec > h2 { margin:0 0 4px; font:700 24px/1.2 'Playfair Display',Georgia,serif; }
+  section.rec > .how { margin:0 0 14px; font:400 14px/1.5 Inter,sans-serif; color:var(--muted); max-width:680px; }
+  .two { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px; }
+  .ev { border:1px solid var(--hair); border-left:6px solid var(--c, #545E58); border-radius:14px; background:#fff; padding:14px 16px; margin-bottom:12px; }
+  .two .ev { margin-bottom:0; }
+  .ev .k { font:600 11px Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--c, #545E58); }
+  .ev .fig { margin:6px 0 0; font:700 28px/1.15 'Playfair Display',Georgia,serif; }
+  .ev .who { margin:6px 0 0; font:700 19px/1.25 'Playfair Display',Georgia,serif; }
+  .ev .who a, .row a { text-decoration:underline; text-decoration-color:#C9C1B2; text-underline-offset:3px; }
+  .ev .who a:hover, .row a:hover { text-decoration-color:var(--ink); }
+  .ev .dates { margin-top:6px; font:500 14px/1.4 Inter,sans-serif; color:#3C4540; }
+  .tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .tag { font:600 11px/1.3 Inter,sans-serif; color:#5A4A1E; background:#F6EFD9; border:1px solid #E6D9AE; border-radius:6px; padding:3px 7px; }
+  .rows { border:1px solid var(--hair); border-radius:14px; background:#fff; overflow:hidden; }
+  .row { display:flex; align-items:baseline; gap:10px; padding:11px 16px; border-top:1px solid var(--hair); font:400 15px/1.4 Inter,sans-serif; }
+  .row:first-child { border-top:0; }
+  .row i { flex:none; width:8px; height:8px; border-radius:999px; background:var(--c, #545E58); transform:translateY(-1px); }
+  .row .nm { flex:1; min-width:0; }
+  .row .nm small { display:block; margin-top:2px; font:400 13px/1.4 Inter,sans-serif; color:var(--muted); }
+  .row .val { flex:none; font:600 15px Inter,sans-serif; text-align:right; }
+  .next { margin:14px 0 8px; font:600 11px/1 Inter,sans-serif; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+  .barrow { display:grid; grid-template-columns:minmax(0,1fr) 44px; gap:4px 10px; align-items:center; padding:9px 16px; border-top:1px solid var(--hair); font:500 15px/1.3 Inter,sans-serif; }
+  .barrow:first-child { border-top:0; }
+  .barrow .track { grid-column:1 / 2; height:8px; border-radius:999px; background:var(--parch2); overflow:hidden; }
+  .barrow .track b { display:block; height:100%; border-radius:999px; background:var(--c, #545E58); }
+  .barrow .n { grid-row:1 / 3; grid-column:2; font:600 15px Inter,sans-serif; text-align:right; }
+  .empty { padding:14px 16px; border:1px dashed var(--hair); border-radius:14px; font:400 14px/1.5 Inter,sans-serif; color:var(--muted); }
+  .foot { margin-top:8px; padding:16px 18px; border:1px solid var(--hair); border-radius:14px; background:var(--parch2); font:400 14px/1.6 Inter,sans-serif; color:#3C4540; }
+  .foot p { margin:0 0 8px; } .foot p:last-child { margin:0; }
+
+  @media (max-width:640px){
+    header.top, .bar { padding-left:16px; padding-right:16px; }
+    main { padding:20px 16px 40px; }
+    h1 { font-size:28px; }
+    .pl-long { display:none; }
+    #pills { flex-wrap:nowrap; gap:6px; width:100%; }
+    .pill { flex:1 1 0; justify-content:center; padding:6px 4px; font-size:11px; gap:4px; white-space:nowrap; min-width:0; }
+    .tiles { grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
+    .tile b { font-size:26px; }
+    .two { grid-template-columns:1fr; }
+    .ev .fig { font-size:24px; }
+  }
+  @media (max-width:520px){ header.top { padding:10px 14px; } nav.site-nav .site-tab { width:auto; padding:0 11px; } }
+  @media (prefers-reduced-motion: reduce) { .card { transition:none; } .card:hover { transform:none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div style="display:flex;align-items:center;gap:12px">
+    <a class="home" id="back" href="index.html">&larr; Home</a>
+    <span class="badge">Discoveries</span>
+  </div>
+  <nav class="site-nav" aria-label="Sections">
+    <a href="wheel.html" class="site-tab">Wheel</a>
+    <a href="storymap.html" class="site-tab">StoryMap</a>
+    <a href="storymap.html?view=timeline" class="site-tab">Timeline</a>
+    <a href="calendar.html" class="site-tab">Calendar</a>
+  </nav>
+</header>
+
+<div class="bar" id="bar" hidden><span id="pills" role="group" aria-label="Branches"></span></div>
+
+<main id="view-cards">
+  <h1>Discoveries</h1>
+  <p class="sub">Other ways to look at the family, worked out from the same records as the Wheel.</p>
+  <div class="cards">
+    <a class="card" href="discoveries.html?view=numbers" data-view="numbers">
+      <svg viewBox="0 0 300 110" aria-hidden="true">
+        <rect x="18" y="62" width="34" height="40" rx="5" fill="#3B5B8C" opacity=".7"/>
+        <rect x="64" y="40" width="34" height="62" rx="5" fill="#7A3E5C" opacity=".7"/>
+        <rect x="110" y="14" width="34" height="88" rx="5" fill="#2E5E4E" opacity=".7"/>
+        <rect x="156" y="52" width="34" height="50" rx="5" fill="#8C5A2B" opacity=".7"/>
+        <text x="208" y="70" font-family="Playfair Display, Georgia, serif" font-weight="700" font-size="40" fill="#1E2421">No. 1</text>
+      </svg>
+      <span class="eyebrow">Family records</span>
+      <h2>By the numbers</h2>
+      <p>The longest lives, the earliest ancestors we know of, who crossed the ocean youngest and oldest, and the names the family used most.</p>
+      <span class="go">Open By the numbers &rarr;</span>
+    </a>
+  </div>
+</main>
+
+<main id="view-numbers" hidden>
+  <h1>By the numbers</h1>
+  <p class="sub" id="num-sub"></p>
+  <div class="tiles" id="num-tiles"></div>
+  <div id="num-body"></div>
+  <div class="foot">
+    <p><b>How to read this page.</b> Every figure comes from the dates on that person's page on the Wheel; tap a name to see the records behind it.</p>
+    <p>&ldquo;About&rdquo; means the records give an estimated year, not an exact date. &ldquo;81 or 82&rdquo; means a record gives only the year, so the age could be either.</p>
+    <p>A yellow note such as &ldquo;Place in our tree: probable&rdquo; means that one of the links between that person and today's family is probable or unproven, not yet proven by a record.</p>
+    <p id="num-missing"></p>
+  </div>
+</main>
+
+<script src="discoveries-data.js"></script>
+<script>
+(function () {
+  'use strict';
+  var PEOPLE = window.DISCOVERY_PEOPLE || [];
+  var BR = [['georgeson', 'Georgeson'], ['rosenow', 'Rosenow'], ['hiam', 'Hiam'], ['berg', 'Berg']];
+  var BRNAME = {}; BR.forEach(function (b) { BRNAME[b[0]] = b[1]; });
+  var MN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var state = { view: 'cards', branch: 'all' };
+
+  var esc = function (t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var col = function (br) { return 'var(--' + br + ')'; };
+  var link = function (p) { return '<a href="wheel.html?person=' + esc(p.id) + '">' + esc(p.n) + '</a>'; };
+
+  /* ---- dates and ages ---- */
+  function dateText(x) {
+    if (!x) return 'not known';
+    var s = (x.d ? x.d + ' ' : '') + (x.m ? MN[x.m - 1] + ' ' : '') + x.y;
+    return (x.q === 'c' ? 'about ' : x.q === 'a' ? 'after ' : x.q === 'b' ? 'before ' : '') + s;
+  }
+  function span(p) { return dateText(p.b) + ' to ' + dateText(p.d); }
+  function daysIn(y, m) { return new Date(y, m, 0).getDate(); }
+  function lo(x) { return [x.y, x.m || 1, x.d || 1]; }
+  function hi(x) { var m = x.m || 12; return [x.y, m, x.d || daysIn(x.y, m)]; }
+  function completed(from, to) { return to[0] - from[0] - ((to[1] < from[1] || (to[1] === from[1] && to[2] < from[2])) ? 1 : 0); }
+  /* Age between two dates as the records allow it: { n: number to rank by, text } or null. */
+  function ageBetween(b, e) {
+    if (!b || !e || b.q === 'a' || b.q === 'b' || e.q === 'a' || e.q === 'b') return null;
+    if (b.q === 'c' || e.q === 'c') { var a = e.y - b.y; return a < 0 ? null : { n: a, text: 'about ' + a, about: true }; }
+    var min = completed(hi(b), lo(e)), max = completed(lo(b), hi(e));
+    if (max < 0) return null;
+    if (min < 0) min = 0;
+    return { n: max, text: min === max ? String(max) : min + ' or ' + max, about: false };
+  }
+  function tags(p, extra) {
+    var t = (extra || []).slice();
+    if (p.u) t.push('Place in our tree: ' + p.u);
+    return t.length ? '<div class="tags">' + t.map(function (x) { return '<span class="tag">' + esc(x) + '</span>'; }).join('') + '</div>' : '';
+  }
+  function approxNotes(p, other) {
+    var t = [];
+    if (p.b && p.b.q === 'c') t.push('Birth year is an estimate');
+    if (other && other.q === 'c') t.push('Death year is an estimate');
+    return t;
+  }
+  var years = function (a) { return a.text + (a.n === 1 && !/ or /.test(a.text) ? ' year' : ' years'); };
+
+  /* ---- sections ---- */
+  function pick() { return state.branch === 'all' ? PEOPLE : PEOPLE.filter(function (p) { return p.br === state.branch; }); }
+
+  function longestLives(P) {
+    var L = P.map(function (p) { return { p: p, a: ageBetween(p.b, p.d) }; }).filter(function (x) { return x.a; });
+    L.sort(function (x, y) { return y.a.n - x.a.n || (x.p.b.y - y.p.b.y); });
+    var h = '<section class="rec"><h2>Longest lives</h2><p class="how">Counted from birth to death, for everyone whose page gives both. ' + L.length + ' of ' + P.length + ' ancestors can be counted.</p>';
+    if (!L.length) return h + '<div class="empty">Nobody in this branch has both a birth and a death date yet.</div></section>';
+    var top = L[0];
+    h += '<div class="ev" style="--c:' + col(top.p.br) + '"><div class="k">Longest life</div><p class="fig">' + esc(years(top.a)) + '</p><p class="who">' + link(top.p) + '</p><div class="dates">' + esc(span(top.p)) + '</div>' + tags(top.p, approxNotes(top.p, top.p.d)) + '</div>';
+    var rest = L.slice(1, 5);
+    if (rest.length) h += '<p class="next">The next longest</p><div class="rows">' + rest.map(function (x) {
+      return '<div class="row" style="--c:' + col(x.p.br) + '"><i></i><span class="nm">' + link(x.p) + '<small>' + esc(span(x.p)) + (x.p.u ? ' &middot; place in our tree: ' + esc(x.p.u) : '') + '</small></span><span class="val">' + esc(x.a.text) + '</span></div>';
+    }).join('') + '</div>';
+    return h + '</section>';
+  }
+
+  function earliest(P) {
+    var groups = state.branch === 'all' ? BR.map(function (b) { return b[0]; }) : [state.branch];
+    var h = '<section class="rec"><h2>Earliest ancestors on record</h2><p class="how">The earliest birth year we have in each branch. Older generations are on the Wheel by name, but with no birth year yet.</p><div class="two">';
+    groups.forEach(function (g) {
+      var L = P.filter(function (p) { return p.br === g && p.b && p.b.q !== 'a' && p.b.q !== 'b'; }).sort(function (x, y) { return x.b.y - y.b.y; });
+      if (!L.length) { h += '<div class="empty">' + esc(BRNAME[g]) + ': no birth years yet.</div>'; return; }
+      var p = L[0];
+      h += '<div class="ev" style="--c:' + col(g) + '"><div class="k">' + esc(BRNAME[g]) + ' branch</div><p class="fig">Born ' + esc(dateText({ y: p.b.y, q: p.b.q })) + '</p><p class="who">' + link(p) + '</p><div class="dates">' + esc(span(p)) + '</div>' + tags(p, p.b.q === 'c' ? ['Birth year is an estimate'] : []) + '</div>';
+    });
+    return h + '</div></section>';
+  }
+
+  function crossings(P) {
+    var E = P.filter(function (p) { return p.em; });
+    var h = '<section class="rec"><h2>Crossing the ocean</h2>';
+    if (!E.length) return h + '<div class="empty">No emigration years are recorded in this branch yet.</div></section>';
+    var ys = E.map(function (p) { return p.em; });
+    h += '<p class="how">' + E.length + ' ancestors have an emigration year on their page, from ' + Math.min.apply(null, ys) + ' to ' + Math.max.apply(null, ys) + '. Ages are worked out from the year they left and their birth date.</p>';
+    var A = E.map(function (p) { return { p: p, a: ageBetween(p.b, { y: p.em, q: '' }) }; }).filter(function (x) { return x.a; });
+    if (!A.length) return h + '<div class="empty">None of them has a birth year yet, so ages cannot be worked out.</div></section>';
+    A.sort(function (x, y) { return x.a.n - y.a.n || x.p.em - y.p.em; });
+    var card = function (x, k) {
+      return '<div class="ev" style="--c:' + col(x.p.br) + '"><div class="k">' + k + '</div><p class="fig">Age ' + esc(x.a.text) + '</p><p class="who">' + link(x.p) + '</p><div class="dates">Born ' + esc(dateText(x.p.b)) + '; emigrated ' + x.p.em + '</div>' + tags(x.p, x.p.b.q === 'c' ? ['Birth year is an estimate'] : []) + '</div>';
+    };
+    h += '<div class="two">' + card(A[0], 'Youngest emigrant') + (A.length > 1 ? card(A[A.length - 1], 'Oldest emigrant') : '') + '</div>';
+    return h + '</section>';
+  }
+
+  function names(P) {
+    var h = '<section class="rec"><h2>Most-used first names</h2><p class="how">First names as the records spell them, so Mary, Marie and Maria are counted separately.</p><div class="two">';
+    [['F', 'Women'], ['M', 'Men']].forEach(function (s) {
+      var c = {}; P.forEach(function (p) { if (p.s === s[0] && p.f) c[p.f] = (c[p.f] || 0) + 1; });
+      var L = Object.keys(c).filter(function (n) { return c[n] > 1; }).sort(function (a, b) { return c[b] - c[a] || a.localeCompare(b); }).slice(0, 5);
+      h += '<div><p class="next" style="margin-top:0">' + s[1] + '</p>';
+      if (!L.length) h += '<div class="empty">No first name is used twice here.</div>';
+      else h += '<div class="rows">' + L.map(function (n) { return '<div class="barrow"><span>' + esc(n) + '</span><span class="n">' + c[n] + '</span><span class="track"><b style="width:' + Math.round(100 * c[n] / c[L[0]]) + '%"></b></span></div>'; }).join('') + '</div>';
+      h += '</div>';
+    });
+    return h + '</div></section>';
+  }
+
+  function countryCounts(P) { var c = {}; P.forEach(function (p) { if (p.c) c[p.c] = (c[p.c] || 0) + 1; }); return c; }
+  function countries(P) {
+    var c = countryCounts(P), L = Object.keys(c).sort(function (a, b) { return c[b] - c[a] || a.localeCompare(b); });
+    var none = P.filter(function (p) { return !p.c; }).length;
+    var h = '<section class="rec"><h2>Countries</h2><p class="how">How many ancestors the Wheel places in each country (its By Country view).' + (none ? ' ' + none + ' have no country recorded yet.' : '') + '</p>';
+    if (!L.length) return h + '<div class="empty">No countries recorded in this branch yet.</div></section>';
+    h += '<div class="rows">' + L.map(function (n) { return '<div class="barrow"><span>' + esc(n) + '</span><span class="n">' + c[n] + '</span><span class="track"><b style="width:' + Math.round(100 * c[n] / c[L[0]]) + '%"></b></span></div>'; }).join('') + '</div>';
+    return h + '</section>';
+  }
+
+  function renderNumbers() {
+    var P = pick(), withB = P.filter(function (p) { return p.b && p.b.q !== 'a' && p.b.q !== 'b'; });
+    var first = withB.length ? withB.reduce(function (a, p) { return p.b.y < a.b.y ? p : a; }) : null;
+    var gens = P.reduce(function (m, p) { return Math.max(m, p.g || 0); }, 0);
+    var where = state.branch === 'all' ? 'the whole family' : 'the ' + BRNAME[state.branch] + ' branch';
+    document.getElementById('num-sub').textContent = 'Family records for ' + where + ', worked out from the dates on the Wheel. Only ancestors who have died are counted.';
+    var tile = function (v, l) { return '<div class="tile"><b>' + esc(v) + '</b><span>' + esc(l) + '</span></div>'; };
+    document.getElementById('num-tiles').innerHTML =
+      tile(P.length, 'ancestors counted') + tile(gens, 'generations on record') +
+      tile(first ? (first.b.q === 'c' ? 'about ' : '') + first.b.y : 'None', 'earliest birth year') +
+      tile(Object.keys(countryCounts(P)).length, 'countries');
+    document.getElementById('num-body').innerHTML = longestLives(P) + earliest(P) + crossings(P) + names(P) + countries(P);
+    var noB = P.length - P.filter(function (p) { return p.b; }).length, noD = P.length - P.filter(function (p) { return p.d; }).length;
+    document.getElementById('num-missing').innerHTML = '<b>What is not counted.</b> ' + noB + ' of these ' + P.length + ' ancestors have no birth year yet and ' + noD + ' have no death year, so they cannot appear in the records above. Marriages, moves and family sizes are still to come.';
+  }
+
+  /* ---- pills, views, history ---- */
+  function renderPills() {
+    var h = '<button type="button" class="pill all' + (state.branch === 'all' ? ' on' : '') + '" data-b="all" aria-pressed="' + (state.branch === 'all') + '">All<span class="pl-long">&nbsp;branches</span></button>';
+    BR.forEach(function (b) { h += '<button type="button" class="pill' + (state.branch === b[0] ? ' on' : '') + '" style="--c:' + col(b[0]) + '" data-b="' + b[0] + '" aria-pressed="' + (state.branch === b[0]) + '"><span class="dot"></span>' + b[1] + '</button>'; });
+    document.getElementById('pills').innerHTML = h;
+  }
+  function url() { var q = []; if (state.view !== 'cards') q.push('view=' + state.view); if (state.branch !== 'all') q.push('branch=' + state.branch); return 'discoveries.html' + (q.length ? '?' + q.join('&') : ''); }
+  function show() {
+    var numbers = state.view === 'numbers';
+    document.getElementById('view-cards').hidden = numbers;
+    document.getElementById('view-numbers').hidden = !numbers;
+    document.getElementById('bar').hidden = !numbers;
+    var back = document.getElementById('back');
+    back.innerHTML = numbers ? '&larr; Back' : '&larr; Home';
+    back.setAttribute('href', numbers ? 'discoveries.html' : 'index.html');
+    document.title = numbers ? 'By the numbers: Family Discoveries' : 'Family Discoveries';
+    if (numbers) { renderPills(); renderNumbers(); }
+  }
+  function read() {
+    var q = new URLSearchParams(location.search), v = q.get('view'), b = q.get('branch');
+    state.view = v === 'numbers' ? 'numbers' : 'cards';
+    state.branch = BRNAME[b] ? b : 'all';
+  }
+  function go(view, push) { state.view = view; if (push) history.pushState(null, '', url()); show(); window.scrollTo(0, 0); }
+
+  document.addEventListener('click', function (e) {
+    var card = e.target.closest('a.card[data-view]');
+    if (card) { e.preventDefault(); go(card.getAttribute('data-view'), true); return; }
+    var back = e.target.closest('#back');
+    if (back && state.view !== 'cards') { e.preventDefault(); state.branch = 'all'; go('cards', true); return; }
+    var pill = e.target.closest('.pill');
+    if (pill) { state.branch = pill.getAttribute('data-b'); history.replaceState(null, '', url()); renderPills(); renderNumbers(); }
+  });
+  window.addEventListener('popstate', function () { read(); show(); });
+  read(); show();
+})();
+</script>
+</body>
+</html>
