@@ -4494,7 +4494,13 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
     // The year from which nobody on the map is still in Europe: null when the map never was there, or never leaves.
     function ovEuropeOver() {
       const east = (lng) => lng > -30;
-      if (OV.mode === 'everyone') { const st = ovStops(), eu = st.filter((e) => east(e.lng)); return eu.length && eu.length < st.length ? Math.max(...eu.map((e) => e.e)) : null; }
+      if (OV.mode === 'everyone') {
+        // Everyone: the year the last family line crossed. A home that relatives kept in Europe long afterwards does not hold the map back.
+        const l = ovList(), ys = [];
+        Object.keys(ROUTES).forEach((key) => { if (!l.includes(key.split('|')[0])) return;
+          ROUTES[key].forEach((st) => { const a = ALL_ERAS[st.f], b = ALL_ERAS[st.g]; if (a && b && east(a.lng) && !east(b.lng)) ys.push(st.y); }); });
+        return ys.length ? Math.max(...ys) : null;
+      }
       const ys = [];
       ovSelChains().forEach((c) => { if (!c.groups.some((g) => east(g.lng))) return; const am = c.groups.filter((g) => !east(g.lng)); if (am.length) ys.push(Math.min(...am.map((g) => g.y))); });
       return ys.length ? Math.max(...ys) : null;
