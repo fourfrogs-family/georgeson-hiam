@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stand-in picture picker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm archivist's light table, warm and plain
+   IDEA: contact sheet: each stop is a strip of prints you mark with a grease pencil
+   PICTURE: the photos themselves, large, side by side
+   COLOUR/TYPE: paper white, ink, one moss-green mark for the chosen print; Caslon titles, Source Sans body
+   LAYOUT: sticky progress bar + line filter, then one strip per story stop */
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ec,#17191b);--card:light-dark(#fffdf8,#212427);--ink:light-dark(#1f2328,#ece8df);--mute:light-dark(#62676d,#a7abb0);--line:light-dark(#ddd6c8,#34383d);--pick:light-dark(#2f6b3f,#7cc48f);--pickbg:light-dark(#e3f0e5,#1f3526)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px max(4vw,14px)}
+h1{font:700 clamp(24px,3vw,32px)/1.1 "Libre Caslon Text",Georgia,serif;margin:0 0 6px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.prog{flex:1 1 200px;height:8px;background:var(--line);border-radius:4px;overflow:hidden}.prog i{display:block;height:100%;background:var(--pick);width:0}
+.count{font-weight:600;white-space:nowrap}
+select,button,input{font:inherit;color:inherit}
+select{min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+.status{font-size:13px;color:var(--mute)}
+main{padding:16px max(4vw,14px) 60px;max-width:1240px;margin:0 auto}
+.stop{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 18px}
+.stop.done{border-color:var(--pick)}
+.head{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;margin-bottom:6px}
+.head h2{font:700 21px/1.2 "Libre Caslon Text",Georgia,serif;margin:0}
+.tag{font-size:13px;color:var(--mute)}
+.notes{color:var(--mute);margin:0 0 12px;font-size:15px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.opt{border:2px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;background:var(--bg)}
+.opt.on{border-color:var(--pick);background:var(--pickbg)}
+.thumb{display:block;width:100%;aspect-ratio:4/3;background:var(--line);border:0;padding:0;cursor:zoom-in}
+.thumb img{width:100%;height:100%;object-fit:contain;display:block;background:light-dark(#ece7dc,#111)}
+.site{aspect-ratio:4/3;display:grid;place-items:center;text-align:center;padding:14px;color:var(--mute);font-size:14px;background:repeating-linear-gradient(135deg,transparent 0 10px,light-dark(#efe9dd,#1c1f22) 10px 20px)}
+.cap{padding:10px 12px;display:flex;flex-direction:column;gap:8px;flex:1}
+.cap b{font-size:14px;color:var(--mute)}
+.cap a{color:inherit;font-size:14px;overflow-wrap:anywhere}
+.pickbtn{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;margin-top:auto}
+.opt.on .pickbtn{background:var(--pick);color:#fff;border-color:var(--pick)}
+.mine{font-size:13px;color:var(--pick);font-weight:600}
+.alt{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.alt button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.alt button:disabled{opacity:.45;cursor:default}.alt button.on{background:var(--pick);color:#fff;border-color:var(--pick)}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--pick);outline-offset:2px}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;place-items:center;z-index:9;padding:20px}
+.lb.open{display:grid}.lb img{max-width:100%;max-height:82vh;object-fit:contain}
+.lb p{color:#fff;margin:10px 0 0;text-align:center}
+.lb button{position:absolute;top:12px;right:12px;min-height:44px;min-width:44px;border-radius:22px;border:0;font-size:22px;cursor:pointer}
+@media (prefers-reduced-motion:no-preference){.prog i{transition:width .3s}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Pick a stand-in picture for each stop</h1>
+  <div class="bar">
+    <div class="prog" aria-hidden="true"><i id="pg"></i></div>
+    <span class="count" id="ct">0 of 59 picked</span>
+    <select id="flt" aria-label="Show line"><option value="">All lines</option></select>
+    <select id="show" aria-label="Show"><option value="">All stops</option><option value="todo">Not picked yet</option><option value="followup">Questions &amp; need more options</option></select>
+  </div>
+  <div class="status" id="st">Loading your picks…</div>
+</header>
+<main id="list"></main>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Larger view"><button id="lbx" aria-label="Close">×</button><div><img id="lbi" alt=""><p id="lbt"></p></div></div>
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let DATA=[],picks={},db=null;
+const list=document.getElementById('list'),st=document.getElementById('st');
+function label(p){return ({fine:'Your pick is fine',skip:'Skip this stop',ask:'Should we skip? If not, your pick is fine',more:'I need more options'})[p]||(p?'Option '+p:'')}
+function render(){
+  const f=document.getElementById('flt').value,s=document.getElementById('show').value;
+  list.innerHTML=DATA.filter(d=>(!f||d.line===f)&&(!s||(s==='todo'?!picks[d.r]:(picks[d.r]==='ask'||picks[d.r]==='more')))).map(d=>{
+    const p=picks[d.r]||'';
+    return `<section class="stop${p?' done':''}" id="s${d.r}">
+      <div class="head"><h2>${esc(d.pic)}</h2><span class="tag">${esc(d.line)} · sheet row ${d.r}</span>${d.mine&&d.mine!=='None'?`<span class="mine">My pick: ${esc(d.mine)}</span>`:`<span class="mine">No strong pick</span>`}</div>
+      ${d.notes?`<p class="notes">${esc(d.notes)}</p>`:''}
+      <div class="opts">${d.opts.map(o=>`<div class="opt${p===o.k?' on':''}">
+        ${o.img?`<button class="thumb" data-z="${esc(o.img)}" data-t="${esc(o.k+': '+o.t)}" aria-label="Enlarge option ${o.k}"><img loading="lazy" src="${esc(o.img)}" alt="${esc(o.t)}"></button>`
+          :`<div class="site">${o.u?'Website or search page, no preview. Open the link to look.':'Same source as above, no separate link.'}</div>`}
+        <div class="cap"><b>Option ${o.k}</b><span>${o.u&&/^https:/.test(o.u)?`<a href="${esc(o.u)}" target="_blank" rel="noopener">${esc(o.t)} ↗</a>`:esc(o.t)}</span>
+        <button class="pickbtn" data-r="${d.r}" data-p="${o.k}">${p===o.k?'✓ Picked':'Pick '+o.k}</button></div></div>`).join('')}</div>
+      <div class="alt">${[['fine','Your pick is fine'],['skip','Skip this stop'],['ask','Should we skip? If not, your pick is fine'],['more','I need more options']].map(([k,t])=>`<button data-r="${d.r}" data-p="${k}" class="${p===k?'on':''}" aria-pressed="${p===k}">${t}</button>`).join('')}<button data-r="${d.r}" data-p="" ${p?'':'disabled'}>Clear</button></div>
+    </section>`}).join('')||'<p>Nothing to show with this filter.</p>';
+  const n=DATA.filter(d=>picks[d.r]).length;
+  document.getElementById('ct').textContent=n+' of '+DATA.length+' picked';
+  document.getElementById('pg').style.width=(DATA.length?100*n/DATA.length:0)+'%';
+}
+async function save(r,p){
+  const prev=picks[r];
+  if(p)picks[r]=p;else delete picks[r];
+  render();
+  if(!db){st.textContent='Saved in this view only: picks could not be stored. Tell Claude your picks in the chat.';return}
+  try{
+    const ref=db.doc('picks/r'+r);
+    if(p)await ref.set({row:r,pick:p,at:new Date().toISOString()});else await ref.delete();
+    st.textContent='Saved. Claude can read your picks; just say "done picking" in the chat.';
+  }catch(e){if(prev)picks[r]=prev;else delete picks[r];render();st.textContent='Could not save that pick. Try again.'}
+}
+list.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.z){document.getElementById('lbi').src=b.dataset.z;document.getElementById('lbt').textContent=b.dataset.t;document.getElementById('lb').classList.add('open');document.getElementById('lbx').focus();return}
+  if(b.dataset.r)save(+b.dataset.r,b.dataset.p);
+});
+const close=()=>document.getElementById('lb').classList.remove('open');
+document.getElementById('lbx').addEventListener('click',close);
+document.getElementById('lb').addEventListener('click',e=>{if(e.target.id==='lb')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+document.getElementById('flt').addEventListener('change',render);
+document.getElementById('show').addEventListener('change',render);
+fetch('data.json').then(r=>r.json()).then(d=>{
+  DATA=d;
+  for(const x of DATA)if(x.start)picks[x.r]=x.start;
+  const lines=[...new Set(DATA.map(x=>x.line))];
+  document.getElementById('flt').innerHTML+=lines.map(l=>`<option>${esc(l)}</option>`).join('');
+  render();
+  const t=setTimeout(()=>{st.textContent='Picks are not being stored here. Tell Claude your picks in the chat.'},10000);
+  (window.claude?claude.use('db'):Promise.resolve(null)).then(async x=>{
+    db=x;
+    if(!db){clearTimeout(t);st.textContent='Picks are not being stored here. Tell Claude your picks in the chat.';return}
+    try{
+      const snap=await db.collection('picks').get();
+      clearTimeout(t);
+      (snap.docs||snap).forEach(doc=>{const v=doc.data?doc.data():doc;if(v&&v.row)picks[v.row]=v.pick});
+      st.textContent='Click a picture to see it bigger. Your picks save as you go.';render();
+    }catch(e){clearTimeout(t);st.textContent='Could not load saved picks.'}
+  });
+}).catch(()=>{list.innerHTML='<p>Could not load the pictures.</p>'});
+}
+</script>
+</body>
+</html>
