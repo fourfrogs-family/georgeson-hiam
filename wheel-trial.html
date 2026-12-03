@@ -2362,7 +2362,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         band: (p) => { const [b, d] = lensSpan(p); if (b === null) return 3; const y = state.lensYear; return y < b ? 1 : (d !== null ? y > d : y > b + 100) ? 2 : 0; } },
       { key: 'names', group: 'lives', label: 'Shared first names', note: 'First names as the records spell them.', names: true, bands: [], band: () => 0 },
       { key: 'military', group: 'lives', label: 'Served in the military', note: 'Ancestors with service on record, by the war or era of their first service.',
-        bands: [['French & Indian War', '#5B3A29'], ['Revolution', '#8A3B3B'], ['War of 1812', '#B5544A'], ['Civil War', '#3B5B8C'], ['World War I', '#6E8B3D'], ['World War II era', '#2E5E4E'], ['Other', '#8C7BB5'], ['None on record', '#E9E4DA']],
+        bands: [['French & Indian War', '#5B3A29'], ['Revolution', '#8A3B3B'], ['War of 1812', '#B5544A'], ['Civil War', '#3B5B8C'], ['World War I', '#6E8B3D'], ['World War II era', '#2E5E4E'], ['Other', '#8C7BB5'], ['None', '#E9E4DA']],
         band: (p) => { const m = (p.military || [])[0]; if (!m) return 7; const c = String(m.conflict || ''); const i = ['French and Indian', 'American Revolution', '1812', 'Civil War', 'World War I', 'World War II'].findIndex((w) => c.includes(w)); return c.includes('World War II') ? 5 : i < 0 ? 6 : i; } },
       // Switched off here: only 41 of 209 have an occupation and most say Farmer. Remove "hidden" for a family with richer data.
       { key: 'work', group: 'lives', hidden: true, label: 'Occupation', note: 'What each ancestor did for a living, where a record says.',
@@ -2374,7 +2374,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       { key: 'proof', group: 'research', quiet: -1, label: 'Proof', note: 'How sure the link to today\'s family is.',
         bands: [['Proven by records', '#3F6B57'], ['Probable', '#DDBB5C'], ['Working theory', '#D58A5A'], ['Educated guess', '#B5544A']],
         band: (p) => ({ 'Probable': 1, 'Working Theory': 2, 'Educated Guess': 3 })[p.uncertainty] || 0 },
-      { key: 'twice', group: 'research', label: 'Twice in the tree', note: 'The family descends from these ancestors by two different lines, so they fill two places on the wheel.',
+      { key: 'twice', group: 'research', hidden: true, label: 'Twice in the tree', note: 'The family descends from these ancestors by two different lines, so they fill two places on the wheel.',
         bands: [['In the tree twice', '#7A3E5C'], ['Once', '#E9E4DA']],
         band: (p) => LENS_TWICE.has(p.pid) ? 0 : 1 },
       { key: 'records', group: 'research', label: 'How much we have', note: 'Records and pictures on each person\'s page. Pale wedges are where to dig next.',
@@ -2441,7 +2441,8 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     function lensDepthFix() {
       const l = lensOf(); if (!l || typeof shownGen !== 'function') return;
       const quiet = l.quiet !== undefined ? l.quiet : l.bands.length - 1;
-      const lit = LENS_PEOPLE().filter((p) => l.band(p) !== quiet);
+      const sel = state.lensSel && state.lensSel.size ? state.lensSel : null;
+      const lit = LENS_PEOPLE().filter((p) => sel ? sel.has(l.band(p)) : l.band(p) !== quiet);
       if (!lit.length || lit.some((p) => p.gen <= shownGen())) return;
       const need = Math.max(...lit.map((p) => p.gen)), g = document.getElementById('gen-select'); if (!g) return;
       const vals = [...g.options].map((o) => +o.value), pick = vals.find((v) => v >= need) || Math.max(...vals);
@@ -2474,9 +2475,11 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         const i = +b.dataset.band, s = state.lensSel = state.lensSel || new Set();
         if (s.has(i)) s.delete(i); else s.add(i);
         if (s.size === [...row.querySelectorAll('.lens-chip')].filter((x) => x.style.display !== 'none').length) s.clear();
-        renderChart(); lensCounts();
+        renderChart(); lensCounts(); lensDepthFix();
       }));
       lensCounts();
+      const fade = () => row.classList.toggle('more', row.scrollLeft + row.clientWidth < row.scrollWidth - 4);
+      row.onscroll = fade; setTimeout(fade, 0);
       if (l.year) {
         const sl = document.getElementById('lens-year');
         sl.addEventListener('input', () => { lensStop(); lensSetYear(+sl.value); });
@@ -2544,6 +2547,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         .lens-chip.off { opacity:.5; }
         .lens-chip.fixed { cursor:default; }
         #wh-bar #wh-lens-row { gap:8px; }
+        #wh-bar #wh-lens-row.more { -webkit-mask-image:linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image:linear-gradient(to right, #000 calc(100% - 40px), transparent); }
         #wh-lens-row .tlb-label { margin-right:4px; }
         #wh-dock { position:absolute; left:60px; bottom:16px; z-index:10; display:flex; align-items:center; gap:8px; }
         #wh-dock .whb-seg { display:inline-flex; align-items:center; background:#EFECE4; border:1px solid #DDD6C8; border-radius:8px; padding:2px; font-size:12px; font-weight:500; box-shadow:0 1px 2px rgba(30,36,33,.06); }
@@ -2614,7 +2618,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       const gen = document.getElementById('gen-select'), gbox = gen && gen.closest('.whb-box');
       if (gbox) {
         const wrap = document.createElement('span'); wrap.className = 'lens-pick';
-        right.insertBefore(wrap, box);
+        right.insertBefore(wrap, box.nextSibling);
         const arrow = (d, label, ch) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'arr'; b.title = label; b.setAttribute('aria-label', label); b.innerHTML = ch;
           b.addEventListener('click', () => { const i = gen.selectedIndex + d; if (i < 0 || i >= gen.options.length) return; gen.selectedIndex = i; gen.dispatchEvent(new Event('change', { bubbles: true })); }); return b; };
         wrap.append(arrow(-1, 'Fewer generations', '&lsaquo;'), gbox, arrow(1, 'More generations', '&rsaquo;'));
