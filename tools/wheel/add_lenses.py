@@ -16,6 +16,9 @@ def story_people(page_dir, wheel_text):
         for i in ids:
             if i in known:
                 out.setdefault(i, []).append(x['title'])
+    global STORY_TEXT
+    used = set(t for v in out.values() for t in v)
+    STORY_TEXT = {x['title']: {'y': x.get('year'), 'p': x.get('place', ''), 'd': x.get('desc', '')} for x in lore if x['title'] in used}
     return out
 def star_signs(page_dir):
     """Sun sign per person ID, worked out by tools/build_discoveries.py (z = [sun, moon]; a pair = one of two)."""
@@ -30,7 +33,10 @@ def fill_signs(text):
 def fill_stories(text):
     a, b = '/*STORY-PEOPLE-START*/', '/*STORY-PEOPLE-END*/'
     sp = story_people(os.path.dirname(os.path.abspath(src)) or '.', text)
-    return text[:text.index(a) + len(a)] + json.dumps(sp, ensure_ascii=False) + text[text.index(b):], len(sp)
+    text = text[:text.index(a) + len(a)] + json.dumps(sp, ensure_ascii=False) + text[text.index(b):]
+    a2, b2 = '/*STORY-TEXT-START*/', '/*STORY-TEXT-END*/'
+    text = text[:text.index(a2) + len(a2)] + json.dumps(STORY_TEXT, ensure_ascii=False).replace('</', '<\\/') + text[text.index(b2):]
+    return text, len(sp)
 HAS = 'WHEEL_LENSES' in s
 def swap(old, new):
     global s
@@ -67,6 +73,24 @@ BLOCK = r'''
     const lensYear = (p) => { const m = /(\d{4})/.exec(p.birthDate || '') || /(\d{4})/.exec(p.lifespan || ''); return m ? +m[1] : null; };
     // Which Wheel people have a family story, worked out from the stories on the StoryMap. Refreshed by this tool.
     const STORY_PEOPLE = /*STORY-PEOPLE-START*/{}/*STORY-PEOPLE-END*/;
+    // The stories themselves (year, place, text), copied from the StoryMap by this tool so a person's page can show them.
+    const STORY_TEXT = /*STORY-TEXT-START*/{}/*STORY-TEXT-END*/;
+    // A person's page lists the family stories they appear in, oldest first, just above the "Share a photo" button.
+    { const inner = renderDossier;
+      renderDossier = function (ahn) {
+        const out = inner.apply(this, arguments), p = ANCESTORS[ahn], box = document.getElementById('dossier-content');
+        const titles = p && !p.private ? (STORY_PEOPLE[p.pid] || []).filter((t) => STORY_TEXT[t]) : [];
+        const at = box && box.querySelector('.share-open-btn');
+        if (!titles.length || !at) return out;
+        const esc = (x) => String(x == null ? '' : x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+        const sec = document.createElement('div');
+        sec.id = 'dossier-stories'; sec.className = 'pt-4 border-t border-hairline';
+        sec.innerHTML = `<h3 class="text-[10px] uppercase tracking-widest font-semibold text-muted" style="margin-bottom:8px">Family stories (${titles.length})</h3>` +
+          titles.slice().sort((a, b) => (STORY_TEXT[a].y || 0) - (STORY_TEXT[b].y || 0)).map((t) => { const x = STORY_TEXT[t];
+            return `<details style="border:1px solid #DDD6C8;border-radius:10px;background:#fff;margin-bottom:8px"><summary style="cursor:pointer;padding:10px 12px;font:600 13.5px/1.35 'Playfair Display',Georgia,serif;color:#1E2421"><span style="font:600 11px/1 Inter,system-ui,sans-serif;color:#B8860B;margin-right:8px">${esc(x.y)}</span>${esc(t)}</summary><div style="padding:0 12px 12px;font:400 13px/1.55 Inter,system-ui,sans-serif;color:#3A423E">${x.p ? `<div style="font-size:11px;color:#6B736E;margin-bottom:4px">${esc(x.p)}</div>` : ''}${esc(x.d)}</div></details>`; }).join('');
+        (at.closest('div') || at).before(sec);
+        return out;
+      }; }
     // Sun signs by person ID (0 = Aries ... 11 = Pisces; a pair = the day could be either). Refreshed by this tool from discoveries-data.js.
     const STAR_SUN = /*STAR-SUN-START*/{}/*STAR-SUN-END*/;
     const STAR_NAMES = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
