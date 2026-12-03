@@ -69,9 +69,9 @@ Run it before a check-in that adds, renumbers or removes moves, and again after 
 
 ## Discoveries
 
-`build_discoveries.py` writes `discoveries-data.js`, the people list behind `discoveries.html` (By the numbers). It reads only the Wheel's published data in `wheel.html`, never the Master Sheet, leaves out private people and anyone who may be living, and prints who it left out.
+`build_discoveries.py` writes `discoveries-data.js`, the data behind `discoveries.html`: the people list for By the numbers, and the family stories for the Story shelf. It reads only what the site already publishes (`ANCESTORS` in `wheel.html`, `FAMILY_LORE` in `storymap.html`), never the Master Sheet, leaves out private people and anyone who may be living, and prints who it left out.
 
     python3 -I tools/build_discoveries.py --dry-run
     python3 -I tools/build_discoveries.py
 
-Run it from the repo root after people or dates change on the Wheel, and commit `discoveries-data.js`.
+Run it from the repo root after people or dates change on the Wheel, or stories change on the StoryMap, and commit `discoveries-data.js`. The Seasons charts read `calendar-data.js` directly, so they follow the Calendar.
