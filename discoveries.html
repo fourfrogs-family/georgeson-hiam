@@ -241,10 +241,11 @@
   /* Bookshelf: a bookcase. Each story is a book; tapping one pulls it down and opens it under its shelf. */
   /* The bookcase. The crown is its top board: name plate left, "Sort the shelf" and "Surprise me" right. */
   main#view-stories { padding-top:18px; }
-  .crown { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 18px; padding:12px 16px 12px; border-radius:12px 12px 0 0; background:linear-gradient(#7A5C3E, #6E5237 60%, #5E452D); box-shadow:inset 0 1px 0 rgba(255,235,200,.3), inset 0 -2px 0 #4E3A26; }
-  .crown .plate { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; padding:7px 14px; border-radius:6px; background:linear-gradient(#F3E3B0, #DEC681); box-shadow:inset 0 0 0 1px #8C7032, 0 1px 2px rgba(0,0,0,.35); color:#2A2010; }
-  .crown h1 { margin:0; font:700 20px/1.1 'Playfair Display',Georgia,serif; color:#2A2010; }
-  .crown .plate p { margin:0; font:500 13px/1.3 Inter,sans-serif; color:#3A2D14; }
+  .crown { position:sticky; top:0; z-index:6; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 18px; padding:10px 18px; border-radius:12px 12px 0 0; background:linear-gradient(#7A5C3E, #6E5237 60%, #5E452D); box-shadow:inset 0 1px 0 rgba(255,235,200,.3), inset 0 -2px 0 #4E3A26, 0 6px 10px -6px rgba(40,25,10,.6); }
+  /* The name is lettered straight onto the wood, so it cannot be mistaken for a button. */
+  .crown .name { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 14px; }
+  .crown h1 { margin:0; font:700 24px/1.1 'Playfair Display',Georgia,serif; letter-spacing:.01em; color:#F3E3B0; text-shadow:0 1px 0 rgba(0,0,0,.45); }
+  .crown .name p { margin:0; font:500 13px/1.3 Inter,sans-serif; color:#EADBB5; }
   .crownctl { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
   .sortlab { font:600 12px/1 Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#F3E3B0; }
   .sortseg { display:inline-flex; gap:3px; padding:3px; border-radius:999px; background:rgba(30,18,6,.45); }
@@ -281,7 +282,7 @@
   .divider { flex:none; align-self:flex-end; width:26px; height:150px; display:flex; align-items:center; justify-content:center; border-radius:3px 3px 0 0; background:linear-gradient(90deg, #EFE3C2, #FBF4E0 40%, #E9DCB8); box-shadow:inset 0 0 0 1px #A58B4E, inset 0 0 0 3px #FBF4E0, inset 0 0 0 4px #C9B17A; }
   .divider span { writing-mode:vertical-rl; max-height:140px; overflow:hidden; white-space:nowrap; font:700 10.5px/1 Inter,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:#2A2010; }
   .openbook { margin:14px 0 18px; border-radius:8px; background:#FFFDF8; border:1px solid #CFC3AC; box-shadow:0 10px 22px -10px rgba(40,25,10,.55), inset 0 0 0 5px #FFFDF8, inset 0 0 0 6px #E6DCC6; padding:22px 22px 18px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 28px; position:relative; }
-  @media (min-width:641px){ .openbook { max-height:max(250px, calc(100vh - 290px)); overflow-y:auto; } }
+  @media (min-width:641px){ .openbook { max-height:max(250px, calc(100vh - 350px)); overflow-y:auto; } }
   .openbook::before { content:''; position:absolute; top:12px; bottom:12px; left:50%; width:1px; background:linear-gradient(#E6DCC6, #CFC3AC, #E6DCC6); box-shadow:0 0 12px 4px rgba(120,100,70,.12); }
   .openbook .k { font:600 11px Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--c, #545E58); }
   .openbook h3 { margin:6px 0 0; font:700 24px/1.2 'Playfair Display',Georgia,serif; }
@@ -295,7 +296,7 @@
   .btn[disabled] { color:#A7ADA9; cursor:default; border-color:var(--hair); }
   .btn[disabled]:hover { border-color:var(--hair); }
   /* On a computer the picture is held small enough that the shelf and the whole open book can be seen at once. */
-  .openbook .pic img { display:block; max-width:100%; width:auto; height:auto; max-height:max(150px, min(560px, calc(100vh - 470px))); margin:0 auto; border:1px solid var(--hair); border-radius:6px; background:var(--parch2); }
+  .openbook .pic img { display:block; max-width:100%; width:auto; height:auto; max-height:max(150px, min(560px, calc(100vh - 530px))); margin:0 auto; border:1px solid var(--hair); border-radius:6px; background:var(--parch2); }
   .openbook .pic .cap { margin-top:8px; text-align:center; font:400 13px/1.35 Inter,sans-serif; color:var(--muted); }
   .openbook .pic .cap b { display:block; font:600 14px/1.35 Inter,sans-serif; color:var(--ink); }
   .openbook .pic.blank { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:8px 12px; }
@@ -306,7 +307,8 @@
   .openbook .pic .hint { margin-top:8px; font:500 12px/1.3 Inter,sans-serif; color:var(--muted); text-align:center; }
   @media (max-width:640px){
     .bookcase { border-width:7px; border-top-width:0; border-bottom-width:9px; padding:0 5px; }
-    .crown { padding:10px; } .crown h1 { font-size:18px; } .sortlab { width:100%; } .sortseg button { padding:0 11px; } .surprise { min-height:38px; }
+    .crown { padding:8px 8px 9px; border-radius:10px 10px 0 0; } .crown h1 { font-size:19px; } .crown .name p { font-size:12px; } .sortlab { display:none; }
+    .crownctl { flex-wrap:nowrap; gap:6px; width:100%; justify-content:space-between; } .sortseg button { padding:0 9px; font-size:12.5px; } .surprise { min-height:38px; padding:0 12px; white-space:nowrap; }
     .shelfrow { height:240px; gap:2px; padding:0 2px; }
     .openbook { grid-template-columns:1fr; padding:18px 16px 14px; }
     .openbook::before { display:none; }
@@ -572,7 +574,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
 <main id="view-stories" hidden>
   <!-- The top of the bookcase: name plate, a one-line count, and the two controls (owner: no big heading above the shelf). -->
   <div class="crown">
-    <div class="plate"><h1>Bookshelf</h1><p id="st-count"></p></div>
+    <div class="name"><h1>Bookshelf</h1><p id="st-count"></p></div>
     <div class="crownctl">
       <span class="sortlab" id="st-sortlab">Sort the shelf</span>
       <span class="sortseg" id="st-sort" role="group" aria-labelledby="st-sortlab"></span>
@@ -809,12 +811,11 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     var n = x.t.length, two = n > 21, chars = two ? Math.ceil(n / 2) + 3 : n;
     return { w: two ? 56 : 40, h: Math.max(140, Math.min(226, 70 + Math.round(chars * 8.8))) };
   }
-  var BRORDER = ['Georgeson', 'Rosenow', 'Hiam', 'Berg'];
   /* Ways to sort the shelf: [button label, group name for a story]. A century with more than 20 stories is split in half. */
   var SORTS = {
     time: ['Oldest first', function (x, S) { var c = Math.floor(x.y / 100) * 100, n = S.filter(function (o) { return Math.floor(o.y / 100) * 100 === c; }).length; return n > 20 ? (x.y < c + 50 ? c + ' to ' + (c + 49) : (c + 50) + ' to ' + (c + 99)) : c + 's'; }],
-    branch: ['By branch', function (x) { return BRNAME[x.b]; }],
-    place: ['By place', function (x) { var parts = String(x.pl || '').split(','); return parts[parts.length - 1].trim() || 'Place unknown'; }]
+    place: ['By place', function (x) { var parts = String(x.pl || '').split(','); return parts[parts.length - 1].trim() || 'Place unknown'; }],
+    topic: ['By topic', function (x) { return x.tp || 'Not sorted yet'; }]
   };
   function surpriseBook() {
     var n = shelf.list.length; if (!n) return;
@@ -831,7 +832,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     // Sort the shelf: the same books grouped another way, each group behind a divider card. The data is already oldest first.
     var sort = SORTS[state.sort] ? state.sort : 'time', key = SORTS[sort][1], order = [], groups = {};
     S.forEach(function (x) { var k = key(x, S); if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(x); });
-    if (sort === 'branch') order.sort(function (a, b) { return BRORDER.indexOf(a) - BRORDER.indexOf(b); });
+    if (sort === 'topic') order.sort(function (a, b) { return (a === 'Not sorted yet') - (b === 'Not sorted yet') || groups[b].length - groups[a].length; });
     if (sort === 'place') {   // a place with a single story would be a divider for one book; those go together at the end
       var rest = []; order = order.filter(function (k) { if (groups[k].length > 1) return true; rest.push(groups[k][0]); return false; });
       if (rest.length) { rest.sort(function (a, b) { return a.y - b.y; }); groups['Elsewhere'] = rest; order.push('Elsewhere'); }
@@ -897,7 +898,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       var place = function () {
         if (shelf.open !== i || !el.isConnected) return;
         var row = btn.parentNode.getBoundingClientRect(), bk = el.getBoundingClientRect(), vh = window.innerHeight;
-        var top = (window.innerWidth <= 640 ? row.top - 70 : row.top - 8) + window.scrollY;
+        var crown = document.querySelector('.crown'), top = row.top - 8 - (crown ? crown.offsetHeight : 0) + window.scrollY;   // the crown stays stuck to the top of the screen
         window.scrollTo({ top: Math.max(0, top), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       };
       place();
