@@ -4273,7 +4273,8 @@
         let dy = -30;
         for (let guard = 0; guard < 12 && placed.some((q) => Math.abs(q.x - p.x) < 190 && Math.abs(q.y - (p.y + dy)) < 22); guard++) dy += 23;
         placed.push({ x: p.x, y: p.y + dy });
-        const html = `<button type="button" style="transform:translate(11px,${dy}px);white-space:nowrap;font:600 11.5px Inter,system-ui,sans-serif;color:#fff;background:${BRANCH_META[h.c.b].color};padding:4px 9px;border:1.5px solid #fff;border-radius:999px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)">${ovName(h.c.b)} &middot; ${escAttr(ovShort(h.e.loc))}</button>`;
+        const left = p.x > map.getSize().x - 170;
+        const html = `<button type="button" style="transform:translate(${left ? 'calc(-100% - 11px)' : '11px'},${dy}px);white-space:nowrap;font:600 11.5px Inter,system-ui,sans-serif;color:#fff;background:${BRANCH_META[h.c.b].color};padding:4px 9px;border:1.5px solid #fff;border-radius:999px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)">${ovName(h.c.b)} &middot; ${escAttr(ovShort(h.e.loc))}</button>`;
         L.marker([h.e.lat, h.e.lng], { icon: L.divIcon({ className: '', html, iconSize: [0, 0] }), zIndexOffset: 600 }).on('click', () => ovOpenBranch(h.c.b)).addTo(OV.labels);
       });
     }
@@ -4317,11 +4318,14 @@
       state.overview = true;
       clearMapLayers();
       if (loreMarkers) loreMarkers.forEach((pair) => [pair.one, pair.split].forEach((m) => { if (m._group.hasLayer(m)) m._group.removeLayer(m); }));
+      OV.prevMinZoom = map.getMinZoom(); map.setMinZoom(1);   // a phone needs to step further out to hold Europe and America together
       OV.layer = L.layerGroup().addTo(map); OV.labels = L.layerGroup().addTo(map);
       map.on('zoomend moveend', ovLabels);
 
       const aside = document.getElementById('sidecar-panel'), panel = document.getElementById('ov-panel');
       [...aside.children].forEach((ch) => { if (ch !== panel) { ch.dataset.ovHid = ch.classList.contains('hidden') ? '1' : '0'; ch.classList.add('hidden'); } });
+      OV.phone = window.innerWidth < 1024;
+      if (OV.phone) aside.style.height = '36vh';   // on a phone the map is the point of this view, so it gets the larger share
       panel.innerHTML = ovPanelHtml(); panel.classList.remove('hidden'); panel.scrollTop = 0;
       panel.querySelectorAll('[data-ov-branch]').forEach((b) => b.addEventListener('click', () => ovOpenBranch(b.dataset.ovBranch)));
 
@@ -4339,7 +4343,7 @@
 
       paintBranchTabs(); paintHeaderBadge();
       const pts = []; OV.chains.forEach((c) => c.route.forEach((st) => pts.push([ALL_ERAS[st.g].lat, ALL_ERAS[st.g].lng])));
-      setTimeout(() => { map.invalidateSize(); map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [30, 40], paddingBottomRight: [150, 90] }); ovDraw(OV.max); }, 120);
+      setTimeout(() => { map.invalidateSize(); map.fitBounds(L.latLngBounds(pts), OV.phone ? { paddingTopLeft: [14, 34], paddingBottomRight: [22, 84] } : { paddingTopLeft: [30, 40], paddingBottomRight: [150, 90] }); ovDraw(OV.max); }, 120);
     }
 
     // Puts the page back as it was. Whoever calls this then draws a branch.
@@ -4349,6 +4353,8 @@
       state.overview = false;
       map.off('zoomend moveend', ovLabels);
       if (OV.layer) { map.removeLayer(OV.layer); map.removeLayer(OV.labels); OV.layer = OV.labels = null; }
+      map.setMinZoom(OV.prevMinZoom || 2);
+      document.getElementById('sidecar-panel').style.height = '';
       const ctl = document.getElementById('ov-controls'); if (ctl) ctl.remove();
       if (OV.bar) OV.bar.style.display = '';
       const legend = document.getElementById('map-legend'); if (legend && legend.dataset.ovWas === '0') legend.classList.remove('hidden');
