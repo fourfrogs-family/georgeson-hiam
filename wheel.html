@@ -2333,16 +2333,49 @@
       { key: 'age', group: 'lives', label: 'Age at death', note: 'How long each ancestor lived.',
         bands: [['Under 40', '#F3E2BE'], ['40 to 59', '#E7C47E'], ['60 to 74', '#D6A040'], ['75 to 89', '#B0742A'], ['90 or more', '#754716'], ['Not known', LENS_BLANK]],
         band: (p) => { const a = p.ageAtDeath; return a === null || a === undefined || a === '' ? 5 : a < 40 ? 0 : a < 60 ? 1 : a < 75 ? 2 : a < 90 ? 3 : 4; } },
+      { key: 'alive', group: 'lives', label: 'Alive in a year', note: 'Slide the year, or press play, to see who was living then.', year: true,
+        bands: [['Alive that year', '#2E5E4E'], ['Not yet born', '#F6F2EA'], ['Had died', '#CFC8B8'], ['Dates not known', LENS_BLANK]],
+        band: (p) => { const [b, d] = lensSpan(p); if (b === null) return 3; const y = state.lensYear; return y < b ? 1 : (d !== null ? y > d : y > b + 100) ? 2 : 0; } },
+      { key: 'names', group: 'lives', label: 'Shared first names', note: 'First names as the records spell them.', names: true, bands: [], band: () => 0 },
+      { key: 'military', group: 'lives', label: 'Served in the military', note: 'Ancestors with service on record.',
+        bands: [['Served', '#8A3B3B'], ['No service on record', '#E9E4DA']],
+        band: (p) => (p.military || []).length ? 0 : 1 },
+      // Switched off here: only 41 of 209 have an occupation and most say Farmer. Remove "hidden" for a family with richer data.
+      { key: 'work', group: 'lives', hidden: true, label: 'Occupation', note: 'What each ancestor did for a living, where a record says.',
+        bands: [['Farming', '#6E8B3D'], ['Trade or craft', '#B0742A'], ['Other work', '#5E7A9A'], ['Not recorded', LENS_BLANK]],
+        band: (p) => { const o = p.occupation || ''; return !o ? 3 : /farm|bonde|husmand|cottager|gaard|indsidder|inderste/i.test(o) ? 0 : /smith|maker|carpenter|mason|tailor|weaver|miller|mechanic|machinist|cooper|joiner/i.test(o) ? 1 : 2; } },
       { key: 'stories', group: 'lives', label: 'Family stories', note: 'Ancestors who appear in a family story.',
         bands: [['In a family story', '#B8860B'], ['No story yet', '#E9E4DA']],
         band: (p) => STORY_PEOPLE[p.pid] ? 0 : 1 },
       { key: 'proof', group: 'research', label: 'Proof', note: 'How sure the link to today\'s family is.',
         bands: [['Proven by records', '#3F6B57'], ['Probable', '#DDBB5C'], ['Working theory', '#D58A5A'], ['Educated guess', '#B5544A']],
         band: (p) => ({ 'Probable': 1, 'Working Theory': 2, 'Educated Guess': 3 })[p.uncertainty] || 0 },
+      { key: 'twice', group: 'research', label: 'Twice in the tree', note: 'The family descends from these ancestors by two different lines, so they fill two places on the wheel.',
+        bands: [['In the tree twice', '#7A3E5C'], ['Once', '#E9E4DA']],
+        band: (p) => LENS_TWICE.has(p.pid) ? 0 : 1 },
       { key: 'records', group: 'research', label: 'How much we have', note: 'Records and pictures on each person\'s page. Pale wedges are where to dig next.',
         bands: [['Nothing yet', '#F4F0E7'], ['1 or 2', '#CFE1D8'], ['3 to 5', '#9DC4B2'], ['6 to 10', '#5F9A84'], ['11 or more', '#2A6652']],
         band: (p) => { const n = (p.src || []).length + (p.images || []).length; return n === 0 ? 0 : n <= 2 ? 1 : n <= 5 ? 2 : n <= 10 ? 3 : 4; } },
     ];
+    const LENS_PEOPLE = () => Object.values(ANCESTORS).filter((p) => p && !p.private);
+    const LENS_TWICE = new Set(); { const seen = new Set(); LENS_PEOPLE().forEach((p) => { if (seen.has(p.pid)) LENS_TWICE.add(p.pid); seen.add(p.pid); }); }
+    // birth and death years, from the dates or the lifespan line
+    function lensSpan(p) {
+      const y = (x) => { const m = /(\d{4})/.exec(x || ''); return m ? +m[1] : null; }, ls = String(p.lifespan || '').match(/\d{4}/g) || [];
+      const b = y(p.birthDate) ?? (ls[0] ? +ls[0] : null), d = y(p.deathDate) ?? (ls[1] ? +ls[1] : null);
+      return [b, d];
+    }
+    // Shared first names: the names used most often get a colour each
+    { const l = WHEEL_LENSES.find((x) => x.names); if (l) {
+        const first = (p) => String(p.given || '').split(' ')[0], c = {}, done = new Set();
+        LENS_PEOPLE().forEach((p) => { if (done.has(p.pid)) return; done.add(p.pid); const f = first(p); if (f) c[f] = (c[f] || 0) + 1; });
+        const top = Object.keys(c).filter((n) => c[n] >= 3).sort((a, b) => c[b] - c[a] || a.localeCompare(b)).slice(0, 8);
+        const pal = ['#3B5B8C', '#8C5A2B', '#2E5E4E', '#7A3E5C', '#B8860B', '#5E4E90', '#A6483C', '#4E8A8A'];
+        l.bands = top.map((n, i) => [n, pal[i]]).concat([['Other names', '#EDE8DD']]);
+        l.band = (p) => { const i = top.indexOf(first(p)); return i < 0 ? top.length : i; };
+        if (!top.length) l.hidden = true;
+    } }
+    WHEEL_LENSES.forEach((l) => { if (l.key === 'twice' && !LENS_TWICE.size) l.hidden = true; });
     const lensOf = () => WHEEL_LENSES.find((l) => l.key === state.lens);
     function lensFill(p) { const l = lensOf(); if (!l || !p || p.private) return LENS_BLANK; return l.bands[l.band(p)][1]; }
     function lensText(p) {
@@ -2350,33 +2383,115 @@
       return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#1E2421' : '#FFFFFF';
     }
     // the key: what each colour means, with how many ancestors are in it
+    function lensCounts() {
+      const l = lensOf(); if (!l) return;
+      const counts = l.bands.map(() => 0);
+      LENS_PEOPLE().forEach((p) => { counts[l.band(p)]++; });
+      document.querySelectorAll('#wh-lens-row [data-band]').forEach((el) => { const n = counts[+el.dataset.band]; el.querySelector('b').textContent = n; el.style.display = n || l.year ? 'inline-flex' : 'none'; });
+    }
+    let lensTimer = null, lensRaf = 0;
+    function lensStop() { if (lensTimer) { clearInterval(lensTimer); lensTimer = null; } const b = document.getElementById('lens-play'); if (b) b.textContent = '▶'; }
+    function lensSetYear(y) {
+      state.lensYear = y;
+      const o = document.getElementById('lens-year-out'), sl = document.getElementById('lens-year'); if (o) o.textContent = y; if (sl && +sl.value !== y) sl.value = y;
+      cancelAnimationFrame(lensRaf); lensRaf = requestAnimationFrame(() => { renderChart(); lensCounts(); });
+    }
     function lensKey() {
       let row = document.getElementById('wh-lens-row');
-      if (!row) { row = document.createElement('div'); row.id = 'wh-lens-row'; row.className = 'tlb-row'; row.style.cssText = 'margin-top:10px;padding-top:10px;border-top:1px solid rgba(221,214,200,.7);gap:6px 14px'; document.getElementById('wh-bar').appendChild(row); }
+      if (!row) { row = document.createElement('div'); row.id = 'wh-lens-row'; row.className = 'tlb-row';  document.getElementById('wh-bar').appendChild(row); }
+      lensStop();
       const l = lensOf();
-      row.style.display = l ? '' : 'none';
-      if (!l) return;
-      const counts = l.bands.map(() => 0);
-      Object.values(ANCESTORS).forEach((p) => { if (p && !p.private) counts[l.band(p)]++; });
-      row.innerHTML = `<span class="tlb-label">${l.label}</span>` + l.bands.map((b, i) => counts[i] ? `<span style="display:inline-flex;align-items:center;gap:6px;font:500 12px/1.3 Inter,system-ui,sans-serif;color:#1E2421;white-space:nowrap"><span style="width:14px;height:14px;border-radius:4px;background:${b[1]};border:1px solid rgba(30,36,33,.18)"></span>${b[0]} <span style="color:#6B736E">${counts[i]}</span></span>` : '').join('')
-        + `<span style="font:400 12px/1.3 Inter,system-ui,sans-serif;color:#6B736E">${l.note}</span>`;
+      row.style.display = state.colorMode === 'country' && !l ? 'none' : '';   // Country has its own row of pills, the same height
+      if (!l) { row.innerHTML = '<span class="tlb-label">Branch</span><span class="lens-note">Each branch has its own colour. Tap a pill at the top to see one branch on its own.</span>'; return; }
+      let ctl = '';
+      if (l.year) {
+        const ys = []; LENS_PEOPLE().forEach((p) => { const [b, d] = lensSpan(p); if (b !== null) ys.push(b); if (d !== null) ys.push(d); });
+        const lo = Math.min(...ys), hi = Math.max(...ys);
+        if (!(state.lensYear >= lo && state.lensYear <= hi)) state.lensYear = Math.round((lo + hi) / 2 / 10) * 10;
+        ctl = `<span style="display:inline-flex;align-items:center;gap:8px;flex:1 1 260px;min-width:220px"><button type="button" id="lens-play" aria-label="Play" style="width:30px;height:30px;flex:none;border:0;border-radius:999px;background:#1E2421;color:#fff;font-size:11px;cursor:pointer">▶</button><b id="lens-year-out" style="font:700 16px 'Playfair Display',Georgia,serif;min-width:42px">${state.lensYear}</b><input id="lens-year" type="range" min="${lo}" max="${hi}" step="1" value="${state.lensYear}" aria-label="Year" style="flex:1;min-width:120px;accent-color:#1E2421;cursor:pointer"></span>`;
+      }
+      row.innerHTML = `<span class="tlb-label">${l.label}</span>` + ctl + l.bands.map((b, i) => `<span data-band="${i}" style="display:inline-flex;align-items:center;gap:6px;font:500 12px/1.3 Inter,system-ui,sans-serif;color:#1E2421;white-space:nowrap"><span style="width:14px;height:14px;border-radius:4px;background:${b[1]};border:1px solid rgba(30,36,33,.18)"></span>${b[0]} <b style="font-weight:500;color:#6B736E"></b></span>`).join('')
+        + `<span class="lens-note">${l.note}</span>`;
+      lensCounts();
+      if (l.year) {
+        const sl = document.getElementById('lens-year');
+        sl.addEventListener('input', () => { lensStop(); lensSetYear(+sl.value); });
+        document.getElementById('lens-play').addEventListener('click', () => {
+          if (lensTimer) { lensStop(); return; }
+          document.getElementById('lens-play').textContent = '❚❚';
+          let y = state.lensYear >= +sl.max ? +sl.min : state.lensYear;
+          lensTimer = setInterval(() => { y += 5; if (y >= +sl.max) { y = +sl.max; lensSetYear(y); lensStop(); return; } lensSetYear(y); }, 220);
+        });
+      }
+    }
+    function lensOptions() {
+      const out = [{ v: 'branch', label: 'Branch', group: '', sw: Object.values(BRANCHES).map((b) => b.color) }];
+      LENS_GROUPS.forEach(([g, name]) => {
+        if (g === 'origin') out.push({ v: 'country', label: 'Country', group: name, sw: Object.values(COUNTRIES).map((c) => c.color) });
+        WHEEL_LENSES.filter((l) => l.group === g && !l.hidden).forEach((l) => out.push({ v: l.key, label: l.label, group: name, sw: l.bands.map((b) => b[1]) }));
+      });
+      return out;
+    }
+    function lensCurrent() { return state.lens || state.colorMode; }
+    function setColour(v) {
+      const lens = WHEEL_LENSES.some((l) => l.key === v) ? v : null;
+      state.lens = lens;
+      const base = lens ? 'branch' : v;          // under a lens the branch pills keep working as usual
+      if (state.colorMode !== base) document.getElementById('color-' + base).click();   // redraws the wheel
+      else { renderLegend(); renderChart(); }
+      lensKey(); lensMenuPaint();
+    }
+    function lensMenuPaint() {
+      const cur = lensCurrent(), o = lensOptions().find((x) => x.v === cur);
+      const b = document.getElementById('lens-btn'); if (b && o) b.firstElementChild.textContent = o.label;
+      document.querySelectorAll('#lens-panel [data-v]').forEach((x) => x.classList.toggle('on', x.dataset.v === cur));
     }
     (function () {
       const sel = document.getElementById('color-by');
       if (!sel) return;
-      const opt = (l) => `<option value="${l.key}">${l.label}</option>`;
-      sel.innerHTML = '<option value="branch">Branch</option>' + LENS_GROUPS.map(([g, name]) => {
-        const items = (g === 'origin' ? '<option value="country">Country</option>' : '') + WHEEL_LENSES.filter((l) => l.group === g && !l.hidden).map(opt).join('');
-        return items ? `<optgroup label="${name}">${items}</optgroup>` : '';
-      }).join('');
-      sel.addEventListener('change', () => {
-        const v = sel.value, lens = WHEEL_LENSES.some((l) => l.key === v) ? v : null;
-        state.lens = lens;
-        const base = lens ? 'branch' : v;          // under a lens the branch pills keep working as usual
-        if (state.colorMode !== base) document.getElementById('color-' + base).click();   // redraws the wheel
-        else { renderLegend(); renderChart(); }
-        lensKey();
-      });
+      const css = document.createElement('style');
+      css.textContent = `
+        #wh-lens-row, #wh-bar #wh-country-row.is-shown { margin-top:10px; padding-top:10px; border-top:1px solid rgba(221,214,200,.7); height:34px; box-sizing:content-box; display:flex; align-items:center; flex-wrap:nowrap; gap:14px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; }
+        #wh-lens-row::-webkit-scrollbar, #wh-bar #wh-country-row::-webkit-scrollbar { display:none; }
+        #wh-bar #wh-country-row.is-shown .tlb-label { padding-top:0; }
+        #wh-bar #wh-country-row.is-shown #legend-items { flex-wrap:nowrap !important; }
+        #wh-bar #wh-country-row.is-shown #legend-items > * { flex:none; white-space:nowrap; }
+        #wh-lens-row > * { flex:none; }
+        #wh-lens-row .lens-note { flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:400 12px/1.3 Inter,system-ui,sans-serif; color:#6B736E; }
+        .lens-pick { position:relative; display:inline-flex; align-items:center; gap:4px; }
+        .lens-pick .arr { width:30px; height:32px; border:1px solid #DDD6C8; border-radius:8px; background:#fff; color:#1E2421; font:600 16px/1 Inter,system-ui,sans-serif; cursor:pointer; }
+        .lens-pick .arr:hover, #lens-btn:hover { border-color:#1E2421; }
+        #lens-btn { display:inline-flex; align-items:center; gap:8px; height:32px; padding:0 10px; min-width:214px; border:1px solid #DDD6C8; border-radius:8px; background:#fff; cursor:pointer; font:600 12px/1 Inter,system-ui,sans-serif; color:#1E2421; }
+        #lens-btn::before { content:'Colour by'; font:600 10px/1 Inter,system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#6B736E; }
+        #lens-btn::after { content:''; margin-left:auto; width:7px; height:7px; border-right:1.6px solid #1E2421; border-bottom:1.6px solid #1E2421; transform:rotate(45deg) translateY(-2px); }
+        #lens-panel { position:absolute; right:0; top:calc(100% + 6px); z-index:60; width:min(640px, calc(100vw - 28px)); padding:14px; border:1px solid #DDD6C8; border-radius:14px; background:#fff; box-shadow:0 12px 32px rgba(30,36,33,.16); display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px 16px; }
+        #lens-panel[hidden] { display:none; }
+        #lens-panel h4 { margin:6px 0 4px; font:600 10px/1 Inter,system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#6B736E; }
+        #lens-panel .top { grid-column:1 / -1; }
+        #lens-panel [data-v] { display:flex; align-items:center; gap:9px; width:100%; padding:7px 9px; border:1px solid transparent; border-radius:9px; background:transparent; cursor:pointer; text-align:left; font:500 13px/1.25 Inter,system-ui,sans-serif; color:#1E2421; }
+        #lens-panel [data-v]:hover { background:#F6F3EC; }
+        #lens-panel [data-v].on { background:#F3EFE6; border-color:#1E2421; font-weight:600; }
+        #lens-panel .sw { display:inline-flex; flex:none; width:34px; height:14px; border-radius:4px; overflow:hidden; border:1px solid rgba(30,36,33,.15); }
+        #lens-panel .sw i { flex:1; }
+        @media (max-width:700px) { #lens-panel { grid-template-columns:1fr; right:auto; left:0; max-height:70vh; overflow-y:auto; } #lens-btn { min-width:0; } }`;
+      document.head.appendChild(css);
+      const opts = lensOptions(), box = document.createElement('div');
+      box.className = 'lens-pick';
+      const item = (o) => `<button type="button" data-v="${o.v}"><span class="sw">${o.sw.slice(0, 5).map((c) => `<i style="background:${c}"></i>`).join('')}</span>${o.label}</button>`;
+      const groups = [...new Set(opts.filter((o) => o.group).map((o) => o.group))];
+      box.innerHTML = `<button type="button" class="arr" id="lens-prev" aria-label="Previous colouring" title="Previous colouring">&lsaquo;</button><button type="button" id="lens-btn" aria-haspopup="true" aria-expanded="false"><span></span></button><button type="button" class="arr" id="lens-next" aria-label="Next colouring" title="Next colouring">&rsaquo;</button>
+        <div id="lens-panel" hidden><div class="top">${opts.filter((o) => !o.group).map(item).join('')}</div>${groups.map((g) => `<div><h4>${g}</h4>${opts.filter((o) => o.group === g).map(item).join('')}</div>`).join('')}</div>`;
+      const old = sel.closest('label') || sel; old.parentNode.replaceChild(box, old);
+      const panel = document.getElementById('lens-panel'), btn = document.getElementById('lens-btn');
+      const open = (on) => { panel.hidden = !on; btn.setAttribute('aria-expanded', String(on)); };
+      btn.addEventListener('click', (e) => { e.stopPropagation(); open(panel.hidden); });
+      panel.addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) { setColour(b.dataset.v); open(false); } e.stopPropagation(); });
+      document.addEventListener('click', () => open(false));
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') open(false); });
+      const step = (d) => { const i = opts.findIndex((o) => o.v === lensCurrent()); setColour(opts[(i + d + opts.length) % opts.length].v); };
+      document.getElementById('lens-prev').addEventListener('click', () => step(-1));
+      document.getElementById('lens-next').addEventListener('click', () => step(1));
+      lensKey(); lensMenuPaint();
     })();
   </script>
 </body>
