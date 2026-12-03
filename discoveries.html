@@ -408,7 +408,8 @@
   .turnpg[disabled] { opacity:.25; cursor:default; } .turnpg[disabled]:hover span { transform:none; }
   .turnpg.tp-prev { left:max(8px, calc(50% - 500px - 84px)); } .turnpg.tp-next { right:max(8px, calc(50% - 500px - 84px)); }
   @media (max-width:1180px) { .turnpg small { display:none; } .turnpg span { width:48px; height:48px; font-size:34px; } .turnpg.tp-prev { left:max(6px, calc(50% - 500px - 60px)); } .turnpg.tp-next { right:max(6px, calc(50% - 500px - 60px)); } }
-  @media (max-width:640px) { .turnpg { top:auto; bottom:18px; transform:none; } .turnpg span { width:46px; height:46px; } #bookstage .openbook { height:calc(100vh - 92px); max-height:calc(100vh - 92px); margin-bottom:62px; } .openbook .cv-t { font-size:26px; } .openbook .cv-front { padding:20px 20px 20px 44px; } }
+  @media (max-width:640px) { .turnpg { top:50%; bottom:auto; transform:translateY(-50%); } .turnpg span { width:42px; height:42px; font-size:30px; } .turnpg.tp-prev { left:2px; } .turnpg.tp-next { right:2px; }
+    #bookstage .openbook { height:calc(100vh - 32px); max-height:calc(100vh - 32px); height:calc(100dvh - 32px); max-height:calc(100dvh - 32px); margin-bottom:0; } .openbook .cv-t { font-size:26px; } .openbook .cv-front { padding:20px 20px 20px 44px; } }
   .book.out { opacity:0; }
   .openbook::before { content:''; position:absolute; top:12px; bottom:12px; left:50%; width:1px; background:linear-gradient(#E6DCC6, #CFC3AC, #E6DCC6); box-shadow:0 0 12px 4px rgba(120,100,70,.12); }
   .openbook .k { font:600 11px Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--c, #545E58); }
@@ -439,7 +440,8 @@
     .crown { padding:8px 8px 9px; border-radius:10px 10px 0 0; } .crown h1 { font-size:19px; } .crown .name p { font-size:12px; } .sortlab { display:none; }
     .crownctl { flex-wrap:nowrap; gap:6px; width:100%; justify-content:space-between; } .sortseg button { padding:0 9px; font-size:12.5px; } .surprise { min-height:38px; padding:0 12px; white-space:nowrap; }
     .shelfrow { height:220px; gap:2px; padding:0 2px; }
-    #bookstage { padding:10px; } #bookstage .openbook { max-height:calc(100vh - 20px); }
+    #bookstage { padding:16px 24px; }   /* room at the sides for the half-off arrows */
+    #bookstage .openbook > .bar2 { position:sticky; top:-18px; margin:-18px -16px 0; padding:12px 16px 10px; background:#FFFDF8; }   /* the way out stays in view while the story scrolls */
     .openbook { grid-template-columns:1fr; padding:18px 16px 14px; }
     .openbook::before { display:none; }
     .openbook .pic { margin-top:14px; }
@@ -613,7 +615,9 @@
    so they read as Discoveries' own pages (owner, 3 Dec 2026). Kept apart from disc-sub-css, which
    tools/home/discoveries_header.py writes. */
 #disc-sub { justify-content:flex-end; padding:6px 24px 8px; border-bottom:1px solid var(--hair); }
-@media (max-width: 899px) { #disc-sub { padding:6px 16px 8px; } }
+@media (max-width: 899px) { #disc-sub { padding:6px 16px 8px; }
+  header.top > #disc-sub { order:-1; flex:0 0 100%; padding:0; border:0; justify-content:flex-start; background:none; }
+  header.top > #disc-sub .dseg { width:100%; } header.top > #disc-sub .dseg .site-tab { flex:1 1 0; justify-content:center; padding:7px 6px; } }
 </style>
 <style id="disc-sub-css">
 .dseg { display:inline-flex; padding:3px; border:1px solid var(--hair); border-radius:999px; background:var(--parch2); }
@@ -697,6 +701,16 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   <a href="discoveries.html?view=numbers" data-view="numbers" class="site-tab">Numbers</a>
   <a href="discoveries.html?view=subway" data-view="subway" class="site-tab">Subway map</a>
 </span></div>
+<script>
+/* On a phone Discoveries' own pages come straight after the five tabs, before the branch pills (owner, 3 Dec 2026):
+   the row moves into the header there, and back under it on a computer. */
+(function () {
+  var sub = document.getElementById('disc-sub'), head = document.querySelector('header.top'), lead = head && head.querySelector('.lead');
+  if (!sub || !head || !lead) return;
+  function place() { if (window.innerWidth < 900) { if (sub.parentNode !== head) head.insertBefore(sub, lead); } else if (sub.parentNode === head) head.insertAdjacentElement('afterend', sub); }
+  place(); window.addEventListener('resize', place);
+})();
+</script>
 
 <main id="view-cards">
   <h1>Discoveries</h1>
