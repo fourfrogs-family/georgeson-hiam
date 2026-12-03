@@ -9,6 +9,9 @@
   <script>
     // The family line that stands for each branch in the overview (the line the branch is named for).
     const OV_TRUNK = { georgeson: 'Georgeson', rosenow: 'Rosenow', hiam: 'Hiam', berg: 'Berg' };
+    // A move shorter than this is a move between neighbouring places. At this scale it would only make the dot
+    // twitch, so the overview keeps the dot where it is and just updates the place name. Branch views show every move.
+    const OV_LOCAL_KM = 150;
     const OV = { layer: null, labels: null, year: null, min: 0, max: 0, years: [], timer: null, prevLayout: null, chains: null, bar: null };
 
     function ovShort(loc) { return String(loc || '').split(';')[0].split('(')[0].split(',')[0].trim(); }
@@ -17,10 +20,20 @@
       if (OV.chains) return OV.chains;
       OV.chains = Object.keys(BRANCH_META).filter((b) => OV_TRUNK[b] && (ROUTES[b + '|' + OV_TRUNK[b]] || []).length).map((b, i) => {
         const route = ROUTES[b + '|' + OV_TRUNK[b]].filter((st) => ALL_ERAS[st.g] && Number.isFinite(ALL_ERAS[st.g].lat));
-        return { b, i, route, hops: routeChainOne(b, OV_TRUNK[b]) };
+        // group neighbouring stops: each group is drawn once, at its first stop
+        const groups = [];
+        route.forEach((st, k) => {
+          const e = ALL_ERAS[st.g], g = groups[groups.length - 1];
+          if (g && haversineKm(g.lat, g.lng, e.lat, e.lng) < OV_LOCAL_KM) g.members.push(st);
+          else groups.push({ lat: e.lat, lng: e.lng, y: st.y, members: [st] });
+          st._grp = groups.length - 1;
+        });
+        // hop k runs from stop k to stop k + 1; keep only the hops that leave a group
+        const hops = routeChainOne(b, OV_TRUNK[b]).filter((h, k) => route[k + 1] && route[k]._grp !== route[k + 1]._grp);
+        return { b, i, route, groups, hops };
       });
       const ys = [];
-      OV.chains.forEach((c) => c.route.forEach((st) => ys.push(st.y)));
+      OV.chains.forEach((c) => c.groups.forEach((g) => ys.push(g.y)));
       OV.years = [...new Set(ys)].sort((a, b) => a - b);
       OV.min = OV.years[0]; OV.max = OV.years[OV.years.length - 1];
       return OV.chains;
@@ -34,7 +47,7 @@
       const heads = [];
       ovChains().forEach((c) => {
         const col = BRANCH_META[c.b].color;
-        const reached = c.route.filter((st) => st.y <= year);
+        const reached = c.groups.filter((g) => g.y <= year);
         c.hops.forEach((h) => {
           if (h.yL > year) return;
           const pts = h.sea ? h.sea.map((p) => [p[0], p[1]]) : computeCurvedArc(h.fLat, h.fLng, h.tLat, h.tLng, 48, (c.i - 1.5) / 2);
@@ -42,12 +55,13 @@
           L.polyline(pts, { color: col, weight: 18, opacity: 0.01 }).on('click', () => ovOpenBranch(c.b)).addTo(OV.layer);
           L.polyline(pts, { color: col, weight: 3.5, opacity: 0.92, dashArray: h.st === 'dashed' ? '7 7' : null, interactive: false }).addTo(OV.layer);
         });
-        reached.forEach((st, k) => {
-          const e = ALL_ERAS[st.g], last = k === reached.length - 1;
-          L.circleMarker([e.lat, e.lng], { radius: last ? 7.5 : 4.5, color: '#fff', weight: 1.6, fillColor: col, fillOpacity: 1 })
+        reached.forEach((g, k) => {
+          const now = g.members.filter((st) => st.y <= year);   // the place name follows the family even when the dot stays put
+          const e = ALL_ERAS[now[now.length - 1].g], last = k === reached.length - 1;
+          L.circleMarker([g.lat, g.lng], { radius: last ? 7.5 : 4.5, color: '#fff', weight: 1.6, fillColor: col, fillOpacity: 1 })
             .bindTooltip(`${ovName(c.b)}: ${ovShort(e.loc)}, ${e.era}`, { direction: 'top', offset: [0, -6] })
             .on('click', () => ovOpenBranch(c.b)).addTo(OV.layer);
-          if (last) heads.push({ c, e });
+          if (last) heads.push({ c, e, lat: g.lat, lng: g.lng });
         });
       });
       OV.heads = heads;
@@ -60,13 +74,13 @@
     function ovLabels() {
       OV.labels.clearLayers();
       const placed = [];
-      (OV.heads || []).map((h) => ({ h, p: map.latLngToContainerPoint([h.e.lat, h.e.lng]) })).sort((a, b) => a.p.y - b.p.y).forEach(({ h, p }) => {
+      (OV.heads || []).map((h) => ({ h, p: map.latLngToContainerPoint([h.lat, h.lng]) })).sort((a, b) => a.p.y - b.p.y).forEach(({ h, p }) => {
         let dy = -30;
         for (let guard = 0; guard < 12 && placed.some((q) => Math.abs(q.x - p.x) < 190 && Math.abs(q.y - (p.y + dy)) < 22); guard++) dy += 23;
         placed.push({ x: p.x, y: p.y + dy });
         const left = p.x > map.getSize().x - 170;
         const html = `<button type="button" style="transform:translate(${left ? 'calc(-100% - 11px)' : '11px'},${dy}px);white-space:nowrap;font:600 11.5px Inter,system-ui,sans-serif;color:#fff;background:${BRANCH_META[h.c.b].color};padding:4px 9px;border:1.5px solid #fff;border-radius:999px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)">${ovName(h.c.b)} &middot; ${escAttr(ovShort(h.e.loc))}</button>`;
-        L.marker([h.e.lat, h.e.lng], { icon: L.divIcon({ className: '', html, iconSize: [0, 0] }), zIndexOffset: 600 }).on('click', () => ovOpenBranch(h.c.b)).addTo(OV.labels);
+        L.marker([h.lat, h.lng], { icon: L.divIcon({ className: '', html, iconSize: [0, 0] }), zIndexOffset: 600 }).on('click', () => ovOpenBranch(h.c.b)).addTo(OV.labels);
       });
     }
 
@@ -97,6 +111,7 @@
           <div style="font:600 11px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#545E58">${OV.min}–${OV.max}</div>
           <h2 style="margin:4px 0 8px;font:700 24px/1.2 'Playfair Display',Georgia,serif;color:#1E2421">All four branches</h2>
           <p style="margin:0;font:400 14.5px/1.55 Inter,system-ui,sans-serif;color:#1E2421">Four families, four starting points in northern Europe, four roads across America. Each coloured path follows the family the branch is named for. Press play to watch them set out in order, or open a branch for its full story.</p>
+          <p style="margin:8px 0 0;font:400 12.5px/1.5 Inter,system-ui,sans-serif;color:#545E58">Short moves between neighbouring places are shown as one stop here. Each branch's own map shows every move.</p>
         </div>${cards}`;
     }
 
