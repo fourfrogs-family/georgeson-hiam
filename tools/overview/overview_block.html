@@ -12,7 +12,7 @@
     // A move shorter than this is a move between neighbouring places. At this scale it would only make the dot
     // twitch, so the overview keeps the dot where it is and just updates the place name. Branch views show every move.
     const OV_LOCAL_KM = 150;
-    const OV = { layer: null, labels: null, year: null, min: 0, max: 0, years: [], timer: null, prevLayout: null, chains: null, bar: null };
+    const OV = { mode: 'journeys', rng: {}, layer: null, labels: null, year: null, min: 0, max: 0, years: [], timer: null, prevLayout: null, chains: null, bar: null };
 
     function ovShort(loc) { return String(loc || '').split(';')[0].split('(')[0].split(',')[0].trim(); }
     function ovName(b) { return BRANCH_META[b].name.split(' ')[0]; }
@@ -34,16 +34,67 @@
       });
       const ys = [];
       OV.chains.forEach((c) => c.groups.forEach((g) => ys.push(g.y)));
-      OV.years = [...new Set(ys)].sort((a, b) => a - b);
-      OV.min = OV.years[0]; OV.max = OV.years[OV.years.length - 1];
+      const jy = [...new Set(ys)].sort((a, b) => a - b);
+      OV.rng.journeys = { min: jy[0], max: jy[jy.length - 1], years: jy, ms: 1100 };
+      // Everyone: every stop of every line; play moves a decade at a time
+      OV.stops = ALL_ERAS.filter((e) => BRANCH_META[e.branch] && Number.isFinite(e.lat) && Number.isFinite(e.lng));
+      const lo = Math.min(...OV.stops.map((e) => e.s)), hi = Math.max(...OV.stops.map((e) => e.e));
+      const ey = [lo]; for (let y = Math.ceil((lo + 1) / 10) * 10; y < hi; y += 10) ey.push(y); ey.push(hi);
+      OV.rng.everyone = { min: lo, max: hi, years: ey, ms: 420 };
+      ovRange();
       return OV.chains;
     }
 
-    function ovOpenBranch(b) { state.branchExplicit = true; buildBranchExperience(b); syncWheelLink(); }
+    function ovRange() { const r = OV.rng[OV.mode]; OV.min = r.min; OV.max = r.max; OV.years = r.years; }
+    function ovOpenBranch(b) { state.branchExplicit = true; buildBranchExperience(b); syncWheelLink(); ovLink(); }
+    // Keeps the page address in step, so a copied link opens the same view.
+    function ovLink() {
+      try {
+        const q = new URLSearchParams(window.location.search);
+        q.set('branch', state.overview ? 'all' : state.branch);
+        if (state.overview && OV.mode === 'everyone') q.set('show', 'everyone'); else q.delete('show');
+        window.history.replaceState(null, '', window.location.pathname + '?' + q.toString());
+      } catch (e) {}
+    }
+
+    // Everyone: one dot for each place any line of the family lived. Filled while they live there, a ring afterwards.
+    function ovDrawEveryone(year) {
+      const seen = OV.stops.filter((e) => e.s <= year);
+      const draw = (e, here) => {
+        const col = BRANCH_META[e.branch].color;
+        const m = L.circleMarker([e.lat, e.lng], here
+          ? { radius: 6.5, color: '#fff', weight: 1.5, fillColor: col, fillOpacity: 0.95 }
+          : { radius: 4.5, color: col, weight: 1.8, opacity: 0.75, fillColor: '#fff', fillOpacity: 0.55 });
+        m.bindTooltip(`${ovName(e.branch)}: ${ovShort(e.loc)}, ${e.era}`, { direction: 'top', offset: [0, -6] });
+        m.on('click', () => {
+          const box = document.createElement('div');
+          box.style.cssText = 'font:400 13px/1.45 Inter,system-ui,sans-serif;color:#1E2421;min-width:190px;max-width:240px';
+          box.innerHTML = `<div style="font:600 10.5px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:${col}">${ovName(e.branch)} &middot; ${escAttr(e.era)}</div>
+            <div style="margin-top:3px;font:700 15px/1.3 'Playfair Display',Georgia,serif">${escAttr(e.loc)}</div>
+            <div style="margin-top:4px;color:#545E58">${escAttr(String(e.lines || '').split(';').map((x) => x.trim()).filter(Boolean).join(', '))}</div>
+            <button type="button" style="margin-top:9px;padding:6px 11px;border:0;border-radius:999px;background:${col};color:#fff;font:600 12px Inter,system-ui,sans-serif;cursor:pointer">Open the ${ovName(e.branch)} branch &rarr;</button>`;
+          box.querySelector('button').addEventListener('click', () => { map.closePopup(); ovOpenBranch(e.branch); });
+          L.popup({ offset: [0, -4] }).setLatLng([e.lat, e.lng]).setContent(box).openOn(map);
+        });
+        m.addTo(OV.layer);
+      };
+      seen.filter((e) => e.e < year).forEach((e) => draw(e, false));
+      seen.filter((e) => e.e >= year).forEach((e) => draw(e, true));
+      OV.heads = [];
+      const n = document.getElementById('ov-count');
+      if (n) { const here = seen.filter((e) => e.e >= year).length; n.textContent = `${here} ${here === 1 ? 'place' : 'places'} lived in, ${seen.length - here} left behind`; }
+    }
 
     function ovDraw(year) {
       OV.year = year;
       OV.layer.clearLayers();
+      const yr0 = document.getElementById('ov-year'), sl0 = document.getElementById('ov-slider');
+      if (OV.mode === 'everyone') {
+        ovDrawEveryone(year); ovLabels();
+        if (yr0) yr0.textContent = String(year);
+        if (sl0 && Number(sl0.value) !== year) sl0.value = year;
+        return;
+      }
       const heads = [];
       ovChains().forEach((c) => {
         const col = BRANCH_META[c.b].color;
@@ -93,32 +144,72 @@
       let k = OV.year >= OV.max ? 0 : Math.max(0, OV.years.findIndex((y) => y > OV.year));
       const b = document.getElementById('ov-play'); b.textContent = '❚❚'; b.setAttribute('aria-label', 'Pause');
       ovDraw(OV.years[k]);
-      OV.timer = setInterval(() => { k++; if (k >= OV.years.length) { ovStop(); return; } ovDraw(OV.years[k]); }, 1100);
+      OV.timer = setInterval(() => { k++; if (k >= OV.years.length) { ovStop(); return; } ovDraw(OV.years[k]); }, OV.rng[OV.mode].ms);
     }
 
     function ovPanelHtml() {
+      const every = OV.mode === 'everyone';
+      const seg = (m, label) => `<button type="button" data-ov-mode="${m}" aria-pressed="${OV.mode === m}" style="flex:1;height:30px;border:0;border-radius:999px;cursor:pointer;font:600 12.5px Inter,system-ui,sans-serif;${OV.mode === m ? 'background:#1E2421;color:#fff' : 'background:transparent;color:#57605B'}">${label}</button>`;
+      const chip = (z, label) => `<button type="button" data-ov-zoom="${z}" style="padding:5px 11px;border:1px solid #DDD6C8;border-radius:999px;background:#fff;color:#1E2421;font:500 12px Inter,system-ui,sans-serif;cursor:pointer">${label}</button>`;
       const cards = ovChains().map((c) => {
+        const mine = OV.stops.filter((e) => e.branch === c.b);
         const first = ALL_ERAS[c.route[0].g], last = ALL_ERAS[c.route[c.route.length - 1].g];
         const others = BRANCH_META[c.b].lineFilters.filter((f) => f.key !== OV_TRUNK[c.b] && f.key !== 'ALL').map((f) => f.label);
         return `<button type="button" data-ov-branch="${c.b}" class="w-full text-left bg-white border border-hairline rounded-xl p-4 hover:border-ink transition" style="border-left:6px solid ${BRANCH_META[c.b].color}">
             <div style="font:700 19px 'Playfair Display',Georgia,serif;color:#1E2421">${ovName(c.b)}</div>
-            <div style="margin-top:4px;font:500 13.5px/1.45 Inter,system-ui,sans-serif;color:#1E2421">${escAttr(ovShort(first.loc))}, ${c.route[0].y} &rarr; ${escAttr(ovShort(last.loc))}, ${c.route[c.route.length - 1].y}</div>
-            ${others.length ? `<div style="margin-top:6px;font:400 12.5px/1.45 Inter,system-ui,sans-serif;color:#545E58">Also in this branch: ${others.map(escAttr).join(', ')}</div>` : ''}
+            <div style="margin-top:4px;font:500 13.5px/1.45 Inter,system-ui,sans-serif;color:#1E2421">${every ? `${mine.length} places, ${Math.min(...mine.map((e) => e.s))}–${Math.max(...mine.map((e) => e.e))}` : `${escAttr(ovShort(first.loc))}, ${c.route[0].y} &rarr; ${escAttr(ovShort(last.loc))}, ${c.route[c.route.length - 1].y}`}</div>
+            ${every ? `<div style="margin-top:6px;font:400 12.5px/1.45 Inter,system-ui,sans-serif;color:#545E58">Lines: ${BRANCH_META[c.b].lineFilters.filter((f) => f.key !== 'ALL').map((f) => escAttr(f.label)).join(', ')}</div>` : others.length ? `<div style="margin-top:6px;font:400 12.5px/1.45 Inter,system-ui,sans-serif;color:#545E58">Also in this branch: ${others.map(escAttr).join(', ')}</div>` : ''}
             <div style="margin-top:10px;font:600 13px Inter,system-ui,sans-serif;color:${BRANCH_META[c.b].color}">Open the ${ovName(c.b)} branch &rarr;</div>
           </button>`;
       }).join('');
-      return `<div class="bg-parchmentDark/70 border border-hairline rounded-xl p-4">
+      const note = every ? 'A filled dot is a place the family was living in that year. A ring is a place they had already left. Tap a dot to see who lived there.'
+        : 'Short moves between neighbouring places are shown as one stop here. Each branch\'s own map shows every move.';
+      const intro = every ? 'Every place any line of the family lived, all four branches together. Dots fill in as families arrive and turn to rings when they move on. Press play to watch five centuries go by.'
+        : 'Four families, four starting points in northern Europe, four roads across America. Each coloured path follows the family the branch is named for. Press play to watch them set out in order, or open a branch for its full story.';
+      return `<div role="group" aria-label="What the map shows" style="display:flex;gap:4px;padding:4px;border:1px solid #DDD6C8;border-radius:999px;background:#F3EFE6">${seg('journeys', 'Journeys')}${seg('everyone', 'Everyone')}</div>
+        <div class="bg-parchmentDark/70 border border-hairline rounded-xl p-4">
           <div style="font:600 11px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#545E58">${OV.min}–${OV.max}</div>
-          <h2 style="margin:4px 0 8px;font:700 24px/1.2 'Playfair Display',Georgia,serif;color:#1E2421;display:flex;align-items:center;gap:8px">All four branches <button type="button" id="ov-info" aria-label="About this map" aria-expanded="false" title="Short moves between neighbouring places are shown as one stop here. Each branch's own map shows every move." style="width:20px;height:20px;flex:none;border:1px solid #B9B2A3;border-radius:999px;background:transparent;color:#545E58;font:italic 600 12px Georgia,serif;line-height:1;cursor:pointer;padding:0">i</button></h2>
-          <p style="margin:0;font:400 14.5px/1.55 Inter,system-ui,sans-serif;color:#1E2421">Four families, four starting points in northern Europe, four roads across America. Each coloured path follows the family the branch is named for. Press play to watch them set out in order, or open a branch for its full story.</p>
-          <p id="ov-info-text" hidden style="margin:8px 0 0;font:400 12.5px/1.5 Inter,system-ui,sans-serif;color:#545E58">Short moves between neighbouring places are shown as one stop here. Each branch's own map shows every move.</p>
+          <h2 style="margin:4px 0 8px;font:700 24px/1.2 'Playfair Display',Georgia,serif;color:#1E2421;display:flex;align-items:center;gap:8px">All four branches <button type="button" id="ov-info" aria-label="About this map" aria-expanded="false" title="${escAttr(note)}" style="width:20px;height:20px;flex:none;border:1px solid #B9B2A3;border-radius:999px;background:transparent;color:#545E58;font:italic 600 12px Georgia,serif;line-height:1;cursor:pointer;padding:0">i</button></h2>
+          <p style="margin:0;font:400 14.5px/1.55 Inter,system-ui,sans-serif;color:#1E2421">${intro}</p>
+          ${every ? `<div id="ov-count" style="margin-top:10px;font:600 12.5px Inter,system-ui,sans-serif;color:#1E2421"></div>
+          <div style="margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px"><span style="font:500 12px Inter,system-ui,sans-serif;color:#545E58">Zoom to</span>${chip('all', 'Whole map')}${chip('midwest', 'Midwest')}${chip('europe', 'Europe')}</div>` : ''}
+          <p id="ov-info-text" hidden style="margin:8px 0 0;font:400 12.5px/1.5 Inter,system-ui,sans-serif;color:#545E58">${note}</p>
         </div>${cards}`;
     }
 
-    function ovEnter() {
+    function ovPanelRender() {
+      const panel = document.getElementById('ov-panel');
+      panel.innerHTML = ovPanelHtml(); panel.scrollTop = 0;
+      document.getElementById('ov-info').addEventListener('click', (ev) => { const t = document.getElementById('ov-info-text'); t.hidden = !t.hidden; ev.currentTarget.setAttribute('aria-expanded', String(!t.hidden)); });
+      panel.querySelectorAll('[data-ov-branch]').forEach((b) => b.addEventListener('click', () => ovOpenBranch(b.dataset.ovBranch)));
+      panel.querySelectorAll('[data-ov-mode]').forEach((b) => b.addEventListener('click', () => ovSetMode(b.dataset.ovMode)));
+      panel.querySelectorAll('[data-ov-zoom]').forEach((b) => b.addEventListener('click', () => ovFit(b.dataset.ovZoom)));
+    }
+    function ovFit(what) {
+      let pts;
+      if (OV.mode === 'everyone') {
+        const all = OV.stops;
+        const pick = what === 'midwest' ? all.filter((e) => e.lng > -105 && e.lng < -82 && e.lat > 38 && e.lat < 50)
+          : what === 'europe' ? all.filter((e) => e.lng > -12) : all;
+        pts = pick.map((e) => [e.lat, e.lng]);
+      } else { pts = []; OV.chains.forEach((c) => c.route.forEach((st) => pts.push([ALL_ERAS[st.g].lat, ALL_ERAS[st.g].lng]))); }
+      const wide = OV.mode === 'journeys' && !OV.phone;   // journey labels need room to the right of the last dot
+      map.fitBounds(L.latLngBounds(pts), OV.phone ? { paddingTopLeft: [14, 34], paddingBottomRight: [22, 84] } : { paddingTopLeft: [30, 40], paddingBottomRight: [wide ? 150 : 30, 90] });
+    }
+    function ovSetMode(m) {
+      if (!OV.rng[m] || m === OV.mode && document.getElementById('ov-info')) return;
+      ovStop(); map.closePopup();
+      OV.mode = m; ovRange();
+      ovPanelRender();
+      const sl = document.getElementById('ov-slider'); if (sl) { sl.min = OV.min; sl.max = OV.max; sl.value = OV.max; }
+      ovFit('all'); ovDraw(OV.max); ovLink();
+    }
+
+    function ovEnter(mode) {
       if (state.overview || state.view !== 'storymap') return;
       stopTimeline();
       ovChains();
+      OV.mode = mode === 'everyone' ? 'everyone' : 'journeys'; ovRange();
       OV.prevLayout = state.mapLayout;
       if (state.mapLayout !== 'full') setMapLayout('full');
       state.overview = true;
@@ -132,9 +223,7 @@
       [...aside.children].forEach((ch) => { if (ch !== panel) { ch.dataset.ovHid = ch.classList.contains('hidden') ? '1' : '0'; ch.classList.add('hidden'); } });
       OV.phone = window.innerWidth < 1024;
       if (OV.phone) aside.style.height = '36vh';   // on a phone the map is the point of this view, so it gets the larger share
-      panel.innerHTML = ovPanelHtml(); panel.classList.remove('hidden'); panel.scrollTop = 0;
-      document.getElementById('ov-info').addEventListener('click', (ev) => { const t = document.getElementById('ov-info-text'); t.hidden = !t.hidden; ev.currentTarget.setAttribute('aria-expanded', String(!t.hidden)); });
-      panel.querySelectorAll('[data-ov-branch]').forEach((b) => b.addEventListener('click', () => ovOpenBranch(b.dataset.ovBranch)));
+      panel.classList.remove('hidden'); ovPanelRender();
 
       const stage = document.getElementById('map-stage');
       OV.bar = document.getElementById('play-pause-btn').closest('.absolute'); OV.bar.dataset.ovHid = '1'; OV.bar.style.display = 'none';
@@ -149,14 +238,13 @@
       document.getElementById('ov-slider').addEventListener('input', (ev) => { ovStop(); ovDraw(Number(ev.target.value)); });
 
       paintBranchTabs(); paintHeaderBadge();
-      const pts = []; OV.chains.forEach((c) => c.route.forEach((st) => pts.push([ALL_ERAS[st.g].lat, ALL_ERAS[st.g].lng])));
-      setTimeout(() => { map.invalidateSize(); map.fitBounds(L.latLngBounds(pts), OV.phone ? { paddingTopLeft: [14, 34], paddingBottomRight: [22, 84] } : { paddingTopLeft: [30, 40], paddingBottomRight: [150, 90] }); ovDraw(OV.max); }, 120);
+      setTimeout(() => { map.invalidateSize(); ovFit('all'); ovDraw(OV.max); ovLink(); }, 120);
     }
 
     // Puts the page back as it was. Whoever calls this then draws a branch.
     function ovTeardown() {
       if (!state.overview) return;
-      ovStop();
+      ovStop(); map.closePopup();
       state.overview = false;
       map.off('zoomend moveend', ovLabels);
       if (OV.layer) { map.removeLayer(OV.layer); map.removeLayer(OV.labels); OV.layer = OV.labels = null; }
@@ -171,10 +259,10 @@
       if (OV.prevLayout && OV.prevLayout !== state.mapLayout) setMapLayout(OV.prevLayout);
       paintBranchTabs(); paintHeaderBadge();
     }
-    function ovToggle() { if (state.overview) { ovTeardown(); buildBranchExperience(state.branch); } else ovEnter(); }
+    function ovToggle() { if (state.overview) { ovTeardown(); buildBranchExperience(state.branch); ovLink(); } else ovEnter(); }
 
     try {
       paintBranchTabs();   // the All pill is on the map view too
-      if ((new URLSearchParams(location.search).get('branch') || '').toLowerCase() === 'all') setTimeout(() => { if (state.view === 'storymap') ovEnter(); }, 900);
+      if ((new URLSearchParams(location.search).get('branch') || '').toLowerCase() === 'all') setTimeout(() => { if (state.view === 'storymap') ovEnter(new URLSearchParams(location.search).get('show')); }, 900);
     } catch (e) {}
   </script>
