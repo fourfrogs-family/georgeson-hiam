@@ -1169,18 +1169,18 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       el.getBoundingClientRect();   // start from the spine
       el.classList.add('fly'); el.style.transform = '';
       setTimeout(function () { if (el.isConnected) { el.classList.add('opened'); el.classList.remove('closedbk'); } }, 450);
-      var R0 = 1250, GAPR = 110;
+      var R0 = 1250, GAPR = 85, NRIFF = 10;   // ten pages riffle over (owner, 3 Dec: "a little bit more")
       setTimeout(function () {
         if (!el.isConnected) return;
-        for (var q = 0; q < 6; q++) (function (q) {
+        for (var q = 0; q < NRIFF; q++) (function (q) {
           var sh = document.createElement('div'); sh.className = 'pgturn fwd riff' + (phone ? ' full' : ''); sh.setAttribute('aria-hidden', 'true');
           sh.style.transitionDelay = (q * GAPR / 1000) + 's, ' + (q * GAPR / 1000 + 0.42) + 's'; el.appendChild(sh);
           sh.getBoundingClientRect(); sh.classList.add('go');
           setTimeout(function () { sh.remove(); }, q * GAPR + 700);
         })(q);
       }, R0);
-      setTimeout(function () { el.classList.remove('riffling'); var c = el.querySelector('.cover'); if (c) c.classList.add('gone'); }, R0 + 5 * GAPR + 380);
-      setTimeout(function () { var c = el.querySelector('.cover'); if (c) c.remove(); }, R0 + 5 * GAPR + 900);
+      setTimeout(function () { el.classList.remove('riffling'); var c = el.querySelector('.cover'); if (c) c.classList.add('gone'); }, R0 + (NRIFF - 1) * GAPR + 380);
+      setTimeout(function () { var c = el.querySelector('.cover'); if (c) c.remove(); }, R0 + (NRIFF - 1) * GAPR + 900);
     }
     if (!quiet) el.querySelector('h3').focus({ preventScroll: true });
   }
