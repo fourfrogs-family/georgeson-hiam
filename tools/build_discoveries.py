@@ -380,12 +380,66 @@ def load_stories(path):
     return out, missing
 
 
+# ---- Countries: educated guesses for people the Wheel has no country for -----
+
+EUROPE_WORDS = [('Norway', ['Norway', 'Vestland', 'Luster', 'Buskerud', 'Hallingdal']), ('England', ['England', 'Essex', 'Oxfordshire']),
+                ('Denmark', ['Denmark', 'Lolland', 'Falster']), ('Sweden', ['Sweden', 'Värmland']),
+                ('Germany', ['Germany', 'Prussia', 'Brandenburg']), ('Ireland', ['Ireland'])]
+
+
+def guess_countries(anc):
+    """Give a country to people the Wheel leaves as Unknown, from their own family, and say why.
+
+    The owner allows educated guesses when they are labelled. Rules, applied over and over until nothing changes:
+      1. they died in a place in Europe, so they lived there;
+      2. their husband or wife and their child have the same country;
+      3. their child's country is in Europe (the child was born there, so the parent lived there);
+      4. both their parents have the same country.
+    A child in the United States proves nothing about an immigrant parent, so that alone is never used.
+    Returns {person ID: (country, reason)}.
+    """
+    by = dict((int(a['ahn']), a) for a in anc.values())
+    known = {}
+    for n, a in by.items():
+        c = a.get('country') or ''
+        if c and c != 'Unknown':
+            known[n] = c
+    guess = {}
+    europe = set(k for k, _ in EUROPE_WORDS) | {'Czech Republic/Bohemia/Moravia', 'Russia/Volga'}
+    changed = True
+    while changed:
+        changed = False
+        for n, a in sorted(by.items()):
+            if n in known or a.get('private'):
+                continue
+            c = lambda m: known.get(m)
+            spouse, child, pa, ma = (n + 1 if n % 2 == 0 else n - 1), n // 2, 2 * n, 2 * n + 1
+            got = None
+            death = a.get('deathPlace') or ''
+            for country, words in EUROPE_WORDS:
+                if any(w in death for w in words):
+                    got = (country, 'died there')
+                    break
+            if not got and c(spouse) and c(spouse) == c(child):
+                got = (c(child), 'the same as their husband or wife and their child')
+            if not got and c(child) in europe:
+                got = (c(child), 'their child was born there')
+            if not got and c(pa) and c(pa) == c(ma):
+                got = (c(pa), 'the same as both parents')
+            if got:
+                known[n] = got[0]
+                guess[a.get('pid')] = got
+                changed = True
+    return guess
+
+
 def main():
     dry = '--dry-run' in sys.argv
     this_year = datetime.date.today().year
-    people, seen, skipped_living, bad_dates, private = [], set(), [], [], 0
+    people, seen, skipped_living, bad_dates, private, guessed, still = [], set(), [], [], 0, [], []
     anc = load_ancestors('wheel.html')
     chain = chain_ratings(anc)
+    cguess = guess_countries(anc)
     for a in anc.values():
         if a.get('private'):
             private += 1
@@ -413,6 +467,12 @@ def main():
         p = {'id': pid, 'n': a['name'], 'f': given[0] if given else '', 's': a.get('sex') or '',
              'br': branch, 'g': a.get('gen'), 'c': '' if country == 'Unknown' else country,
              'u': RANK_WORD[chain[pid]]}
+        if not p['c'] and pid in cguess:
+            p['c'] = cguess[pid][0]
+            p['cg'] = 1
+            guessed.append('%s %s: %s (%s)' % (pid, a['name'], cguess[pid][0], cguess[pid][1]))
+        elif not p['c']:
+            still.append('%s %s' % (pid, a['name']))
         if b:
             p['b'] = b
         if d:
@@ -431,6 +491,10 @@ def main():
         sum(1 for p in people if 'b' in p and 'd' in p)))
     print('Place in the tree: proven %d, probable %d, unproven %d' % tuple(
         sum(1 for p in people if p['u'] == w) for w in RANK_WORD))
+    print('Countries guessed from the family: %d' % len(guessed))
+    for line in guessed:
+        print('  ' + line)
+    print('Still no country: %d: %s' % (len(still), '; '.join(still)))
     stories, missing = load_stories('storymap.html')
     print('Family stories written: %d (%d with a picture)' % (len(stories), sum(1 for z in stories if 'f' in z)))
     for line in missing:
