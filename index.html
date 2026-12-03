@@ -183,6 +183,39 @@
 }
 @media (max-width: 520px) { .site-home { padding:0 !important; width:38px !important; } .site-home::after { content:none; } }
 </style>
+<style id="home-slim-css">
+/* Slimmer home page (owner's choice, 3 Dec 2026): one column width for every section, and small cards for Wheel, StoryMap and Timeline. */
+.wrap { max-width: 880px; }
+header.top { padding: 30px 0 16px !important; }
+header.top .stripe { margin-bottom: 14px; }
+header.top h1 { font-size: clamp(1.8rem, 4.4vw, 2.5rem); margin-bottom: 8px; }
+header.top .lede { font-size: 1rem; }
+#otd, #add-to, #whats-new { max-width: none; }
+#otd { margin-bottom: 14px; }
+.cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 0 0 14px; }
+.card { padding: 14px 16px 14px; border-radius: 14px; }
+.card svg { height: 70px; margin-bottom: 10px; }
+.card .eyebrow { font-size: .62rem; }
+.card h2 { font-size: 1.2rem; margin: 3px 0 4px; }
+.card p { font-size: .86rem; line-height: 1.4; margin: 0 0 8px; }
+.card .go { font-size: .84rem; }
+#disc { margin-bottom: 14px; border-radius: 14px; }
+.disc-fact { padding: 18px 22px !important; } .disc-body { padding: 18px 22px !important; }
+#disc h2 { font-size: 1.3rem; } #disc p { font-size: .9rem; margin-bottom: 12px; }
+#add-to { margin-top: 0; padding: 18px 22px; border-radius: 14px; }
+#add-to h2 { font-size: 20px; } #add-to p { font-size: 14.5px; margin-bottom: 12px; }
+#whats-new { margin-top: 30px; padding-top: 22px; }
+#whats-new h2 { font-size: 22px; }
+@media (max-width: 640px) {
+  .cards { gap: 8px; }
+  .card { padding: 10px 8px 10px; text-align: center; }
+  .card svg { height: 46px; margin-bottom: 6px; }
+  .card .eyebrow, .card p { display: none; }
+  .card h2 { font-size: .98rem; margin: 0 0 2px; }
+  .card h2::first-line { }
+  .card .go { font-size: 0; } .card .go::after { font-size: .9rem; content: "\2192"; }
+}
+</style>
 </head>
 <body>
 <div class="sitebar">
@@ -225,8 +258,8 @@
           </g>
         </svg>
         <span class="eyebrow">Who they were</span>
-        <h2>The Family Wheel</h2>
-        <p>An interactive fan chart of every known ancestor. Click any name for their page: dates, places, a life map, source records and photos. Switch to the full wheel, spin it, or search by name.</p>
+        <h2>Wheel</h2>
+        <p>Every known ancestor on one fan chart. Tap a name for their page.</p>
         <span class="go">Open the wheel</span>
       </a>
 
@@ -242,8 +275,8 @@
           <g stroke="#fff" stroke-width="2"><circle cx="232" cy="62" r="6" fill="#2E5E4E"/><circle cx="78" cy="74" r="6" fill="#2E5E4E"/><circle cx="248" cy="86" r="6" fill="#8C5A2B"/><circle cx="92" cy="96" r="6" fill="#8C5A2B"/><circle cx="222" cy="84" r="6" fill="#7A3E5C"/><circle cx="60" cy="92" r="6" fill="#7A3E5C"/><circle cx="212" cy="56" r="6" fill="#3B5B8C"/><circle cx="52" cy="66" r="6" fill="#3B5B8C"/></g>
         </svg>
         <span class="eyebrow">How they got here</span>
-        <h2>The StoryMap</h2>
-        <p>The journeys, told place by place on a map: from Danish islands, Norwegian fjords, the Volga steppe, Sweden, Bohemia and Berlin to the American Midwest and beyond. Includes a timeline for each branch.</p>
+        <h2>StoryMap</h2>
+        <p>The journeys, told place by place on a map.</p>
         <span class="go">Open the StoryMap</span>
       </a>
       <a class="card" href="storymap.html?view=timeline">
@@ -257,8 +290,8 @@
           </g>
         </svg>
         <span class="eyebrow">When it happened</span>
-        <h2>The Timeline</h2>
-        <p>Every stop and journey for a branch in date order, set beside what was happening in the world around them: famines, wars, railroads and land rushes.</p>
+        <h2>Timeline</h2>
+        <p>Every stop in date order, beside what the world was doing.</p>
         <span class="go">Open the timeline</span>
       </a>
     </div>
@@ -304,19 +337,12 @@
       <h3>2 December 2026</h3>
       <ul>
         <li>A new picture of <a href="wheel.html?person=P006">Thomas Duane Hiam</a></li>
-        <li>A <a href="calendar.html">Family Calendar</a>: what happened in the family on any day, plus a year-by-year list of 508 events from 1581 to 2020.</li>
         <li>10 new family stories on the StoryMap and Timeline, 68 in all.</li>
         <li>32 more records and photos, including the full Radnice register pages and photos from the trip to the Czech highlands.</li>
-        <li>Sharper scans of the Simmern church records and the 1907 Fargo Forum clipping, and exact dates for all 15 Zimmermann records.</li>
-        <li>Every record now has Zoom in, Source and People buttons, and 15 hard-to-read records have a typed transcript.</li>
-        <li>239 captions rewritten to be shorter and clearer.</li>
       </ul>
       <h3>1 December 2026</h3>
       <ul>
-        <li>Family stories appear on the StoryMap as gold book markers, with a switch to show or hide them.</li>
-        <li>Search finds people by part of a name, and finds events by year.</li>
         <li>20 Zimmermann, Wunder and Schiffner records added.</li>
-        <li>The Wheel, StoryMap and Timeline now share one header and the same controls.</li>
       </ul>
     </div>
   </section>
