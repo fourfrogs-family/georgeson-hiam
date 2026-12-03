@@ -4471,7 +4471,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
     }
 
     function ovStop() {
-      if (OV.timer) { clearInterval(OV.timer); OV.timer = null; }
+      if (OV.timer) { clearTimeout(OV.timer); OV.timer = null; }
       const b = document.getElementById('ov-play'); if (b) { b.textContent = '▶'; b.setAttribute('aria-label', 'Play'); }
     }
     function ovPlay() {
@@ -4483,8 +4483,47 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
         ovFit(OV.fitWhat || 'all');
       }
       const b = document.getElementById('ov-play'); b.textContent = '❚❚'; b.setAttribute('aria-label', 'Pause');
-      ovDraw(OV.years[k]);
-      OV.timer = setInterval(() => { k++; if (k >= OV.years.length) { ovStop(); return; } ovDraw(OV.years[k]); }, OV.ms);
+      // Once nobody on the map is still in Europe, the map glides in to North America (only from the "Whole map" framing).
+      const over = (!OV.fitWhat || OV.fitWhat === 'all') ? ovEuropeOver() : null;
+      if (k === 0 && OV.states) ovFit('all');
+      const closeIn = () => { if (over !== null && !OV.states && OV.years[k] >= over) ovFitStates(); };
+      ovDraw(OV.years[k]); closeIn();
+      const step = () => { OV.timer = setTimeout(() => { k++; if (k >= OV.years.length) { ovStop(); return; } ovDraw(OV.years[k]); closeIn(); step(); }, Math.round(OV.ms / (state.playSpeed || 1))); };
+      step();
+    }
+    // The speed buttons on this bar and on a branch map's bar share one setting, so a choice carries across.
+    function ovSpeedPaint() {
+      const sp = state.playSpeed || 1;
+      document.querySelectorAll('#ov-speed .speed-btn, #play-speed .speed-btn').forEach((b) => {
+        const on = Math.abs(parseFloat(b.dataset.speed) - sp) < 0.01;
+        b.className = 'speed-btn px-2 py-1 rounded-full text-[10px] ' + (on ? 'font-semibold bg-ink text-white' : 'font-medium text-inkMuted');
+        b.setAttribute('aria-pressed', String(on));
+      });
+    }
+    // The year from which nobody on the map is still in Europe: null when the map never was there, or never leaves.
+    function ovEuropeOver() {
+      const east = (lng) => lng > -30;
+      if (OV.mode === 'everyone') {
+        // Everyone: the year the last family line crossed. A home that relatives kept in Europe long afterwards does not hold the map back.
+        const l = ovList(), ys = [];
+        Object.keys(ROUTES).forEach((key) => { if (!l.includes(key.split('|')[0])) return;
+          ROUTES[key].forEach((st) => { const a = ALL_ERAS[st.f], b = ALL_ERAS[st.g]; if (a && b && east(a.lng) && !east(b.lng)) ys.push(st.y); }); });
+        return ys.length ? Math.max(...ys) : null;
+      }
+      const ys = [];
+      ovSelChains().forEach((c) => { if (!c.groups.some((g) => east(g.lng))) return; const am = c.groups.filter((g) => !east(g.lng)); if (am.length) ys.push(Math.min(...am.map((g) => g.y))); });
+      return ys.length ? Math.max(...ys) : null;
+    }
+    function ovFitStates() {
+      const pts = [];
+      if (OV.mode === 'everyone') ovStops().forEach((e) => { if (e.lng <= -30) pts.push([e.lat, e.lng]); });
+      else ovSelChains().forEach((c) => c.route.forEach((st) => { const e = ALL_ERAS[st.g]; if (e.lng <= -30) pts.push([e.lat, e.lng]); }));
+      if (!pts.length) return;
+      const wide = OV.mode === 'journeys' && !OV.phone;
+      const pad = OV.phone ? { paddingTopLeft: [14, 34], paddingBottomRight: [22, 84] } : { paddingTopLeft: [30, 40], paddingBottomRight: [wide ? 150 : 30, 90] };
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (still) map.fitBounds(L.latLngBounds(pts), pad); else map.flyToBounds(L.latLngBounds(pts), Object.assign({ duration: 1.8 }, pad));
+      OV.states = true;
     }
 
     // ---- Written for this family. Another family's site gets its own summary and its own waves. ----
@@ -4567,7 +4606,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
       ovWaveMarks();
     }
     function ovFit(what) {
-      let pts; OV.fitWhat = what;
+      let pts; OV.fitWhat = what; OV.states = false;
       if (OV.mode === 'everyone') {
         const all = ovStops();
         const pick = what === 'midwest' ? all.filter((e) => e.lng > -105 && e.lng < -82 && e.lat > 38 && e.lat < 50)
@@ -4619,10 +4658,13 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
       ctl.style.zIndex = '470';   // stays above the map while a dot's card is open
       ctl.className = 'absolute bottom-3 left-3 right-3 bg-parchment/95 backdrop-blur-md border border-hairline rounded-xl shadow-lg px-3.5 py-2.5 flex items-center gap-3';
       ctl.innerHTML = `<button type="button" id="ov-play" aria-label="Play" style="width:40px;height:40px;flex:none;border:0;border-radius:999px;background:#1E2421;color:#fff;font:600 14px Inter,system-ui,sans-serif;cursor:pointer">▶</button>
+        <div id="ov-speed" class="shrink-0 inline-flex items-center rounded-full border border-hairline bg-parchmentDark p-0.5" role="group" aria-label="Play speed" title="How fast Play runs">${[['0.6', 'Slow'], ['1', 'Medium'], ['1.9', 'Fast']].map(([v, n]) => `<button type="button" data-speed="${v}" aria-pressed="false" class="speed-btn px-2 py-1 rounded-full text-[10px] font-medium text-inkMuted">${n}</button>`).join('')}</div>
         <div style="flex:1;min-width:0"><div id="ov-year" style="font:700 15px 'Playfair Display',Georgia,serif;color:#1E2421;height:20px"></div>
         <input id="ov-slider" type="range" min="${OV.min}" max="${OV.max}" step="1" value="${OV.open}" class="time-slider w-full cursor-pointer" aria-label="Year" /></div>`;
       stage.appendChild(ctl);
       document.getElementById('ov-play').addEventListener('click', ovPlay);
+      document.querySelectorAll('#ov-speed .speed-btn').forEach((btn) => btn.addEventListener('click', () => { state.playSpeed = parseFloat(btn.dataset.speed) || 1; ovSpeedPaint(); }));
+      ovSpeedPaint();
       document.getElementById('ov-slider').addEventListener('input', (ev) => { ovStop(); OV.fresh = false; ovWaveClear(); ovDraw(Number(ev.target.value)); });
 
       paintBranchTabs(); paintHeaderBadge();
