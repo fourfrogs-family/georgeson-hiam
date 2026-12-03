@@ -3,30 +3,65 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Page not found: Georgeson, Rosenow, Hiam &amp; Berg Family Archive</title>
+<title>Page not found</title>
 <meta name="robots" content="noindex" />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
 <style>
-  :root { --parchment:#F9F7F2; --paper:#FFFFFF; --ink:#1E2421; --muted:#57605B; }
+  :root { --parchment:#F9F7F2; --ink:#1E2421; --purple:#351f38; --purple-2:#4d3151; --cream:#f1e7cf; }
   html, body { margin: 0; min-height: 100%; }
-  body { min-height: 100vh; background: var(--parchment); color: var(--ink); font-family: Inter, system-ui, sans-serif;
-         display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; box-sizing: border-box; }
-  h1 { margin: 0 0 10px; font: 700 clamp(2rem, 6vw, 3rem)/1.15 "Playfair Display", Georgia, serif; text-wrap: balance; }
-  p { margin: 0 0 26px; font-size: 17px; color: var(--muted); }
-  a.home { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 12px 26px; border-radius: 999px;
-           border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font: 600 17px/1 Inter, system-ui, sans-serif; text-decoration: none; }
-  a.home:hover, a.home:focus-visible { background: var(--ink); color: #fff; outline: none; }
+  body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: var(--parchment); color: var(--ink); font-family: Inter, system-ui, sans-serif; }
+  main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 32px 24px; box-sizing: border-box; }
+  .scene { width: min(240px, 62vw); height: auto; display: block; overflow: visible; }
+  /* The frog hops on its branch: a crouch, a jump, a landing, then a rest */
+  .frog { transform-box: fill-box; transform-origin: 50% 100%; animation: hop 2.6s ease-in-out infinite; }
+  .shadow { transform-box: fill-box; transform-origin: 50% 50%; animation: shadow 2.6s ease-in-out infinite; }
+  .branch { transform-box: fill-box; transform-origin: 50% 50%; animation: bounce 2.6s ease-in-out infinite; }
+  @keyframes hop {
+    0%, 52%, 100% { transform: translateY(0) scale(1, 1); }
+    8%  { transform: translateY(0) scale(1.08, .9); }
+    22% { transform: translateY(-34px) scale(.96, 1.06); }
+    36% { transform: translateY(0) scale(1.1, .88); }
+    44% { transform: translateY(0) scale(1, 1); }
+  }
+  @keyframes shadow { 0%, 8%, 36%, 100% { transform: scale(1); opacity: .35; } 22% { transform: scale(.6); opacity: .15; } }
+  @keyframes bounce { 0%, 34%, 52%, 100% { transform: translateY(0); } 38% { transform: translateY(3px); } 44% { transform: translateY(-1px); } }
+  @media (prefers-reduced-motion: reduce) { .frog, .shadow, .branch { animation: none; } }
+  h1 { margin: 22px 0 28px; font: 700 clamp(2rem, 6vw, 3rem)/1.15 "Playfair Display", Georgia, serif; text-wrap: balance; }
+  a.home { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 58px; padding: 0 30px 0 24px; border-radius: 16px;
+           background: var(--purple); color: var(--cream); font: 600 18px/1.2 Inter, system-ui, sans-serif; text-decoration: none;
+           box-shadow: 0 6px 0 #1f1121, 0 10px 22px rgba(53,31,56,.22); transition: transform .12s, box-shadow .12s, background .12s; }
+  a.home svg { width: 24px; height: 24px; flex: none; }
+  a.home:hover { background: var(--purple-2); }
+  a.home:active { transform: translateY(4px); box-shadow: 0 2px 0 #1f1121, 0 4px 10px rgba(53,31,56,.2); }
+  a.home:focus-visible { outline: 3px solid #cad942; outline-offset: 4px; }
+  .ff-band { margin-top: 0 !important; }
 </style>
 <script>/* a wrong address can be several folders deep: read brand.css and brand.js from the site's own top folder */(function(){var s=location.pathname.split("/")[1];if(s)document.write('<base href="/'+s+'/">');})();</script>
 <link rel="stylesheet" href="brand.css" />
 <script src="brand.js" defer></script>
 </head>
 <body>
-<h1>This page has hopped away.</h1>
-<p>Georgeson, Rosenow, Hiam &amp; Berg Family Archive</p>
-<a class="home" id="home" href="/">Go to the family home page</a>
+<main>
+  <svg class="scene" viewBox="0 0 200 150" role="img" aria-label="A frog hopping on a branch">
+    <ellipse class="shadow" cx="100" cy="117" rx="26" ry="4" fill="#1E2421" opacity=".35" />
+    <g class="branch">
+      <path d="M10 122 C60 110 130 114 190 122" fill="none" stroke="#8a6a8d" stroke-width="10" stroke-linecap="round" />
+      <path d="M190 122 q22 -12 32 4 q-20 14 -32 -4z" fill="#cad942" transform="translate(-26 -4)" />
+    </g>
+    <g class="frog"><g transform="translate(100 116) scale(1.3) translate(-32 -62)">
+      <ellipse cx="32" cy="40" rx="24" ry="17" fill="#d9982b" />
+      <circle cx="19" cy="22" r="9" fill="#d9982b" /><circle cx="45" cy="22" r="9" fill="#d9982b" />
+      <circle cx="19" cy="21" r="4" fill="#f1e7cf" /><circle cx="45" cy="21" r="4" fill="#f1e7cf" />
+      <circle cx="19" cy="21" r="2" fill="#2a1a2c" /><circle cx="45" cy="21" r="2" fill="#2a1a2c" />
+      <path d="M21 43 Q32 51 43 43" fill="none" stroke="#2a1a2c" stroke-width="2" stroke-linecap="round" />
+      <ellipse cx="17" cy="58" rx="8" ry="4" fill="#b97f21" /><ellipse cx="47" cy="58" rx="8" ry="4" fill="#b97f21" />
+    </g></g>
+  </svg>
+  <h1>This page has hopped away.</h1>
+  <a class="home" id="home" href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>Go to the family home page</a>
+</main>
 <script>
-  // Works at any address: halleyarchives.github.io/familyimages/ (staging) or fourfrogs.family/georgeson-hiam/ (live).
+  // Works at any address: halleyarchives.github.io/familyimages/ (staging) or fourfrogs.family/<family>/ (live).
   var seg = location.pathname.split("/")[1];
   if (seg) {
     var base = "/" + seg + "/";
