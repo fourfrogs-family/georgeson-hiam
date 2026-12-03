@@ -109,9 +109,9 @@
       }).join('');
       return `<div class="bg-parchmentDark/70 border border-hairline rounded-xl p-4">
           <div style="font:600 11px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#545E58">${OV.min}–${OV.max}</div>
-          <h2 style="margin:4px 0 8px;font:700 24px/1.2 'Playfair Display',Georgia,serif;color:#1E2421">All four branches</h2>
+          <h2 style="margin:4px 0 8px;font:700 24px/1.2 'Playfair Display',Georgia,serif;color:#1E2421;display:flex;align-items:center;gap:8px">All four branches <button type="button" id="ov-info" aria-label="About this map" aria-expanded="false" title="Short moves between neighbouring places are shown as one stop here. Each branch's own map shows every move." style="width:20px;height:20px;flex:none;border:1px solid #B9B2A3;border-radius:999px;background:transparent;color:#545E58;font:italic 600 12px Georgia,serif;line-height:1;cursor:pointer;padding:0">i</button></h2>
           <p style="margin:0;font:400 14.5px/1.55 Inter,system-ui,sans-serif;color:#1E2421">Four families, four starting points in northern Europe, four roads across America. Each coloured path follows the family the branch is named for. Press play to watch them set out in order, or open a branch for its full story.</p>
-          <p style="margin:8px 0 0;font:400 12.5px/1.5 Inter,system-ui,sans-serif;color:#545E58">Short moves between neighbouring places are shown as one stop here. Each branch's own map shows every move.</p>
+          <p id="ov-info-text" hidden style="margin:8px 0 0;font:400 12.5px/1.5 Inter,system-ui,sans-serif;color:#545E58">Short moves between neighbouring places are shown as one stop here. Each branch's own map shows every move.</p>
         </div>${cards}`;
     }
 
@@ -133,6 +133,7 @@
       OV.phone = window.innerWidth < 1024;
       if (OV.phone) aside.style.height = '36vh';   // on a phone the map is the point of this view, so it gets the larger share
       panel.innerHTML = ovPanelHtml(); panel.classList.remove('hidden'); panel.scrollTop = 0;
+      document.getElementById('ov-info').addEventListener('click', (ev) => { const t = document.getElementById('ov-info-text'); t.hidden = !t.hidden; ev.currentTarget.setAttribute('aria-expanded', String(!t.hidden)); });
       panel.querySelectorAll('[data-ov-branch]').forEach((b) => b.addEventListener('click', () => ovOpenBranch(b.dataset.ovBranch)));
 
       const stage = document.getElementById('map-stage');
