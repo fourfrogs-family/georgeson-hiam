@@ -176,6 +176,7 @@
   /* The chart names sit in one row with an arrow at each end (owner: no scrolling down to change chart). */
   .chooserrow { display:flex; align-items:center; gap:8px; margin:0 0 14px; }
   .chooser { display:flex; flex-wrap:wrap; gap:8px; flex:0 1 auto; min-width:0; }
+  @media (min-width:641px) { .chooser { gap:6px; } .chooser .chip { padding-left:10px; padding-right:10px; } }   /* seven charts fit on one row on a computer (3 Dec) */
   .charrow { flex:none; width:40px; height:40px; border:1px solid var(--hair); border-radius:999px; background:#fff; font:600 20px/1 Inter,sans-serif; color:var(--ink); cursor:pointer; padding:0 0 3px; }
   .charrow:hover { border-color:var(--ink); }
   /* By the numbers starts high on the page so the chart itself shows without scrolling. */
@@ -637,6 +638,51 @@
 /* "Put it back on the shelf" stays whole and still while a page turns: it sits above the turning sheet and does not fade. */
 .openbook .bar2 { position:relative; z-index:5; }
 .openbook.turning > .bar2 { animation:none; }
+
+/* The open book has a block of pages under it, edge by edge, on both sides and along the bottom, with the cover board showing at the very edge,
+   and its paper is warm cream that darkens a little towards the spine, like a real book (owner, 3 Dec: "looks like a leaflet"). Kept quiet so the text stays easy to read. */
+#bookstage .openbook { background-color:#FFFCF4; background-repeat:no-repeat; background-size:100% 100%;
+  background-image:linear-gradient(90deg, #F3EBD9 0, #FFFCF4 7%, #FFFCF4 41%, #F1E8D4 48.6%, #E2D5BA 50%, #F1E8D4 51.4%, #FFFCF4 59%, #FFFCF4 93%, #F3EBD9 100%);
+  box-shadow:1px 1px 0 #CDBFA2,
+    -1px 1px 0 #CDBFA2,
+    2px 2px 0 #F6EFE0,
+    -2px 2px 0 #F6EFE0,
+    3px 3px 0 #CDBFA2,
+    -3px 3px 0 #CDBFA2,
+    4px 4px 0 #F6EFE0,
+    -4px 4px 0 #F6EFE0,
+    5px 5px 0 #CDBFA2,
+    -5px 5px 0 #CDBFA2,
+    6px 6px 0 #F6EFE0,
+    -6px 6px 0 #F6EFE0,
+    7px 7px 0 #CDBFA2,
+    -7px 7px 0 #CDBFA2,
+    8px 8px 0 #F6EFE0,
+    -8px 8px 0 #F6EFE0,
+    9px 9px 0 #CDBFA2,
+    -9px 9px 0 #CDBFA2,
+    10px 10px 0 #F6EFE0,
+    -10px 10px 0 #F6EFE0,
+    11px 11px 0 #CDBFA2,
+    -11px 11px 0 #CDBFA2,
+    12px 12px 0 #F6EFE0,
+    -12px 12px 0 #F6EFE0,
+    14px 14px 0 #6B5238,
+    -14px 14px 0 #6B5238,
+    15px 15px 0 #4E3B28,
+    -15px 15px 0 #4E3B28,
+    0 30px 60px -16px rgba(0,0,0,.7); }
+.openbook::before { background:#D8CBB0; box-shadow:none; }
+.openbook p { color:#2B241B; }
+@media (min-width:641px) {
+  /* let the page block and the shadow show outside the book while it opens (the old clip cut them off) */
+  #bookstage .openbook { clip-path:inset(-40px -40px -80px -40px round 8px); }
+  #bookstage .openbook.closedbk { clip-path:inset(-40px -40px -80px 50% round 8px); }
+}
+@media (max-width:640px) {
+  #bookstage .openbook { background-image:linear-gradient(90deg, #F3EBD9 0, #FFFCF4 6%, #FFFCF4 94%, #F3EBD9 100%); }
+  #bookstage .openbook > .bar2 { background:#FFFCF4; }
+}
 </style>
 <style id="site-home-css">
 /* One round button at the far right of every header: Home on every page, Discoveries on the home page.
@@ -1860,9 +1906,10 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     requestAnimationFrame(function () { requestAnimationFrame(function () { box.querySelectorAll('.strip').forEach(function (st) { st.style.transform = 'translateY(-' + st.getAttribute('data-to') + 'em)'; }); }); });
   }
   /* One chart at a time, chosen from a row of names, so the page does not have to be scrolled. */
-  var CHARTS = [['alive', 'Who was alive when', function (P) { return aliveSection(P); }], ['age', 'At your age', function (P) { return ageSection(P); }],
+  /* "Who was alive when" and "Names" were cut on 3 Dec (owner): the Wheel's "Could have met" and "Name river" tell the same. */
+  var CHARTS = [['age', 'At your age', function (P) { return ageSection(P); }],
     ['cards', 'Branch trading cards', function () { return tradingCards(); }], ['miles', 'Miles travelled', function () { return milesSection(); }],
-    ['river', 'Name river', function (P) { return nameRiver(P); }], ['ladder', 'Generation ladder', function (P) { return ladder(P); }], ['names', 'Names', function (P) { return nameBubbles(P); }],
+    ['river', 'Name river', function (P) { return nameRiver(P); }], ['ladder', 'Generation ladder', function (P) { return ladder(P); }],
     ['seasons', 'Birthdays and weddings', function () { return seasons(); }], ['countries', 'Countries', function (P) { return countryBar(P); }]];
   function showChart(keepPlace) {
     toggleAlive(false); if (typeof toggleMiles === 'function') toggleMiles(false);
@@ -2310,7 +2357,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     document.getElementById('pills').innerHTML = h;
   }
   function shareLink(kind, id) { return 'discoveries.html?view=' + (kind === 'book' ? 'stories&book=' : 'crossings&boat=') + encodeURIComponent(id); }
-  function url() { var q = []; if (state.view !== 'cards') q.push('view=' + state.view); if (state.branch !== 'all') q.push('branch=' + state.branch); if (state.view === 'numbers' && state.chart && state.chart !== 'alive') q.push('chart=' + state.chart); return 'discoveries.html' + (q.length ? '?' + q.join('&') : ''); }
+  function url() { var q = []; if (state.view !== 'cards') q.push('view=' + state.view); if (state.branch !== 'all') q.push('branch=' + state.branch); if (state.view === 'numbers' && state.chart && state.chart !== 'age') q.push('chart=' + state.chart); return 'discoveries.html' + (q.length ? '?' + q.join('&') : ''); }
   function show() {
     var inside = state.view !== 'cards';
     Object.keys(VIEWS).concat('cards').forEach(function (v) { document.getElementById('view-' + v).hidden = v !== state.view; });
@@ -2326,7 +2373,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     var q = new URLSearchParams(location.search), v = q.get('view'), b = q.get('branch');
     state.view = VIEWS[v] ? v : 'cards';
     state.branch = 'all'; (b || '').split(',').forEach(function (k) { if (BRNAME[k]) toggleBranch(k); });
-    state.chart = q.get('chart') || state.chart || 'alive';
+    state.chart = q.get('chart') || state.chart || 'age';
     state.book = q.get('book') !== null && q.get('book') !== '' ? +q.get('book') : null;
     state.boat = q.get('boat') || null;
   }
