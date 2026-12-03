@@ -63,7 +63,7 @@
   .maths p { margin:0; padding:14px 16px; border-radius:14px; background:var(--ink); color:#F5F0E4; font:400 15px/1.5 Inter,sans-serif; }
   .maths p b { font:700 22px/1 'Playfair Display',Georgia,serif; color:#fff; font-variant-numeric:tabular-nums; }
   .maths p a { color:#fff; }
-  .factcard { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:10px 22px; margin:0 0 22px; padding:18px 22px; border-radius:18px; background:var(--ink); color:#F5F0E4; }
+  .factcard { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:10px 22px; margin:0 0 14px; padding:12px 22px; border-radius:18px; background:var(--ink); color:#F5F0E4; }
   .factcard .num { text-align:center; min-width:150px; }
   .factcard .num small { display:block; font:600 11px/1 Inter,sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#B9C2BD; margin-bottom:4px; }
   .slot { display:inline-flex; font:700 68px/1 'Playfair Display',Georgia,serif; color:#fff; font-variant-numeric:tabular-nums lining-nums; }
@@ -76,9 +76,34 @@
   .factcard a { color:#fff; font-weight:600; }
   .factcard .btn { margin-top:0; background:transparent; border-color:#5B6661; color:#fff; }
   .factcard .btn:hover { border-color:#fff; }
-  @media (max-width:640px){ .factcard { grid-template-columns:1fr; text-align:center; padding:18px 16px; } .slot { font-size:60px; } .factcard p { font-size:17px; } }
+  /* Phones: number on the left, words on the right, so the card stays short and the chart shows without scrolling. */
+  @media (max-width:640px){ .factcard { grid-template-columns:auto minmax(0,1fr); padding:12px 14px; gap:8px 14px; } .factcard .num { min-width:0; } .slot { font-size:42px; } .factcard p { font-size:15px; margin-top:4px; } .factcard .btn { grid-column:1 / -1; min-height:36px; } }
   @media (prefers-reduced-motion: reduce) { .slot .strip { transition:none !important; } }
-  .chooser { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 18px; }
+  .ztop { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 16px; margin-bottom:12px; }
+  .ztog { display:inline-flex; gap:4px; padding:4px; border:1px solid var(--hair); border-radius:999px; background:var(--parch2); }
+  .ztog button { min-height:32px; padding:0 16px; border:0; border-radius:999px; background:none; font:600 13px Inter,sans-serif; color:var(--muted); cursor:pointer; }
+  .ztog button.on { background:var(--ink); color:#fff; }
+  .zel { display:flex; flex-wrap:wrap; gap:6px 16px; font:500 14px Inter,sans-serif; color:var(--muted); } .zel b { color:var(--ink); font-variant-numeric:tabular-nums; }
+  .zgrid { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:8px; }
+  .ztile { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:2px 8px; padding:10px 12px; border:1px solid var(--hair); border-radius:12px; background:var(--parch); text-align:left; cursor:pointer; color:var(--ink); font:inherit; }
+  .ztile:hover { border-color:var(--ink); }
+  .ztile.on { border-color:var(--ink); box-shadow:inset 0 0 0 1px var(--ink); background:#fff; }
+  .ztile .zg { grid-row:1 / span 2; font:400 26px/1 'Segoe UI Symbol','Apple Symbols','Noto Sans Symbols2',sans-serif; }
+  .ztile .zn { font:600 12px/1.2 Inter,sans-serif; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ztile b { font:700 22px/1 'Playfair Display',Georgia,serif; font-variant-numeric:tabular-nums; }
+  .ztile .zbar { grid-column:1 / -1; display:flex; gap:2px; height:6px; margin-top:6px; }
+  .ztile .zbar u { background:var(--c); border-radius:3px; text-decoration:none; }
+  .znote { margin:14px 0 0; font:400 13px/1.55 Inter,sans-serif; color:var(--muted); max-width:760px; }
+  @media (max-width:640px){ .zgrid { grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; } .ztile { padding:8px 9px; } .ztile { gap:2px 6px; } .ztile .zg { font-size:18px; } .ztile .zn { font-size:11px; } .ztile b { font-size:19px; } }
+  /* The chart names sit in one row with an arrow at each end (owner: no scrolling down to change chart). */
+  .chooserrow { display:flex; align-items:center; gap:8px; margin:0 0 14px; }
+  .chooser { display:flex; flex-wrap:wrap; gap:8px; flex:0 1 auto; min-width:0; }
+  .charrow { flex:none; width:40px; height:40px; border:1px solid var(--hair); border-radius:999px; background:#fff; font:600 20px/1 Inter,sans-serif; color:var(--ink); cursor:pointer; padding:0 0 3px; }
+  .charrow:hover { border-color:var(--ink); }
+  /* By the numbers starts high on the page so the chart itself shows without scrolling. */
+  main#view-numbers { padding-top:16px; }
+  #view-numbers h1 { font-size:26px; margin-bottom:10px; }
+  #num-sub { display:none; }
   .chip { min-height:40px; padding:0 14px; border:1px solid var(--hair); border-radius:999px; background:#fff; font:600 13px Inter,sans-serif; color:var(--ink); cursor:pointer; white-space:nowrap; }
   .chip:hover { border-color:var(--ink); }
   .chip.on { background:var(--ink); border-color:var(--ink); color:#fff; }
@@ -135,7 +160,7 @@
   .side button { padding:0; border:0; background:none; font:inherit; color:var(--c); cursor:pointer; text-align:left; text-decoration:underline; text-underline-offset:3px; text-decoration-color:#C9C1B2; }
   .side small { font:500 12px Inter,sans-serif; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   @media (max-width:640px){ .side { grid-template-columns:80px minmax(0,1fr); } .side small { display:none; } }
-  .seglist { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px,1fr)); gap:6px 16px; margin-top:12px; font:500 14px/1.3 Inter,sans-serif; }
+  .seglist { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px,1fr)); white-space:nowrap; gap:6px 16px; margin-top:12px; font:500 14px/1.3 Inter,sans-serif; }
   .seglist i { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:7px; background:var(--c); vertical-align:-1px; }
   .seglist b { font-variant-numeric:tabular-nums; }
   .vs { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:10px; align-items:stretch; }
@@ -147,7 +172,8 @@
   @media (max-width:640px){
     .hero { grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; } .hero .tile b { font-size:36px; }
     .maths { grid-template-columns:1fr; }
-    .chooser { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin-right:-16px; padding-right:16px; } .chooser::-webkit-scrollbar { display:none; }
+    .chooser { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; flex:1 1 0; } .chooser::-webkit-scrollbar { display:none; }
+    .chooserrow { gap:6px; } .charrow { width:36px; height:36px; } .chip { min-height:36px; }
     .chartnav .btn { flex:1; font-size:13px; padding:0 8px; }
     .alive-top .big { font-size:52px; }
     .gen { grid-template-columns:minmax(0,1fr) auto; } .gen .track { grid-column:1 / -1; order:3; height:16px; }
@@ -515,7 +541,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   <h1>By the numbers</h1>
   <p class="sub" id="num-sub"></p>
   <div class="factcard" id="num-fact" hidden></div>
-  <div class="chooser" id="num-chooser" role="group" aria-label="Choose a chart"></div>
+  <div class="chooserrow"><button type="button" class="charrow" id="num-prev" aria-label="Previous chart">&lsaquo;</button><div class="chooser" id="num-chooser" role="group" aria-label="Choose a chart"></div><button type="button" class="charrow" id="num-next" aria-label="Next chart">&rsaquo;</button></div>
   <div id="num-body"></div>
   <div class="foot">
     <p><b>How to read this page.</b> Every figure comes from the dates on that person's page on the Wheel; tap a name to see the records behind it.</p>
@@ -1258,7 +1284,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   /* One chart at a time, chosen from a row of names, so the page does not have to be scrolled. */
   var CHARTS = [['alive', 'Who was alive when', function (P) { return aliveSection(P); }], ['names', 'Names', function (P) { return nameBubbles(P); }],
     ['seasons', 'Birthdays and weddings', function () { return seasons(); }], ['countries', 'Countries', function (P) { return countryBar(P); }],
-    ['branches', 'Branch against branch', function () { return faceOff(); }], ['first', 'Earliest ancestors', function (P) { return earliest(P); }]];
+    ['stars', 'Star signs', function (P) { return starSigns(P); }], ['branches', 'Branch against branch', function () { return faceOff(); }]];
   function showChart(keepPlace) {
     toggleAlive(false);
     var P = pick(), i = 0; CHARTS.forEach(function (c, k) { if (c[0] === state.chart) i = k; });
@@ -1266,10 +1292,43 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     document.getElementById('num-chooser').innerHTML = CHARTS.map(function (c) { return '<button type="button" class="chip' + (c[0] === state.chart ? ' on' : '') + '" data-chart="' + c[0] + '" aria-pressed="' + (c[0] === state.chart) + '">' + c[1] + '</button>'; }).join('');
     var html = CHARTS[i][2](P) || '<section class="rec"><h2>' + CHARTS[i][1] + '</h2><div class="empty">Not enough dated ancestors' + selIn() + ' to draw this yet.</div></section>';
     var prev = CHARTS[(i + CHARTS.length - 1) % CHARTS.length], next = CHARTS[(i + 1) % CHARTS.length];
-    document.getElementById('num-body').innerHTML = html + '<div class="chartnav"><button type="button" class="btn" data-chart="' + prev[0] + '">&lsaquo; ' + prev[1] + '</button><button type="button" class="btn" data-chart="' + next[0] + '">' + next[1] + ' &rsaquo;</button></div>';
+    document.getElementById('num-body').innerHTML = html;
+    [['num-prev', prev, 'Previous chart: '], ['num-next', next, 'Next chart: ']].forEach(function (a) { var b = document.getElementById(a[0]); b.setAttribute('data-chart', a[1][0]); b.setAttribute('aria-label', a[2] + a[1][1]); b.title = a[2] + a[1][1]; });
     if (state.chart === 'alive') wireAlive();
     runCounts(document.getElementById('num-body')); grow(document.getElementById('num-body'));
     var on = document.querySelector('#num-chooser .chip.on'); if (on && on.scrollIntoView && keepPlace) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
+
+  /* --- Star signs: Sun and Moon signs worked out by tools/build_discoveries.py from each full birth date (p.z = [sun, moon];
+     a pair means the day could be either sign, because no birth time is recorded). Rising signs need a birth time, so there are none. --- */
+  var ZOD = [['Aries', '21 Mar to 19 Apr'], ['Taurus', '20 Apr to 20 May'], ['Gemini', '21 May to 20 Jun'], ['Cancer', '21 Jun to 22 Jul'], ['Leo', '23 Jul to 22 Aug'], ['Virgo', '23 Aug to 22 Sep'],
+    ['Libra', '23 Sep to 22 Oct'], ['Scorpio', '23 Oct to 21 Nov'], ['Sagittarius', '22 Nov to 21 Dec'], ['Capricorn', '22 Dec to 19 Jan'], ['Aquarius', '20 Jan to 18 Feb'], ['Pisces', '19 Feb to 20 Mar']];
+  var ELEMENTS = ['Fire', 'Earth', 'Air', 'Water'];
+  function zGlyph(i) { return String.fromCharCode(0x2648 + i) + '\uFE0E'; }
+  function zText(z) { return typeof z === 'number' ? ZOD[z][0] : ZOD[z[0]][0] + ' or ' + ZOD[z[1]][0]; }
+  function starSigns(P) {
+    var Z = P.filter(function (p) { return p.z; }), m = state.zmode === 'moon' ? 1 : 0, word = m ? 'Moon' : 'Sun';
+    var h = '<section class="rec"><h2>Star signs</h2><p class="how">Sun and Moon signs for the ' + Z.length + ' ancestors' + selIn() + ' with a full birth date, worked out from where the Sun and Moon really were that day. Tap a sign to see who.</p>';
+    if (!Z.length) return h + '<div class="empty">Nobody' + selIn() + ' has a full birth date yet.</div></section>';
+    var sure = ZOD.map(function () { return []; }), maybe = ZOD.map(function () { return []; });
+    Z.forEach(function (p) { var z = p.z[m]; if (typeof z === 'number') sure[z].push(p); else { maybe[z[0]].push(p); maybe[z[1]].push(p); } });
+    var max = Math.max.apply(null, sure.map(function (a) { return a.length; })) || 1, pickd = state.zsign;
+    if (pickd === null || pickd === undefined || pickd < 0) { pickd = 0; sure.forEach(function (a, i) { if (a.length > sure[pickd].length) pickd = i; }); }
+    h += '<div class="panel"><div class="ztop"><span class="ztog" role="group" aria-label="Sun or Moon"><button type="button" data-zmode="sun" class="' + (m ? '' : 'on') + '" aria-pressed="' + !m + '">Sun signs</button><button type="button" data-zmode="moon" class="' + (m ? 'on' : '') + '" aria-pressed="' + !!m + '">Moon signs</button></span>' +
+      '<span class="zel">' + ELEMENTS.map(function (e, k) { var n = 0; sure.forEach(function (a, i) { if (i % 4 === k) n += a.length; }); return '<span><b>' + n + '</b> ' + e + '</span>'; }).join('') + '</span></div>';
+    h += '<div class="zgrid">' + ZOD.map(function (zd, i) {
+      var dots = BR.map(function (b) { var n = sure[i].filter(function (p) { return p.br === b[0]; }).length; return n ? '<u style="--c:' + col(b[0]) + ';flex:' + n + '"></u>' : ''; }).join('');
+      return '<button type="button" class="ztile' + (i === pickd ? ' on' : '') + '" data-zsign="' + i + '" aria-pressed="' + (i === pickd) + '"><span class="zg" aria-hidden="true">' + zGlyph(i) + '</span><span class="zn">' + zd[0] + '</span><b>' + sure[i].length + '</b><span class="zbar" style="width:' + Math.max(8, Math.round(sure[i].length / max * 100)) + '%">' + dots + '</span></button>';
+    }).join('') + '</div>';
+    var row = function (p, unsure) { var other = p.z[m ? 0 : 1]; return '<div class="row" style="--c:' + col(p.br) + '"><i></i><span class="nm">' + link(p) + '<small>Born ' + esc(p.b.t) + (p.os ? ' (old-style date)' : '') + ' &middot; ' + (unsure ? word + ' in ' + zText(p.z[m]) + ' &middot; ' : '') + (m ? 'Sun' : 'Moon') + ' in ' + zText(other) + '</small></span></div>'; };
+    h += '<p class="next">' + word + ' in ' + ZOD[pickd][0] + (m ? '' : ' &middot; ' + ZOD[pickd][1]) + ' &middot; ' + sure[pickd].length + (sure[pickd].length === 1 ? ' ancestor' : ' ancestors') + '</p>';
+    h += sure[pickd].length ? '<div class="rows">' + sure[pickd].map(function (p) { return row(p, false); }).join('') + '</div>' : '<div class="empty">Nobody for certain.</div>';
+    if (maybe[pickd].length) h += '<p class="next">Could be ' + ZOD[pickd][0] + ': the ' + word + ' changed sign on their birthday</p><div class="rows">' + maybe[pickd].map(function (p) { return row(p, true); }).join('') + '</div>';
+    var unsureAll = Z.filter(function (p) { return typeof p.z[m] !== 'number'; }).length, os = Z.filter(function (p) { return p.os; }).length;
+    h += '<p class="znote"><b>No rising signs.</b> A rising sign changes every two hours, so it needs a time of birth, and no record we have gives one. ' +
+      (unsureAll ? 'For the same reason ' + unsureAll + (m ? ' Moon' : ' Sun') + (unsureAll === 1 ? ' sign is' : ' signs are') + ' down as one of two: the ' + word + ' changed sign that day' + (m ? ', which it does about every two and a half days' : '') + '. ' : '') +
+      (os ? os + ' birthdays from England and the American colonies before 1752 are read as old-style calendar dates, as the records wrote them.' : '') + '</p>';
+    return h + '</div></section>';
   }
 
   /* --- Alive in a year: drag the year and the count, the oldest and the youngest all change together. --- */
@@ -1420,6 +1479,9 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   var COUNTRY_COLS = ['#2E5E4E', '#3B5B8C', '#7A3E5C', '#8C5A2B', '#5B6F3A', '#4E6E8E', '#9A6A7F', '#B08A4E', '#6B7A75', '#A7ADA9'];
   /* Each country keeps one colour in every bar, so the bars can be compared. */
   function countryColours() { var c = countryCounts(PEOPLE), m = {}; Object.keys(c).sort(function (a, b) { return c[b] - c[a] || a.localeCompare(b); }).forEach(function (n, i) { m[n] = COUNTRY_COLS[i % 10]; }); return m; }
+  /* Short names for the key; the Wheel's full name stays in the tooltip. */
+  var CSHORT = { 'Czech Republic/Bohemia/Moravia': 'Czech lands' };
+  function cname(n) { return CSHORT[n] || n; }
   function oneCountryBar(P, colours, withText) {
     var c = countryCounts(P), L = Object.keys(c).sort(function (a, b) { return c[b] - c[a] || a.localeCompare(b); }), tot = L.reduce(function (t, n) { return t + c[n]; }, 0);
     if (!tot) return '<div class="empty">No countries recorded yet.</div>';
@@ -1431,11 +1493,11 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     var h = '<section class="rec"><h2>Countries</h2><p class="how">The share of ancestors in each country, by head count.' + (guessed ? ' ' + guessed + ' of them have no country on the Wheel yet and are placed by an educated guess from their own family: where they died, or where their husband or wife, parents or child lived.' : '') + (none ? ' ' + none + ' are still left out, because their family gives no clue.' : '') + ' A DNA estimate measures something different, so expect the two to disagree.</p>';
     if (!L.length) return h + '<div class="empty">No countries recorded' + selIn() + ' yet.</div></section>';
     h += '<div class="panel"><p class="next" style="margin-top:0">' + (isAll() ? 'Together: the whole family' : sel.length > 1 ? 'Together: ' + esc(selNames()) : esc(selNames())) + ' &middot; ' + tot + ' ancestors</p>' + oneCountryBar(P, colours, true) +
-      '<div class="seglist">' + L.map(function (n) { return '<span><i style="--c:' + colours[n] + '"></i>' + esc(n) + ' <b>' + Math.round(c[n] / tot * 100) + '%</b> &middot; ' + c[n] + '</span>'; }).join('') + '</div>';
+      '<div class="seglist">' + L.map(function (n) { return '<span><i style="--c:' + colours[n] + '"></i>' + esc(cname(n)) + ' <b>' + Math.round(c[n] / tot * 100) + '%</b> &middot; ' + c[n] + '</span>'; }).join('') + '</div>';
     if (sel.length > 1) {
       h += '<p class="next">Side by side</p><div class="sides">' + sel.map(function (b) {
         var Pb = PEOPLE.filter(function (p) { return p.br === b; }), cb = countryCounts(Pb), tb = Object.keys(cb).reduce(function (t, n) { return t + cb[n]; }, 0), lead = Object.keys(cb).sort(function (x, y) { return cb[y] - cb[x]; })[0];
-        return '<div class="side" style="--c:' + col(b) + '"><button type="button" data-set-only="' + b + '">' + BRNAME[b] + '</button>' + oneCountryBar(Pb, colours, false) + '<small>' + (lead ? esc(lead) + ' ' + Math.round(cb[lead] / tb * 100) + '%' : '') + '</small></div>';
+        return '<div class="side" style="--c:' + col(b) + '"><button type="button" data-set-only="' + b + '">' + BRNAME[b] + '</button>' + oneCountryBar(Pb, colours, false) + '<small>' + (lead ? esc(cname(lead)) + ' ' + Math.round(cb[lead] / tb * 100) + '%' : '') + '</small></div>';
       }).join('') + '</div>';
     }
     return h + '</div></section>';
@@ -1506,6 +1568,10 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     if (sb) { toggleBranch(sb.getAttribute('data-set-branch')); history.replaceState(null, '', url()); renderPills(); renderNumbers(); return; }
     var so = e.target.closest('[data-set-only]');
     if (so) { state.branch = so.getAttribute('data-set-only'); history.replaceState(null, '', url()); renderPills(); if (VIEWS[state.view]) VIEWS[state.view][1](); return; }
+    var zm = e.target.closest('[data-zmode]');
+    if (zm) { state.zmode = zm.getAttribute('data-zmode'); state.zsign = null; showChart(true); return; }
+    var zs = e.target.closest('[data-zsign]');
+    if (zs) { state.zsign = +zs.getAttribute('data-zsign'); showChart(true); return; }
     var ch = e.target.closest('[data-chart]');
     if (ch) { state.chart = ch.getAttribute('data-chart'); history.replaceState(null, '', url()); showChart(true); return; }
     if (e.target.closest('#fact-next')) { state.fact = (state.fact || 0) >= factList.length ? 0 : (state.fact || 0) + 1; showFact(); return; }
