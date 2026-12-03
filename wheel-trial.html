@@ -2357,7 +2357,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       { key: 'age', group: 'lives', label: 'Age at death', note: 'How long each ancestor lived.',
         bands: [['Under 40', '#F3E2BE'], ['40 to 59', '#E7C47E'], ['60 to 74', '#D6A040'], ['75 to 89', '#B0742A'], ['90 or more', '#754716'], ['Not known', LENS_BLANK]],
         band: (p) => { const a = p.ageAtDeath; return a === null || a === undefined || a === '' ? 5 : a < 40 ? 0 : a < 60 ? 1 : a < 75 ? 2 : a < 90 ? 3 : 4; } },
-      { key: 'alive', group: 'lives', label: 'Alive in a year', note: 'Slide the year, or press play, to see who was living then.', year: true,
+      { key: 'alive', group: 'lives', litBands: [0], label: 'Alive in a year', note: 'Slide the year, or press play, to see who was living then.', year: true,
         bands: [['Alive', '#2E5E4E'], ['Not born yet', '#BCD2E8'], ['Had died', '#8F877B'], ['No dates', LENS_BLANK]],
         band: (p) => { const [b, d] = lensSpan(p); if (b === null) return 3; const y = state.lensYear; return y < b ? 1 : (d !== null ? y > d : y > b + 100) ? 2 : 0; } },
       { key: 'names', group: 'lives', label: 'Shared first names', note: 'First names as the records spell them.', names: true, bands: [], band: () => 0 },
@@ -2421,7 +2421,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     function lensSetYear(y) {
       state.lensYear = y;
       const o = document.getElementById('lens-year-out'), sl = document.getElementById('lens-year'); if (o) o.textContent = y; if (sl && +sl.value !== y) sl.value = y;
-      cancelAnimationFrame(lensRaf); lensRaf = requestAnimationFrame(() => { renderChart(); lensCounts(); });
+      cancelAnimationFrame(lensRaf); lensRaf = requestAnimationFrame(() => { renderChart(); lensCounts(); lensDepthFix(); });
     }
     // the year "Alive in a year" opens on; worked out before the wheel is drawn
     function lensYearInit() {
@@ -2430,7 +2430,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         if (!(state.lensYear >= lo && state.lensYear <= hi)) {
           // open on the first year when at least 60% of the most ever alive at once are alive: never on an empty wheel
           const deep = typeof shownGen === 'function' ? shownGen() : 99;   // judged on the generations the wheel is showing
-          const alive = (y) => LENS_PEOPLE().filter((p) => { if (p.gen > deep) return false; const [b, d] = lensSpan(p); return b !== null && y >= b && (d !== null ? y <= d : y <= b + 100); }).length;
+          const alive = (y) => LENS_PEOPLE().filter((p) => { const ring = lensRing(p); if (ring === null || ring > deep) return false; const [b, d] = lensSpan(p); return b !== null && y >= b && (d !== null ? y <= d : y <= b + 100); }).length;
           let peak = 0; for (let y = lo; y <= hi; y += 5) peak = Math.max(peak, alive(y));
           let pick = lo; for (let y = Math.ceil(lo / 10) * 10; y <= hi; y += 10) { if (alive(y) >= peak * 0.6) { pick = y; break; } }
           state.lensYear = pick;
@@ -2438,13 +2438,19 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     }
     // Rule (owner, 2 Dec 2026): if nothing is lit at the depth showing, open the wheel out to the generation that shows everyone who is.
     // The last band of a colouring is its quiet one ("Once", "No story yet", "Not known"); a colouring with no quiet band sets quiet: -1.
+    // Which ring a person is on, counted from the person the wheel is centred on (1 = centre); null if not on the wheel at all.
+    function lensRing(p) {
+      const root = state.rootAhn || 1; let a = p.ahn, up = 0;
+      while (a > root) { a = Math.floor(a / 2); up++; }
+      return a === root ? up + 1 : null;
+    }
     function lensDepthFix() {
       const l = lensOf(); if (!l || typeof shownGen !== 'function') return;
       const quiet = l.quiet !== undefined ? l.quiet : l.bands.length - 1;
       const sel = state.lensSel && state.lensSel.size ? state.lensSel : null;
-      const lit = LENS_PEOPLE().filter((p) => sel ? sel.has(l.band(p)) : l.band(p) !== quiet);
-      if (!lit.length || lit.some((p) => p.gen <= shownGen())) return;
-      const need = Math.max(...lit.map((p) => p.gen)), g = document.getElementById('gen-select'); if (!g) return;
+      const lit = LENS_PEOPLE().filter((p) => lensRing(p) !== null && (sel ? sel.has(l.band(p)) : l.litBands ? l.litBands.includes(l.band(p)) : l.band(p) !== quiet));
+      if (!lit.length || lit.some((p) => lensRing(p) <= shownGen())) return;
+      const need = Math.max(...lit.map(lensRing)), g = document.getElementById('gen-select'); if (!g) return;
       const vals = [...g.options].map((o) => +o.value), pick = vals.find((v) => v >= need) || Math.max(...vals);
       if (pick > +g.value) { g.value = String(pick); g.dispatchEvent(new Event('change', { bubbles: true })); }
     }
@@ -2454,7 +2460,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       lensStop();
       const l = lensOf();
       row.style.display = state.colorMode === 'country' && !l ? 'none' : '';   // Country has its own row of pills, the same height
-      const chip = (i, name, col, fixed) => `<button type="button" class="lens-chip${fixed ? ' fixed' : ''}" data-band="${i}" style="--c:${col}"${fixed ? ' tabindex="-1"' : ` title="Show only: ${name}"`}><span></span>${name} <b></b></button>`;
+      const chip = (i, name, col, fixed) => `<button type="button" class="lens-chip${fixed ? ' nopick' : ''}" data-band="${i}" style="--c:${col}"${fixed ? ' tabindex="-1"' : ` title="Show only: ${name}"`}><span></span>${name} <b></b></button>`;
       if (!l) {
         const ks = Object.keys(BRANCHES), n = ks.map(() => 0);
         LENS_PEOPLE().forEach((p) => { const i = ks.findIndex((k) => BRANCHES[k].name === p.branch || k === p.branch); if (i >= 0) n[i]++; });
@@ -2545,7 +2551,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         .lens-chip b { font-weight:500; color:#6B736E; }
         .lens-chip.on { border-color:#1E2421; box-shadow:inset 0 0 0 1px #1E2421; font-weight:600; }
         .lens-chip.off { opacity:.5; }
-        .lens-chip.fixed { cursor:default; }
+        .lens-chip.nopick { cursor:default; }
         #wh-bar #wh-lens-row { gap:8px; }
         #wh-bar #wh-lens-row.more { -webkit-mask-image:linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image:linear-gradient(to right, #000 calc(100% - 40px), transparent); }
         #wh-lens-row .tlb-label { margin-right:4px; }
