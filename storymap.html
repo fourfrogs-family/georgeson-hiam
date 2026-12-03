@@ -363,6 +363,18 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
 </style>
 <link rel="stylesheet" href="brand.css" />
 <script src="brand.js" defer></script>
+<style id="pills-1024-css">
+  /* 900-1199 px: pills on the second row, level with the Calendar's (owner, 3 Dec 2026) */
+  @media (min-width:900px) and (max-width:1199px) {
+    body > header.shrink-0 { height:98px !important; box-sizing:border-box !important; }
+    /* StoryMap */
+    header.shrink-0:has(> .site-nav-spacer) { padding-right:24px !important; }
+    body > header.shrink-0 > [role=tablist] { flex:0 0 auto !important; margin:50px 0 0 0 !important; flex-wrap:nowrap !important; }
+    /* Wheel */
+    body > header.shrink-0 #branch-pills { margin-top:50px !important; flex-wrap:nowrap !important; max-width:none !important; width:auto !important; flex:0 0 auto !important; }
+    body > header.shrink-0 > div > div:has(> nav.site-nav) { display:contents !important; }
+  }
+</style>
 </head>
 <body class="h-screen flex flex-col overflow-hidden">
 
@@ -1231,7 +1243,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
               </button>`).join('')}
             ${list.length > shown.length ? `<button type="button" onclick="openDocs([${list.join(',')}], ${shown.length})" class="w-12 h-12 rounded-lg border border-hairline bg-parchmentDark text-[11px] font-semibold text-inkMuted hover:border-ink shrink-0">+${list.length - shown.length}</button>` : ''}
           </div>
-          <button type="button" onclick="openDocs([${list.join(',')}], 0)" class="mt-2 block text-xs font-semibold text-branch hover:underline">${list.length} ${list.length === 1 ? 'document' : 'documents'} from here &rarr;</button>
+          <button type="button" onclick="openDocs([${list.join(',')}], 0)" class="mt-2 block text-xs font-semibold text-branch hover:underline">${docWords(list)} from here &rarr;</button>
         </div>`;
     }
     // The picture at the top of a featured-document card.
@@ -1325,6 +1337,16 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
       document.querySelectorAll('#photo-lightbox .lb-arrow').forEach((b) => b.classList.toggle('hidden', docLightbox.list.length < 2));
       document.getElementById('lightbox-count').textContent = `${docLightbox.pos + 1} / ${docLightbox.list.length}`;
     }
+    // Photos are portraits, family photos and gravestones; everything else is a document.
+    const PHOTO_KINDS = ['Portrait', 'Family Photo', 'Gravestone'];
+    window.docWords = function (list) {
+      let ph = 0, dc = 0;
+      list.forEach((i) => { const d = typeof i === 'number' ? DOCS[i] : i; if (d && PHOTO_KINDS.includes(d.k)) ph++; else dc++; });
+      const w = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+      if (!dc) return w(ph, 'photo', 'photos');
+      if (!ph) return w(dc, 'document', 'documents');
+      return w(ph, 'photo', 'photos') + ' and ' + w(dc, 'document', 'documents');
+    };
     window.openDocs = function (list, pos) {
       docLightbox.list = list; docLightbox.pos = pos || 0;
       showDocInLightbox();
@@ -2745,7 +2767,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
       const docsBtn = document.getElementById('line-docs-btn');
       if (docsBtn) {
         const n = lineDocList().length;
-        docsBtn.textContent = `${n} ${n === 1 ? 'document' : 'documents'}`;
+        docsBtn.textContent = docWords(lineDocList());
         docsBtn.disabled = !n;
         docsBtn.style.display = n ? '' : 'none';      // nothing to show: no button
       }
@@ -3599,7 +3621,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
       const allDocs = new Set();
       if (state.tlShowDocs) filtered.forEach((it) => { if (it.isDoc) allDocs.add(DOCS.indexOf(it.doc)); (it.docs || []).forEach((di) => allDocs.add(di)); });
       const docBadge = document.getElementById('tl-docs-badge');
-      docBadge.textContent = `${allDocs.size} ${allDocs.size === 1 ? 'document' : 'documents'} \u2192`;
+      docBadge.textContent = `${allDocs.size ? docWords([...allDocs]) : '0 documents'} \u2192`;
       docBadge.classList.toggle('hidden', !state.tlShowDocs);
       docBadge.style.opacity = allDocs.size ? '1' : '.55';
       docBadge.style.cursor = allDocs.size ? 'pointer' : 'default';

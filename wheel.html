@@ -277,6 +277,18 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
 </style>
 <link rel="stylesheet" href="brand.css" />
 <script src="brand.js" defer></script>
+<style id="pills-1024-css">
+  /* 900-1199 px: pills on the second row, level with the Calendar's (owner, 3 Dec 2026) */
+  @media (min-width:900px) and (max-width:1199px) {
+    body > header.shrink-0 { height:98px !important; box-sizing:border-box !important; }
+    /* StoryMap */
+    header.shrink-0:has(> .site-nav-spacer) { padding-right:24px !important; }
+    body > header.shrink-0 > [role=tablist] { flex:0 0 auto !important; margin:50px 0 0 0 !important; flex-wrap:nowrap !important; }
+    /* Wheel */
+    body > header.shrink-0 #branch-pills { margin-top:50px !important; flex-wrap:nowrap !important; max-width:none !important; width:auto !important; flex:0 0 auto !important; }
+    body > header.shrink-0 > div > div:has(> nav.site-nav) { display:contents !important; }
+  }
+</style>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden bg-parchment text-ink">
 
