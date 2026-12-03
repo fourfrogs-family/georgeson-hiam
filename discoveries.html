@@ -1454,16 +1454,45 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     document.getElementById('sub-card').addEventListener('click', function (e) { if (e.target.closest('[data-sub-close]')) document.getElementById('sub-card').hidden = true; });
   }
 
+  /* The timetable. Normal and Fast: families who left within three years of each other race; after a longer gap the next
+     boat waits for the one before to land. Slow is for reading (owner, 3 Dec 2026): each boat's line under the map stays up
+     as long as it takes to read it (longer lines get longer), whatever the gap in years, and each boat crosses while its
+     line is up. Times are in clock units; the clock runs at the chosen speed. */
+  function captionWords(c) { var d = document.createElement('div'); d.innerHTML = nowLine(c); var m = d.querySelector('.xnowmore'); if (m) m.remove(); return (d.textContent || '').split(/\s+/).filter(Boolean).length; }
+  function buildSchedule() {
+    var C = race.list, sp = race.speed || 1, slow = sp < 1;
+    race.dep = []; race.sail = [];
+    C.forEach(function (c, i) {
+      if (slow) {
+        var read = Math.min(20, Math.max(5, captionWords(c) / 3 + 1.5));   // seconds to read the line, at an easy pace
+        race.dep.push(i ? race.dep[i - 1] + race.read : 0);
+        race.read = read * sp; race.sail.push(Math.max(3, read - 0.5) * sp);
+      } else {
+        race.dep.push(i ? race.dep[i - 1] + (c.yL - C[i - 1].yL <= 3 ? race.GAP : race.SAIL + 1) : 0);
+        race.sail.push(race.SAIL);
+      }
+    });
+    var n = C.length;
+    race.T = n ? race.dep[n - 1] + race.sail[n - 1] + race.REST * (slow ? sp : 1) : 1;
+    var sc = document.getElementById('x-scrub'); sc.max = race.T.toFixed(2);
+  }
+  window.__crossings = { race: race, words: captionWords };   // for tools/ tests only
+  /* Changing speed keeps the same boat on screen, at the same point in its turn. */
+  function rescheduleKeepingPlace() {
+    var d = race.dep, t = race.started ? race.t % race.T : -1, k = -1;
+    for (var q = 0; q < d.length; q++) { if (d[q] <= t) k = q; else break; }
+    var frac = 0; if (k >= 0) { var end = k < d.length - 1 ? d[k + 1] : race.T; frac = Math.min(1, (t - d[k]) / Math.max(0.001, end - d[k])); }
+    buildSchedule();
+    if (k >= 0) { var end2 = k < race.dep.length - 1 ? race.dep[k + 1] : race.T; race.t = race.dep[k] + frac * (end2 - race.dep[k]); }
+    race.lastK = -2; drawBoats();
+  }
   function renderCrossings() {
     race.list = (window.DISCOVERY_CROSSINGS || []).filter(function (c) { return has(c.b); });
     race.open = -1; race.state = []; race.lastK = -2;
     /* When each boat leaves. Families who left within three years of each other follow closely, so they race.
        After a longer gap the next boat waits until the one before has landed, so a ship of 1638 is not still
        at sea when the clock reads 1851. The year holds while boats are out, then runs on to the next sailing. */
-    race.dep = [];
-    race.list.forEach(function (c, i) { race.dep.push(i ? race.dep[i - 1] + (c.yL - race.list[i - 1].yL <= 3 ? race.GAP : race.SAIL + 1) : 0); });
-    race.T = (race.dep.length ? race.dep[race.dep.length - 1] : 0) + race.SAIL + race.REST;
-    var sc = document.getElementById('x-scrub'); sc.max = race.T.toFixed(2);
+    buildSchedule();
     if (race.list.length) { document.getElementById('x-y0').textContent = race.list[0].yL; document.getElementById('x-y1').textContent = race.list[race.list.length - 1].yL; }
     if (race.follow === undefined) { setFollow(window.innerWidth >= 900); race.hidden = false; race.phoneHide = window.innerWidth < 900; }
     var C = race.list, L = window.DISCOVERY_LAND;
@@ -1505,7 +1534,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     sc.setAttribute('aria-valuetext', String(year));
     var ships = document.getElementById('fleet').children, rows = document.querySelectorAll('.xrow');
     for (var i = 0; i < n; i++) {
-      var local = t - dep[i], u = local / race.SAIL, st = t < 0 || local < 0 ? 'wait' : (u < 1 ? 'sea' : 'in');
+      var local = t - dep[i], u = local / (race.sail[i] || race.SAIL), st = t < 0 || local < 0 ? 'wait' : (u < 1 ? 'sea' : 'in');
       var ship = ships[i], lane = race.lanes[C[i].b];
       if (st === 'wait' || u > 1.12) ship.style.display = 'none';
       else {
@@ -2361,7 +2390,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     if (ch) { state.chart = ch.getAttribute('data-chart'); history.replaceState(null, '', url()); showChart(true); return; }
     if (e.target.closest('#fact-next')) { state.fact = (state.fact || 0) >= factList.length ? 0 : (state.fact || 0) + 1; showFact(); return; }
     var sp = e.target.closest('[data-speed]');
-    if (sp) { race.speed = +sp.getAttribute('data-speed'); document.querySelectorAll('[data-speed]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === sp)); }); return; }
+    if (sp) { race.speed = +sp.getAttribute('data-speed'); document.querySelectorAll('[data-speed]').forEach(function (b) { b.setAttribute('aria-pressed', String(b === sp)); }); if (race.list.length) rescheduleKeepingPlace(); return; }
     var sk = e.target.closest('[data-ship]');
     if (sk) { showShipKey(race.key === sk.getAttribute('data-ship') ? null : sk.getAttribute('data-ship')); return; }
     var xo = e.target.closest('[data-x-open]');
