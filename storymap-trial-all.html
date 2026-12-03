@@ -4288,7 +4288,7 @@
             <button type="button" style="margin-top:9px;padding:6px 11px;border:0;border-radius:999px;background:${col};color:#fff;font:600 12px Inter,system-ui,sans-serif;cursor:pointer">Open the ${ovName(e.branch)} branch &rarr;</button>`;
           box.querySelector('button').addEventListener('click', () => { map.closePopup(); ovOpenBranch(e.branch); });
           m.closeTooltip();
-          L.popup({ offset: [0, -4], autoPanPaddingTopLeft: [12, 12], autoPanPaddingBottomRight: [12, 92] }).setLatLng([e.lat, e.lng]).setContent(box).openOn(map);
+          L.popup({ offset: [0, -4], autoPanPaddingTopLeft: [58, 12], autoPanPaddingBottomRight: [12, 92] }).setLatLng([e.lat, e.lng]).setContent(box).openOn(map);
         });
         m.addTo(OV.layer);
       };
@@ -4382,12 +4382,12 @@
       const intro = every ? 'Every place any line of the family lived, all four branches together. Dots fill in as families arrive and turn to rings when they move on. Press play to watch five centuries go by.'
         : 'Four families, four starting points in northern Europe, four roads across America. Each coloured path follows the family the branch is named for. Press play to watch them set out in order, or open a branch for its full story.';
       return `<div role="group" aria-label="What the map shows" style="display:flex;gap:4px;padding:4px;border:1px solid #DDD6C8;border-radius:999px;background:#F3EFE6">${seg('journeys', 'Journeys')}${seg('everyone', 'Everyone')}</div>
+        ${every ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><span style="font:500 12px Inter,system-ui,sans-serif;color:#545E58">Zoom to</span>${chip('all', 'Whole map')}${chip('midwest', 'Midwest')}${chip('europe', 'Europe')}</div>` : ''}
         <div class="bg-parchmentDark/70 border border-hairline rounded-xl p-4">
           <div style="font:600 11px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#545E58">${OV.min}–${OV.max}</div>
           <h2 style="margin:4px 0 8px;font:700 24px/1.2 'Playfair Display',Georgia,serif;color:#1E2421;display:flex;align-items:center;gap:8px">All four branches <button type="button" id="ov-info" aria-label="About this map" aria-expanded="false" title="${escAttr(note)}" style="width:20px;height:20px;flex:none;border:1px solid #B9B2A3;border-radius:999px;background:transparent;color:#545E58;font:italic 600 12px Georgia,serif;line-height:1;cursor:pointer;padding:0">i</button></h2>
           <p style="margin:0;font:400 14.5px/1.55 Inter,system-ui,sans-serif;color:#1E2421">${intro}</p>
-          ${every ? `<div id="ov-count" style="margin-top:10px;font:600 12.5px Inter,system-ui,sans-serif;color:#1E2421"></div>
-          <div style="margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px"><span style="font:500 12px Inter,system-ui,sans-serif;color:#545E58">Zoom to</span>${chip('all', 'Whole map')}${chip('midwest', 'Midwest')}${chip('europe', 'Europe')}</div>` : ''}
+          ${every ? `<div id="ov-count" style="margin-top:10px;font:600 12.5px Inter,system-ui,sans-serif;color:#1E2421"></div>` : ''}
           <p id="ov-info-text" hidden style="margin:8px 0 0;font:400 12.5px/1.5 Inter,system-ui,sans-serif;color:#545E58">${note}</p>
         </div>${cards}`;
     }
