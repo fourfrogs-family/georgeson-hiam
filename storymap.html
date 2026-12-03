@@ -1221,7 +1221,7 @@
       const raw = docLightbox.list[docLightbox.pos];
       const d = typeof raw === 'number' ? DOCS[raw] : raw;   // a document from the list, or a loose picture
       if (!d) return;
-      document.getElementById('lightbox-meta').textContent = `${d.k}${(d.kd !== undefined ? d.kd : d.y) ? ' • ' + (d.kd !== undefined ? d.kd : d.y) : ''}`;
+      document.getElementById('lightbox-meta').textContent = `${d.k}${(d.kd !== undefined ? d.kd : d.y) ? ' • ' + (d.kd !== undefined ? d.kd : d.y) : ''}${d.sh ? ' • Shared by family' : ''}`;   // d.sh: sent in by a relative (tools/submissions/accept.py)
       document.getElementById('lightbox-title').textContent = d.t;
       setDocZoom('lightbox-img', false);
       setDocPanels('lightbox', d);
@@ -3038,10 +3038,13 @@
         let best = 8;   // sit exactly on a stop of the story when one is within 8 km
         ALL_ERAS.forEach((e) => { if (!Number.isFinite(e.lat)) return; const d = haversineKm(ll[0], ll[1], e.lat, e.lng); if (d < best) { best = d; ll = [e.lat, e.lng]; } });
         const doc = lo.f ? DOCS.find((d) => d.f === lo.f && !d.x) : null;
+        // A story can carry more pictures (lo.more: file names in DOCS), for instance photos relatives sent.
+        const pics = (doc && doc.u ? [doc] : []).concat((lo.more || []).map((f) => DOCS.find((d) => d.f === f && !d.x)).filter(Boolean));
         const html = `<div style="max-width:260px;padding:14px 16px 16px"><div style="font:600 10px Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#7A5A12">&#9733; Family lore &middot; ${lo.year}</div>`
           + `<div style="font:700 16px 'Playfair Display',Georgia,serif;color:#1E2421;margin:4px 0 2px">${lo.title}</div>`
           + `<div style="font:500 11px Inter,system-ui,sans-serif;color:#545E58;margin-bottom:6px">${lo.mp || lo.place}</div>`
-          + (doc && doc.u ? `<a href="${doc.u}" target="_blank" rel="noopener"><img src="${doc.u}" alt="" style="width:100%;max-height:150px;object-fit:cover;border-radius:8px;margin-bottom:6px"></a>` : '')
+          + (pics.length ? `<a href="${pics[0].u}" target="_blank" rel="noopener"><img class="lore-main" src="${pics[0].u}" alt="" style="width:100%;max-height:150px;object-fit:cover;border-radius:8px;margin-bottom:6px"></a>` : '')
+          + (pics.length > 1 ? `<div style="display:flex;gap:6px;margin:0 0 8px;overflow-x:auto" role="group" aria-label="Pictures for this story">${pics.map((p, k) => `<button type="button" onclick="loreSwap(this)" data-u="${escAttr(p.u)}" title="${escAttr(p.t)}" aria-label="Picture ${k + 1}: ${escAttr(p.t)}" style="flex:none;width:44px;height:44px;padding:0;border:2px solid ${k === 0 ? '#1E2421' : '#DDD6C8'};border-radius:8px;overflow:hidden;background:#fff;cursor:pointer"><img src="${escAttr(p.u)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></button>`).join('')}</div>` : '')
           + `<div style="font:400 12px/1.5 Inter,system-ui,sans-serif;color:#1E2421">${lo.desc}</div></div>`;
         const mk = (group) => {
           const m = L.marker(ll, { icon: L.divIcon({ className: 'lore-icon', html: `<div class="lore-star">${LORE_STAR}</div>`, iconSize: [19, 19], iconAnchor: [9.5, 26], popupAnchor: [0, -25] }), zIndexOffset: 400, title: 'Family lore: ' + lo.title });
@@ -3051,6 +3054,13 @@
         return { lo, one: mk(loreLayer), split: mk(isAmericasLng(ll[1]) ? loreAmLayer : loreEuLayer) };
       });
     }
+    // Tapping a small picture in a story shows it as the story's main picture.
+    window.loreSwap = function (btn) {
+      const box = btn.closest('.leaflet-popup-content') || btn.parentNode.parentNode;
+      const main = box.querySelector('.lore-main'); if (!main) return;
+      main.src = btn.dataset.u; main.parentNode.href = btn.dataset.u;
+      btn.parentNode.querySelectorAll('button').forEach((b) => { b.style.borderColor = b === btn ? '#1E2421' : '#DDD6C8'; });
+    };
     function loreForSelection() {
       const keys = activeLineKeys();
       return FAMILY_LORE.map((lo, i) => (lo.b === state.branch && (keys.includes('ALL') || keys.includes(lo.lk))) ? i : -1).filter((i) => i >= 0);
@@ -3414,7 +3424,8 @@
           const keys = tlLinesOf(L.b);
           if (keys.length && !keys.includes(L.lk)) return;
           const di = L.f ? DOCS.findIndex((d) => d.f === L.f && !d.x) : -1;
-          items.push({ year: L.year, title: L.title, place: L.place, category: 'Family lore', desc: L.desc, isHist: false, isLore: true, docs: di >= 0 ? [di] : [], b: L.b, col: '#3E7C73' });
+          const more = (L.more || []).map((f) => DOCS.findIndex((d) => d.f === f && !d.x)).filter((x) => x >= 0);
+          items.push({ year: L.year, title: L.title, place: L.place, category: 'Family lore', desc: L.desc, isHist: false, isLore: true, docs: (di >= 0 ? [di] : []).concat(more), b: L.b, col: '#3E7C73' });
         });
       }
 
