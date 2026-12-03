@@ -602,6 +602,21 @@
 .dseg .site-tab:hover { color:var(--ink); }
 .dseg .site-tab.is-current { background:var(--ink); color:#fff; }
 </style>
+<style id="book-pages-css">
+/* Open book (owner, 3 Dec 2026): the story's title and the picture's title start level at the top of their pages;
+   the year and branch, and what the picture is, sit at the foot of each page, in the same place in every book. */
+@media (min-width:641px) { #bookstage .openbook.opened { grid-template-rows:auto minmax(0,1fr); } }
+.openbook .page, .openbook .pic:not(.blank) { display:flex; flex-direction:column; min-height:100%; }
+.openbook .page h3 { margin-top:0; }
+.openbook .pic .cap { margin:0 0 10px; }
+.openbook .pfoot { margin-top:auto; padding-top:16px; font:500 12.5px/1.4 Inter,sans-serif; color:var(--muted); }
+.openbook .page .pfoot.k { font:600 11px/1.4 Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--c, #545E58); }
+.openbook .pic .pfoot { text-align:center; }
+@media (max-width:640px) { .openbook .page, .openbook .pic:not(.blank) { min-height:0; } .openbook .pfoot { margin-top:12px; padding-top:0; } }
+/* "Put it back on the shelf" stays whole and still while a page turns: it sits above the turning sheet and does not fade. */
+.openbook .bar2 { position:relative; z-index:5; }
+.openbook.turning > .bar2 { animation:none; }
+</style>
 <style id="site-home-css">
 /* One round button at the far right of every header: Home on every page, Discoveries on the home page.
    Same size and same spot everywhere, so the section switch never moves from page to page. Branch pills start at the left edge.
@@ -633,6 +648,14 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   nav.site-nav > .site-tab { font-size:11.5px !important; letter-spacing:-.01em; }
 }
 @media (max-width: 520px) { .site-home { padding:0 !important; width:38px !important; } .site-home::after { content:none; } }
+/* The Wheel's and the StoryMap's headers are the same height, so everything under them (the search box) starts at the same spot. */
+@media (min-width: 1200px) { body > header.shrink-0 { min-height:58px; } }
+@media (max-width: 1199px) { body > header.shrink-0 { min-height:98px; } }
+/* Narrow computer windows (900 to 1199 px): on the Calendar and Discoveries the switch keeps the top row, at the same spot as on
+   the Wheel and StoryMap, and the branch pills take the row under it, instead of the switch dropping to a second row. */
+@media (min-width: 900px) and (max-width: 1199px) { header.top > .lead { order:3; flex:0 0 100%; } header.top > nav.site-nav { order:2; margin-left:auto; } }
+/* The home page's bar is one row: there, at the same widths, the pills move to the row under the bar and the switch sits at the right. */
+@media (min-width: 900px) and (max-width: 1199px) { .sitebar > .fam { display:none !important; } .sitebar > nav.site-nav { margin-left:auto; flex:none; } .fam-phone { display:flex !important; justify-content:flex-start; flex-wrap:wrap; gap:6px; padding:10px 24px 0 128px; } }
 </style>
 </head>
 <body>
@@ -1051,10 +1074,11 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     // A cloth-bound cover: spine on the left, gilt frame, title stamped in gold. Its inside face is a marbled endpaper.
     el.innerHTML = '<div class="cover" aria-hidden="true"><div class="cv-front"><div class="cv-frame"><i class="cv-orn">&#10086;</i><span class="cv-t">' + esc(x.t) + '</span><i class="cv-rule"></i><small>' + esc(x.y) + ' &middot; ' + esc(BRNAME[x.b]) + '</small></div></div><div class="cv-back"></div></div>' +
       '<div class="bar2"><button type="button" class="btn" data-close-book>&larr; Put it back on the shelf</button></div>' +
-      '<div class="page"><div class="k">' + esc(x.y) + ' &middot; ' + esc(BRNAME[x.b]) + ' branch</div><h3 tabindex="-1">' + esc(x.t) + '</h3>' +
-      (x.pl ? '<div class="where">' + PIN + '<span>' + esc(x.pl) + '</span></div>' : '') + '<p>' + esc(x.d) + '</p></div>' +
-      (x.f ? '<div class="pic">' + x.f.map(function (f, n) { return '<button type="button" class="open" data-view-pic="' + n + '" aria-label="' + esc('Open in the viewer: ' + f.t) + '"><img alt="' + esc(f.t) + '" src="' + src(f.f) + '"></button>' +
-        '<div class="cap"><b>' + esc(f.t) + '</b>' + '<span>' + esc([f.k, f.kd].filter(Boolean).concat(['tap the picture to open it']).join(' \u00B7 ')) + '</span></div>'; }).join('') + '</div>'
+      '<div class="page"><h3 tabindex="-1">' + esc(x.t) + '</h3>' +
+      (x.pl ? '<div class="where">' + PIN + '<span>' + esc(x.pl) + '</span></div>' : '') + '<p>' + esc(x.d) + '</p><div class="pfoot k">' + esc(x.y) + ' &middot; ' + esc(BRNAME[x.b]) + ' branch</div></div>' +
+      (x.f ? '<div class="pic">' + x.f.map(function (f, n) { return '<div class="cap"><b>' + esc(f.t) + '</b></div>' +
+        '<button type="button" class="open" data-view-pic="' + n + '" aria-label="' + esc('Open in the viewer: ' + f.t) + '"><img alt="' + esc(f.t) + '" src="' + src(f.f) + '"></button>'; }).join('') +
+        '<div class="pfoot">' + x.f.map(function (f) { return esc([f.k, f.kd].filter(Boolean).concat(['tap the picture to open it']).join(' \u00B7 ')); }).join('<br>') + '</div></div>'
         // A story with no picture still opens as two pages: the right-hand page shows the year and asks for a picture.
         : '<div class="pic blank"><div class="by">' + esc(x.y) + '</div><p>No picture goes with this story yet.</p><a class="btn" href="share.html">Share a photo or document</a></div>');
     // The book comes off the shelf: it flies from its place to the middle of the screen, then its cover swings open.
