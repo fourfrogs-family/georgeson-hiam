@@ -169,17 +169,21 @@
   .openbook .pic button.open { display:block; width:100%; padding:0; margin:0; border:0; background:none; cursor:zoom-in; }
   .openbook .pic button.open + button.open { margin-top:8px; }
   /* Crossings */
-  #x-stage { position:sticky; top:0; z-index:5; background:var(--parch); padding:8px 0 10px; margin:0 0 4px; }
+  #view-crossings { max-width:1360px; }
+  #x-stage { position:sticky; top:0; z-index:5; background:var(--parch); padding:8px 0 10px; }
+  #ocean-box { position:relative; }
   #ocean svg { display:block; width:100%; height:auto; border:1px solid #C5D3D6; border-radius:14px; }
   #ocean .ship { cursor:pointer; }
-  .xctl { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:10px; }
-  .xctl .btn { margin-top:0; min-width:130px; background:var(--ink); border-color:var(--ink); color:#fff; }
-  .xctl .yr { display:flex; align-items:baseline; gap:8px; }
-  .xctl .yr small { font:600 11px/1 Inter,sans-serif; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
-  .xctl .yr b { font:700 34px/1 'Playfair Display',Georgia,serif; font-variant-numeric:tabular-nums; min-width:4ch; text-align:right; }
-  .xera { margin:10px 0 0; min-height:2.9em; font:600 15px/1.45 Inter,sans-serif; color:var(--ink); }
-  .xnote { margin:10px 0 8px; font:400 15px/1.55 Inter,sans-serif; color:#3C4540; max-width:760px; }
-  .xfine { margin:0 0 16px; font:400 12px/1.5 Inter,sans-serif; color:var(--muted); max-width:760px; }
+  /* The year, and what a crossing was like then, sit on the open water south of the lanes. */
+  .hud { position:absolute; left:39%; bottom:5%; width:44%; pointer-events:none; color:var(--ink); }
+  .hud small { display:block; font:600 10px/1 Inter,sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#4F6166; }
+  .hud b { display:block; font:700 44px/1.05 'Playfair Display',Georgia,serif; font-variant-numeric:tabular-nums; }
+  .hud span { display:block; margin-top:4px; font:600 13px/1.4 Inter,sans-serif; color:#2C3A3D; }
+  .xctl { display:flex; align-items:center; gap:14px; margin-top:10px; }
+  .xctl .btn { flex:none; margin-top:0; min-width:130px; background:var(--ink); border-color:var(--ink); color:#fff; }
+  .xera2 { flex:1; margin:0; font:600 14px/1.4 Inter,sans-serif; color:var(--ink); }
+  .xnote { margin:12px 0 8px; font:400 15px/1.55 Inter,sans-serif; color:#3C4540; }
+  .xfine { margin:0 0 16px; font:400 12px/1.5 Inter,sans-serif; color:var(--muted); }
   .xlistbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 10px; }
   .xlistbar .btn { margin-top:0; }
   .xlistbar span { font:500 13px/1.3 Inter,sans-serif; color:var(--muted); }
@@ -195,7 +199,11 @@
   .xrow.sea { background:color-mix(in srgb, var(--c) 10%, white); }
   .xrow.sea em { color:var(--c); }
   .xopen { margin:0 0 18px; border:1px solid var(--hair); border-left:6px solid var(--c, #545E58); border-radius:14px; background:#fff; padding:16px 18px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:6px 22px; align-items:start; }
-  .xopen .bar2 { margin:0 0 10px; }
+  .xopen .bar2 { margin:0 0 10px; flex-wrap:nowrap; }
+  .xopen .bar2 .steps { width:auto; }
+  .xopen .bar2 .steps .btn { flex:none; min-height:38px; padding:0 12px; font-size:13px; }
+  .xclose { flex:none; min-height:38px; padding:0 10px; border:0; background:none; font:600 13px Inter,sans-serif; color:var(--muted); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+  .xclose:hover { color:var(--ink); }
   .xopen .k { font:600 11px Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--c, #545E58); }
   .xopen h3 { margin:6px 0 0; font:700 22px/1.25 'Playfair Display',Georgia,serif; }
   .xopen h3:focus { outline:none; }
@@ -209,16 +217,25 @@
   .xopen .hint { margin-top:6px; font:500 12px/1.3 Inter,sans-serif; color:var(--muted); }
   .more { display:inline-block; margin-top:14px; font:600 14px Inter,sans-serif; text-decoration:underline; text-decoration-color:#C9C1B2; text-underline-offset:3px; }
   @media (max-width:760px){ .xopen { grid-template-columns:1fr; } .xopen .mapcol { margin-top:10px; } }
-  @media (max-width:640px){ .xctl .yr b { font-size:28px; } .xrow { padding:9px 12px; } }
-  @media (max-width:899px){ #x-left { display:contents; } }
+  @media (max-width:899px){
+    #x-wrap { display:flex; flex-direction:column; }
+    #x-left, #x-side { display:contents; }
+    #x-head { order:1; } #x-stage { order:2; } .xnote { order:3; } #x-right { order:4; } .xfine { order:5; margin-top:14px; }
+    .hud { left:40%; bottom:4%; width:auto; }
+    .hud b { font-size:26px; } .hud small { font-size:9px; } .hud span { display:none; }
+    .xrow { padding:9px 12px; }
+  }
+  @media (min-width:900px){ .xera2 { display:none; } }
   @media (min-width:900px){
-    #x-wrap { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:26px; align-items:start; }
+    #x-wrap { display:grid; grid-template-columns:minmax(0,2fr) minmax(300px,1fr); gap:28px; align-items:start; }
     #x-left { position:sticky; top:12px; }
-    #x-right { position:sticky; top:12px; }
-    #x-list { max-height:calc(100vh - 82px); overflow-y:auto; padding:2px 6px 2px 2px; position:relative; }
-    #x-wrap.nolist { grid-template-columns:minmax(0,820px); }
     #x-stage { position:static; padding:0; }
-    .xopen { grid-template-columns:1fr; }
+    #x-side { position:sticky; top:12px; display:flex; flex-direction:column; max-height:max(430px, calc(100vh - 150px)); }
+    #x-head h1 { font-size:30px; } #x-head .sub { font-size:14px; margin-bottom:10px; } #x-head .count { margin-bottom:10px; }
+    #x-right { display:flex; flex-direction:column; flex:1; min-height:0; }
+    #x-list { flex:1; min-height:160px; overflow-y:auto; padding:2px 6px 2px 2px; position:relative; }
+    #x-wrap.nolist { grid-template-columns:minmax(0,2fr) minmax(300px,1fr); }
+    .xopen { grid-template-columns:1fr; padding:14px; }
     .xopen .mapcol { margin-top:10px; }
   }
   .btn { margin-top:12px; min-height:44px; padding:0 14px; border:1px solid var(--hair); border-radius:10px; background:#fff; font:600 14px Inter,sans-serif; color:var(--ink); cursor:pointer; }
@@ -321,19 +338,24 @@
 </main>
 
 <main id="view-crossings" hidden>
-  <h1>Crossings</h1>
-  <p class="sub">Four branches, four lanes across the Atlantic, and a boat for every family that crossed. Press Set sail to run the years, and tap any crossing below for its story.</p>
-  <p class="count" id="x-count"></p>
-  <div id="x-wrap"><div id="x-left">
-  <div id="x-stage">
-    <div id="ocean"></div>
-    <div class="xctl"><button type="button" class="btn" id="sail" aria-pressed="false">Set sail</button><span class="yr"><small>Year</small><b id="x-year"></b></span></div>
+  <div id="x-wrap">
+    <div id="x-left">
+      <div id="x-stage">
+        <div id="ocean-box"><div id="ocean"></div><div class="hud"><small>Year</small><b id="x-year"></b><span id="x-era"></span></div></div>
+        <div class="xctl"><button type="button" class="btn" id="sail" aria-pressed="false">Set sail</button><p class="xera2" id="x-era2"></p></div>
+      </div>
+      <p class="xnote">In 1638 the Loomis family left England on 11 April and reached Boston on 17 July, more than three months at sea. Two centuries later an emigrant sailing ship still needed five to eight weeks. By the 1870s steamships had cut the crossing to about twelve days, and by the early 1900s a liner made it in eight or nine.</p>
+      <p class="xfine">Each branch has its own lane, drawn for the race and not the real route; each story has its own map. The boats change with the times: a small merchant ship in the 1600s; full-rigged ships and two-masted brigs until the 1860s; steamers that still carried sail, then mail steamers; and two-funnel liners after 1900. They show the kind of ship of those years, not the family's own vessel. A fainter boat means the route is a theory. Crossing times: T. J. Hatton, &ldquo;Time on the crossing&rdquo; (European Review of Economic History, 2024); Norway Heritage; the Loomis dates are from the family story &ldquo;Ashore from the Susan and Ellen&rdquo;.</p>
+    </div>
+    <div id="x-side">
+      <div id="x-head">
+        <h1>Crossings</h1>
+        <p class="sub">Four branches, four lanes across the Atlantic, and a boat for every family that crossed. Press Set sail to run the years, and tap any crossing for its story.</p>
+        <p class="count" id="x-count"></p>
+      </div>
+      <div id="x-right"><div class="xlistbar"><button type="button" class="btn" id="x-follow" aria-pressed="false">Lock the list</button><button type="button" class="btn" id="x-hide">Hide the list</button><span id="x-follow-say"></span></div><div id="x-list"></div></div>
+    </div>
   </div>
-  <p class="xera" id="x-era" aria-live="off"></p>
-  <p class="xnote">In 1638 the Loomis family left England on 11 April and reached Boston on 17 July, more than three months at sea. Two centuries later an emigrant sailing ship still needed five to eight weeks. By the 1870s steamships had cut the crossing to about twelve days, and by the early 1900s a liner made it in eight or nine.</p>
-  <p class="xfine">Each branch has its own lane, drawn for the race and not the real route; each story has its own map. The boats change with the times: a small merchant ship in the 1600s, a full-rigged sailing ship until the 1860s, a steamer that still carried sail, then a two-funnel liner. A fainter boat means the route is a theory. Crossing times: T. J. Hatton, &ldquo;Time on the crossing&rdquo; (European Review of Economic History, 2024); Norway Heritage; the Loomis dates are from the family story &ldquo;Ashore from the Susan and Ellen&rdquo;.</p>
-  </div>
-  <div id="x-right"><div class="xlistbar"><button type="button" class="btn" id="x-follow" aria-pressed="false">Lock the list</button><button type="button" class="btn" id="x-hide">Hide the list</button><span id="x-follow-say"></span></div><div id="x-list"></div></div></div>
 </main>
 
 <main id="view-numbers" hidden>
@@ -687,9 +709,10 @@
     rosenow:   [[53.9, 8.2], [53.4, 4.3], [51.15, 1.6], [50.0, -1.5], [49.2, -5.5], [48.2, -9.5], [45.5, -30], [41.0, -50], [40.3, -72.8]]
   };
   var VIEWBOX = { lng0: -84, lng1: 16, lat0: 33, lat1: 67 };
-  /* The kind of ship a family would have crossed in: a small merchant ship in the 1600s, a full-rigged
-     sailing ship to the 1860s, a steamer that still carried sail to the 1890s, then a two-funnel liner. */
-  function shipFor(y) { return y < 1700 ? '1600' : y < 1870 ? 'sail' : y < 1900 ? 'steam' : 'liner'; }
+  /* The kind of ship a family would have crossed in: a small merchant ship in the 1600s; a full-rigged ship or a
+     two-masted brig to the 1860s (they alternate: the real vessel is known for only a few crossings); a steamer
+     that still carried sail to the mid 1880s; a mail steamer to 1899; then a two-funnel liner. */
+  function shipFor(y, i) { return y < 1700 ? '1600' : y < 1870 ? (i % 2 ? 'brig' : 'sail') : y < 1885 ? 'steam' : y < 1900 ? 'steam2' : 'liner'; }
   function yearsOf(c) { return c.yL === c.yA ? String(c.yL) : c.yL + ' to ' + c.yA; }
   function mapXY(p) { var L = window.DISCOVERY_LAND; return [(p[1] - L.lng0) * L.k, L.lat1 - p[0]]; }
   function smoothPath(pts) {   // a curve through every point
@@ -712,10 +735,10 @@
     var show = BR.map(function (b) { return b[0]; }).filter(function (b) { return state.branch === 'all' || b === state.branch; });
     document.getElementById('ocean').innerHTML =
       '<svg viewBox="' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) + ' ' + (z[0] - a[0]).toFixed(1) + ' ' + (z[1] - a[1]).toFixed(1) + '" role="img" aria-label="The Atlantic, with one lane for each branch of the family">' +
-      '<defs><symbol id="b-1600" viewBox="0 0 48 34"><g stroke="#1E2421" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M17 3v21M31 6v18M7 23L1 18" fill="none"/><path d="M10 6q7 2 14 0v7q-7 2-14 0zM11 15q6 2 12 0v6q-6 2-12 0zM26 9q5 1.500 10 0v9q-5 1.500-10 0z" fill="#FFFDF8"/><path d="M17 3h5l-5 2.200z" fill="var(--c)"/><path d="M5 24h29v-4h10v4l-3 8H10z" fill="var(--c)"/></g></symbol><symbol id="b-sail" viewBox="0 0 48 34"><g stroke="#1E2421" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M14 4v21M25 2v23M36 5v20M8 25L1 20" fill="none"/><path d="M2 20l12-13v13z" fill="#FFFDF8"/><path d="M16 5h6l1 6h-8zM15 12.500h8l1 8h-10zM27 3h6l1 6h-8zM26 10.500h8l1 10h-10zM37 8l7 13h-7z" fill="#FFFDF8"/><path d="M3 25h43l-4 7H8z" fill="var(--c)"/></g></symbol><symbol id="b-steam" viewBox="0 0 48 34"><g stroke="#1E2421" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><circle cx="31" cy="4" r="2.400" fill="#B9B1A2" stroke="none"/><circle cx="37" cy="6.500" r="1.800" fill="#C9C1B2" stroke="none"/><path d="M11 6v19M38 9v16M11 8l-7 12h7" fill="#FFFDF8"/><path d="M22 8h5.500v11H22z" fill="#1E2421"/><path d="M14 19h22v6H14z" fill="#FFFDF8"/><path d="M2 25h44l-4 7H7z" fill="var(--c)"/></g></symbol><symbol id="b-liner" viewBox="0 0 48 34"><g stroke="#1E2421" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><circle cx="24" cy="3.500" r="2.200" fill="#B9B1A2" stroke="none"/><circle cx="34" cy="3" r="2.400" fill="#B9B1A2" stroke="none"/><circle cx="40" cy="5.500" r="1.800" fill="#C9C1B2" stroke="none"/><path d="M6 12v13M43 14v11" fill="none"/><path d="M16 7h5l1 9h-5zM27 7h5l1 9h-5z" fill="#F0E2B6"/><path d="M16 7h5l.300 2.700h-5zM27 7h5l.300 2.700h-5z" fill="#1E2421"/><path d="M12 16h26v4H12zM9 20h32v5H9z" fill="#FFFDF8"/><path d="M12.500 22.500h25" fill="none" stroke-width=".9" stroke-dasharray=".1 2.600"/><path d="M1 25h46l-3 7H6z" fill="var(--c)"/></g></symbol></defs>' +
+      '<defs><symbol id="b-1600" viewBox="0 0 48 34"><g stroke="#1E2421" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M17 3v21M31 6v18M7 23L1 18" fill="none"/><path d="M10 6q7 2 14 0v7q-7 2-14 0zM11 15q6 2 12 0v6q-6 2-12 0zM26 9q5 1.500 10 0v9q-5 1.500-10 0z" fill="#FFFDF8"/><path d="M17 3h5l-5 2.200z" fill="var(--c)"/><path d="M5 24h29v-4h10v4l-3 8H10z" fill="var(--c)"/></g></symbol><symbol id="b-sail" viewBox="0 0 48 34"><g stroke="#1E2421" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M14 4v21M25 2v23M36 5v20M8 25L1 20" fill="none"/><path d="M2 20l12-13v13z" fill="#FFFDF8"/><path d="M16 5h6l1 6h-8zM15 12.500h8l1 8h-10zM27 3h6l1 6h-8zM26 10.500h8l1 10h-10zM37 8l7 13h-7z" fill="#FFFDF8"/><path d="M3 25h43l-4 7H8z" fill="var(--c)"/></g></symbol><symbol id="b-steam" viewBox="0 0 48 34"><g stroke="#1E2421" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><circle cx="31" cy="4" r="2.400" fill="#B9B1A2" stroke="none"/><circle cx="37" cy="6.500" r="1.800" fill="#C9C1B2" stroke="none"/><path d="M11 6v19M38 9v16M11 8l-7 12h7" fill="#FFFDF8"/><path d="M22 8h5.500v11H22z" fill="#1E2421"/><path d="M14 19h22v6H14z" fill="#FFFDF8"/><path d="M2 25h44l-4 7H7z" fill="var(--c)"/></g></symbol><symbol id="b-liner" viewBox="0 0 48 34"><g stroke="#1E2421" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><circle cx="24" cy="3.500" r="2.200" fill="#B9B1A2" stroke="none"/><circle cx="34" cy="3" r="2.400" fill="#B9B1A2" stroke="none"/><circle cx="40" cy="5.500" r="1.800" fill="#C9C1B2" stroke="none"/><path d="M6 12v13M43 14v11" fill="none"/><path d="M16 7h5l1 9h-5zM27 7h5l1 9h-5z" fill="#F0E2B6"/><path d="M16 7h5l.300 2.700h-5zM27 7h5l.300 2.700h-5z" fill="#1E2421"/><path d="M12 16h26v4H12zM9 20h32v5H9z" fill="#FFFDF8"/><path d="M12.500 22.500h25" fill="none" stroke-width=".9" stroke-dasharray=".1 2.600"/><path d="M1 25h46l-3 7H6z" fill="var(--c)"/></g></symbol><symbol id="b-brig" viewBox="0 0 48 34"><g stroke="#1E2421" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M18 3v22M32 5v20M9 25L2 20" fill="none"/><path d="M3 20l15-14v14z" fill="#FFFDF8"/><path d="M20 5h7l1 7h-9zM19 13.500h9l1 7.500h-11zM34 7h6l1 6h-8zM33 14.500h8l3 6.500h-11z" fill="#FFFDF8"/><path d="M5 25h40l-4 7H10z" fill="var(--c)"/></g></symbol><symbol id="b-steam2" viewBox="0 0 48 34"><g stroke="#1E2421" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><circle cx="29" cy="3.500" r="2.400" fill="#B9B1A2" stroke="none"/><circle cx="35" cy="5.500" r="1.900" fill="#C9C1B2" stroke="none"/><circle cx="40" cy="8.500" r="1.400" fill="#D9D3C6" stroke="none"/><path d="M8 7v18M41 9v16M8 9l8 9M41 11l-7 8" fill="none"/><path d="M21 7h6l1 12h-6z" fill="#F0E2B6"/><path d="M21 7h6l.300 3h-6z" fill="#1E2421"/><path d="M12 19h26v6H12z" fill="#FFFDF8"/><path d="M15 22h20" fill="none" stroke-width=".9" stroke-dasharray=".1 2.800"/><path d="M1 25h46l-3 7H6z" fill="var(--c)"/></g></symbol></defs>' +
       '<rect x="0" y="0" width="' + L.w + '" height="' + L.h + '" fill="#DCE9EC"/><path d="' + L.d + '" fill="#E6DFD0" stroke="#C9C1B2" stroke-width=".2"/>' +
       show.map(function (b) { return '<path class="lanepath" id="lane-' + b + '" d="' + smoothPath(LANES[b]) + '" fill="none" stroke="' + col(b) + '" stroke-width=".55" stroke-linecap="round" opacity=".75"/>'; }).join('') +
-      '<g id="fleet">' + C.map(function (c, i) { return '<use class="ship' + (c.st ? ' theory' : '') + '" data-x="' + i + '" href="#b-' + shipFor(c.yL) + '" width="6.2" height="4.4" style="--c:' + col(c.b) + ';display:none"><title>' + esc(yearsOf(c) + ': ' + c.who) + '</title></use>'; }).join('') + '</g></svg>';
+      '<g id="fleet">' + C.map(function (c, i) { return '<use class="ship' + (c.st ? ' theory' : '') + '" data-x="' + i + '" href="#b-' + shipFor(c.yL, i) + '" width="7.4" height="5.24" style="--c:' + col(c.b) + ';display:none"><title>' + esc(yearsOf(c) + ': ' + c.who) + '</title></use>'; }).join('') + '</g></svg>';
     race.lanes = {};
     show.forEach(function (b) { var el = document.getElementById('lane-' + b); race.lanes[b] = { el: el, len: el.getTotalLength() }; });
     document.getElementById('x-list').innerHTML = C.map(function (c, i) {
@@ -731,7 +754,7 @@
     var year = !race.started ? C[0].yL : (k0 >= n - 1 ? C[n - 1].yL : Math.round(C[k0].yL + (C[k0 + 1].yL - C[k0].yL) * (k - k0)));
     var yEl = document.getElementById('x-year'); if (yEl.textContent !== String(year)) yEl.textContent = year;
     var era = !race.started ? 'Press Set sail to run the years.' : eraLine(year), eEl = document.getElementById('x-era');
-    if (eEl.textContent !== era) eEl.textContent = era;
+    if (eEl.textContent !== era) { eEl.textContent = era; document.getElementById('x-era2').textContent = era; }
     followList(!race.started || t < 0 ? -1 : Math.min(n - 1, Math.floor(t / race.GAP)));
     var ships = document.getElementById('fleet').children, rows = document.querySelectorAll('.xrow');
     for (var i = 0; i < n; i++) {
@@ -741,8 +764,8 @@
       else {
         var p = Math.min(1, u), e = p * p * (3 - 2 * p), pt = lane.el.getPointAtLength(lane.len * e);
         ship.style.display = '';
-        ship.setAttribute('x', (pt.x - 3.1).toFixed(2));
-        ship.setAttribute('y', (pt.y - 4 + (p < 1 ? Math.sin(race.t * 3 + i) * .12 : 0)).toFixed(2));
+        ship.setAttribute('x', (pt.x - 3.7).toFixed(2));
+        ship.setAttribute('y', (pt.y - 4.8 + (p < 1 ? Math.sin(race.t * 3 + i) * .12 : 0)).toFixed(2));
         ship.style.opacity = (u > 1 ? Math.max(0, 1 - (u - 1) / .12) : Math.min(1, u / .04)) * (C[i].st ? .6 : 1);
       }
       if (race.state[i] !== st) {
@@ -823,8 +846,8 @@
     lane.classList.add('out'); lane.setAttribute('aria-expanded', 'true');
     var el = document.createElement('div');
     el.className = 'xopen'; el.style.setProperty('--c', col(c.b));
-    el.innerHTML = '<div class="bar2"><button type="button" class="btn" data-close-x>&larr; Close the story</button>' +
-      '<span class="steps"><button type="button" class="btn" data-x-step="-1"' + (i > 0 ? '' : ' disabled') + '>&lsaquo; Earlier boat</button><button type="button" class="btn" data-x-step="1"' + (i < race.list.length - 1 ? '' : ' disabled') + '>Later boat &rsaquo;</button></span></div>' +
+    el.innerHTML = '<div class="bar2"><span class="steps"><button type="button" class="btn" data-x-step="-1"' + (i > 0 ? '' : ' disabled') + '>&lsaquo; Previous boat</button><button type="button" class="btn" data-x-step="1"' + (i < race.list.length - 1 ? '' : ' disabled') + '>Next boat &rsaquo;</button></span>' +
+      '<button type="button" class="xclose" data-close-x>Close</button></div>' +
       '<div><div class="k">' + yearsOf(c) + ' &middot; ' + esc(BRNAME[c.b]) + ' branch</div><h3 tabindex="-1">' + esc(c.who) + '</h3>' +
       '<div class="route">' + esc(c.from) + ' to ' + esc(c.to) + '</div>' +
       (c.note ? '<p>' + esc(c.note) + '</p>' : '') +
