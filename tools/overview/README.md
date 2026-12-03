@@ -11,6 +11,9 @@ How it behaves
   family's own moves.
 - Everyone: every stop in `ALL_ERAS` as a dot. Filled = lived in that year, ring = already left. Opens on the year with
   the most homes at once. Play moves a decade at a time.
+- Story column: a general summary (`OV_SUMMARY`) and a list of waves (`OV_WAVES`), both written per family from that
+  family's own branch stories and crossings. Tapping a wave switches to Everyone, moves the year to that wave and draws
+  one dotted line across. A link at the foot goes to the Crossings page.
 - Family stories are off in this view. On a phone, play hides the story column, as on a branch map.
 
 Changing it

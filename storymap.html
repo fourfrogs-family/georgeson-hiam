@@ -4241,7 +4241,7 @@
       OV.sel = new Set(sel);
       if (!state.overview) { ovEnter(mode || OV.mode); return; }
       if (!OV.sel.has(state.branch)) state.branch = ovList()[0];
-      ovStop(); map.closePopup();
+      ovStop(); map.closePopup(); ovWaveClear();
       ovRange(); ovPanelRender(); ovSlider();
       OV.fresh = true;
       paintBranchTabs(); paintHeaderBadge(); syncWheelLink();
@@ -4385,7 +4385,7 @@
     function ovPlay() {
       if (OV.timer) { ovStop(); return; }
       let k = (OV.fresh || OV.year >= OV.max) ? 0 : Math.max(0, OV.years.findIndex((y) => y > OV.year));
-      OV.fresh = false;
+      OV.fresh = false; ovWaveClear();
       if (window.matchMedia('(max-width: 767px)').matches && !document.getElementById('sidecar-panel').classList.contains('sidecar-collapsed')) {
         setSidecar(false);   // the map takes the whole screen; "Show story" above the map brings the column back
         ovFit(OV.fitWhat || 'all');
@@ -4395,34 +4395,72 @@
       OV.timer = setInterval(() => { k++; if (k >= OV.years.length) { ovStop(); return; } ovDraw(OV.years[k]); }, OV.ms);
     }
 
+    // ---- Written for this family. Another family's site gets its own summary and its own waves. ----
+    // The years, places and reasons come from the branch stories on this page and from the Crossings page.
+    const OV_SUMMARY = 'Between 1615 and 1925, in 31 crossings we know of, the family left England, Ireland, Norway, Denmark, Sweden, Prussia, Moravia and the Volga for North America. They left because home had run short of land, food or safety: farms too small for younger sons, famine, a faith at odds with the state church, war on the way, and at the end Germany\'s 1923 hyperinflation. At first three Puritan families sailed for Connecticut in the 1630s. Two centuries later the Norwegians and Irish followed, then Danes, Prussians, Moravians, Germans and Swedes, the Volga Germans in 1909 and the Berlin Rosenows last. Nearly all of them ended up in the same few states: Wisconsin, Minnesota, Iowa, Illinois and North Dakota.';
+    const OV_WAVES = [
+      { y0: 1615, y1: 1642, b: 'georgeson', who: 'Boreman, Benton, Loomis', from: 'England', to: 'Connecticut', a: [52.129, -1.326], z: [41.853, -72.644] },
+      { y0: 1847, y1: 1876, b: 'hiam', who: 'Lee, Hoium, Moldrem', from: 'Norway', to: 'Wisconsin', a: [61.43, 7.35], z: [43.35, -91.09] },
+      { y0: 1850, y1: 1862, b: 'georgeson', who: 'Dailey, Quirk', from: 'Ireland', to: 'Wisconsin', a: [53.4, -8.0], z: [43.039, -87.907] },
+      { y0: 1863, y1: 1873, b: 'georgeson', who: 'Georgsen, Rasmussen', from: 'Denmark', to: 'Wisconsin', a: [54.82, 11.98], z: [44.41, -89.08] },
+      { y0: 1867, y1: 1867, b: 'rosenow', who: 'Rosenow', from: 'Prussia', to: 'Illinois', a: [53.3, 14.017], z: [40.71, -92.55] },
+      { y0: 1874, y1: 1882, b: 'berg', who: 'Zbytovsky, Putzke, Jung', from: 'Moravia and Germany', to: 'Minnesota', a: [49.637, 16.227], z: [44.82, -94.3] },
+      { y0: 1882, y1: 1896, b: 'berg', who: 'Berg, Aronson', from: 'Sweden', to: 'North Dakota', a: [59.4, 11.85], z: [48.053, -98.537] },
+      { y0: 1909, y1: 1909, b: 'hiam', who: 'Wunder', from: 'the Volga', to: 'North Dakota', a: [50.8, 44.97], z: [46.507, -97.711] },
+      { y0: 1923, y1: 1925, b: 'rosenow', who: 'Rosenow, Raymann, Dörfert', from: 'Berlin', to: 'Chicago and Iowa', a: [52.516, 13.304], z: [41.878, -87.63] },
+    ];
+    function ovWaves() { const l = ovList(); return OV_WAVES.map((w, n) => ({ w, n })).filter((x) => l.includes(x.w.b)); }
+
+    // A wave row was tapped: the year moves to that wave, the map closes in on it, and one line shows the way across.
+    function ovShowWave(n) {
+      const w = OV_WAVES[n]; if (!w) return;
+      ovStop(); map.closePopup();
+      if (OV.mode !== 'everyone') {
+        const pan = document.getElementById('ov-panel'), top = pan.scrollTop, h0 = pan.scrollHeight;
+        OV.mode = 'everyone'; ovRange(); ovPanelRender(); ovSlider();
+        pan.scrollTop = top + (pan.scrollHeight - h0);   // the list stays where the finger is
+      }
+      OV.fresh = false; OV.wave = n;
+      ovDraw(w.y1);
+      OV.hl.clearLayers();
+      const col = BRANCH_META[w.b].color, pts = computeCurvedArc(w.a[0], w.a[1], w.z[0], w.z[1], 64, 0);
+      L.polyline(pts, { color: '#fff', weight: 7, opacity: 0.9, interactive: false }).addTo(OV.hl);
+      L.polyline(pts, { color: col, weight: 3.5, opacity: 1, dashArray: '2 8', lineCap: 'round', interactive: false }).addTo(OV.hl);
+      [w.a, w.z].forEach((p) => L.circleMarker(p, { radius: 9, color: col, weight: 2.5, fillOpacity: 0, interactive: false }).addTo(OV.hl));
+      OV.fitWhat = 'all';
+      map.fitBounds(L.latLngBounds(pts), OV.phone ? { paddingTopLeft: [20, 40], paddingBottomRight: [26, 90] } : { paddingTopLeft: [50, 50], paddingBottomRight: [50, 100] });
+      ovWaveMarks(); ovLink();
+    }
+    function ovWaveMarks() {
+      document.querySelectorAll('[data-ov-wave]').forEach((b) => {
+        const on = Number(b.dataset.ovWave) === OV.wave;
+        b.style.background = on ? '#F3EFE6' : '#fff'; b.style.borderColor = on ? '#1E2421' : '#DDD6C8'; b.setAttribute('aria-pressed', String(on));
+      });
+    }
+    function ovWaveClear() { OV.wave = -1; if (OV.hl) OV.hl.clearLayers(); ovWaveMarks(); }
+
     function ovPanelHtml() {
-      const every = OV.mode === 'everyone';
+      const every = OV.mode === 'everyone', all = ovIsAll();
       const seg = (m, label) => `<button type="button" data-ov-mode="${m}" aria-pressed="${OV.mode === m}" style="flex:1;height:30px;border:0;border-radius:999px;cursor:pointer;font:600 12.5px Inter,system-ui,sans-serif;${OV.mode === m ? 'background:#1E2421;color:#fff' : 'background:transparent;color:#57605B'}">${label}</button>`;
       const chip = (z, label) => `<button type="button" data-ov-zoom="${z}" style="padding:5px 11px;border:1px solid #DDD6C8;border-radius:999px;background:#fff;color:#1E2421;font:500 12px Inter,system-ui,sans-serif;cursor:pointer">${label}</button>`;
-      const cards = ovSelChains().map((c) => {
-        const mine = OV.stops.filter((e) => e.branch === c.b);
-        const first = ALL_ERAS[c.route[0].g], last = ALL_ERAS[c.route[c.route.length - 1].g];
-        const others = BRANCH_META[c.b].lineFilters.filter((f) => f.key !== OV_TRUNK[c.b] && f.key !== 'ALL').map((f) => f.label);
-        return `<button type="button" data-ov-branch="${c.b}" class="w-full text-left bg-white border border-hairline rounded-xl p-4 hover:border-ink transition" style="border-left:6px solid ${BRANCH_META[c.b].color}">
-            <div style="font:700 19px 'Playfair Display',Georgia,serif;color:#1E2421">${ovName(c.b)}</div>
-            <div style="margin-top:4px;font:500 13.5px/1.45 Inter,system-ui,sans-serif;color:#1E2421">${every ? `${mine.length} places, ${Math.min(...mine.map((e) => e.s))}–${Math.max(...mine.map((e) => e.e))}` : `${escAttr(ovShort(first.loc))}, ${c.route[0].y} &rarr; ${escAttr(ovShort(last.loc))}, ${c.route[c.route.length - 1].y}`}</div>
-            ${every ? `<div style="margin-top:6px;font:400 12.5px/1.45 Inter,system-ui,sans-serif;color:#545E58">Lines: ${BRANCH_META[c.b].lineFilters.filter((f) => f.key !== 'ALL').map((f) => escAttr(f.label)).join(', ')}</div>` : others.length ? `<div style="margin-top:6px;font:400 12.5px/1.45 Inter,system-ui,sans-serif;color:#545E58">Also in this branch: ${others.map(escAttr).join(', ')}</div>` : ''}
-            <div style="margin-top:10px;font:600 13px Inter,system-ui,sans-serif;color:${BRANCH_META[c.b].color}">Open the ${ovName(c.b)} branch &rarr;</div>
-          </button>`;
-      }).join('');
       const note = every ? 'A filled dot is a place the family was living in that year. A ring is a place they had already left. Tap a dot to see who lived there.'
-        : 'Short moves between neighbouring places are shown as one stop here. Each branch\'s own map shows every move.';
-      const intro = every ? 'Every place any line of the family lived' + (ovIsAll() ? ', all four branches together' : ' in these branches') + '. Dots fill in as families arrive and turn to rings when they move on. Press play to watch five centuries go by.'
-        : (ovIsAll() ? 'Four families, four starting points in northern Europe, four roads across America. ' : '') + 'Each coloured path follows the family the branch is named for. Press play to watch them set out in order, or open a branch for its full story.';
+        : 'Each coloured path follows the family the branch is named for. Short moves between neighbouring places are shown as one stop; each branch\'s own map shows every move. Tap a path to open that branch.';
+      const waves = ovWaves();
+      const rows = waves.map(({ w, n }) => `<button type="button" data-ov-wave="${n}" aria-pressed="false" style="display:block;width:100%;text-align:left;padding:9px 12px;border:1px solid #DDD6C8;border-left:5px solid ${BRANCH_META[w.b].color};border-radius:10px;background:#fff;cursor:pointer">
+            <span style="display:block;font:600 13.5px/1.35 Inter,system-ui,sans-serif;color:#1E2421"><span style="display:inline-block;min-width:76px;font-variant-numeric:tabular-nums">${w.y0 === w.y1 ? w.y0 : w.y0 + '–' + w.y1}</span>${escAttr(w.from)} &rarr; ${escAttr(w.to)}</span>
+            <span style="display:block;margin-top:2px;font:400 12.5px/1.4 Inter,system-ui,sans-serif;color:#545E58">${escAttr(w.who)}</span>
+          </button>`).join('');
       return `<div role="group" aria-label="What the map shows" style="display:flex;gap:4px;padding:4px;border:1px solid #DDD6C8;border-radius:999px;background:#F3EFE6">${seg('journeys', 'Journeys')}${seg('everyone', 'Everyone')}</div>
         ${every ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><span style="font:500 12px Inter,system-ui,sans-serif;color:#545E58">Zoom to</span>${chip('all', 'Whole map')}${chip('midwest', 'Midwest')}${chip('europe', 'Europe')}</div>` : ''}
         <div class="bg-parchmentDark/70 border border-hairline rounded-xl p-4">
           <div style="font:600 11px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#545E58">${OV.min}–${OV.max}</div>
-          <h2 style="margin:4px 0 8px;font:700 24px/1.2 'Playfair Display',Georgia,serif;color:#1E2421;display:flex;align-items:center;gap:8px">${ovIsAll() ? 'All four branches' : ovList().map(ovName).join(' + ')} <button type="button" id="ov-info" aria-label="About this map" aria-expanded="false" title="${escAttr(note)}" style="width:20px;height:20px;flex:none;border:1px solid #B9B2A3;border-radius:999px;background:transparent;color:#545E58;font:italic 600 12px Georgia,serif;line-height:1;cursor:pointer;padding:0">i</button></h2>
-          <p style="margin:0;font:400 14.5px/1.55 Inter,system-ui,sans-serif;color:#1E2421">${intro}</p>
-          ${every ? `<div id="ov-count" style="margin-top:10px;font:600 12.5px Inter,system-ui,sans-serif;color:#1E2421"></div>` : ''}
+          <h2 style="margin:4px 0 8px;font:700 24px/1.2 'Playfair Display',Georgia,serif;color:#1E2421;display:flex;align-items:center;gap:8px">${all ? 'All four branches' : ovList().map(ovName).join(' + ')} <button type="button" id="ov-info" aria-label="How to read this map" aria-expanded="false" title="${escAttr(note)}" style="width:20px;height:20px;flex:none;border:1px solid #B9B2A3;border-radius:999px;background:transparent;color:#545E58;font:italic 600 12px Georgia,serif;line-height:1;cursor:pointer;padding:0">i</button></h2>
+          <p style="margin:0;font:400 14.5px/1.6 Inter,system-ui,sans-serif;color:#1E2421">${all ? OV_SUMMARY : 'The ocean crossings in these branches, oldest first. Switch all four branches on for the whole story.'}</p>
           <p id="ov-info-text" hidden style="margin:8px 0 0;font:400 12.5px/1.5 Inter,system-ui,sans-serif;color:#545E58">${note}</p>
-        </div>${cards}`;
+          ${every ? `<div id="ov-count" style="margin-top:10px;font:600 12.5px Inter,system-ui,sans-serif;color:#1E2421"></div>` : ''}
+        </div>
+        ${rows ? `<div style="padding:4px 2px 0;font:600 11px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#545E58">${waves.length === 1 ? 'One wave' : waves.length + ' waves'}, oldest first &middot; tap one to see it</div>${rows}
+        <a href="discoveries.html?view=crossings" style="display:block;padding:6px 2px 10px;font:600 13px Inter,system-ui,sans-serif;color:#1E2421;text-decoration:underline;text-underline-offset:3px">See every crossing, with ships and ports &rarr;</a>` : ''}`;
     }
 
     function ovPanelRender() {
@@ -4432,6 +4470,8 @@
       panel.querySelectorAll('[data-ov-branch]').forEach((b) => b.addEventListener('click', () => ovOpenBranch(b.dataset.ovBranch)));
       panel.querySelectorAll('[data-ov-mode]').forEach((b) => b.addEventListener('click', () => ovSetMode(b.dataset.ovMode)));
       panel.querySelectorAll('[data-ov-zoom]').forEach((b) => b.addEventListener('click', () => ovFit(b.dataset.ovZoom)));
+      panel.querySelectorAll('[data-ov-wave]').forEach((b) => b.addEventListener('click', () => ovShowWave(Number(b.dataset.ovWave))));
+      ovWaveMarks();
     }
     function ovFit(what) {
       let pts; OV.fitWhat = what;
@@ -4447,7 +4487,7 @@
     }
     function ovSetMode(m) {
       if (m !== 'journeys' && m !== 'everyone' || m === OV.mode) return;
-      ovStop(); map.closePopup();
+      ovStop(); map.closePopup(); ovWaveClear();
       OV.mode = m; ovRange();
       ovPanelRender();
       ovSlider();
@@ -4467,7 +4507,7 @@
       clearMapLayers();
       if (loreMarkers) loreMarkers.forEach((pair) => [pair.one, pair.split].forEach((m) => { if (m._group.hasLayer(m)) m._group.removeLayer(m); }));
       OV.prevMinZoom = map.getMinZoom(); map.setMinZoom(1);   // a phone needs to step further out to hold Europe and America together
-      OV.layer = L.layerGroup().addTo(map); OV.labels = L.layerGroup().addTo(map);
+      OV.layer = L.layerGroup().addTo(map); OV.hl = L.layerGroup().addTo(map); OV.labels = L.layerGroup().addTo(map); OV.wave = -1;
       map.on('zoomend moveend', ovLabels);
 
       const aside = document.getElementById('sidecar-panel'), panel = document.getElementById('ov-panel');
@@ -4487,7 +4527,7 @@
         <input id="ov-slider" type="range" min="${OV.min}" max="${OV.max}" step="1" value="${OV.open}" class="time-slider w-full cursor-pointer" aria-label="Year" /></div>`;
       stage.appendChild(ctl);
       document.getElementById('ov-play').addEventListener('click', ovPlay);
-      document.getElementById('ov-slider').addEventListener('input', (ev) => { ovStop(); OV.fresh = false; ovDraw(Number(ev.target.value)); });
+      document.getElementById('ov-slider').addEventListener('input', (ev) => { ovStop(); OV.fresh = false; ovWaveClear(); ovDraw(Number(ev.target.value)); });
 
       paintBranchTabs(); paintHeaderBadge();
       OV.fresh = true;
@@ -4500,7 +4540,7 @@
       ovStop(); map.closePopup();
       state.overview = false;
       map.off('zoomend moveend', ovLabels);
-      if (OV.layer) { map.removeLayer(OV.layer); map.removeLayer(OV.labels); OV.layer = OV.labels = null; }
+      if (OV.layer) { map.removeLayer(OV.layer); map.removeLayer(OV.labels); map.removeLayer(OV.hl); OV.layer = OV.labels = OV.hl = null; }
       map.setMinZoom(OV.prevMinZoom || 2);
       document.getElementById('sidecar-panel').style.height = '';
       const ctl = document.getElementById('ov-controls'); if (ctl) ctl.remove();
