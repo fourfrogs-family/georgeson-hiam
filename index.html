@@ -85,29 +85,61 @@
   #otd .ln i { display: inline-block; width: 8px; height: 8px; border-radius: 999px; background: var(--c, #545E58); margin-right: 7px; }
   #otd .chev { flex: none; align-self: center; font: 400 22px/1 Inter, system-ui, sans-serif; color: var(--muted); }
   @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }
+
+  /* The section switch, in the same top-right spot as on every other page, and it stays put while the page scrolls. */
+  .sitebar { position: sticky; top: 0; z-index: 40; height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 0 24px; background: rgba(249,247,242,.95); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid var(--hair); }
+  .sitebar .brand { font: 600 15px/1 'Playfair Display', Georgia, serif; color: var(--ink); text-decoration: none; white-space: nowrap; }
+  nav.site-nav { display: inline-flex; align-items: center; gap: 4px; padding: 4px; height: 38px; box-sizing: border-box;
+    border-radius: 999px; border: 1px solid #DDD6C8; background: #F3EFE6; font: 500 12px/1 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  nav.site-nav > .site-tab { box-sizing: border-box; width: 86px; height: 28px; display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 999px; text-decoration: none; white-space: nowrap; color: #57605B; }
+  nav.site-nav > .site-tab:hover { color: #1E2421; background: #fff; }
+  @media (max-width: 640px) {
+    .sitebar { justify-content: center; padding: 0 8px; height: 52px; }
+    .sitebar .brand { display: none; }
+    nav.site-nav > .site-tab { width: auto; padding: 0 13px; font-size: 13px; }
+  }
+  header.top { padding-top: 40px !important; }
+  /* Family pills in the bar, between the name and the section switch, as in the header of the other pages. */
+  .sitebar { justify-content: flex-start; gap: 18px; }
+  .sitebar nav.site-nav { margin-left: auto; }
+  .fam { display: flex; align-items: center; gap: 6px; }
+  .fam a { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid #E2DDD3; background: #fff;
+    font: 600 12px/16px Inter, system-ui, sans-serif; color: var(--ink); text-decoration: none; white-space: nowrap; }
+  .fam a i { width: 8px; height: 8px; border-radius: 999px; background: var(--c); }
+  .fam a:hover, .fam a:focus-visible { border-color: var(--c, var(--ink)); box-shadow: inset 0 0 0 1px var(--c, var(--ink)); outline: none; }
+  .fam a.all { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .fam-phone { display: none; }
+  @media (max-width: 1080px) { .sitebar .brand { display: none; } }
+  @media (max-width: 860px) {
+    .sitebar .fam { display: none; }
+    .sitebar { justify-content: center; }
+    .sitebar nav.site-nav { margin-left: 0; }
+    .fam-phone { display: flex; justify-content: center; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 10px 8px 0; }
+    .fam-phone a { padding: 5px 9px; font-size: 11.5px; gap: 5px; }
+    .fam-phone .pl-long { display: none; }
+  }
+  .quick { justify-content: center; }
 </style>
 </head>
 <body>
+<div class="sitebar">
+  <a class="brand" href="index.html">Family Ancestry Archive</a>
+  <div class="fam" aria-label="Go to one side of the family"><a class="all" href="storymap.html?branch=all" title="All four branches on one map">All<span class="pl-long">&nbsp;branches</span></a><a style="--c:var(--georgeson)" href="storymap.html?branch=georgeson&amp;line=all" title="Georgeson, Dailey, Dain, Hoisington"><i></i>Georgeson</a><a style="--c:var(--rosenow)" href="storymap.html?branch=rosenow&amp;line=all" title="Rosenow, M&uuml;ller, Raimann"><i></i>Rosenow</a><a style="--c:var(--hiam)" href="storymap.html?branch=hiam&amp;line=all" title="Hiam, Lee, Moldrem, Wunder"><i></i>Hiam</a><a style="--c:var(--berg)" href="storymap.html?branch=berg&amp;line=all" title="Berg, Aronson, Zbytovsky, Jung"><i></i>Berg</a></div>
+  <nav class="site-nav" aria-label="Sections">
+    <a href="wheel.html" class="site-tab">Wheel</a>
+    <a href="storymap.html" class="site-tab">StoryMap</a>
+    <a href="storymap.html?view=timeline" class="site-tab">Timeline</a>
+    <a href="calendar.html" class="site-tab">Calendar</a>
+  </nav>
+</div>
+<div class="fam fam-phone" aria-label="Go to one side of the family"><a class="all" href="storymap.html?branch=all" title="All four branches on one map">All<span class="pl-long">&nbsp;branches</span></a><a style="--c:var(--georgeson)" href="storymap.html?branch=georgeson&amp;line=all" title="Georgeson, Dailey, Dain, Hoisington"><i></i>Georgeson</a><a style="--c:var(--rosenow)" href="storymap.html?branch=rosenow&amp;line=all" title="Rosenow, M&uuml;ller, Raimann"><i></i>Rosenow</a><a style="--c:var(--hiam)" href="storymap.html?branch=hiam&amp;line=all" title="Hiam, Lee, Moldrem, Wunder"><i></i>Hiam</a><a style="--c:var(--berg)" href="storymap.html?branch=berg&amp;line=all" title="Berg, Aronson, Zbytovsky, Jung"><i></i>Berg</a></div>
 <div class="wrap">
   <header class="top">
     <div class="stripe" aria-hidden="true"><span style="background:var(--georgeson)"></span><span style="background:var(--rosenow)"></span><span style="background:var(--hiam)"></span><span style="background:var(--berg)"></span></div>
     <h1>Family Ancestry Archive</h1>
     <p class="lede">Seven generations of the Georgeson, Rosenow, Hiam and Berg families: who they were, where they lived, and how they got here. This is a living archive, and it grows as new records turn up.</p>
-    <nav class="trio" aria-label="Start here">
-      <a href="wheel.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.5 17a9.5 9.5 0 0 1 19 0"/><path d="M7 17a5 5 0 0 1 10 0"/><path d="M12 7.5V12M5.3 10.3 8.5 13.5M18.7 10.3 15.5 13.5"/></svg>Wheel</a>
-      <a href="storymap.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.6-6-10.2A6 6 0 0 1 18 10.800c0 4.600-6 10.200-6 10.200z"/><circle cx="12" cy="10.500" r="2.200"/></svg>StoryMap</a>
-      <a href="storymap.html?view=timeline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 3v18"/><circle cx="6" cy="7" r="1.800" fill="currentColor"/><circle cx="6" cy="13" r="1.800" fill="currentColor"/><circle cx="6" cy="19" r="1.800" fill="currentColor"/><path d="M10.500 7H20M10.500 13H17M10.500 19H19"/></svg>Timeline</a>
-    </nav>
-    <nav class="quick" aria-label="Shortcuts">
-      <a class="qp new" href="#whats-new" title="What has been added lately"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.200 5.400 5.800.500-4.400 3.800 1.300 5.700L12 15.400 7.100 18.400l1.300-5.700L4 8.900l5.800-.500z"/></svg>What's new</a>
-      <a class="qp cal" href="calendar.html" title="On this day in the family"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.500 10h17M8 3v4M16 3v4"/></svg>Calendar</a>
-      <span class="quick-gap" aria-hidden="true"></span>
-      <span class="quick-lab">Jump to your side of the family</span>
-      <a class="qp" style="--c:var(--georgeson)" href="storymap.html?branch=georgeson&amp;line=all" title="Georgeson, Dailey, Dain, Hoisington"><i></i>Georgeson</a>
-      <a class="qp" style="--c:var(--rosenow)" href="storymap.html?branch=rosenow&amp;line=all" title="Rosenow, M&uuml;ller, Raimann"><i></i>Rosenow</a>
-      <a class="qp" style="--c:var(--hiam)" href="storymap.html?branch=hiam&amp;line=all" title="Hiam, Lee, Moldrem, Wunder"><i></i>Hiam</a>
-      <a class="qp" style="--c:var(--berg)" href="storymap.html?branch=berg&amp;line=all" title="Berg, Aronson, Zbytovsky, Jung"><i></i>Berg</a>
-    </nav>
   </header>
 
   <main>
