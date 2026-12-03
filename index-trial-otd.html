@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Family Ancestry Archive: Georgeson, Rosenow, Hiam &amp; Berg</title>
+<meta name="robots" content="noindex" />
+<link rel="icon" href="favicon.ico" sizes="48x48" />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Family Ancestry Archive: Georgeson, Rosenow, Hiam &amp; Berg" />
+<meta property="og:description" content="An interactive family wheel and migration StoryMap for the Georgeson, Rosenow, Hiam and Berg families." />
+<meta property="og:url" content="https://fourfrogs.family/georgeson-hiam/" />
+<meta property="og:image" content="https://fourfrogs.family/georgeson-hiam/site-preview.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="627" />
+<meta property="og:image:alt" content="A family fan chart on a sheet of paper, on a purple background scattered with leaves and plus signs" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="description" content="An interactive family wheel and migration StoryMap for the Georgeson, Rosenow, Hiam and Berg families." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+<style>
+  :root { --parchment:#F9F7F2; --paper:#FFFFFF; --ink:#1E2421; --muted:#57605B; --hair:#E5DFD3;
+          --georgeson:#3B5B8C; --rosenow:#7A3E5C; --hiam:#2E5E4E; --berg:#8C5A2B; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--parchment); color: var(--ink); font-family: Inter, system-ui, sans-serif; line-height: 1.55; }
+  a { color: inherit; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  header.top { padding: 56px 0 22px; text-align: center; }
+  .quick { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 10px; margin: 26px 0 0; padding-top: 18px; border-top: 1px solid var(--hair); }
+  .quick-lab { font: 600 11px/1 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+  .quick-gap { flex: 1 1 24px; }
+  #add-to { max-width: 760px; margin: 28px auto 0; padding: 26px 28px; border: 1px solid var(--hair); border-radius: 16px; background: var(--paper); text-align: center; }
+  #add-to h2 { margin: 0 0 6px; font: 700 24px/1.2 'Playfair Display', Georgia, serif; color: var(--ink); }
+  #add-to p { margin: 0 auto 18px; max-width: 34rem; font: 400 15.5px/1.55 Inter, system-ui, sans-serif; color: var(--muted); text-wrap: pretty; }
+  .add-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .add-btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; padding: 10px 22px; border-radius: 999px; border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); font: 600 15px/1 Inter, system-ui, sans-serif; text-decoration: none; }
+  .add-btn:hover, .add-btn:focus-visible { background: var(--ink); color: #fff; outline: none; }
+  @media (max-width: 640px) { #add-to { padding: 22px 18px; } .add-btn { flex: 1 1 100%; } }
+  .qp { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--hair); background: var(--paper); font: 600 14px/1 Inter, system-ui, sans-serif; color: var(--ink); text-decoration: none; }
+  .qp i { width: 10px; height: 10px; border-radius: 999px; background: var(--c); }
+  .qp:hover, .qp:focus-visible { border-color: var(--c, var(--ink)); box-shadow: inset 0 0 0 1px var(--c, var(--ink)); outline: none; }
+  .qp.cal { border-color: var(--ink); }
+  .qp.new svg { color: #B8860B; }
+  #whats-new { max-width: 760px; margin: 64px auto 0; padding-top: 30px; border-top: 1px solid var(--hair); scroll-margin-top: 16px; }
+  #whats-new h2 { margin: 0; font: 700 28px/1.2 'Playfair Display', Georgia, serif; color: var(--ink); }
+  .wn-upd { margin: 6px 0 20px; font: 500 13px/1.4 Inter, system-ui, sans-serif; color: var(--muted); }
+  .wn-tally { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 26px; }
+  .wn-tally div { padding: 16px 14px; border: 1px solid var(--hair); border-radius: 14px; background: var(--paper); text-align: center; }
+  .wn-tally b { display: block; font: 700 30px/1 'Playfair Display', Georgia, serif; color: var(--ink); }
+  .wn-tally span { display: block; margin-top: 8px; font: 500 12.5px/1.3 Inter, system-ui, sans-serif; color: var(--muted); }
+  .wn-log h3 { margin: 22px 0 8px; font: 700 12px/1 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .wn-log ul { margin: 0; padding-left: 20px; }
+  .wn-log li { margin: 0 0 8px; font: 400 15.5px/1.55 Inter, system-ui, sans-serif; color: var(--ink); }
+  .wn-log a { color: var(--ink); font-weight: 600; text-underline-offset: 3px; }
+  @media (max-width: 640px) { .quick-lab { flex: 0 0 100%; text-align: center; margin: 6px 0 0; } .quick { gap: 8px 6px; } .quick a.qp[style] { padding: 6px 10px; font-size: 12px; gap: 6px; min-height: 36px; flex: 1 0 auto; justify-content: center; }
+    .wn-tally { grid-template-columns: repeat(2, 1fr); } }
+  .stripe { display: flex; justify-content: center; gap: 6px; margin-bottom: 26px; }
+  .stripe span { width: 44px; height: 6px; border-radius: 3px; }
+  h1 { font-family: "Playfair Display", Georgia, serif; font-weight: 700; font-size: clamp(2.2rem, 6vw, 3.6rem); line-height: 1.1; margin: 0 0 14px; letter-spacing: -0.01em; text-wrap: balance; }
+  .lede { font-size: 1.08rem; color: var(--muted); max-width: 40rem; margin: 0 auto; text-wrap: pretty; }
+  /* Discoveries: a wide card under the three main ones, with one fun fact that changes each day */
+  #disc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 0; margin: 0 0 28px; border: 1px solid var(--hair); border-radius: 16px; overflow: hidden; background: var(--paper); text-align: left; }
+  .disc-fact { display: flex; align-items: center; gap: 18px; padding: 26px 26px; background: var(--ink); color: #F5F0E4; }
+  .disc-fact[hidden] { display: none; }
+  .disc-num { flex: none; text-align: center; min-width: 96px; }
+  .disc-num small { display: block; font: 600 10px/1 Inter, system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #B9C2BD; margin-bottom: 4px; min-height: 10px; }
+  .disc-num b { display: block; font: 700 60px/1 "Playfair Display", Georgia, serif; color: #fff; font-variant-numeric: tabular-nums lining-nums; }
+  .disc-say { flex: 1; min-width: 0; display: block; }
+  .disc-fact .eyebrow { display: block; color: #B9C2BD; }
+  .disc-t { display: block; margin: 6px 0 10px; font: 400 16px/1.5 Inter, system-ui, sans-serif; }
+  .disc-fact a { color: #fff; font: 600 14px Inter, system-ui, sans-serif; text-underline-offset: 3px; }
+  .disc-body { padding: 26px 28px; }
+  #disc h2 { font-family: "Playfair Display", Georgia, serif; font-size: 1.65rem; margin: 4px 0 8px; }
+  #disc p { margin: 0 0 16px; color: var(--muted); font-size: .96rem; }
+  .disc-links { display: flex; flex-wrap: wrap; gap: 10px; }
+  .disc-links a { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 16px; border: 1px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink); font: 600 15px Inter, system-ui, sans-serif; text-decoration: none; }
+  .disc-links a:hover, .disc-links a:focus-visible { background: var(--ink); color: #fff; outline: none; }
+  #disc.nofact { grid-template-columns: 1fr; }
+  @media (max-width: 760px) { #disc { grid-template-columns: 1fr; } .disc-fact { padding: 22px 20px; } .disc-num { min-width: 84px; } .disc-num b { font-size: 52px; } .disc-body { padding: 22px 20px; } .disc-links a { flex: 1 1 100%; } }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; padding: 12px 0 28px; }
+  .card { background: var(--paper); border: 1px solid var(--hair); border-radius: 16px; padding: 28px; display: flex; flex-direction: column; text-decoration: none;
+          transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+  .card:hover, .card:focus-visible { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(30,36,33,.10); border-color: #cfc7b8; outline: none; }
+  .card svg { width: 100%; height: 150px; margin-bottom: 18px; }
+  .eyebrow { font-size: .7rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .card h2 { font-family: "Playfair Display", Georgia, serif; font-size: 1.65rem; margin: 4px 0 8px; }
+  .card p { margin: 0 0 18px; color: var(--muted); font-size: .96rem; flex: 1; }
+  .go { font-weight: 600; font-size: .95rem; }
+  .go::after { content: " \2192"; }
+  footer { text-align: center; color: var(--muted); font-size: .84rem; padding: 34px 0 56px; border-top: 1px solid var(--hair); margin-top: 26px; }
+  /* The three ways in, one tap from the top on a phone (the big cards below do this job on a wide screen) */
+  .trio { display: none; }
+  @media (max-width: 760px) {
+    header.top { padding-top: 30px; }
+    .stripe { margin-bottom: 16px; }
+    .lede { font-size: 1rem; }
+    .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 20px 0 0; }
+    .trio a { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 14px 4px 12px; border: 1.5px solid var(--ink); border-radius: 14px; background: var(--paper); font: 600 14px/1 Inter, system-ui, sans-serif; color: var(--ink); text-decoration: none; }
+    .trio svg { width: 26px; height: 26px; }
+    .quick { margin-top: 16px; padding-top: 14px; }
+  }
+  /* On this day: a tear-off calendar leaf and one line per event; the whole strip opens the Calendar */
+  #otd { display: flex; align-items: stretch; gap: 14px; max-width: 760px; margin: 0 auto 24px; padding: 12px 14px 12px 12px; border: 1px solid var(--hair); border-radius: 14px; background: var(--paper); text-decoration: none; color: var(--ink); }
+  #otd[hidden] { display: none; }
+  #otd .leaf { flex: none; width: 58px; border-radius: 10px; overflow: hidden; border: 1px solid var(--ink); text-align: center; align-self: flex-start; background: #fff; }
+  #otd .leaf .mo { display: block; background: var(--ink); color: #fff; font: 600 10px/1 Inter, system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; padding: 5px 0 4px; }
+  #otd .leaf .dd { display: block; font: 700 26px/1 'Playfair Display', Georgia, serif; padding: 7px 0 8px; }
+  #otd .lines { flex: 1; min-width: 0; text-align: left; }
+  #otd .lab { font: 600 10px/1 Inter, system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 2px 0 6px; }
+  #otd .ln { font: 400 15px/1.45 Inter, system-ui, sans-serif; margin: 0 0 6px; }
+  #otd .ln a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: #B9B1A2; text-underline-offset: 3px; }
+  #otd .ln b { font-weight: 600; margin-right: 6px; }
+  #otd .ln i { display: inline-block; width: 8px; height: 8px; border-radius: 999px; background: var(--c, #545E58); margin-right: 7px; }
+  #otd .chev { flex: none; align-self: center; font: 400 22px/1 Inter, system-ui, sans-serif; color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }
+
+  /* The section switch, in the same top-right spot as on every other page, and it stays put while the page scrolls. */
+  .sitebar { position: sticky; top: 0; z-index: 40; height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 0 24px; background: rgba(249,247,242,.95); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid var(--hair); }
+  .sitebar .brand { font: 600 15px/1 'Playfair Display', Georgia, serif; color: var(--ink); text-decoration: none; white-space: nowrap; }
+  nav.site-nav { display: inline-flex; align-items: center; gap: 4px; padding: 4px; height: 38px; box-sizing: border-box;
+    border-radius: 999px; border: 1px solid #DDD6C8; background: #F3EFE6; font: 500 12px/1 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  nav.site-nav > .site-tab { box-sizing: border-box; width: 86px; height: 28px; display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 999px; text-decoration: none; white-space: nowrap; color: #57605B; }
+  nav.site-nav > .site-tab:hover { color: #1E2421; background: #fff; }
+  @media (max-width: 640px) {
+    .sitebar { justify-content: center; padding: 0 8px; height: 52px; }
+    .sitebar .brand { display: none; }
+    nav.site-nav > .site-tab { width: auto; padding: 0 13px; font-size: 13px; }
+  }
+  header.top { padding-top: 40px !important; }
+  /* Family pills in the bar, between the name and the section switch, as in the header of the other pages. */
+  .sitebar { justify-content: flex-start; gap: 18px; }
+  .sitebar nav.site-nav { margin-left: auto; }
+  .fam { display: flex; align-items: center; gap: 6px; }
+  .fam a { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid #E2DDD3; background: #fff;
+    font: 600 12px/16px Inter, system-ui, sans-serif; color: var(--ink); text-decoration: none; white-space: nowrap; }
+  .fam a i { width: 8px; height: 8px; border-radius: 999px; background: var(--c); }
+  .fam a:hover, .fam a:focus-visible { border-color: var(--c, var(--ink)); box-shadow: inset 0 0 0 1px var(--c, var(--ink)); outline: none; }
+  .fam a.all { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .fam-phone { display: none; }
+  @media (max-width: 1080px) { .sitebar .brand { display: none; } }
+  @media (max-width: 860px) {
+    .sitebar .fam { display: none; }
+    .sitebar { justify-content: center; }
+    .sitebar nav.site-nav { margin-left: 0; }
+    .fam-phone { display: flex; justify-content: center; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 10px 8px 0; }
+    .fam-phone a { padding: 5px 9px; font-size: 11.5px; gap: 5px; }
+    .fam-phone .pl-long { display: none; }
+  }
+  .quick { justify-content: center; }
+</style>
+<style id="site-home-css">
+/* One round button at the far right of every header: Home on every page, Discoveries on the home page.
+   Same size and same spot everywhere, so the section switch never moves from page to page. Branch pills start at the left edge.
+   On a phone: the switch and this button are the first row, the pills the second. (Owner's decision, 2 Dec 2026.) */
+.site-home { box-sizing:border-box; flex:none; width:38px; height:38px; display:inline-flex; align-items:center; justify-content:center; border-radius:999px; border:1px solid #DDD6C8; background:#fff; color:#1E2421; text-decoration:none; }
+.site-home:hover, .site-home:focus-visible { border-color:#1E2421; outline:none; }
+.site-home svg { width:18px; height:18px; display:block; }
+@media (max-width: 860px) { nav.site-nav { flex:1 1 auto; min-width:0; max-width:none !important; } nav.site-nav > .site-tab { flex:1 1 0; width:auto !important; min-width:0; padding:0 !important; font-size:12.5px; } }
+.sitebar .site-home { margin-left:-10px; }
+@media (max-width: 860px) { .sitebar { justify-content:flex-start !important; padding:0 16px !important; height:57px !important; gap:8px !important; } .sitebar .site-home { margin-left:0; } .fam-phone { justify-content:flex-start !important; padding:0 16px !important; margin-top:2px; gap:6px; } .fam-phone a { flex:1 0 auto; justify-content:center; padding:5px 8px !important; font-size:11px !important; gap:4px !important; } .fam-phone a i { width:8px; height:8px; } }
+</style>
+<style id="site-home-left-css">
+/* Home sits at the top left, as a word, on every page; Discoveries is a tab in the switch. (Owner's decision, 2 Dec 2026, late.) */
+.site-home { width:auto !important; padding:0 14px 0 11px; gap:7px; font:600 13px/1 Inter,system-ui,sans-serif; }
+.site-home::after { content:'Home'; }
+.site-home.is-here { background:#1E2421; border-color:#1E2421; color:#fff; cursor:default; }
+@media (min-width: 900px) {
+  nav.site-nav { right:24px !important; }
+  .site-home { position:absolute !important; top:9px; left:24px; right:auto !important; margin-left:0 !important; z-index:45; }
+  body > header, .sitebar { padding-left:128px !important; }
+  body > header:has(> .site-nav-spacer) { padding-right:494px !important; }
+  header > div:has(> #branch-pills) { padding-right:470px !important; }
+}
+@media (max-width: 899px) {
+  /* On a phone Home comes first on every page, with the switch after it, so neither moves from page to page. */
+  .site-home { order:-3 !important; margin-left:0 !important; }
+  nav.site-nav { order:-2 !important; margin-left:0 !important; }
+  :is(header, header div, .sitebar):has(> .site-home) { column-gap:8px !important; }
+  nav.site-nav > .site-tab { font-size:11.5px !important; letter-spacing:-.01em; }
+}
+@media (max-width: 520px) { .site-home { padding:0 !important; width:38px !important; } .site-home::after { content:none; } }
+/* The Wheel's and the StoryMap's headers are the same height, so everything under them (the search box) starts at the same spot. */
+@media (min-width: 1200px) { body > header.shrink-0 { min-height:58px; } }
+@media (max-width: 1199px) { body > header.shrink-0 { min-height:98px; } }
+/* Narrow computer windows (900 to 1199 px): on the Calendar and Discoveries the switch keeps the top row, at the same spot as on
+   the Wheel and StoryMap, and the branch pills take the row under it, instead of the switch dropping to a second row. */
+@media (min-width: 900px) and (max-width: 1199px) { header.top > .lead { order:3; flex:0 0 100%; } header.top > nav.site-nav { order:2; margin-left:auto; } }
+/* The home page's bar is one row: there, at the same widths, the pills move to the row under the bar and the switch sits at the right. */
+@media (min-width: 900px) and (max-width: 1199px) { .sitebar > .fam { display:none !important; } .sitebar > nav.site-nav { margin-left:auto; flex:none; } .fam-phone { display:flex !important; justify-content:flex-start; flex-wrap:wrap; gap:6px; padding:10px 24px 0 128px; } }
+</style>
+<style id="home-slim-css">
+/* Slimmer home page (owner's choice, 3 Dec 2026): one column width for every section, and small cards for Wheel, StoryMap and Timeline. */
+.wrap { max-width: 880px; }
+header.top { padding: 30px 0 16px !important; }
+header.top .stripe { margin-bottom: 14px; }
+header.top h1 { font-size: clamp(1.8rem, 4.4vw, 2.5rem); margin-bottom: 8px; }
+header.top .lede { font-size: 1rem; }
+#otd, #add-to, #whats-new { max-width: none; }
+#otd { margin-bottom: 14px; }
+.cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding: 0 0 14px; }
+.card { padding: 14px 16px 14px; border-radius: 14px; }
+.card svg { height: 70px; margin-bottom: 10px; }
+.card .eyebrow { font-size: .62rem; }
+.card h2 { font-size: 1.2rem; margin: 3px 0 4px; }
+.card p { font-size: .86rem; line-height: 1.4; margin: 0 0 8px; }
+.card .go { font-size: .84rem; }
+#disc { margin-bottom: 14px; border-radius: 14px; }
+.disc-fact { padding: 18px 22px !important; } .disc-body { padding: 18px 22px !important; }
+#disc h2 { font-size: 1.3rem; } #disc p { font-size: .9rem; margin-bottom: 12px; }
+#add-to { margin-top: 0; padding: 18px 22px; border-radius: 14px; }
+#add-to h2 { font-size: 20px; } #add-to p { font-size: 14.5px; margin-bottom: 12px; }
+#whats-new { margin-top: 30px; padding-top: 22px; }
+#whats-new h2 { font-size: 22px; }
+@media (max-width: 640px) {
+  .cards { gap: 8px; }
+  .card { padding: 10px 8px 10px; text-align: center; }
+  .card svg { height: 46px; margin-bottom: 6px; }
+  .card .eyebrow, .card p { display: none; }
+  .card h2 { font-size: .98rem; margin: 0 0 2px; }
+  .card h2::first-line { }
+  .card .go { font-size: 0; } .card .go::after { font-size: .9rem; content: "\2192"; }
+}
+</style>
+<style id="otd-tidy-css">
+  #otd{align-items:center;gap:16px;padding:14px 18px 14px 14px}
+  #otd .leaf{align-self:center}
+  #otd .lab{margin:0 0 6px}
+  #otd .ln{margin:0}
+  #otd .ln + .ln{margin-top:8px}
+  #otd .ln .sub{display:block;margin:1px 0 0 15px;font-size:13px;line-height:1.35;color:var(--muted)}
+  #otd .more{flex:none;align-self:center;font:600 13px/1 Inter,system-ui,sans-serif;color:var(--ink);text-decoration:none;white-space:nowrap;padding:9px 12px;border:1px solid var(--hair);border-radius:999px;background:#fff}
+  #otd .more:hover{border-color:var(--ink)}
+  @media(max-width:640px){#otd{flex-wrap:wrap;gap:12px}#otd .lines{flex:1 1 0}#otd .more{flex:1 0 100%;text-align:center}}
+</style>
+</head>
+<body>
+<div class="sitebar">
+  <div class="fam" aria-label="Go to one side of the family"><a class="all" href="storymap.html?branch=all" title="All four branches on one map"><span>All<span class="pl-long">&nbsp;branches</span></span></a><a style="--c:var(--georgeson)" href="storymap.html?branch=georgeson&amp;line=all" title="Georgeson, Dailey, Dain, Hoisington"><i></i>Georgeson</a><a style="--c:var(--rosenow)" href="storymap.html?branch=rosenow&amp;line=all" title="Rosenow, M&uuml;ller, Raimann"><i></i>Rosenow</a><a style="--c:var(--hiam)" href="storymap.html?branch=hiam&amp;line=all" title="Hiam, Lee, Moldrem, Wunder"><i></i>Hiam</a><a style="--c:var(--berg)" href="storymap.html?branch=berg&amp;line=all" title="Berg, Aronson, Zbytovsky, Jung"><i></i>Berg</a></div>
+  <nav class="site-nav" aria-label="Sections">
+    <a href="wheel.html" class="site-tab">Wheel</a>
+    <a href="storymap.html" class="site-tab">StoryMap</a>
+    <a href="storymap.html?view=timeline" class="site-tab">Timeline</a>
+    <a href="calendar.html" class="site-tab">Calendar</a>
+    <a href="discoveries.html" class="site-tab">Discoveries</a>
+  </nav>
+  <span class="site-home is-here" aria-current="page" title="You are on the home page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></span>
+</div>
+<div class="fam fam-phone" aria-label="Go to one side of the family"><a class="all" href="storymap.html?branch=all" title="All four branches on one map"><span>All<span class="pl-long">&nbsp;branches</span></span></a><a style="--c:var(--georgeson)" href="storymap.html?branch=georgeson&amp;line=all" title="Georgeson, Dailey, Dain, Hoisington"><i></i>Georgeson</a><a style="--c:var(--rosenow)" href="storymap.html?branch=rosenow&amp;line=all" title="Rosenow, M&uuml;ller, Raimann"><i></i>Rosenow</a><a style="--c:var(--hiam)" href="storymap.html?branch=hiam&amp;line=all" title="Hiam, Lee, Moldrem, Wunder"><i></i>Hiam</a><a style="--c:var(--berg)" href="storymap.html?branch=berg&amp;line=all" title="Berg, Aronson, Zbytovsky, Jung"><i></i>Berg</a></div>
+<div class="wrap">
+  <header class="top">
+    <div class="stripe" aria-hidden="true"><span style="background:var(--georgeson)"></span><span style="background:var(--rosenow)"></span><span style="background:var(--hiam)"></span><span style="background:var(--berg)"></span></div>
+    <h1>Family Ancestry Archive</h1>
+    <p class="lede">A living archive that grows every time a record, a photo or a story turns up.</p>
+  </header>
+
+  <main>
+    <section id="otd" aria-label="On this day in the family" hidden>
+      <span class="leaf"><span class="mo" id="otd-mo"></span><span class="dd" id="otd-dd"></span></span>
+      <span class="lines"><span class="lab" style="display:block">On this day in the family</span><span id="otd-list"></span></span>
+      <a class="more" id="otd-more" href="calendar.html">Full calendar &rarr;</a>
+    </section>
+    <div class="cards">
+      <a class="card" href="wheel.html">
+        <svg viewBox="0 0 300 150" aria-hidden="true">
+          <g transform="translate(150,146)">
+            <path d="M-140,0 A140,140 0 0 1 -99,-99 L-71,-71 A100,100 0 0 0 -100,0 Z" fill="#3B5B8C" opacity=".55"/>
+            <path d="M-99,-99 A140,140 0 0 1 0,-140 L0,-100 A100,100 0 0 0 -71,-71 Z" fill="#7A3E5C" opacity=".55"/>
+            <path d="M0,-140 A140,140 0 0 1 99,-99 L71,-71 A100,100 0 0 0 0,-100 Z" fill="#2E5E4E" opacity=".55"/>
+            <path d="M99,-99 A140,140 0 0 1 140,0 L100,0 A100,100 0 0 0 71,-71 Z" fill="#8C5A2B" opacity=".55"/>
+            <path d="M-96,0 A96,96 0 0 1 -68,-68 L-42,-42 A60,60 0 0 0 -60,0 Z" fill="#3B5B8C" opacity=".8"/>
+            <path d="M-68,-68 A96,96 0 0 1 0,-96 L0,-60 A60,60 0 0 0 -42,-42 Z" fill="#7A3E5C" opacity=".8"/>
+            <path d="M0,-96 A96,96 0 0 1 68,-68 L42,-42 A60,60 0 0 0 0,-60 Z" fill="#2E5E4E" opacity=".8"/>
+            <path d="M68,-68 A96,96 0 0 1 96,0 L60,0 A60,60 0 0 0 42,-42 Z" fill="#8C5A2B" opacity=".8"/>
+            <path d="M-56,0 A56,56 0 0 1 56,0 Z" fill="#EAE4D8"/>
+          </g>
+        </svg>
+        <span class="eyebrow">Who they were</span>
+        <h2>Wheel</h2>
+        <p>Every known ancestor on one fan chart. Tap a name for their page.</p>
+        <span class="go">Open the wheel</span>
+      </a>
+
+      <a class="card" href="storymap.html">
+        <svg viewBox="0 0 300 150" aria-hidden="true">
+          <rect x="0" y="6" width="300" height="138" rx="12" fill="#EEF1F1"/>
+          <path d="M18,58 q20,-26 52,-18 q22,6 40,-4 q8,22 -6,44 q-22,26 -56,18 q-26,-8 -30,-40 Z" fill="#DCE3DD"/>
+          <path d="M196,40 q26,-16 58,-6 q26,10 30,36 q-6,28 -36,34 q-34,6 -52,-16 q-12,-22 0,-48 Z" fill="#DCE3DD"/>
+          <path d="M232,62 Q150,-6 78,74" fill="none" stroke="#2E5E4E" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M248,86 Q160,24 92,96" fill="none" stroke="#8C5A2B" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M222,84 Q150,40 60,92" fill="none" stroke="#7A3E5C" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="5 6"/>
+          <path d="M212,56 Q140,10 52,66" fill="none" stroke="#3B5B8C" stroke-width="2.5" stroke-linecap="round"/>
+          <g stroke="#fff" stroke-width="2"><circle cx="232" cy="62" r="6" fill="#2E5E4E"/><circle cx="78" cy="74" r="6" fill="#2E5E4E"/><circle cx="248" cy="86" r="6" fill="#8C5A2B"/><circle cx="92" cy="96" r="6" fill="#8C5A2B"/><circle cx="222" cy="84" r="6" fill="#7A3E5C"/><circle cx="60" cy="92" r="6" fill="#7A3E5C"/><circle cx="212" cy="56" r="6" fill="#3B5B8C"/><circle cx="52" cy="66" r="6" fill="#3B5B8C"/></g>
+        </svg>
+        <span class="eyebrow">How they got here</span>
+        <h2>StoryMap</h2>
+        <p>The journeys, told place by place on a map.</p>
+        <span class="go">Open the StoryMap</span>
+      </a>
+      <a class="card" href="storymap.html?view=timeline">
+        <svg viewBox="0 0 300 150" aria-hidden="true">
+          <rect x="146" y="10" width="8" height="130" rx="4" fill="#D9D2C4"/>
+          <g>
+            <circle cx="150" cy="30" r="8" fill="#3B5B8C" stroke="#fff" stroke-width="2"/><rect x="22" y="18" width="104" height="24" rx="7" fill="#3B5B8C" opacity=".22"/>
+            <circle cx="150" cy="62" r="8" fill="#7A3E5C" stroke="#fff" stroke-width="2"/><rect x="174" y="50" width="104" height="24" rx="7" fill="#7A3E5C" opacity=".22"/>
+            <circle cx="150" cy="94" r="8" fill="#2E5E4E" stroke="#fff" stroke-width="2"/><rect x="22" y="82" width="104" height="24" rx="7" fill="#2E5E4E" opacity=".22"/>
+            <circle cx="150" cy="126" r="8" fill="#8C5A2B" stroke="#fff" stroke-width="2"/><rect x="174" y="114" width="104" height="24" rx="7" fill="#8C5A2B" opacity=".22"/>
+          </g>
+        </svg>
+        <span class="eyebrow">When it happened</span>
+        <h2>Timeline</h2>
+        <p>Every stop in date order, beside what the world was doing.</p>
+        <span class="go">Open the timeline</span>
+      </a>
+    </div>
+
+    <section id="disc" aria-labelledby="disc-h">
+      <div class="disc-fact" id="disc-fact" hidden>
+        <span class="disc-num"><small id="disc-pre"></small><b id="disc-n"></b></span>
+        <span class="disc-say"><span class="eyebrow">Fun fact of the day</span><span class="disc-t" id="disc-t"></span><a id="disc-more" href="discoveries.html">More fun facts</a></span>
+      </div>
+      <div class="disc-body">
+        <span class="eyebrow">Something different</span>
+        <h2 id="disc-h">Discoveries</h2>
+        <p>Three playful ways into the family: every ocean crossing as a boat race, the family stories as books on a shelf, and charts you can play with.</p>
+        <div class="disc-links">
+          <a href="discoveries.html?view=crossings"><svg viewBox="0 0 48 34" width="34" height="24" aria-hidden="true"><g stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M14 4v21M25 2v23M36 5v20M2 20l12-13v13zM16 5h6l1 6h-8zM15 12.500h8l1 8h-10zM27 3h6l1 6h-8zM26 10.500h8l1 10h-10z"/><path d="M3 25h43l-4 7H8z" fill="currentColor"/></g></svg>Crossings</a>
+          <a href="discoveries.html?view=stories"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v18M10 3v18M5 3h5M5 21h5M14.500 5.500l4.500-1.200 3.500 14-4.500 1.200z"/><path d="M2 21h20"/></svg>Bookshelf</a>
+          <a href="discoveries.html?view=numbers"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V11M12 21V4M19 21v-7M2 21h20"/></svg>By the numbers</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+    <section id="add-to" aria-labelledby="add-h">
+      <h2 id="add-h">Add to the archive</h2>
+      <p>Have a family photo, a paper or a date we are missing? Nothing appears on the site until it has been looked over.</p>
+      <div class="add-btns">
+        <a class="add-btn" href="share.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.500V4M7.500 8.500L12 4l4.500 4.500M4.500 14.500v3.500a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3.500"/></svg>Share a photo</a>
+        <a class="add-btn" href="add-date.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.500 10h17M8 3v4M16 3v4M12 12.500v5M9.500 15h5"/></svg>Add a date</a>
+      </div>
+    </section>
+
+    <section id="whats-new" aria-labelledby="wn-h">
+    <h2 id="wn-h">What's new</h2>
+    <p class="wn-upd">Last updated 2 December 2026</p>
+    <div class="wn-tally">
+      <div><b>209</b><span>ancestors on the Wheel</span></div>
+      <div><b>484</b><span>records and photos</span></div>
+      <div><b>68</b><span>family stories</span></div>
+      <div><b>508</b><span>dated events</span></div>
+    </div>
+    <div class="wn-log">
+      <h3>2 December 2026</h3>
+      <ul>
+        <li>A new picture of <a href="wheel.html?person=P006">Thomas Duane Hiam</a></li>
+        <li>10 new family stories on the StoryMap and Timeline, 68 in all.</li>
+        <li>32 more records and photos, including the full Radnice register pages and photos from the trip to the Czech highlands.</li>
+      </ul>
+      <h3>1 December 2026</h3>
+      <ul>
+        <li>20 Zimmermann, Wunder and Schiffner records added.</li>
+      </ul>
+    </div>
+  </section>
+<footer>A work in progress. Some links between generations are proven and some are still probable; each ancestor's page says which.</footer>
+</div>
+<script src="discoveries-home.js"></script>
+<script>
+/* Fun fact of the day: one fact from the family stories, the same one all day, a new one tomorrow. */
+(function () {
+  var box = document.getElementById('disc');
+  try {
+    var F = window.FAMILY_FUN_FACTS;
+    if (!F || !F.length) { box.className = 'nofact'; return; }
+    var now = new Date(), day = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(now.getFullYear(), 0, 0)) / 864e5);
+    var f = F[(day * 7 + now.getFullYear()) % F.length];
+    document.getElementById('disc-pre').textContent = f.pre || '';
+    document.getElementById('disc-n').textContent = f.year ? String(f.n) : String(f.n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    document.getElementById('disc-t').textContent = f.t + ' ';
+    var a = document.createElement('a'); a.href = f.href; a.textContent = 'Read the story'; a.style.marginRight = '14px';
+    document.getElementById('disc-more').before(a);
+    document.getElementById('disc-fact').hidden = false;
+  } catch (e) { box.className = 'nofact'; }
+})();
+</script>
+<script src="calendar-data.js"></script>
+<script>
+(function () {
+  var E = window.FAMILY_EVENTS; if (!E || !E.length) return;
+  var MN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var BR = { georgeson: '#3B5B8C', rosenow: '#7A3E5C', hiam: '#2E5E4E', berg: '#8C5A2B' };
+  var esc = function (t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); };
+  var now = new Date(), m = now.getMonth() + 1, d = now.getDate();
+  var ev = E.filter(function (e) { return e.m === m && e.d === d; }).sort(function (a, b) { return (a.y || 0) - (b.y || 0); });
+  var VERB = { Birth: ['was born', 'were born'], Death: ['died', 'died'], Marriage: ['married', 'married'], Baptism: ['was baptized', 'were baptized'], Burial: ['was buried', 'were buried'], Engagement: ['was engaged', 'were engaged'], 'Declaration of intention': ['took the first step toward citizenship', 'took the first step toward citizenship'], Land: ['was granted land', 'were granted land'], 'Birth and death': ['was born and died the same day', 'were born and died the same day'], Census: ['was counted in the census', 'were counted in the census'], Military: ['served', 'served'], Milestone: ['', ''], Emigration: ['emigrated', 'emigrated'], Immigration: ['arrived', 'arrived'], Naturalization: ['became a citizen', 'became citizens'] };
+  var line = function (e) {
+    var who = e.p.map(function (p) { return p[1] ? '<a href="wheel.html?person=' + esc(p[1]) + '">' + esc(p[0]) + '</a>' : esc(p[0]); }).join(' &amp; '), v = VERB[e.e];
+    var vb = v ? v[e.p.length > 1 ? 1 : 0] : '', note = (e.e === 'Military' || e.e === 'Milestone') && e.t ? e.t : e.pl;
+    var text = (vb && e.e !== 'Military') ? who + ' ' + vb : who;
+    if (note && note.length > 110) note = note.slice(0, 107).replace(/[ ,;]+\S*$/, '') + '\u2026';
+    text += note ? '<span class="sub">' + esc(note) + '</span>' : '';
+    return '<span class="ln" style="display:block;--c:' + (BR[e.b] || '#545E58') + '"><i></i>' + (e.y ? '<b>' + e.y + '</b>' : '') + text + '</span>';
+  };
+  document.getElementById('otd-mo').textContent = MN[m - 1].slice(0, 3);
+  document.getElementById('otd-dd').textContent = d;
+  document.getElementById('otd-more').href = 'calendar.html?d=' + m + '-' + d;
+  var box = document.getElementById('otd-list');
+  if (ev.length) {
+    box.innerHTML = ev.slice(0, 3).map(line).join('') + (ev.length > 3 ? '<span class="ln" style="display:block;color:#57605B">and ' + (ev.length - 3) + ' more</span>' : '');
+  } else {
+    var key = function (e) { return ((e.m - m + 12) % 12) * 40 + (e.d - d) + (e.m === m && e.d < d ? 480 : 0); };
+    var n = E.slice().sort(function (a, b) { return key(a) - key(b); })[0];
+    box.innerHTML = '<span class="ln" style="display:block;color:#57605B">Nothing recorded for today. Next: <a href="calendar.html?d=' + n.m + '-' + n.d + '">' + n.d + ' ' + MN[n.m - 1] + '</a></span>';
+  }
+  document.getElementById('otd').hidden = false;
+})();
+</script>
+</body>
+</html>
