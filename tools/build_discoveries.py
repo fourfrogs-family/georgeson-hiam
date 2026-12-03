@@ -553,6 +553,8 @@ def load_stories(path):
             continue
         st = {'y': x.get('year'), 't': x.get('title') or '', 'pl': x.get('mp') or x.get('place') or '',
               'b': x['b'], 'd': x.get('desc') or ''}
+        if x.get('who'):
+            st['who'] = [w for w in x['who'] if w]
         pics = [f for f in [x.get('f')] + [(m_.get('f') if isinstance(m_, dict) else m_) for m_ in (x.get('more') or [])] if f]
         for f in pics:
             if not os.path.exists(f):
@@ -652,6 +654,74 @@ def guess_countries(anc):
     return guess
 
 
+# ---- At your age ---------------------------------------------------------------------------------------
+# What each ancestor did at what age, for the "At your age" chart: marriages, children in our line, crossings,
+# citizenship, war service, land, milestones from the Calendar, and the family stories they are in.
+# Births, baptisms, deaths and burials are left out on purpose (the owner wants the playful pages light on death).
+# Each event: [age, kind, year, text, ref, about]. ref is a person ID (spouse or child) or a story index;
+# about = 1 when the birth year is only an estimate. A spouse or child who is not on the public Wheel is not named.
+CAL_KIND = {'Marriage': 'wed', 'Naturalization': 'citizen', 'Declaration of intention': 'citizen', 'Emigration': 'sea',
+            'Immigration': 'sea', 'Military': 'war', 'Land': 'land', 'Milestone': 'mile'}
+
+
+def life_events(people, anc, stories, cal_path='calendar-data.js'):
+    byid = {p['id']: p for p in people}
+    ev = {}
+
+    def age_at(p, y, m=None, d=None):
+        b = p.get('b')
+        if not b or not y:
+            return None
+        a = y - b['y']
+        if m and b.get('m') and (m, d or 1) < (b['m'], b.get('d') or 1):
+            a -= 1
+        return a if 0 <= a <= 110 else None
+
+    def add(pid, y, kind, text, ref='', m=None, d=None):
+        p = byid.get(pid)
+        a = p and age_at(p, y, m, d)
+        if a is None or (p.get('d') and y > p['d']['y']):   # a story told after their death is not something they did
+            return
+        lst = ev.setdefault(pid, [])
+        if any(e[1] == kind and abs(e[2] - y) <= 1 for e in lst):
+            return
+        lst.append([a, kind, y, text, ref, 1 if p['b'].get('q') else 0])
+
+    if os.path.exists(cal_path):
+        src = open(cal_path, encoding='utf8').read()
+        cal = json.loads(src[src.index('=') + 1:src.rindex(';')])
+        for e in cal:
+            kind = CAL_KIND.get(e.get('e'))
+            if not kind:
+                continue
+            ids = [x[1] for x in e.get('p') or [] if len(x) > 1 and x[1]]
+            for pid in ids:
+                if kind == 'wed':
+                    other = [x for x in ids if x != pid and x in byid]
+                    add(pid, e['y'], 'wed', 'married ' + byid[other[0]]['n'] if other else 'married', other[0] if other else '', e.get('m'), e.get('d'))
+                elif e.get('t'):
+                    add(pid, e['y'], kind, e['t'].rstrip('.'), '', e.get('m'), e.get('d'))
+    for p in people:
+        if p.get('em'):
+            add(p['id'], p['em'], 'sea', 'crossed the ocean')
+    by_ahn = {int(a['ahn']): a for a in anc.values()}
+    for n, a in by_ahn.items():
+        child = by_ahn.get(n // 2) if n > 1 else None
+        cp = child and byid.get(child.get('pid') or '')
+        if cp and cp.get('b'):
+            add(a.get('pid') or '', cp['b']['y'], 'child', 'had ' + cp['n'], cp['id'], cp['b'].get('m'), cp['b'].get('d'))
+    for k, st in enumerate(stories):
+        for pid in st.get('who') or []:
+            if st.get('y'):
+                add(pid, int(st['y']), 'story', st['t'], k)
+    n = 0
+    for pid, lst in ev.items():
+        lst.sort()
+        byid[pid]['ev'] = lst
+        n += len(lst)
+    return n
+
+
 def main():
     dry = '--dry-run' in sys.argv
     this_year = datetime.date.today().year
@@ -737,6 +807,7 @@ def main():
     print('Family stories written: %d (%d with a picture)' % (len(stories), sum(1 for z in stories if 'f' in z)))
     for line in missing:
         print('  ' + line)
+    print('At your age: %d dated life events for %d ancestors' % (life_events(people, anc, stories), sum(1 for p in people if p.get('ev'))))
     crossings, land, report, unmatched = load_crossings('storymap.html', anc, set(p['id'] for p in people))
     print('Atlantic crossings written: %d (%d with ports from a record, %d from a theory)' % (
         len(crossings), sum(1 for c in crossings if c.get('pk') == 'doc'),
