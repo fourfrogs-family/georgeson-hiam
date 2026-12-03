@@ -494,7 +494,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
 .site-home.is-here { background:#1E2421; border-color:#1E2421; color:#fff; cursor:default; }
 @media (min-width: 900px) {
   nav.site-nav { right:24px !important; }
-  .site-home { left:24px; right:auto !important; margin-left:0 !important; }
+  .site-home { position:absolute !important; top:9px; left:24px; right:auto !important; margin-left:0 !important; z-index:45; }
   body > header, .sitebar { padding-left:128px !important; }
   body > header:has(> .site-nav-spacer) { padding-right:494px !important; }
   header > div:has(> #branch-pills) { padding-right:470px !important; }
