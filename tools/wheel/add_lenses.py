@@ -132,6 +132,19 @@ BLOCK = r'''
       const o = document.getElementById('lens-year-out'), sl = document.getElementById('lens-year'); if (o) o.textContent = y; if (sl && +sl.value !== y) sl.value = y;
       cancelAnimationFrame(lensRaf); lensRaf = requestAnimationFrame(() => { renderChart(); lensCounts(); });
     }
+    // the year "Alive in a year" opens on; worked out before the wheel is drawn
+    function lensYearInit() {
+      const ys = []; LENS_PEOPLE().forEach((p) => { const [b, d] = lensSpan(p); if (b !== null) ys.push(b); if (d !== null) ys.push(d); });
+      const lo = Math.min(...ys), hi = Math.max(...ys);
+        if (!(state.lensYear >= lo && state.lensYear <= hi)) {
+          // open on the first year when at least 60% of the most ever alive at once are alive: never on an empty wheel
+          const deep = typeof shownGen === 'function' ? shownGen() : 99;   // judged on the generations the wheel is showing
+          const alive = (y) => LENS_PEOPLE().filter((p) => { if (p.gen > deep) return false; const [b, d] = lensSpan(p); return b !== null && y >= b && (d !== null ? y <= d : y <= b + 100); }).length;
+          let peak = 0; for (let y = lo; y <= hi; y += 5) peak = Math.max(peak, alive(y));
+          let pick = lo; for (let y = Math.ceil(lo / 10) * 10; y <= hi; y += 10) { if (alive(y) >= peak * 0.6) { pick = y; break; } }
+          state.lensYear = pick;
+        }
+    }
     function lensKey() {
       let row = document.getElementById('wh-lens-row');
       if (!row) { row = document.createElement('div'); row.id = 'wh-lens-row'; row.className = 'tlb-row'; (document.getElementById('wh-keys') || document.getElementById('wh-bar')).appendChild(row); }
@@ -143,14 +156,7 @@ BLOCK = r'''
       if (l.year) {
         const ys = []; LENS_PEOPLE().forEach((p) => { const [b, d] = lensSpan(p); if (b !== null) ys.push(b); if (d !== null) ys.push(d); });
         const lo = Math.min(...ys), hi = Math.max(...ys);
-        if (!(state.lensYear >= lo && state.lensYear <= hi)) {
-          // open on the first year when at least 60% of the most ever alive at once are alive: never on an empty wheel
-          const deep = typeof shownGen === 'function' ? shownGen() : 99;   // judged on the generations the wheel is showing
-          const alive = (y) => LENS_PEOPLE().filter((p) => { if (p.gen > deep) return false; const [b, d] = lensSpan(p); return b !== null && y >= b && (d !== null ? y <= d : y <= b + 100); }).length;
-          let peak = 0; for (let y = lo; y <= hi; y += 5) peak = Math.max(peak, alive(y));
-          let pick = lo; for (let y = Math.ceil(lo / 10) * 10; y <= hi; y += 10) { if (alive(y) >= peak * 0.6) { pick = y; break; } }
-          state.lensYear = pick;
-        }
+        lensYearInit();
         ctl = `<span style="display:inline-flex;align-items:center;gap:8px;flex:0 0 250px;margin-left:auto"><button type="button" id="lens-play" aria-label="Play" style="width:30px;height:30px;flex:none;border:0;border-radius:999px;background:#1E2421;color:#fff;font-size:11px;cursor:pointer">▶</button><b id="lens-year-out" style="font:700 16px 'Playfair Display',Georgia,serif;min-width:42px">${state.lensYear}</b><input id="lens-year" type="range" min="${lo}" max="${hi}" step="1" value="${state.lensYear}" aria-label="Year" style="flex:1;min-width:120px;accent-color:#1E2421;cursor:pointer"></span>`;
       }
       row.innerHTML = l.bands.map((b, i) => `<span data-band="${i}" style="display:inline-flex;align-items:center;gap:6px;font:500 12px/1.3 Inter,system-ui,sans-serif;color:#1E2421;white-space:nowrap"><span style="width:14px;height:14px;border-radius:4px;background:${b[1]};border:1px solid rgba(30,36,33,.18)"></span>${b[0]} <b style="font-weight:500;color:#6B736E"></b></span>`).join('')
@@ -179,6 +185,7 @@ BLOCK = r'''
     function setColour(v) {
       const lens = WHEEL_LENSES.some((l) => l.key === v) ? v : null;
       state.lens = lens;
+      if (lens && WHEEL_LENSES.find((l) => l.key === lens).year) lensYearInit();
       const base = lens ? 'branch' : v;          // under a lens the branch pills keep working as usual
       if (state.colorMode !== base) document.getElementById('color-' + base).click();   // redraws the wheel
       else { renderLegend(); renderChart(); }
