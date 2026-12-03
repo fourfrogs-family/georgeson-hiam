@@ -58,38 +58,38 @@ BLOCK = r'''
     // Which Wheel people have a family story, worked out from the stories on the StoryMap. Refreshed by this tool.
     const STORY_PEOPLE = /*STORY-PEOPLE-START*/{}/*STORY-PEOPLE-END*/;
     // The menu: Branch first, then three sections. Country (built into the page) leads 'origin'.
-    const LENS_GROUPS = [['origin', 'Where they came from'], ['lives', 'Their lives'], ['research', 'Our research']];
+    const LENS_GROUPS = [['origin', 'Where they came from'], ['when', 'When they lived'], ['who', 'Who they were'], ['know', 'What we know']];
     const WHEEL_LENSES = [
       { key: 'crossed', group: 'origin', label: 'Who crossed the ocean', note: 'The ancestors who made the crossing themselves, those born in North America, and those who stayed in Europe.',
         bands: [['Crossed the ocean', '#2F5D8A'], ['Born in North America', '#C98B4A'], ['Stayed in Europe', '#7E9A6A'], ['Not known', LENS_BLANK]],
         band: (p) => p.emigrationYear ? 0 : /United States|Canada/.test(p.country || '') ? 1 : (p.country && p.country !== 'Unknown') ? 2 : 3 },
-      { key: 'century', group: 'lives', label: 'Century born', note: 'When each ancestor was born.',
+      { key: 'century', group: 'when', label: 'Century born', note: 'When each ancestor was born.',
         bands: [['1500s', '#3A2E5E'], ['1600s', '#5E4E90'], ['1700s', '#8D7DB9'], ['1800s', '#BFB4DA'], ['1900s', '#E4DFF0'], ['Not known', LENS_BLANK]],
         band: (p) => { const y = lensYear(p); return y === null ? 5 : Math.max(0, Math.min(4, Math.floor(y / 100) - 15)); } },
-      { key: 'age', group: 'lives', label: 'Age at death', note: 'How long each ancestor lived.',
-        bands: [['Under 40', '#F3E2BE'], ['40 to 59', '#E7C47E'], ['60 to 74', '#D6A040'], ['75 to 89', '#B0742A'], ['90 or more', '#754716'], ['Not known', LENS_BLANK]],
-        band: (p) => { const a = p.ageAtDeath; return a === null || a === undefined || a === '' ? 5 : a < 40 ? 0 : a < 60 ? 1 : a < 75 ? 2 : a < 90 ? 3 : 4; } },
-      { key: 'alive', group: 'lives', litBands: [0], label: 'Alive in a year', note: 'Slide the year, or press play, to see who was living then.', year: true,
+      { key: 'alive', group: 'when', litBands: [0], label: 'Alive in a year', note: 'Slide the year, or press play, to see who was living then.', year: true,
         bands: [['Alive', '#2E5E4E'], ['Not born yet', '#BCD2E8'], ['Had died', '#8F877B'], ['No dates', LENS_BLANK]],
         band: (p) => { const [b, d] = lensSpan(p); if (b === null) return 3; const y = state.lensYear; return y < b ? 1 : (d !== null ? y > d : y > b + 100) ? 2 : 0; } },
-      { key: 'names', group: 'lives', label: 'Shared first names', note: 'First names as the records spell them.', names: true, bands: [], band: () => 0 },
-      { key: 'military', group: 'lives', label: 'Served in the military', note: 'Ancestors with service on record, by the war or era of their first service.',
+      { key: 'age', group: 'when', label: 'Age at death', note: 'How long each ancestor lived.',
+        bands: [['Under 40', '#F3E2BE'], ['40 to 59', '#E7C47E'], ['60 to 74', '#D6A040'], ['75 to 89', '#B0742A'], ['90 or more', '#754716'], ['Not known', LENS_BLANK]],
+        band: (p) => { const a = p.ageAtDeath; return a === null || a === undefined || a === '' ? 5 : a < 40 ? 0 : a < 60 ? 1 : a < 75 ? 2 : a < 90 ? 3 : 4; } },
+      { key: 'names', group: 'who', label: 'Shared first names', note: 'First names as the records spell them.', names: true, bands: [], band: () => 0 },
+      { key: 'military', sparse: true, group: 'who', label: 'Served in the military', note: 'Ancestors with service on record, by the war or era of their first service.',
         bands: [['French & Indian War', '#5B3A29'], ['Revolution', '#8A3B3B'], ['War of 1812', '#B5544A'], ['Civil War', '#3B5B8C'], ['World War I', '#6E8B3D'], ['World War II era', '#2E5E4E'], ['Other', '#8C7BB5'], ['None', '#E9E4DA']],
         band: (p) => { const m = (p.military || [])[0]; if (!m) return 7; const c = String(m.conflict || ''); const i = ['French and Indian', 'American Revolution', '1812', 'Civil War', 'World War I', 'World War II'].findIndex((w) => c.includes(w)); return c.includes('World War II') ? 5 : i < 0 ? 6 : i; } },
       // Switched off here: only 41 of 209 have an occupation and most say Farmer. Remove "hidden" for a family with richer data.
-      { key: 'work', group: 'lives', hidden: true, label: 'Occupation', note: 'What each ancestor did for a living, where a record says.',
+      { key: 'work', sparse: true, group: 'who', hidden: true, label: 'Occupation', note: 'What each ancestor did for a living, where a record says.',
         bands: [['Farming', '#6E8B3D'], ['Trade or craft', '#B0742A'], ['Other work', '#5E7A9A'], ['Not recorded', LENS_BLANK]],
         band: (p) => { const o = p.occupation || ''; return !o ? 3 : /farm|bonde|husmand|cottager|gaard|indsidder|inderste/i.test(o) ? 0 : /smith|maker|carpenter|mason|tailor|weaver|miller|mechanic|machinist|cooper|joiner/i.test(o) ? 1 : 2; } },
-      { key: 'stories', group: 'lives', label: 'Family stories', note: 'How many family stories each ancestor appears in.',
+      { key: 'stories', sparse: true, group: 'know', label: 'Family stories', note: 'How many family stories each ancestor appears in.',
         bands: [['In 3 or more stories', '#7A5606'], ['In 2', '#B8860B'], ['In 1', '#E0C272'], ['No story yet', '#E9E4DA']],
         band: (p) => { const n = (STORY_PEOPLE[p.pid] || []).length; return n >= 3 ? 0 : n === 2 ? 1 : n === 1 ? 2 : 3; } },
-      { key: 'proof', group: 'research', quiet: -1, label: 'Proof', note: 'How sure the link to today\'s family is.',
+      { key: 'proof', group: 'know', quiet: -1, label: 'Proof', note: 'How sure the link to today\'s family is.',
         bands: [['Proven by records', '#3F6B57'], ['Probable', '#DDBB5C'], ['Working theory', '#D58A5A'], ['Educated guess', '#B5544A']],
         band: (p) => ({ 'Probable': 1, 'Working Theory': 2, 'Educated Guess': 3 })[p.uncertainty] || 0 },
-      { key: 'twice', group: 'research', hidden: true, label: 'Twice in the tree', note: 'The family descends from these ancestors by two different lines, so they fill two places on the wheel.',
+      { key: 'twice', sparse: true, group: 'know', hidden: true, label: 'Twice in the tree', note: 'The family descends from these ancestors by two different lines, so they fill two places on the wheel.',
         bands: [['In the tree twice', '#7A3E5C'], ['Once', '#E9E4DA']],
         band: (p) => LENS_TWICE.has(p.pid) ? 0 : 1 },
-      { key: 'records', group: 'research', label: 'How much we have', note: 'Records and pictures on each person\'s page. Pale wedges are where to dig next.',
+      { key: 'records', group: 'know', label: 'How much we have', note: 'Records and pictures on each person\'s page. Pale wedges are where to dig next.',
         bands: [['11 or more', '#2A6652'], ['6 to 10', '#5F9A84'], ['3 to 5', '#9DC4B2'], ['1 or 2', '#CFE1D8'], ['Nothing yet', '#F4F0E7']],
         band: (p) => { const n = (p.src || []).length + (p.images || []).length; return n === 0 ? 4 : n <= 2 ? 3 : n <= 5 ? 2 : n <= 10 ? 1 : 0; } },
     ];
@@ -156,19 +156,22 @@ BLOCK = r'''
       while (a > root) { a = Math.floor(a / 2); up++; }
       return a === root ? up + 1 : null;
     }
-    function lensDepthFix() {
+    let lensAuto = false;   // true while this code, not the visitor, is changing Depth
+    function lensDepthFix(fresh) {
       const l = lensOf(); if (!l || typeof shownGen !== 'function') return;
       const quiet = l.quiet !== undefined ? l.quiet : l.bands.length - 1;
       const sel = state.lensSel && state.lensSel.size ? state.lensSel : null;
       const lit = LENS_PEOPLE().filter((p) => lensRing(p) !== null && (sel ? sel.has(l.band(p)) : l.litBands ? l.litBands.includes(l.band(p)) : l.band(p) !== quiet));
       if (!lit.length) return;
       const seen = lit.filter((p) => lensRing(p) <= shownGen()).length;
-      if (l.litBands ? seen >= lit.length * 0.5 : seen > 0) return;
+      // just picked, Depth never touched by the visitor, and only some people light up: show all of them
+      const openAll = fresh && !state.depthTouched && l.sparse && !sel;
+      if (!openAll && (l.litBands ? seen >= lit.length * 0.5 : seen > 0)) return;
       // a year colouring fans out a ring at a time: just far enough to show most of who is lit, not the whole tree
       const rings = lit.map(lensRing).sort((x, y) => x - y);
       const need = l.litBands ? rings[Math.min(rings.length - 1, Math.floor(rings.length * 0.6))] : rings[rings.length - 1], g = document.getElementById('gen-select'); if (!g) return;
       const vals = [...g.options].map((o) => +o.value), pick = vals.find((v) => v >= need) || Math.max(...vals);
-      if (pick > +g.value) { g.value = String(pick); g.dispatchEvent(new Event('change', { bubbles: true })); }
+      if (pick > +g.value) { lensAuto = true; g.value = String(pick); g.dispatchEvent(new Event('change', { bubbles: true })); lensAuto = false; }
     }
     function lensKey() {
       let row = document.getElementById('wh-lens-row');
@@ -214,9 +217,12 @@ BLOCK = r'''
       }
     }
     function lensOptions() {
-      const out = [{ v: 'branch', label: 'Branch', group: '', sw: Object.values(BRANCHES).map((b) => b.color) }];
+      const out = [];
       LENS_GROUPS.forEach(([g, name]) => {
-        if (g === 'origin') out.push({ v: 'country', label: 'Country', group: name, sw: Object.values(COUNTRIES).map((c) => c.color) });
+        if (g === 'origin') {
+          out.push({ v: 'branch', label: 'Branch', group: name, sw: Object.values(BRANCHES).map((b) => b.color) });
+          out.push({ v: 'country', label: 'Country', group: name, sw: Object.values(COUNTRIES).map((c) => c.color) });
+        }
         WHEEL_LENSES.filter((l) => l.group === g && !l.hidden).forEach((l) => out.push({ v: l.key, label: l.label, group: name, sw: l.bands.map((b) => b[1]) }));
       });
       return out;
@@ -229,7 +235,7 @@ BLOCK = r'''
       const base = lens ? 'branch' : v;          // under a lens the branch pills keep working as usual
       if (state.colorMode !== base) document.getElementById('color-' + base).click();   // redraws the wheel
       else { renderLegend(); renderChart(); }
-      lensDepthFix();
+      lensDepthFix(true);
       lensKey(); lensMenuPaint();
     }
     function lensMenuPaint() {
@@ -279,7 +285,8 @@ BLOCK = r'''
         #lens-btn { display:inline-flex; align-items:center; gap:8px; height:32px; padding:0 10px; width:252px; border:1px solid #DDD6C8; border-radius:8px; background:#fff; cursor:pointer; font:600 12px/1 Inter,system-ui,sans-serif; color:#1E2421; }
         #lens-btn::before { content:'Colour by'; font:600 10px/1 Inter,system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#6B736E; }
         #lens-btn::after { content:''; margin-left:auto; width:7px; height:7px; border-right:1.6px solid #1E2421; border-bottom:1.6px solid #1E2421; transform:rotate(45deg) translateY(-2px); }
-        #lens-panel { position:absolute; right:0; top:calc(100% + 6px); z-index:60; width:min(640px, calc(100vw - 28px)); padding:14px; border:1px solid #DDD6C8; border-radius:14px; background:#fff; box-shadow:0 12px 32px rgba(30,36,33,.16); display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px 16px; }
+        #lens-panel { position:absolute; right:0; top:calc(100% + 6px); z-index:60; width:min(860px, calc(100vw - 28px)); padding:14px; border:1px solid #DDD6C8; border-radius:14px; background:#fff; box-shadow:0 12px 32px rgba(30,36,33,.16); display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px 14px; }
+        @media (max-width:980px) { #lens-panel { grid-template-columns:repeat(2, minmax(0,1fr)); } }
         #lens-panel[hidden] { display:none; }
         #lens-panel h4 { margin:6px 0 4px; font:600 10px/1 Inter,system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#6B736E; }
         #lens-panel .top { grid-column:1 / -1; }
@@ -295,7 +302,7 @@ BLOCK = r'''
       const item = (o) => `<button type="button" data-v="${o.v}"><span class="sw">${o.sw.slice(0, 5).map((c) => `<i style="background:${c}"></i>`).join('')}</span>${o.label}</button>`;
       const groups = [...new Set(opts.filter((o) => o.group).map((o) => o.group))];
       box.innerHTML = `<button type="button" class="arr" id="lens-prev" aria-label="Previous colouring" title="Previous colouring">&lsaquo;</button><button type="button" id="lens-btn" aria-haspopup="true" aria-expanded="false"><span></span></button><button type="button" class="arr" id="lens-next" aria-label="Next colouring" title="Next colouring">&rsaquo;</button>
-        <div id="lens-panel" hidden><div class="top">${opts.filter((o) => !o.group).map(item).join('')}</div>${groups.map((g) => `<div><h4>${g}</h4>${opts.filter((o) => o.group === g).map(item).join('')}</div>`).join('')}</div>`;
+        <div id="lens-panel" hidden>${groups.map((g) => `<div><h4>${g}</h4>${opts.filter((o) => o.group === g).map(item).join('')}</div>`).join('')}</div>`;
       (sel.closest('label') || sel).remove();
       // Row 1 keeps the controls together: Depth, Colour by, then the fan / wheel switch. Row 2 is the key, full width.
       const row2 = document.createElement('div'), keys = document.createElement('div');
@@ -339,6 +346,7 @@ BLOCK = r'''
       // Depth gets the same arrows as Colour by
       const gen = document.getElementById('gen-select'), gbox = gen && gen.closest('.whb-box');
       if (gbox) {
+        gen.addEventListener('change', () => { if (!lensAuto) state.depthTouched = true; });
         const wrap = document.createElement('span'); wrap.className = 'lens-pick';
         right.insertBefore(wrap, box.nextSibling);
         const arrow = (d, label, ch) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'arr'; b.title = label; b.setAttribute('aria-label', label); b.innerHTML = ch;
