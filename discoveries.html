@@ -103,14 +103,20 @@
   .openbook .where { display:flex; align-items:center; gap:6px; margin-top:8px; font:500 14px/1.3 Inter,sans-serif; color:#3C4540; }
   .openbook .where svg { flex:none; color:var(--muted); }
   .openbook p { margin:12px 0 0; font:400 16px/1.6 Georgia,'Times New Roman',serif; }
-  .openbook .pic img { display:block; width:100%; height:auto; border:1px solid var(--hair); border-radius:6px; background:var(--parch2); }
-  .openbook .pic img + img { margin-top:8px; }
+  .openbook .bar2 { grid-column:1 / -1; margin:-4px 0 12px; }
+  .openbook .bar2 .btn { margin-top:0; }
+  .openbook .pic a { display:block; }
+  .openbook .pic a + a { margin-top:8px; }
+  /* On a computer the picture is held to the height of the screen, so the whole open book can be seen at once. */
+  .openbook .pic img { display:block; max-width:100%; width:auto; height:auto; max-height:min(560px, calc(100vh - 190px)); margin:0 auto; border:1px solid var(--hair); border-radius:6px; background:var(--parch2); }
+  .openbook .pic .hint { margin-top:8px; font:500 12px/1.3 Inter,sans-serif; color:var(--muted); text-align:center; }
   @media (max-width:640px){
     .bookcase { border-width:7px; border-bottom-width:9px; padding:0 5px; }
     .shelfrow { height:226px; gap:2px; padding:0 2px; }
     .openbook { grid-template-columns:1fr; padding:18px 16px 14px; }
     .openbook::before { display:none; }
     .openbook .pic { margin-top:14px; }
+    .openbook .pic img { width:100%; max-height:none; }
     .openbook h3 { font-size:22px; }
   }
   @media (prefers-reduced-motion: reduce) { .book { transition:none; } }
@@ -430,16 +436,26 @@
     var el = document.createElement('div');
     el.className = 'openbook' + (x.f ? '' : ' nopic');
     el.style.setProperty('--c', col(x.b));
-    el.innerHTML = '<div class="page"><div class="k">' + esc(x.y) + ' &middot; ' + esc(BRNAME[x.b]) + ' branch</div><h3 tabindex="-1">' + esc(x.t) + '</h3>' +
-      (x.pl ? '<div class="where">' + PIN + '<span>' + esc(x.pl) + '</span></div>' : '') + '<p>' + esc(x.d) + '</p>' +
-      '<button type="button" class="btn" data-close-book>Put it back on the shelf</button></div>' +
-      (x.f ? '<div class="pic">' + x.f.map(function (f) { return '<img alt="' + esc(x.t) + '" src="' + encodeURI(f).replace(/#/g, '%23').replace(/\?/g, '%3F') + '">'; }).join('') + '</div>' : '');
+    var src = function (f) { return encodeURI(f).replace(/#/g, '%23').replace(/\?/g, '%3F'); };
+    el.innerHTML = '<div class="bar2"><button type="button" class="btn" data-close-book>&larr; Put it back on the shelf</button></div>' +
+      '<div class="page"><div class="k">' + esc(x.y) + ' &middot; ' + esc(BRNAME[x.b]) + ' branch</div><h3 tabindex="-1">' + esc(x.t) + '</h3>' +
+      (x.pl ? '<div class="where">' + PIN + '<span>' + esc(x.pl) + '</span></div>' : '') + '<p>' + esc(x.d) + '</p></div>' +
+      (x.f ? '<div class="pic">' + x.f.map(function (f) { return '<a href="' + src(f) + '" target="_blank" rel="noopener" title="Open the picture full size"><img alt="' + esc(x.t) + '" src="' + src(f) + '"></a>'; }).join('') + '<div class="hint">Tap the picture to open it full size.</div></div>' : '');
     btn.parentNode.insertAdjacentElement('afterend', el);
     shelf.open = i;
     if (!quiet) {
       el.querySelector('h3').focus({ preventScroll: true });
-      var top = btn.parentNode.getBoundingClientRect().top + window.scrollY - 70;
-      window.scrollTo({ top: top, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      // On a computer, bring the whole open book into view: with its shelf above it when both fit, else the book alone.
+      // On a phone the shelf stays in view and the book reads downwards from it.
+      var place = function () {
+        if (shelf.open !== i || !el.isConnected) return;
+        var row = btn.parentNode.getBoundingClientRect(), bk = el.getBoundingClientRect(), vh = window.innerHeight;
+        var top = (window.innerWidth <= 640 ? row.top - 70 : (bk.bottom - row.top + 28 <= vh ? row.top - 16 : bk.top - 12)) + window.scrollY;
+        window.scrollTo({ top: Math.max(0, top), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      };
+      place();
+      var img = el.querySelector('img');
+      if (img && !img.complete) img.addEventListener('load', place, { once: true });
     }
   }
   window.addEventListener('resize', function () {
