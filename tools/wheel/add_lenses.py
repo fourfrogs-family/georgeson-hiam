@@ -134,11 +134,11 @@ BLOCK = r'''
     }
     function lensKey() {
       let row = document.getElementById('wh-lens-row');
-      if (!row) { row = document.createElement('div'); row.id = 'wh-lens-row'; row.className = 'tlb-row'; row.style.cssText = 'margin-top:10px;padding-top:10px;border-top:1px solid rgba(221,214,200,.7);gap:6px 14px'; document.getElementById('wh-bar').appendChild(row); }
+      if (!row) { row = document.createElement('div'); row.id = 'wh-lens-row'; row.className = 'tlb-row';  document.getElementById('wh-bar').appendChild(row); }
       lensStop();
       const l = lensOf();
-      row.style.display = l ? '' : 'none';
-      if (!l) return;
+      row.style.display = state.colorMode === 'country' && !l ? 'none' : '';   // Country has its own row of pills, the same height
+      if (!l) { row.innerHTML = '<span class="tlb-label">Branch</span><span class="lens-note">Each branch has its own colour. Tap a pill at the top to see one branch on its own.</span>'; return; }
       let ctl = '';
       if (l.year) {
         const ys = []; LENS_PEOPLE().forEach((p) => { const [b, d] = lensSpan(p); if (b !== null) ys.push(b); if (d !== null) ys.push(d); });
@@ -147,7 +147,7 @@ BLOCK = r'''
         ctl = `<span style="display:inline-flex;align-items:center;gap:8px;flex:1 1 260px;min-width:220px"><button type="button" id="lens-play" aria-label="Play" style="width:30px;height:30px;flex:none;border:0;border-radius:999px;background:#1E2421;color:#fff;font-size:11px;cursor:pointer">▶</button><b id="lens-year-out" style="font:700 16px 'Playfair Display',Georgia,serif;min-width:42px">${state.lensYear}</b><input id="lens-year" type="range" min="${lo}" max="${hi}" step="1" value="${state.lensYear}" aria-label="Year" style="flex:1;min-width:120px;accent-color:#1E2421;cursor:pointer"></span>`;
       }
       row.innerHTML = `<span class="tlb-label">${l.label}</span>` + ctl + l.bands.map((b, i) => `<span data-band="${i}" style="display:inline-flex;align-items:center;gap:6px;font:500 12px/1.3 Inter,system-ui,sans-serif;color:#1E2421;white-space:nowrap"><span style="width:14px;height:14px;border-radius:4px;background:${b[1]};border:1px solid rgba(30,36,33,.18)"></span>${b[0]} <b style="font-weight:500;color:#6B736E"></b></span>`).join('')
-        + `<span style="font:400 12px/1.3 Inter,system-ui,sans-serif;color:#6B736E">${l.note}</span>`;
+        + `<span class="lens-note">${l.note}</span>`;
       lensCounts();
       if (l.year) {
         const sl = document.getElementById('lens-year');
@@ -160,22 +160,74 @@ BLOCK = r'''
         });
       }
     }
+    function lensOptions() {
+      const out = [{ v: 'branch', label: 'Branch', group: '', sw: Object.values(BRANCHES).map((b) => b.color) }];
+      LENS_GROUPS.forEach(([g, name]) => {
+        if (g === 'origin') out.push({ v: 'country', label: 'Country', group: name, sw: Object.values(COUNTRIES).map((c) => c.color) });
+        WHEEL_LENSES.filter((l) => l.group === g && !l.hidden).forEach((l) => out.push({ v: l.key, label: l.label, group: name, sw: l.bands.map((b) => b[1]) }));
+      });
+      return out;
+    }
+    function lensCurrent() { return state.lens || state.colorMode; }
+    function setColour(v) {
+      const lens = WHEEL_LENSES.some((l) => l.key === v) ? v : null;
+      state.lens = lens;
+      const base = lens ? 'branch' : v;          // under a lens the branch pills keep working as usual
+      if (state.colorMode !== base) document.getElementById('color-' + base).click();   // redraws the wheel
+      else { renderLegend(); renderChart(); }
+      lensKey(); lensMenuPaint();
+    }
+    function lensMenuPaint() {
+      const cur = lensCurrent(), o = lensOptions().find((x) => x.v === cur);
+      const b = document.getElementById('lens-btn'); if (b && o) b.firstElementChild.textContent = o.label;
+      document.querySelectorAll('#lens-panel [data-v]').forEach((x) => x.classList.toggle('on', x.dataset.v === cur));
+    }
     (function () {
       const sel = document.getElementById('color-by');
       if (!sel) return;
-      const opt = (l) => `<option value="${l.key}">${l.label}</option>`;
-      sel.innerHTML = '<option value="branch">Branch</option>' + LENS_GROUPS.map(([g, name]) => {
-        const items = (g === 'origin' ? '<option value="country">Country</option>' : '') + WHEEL_LENSES.filter((l) => l.group === g && !l.hidden).map(opt).join('');
-        return items ? `<optgroup label="${name}">${items}</optgroup>` : '';
-      }).join('');
-      sel.addEventListener('change', () => {
-        const v = sel.value, lens = WHEEL_LENSES.some((l) => l.key === v) ? v : null;
-        state.lens = lens;
-        const base = lens ? 'branch' : v;          // under a lens the branch pills keep working as usual
-        if (state.colorMode !== base) document.getElementById('color-' + base).click();   // redraws the wheel
-        else { renderLegend(); renderChart(); }
-        lensKey();
-      });
+      const css = document.createElement('style');
+      css.textContent = `
+        #wh-lens-row, #wh-bar #wh-country-row.is-shown { margin-top:10px; padding-top:10px; border-top:1px solid rgba(221,214,200,.7); height:34px; box-sizing:content-box; display:flex; align-items:center; flex-wrap:nowrap; gap:14px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; }
+        #wh-lens-row::-webkit-scrollbar, #wh-bar #wh-country-row::-webkit-scrollbar { display:none; }
+        #wh-bar #wh-country-row.is-shown .tlb-label { padding-top:0; }
+        #wh-bar #wh-country-row.is-shown #legend-items { flex-wrap:nowrap !important; }
+        #wh-bar #wh-country-row.is-shown #legend-items > * { flex:none; white-space:nowrap; }
+        #wh-lens-row > * { flex:none; }
+        #wh-lens-row .lens-note { flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:400 12px/1.3 Inter,system-ui,sans-serif; color:#6B736E; }
+        .lens-pick { position:relative; display:inline-flex; align-items:center; gap:4px; }
+        .lens-pick .arr { width:30px; height:32px; border:1px solid #DDD6C8; border-radius:8px; background:#fff; color:#1E2421; font:600 16px/1 Inter,system-ui,sans-serif; cursor:pointer; }
+        .lens-pick .arr:hover, #lens-btn:hover { border-color:#1E2421; }
+        #lens-btn { display:inline-flex; align-items:center; gap:8px; height:32px; padding:0 10px; min-width:214px; border:1px solid #DDD6C8; border-radius:8px; background:#fff; cursor:pointer; font:600 12px/1 Inter,system-ui,sans-serif; color:#1E2421; }
+        #lens-btn::before { content:'Colour by'; font:600 10px/1 Inter,system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#6B736E; }
+        #lens-btn::after { content:''; margin-left:auto; width:7px; height:7px; border-right:1.6px solid #1E2421; border-bottom:1.6px solid #1E2421; transform:rotate(45deg) translateY(-2px); }
+        #lens-panel { position:absolute; right:0; top:calc(100% + 6px); z-index:60; width:min(640px, calc(100vw - 28px)); padding:14px; border:1px solid #DDD6C8; border-radius:14px; background:#fff; box-shadow:0 12px 32px rgba(30,36,33,.16); display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px 16px; }
+        #lens-panel[hidden] { display:none; }
+        #lens-panel h4 { margin:6px 0 4px; font:600 10px/1 Inter,system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#6B736E; }
+        #lens-panel .top { grid-column:1 / -1; }
+        #lens-panel [data-v] { display:flex; align-items:center; gap:9px; width:100%; padding:7px 9px; border:1px solid transparent; border-radius:9px; background:transparent; cursor:pointer; text-align:left; font:500 13px/1.25 Inter,system-ui,sans-serif; color:#1E2421; }
+        #lens-panel [data-v]:hover { background:#F6F3EC; }
+        #lens-panel [data-v].on { background:#F3EFE6; border-color:#1E2421; font-weight:600; }
+        #lens-panel .sw { display:inline-flex; flex:none; width:34px; height:14px; border-radius:4px; overflow:hidden; border:1px solid rgba(30,36,33,.15); }
+        #lens-panel .sw i { flex:1; }
+        @media (max-width:700px) { #lens-panel { grid-template-columns:1fr; right:auto; left:0; max-height:70vh; overflow-y:auto; } #lens-btn { min-width:0; } }`;
+      document.head.appendChild(css);
+      const opts = lensOptions(), box = document.createElement('div');
+      box.className = 'lens-pick';
+      const item = (o) => `<button type="button" data-v="${o.v}"><span class="sw">${o.sw.slice(0, 5).map((c) => `<i style="background:${c}"></i>`).join('')}</span>${o.label}</button>`;
+      const groups = [...new Set(opts.filter((o) => o.group).map((o) => o.group))];
+      box.innerHTML = `<button type="button" class="arr" id="lens-prev" aria-label="Previous colouring" title="Previous colouring">&lsaquo;</button><button type="button" id="lens-btn" aria-haspopup="true" aria-expanded="false"><span></span></button><button type="button" class="arr" id="lens-next" aria-label="Next colouring" title="Next colouring">&rsaquo;</button>
+        <div id="lens-panel" hidden><div class="top">${opts.filter((o) => !o.group).map(item).join('')}</div>${groups.map((g) => `<div><h4>${g}</h4>${opts.filter((o) => o.group === g).map(item).join('')}</div>`).join('')}</div>`;
+      const old = sel.closest('label') || sel; old.parentNode.replaceChild(box, old);
+      const panel = document.getElementById('lens-panel'), btn = document.getElementById('lens-btn');
+      const open = (on) => { panel.hidden = !on; btn.setAttribute('aria-expanded', String(on)); };
+      btn.addEventListener('click', (e) => { e.stopPropagation(); open(panel.hidden); });
+      panel.addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (b) { setColour(b.dataset.v); open(false); } e.stopPropagation(); });
+      document.addEventListener('click', () => open(false));
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') open(false); });
+      const step = (d) => { const i = opts.findIndex((o) => o.v === lensCurrent()); setColour(opts[(i + d + opts.length) % opts.length].v); };
+      document.getElementById('lens-prev').addEventListener('click', () => step(-1));
+      document.getElementById('lens-next').addEventListener('click', () => step(1));
+      lensKey(); lensMenuPaint();
     })();
   </script>
 '''
