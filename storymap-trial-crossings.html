@@ -1714,7 +1714,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
       'Hamburg': [53.545, 9.97], 'Bremen': [53.54, 8.58],
       'New York': [40.70, -74.02], 'Boston': [42.36, -71.04], 'Quebec': [46.81, -71.20],
       'Gothenburg': [57.70, 11.93], 'Hull': [53.74, -0.30], 'Liverpool': [53.41, -3.00], 'Dublin': [53.35, -6.20],
-      'Bergen': [60.39, 5.32], 'Drammen': [59.74, 10.22], 'Le Havre': [49.49, 0.11], 'Antwerp': [51.23, 4.40], 'London': [51.505, 0.0]
+      'Leith': [55.98, -3.17], 'Glasgow': [55.86, -4.26], 'Bergen': [60.39, 5.32], 'Drammen': [59.74, 10.22], 'Le Havre': [49.49, 0.11], 'Antwerp': [51.23, 4.40], 'London': [51.505, 0.0]
     };
     // open-water waypoints from each port out to the lane, and from the lane in to each port
     const SEA_NORTH_SEA_DOWN = [[53.6, 4.6], [52.4, 3.2], [51.45, 1.95]];                       // off Holland to the Dover Strait
@@ -1736,8 +1736,9 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
       'Gothenburg, Hull and Liverpool': { pts: [fixed('Gothenburg'), [57.67, 11.7], [57.85, 11.2], [58.05, 10.2], [57.75, 8.0], [56.6, 5.0]].concat(SEA_HUMBER_IN, [fixed('Hull'), fixed('Liverpool')], SEA_LIVERPOOL_OUT) },
       'Bergen, Hull and Liverpool': { pts: [fixed('Bergen'), [60.25, 5.2], [60.15, 5.05], [60.1, 4.7], [58.5, 3.5]].concat(SEA_HUMBER_IN, [fixed('Hull'), fixed('Liverpool')], SEA_LIVERPOOL_OUT) },
       'Dublin and Liverpool': { pts: [fixed('Dublin'), [53.35, -6.0], [53.5, -4.9], [53.55, -4.2], [53.52, -3.3], fixed('Liverpool')].concat(SEA_LIVERPOOL_OUT) },
-      // no port named: out of the Baltic by the Great Belt and the Kattegat, round Skagen, down the North Sea and the Channel
-      'Danish waters': { pts: [[54.55, 11.9], [54.58, 11.3], [54.6, 11.0], [54.8, 10.92], [55.0, 10.97], [55.3, 11.04], [55.6, 10.85], [56.05, 11.03], [56.7, 11.15], [57.3, 11.5], [57.95, 10.8], [57.6, 8.5], [56.0, 5.5], [53.6, 3.6], [52.4, 3.0], [51.45, 1.95]].concat(SEA_CHANNEL, [[49.5, -10]]) },
+      // documented for the Georgsens, 1863: steamer to Leith, across Scotland to Glasgow, out by the Clyde and the North Channel
+      'Hamburg, Leith and Glasgow': { north: true, pts: [fixed('Hamburg'), [53.57, 9.7], [53.72, 9.45], [53.88, 9.0], [53.9, 8.7], [54.0, 8.3], [54.6, 6.5], [55.8, 1.5], [56.25, -2.0], [56.13, -2.8], [56.03, -3.1], [55.98, -3.17, 1], [55.86, -4.26, 1],
+        [55.93, -4.5], [55.96, -4.75], [55.975, -4.88], [55.75, -4.98], [55.3, -5.1], [55.15, -5.5], [55.24, -5.95], [55.45, -6.5], [55.55, -7.5], [55.5, -9.0], [54.5, -13]] },
       // sailing ship from western Norway straight across, between Orkney and Shetland
       'Bergen': { north: true, pts: [fixed('Bergen'), [60.25, 5.2], [60.15, 5.05], [60.1, 4.7], [59.7, -1.8], [57.8, -12]] },
       'Drammen and Le Havre': { pts: [fixed('Drammen'), [59.6, 10.42], [59.45, 10.5], [59.2, 10.6], [58.9, 10.5], [58.2, 9.8], [57.9, 8.5], [57.4, 6.5], [54.5, 3.5], [52.4, 3.2], [51.45, 1.95], [51.0, 1.5], [50.4, 0.6], [49.75, 0.05],
@@ -1758,7 +1759,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
       'berg|Berg|27': { usual: { eu: 'Gothenburg, Hull and Liverpool', arr: 'New York' }, note: 'No passenger list found yet. The line follows the way most Swedish emigrants travelled in the 1880s: a steamer from Gothenburg to Hull, a train to Liverpool, and a liner to New York.' },
       'berg|Aronson|27': { usual: { eu: 'Gothenburg, Hull and Liverpool', arr: 'New York' }, note: 'No passenger list found yet. The line follows the way most Swedish emigrants travelled in the 1890s: a steamer from Gothenburg to Hull, a train to Liverpool, and a liner to New York.' },
       'berg|Zbytovsky|25': { dep: 'Hamburg', usual: { arr: 'New York' }, note: 'Sailed from Hamburg on 21 July 1875 (passenger list). The port of arrival is not yet documented; it was probably New York, where the Hamburg steamers ran.' },
-      'georgeson|Georgeson|13': { arr: 'Quebec', usual: { eu: 'Danish waters' }, note: 'Landed at Quebec in spring 1863. The ship and the port of departure are not yet known, so the line leaves Denmark by sea without naming a port.' },
+      'georgeson|Georgeson|13': { dep: 'Hamburg', depPath: 'Hamburg, Leith and Glasgow', usual: { arr: 'Quebec' }, note: 'Sailed from Hamburg on 23 May 1863 on the steamship Best Bower to Leith, then crossed Scotland to Glasgow for the ocean ship (passenger list). The family’s own account says they landed at Quebec; the Hamburg list is printed “to New York”, and no arrival record has been found yet.' },
       'georgeson|DaileyGroup|11': { usual: { eu: 'Dublin and Liverpool', arr: 'New York' }, note: 'No passenger list found yet. The line follows the way most Irish emigrants travelled around 1850: across the Irish Sea to Liverpool, then a sailing ship to New York.' },
       'georgeson|DaileyGroup|12': { usual: { eu: 'Dublin and Liverpool', arr: 'New York' }, note: 'No passenger list found yet. The line follows the way most Irish emigrants travelled in the 1850s: across the Irish Sea to Liverpool, then a ship to New York.' },
       'georgeson|NewEngland|1': { arr: 'Boston', usual: { eu: 'London' }, note: 'The Loomis family sailed on the Susan and Ellen and arrived at Boston on 17 July 1638. The ship probably left London on 11 April.' },
@@ -1809,7 +1810,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
       const pts = [[eu.lat, eu.lng, 1]];
       const northern = !info.dep && eu.lat > 57.5;           // Norway and Sweden: round the north of Scotland
       const usual = info.usual || {};
-      const euPath = EU_PATHS[info.dep || usual.eu];
+      const euPath = EU_PATHS[info.depPath || info.dep || usual.eu];
       const arrPort = info.arr || usual.arr;
       if (euPath) {
         euPath.pts.forEach((p) => pts.push(p));
