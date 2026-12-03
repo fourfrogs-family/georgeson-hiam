@@ -1214,10 +1214,14 @@
     // boats in one year
     var yr = {}; X.forEach(function (c) { yr[c.yL] = (yr[c.yL] || 0) + 1; }); var yk = Object.keys(yr).sort(function (a, b) { return yr[b] - yr[a] || b - a; });
     if (yk.length && yr[yk[0]] > 1) f(yr[yk[0]], 'family boats set out in the single year of ' + yk[0] + '.');
-    if (isAll()) f(1, 'fabulous Halley, who gathered every bit of this.');
     // newest first: the story facts and the playful ones take turns, then the plain counts
     var mixed = []; for (var z = 0; z < Math.max(tales.length, fun.length); z++) { if (fun[z]) mixed.push(fun[z]); if (tales[z]) mixed.push(tales[z]); }
     out = mixed.concat(out);
+    // The countdown ends on purpose: a fact whose number is 3, one whose number is 2, then 1 fabulous Halley, then 0.
+    var pull = function (k) { for (var q2 = out.length - 1; q2 >= 0; q2--) if (out[q2].n === k && !out[q2].year && !out[q2].pre) return out.splice(q2, 1)[0]; return null; };
+    var three = pull(3), two = pull(2);
+    if (three) out.push(three); if (two) out.push(two);
+    out.push({ n: 1, t: 'fabulous Halley, who gathered every bit of this.', pre: '', year: false });
     return out;
   }
   function reels(n, plainYear) {
@@ -1234,9 +1238,9 @@
   function showFact() {
     var box = document.getElementById('num-fact'); if (!box) return;
     if (!factList.length) { box.hidden = true; return; }
-    var n = factList.length, i = (state.fact || 0) % (n + 1), done = i === n, f = done ? { n: 0, t: 'Zero more fun facts! Come back when there is more data.', pre: '' } : factList[i], left = n - 1 - i;
+    var n = factList.length, i = (state.fact || 0) % (n + 1), done = i === n, f = done ? { n: 0, t: 'fun facts left! Come back when there is more data.', pre: '' } : factList[i], left = n - i;
     box.hidden = false;
-    box.innerHTML = '<div class="num">' + (f.pre ? '<small>' + f.pre + '</small>' : '') + reels(f.n, f.year) + '</div><div class="say"><span class="eyebrow">' + (done ? 'That is all of them' : left === 0 ? 'The last fun fact' : left + ' more fun ' + (left === 1 ? 'fact' : 'facts')) + '</span><p>' + f.t + '</p></div><button type="button" class="btn" id="fact-next">' + (done ? 'Start again &rsaquo;' : 'Another fact &rsaquo;') + '</button>';
+    box.innerHTML = '<div class="num">' + (f.pre ? '<small>' + f.pre + '</small>' : '') + reels(f.n, f.year) + '</div><div class="say"><span class="eyebrow">' + (done ? 'That is all of them' : left + ' fun ' + (left === 1 ? 'fact' : 'facts') + ' to go') + '</span><p>' + f.t + '</p></div><button type="button" class="btn" id="fact-next">' + (done ? 'Start again &rsaquo;' : 'Another fact &rsaquo;') + '</button>';
     requestAnimationFrame(function () { requestAnimationFrame(function () { box.querySelectorAll('.strip').forEach(function (st) { st.style.transform = 'translateY(-' + st.getAttribute('data-to') + 'em)'; }); }); });
   }
   /* One chart at a time, chosen from a row of names, so the page does not have to be scrolled. */
