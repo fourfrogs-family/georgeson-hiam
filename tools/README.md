@@ -77,3 +77,11 @@ Run it before a check-in that adds, renumbers or removes moves, and again after 
 Run it from the repo root after people or dates change on the Wheel, or stories change on the StoryMap, and commit `discoveries-data.js`. The Seasons charts read `calendar-data.js` directly, so they follow the Calendar.
 
 The builder needs node. It prints which Wheel emigrant it placed on which crossing (matched by name and year); read that list when moves change. Which moves get ports, and the wording of any port theory, is the `PORTS_FOR_MOVE` table at the top of the script. The coastline on the small maps is `discoveries_land.json`, drawn once by `discoveries_land.js` from Natural Earth data (public domain).
+
+## Checking a sharper scan before it replaces a site image
+
+`compare_replacement.py` does the mechanical half of the replacement rule (same record, sharper, shows at least as much of the page). Give it the current site image and one or more candidate page scans. It finds where the old image sits on each page, reports the match score and the gain in pixels, cuts the same region from the best page at full size, writes a side-by-side sheet (new left, old right) and prints the region as `x,y,w,h` fractions, the format of the Images tab's Highlight_Box column. It changes nothing; someone still has to read the sheet before replacing.
+
+    python3 -I tools/compare_replacement.py OLD.jpg NEW_PAGE.jpg [NEW_PAGE2.jpg] --out check/
+
+A weak match usually means a different page, a second filming of the same book, or an old image made of stitched strips. A gain under about 1.3 means the new scan isn't really sharper: keep the old one. Needs opencv-python and numpy.
