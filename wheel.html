@@ -192,6 +192,12 @@
     /* touch screens have no hover: the floating name card only gets in the way */
     @media (hover: none) { #chart-tooltip { display: none !important; } }
   </style>
+  <style id="no-branch-badge">
+    /* The letter tile and the branch name badge are retired (owner's decision, 2 Dec 2026): the pills already show which
+       branches are on, and every page now starts the same way: Home, the branch pills, the section switch.
+       The two elements stay in the page, hidden, because the scripts still write to them. */
+    #branch-emblem, #branch-badge { display: none !important; }
+  </style>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden bg-parchment text-ink">
 
