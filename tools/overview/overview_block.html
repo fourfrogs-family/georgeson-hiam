@@ -208,7 +208,11 @@
     function ovShowWave(n) {
       const w = OV_WAVES[n]; if (!w) return;
       ovStop(); map.closePopup();
-      if (OV.mode !== 'everyone') { OV.mode = 'everyone'; ovRange(); ovPanelRender(); ovSlider(); }
+      if (OV.mode !== 'everyone') {
+        const pan = document.getElementById('ov-panel'), top = pan.scrollTop, h0 = pan.scrollHeight;
+        OV.mode = 'everyone'; ovRange(); ovPanelRender(); ovSlider();
+        pan.scrollTop = top + (pan.scrollHeight - h0);   // the list stays where the finger is
+      }
       OV.fresh = false; OV.wave = n;
       ovDraw(w.y1);
       OV.hl.clearLayers();
