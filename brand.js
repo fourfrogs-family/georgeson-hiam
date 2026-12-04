@@ -121,3 +121,37 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", add); else add();
 })();
+
+/* N22-SHOWING (Halley's pick B, 4 Dec 2026; tools/pills_one_rule.py): a short line under the branch pills names
+   what is on ("Showing: Georgeson and Rosenow"). Nothing when All is on. Reads each pill's aria-pressed. */
+(function () {
+  var ROWS = ["#pills", "#branch-pills", "#all-branches-tab"];
+  function rowOf(sel) { var el = document.querySelector(sel); return el && sel === "#all-branches-tab" ? el.parentElement : el; }
+  function words(list) { return list.length < 2 ? list.join("") : list.slice(0, -1).join(", ") + " and " + list[list.length - 1]; }
+  function paint(row) {
+    var btns = Array.prototype.filter.call(row.querySelectorAll("button"), function (b) { return b.hasAttribute("aria-pressed"); });
+    if (!btns.length) return;
+    var all = btns.filter(function (b) { return /^All\b/.test(b.textContent.trim()); })[0];
+    var on = btns.filter(function (b) { return b !== all && b.getAttribute("aria-pressed") === "true"; })
+      .map(function (b) { return b.textContent.replace(/\s+/g, " ").trim(); });
+    var line = row.querySelector(":scope > .ff-showing");
+    var text = (all && all.getAttribute("aria-pressed") === "true") || !on.length ? "" : "Showing: " + words(on);
+    if (!text) { if (line) line.remove(); return; }
+    if (!line) { line = document.createElement("span"); line.className = "ff-showing"; line.setAttribute("aria-live", "polite"); row.appendChild(line); }
+    if (line.textContent !== text) line.textContent = text;
+    if (getComputedStyle(row).flexWrap === "nowrap") row.style.flexWrap = "wrap";
+  }
+  function watch() {
+    ROWS.forEach(function (sel) {
+      var row = rowOf(sel); if (!row || row.dataset.ffShowing) return;
+      row.dataset.ffShowing = "1";
+      var busy = false;
+      new MutationObserver(function () { if (busy) return; busy = true; paint(row); busy = false; })
+        .observe(row, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-pressed"] });
+      paint(row);
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch); else watch();
+  window.addEventListener("load", watch);
+})();
+/* /N22-SHOWING */
