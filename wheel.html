@@ -1662,7 +1662,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
           btn.style.cssText = HEAD_PILL_CSS;
           btn.title = isActive ? `Take the ${b.name} branch off` : `${b.name} branch: ${b.surnames}`;
           btn.innerHTML = `<span style="width:8px;height:8px;border-radius:999px;background:${b.color};flex-shrink:0"></span><span>${b.name}</span>`;
-          if (isActive) headPillOn(btn, b.color);
+          btn.setAttribute('aria-pressed', String(isActive && !wholeFamily));   // N22: only a picked branch is on (purple, brand.css); with All on, only All
           btn.addEventListener('click', () => {
             // One line picked: the wheel fans out to that line alone. Two or three picked:
             // the whole wheel stays and the others are dimmed. None or all four: the whole family.
@@ -1695,9 +1695,9 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
           const isActive = !state.countryNone && (state.countrySel.has(key) || !state.countrySel.size);
           const btn = document.createElement('button');
           btn.style.cssText = PILL_CSS;
-          btn.innerHTML = isActive ? `<span>${c.label}</span>` : `<span style="width:8px;height:8px;border-radius:999px;background:${c.color};flex-shrink:0"></span><span>${c.label}</span>`;
+          btn.innerHTML = /* N22: the dot always shows */ `<span style="width:8px;height:8px;border-radius:999px;background:${c.color};flex-shrink:0"></span><span>${c.label}</span>`;
           btn.style.fontWeight = '600';
-          if (isActive) { pillOn(btn, c.color); btn.style.padding = '4px 18px'; }   // 7px each side stands in for the dot, so the pill keeps its width
+          btn.setAttribute('aria-pressed', String(!state.countryNone && state.countrySel.has(key)));   // N22: purple only when picked; the dot is the key
           btn.addEventListener('click', () => {
             if (state.countryNone) { state.countryNone = false; state.countrySel = new Set([key]); }
             else if (state.countrySel.has(key)) state.countrySel.delete(key); else state.countrySel.add(key);
@@ -1713,7 +1713,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         const allBtn = document.createElement('button');
         allBtn.style.cssText = byBranch ? HEAD_PILL_CSS : PILL_CSS;
         if (!byBranch) allBtn.style.fontWeight = '600';
-        if (none) { pillOn(allBtn, byBranch ? '#351f38' : '#1E2421'); }   // All branches: brand purple, like every page
+        if (none) { pillOn(allBtn, '#351f38'); } allBtn.setAttribute('aria-pressed', String(none));   // N22: All is purple only when it is on   // All branches: brand purple, like every page
         allBtn.innerHTML = '<span>All<span class="pl-long"> ' + (byBranch ? 'branches' : 'countries') + '</span></span>';
         allBtn.title = byBranch ? 'Show the whole family wheel' : 'Light up every country';
         allBtn.addEventListener('click', () => {
@@ -1803,6 +1803,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       updateBranchBadge();
       const el = document.getElementById('root-banner');
       if (!el) return;
+      if (state.multiFilter.size || Object.values(BRANCH_ROOT).includes(state.rootAhn)) { el.classList.add('hidden'); return; }   // N22: the Showing line under the pills says it
       if (state.rootAhn === 1 && state.multiFilter.size) {
         document.getElementById('root-banner-text').innerHTML = `Showing <strong class="font-semibold text-ink">${[...state.multiFilter].join(' + ')}</strong> `;
         el.classList.remove('hidden');
@@ -2800,7 +2801,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       if (!row) { row = document.createElement('div'); row.id = 'wh-lens-row'; row.className = 'tlb-row'; (document.getElementById('wh-keys') || document.getElementById('wh-bar')).appendChild(row); }
       lensStop();
       const l = lensOf();
-      row.style.display = state.colorMode === 'country' && !l ? 'none' : '';   // Country has its own row of pills, the same height
+      row.style.display = !l || l.key === 'branch' ? 'none' : '';   // N22: coloured by branch, the header pills (with their dots) are the key; Country has its own row   // Country has its own row of pills, the same height
       const chip = (i, name, col, fixed) => `<button type="button" class="lens-chip${fixed ? ' nopick' : ''}" data-band="${i}" style="--c:${col}"${fixed ? ' tabindex="-1"' : ` title="Show only: ${name}"`}><span></span>${name} <b></b></button>`;
       if (!l) {
         const ks = Object.keys(BRANCHES), n = ks.map(() => 0);
