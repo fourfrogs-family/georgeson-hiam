@@ -37,7 +37,7 @@ CSS = '''<style id="home-tidy-4dec">
   #otd .otd-all { flex: none; font: 600 14px/1.3 Inter, system-ui, sans-serif; color: var(--ink); text-decoration: underline; text-decoration-color: #B9B1A2; text-underline-offset: 3px; padding: 10px 0; }
   @media (max-width: 640px) { #otd { flex-wrap: wrap; } #otd .lines { flex: 1 1 calc(100% - 60px); } #otd .otd-all { flex: 1 1 100%; padding: 4px 0 2px; } }
   /* "Add to the archive" as a slim row inside What's new */
-  #add-row { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; margin: 0 0 26px; padding: 10px 14px; border: 1px solid var(--hair); border-radius: 12px; background: var(--paper); }
+  #add-row { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; margin: 22px 0 0; padding: 10px 14px; border: 1px solid var(--hair); border-radius: 12px; background: var(--paper); }
   #add-row p { margin: 0; font: 500 15px/1.4 Inter, system-ui, sans-serif; color: var(--ink); }
   #add-row p span { display: block; margin-top: 2px; font: 400 13px/1.35 Inter, system-ui, sans-serif; color: var(--muted); }
   #add-row .add-btns { flex-wrap: nowrap; gap: 10px; }
