@@ -43,7 +43,7 @@ def run(path, trial=False):
         old = ('<span class="disc-num"><small id="disc-pre"></small><b id="disc-n"></b></span>\n'
                '        <span class="disc-say"><span class="eyebrow">Fun fact of the day</span><span class="disc-t" id="disc-t"></span><a id="disc-more" href="discoveries.html">More fun facts</a></span>')
         new = ('<span class="eyebrow">Fun fact of the day</span>\n'
-               '        <div class="disc-row"><a class="disc-num" id="disc-num" href="discoveries.html" aria-label="More fun facts" title="More fun facts"><small id="disc-pre"></small><b id="disc-n"></b></a>\n'
+               '        <div class="disc-row"><a class="disc-num" id="disc-num" href="discoveries.html" title="More fun facts"><small id="disc-pre"></small><b id="disc-n"></b><span class="ff-sr-only"> (more fun facts)</span></a>\n'
                '        <span class="disc-say"><span class="disc-t" id="disc-t"></span><span id="disc-more"></span></span></div>')
         if 'id="disc-num"' not in s:
             must(s, old, 'the fun fact block'); s = s.replace(old, new, 1)

@@ -17,3 +17,87 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", add); else add();
 })();
+
+/* a11y Round 7 (Dec 2026): keyboard and screen-reader help for the viewer and pop-ups. Works on any page that has them;
+   does nothing on pages that don't. A7.3 focus in and back, A7.4 picture alt text, A7.5 reduced motion for d3. */
+(function () {
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // A7.5: d3 transitions (the Wheel) run instantly when the visitor asked for less motion.
+  if (reduce && window.d3 && d3.transition && d3.transition.prototype) {
+    var tp = d3.transition.prototype, dur = tp.duration, del = tp.delay;
+    tp.duration = function () { return arguments.length ? dur.call(this, 0) : dur.call(this); };
+    tp.delay = function () { return arguments.length ? del.call(this, 0) : del.call(this); };
+  }
+  var lastAct = 0;
+  ["keydown", "pointerdown"].forEach(function (t) { document.addEventListener(t, function () { lastAct = Date.now(); }, true); });
+  function visible(el) { return !!el && !el.classList.contains("hidden") && getComputedStyle(el).display !== "none" && el.getClientRects().length > 0; }
+  function focusables(el) {
+    return [].slice.call(el.querySelectorAll('a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])'))
+      .filter(function (x) { return !x.disabled && x.getClientRects().length > 0 && getComputedStyle(x).visibility !== "hidden"; });
+  }
+  // A7.3: the viewer and pop-ups. [box, title id, first control to focus]
+  var MODALS = [["lightbox-modal", "lb-title", "lb-close"], ["photo-lightbox", "lightbox-title", "lightbox-close-btn"],
+                ["share-modal", "share-title", null], ["people-modal", null, null]];
+  var open = [];
+  function setup() {
+    MODALS.forEach(function (m) {
+      var el = document.getElementById(m[0]); if (!el) return;
+      var box = el.querySelector('[role="dialog"]') || el;
+      if (!box.getAttribute("role")) box.setAttribute("role", "dialog");
+      box.setAttribute("aria-modal", "true");
+      if (m[1] && document.getElementById(m[1]) && !box.getAttribute("aria-labelledby")) box.setAttribute("aria-labelledby", m[1]);
+      var was = visible(el), opener = null;
+      new MutationObserver(function () {
+        var now = visible(el); if (now === was) return; was = now;
+        if (now) {
+          opener = document.activeElement; open.push(el);
+          setTimeout(function () {
+            var first = (m[2] && document.getElementById(m[2])) || focusables(el)[0];
+            if (first && !el.contains(document.activeElement)) first.focus();
+          }, 60);
+        } else {
+          open = open.filter(function (x) { return x !== el; });
+          if (opener && document.contains(opener) && opener.getClientRects().length) opener.focus();
+          opener = null;
+        }
+      }).observe(el, { attributes: true, attributeFilter: ["class", "style", "hidden"] });
+    });
+    // Tab stays inside the pop-up that is open.
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Tab" || !open.length) return;
+      var el = open[open.length - 1], f = focusables(el); if (!f.length) return;
+      var a = f[0], z = f[f.length - 1];
+      if (!el.contains(document.activeElement)) { e.preventDefault(); a.focus(); }
+      else if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    });
+    // Esc closes the viewer on pages whose viewer had no Esc of its own (the StoryMap). Pages that already close it
+    // on Esc have hidden it by now, so this does nothing there.
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || !open.length) return;
+      var el = open[open.length - 1]; if (!visible(el)) return;
+      var m = MODALS.filter(function (x) { return x[0] === el.id; })[0], c = m && m[2] && document.getElementById(m[2]);
+      if (c) c.click();
+    });
+    // A7.4: the viewer's picture is described by its heading.
+    [["lb-img", "lb-title"], ["lightbox-img", "lightbox-title"]].forEach(function (p) {
+      var img = document.getElementById(p[0]), t = document.getElementById(p[1]); if (!img || !t) return;
+      function sync() { img.alt = (t.textContent || "").trim() || "Family record"; }
+      new MutationObserver(sync).observe(img, { attributes: true, attributeFilter: ["src"] });
+      new MutationObserver(sync).observe(t, { childList: true, characterData: true, subtree: true });
+    });
+    // A7.3: choosing a person on the Wheel (from search or a wedge) moves focus to their card's name.
+    if (typeof window.selectAncestor === "function" && document.getElementById("dossier-content")) {
+      var sa = window.selectAncestor;
+      window.selectAncestor = function () {
+        var r = sa.apply(this, arguments), userAct = Date.now() - lastAct < 800;
+        if (userAct) setTimeout(function () {
+          var h = document.querySelector("#dossier-content h1, #dossier-content h2, #dossier-content h3");
+          if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+        }, 120);
+        return r;
+      };
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", setup); else setup();
+})();
