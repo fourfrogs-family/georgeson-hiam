@@ -56,7 +56,10 @@ BLOCK = r'''<style id="hl-css">
     const b = document.createElement('button'); b.type = 'button'; b.className = 'zoom-btn hl-btn hl-none'; b.dataset.hlFor = imgId;
     b.setAttribute('aria-pressed', 'false'); b.title = 'Highlight our family on this record';
     b.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l-5 5v4h4l5-5"/><path d="M14.5 5.5l4 4L11 17l-4-4z"/><path d="M15 21h6"/></svg>Highlight';
-    zoom.insertAdjacentElement('afterend', b);
+    // second in the row, after Read the text (viewer_row_order.py, 4 Dec 2026)
+    const srcBtn = document.getElementById(imgId === 'lb-img' ? 'lb-src-btn' : 'lightbox-src-btn');
+    if (srcBtn && srcBtn.parentNode === zoom.parentNode) srcBtn.insertAdjacentElement('beforebegin', b);
+    else zoom.insertAdjacentElement('afterend', b);
     b.addEventListener('click', (e) => { e.stopPropagation(); on = !on; try { sessionStorage.setItem(KEY, on ? '1' : '0'); } catch (er) {} place(img); });
     img.addEventListener('load', () => requestAnimationFrame(() => place(img)));
     new MutationObserver(() => requestAnimationFrame(() => place(img))).observe(img, { attributes: true, attributeFilter: ['src', 'class', 'style'] });
