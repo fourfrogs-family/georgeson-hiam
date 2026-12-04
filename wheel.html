@@ -448,10 +448,10 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         <!-- Floating Zoom Controls -->
         <div class="absolute bottom-4 left-4 flex flex-col bg-paper border border-hairline rounded-md shadow-sm overflow-hidden z-10">
           <button id="zoom-in" class="w-8 h-8 flex items-center justify-center text-ink hover:bg-parchment border-b border-hairline transition-colors" title="Zoom In">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg><span>Zoom in</span>
           </button>
           <button id="zoom-out" class="w-8 h-8 flex items-center justify-center text-ink hover:bg-parchment border-b border-hairline transition-colors" title="Zoom Out">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line></svg><span>Zoom out</span>
           </button>
           <button id="spin-ccw" class="hidden w-8 h-8 flex items-center justify-center text-ink hover:bg-parchment border-b border-hairline transition-colors" title="Spin wheel left">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path></svg>
@@ -770,7 +770,36 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     }
 
     // Soften branch color gracefully in outer rings (Gen 3 -> richest, Gen 7 -> soft archival wash)
-    function getWedgeFill(slot) {
+    // a11y B5 (Halley, 3 Dec 2026): a wedge colour that neither near-black nor white text reads on at 4.5:1 is
+    // nudged lighter or darker, whichever is the smaller change. Colours that pass are left exactly as they are.
+    function a11yReadableFill(c) {
+      const rgb = (x) => { x = String(x || '').trim(); let m;
+        if ((m = x.match(/^#([0-9a-f]{6})/i))) return [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16));
+        if ((m = x.match(/^#([0-9a-f]{3})$/i))) return m[1].split('').map((h) => parseInt(h + h, 16));
+        if ((m = x.match(/^rgba?\(([^)]+)\)/i))) return m[1].split(',').slice(0, 3).map(parseFloat);
+        return null; };
+      const a = rgb(c); if (!a) return c;
+      const hex = (v) => '#' + v.map((n) => Math.round(n).toString(16).padStart(2, '0')).join('');
+      const ok = (v, t) => (a11yRatio(hex(v), t) || 0) >= 4.5;
+      if (ok(a, '#1E2421') || ok(a, '#FFFFFF')) return c;
+      const mix = (v, to, t) => v.map((n, i) => n + (to[i] - n) * t);
+      for (let t = 0.02; t <= 1.0001; t += 0.02) {
+        const l = mix(a, [255, 255, 255], t); if (ok(l, '#1E2421')) return hex(l);
+        const d = mix(a, [30, 36, 33], t); if (ok(d, '#FFFFFF')) return hex(d);
+      }
+      return c;
+    }
+    let a11yBandsDone = false;   // a colouring's band colours are nudged once, so its key matches its wedges
+    function a11yBandsOnce() {
+      if (a11yBandsDone) return;
+      try {
+        if (typeof WHEEL_LENSES === 'undefined') return;
+        WHEEL_LENSES.forEach((l) => (l.bands || []).forEach((b) => { if (b && typeof b[1] === 'string') b[1] = a11yReadableFill(b[1]); }));
+        a11yBandsDone = true;
+      } catch (e) { /* the colourings are not set up yet: try again on the next wedge */ }
+    }
+    function getWedgeFill(slot) { a11yBandsOnce(); return a11yReadableFill(getWedgeFillBase(slot)); }
+    function getWedgeFillBase(slot) {
       if (!slot.person) {
         return '#EFECE4'; // Research gap
       }
@@ -1239,7 +1268,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
               .attr('y', y)
               .attr('text-anchor', 'middle')
               .attr('dominant-baseline', 'central')
-              .attr('fill', '#A39B8D')
+              .attr('fill', '#5E6661')   // a11y B5: 5.0:1, was 2.3:1
               .attr('font-size', a11yPhoneNames() ? a11yPx(12) + 'px' : (d.gen <= 5 ? '10px' : '8px'))
               .attr('font-family', 'Inter, sans-serif')
               .text('?');
