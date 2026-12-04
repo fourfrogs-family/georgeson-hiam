@@ -4642,8 +4642,8 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
         for (let guard = 0; guard < 12 && placed.some((q) => Math.abs(q.x - p.x) < 190 && Math.abs(q.y - (p.y + dy)) < 22); guard++) dy += 23;
         placed.push({ x: p.x, y: p.y + dy });
         const left = p.x > map.getSize().x - 170;
-        const html = `<button type="button" style="transform:translate(${left ? 'calc(-100% - 11px)' : '11px'},${dy}px);white-space:nowrap;font:600 11.5px Inter,system-ui,sans-serif;color:#fff;background:${BRANCH_META[h.c.b].color};padding:4px 9px;border:1.5px solid #fff;border-radius:999px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)">${ovName(h.c.b)} &middot; ${escAttr(ovShort(h.e.loc))}</button>`;
-        L.marker([h.lat, h.lng], { icon: L.divIcon({ className: '', html, iconSize: [0, 0] }), zIndexOffset: 600 }).on('click', () => ovOpenBranch(h.c.b)).addTo(OV.labels);
+        const html = `<span style="display:inline-block;transform:translate(${left ? 'calc(-100% - 11px)' : '11px'},${dy}px);white-space:nowrap;font:600 11.5px Inter,system-ui,sans-serif;color:#fff;background:${BRANCH_META[h.c.b].color};padding:4px 9px;border:1.5px solid #fff;border-radius:999px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)">${ovName(h.c.b)} &middot; ${escAttr(ovShort(h.e.loc))}</span>`;
+        L.marker([h.lat, h.lng], { icon: L.divIcon({ className: '', html, iconSize: [0, 0] }), zIndexOffset: 600 }).on('click', () => ovOpenBranch(h.c.b)).on('keypress', (e) => { const k = e.originalEvent && e.originalEvent.key; if (k === 'Enter' || k === ' ') ovOpenBranch(h.c.b); }).addTo(OV.labels);   // a11y B6: Enter opens the branch from the marker itself
       });
     }
 

@@ -4,7 +4,7 @@ Read-only. Loads each page from the repo on disk in headless Chrome at computer 
 swaps the CDN scripts for local copies (no internet needed), runs axe-core (WCAG 2.2 AA + best practice) and adds
 the checks axe leaves out:
   - focus ring: Tab through the first 30 controls and flag any with no visible ring ("no ring")
-  - text under 12 px and under 14 px (the readability floor for older relatives)
+  - text under 12, 13 and 14 px, and any label under 13 px outside the header (the §23 floor)
   - controls under 44 px (the site's tap-target rule, section 4)
   - things that react to a click but can't be reached with the keyboard
   - whether the page honours "reduce motion"
@@ -43,7 +43,8 @@ const ctr=[...document.querySelectorAll('a,button,input,select,[role=button],[ta
 o.controls=ctr.length; o.under44=ctr.filter(e=>{const r=e.getBoundingClientRect();return r.height<44||r.width<44}).length;
 o.under24=ctr.filter(e=>{const r=e.getBoundingClientRect();return r.width<24||r.height<24}).map(e=>(e.getAttribute('aria-label')||e.textContent||e.value||e.tagName).trim().slice(0,24)+' '+Math.round(e.getBoundingClientRect().width)+'x'+Math.round(e.getBoundingClientRect().height)).slice(0,8);
 const tx=[...document.querySelectorAll('body *')].filter(e=>[...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())&&e.getBoundingClientRect().width>0);
-const fs=tx.map(e=>parseFloat(getComputedStyle(e).fontSize)); o.text=fs.length; o.under12=fs.filter(x=>x<12).length; o.under14=fs.filter(x=>x<14).length;
+const fs=tx.map(e=>parseFloat(getComputedStyle(e).fontSize)); o.text=fs.length; o.under12=fs.filter(x=>x<12).length; o.under13=fs.filter(x=>x<13).length; o.under14=fs.filter(x=>x<14).length;
+const hdr=tx.filter(e=>!e.closest('header,.sitebar,nav.site-nav,.fam,.fam-phone,svg')); o.under13outsideHeader=hdr.filter(e=>{const z=parseFloat(getComputedStyle(e).fontSize);return z>=3&&z<13}).map(e=>Math.round(parseFloat(getComputedStyle(e).fontSize)*10)/10+'px '+e.textContent.trim().slice(0,22)).slice(0,6);
 o.smallest=[...new Set(tx.filter(e=>parseFloat(getComputedStyle(e).fontSize)<12).map(e=>Math.round(parseFloat(getComputedStyle(e).fontSize)*10)/10+'px '+e.textContent.trim().slice(0,22)))].slice(0,6);
 const nc=[...document.querySelectorAll('[onclick],div,span,g,circle,path,li,img,text')].filter(e=>!e.matches('a,button,input,select,textarea,summary,label,[tabindex],[role=button],[role=link]')&&!e.closest('a,button,label,summary,[role=button],[role=link],[tabindex]')&&(e.hasAttribute('onclick')||getComputedStyle(e).cursor==='pointer'));
 o.clickNoKeyboard=nc.length; o.clickNoKeyboardKinds=[...new Set(nc.slice(0,300).map(e=>(e.tagName+'.'+((e.getAttribute('class')||'').split(' ')[0])).slice(0,30)))].slice(0,8);
@@ -90,7 +91,8 @@ with sync_playwright() as p:
             print(f'\n{pg} ({label})')
             for z in v: print(f"  [{z['impact']}] {z['id']} x{z['n']}: {z['help']}  e.g. {z['where'][0] if z['where'] else ''}")
             if not mob: print('  no focus ring:', ', '.join(sorted(set(noring))) or 'none')
-            print(f"  text under 12px: {x['under12']}/{x['text']}  under 14px: {x['under14']}  e.g. {'; '.join(x['smallest'][:4])}")
+            print(f"  text under 12px: {x['under12']}/{x['text']}  under 13px: {x['under13']}  under 14px: {x['under14']}  e.g. {'; '.join(x['smallest'][:4])}")
+            print(f"  labels under 13px outside the header (rule §23): {', '.join(x['under13outsideHeader']) or 'none'}")
             print(f"  controls under 44px: {x['under44']}/{x['controls']}  under 24px: {', '.join(x['under24']) or 'none'}")
             print(f"  click-only (no keyboard): {x['clickNoKeyboard']} {x['clickNoKeyboardKinds']}")
             print(f"  reduce motion honoured: {x['reducedMotion']}  sideways scroll: {x['sideways']}  script errors: {errs or 'none'}")
