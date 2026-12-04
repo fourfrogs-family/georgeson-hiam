@@ -45,7 +45,7 @@ save(p, s.rstrip('\n') + '\n')
 # ---------- wheel.html: All is purple ----------
 p = 'wheel.html'; s = load(p); print(p)
 s = swap(s, "if (none) { pillOn(allBtn, '#1E2421'); }",
-         "if (none) { pillOn(allBtn, byBranch ? '#351f38' : '#1E2421'); }   // All branches: brand purple, like every page",
+         "if (none) { pillOn(allBtn, '#351f38'); } allBtn.setAttribute('aria-pressed', String(none));   // N22: All is purple only when it is on   // All branches: brand purple, like every page",
          'All branches pill purple')
 save(p, s)
 

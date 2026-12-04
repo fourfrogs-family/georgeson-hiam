@@ -2048,6 +2048,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
       document.querySelectorAll('.branch-tab').forEach((btn) => {
         const isActive = state.view === 'timeline' && state.tlBranches.size ? state.tlBranches.has(btn.dataset.branch) : (state.overview ? ovList().includes(btn.dataset.branch) : btn.dataset.branch === branchKey);
         const bMeta = BRANCH_META[btn.dataset.branch];
+        { const allOn = state.view === 'timeline' ? state.tlBranches.size === Object.keys(BRANCH_META).length : (!!state.overview && ovIsAll()); btn.setAttribute('aria-pressed', String(isActive && !allOn)); }   // N22
         if (isActive) {
           btn.style.backgroundColor = bMeta.soft || '#F3EFE6';
           btn.style.borderColor = bMeta.color;
@@ -2071,7 +2072,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
       const on = state.view === 'timeline' ? state.tlBranches.size === Object.keys(BRANCH_META).length : (!!state.overview && ovIsAll());
       all.style.backgroundColor = on ? '#351f38' : '#FFFFFF';   // brand purple, like every page
       all.style.borderColor = on ? '#351f38' : '#E2DDD3';
-      all.style.color = on ? '#FFFFFF' : '#1E2421';
+      all.style.color = on ? '#FFFFFF' : '#1E2421'; all.setAttribute('aria-pressed', String(on));
     }
     // The Wheel link carries the branch only when the visitor picked one.
     function syncWheelLink() {
@@ -3428,8 +3429,13 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
     function tlToggleBranch(k) {
       const s = state.tlBranches;
       if (!s.size) s.add(state.branch);
+      if (s.size === Object.keys(BRANCH_META).length) {   // N22 rule 1A: from All, a tap shows just that branch
+        state.tlBranches = new Set([k]); state.tlLines = new Set();
+        if (state.branch !== k) { buildBranchExperience(k); state.tlBranches = new Set([k]); }
+        paintBranchTabs(); renderTimeline(); syncWheelLink(); return;
+      }
       if (s.has(k)) {
-        if (s.size === 1) return;
+        if (s.size === 1) { tlAllBranches(); return; }   // the last one off: everything again
         s.delete(k);
         [...state.tlLines].forEach((x) => { if (x.startsWith(k + '|')) state.tlLines.delete(x); });
         if (state.branch === k) { buildBranchExperience([...s][0]); return; }
@@ -3443,8 +3449,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
     }
     function tlAllBranches() {
       const all = Object.keys(BRANCH_META);
-      if (state.tlBranches.size === all.length) {
-        state.tlBranches = new Set([state.branch]);
+      if (state.tlBranches.size === all.length) {   // N22: All when everything already shows changes nothing
         state.tlLines = new Set();
       } else {
         state.tlBranches = new Set(all);
@@ -3463,12 +3468,12 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
         const meta = BRANCH_META[b];
         const picked = tlLinesOf(b);
         meta.lineFilters.filter((f) => f.key !== 'ALL').forEach((f) => {
-          const on = picked.includes(f.key) || !state.tlLines.size;   // lit means shown; with no picks, every line shows
-          pills.push(`<button type="button" data-b="${b}" data-line="${f.key}" title="${meta.name.split(' ')[0]} branch" class="tl-line-pill px-2.5 py-1 rounded-full text-xs inline-flex items-center gap-1.5 ${on ? 'font-semibold text-white' : 'font-medium bg-parchmentDark text-ink border border-hairline hover:border-ink'} transition" style="${on ? `background:${lineTintsFor(b)[f.key] || meta.color};color:${readableOn(lineTintsFor(b)[f.key] || meta.color)}` : ''}">${on ? '' : `<span class="w-1.5 h-1.5 rounded-full" style="background:${lineTintsFor(b)[f.key] || meta.color}"></span>`}${f.label}</button>`);
+          const on = picked.includes(f.key);   // N22: lit only when picked; All lines is on otherwise   // lit means shown; with no picks, every line shows
+          pills.push(`<button type="button" data-b="${b}" data-line="${f.key}" aria-pressed="${on}" title="${meta.name.split(' ')[0]} branch" class="tl-line-pill px-2.5 py-1 rounded-full text-xs inline-flex items-center gap-1.5 ${on ? 'font-semibold text-white' : 'font-medium bg-parchmentDark text-ink border border-hairline hover:border-ink'} transition" style="${on ? `background:${lineTintsFor(b)[f.key] || meta.color};color:${readableOn(lineTintsFor(b)[f.key] || meta.color)}` : ''}">${on ? '' : `<span class="w-1.5 h-1.5 rounded-full" style="background:${lineTintsFor(b)[f.key] || meta.color}"></span>`}${f.label}</button>`);
         });
       });
       const none = !state.tlLines.size;
-      pills.unshift(`<button type="button" data-line="ALL" class="tl-line-pill px-2.5 py-1 rounded-full text-xs ${none ? 'font-semibold bg-ink text-white' : 'font-medium bg-parchmentDark text-ink border border-hairline hover:border-ink'} transition">All lines</button>`);
+      pills.unshift(`<button type="button" data-line="ALL" aria-pressed="${none}" class="tl-line-pill px-2.5 py-1 rounded-full text-xs ${none ? 'font-semibold bg-ink text-white' : 'font-medium bg-parchmentDark text-ink border border-hairline hover:border-ink'} transition">All lines</button>`);
       el.innerHTML = pills.join('');
       el.querySelectorAll('.tl-line-pill').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -4489,8 +4494,9 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
     function ovIsAll() { return ovList().length === Object.keys(BRANCH_META).length; }
     function ovPick(k) {
       state.branchExplicit = true;
-      if (!state.overview && k === state.branch) { buildBranchExperience(k); syncWheelLink(); return; }
+      if (!state.overview && k === state.branch) { ovShow(Object.keys(BRANCH_META)); syncWheelLink(); return; }   // N22: the last branch off shows everything
       const sel = state.overview ? new Set(ovList()) : new Set([state.branch]);
+      if (state.overview && sel.size === Object.keys(BRANCH_META).length) sel.clear();   // N22 rule 1A: from All, a tap shows just that branch
       if (sel.has(k)) { if (sel.size === 1) return; sel.delete(k); } else sel.add(k);
       if (sel.size === 1) { ovOpenBranch([...sel][0]); return; }
       ovShow(sel);
@@ -4861,7 +4867,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
       paintBranchTabs(); paintHeaderBadge();
     }
     // The All pill: everything on; pressed again when everything is on, back to the one branch.
-    function ovToggle() { if (state.overview && ovIsAll()) { ovTeardown(); buildBranchExperience(state.branch); ovLink(); } else ovShow(Object.keys(BRANCH_META)); }
+    function ovToggle() { if (state.overview && ovIsAll()) return; ovShow(Object.keys(BRANCH_META)); }   // N22: All when everything already shows changes nothing
 
     try {
       paintBranchTabs();   // the All pill is on the map view too

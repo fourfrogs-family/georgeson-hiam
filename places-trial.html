@@ -315,8 +315,8 @@ function picWords(d) { const ph = d.filter((x) => x.k === 'photo').length, dc = 
   return count(ph, 'photo', 'photos') + ' and ' + count(dc, 'document', 'documents'); }
 function renderPills() {
   const all = !state.sel.size;
-  let h = `<button class="pill all ${all ? 'on' : ''}" data-b=""><span>All<span class="pl-long">&nbsp;branches</span></span></button> `;
-  Object.keys(BR).forEach((k) => { const on = all || state.sel.has(k); h += `<button class="pill ${on ? 'on' : ''}" style="--c:${BR[k][1]}" data-b="${k}"><span class="dot"></span>${BR[k][0]}</button> `; });
+  let h = `<button class="pill all ${all ? 'on' : ''}" aria-pressed="${all}" data-b=""><span>All<span class="pl-long">&nbsp;branches</span></span></button> `;
+  Object.keys(BR).forEach((k) => { const on = state.sel.has(k); h += `<button class="pill ${on ? 'on' : ''}" aria-pressed="${on}" style="--c:${BR[k][1]}" data-b="${k}"><span class="dot"></span>${BR[k][0]}</button> `; });
   const box = document.getElementById('pills'); box.innerHTML = h;
   box.querySelectorAll('.pill').forEach((b) => b.addEventListener('click', () => {
     const k = b.dataset.b;
