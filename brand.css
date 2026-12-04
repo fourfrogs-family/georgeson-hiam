@@ -66,3 +66,36 @@ summary:focus-visible, [tabindex]:focus-visible, [role="button"]:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Bigger text (Dec 2026, Halley's calls; brief-bigger-text-button-3dec). Whole page 25% bigger, remembered in this browser. */
+html.ff-big { zoom: 1.25; }
+.ff-textsize { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 140px; height: 38px; padding: 0 12px; border: 1px solid #DDD6C8; border-radius: 999px; background: #fff; color: #1E2421; font: 600 14px/1 Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; flex: none; touch-action: manipulation; }
+.ff-textsize .aa { font: 700 13px/1 Georgia, serif; letter-spacing: -.5px; } .ff-textsize .aa span { font-size: 18px; }
+.ff-textsize:hover { border-color: var(--ff-purple); }
+.ff-textsize[aria-pressed="true"] { background: var(--ff-purple); color: #fff; border-color: var(--ff-purple); }
+@media (min-width: 900px) {
+  /* right after Home (Home: 24 px from the left, 89 px wide); the pills start 15 px after it, as they did after Home */
+  .ff-textsize { position: absolute !important; top: 9px; left: 121px; z-index: 45; }
+  body > header, .sitebar { padding-left: 276px !important; }
+  .fam-phone { padding-left: 276px !important; }
+}
+@media (max-width: 899px) {
+  /* three rows on every page: Home and Bigger text; the section switch; the branch pills */
+  .ff-textsize { order: -3 !important; margin-left: auto !important; height: 44px; }
+  html nav.site-nav { order: -2 !important; flex: 0 0 100% !important; max-width: none !important; height: 46px !important; }
+  html nav.site-nav > .site-tab { font-size: 14px !important; }   /* 'html' so it outranks older phone squeezes (Clint's 400 px rule) */
+  html :is(header > div > div:has(> nav.site-nav), .sitebar) { flex-wrap: wrap !important; }
+  header > div > div:has(> nav.site-nav) { row-gap: 12px !important; }   /* the Wheel's and Home's rows let the switch drop */
+  .sitebar { height: auto !important; padding-top: 9px !important; padding-bottom: 9px !important; row-gap: 12px !important; }
+  html :is(#pills, #branch-pills, [aria-label="Grandparent Branches"], .fam-phone) { flex-wrap: wrap !important; row-gap: 6px !important; column-gap: 5px !important; }
+  html :is(#pills .pill, #branch-pills > button, .branch-tab, #all-branches-tab, .fam-phone a) { flex: 1 1 auto !important; font-size: 13px !important; padding-left: 7px !important; padding-right: 7px !important; gap: 4px !important; margin: 0 !important; max-width: calc(50% - 3px); }
+}
+/* Bigger text: the header keeps its normal on-screen size at every width (so nothing in it moves or wraps); only the page below grows */
+html.ff-big body > header, html.ff-big .sitebar, html.ff-big .fam-phone { zoom: .8; }
+/* the full-screen picture viewers size themselves to the screen and have their own Zoom in, so they keep their normal size too */
+html.ff-big #lightbox-modal, html.ff-big #photo-lightbox { zoom: .8; }
+/* full-screen pages (Wheel, StoryMap) size the page to the screen; under the zoom that box must shrink by the same 1.25 */
+html.ff-big body.w-screen { width: 80vw !important; }
+html.ff-big body.h-screen { height: 80vh !important; height: 80dvh !important; }
+/* screen-width sums (100vw) come out 25% too wide under the zoom: the Wheel's Colour by button */
+@media (max-width: 700px) { html.ff-big #wh-bar #lens-btn { width: calc(80vw - 110px) !important; } }
