@@ -252,13 +252,13 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
 }
 @media (max-width: 520px) { .site-home { padding:0 !important; width:38px !important; } .site-home::after { content:none; } }
 /* The Wheel's and the StoryMap's headers are the same height, so everything under them (the search box) starts at the same spot. */
-@media (min-width: 1200px) { body > header.shrink-0 { min-height:58px; } }
-@media (max-width: 1199px) { body > header.shrink-0 { min-height:98px; } }
+@media (min-width: 1152px) { body > header.shrink-0 { min-height:58px; } }
+@media (max-width: 1151px) { body > header.shrink-0 { min-height:98px; } }
 /* Narrow computer windows (900 to 1199 px): on the Calendar and Discoveries the switch keeps the top row, at the same spot as on
    the Wheel and StoryMap, and the branch pills take the row under it, instead of the switch dropping to a second row. */
-@media (min-width: 900px) and (max-width: 1199px) { header.top > .lead { order:3; flex:0 0 100%; } header.top > nav.site-nav { order:2; margin-left:auto; } }
+@media (min-width: 900px) and (max-width: 1151px) { header.top > .lead { order:3; flex:0 0 100%; } header.top > nav.site-nav { order:2; margin-left:auto; } }
 /* The home page's bar is one row: there, at the same widths, the pills move to the row under the bar and the switch sits at the right. */
-@media (min-width: 900px) and (max-width: 1199px) { .sitebar > .fam { display:none !important; } .sitebar > nav.site-nav { margin-left:auto; flex:none; } .fam-phone { display:flex !important; justify-content:flex-start; flex-wrap:wrap; gap:6px; padding:10px 24px 0 128px; } }
+@media (min-width: 900px) and (max-width: 1151px) { .sitebar > .fam { display:none !important; } .sitebar > nav.site-nav { margin-left:auto; flex:none; } .fam-phone { display:flex !important; justify-content:flex-start; flex-wrap:wrap; gap:6px; padding:10px 24px 0 128px; } }
 </style>
 <style id="lb-steady-css">
   /* The viewer keeps one size from picture to picture, so its buttons and caption never move (owner, 3 Dec 2026). */
@@ -282,7 +282,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
 <script src="brand.js" defer></script>
 <style id="pills-1024-css">
   /* 900-1199 px: pills on the second row, level with the Calendar's (owner, 3 Dec 2026) */
-  @media (min-width:900px) and (max-width:1199px) {
+  @media (min-width:900px) and (max-width:1151px) {
     body > header.shrink-0 { height:98px !important; box-sizing:border-box !important; }
     /* StoryMap */
     header.shrink-0:has(> .site-nav-spacer) { padding-right:24px !important; }
@@ -315,6 +315,13 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
 <style id="family-zoom-css">
   /* Phone: a wide record opens zoomed onto the family's own lines (tools/viewer_family_zoom.py) */
   .zoomable.is-zoomed.zoom-family { width: var(--zf, 240%) !important; }
+</style>
+<style id="hdr-one-row">
+  /* one header row from 1152 px (Halley, 4 Dec 2026): "All" for "All branches", slimmer pills */
+  @media (min-width: 1152px) and (max-width: 1279px) {
+    :is(.sitebar > .fam, #pills, #branch-pills, [aria-label="Grandparent Branches"]) .pl-long { display: none !important; }
+    html :is(.sitebar > .fam a, #pills .pill, #branch-pills > button, .branch-tab, #all-branches-tab) { padding-left: 10px !important; padding-right: 10px !important; }
+  }
 </style>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden bg-parchment text-ink">
