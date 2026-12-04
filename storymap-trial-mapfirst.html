@@ -447,6 +447,18 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
     html :is(.sitebar > .fam a, #pills .pill, #branch-pills > button, .branch-tab, #all-branches-tab) { padding-left: 10px !important; padding-right: 10px !important; }
   }
 </style>
+<style id="focus-room-css">
+  /* Focus rings never cut off (owner's pick A, 4 Dec 2026). Nothing on screen moves. */
+  /* Header pill rows: on a phone and tablet they always fit (the pills share the width), so they need no clipping. */
+  @media (max-width: 899px) {
+    html body :is(.sitebar > .fam, .fam.fam-phone, #pills, #branch-pills, [aria-label="Grandparent Branches"]) { overflow: visible !important; }
+  }
+  /* Wheel Colour by key: still scrolls on a phone, so it gets room top and bottom (and at the ends on a computer). */
+  html body #wh-lens-row { padding: 6px !important; margin: -6px !important; scroll-padding-inline: 8px; }
+  #ov-panel { scroll-padding-block: 10px; }
+  /* Controls that fill a clipped frame: the ring sits just inside the edge. */
+  html body :is(#zoom-in, #zoom-out, .leaflet-container, .leaflet-control-zoom a, .leaflet-control-attribution a):focus-visible { outline-offset: -4px !important; }
+</style>
 </head>
 <body class="h-screen flex flex-col overflow-hidden">
 
@@ -4723,6 +4735,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
     // ---- Written for this family. Another family's site gets its own summary and its own waves. ----
     // The years, places and reasons come from the branch stories on this page and from the Crossings page.
     const OV_SUMMARY = 'Between 1615 and 1925, in 31 crossings we know of, the family left England, Ireland, Norway, Denmark, Sweden, Prussia, Moravia and the Volga for North America. They left because home had run short of land, food or safety: farms too small for younger sons, famine, a faith at odds with the state church, war on the way, and at the end Germany\'s 1923 hyperinflation. At first three Puritan families sailed for Connecticut in the 1630s. Two centuries later the Norwegians and Irish followed, then Danes, Prussians, Moravians, Germans and Swedes, the Volga Germans in 1909 and the Berlin Rosenows last. Nearly all of them ended up in the same few states: Wisconsin, Minnesota, Iowa, Illinois and North Dakota.';
+    const OV_LINE = "31 crossings we know of, 1615 to 1925, from nine countries to the Midwest.";  // W5: the one line the panel shows; OV_SUMMARY sits behind the (i)
     const OV_WAVES = [
       { y0: 1615, y1: 1642, b: 'georgeson', who: 'Boreman, Benton, Loomis', from: 'England', to: 'Connecticut', a: [52.129, -1.326], z: [41.853, -72.644] },
       { y0: 1847, y1: 1876, b: 'hiam', who: 'Lee, Hoium, Moldrem', from: 'Norway', to: 'Wisconsin', a: [61.43, 7.35], z: [43.35, -91.09] },
@@ -4780,9 +4793,9 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
         ${every ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><span style="font:500 12px Inter,system-ui,sans-serif;color:#545E58">Zoom to</span>${chip('midwest', 'Midwest')}${chip('europe', 'Europe')}${chip('all', 'Whole map')}</div>` : ''}
         <div class="bg-parchmentDark/70 border border-hairline rounded-xl p-4">
           <div style="font:600 11px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#545E58">${OV.min}–${OV.max}</div>
-          <h2 style="margin:4px 0 8px;font:700 24px/1.2 'Playfair Display',Georgia,serif;color:#1E2421;display:flex;align-items:center;gap:8px">${all ? 'All four branches' : ovList().map(ovName).join(' + ')} <button type="button" id="ov-info" aria-label="How to read this map" aria-expanded="false" title="${escAttr(note)}" style="width:20px;height:20px;flex:none;border:1px solid #B9B2A3;border-radius:999px;background:transparent;color:#545E58;font:italic 600 12px Georgia,serif;line-height:1;cursor:pointer;padding:0">i</button></h2>
-          <p style="margin:0;font:400 14.5px/1.6 Inter,system-ui,sans-serif;color:#1E2421">${all ? OV_SUMMARY : 'The ocean crossings in these branches, oldest first. Switch all four branches on for the whole story.'}</p>
-          <p id="ov-info-text" hidden style="margin:8px 0 0;font:400 12.5px/1.5 Inter,system-ui,sans-serif;color:#545E58">${note}</p>
+          <h2 style="margin:4px 0 8px;font:700 24px/1.2 'Playfair Display',Georgia,serif;color:#1E2421;display:flex;align-items:center;gap:8px">${all ? 'All four branches' : ovList().map(ovName).join(' + ')} <button type="button" id="ov-info" aria-label="More about these journeys" aria-expanded="false" title="${escAttr(note)}" style="width:20px;height:20px;flex:none;border:1px solid #B9B2A3;border-radius:999px;background:transparent;color:#545E58;font:italic 600 12px Georgia,serif;line-height:1;cursor:pointer;padding:0">i</button></h2>
+          <p style="margin:0;font:400 14.5px/1.6 Inter,system-ui,sans-serif;color:#1E2421">${all ? OV_LINE : 'The ocean crossings in these branches, oldest first. Switch all four branches on for the whole story.'}</p>
+          <p id="ov-info-text" hidden style="margin:8px 0 0;font:400 12.5px/1.5 Inter,system-ui,sans-serif;color:#545E58">${all ? `<span style="display:block;margin:0 0 8px;font-size:14.5px;line-height:1.6;color:#1E2421">${OV_SUMMARY}</span>` : ''}${note}</p>
           ${every ? `<div id="ov-count" style="margin-top:10px;font:600 12.5px Inter,system-ui,sans-serif;color:#1E2421"></div>` : ''}
         </div>
         ${rows ? `<div style="padding:4px 2px 0;font:600 11px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#545E58">${waves.length === 1 ? 'One wave' : waves.length + ' waves'}, oldest first &middot; tap one to see it</div>${rows}
