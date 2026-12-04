@@ -289,6 +289,7 @@ function renderGrid() {
   const g = document.getElementById('grid'); g.innerHTML = h;
   g.querySelectorAll('.day[data-d]').forEach((b) => b.addEventListener('click', () => { state.d = +b.dataset.d; render(); if (window.matchMedia('(max-width:900px)').matches) document.getElementById('day-title').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }));
 }
+function relDay(m, d) { var t = new Date(); t.setHours(0, 0, 0, 0); var x = new Date(t.getFullYear(), m - 1, d); if (x < t) x.setFullYear(x.getFullYear() + 1); var n = Math.round((x - t) / 864e5); return n === 1 ? 'tomorrow, ' : (n > 1 && n < 7 ? ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][x.getDay()] + ', ' : ''); }
 function nearest(m, d) {
   const key = (e) => ((e.m - m + 12) % 12) * 40 + (e.d - d) + (e.m === m && e.d < d ? 480 : 0);
   return EVENTS.filter(shown).slice().sort((a, b) => key(a) - key(b))[0];
@@ -300,7 +301,7 @@ function renderDay() {
   const box = document.getElementById('day-list');
   if (!ev.length) {
     const n = nearest(state.m, state.d);
-    box.innerHTML = `<div class="none-msg">Nothing is recorded for this day yet.${n ? ` The next date with something on it is <button class="linkbtn" id="jump">${n.d} ${MN[n.m - 1]}</button>.` : ''}</div>`;
+    box.innerHTML = `<div class="none-msg">Nothing is recorded for this day yet.${n ? ` The next date with something on it is ${relDay(n.m, n.d)}<button class="linkbtn" id="jump">${n.d} ${MN[n.m - 1]}</button>.` : ''}</div>`;
     const j = document.getElementById('jump'); if (j) j.addEventListener('click', () => { state.m = n.m; state.d = n.d; render(); });
     return;
   }
