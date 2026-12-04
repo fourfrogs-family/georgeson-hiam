@@ -61,6 +61,7 @@ for r in tab('Images'):
 
 KINDS = [  # first match wins: (words in the file name or record type, label)
     (('standin',), 'Picture of the place'),
+    (('census-transcription',), 'Census transcription'),
     (('state-census', 'state census', 'census-card'), 'State census'),
     (('census',), 'Census'),
     (('baptism', 'christening'), 'Baptism'),
@@ -155,6 +156,16 @@ def enrich(item, f, year, k, names, ids_here):
     counts['with place'] += bool(place); counts['heading from people'] += bool(who)
     out_rows.append((f, item['hh'], item['hk']))
 
+def number_twins(items):
+    """Pictures with the same top line and heading (three undated photos of Jenny) get "(1 of 3)" etc."""
+    from collections import defaultdict
+    groups = defaultdict(list)
+    for it in items:
+        if it.get('hh'): groups[(it.get('hk'), it['hh'])].append(it)
+    for g in groups.values():
+        if len(g) > 1:
+            for n, it in enumerate(g, 1): it['hh'] = it['hh'] + ' (' + str(n) + ' of ' + str(len(g)) + ')'
+
 def patch_json_array(src, start_token, fn):
     i = src.find(start_token); assert i >= 0, start_token
     a = src.find('[', i); depth = 0; j = a
@@ -178,6 +189,7 @@ for p in pages:
             for d in arr:
                 kd = d.get('kd'); yr = kd if kd else d.get('y')
                 enrich(d, d.get('f', ''), yr, d.get('k'), [x[0] for x in d.get('pp', [])], [x[1] for x in d.get('pp', []) if len(x) > 1])
+            number_twins(arr)
         t = patch_json_array(t, 'const DOCS = ', sm)
         A = "document.getElementById('lightbox-meta').textContent = `${d.k}"
         HK = '((h) => h.split(\' · \').map((x) => \'<span style="display:inline-block">\' + x.replace(/[&<>]/g, (c) => ({ \'&\': \'&amp;\', \'<\': \'&lt;\', \'>\': \'&gt;\' }[c])) + \'</span>\').join(\' · \'))'
@@ -198,6 +210,7 @@ for p in pages:
                 for im in person.get('images', []) or []:
                     f = im.get('f') or str(im.get('url', '')).split('/')[-1]
                     enrich(im, f, im.get('kd') if im.get('kd') else im.get('year'), im.get('type'), [x[0] for x in im.get('pp', [])] or [nm], [x[1] for x in im.get('pp', []) if len(x) > 1] or [pid])
+                number_twins(person.get('images', []) or [])
             return src[:a] + json.dumps(obj, ensure_ascii=False) + src[end:]
         t = ancestors_fix(t)
         i = t.find('const SRC = '); a = t.find('{', i)
