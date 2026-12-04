@@ -44,3 +44,11 @@ html.ff-has-band footer { display: none !important; }
 .ff-band a:focus-visible { outline: 2px solid var(--ff-cream); outline-offset: 4px; border-radius: 4px; }
 .ff-band small { display: block; margin-top: 6px; font: 500 15px/1.4 Inter, system-ui, sans-serif; color: #e6dbe7; }
 .ff-frog { width: 30px; height: 30px; flex: none; }
+
+/* One pill look on every page (page QC, 3 Dec 2026): a branch that shows is tinted in its colour with a coloured
+   edge; "All" (styled above) is purple. Home's pills open a branch's Wheel and show the all-on look. */
+.fam a:not(.all) { background: color-mix(in srgb, var(--c) 12%, white); border-color: var(--c); box-shadow: inset 0 0 0 1px var(--c); }
+/* Small phones (360 px): the five pills stay wholly on screen; the padding gives way, never the text size. */
+@media (max-width: 380px) {
+  .fam-phone a, #pills .pill, #all-branches-tab, .branch-tab, #branch-pills > button { padding-left: 7px !important; padding-right: 7px !important; gap: 4px !important; }
+}
