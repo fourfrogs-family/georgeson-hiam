@@ -70,6 +70,8 @@ BLOCK = r'''
   <!-- More ways to colour the wheel. One entry per lens: remove an entry to drop that option. -->
   <script>
     const LENS_BLANK = '#EFEBE2';   // nothing known, or a living person
+    // a birth year only when the date is not an estimate (c., about, before, after ...)
+    const lensExactYear = (p) => { const b = String(p.birthDate || '').trim(); if (!b || /^(c\.|ca\.?|about|abt\.?|circa|before|after|bef\.?|aft\.?|~)/i.test(b)) return null; const m = /(\d{4})/.exec(b); return m ? +m[1] : null; };
     const lensYear = (p) => { const m = /(\d{4})/.exec(p.birthDate || '') || /(\d{4})/.exec(p.lifespan || ''); return m ? +m[1] : null; };
     // Which Wheel people have a family story, worked out from the stories on the StoryMap. Refreshed by this tool.
     const STORY_PEOPLE = /*STORY-PEOPLE-START*/{}/*STORY-PEOPLE-END*/;
@@ -143,6 +145,12 @@ BLOCK = r'''
         dyn: () => { const t = state.lensMeet ? ANCESTORS[state.lensMeet] : null; return t ? t.name : ''; },
         bands: [['The person you tapped', '#1E2421'], ['Alive at the same time', '#2E7D6B'], ['Perhaps: no death year on record', '#A9D3C5'], ['Died before they were born', '#B9B2A6'], ['Born after they died', '#C9D3E6'], ['No dates', LENS_BLANK], ['Tap anyone on the wheel', '#DDE7E2']],
         band: (p) => lensMet(p) },
+      // Age at becoming a parent: this person's age when their child on this line was born. Exact birth years only; when either
+      // side is an estimate it gets its own pale band. A child whose details are private (living family) counts as not known,
+      // so a living person's birth year can't be worked out from it.
+      { key: 'parentage', group: 'when', label: 'Age at becoming a parent', note: 'How old each ancestor was when their child on this line was born. Only exact birth years are coloured by age; estimated dates have their own band.',
+        bands: [['Under 25', '#DCEBEA'], ['25 to 29', '#A9D0CC'], ['30 to 34', '#6FAAA6'], ['35 to 39', '#3D7F7C'], ['40 or over', '#1F5552'], ['Estimated date', '#E2CB94'], ['Not known', LENS_BLANK]],
+        band: (p) => { const c = ANCESTORS[Math.floor(p.ahn / 2)]; if (!c || c.private) return 6; const a = lensExactYear(c), b = lensExactYear(p); if (a === null || b === null) return (lensYear(c) !== null && lensYear(p) !== null) ? 5 : 6; const g = a - b; return g < 25 ? 0 : g < 30 ? 1 : g < 35 ? 2 : g < 40 ? 3 : 4; } },
       { key: 'age', group: 'when', label: 'Age at death', note: 'How long each ancestor lived.',
         bands: [['Under 40', '#F3E2BE'], ['40 to 59', '#E7C47E'], ['60 to 74', '#D6A040'], ['75 to 89', '#B0742A'], ['90 or more', '#754716'], ['Not known', LENS_BLANK]],
         band: (p) => { const a = p.ageAtDeath; return a === null || a === undefined || a === '' ? 5 : a < 40 ? 0 : a < 60 ? 1 : a < 75 ? 2 : a < 90 ? 3 : 4; } },
@@ -164,7 +172,8 @@ BLOCK = r'''
       { key: 'stories', sparse: true, group: 'know', label: 'Family stories', note: 'How many family stories each ancestor appears in.',
         bands: [['In 3 or more stories', '#7A5606'], ['In 2', '#B8860B'], ['In 1', '#E0C272'], ['No story yet', '#E9E4DA']],
         band: (p) => { const n = (STORY_PEOPLE[p.pid] || []).length; return n >= 3 ? 0 : n === 2 ? 1 : n === 1 ? 2 : 3; } },
-      { key: 'dates', group: 'know', label: 'Exact date, year only, or estimate', note: 'How exactly each ancestor\'s birth is known.',
+      // Switched off 3 Dec 2026 (Halley): mostly repeated Proof and How much we have; keeps the menu near a dozen. Remove "hidden" to bring it back.
+      { key: 'dates', group: 'know', hidden: true, label: 'Exact date, year only, or estimate', note: 'How exactly each ancestor\'s birth is known.',
         bands: [['Exact day', '#2A6652'], ['Month and year', '#5F9A84'], ['Year only', '#9DC4B2'], ['Estimate', '#E0C272'], ['No birth date', LENS_BLANK]],
         band: (p) => { const b = String(p.birthDate || '').trim(); return !b ? 4 : /^(c\.|ca\.?|about|abt\.?|circa|before|after|bef\.?|aft\.?|~)/i.test(b) ? 3 : /^\d{1,2} \S+ \d{4}$/.test(b) ? 0 : /^[A-Za-z]+ \d{4}$/.test(b) ? 1 : /^\d{4}$/.test(b) ? 2 : 3; } },
       { key: 'proof', group: 'know', quiet: -1, label: 'Proof', note: 'How sure the link to today\'s family is.',
