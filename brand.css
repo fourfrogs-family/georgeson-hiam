@@ -102,7 +102,7 @@ html.ff-big body.h-screen { height: 80vh !important; height: 80dvh !important; }
 
 /* With the button, the pills and the switch no longer fit one row below 1280 px, so the narrow-computer layout
    (pills on their own row under Home, as at 900-1199 px) runs up to 1279 px on every page. */
-@media (min-width: 1200px) and (max-width: 1279px) {
+@media (max-width: 0px) { /* switched off 4 Dec 2026: one header row from 1152 px (tools/header_one_row.py) */
   body > header.shrink-0 { min-height: 98px !important; }
   header.top > .lead { order: 3; flex: 0 0 100% !important; } header.top > nav.site-nav { order: 2; margin-left: auto; }
   .sitebar > .fam { display: none !important; } .sitebar > nav.site-nav { margin-left: auto; flex: none; }
