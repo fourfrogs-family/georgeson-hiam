@@ -123,6 +123,7 @@ def clean_title(t, label, year, place):
         x = re.sub(r"(?:,\s*|^)" + re.escape(town) + r"(?:,\s*[A-Z][a-z]+(?:\s[A-Z][a-z]+)?)?$", "", x, flags=re.I).strip()
     x = re.sub(r"^(?:trip photo|photo|picture)\s*:\s*", "", x, flags=re.I)
     if town: x = re.sub(r"^" + re.escape(town) + r"\b[^,:]*[,:]\s*", "", x, flags=re.I)   # the place is on the top line
+    x = re.sub(r"^\([^)]*\)\s*(?:of\s+)?", "", x)   # a leftover word in brackets ("(trolovede) of ...")
     x = x.strip(" ,:;–-")
     if year and x.startswith(year): x = x[len(year):].strip(" ,:;–-")
     return x[:1].upper() + x[1:] if x else ""
@@ -179,9 +180,10 @@ for p in pages:
                 enrich(d, d.get('f', ''), yr, d.get('k'), [x[0] for x in d.get('pp', [])], [x[1] for x in d.get('pp', []) if len(x) > 1])
         t = patch_json_array(t, 'const DOCS = ', sm)
         A = "document.getElementById('lightbox-meta').textContent = `${d.k}"
-        if 'd.hk ||' not in t:
+        HK = '((h) => h.split(\' · \').map((x) => \'<span style="display:inline-block">\' + x.replace(/[&<>]/g, (c) => ({ \'&\': \'&amp;\', \'<\': \'&lt;\', \'>\': \'&gt;\' }[c])) + \'</span>\').join(\' · \'))'
+        if 'd.hk ?' not in t:
             assert t.count(A) == 1, 'storymap meta line'
-            t = t.replace(A, "document.getElementById('lightbox-meta').textContent = d.hk ? d.hk + (d.sh ? ' · Shared by family' : '') : `${d.k}", 1)
+            t = t.replace(A, "document.getElementById('lightbox-meta')[d.hk ? 'innerHTML' : 'textContent'] = d.hk ? %s(d.hk) + (d.sh ? ' · Shared by family' : '') : `${d.k}" % HK, 1)
         B = "document.getElementById('lightbox-title').textContent = d.t;"
         if B in t: t = t.replace(B, "document.getElementById('lightbox-title').textContent = d.hh || d.t;", 1)
         t = t.replace("const yr = (i) => { const d = typeof i === 'number' ? DOCS[i] : i; const y = d && parseInt(d.y, 10); return Number.isFinite(y) ? y : 99999; };",
@@ -205,10 +207,11 @@ for p in pages:
         t = t[:a] + json.dumps(obj, ensure_ascii=False) + t[end:]
         A = "document.getElementById('lb-title').textContent = item.title;"
         if A in t: t = t.replace(A, "document.getElementById('lb-title').textContent = item.hh || item.title;", 1)
+        HK = '((h) => h.split(\' · \').map((x) => \'<span style="display:inline-block">\' + x.replace(/[&<>]/g, (c) => ({ \'&\': \'&amp;\', \'<\': \'&lt;\', \'>\': \'&gt;\' }[c])) + \'</span>\').join(\' · \'))'
         B = "document.getElementById('lb-type').textContent = (item.type || 'Archival Record')"
         if 'item.hk ?' not in t:
             assert t.count(B) == 1, 'wheel type line'
-            t = t.replace(B, "document.getElementById('lb-type').textContent = item.hk ? item.hk + (item.shared ? ' · Shared by family' : '') : (item.type || 'Archival Record')", 1)
+            t = t.replace(B, "document.getElementById('lb-type')[item.hk ? 'innerHTML' : 'textContent'] = item.hk ? %s(item.hk) + (item.shared ? ' · Shared by family' : '') : (item.type || 'Archival Record')" % HK, 1)
         t = t.replace("const yr = (im) => { const y = parseInt(im.year, 10); return Number.isFinite(y) ? y : 99999; };",
                       "const yr = (im) => { const y = parseInt(im.year, 10); return Number.isFinite(y) ? y : im.gy || 99999; };")
     else:
