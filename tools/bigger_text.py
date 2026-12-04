@@ -87,6 +87,12 @@ CSS2 = '''
 }
 '''
 
+CSS3 = '''
+/* Discoveries page row 44 px (brief call 6, from a11y B4b, Halley 3 Dec 2026): Crossings · Bookshelf · Numbers · Subway map.
+   On a phone it sits inside the shared header, so it grows with the header here. */
+.dseg .site-tab { min-height: 44px !important; box-sizing: border-box; }
+'''
+
 JS = r'''
 /* Bigger text (Dec 2026): the button beside Home. Whole page 25% bigger, remembered in this browser.
    The size itself is set before the page draws by one line in <head>; this adds the button and keeps it in step. */
@@ -111,7 +117,8 @@ JS = r'''
 
 p = 'brand.css'; s = load(p); print(p)
 s = append_block(s, CSS, 'Bigger text (Dec 2026', 'Bigger text styles and three-row phone header')
-save(p, append_block(s, CSS2, 'runs up to 1279 px', 'narrow-computer layout up to 1279 px'))
+s = append_block(s, CSS2, 'runs up to 1279 px', 'narrow-computer layout up to 1279 px')
+save(p, append_block(s, CSS3, 'Discoveries page row 44 px', 'Discoveries page row 44 px'))
 p = 'brand.js'; s = load(p); print(p)
 save(p, append_block(s, JS, 'Bigger text (Dec 2026', 'Bigger text button'))
 
