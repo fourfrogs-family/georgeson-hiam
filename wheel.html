@@ -2446,6 +2446,19 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       syncSectionLinks();
       fitChartToViewport(false);
       if (wantAhn) { if (isOnWheel(+wantAhn)) selectAncestor(+wantAhn, true); else centreWheelOn(+wantAhn); }
+      // id="open-doc-link": ?doc=FILE opens that picture in the viewer; &from=places sends Back to the page before
+      const wantDoc = new URLSearchParams(location.search).get('doc');
+      if (wantAhn && wantDoc) {
+        const docIdx = getImages(ANCESTORS[wantAhn]).findIndex((im) => (im.f || im.url) === wantDoc);
+        if (docIdx >= 0) {
+          openLightbox(+wantAhn, docIdx);
+          const lbm = document.getElementById('lightbox-modal');
+          if (new URLSearchParams(location.search).get('from') && history.length > 1) {
+            new MutationObserver((r, o) => { if (lbm.classList.contains('hidden')) { o.disconnect(); history.back(); } })
+              .observe(lbm, { attributes: true, attributeFilter: ['class'] });
+          }
+        }
+      }
       // ?centre=P024 opens the wheel fanned out from that ancestor (used by the StoryMap's people window)
       const centrePid = (new URLSearchParams(location.search).get('centre') || '').toUpperCase();
       const centreAhn = centrePid ? Object.keys(ANCESTORS).find(k => !ANCESTORS[k].private && String(ANCESTORS[k].pid || '').toUpperCase() === centrePid) : null;
