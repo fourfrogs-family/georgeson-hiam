@@ -156,3 +156,26 @@ input[type="range"].time-slider::-moz-range-thumb { width: 30px !important; heig
 /* Discoveries page row 44 px (brief call 6, from a11y B4b, Halley 3 Dec 2026): Crossings · Bookshelf · Numbers · Subway map.
    On a phone it sits inside the shared header, so it grows with the header here. */
 .dseg .site-tab { min-height: 44px !important; box-sizing: border-box; }
+
+/* N22-PILLS (Halley's pick B and rule 1A, 4 Dec 2026; tools/pills_one_rule.py). One look for every branch pill:
+   only a pill that is on is solid purple; with All on, only All. A pill that is off is white and fully readable,
+   and keeps its colour dot as the key. */
+:is(#pills .pill, #branch-pills > button, #legend-items > button, #all-branches-tab, .branch-tab, .fam a, .fam-phone a) {
+  background: #fff !important; border-color: #E2DDD3 !important; box-shadow: none !important; color: #1E2421 !important; opacity: 1 !important; }
+:is(#pills .pill, #branch-pills > button, #legend-items > button, #all-branches-tab, .branch-tab, .fam a, .fam-phone a):is([aria-pressed="true"], .all) {
+  background: var(--ff-purple) !important; border-color: var(--ff-purple) !important; color: #fff !important; }
+:is(#pills .pill, #branch-pills > button, #legend-items > button, .branch-tab)[aria-pressed="true"] :is(.dot, span[style*="border-radius:999px"], span[style*="border-radius: 999px"]) {
+  box-shadow: 0 0 0 1.5px #fff; }
+/* the line under the pills naming what is on (brand.js) */
+.ff-showing { flex: 0 0 100%; display: block; margin: 4px 0 0; font: 500 13px/18px Inter, system-ui, sans-serif; color: #3D4541; white-space: normal; }
+.ff-showing b { font-weight: 600; color: #1E2421; }
+/* every two-way switch and colour key: the same purple "on"; nothing unselected fades */
+.seg-btn.active, [data-ov-mode][aria-pressed="true"], .speed-btn[aria-pressed="true"], .tl-layout-btn.bg-ink,
+.tl-line-pill[aria-pressed="true"], .lens-chip.on {
+  background: var(--ff-purple) !important; border-color: var(--ff-purple) !important; color: #fff !important; box-shadow: none !important; }
+.tl-line-pill[aria-pressed="false"] { background: #fff !important; color: #1E2421 !important; border: 1px solid #E2DDD3 !important; }
+.lens-chip.on b { color: #fff !important; }
+.lens-chip.off { opacity: 1 !important; }
+/* the Wheel's key row closes up when it has nothing in it (coloured by branch, the header pills are the key) */
+#wh-row2:not(:has(#wh-lens-row:not([style*="none"]))):not(:has(#wh-country-row.is-shown)) { display: none !important; }
+/* /N22-PILLS */

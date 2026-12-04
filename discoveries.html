@@ -2512,7 +2512,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   })();
   function renderPills() {
     var h = '<button type="button" class="pill all' + (isAll() ? ' on' : '') + '" data-b="all" aria-pressed="' + isAll() + '"><span>All<span class="pl-long"> branches</span></span></button>';
-    BR.forEach(function (b) { h += '<button type="button" class="pill' + (isAll() || has(b[0]) ? ' on' : '') + '" style="--c:' + col(b[0]) + '" data-b="' + b[0] + '" aria-pressed="' + (isAll() || has(b[0])) + '"><span class="dot"></span>' + b[1] + '</button>'; });
+    BR.forEach(function (b) { h += '<button type="button" class="pill' + (!isAll() && has(b[0]) ? ' on' : '') + '" style="--c:' + col(b[0]) + '" data-b="' + b[0] + '" aria-pressed="' + (!isAll() && has(b[0])) + '"><span class="dot"></span>' + b[1] + '</button>'; });
     document.getElementById('pills').innerHTML = h;
   }
   function shareLink(kind, id) { return 'discoveries.html?view=' + (kind === 'book' ? 'stories&book=' : 'crossings&boat=') + encodeURIComponent(id); }
