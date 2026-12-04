@@ -152,3 +152,7 @@ input[type="range"].time-slider::-moz-range-thumb { width: 30px !important; heig
 .lens-chip { min-height: 44px !important; }
 .segb { min-height: 44px !important; }
 [aria-label="What the map shows"] button { min-height: 44px !important; }
+
+/* Discoveries page row 44 px (brief call 6, from a11y B4b, Halley 3 Dec 2026): Crossings · Bookshelf · Numbers · Subway map.
+   On a phone it sits inside the shared header, so it grows with the header here. */
+.dseg .site-tab { min-height: 44px !important; box-sizing: border-box; }
