@@ -604,6 +604,24 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
       #tl-search-input { width: 100%; }
       @media (max-width: 700px) { #tl-bar .tlb-row.tlb-lines { flex-wrap: wrap; } #tl-bar { padding: 10px 14px; } #tl-bar .tlb-right { margin-left: 0; width: 100%; } #tl-search-box { order: -1; width: 100%; margin-left: 0; } }
     </style>
+    <style id="tl-tidy-css">
+      /* No big heading or intro on the Timeline (page QC, 3 Dec 2026): the content starts under the controls.
+         The elements stay in the page (the code fills them) but are not shown. */
+      #tl-eyebrow, #tl-heading, #tl-intro { display: none !important; }
+      #share-tl-btn-top { margin-top: 0 !important; }
+      /* Phone: the three switches and Compact / Waterfall fold behind one button */
+      #tl-opts-btn { display: none; }
+      @media (max-width: 700px) {
+        #tl-opts-btn { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; border: 1px solid #DDD6C8; background: #fff; border-radius: 999px; padding: 6px 12px; font: 600 13px Inter, system-ui, sans-serif; color: #1E2421; cursor: pointer; touch-action: manipulation; }
+        #tl-opts-btn[aria-expanded="true"] { background: #351f38; border-color: #351f38; color: #fff; }
+        #tl-bar:not(.opts-open) .tlb-right { display: none !important; }
+        /* the family-line pills are one sideways row that fades at the edge, like the Wheel's key */
+        #tl-line-filters { flex-wrap: nowrap !important; overflow-x: auto; width: 100%; scrollbar-width: none; padding-right: 28px;
+          -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent); mask-image: linear-gradient(90deg, #000 86%, transparent); }
+        #tl-line-filters::-webkit-scrollbar { display: none; }
+        #tl-line-filters > * { flex: none; }
+      }
+    </style>
     <div id="tl-bar" class="bg-parchment border-b border-hairline shrink-0 z-20 shadow-sm">
       <!-- Row 1: which families -->
       <div class="tlb-row tlb-lines">
@@ -618,6 +636,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
       <div class="tlb-row">
           <span id="tl-count-badge">0 milestones</span>
           <button type="button" id="tl-docs-badge" title="Open the gallery of these documents and photos" class="hidden">0 documents</button>
+          <button type="button" id="tl-opts-btn" aria-expanded="false" aria-controls="tl-bar" onclick="var b=document.getElementById('tl-bar');var o=b.classList.toggle('opts-open');this.setAttribute('aria-expanded',o);">View options</button>
         <div class="tlb-right">
         <label class="tlb-switch">
           <input type="checkbox" id="tl-history-toggle" checked class="sr-only peer" />
@@ -644,10 +663,10 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
 
     <div id="timeline-scroll" class="flex-1 overflow-y-auto sidecar-scroll px-4 sm:px-6 lg:px-10 py-8">
       <div class="max-w-5xl mx-auto">
-        <div class="text-center max-w-2xl mx-auto mb-8">
+        <div id="tl-top" class="text-center max-w-2xl mx-auto mb-5">
           <div id="tl-eyebrow" class="text-[11px] font-bold uppercase tracking-[0.16em] text-branch mb-1">Chronological Archive</div>
           <h2 id="tl-heading" class="font-serif text-2xl sm:text-3xl font-bold text-ink mb-2">Branch Timeline</h2>
-          <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+          <p id="tl-intro" class="text-xs sm:text-sm text-inkMuted leading-relaxed">
             Every dated era and migration for this grandparent branch, interleaved with regional history. Click <a id="tl-open-map" href="storymap.html" class="font-semibold underline decoration-dotted hover:text-ink">Locate on Map &rarr;</a> on any entry to open that place on its line's StoryMap.
           </p>
           <button type="button" id="share-tl-btn-top" class="share-open-btn" style="margin-top:14px;border:1px dashed #B9B1A2;background:#fff;border-radius:999px;padding:8px 16px;font:600 12px Inter,system-ui,sans-serif;color:#1E2421;cursor:pointer;white-space:nowrap" title="Send a photo or record for these families">+ Share a photo or record</button>
@@ -1987,8 +2006,8 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
       all.classList.remove('hidden');
       all.title = state.view === 'timeline' ? 'Show all four branches on the Timeline' : 'Show all four branches on one map';
       const on = state.view === 'timeline' ? state.tlBranches.size === Object.keys(BRANCH_META).length : (!!state.overview && ovIsAll());
-      all.style.backgroundColor = on ? '#1E2421' : '#FFFFFF';
-      all.style.borderColor = on ? '#1E2421' : '#E2DDD3';
+      all.style.backgroundColor = on ? '#351f38' : '#FFFFFF';   // brand purple, like every page
+      all.style.borderColor = on ? '#351f38' : '#E2DDD3';
       all.style.color = on ? '#FFFFFF' : '#1E2421';
     }
     // The Wheel link carries the branch only when the visitor picked one.
@@ -4259,6 +4278,11 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
     } else if (state.branchExplicit && state.view === 'timeline') {
       // arriving on the Timeline with a branch chosen (from the Wheel): show all of its lines
       state.tlLines = new Set(); renderTimeline();
+    }
+    // Arriving with no branch in the link and none remembered: start on All, like every other page (page QC, 3 Dec 2026).
+    if (!urlBranch && !saved && urlBranches.length < 2 && !urlParams.get('line') && !urlParams.get('stop')) {
+      if (state.view === 'timeline') { tlAllBranches(); state.tlLines = new Set(); renderTimeline(); }
+      else setTimeout(() => { if (state.view === 'storymap' && !state.overview) ovEnter(); }, 900);
     }
     paintBranchTabs();
     syncWheelLink();
