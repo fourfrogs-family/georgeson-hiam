@@ -70,6 +70,23 @@ html.ff-big body.h-screen { height: 80vh !important; height: 80dvh !important; }
 @media (max-width: 700px) { html.ff-big #wh-bar #lens-btn { width: calc(80vw - 110px) !important; } }
 '''
 
+CSS2 = '''
+/* With the button, the pills and the switch no longer fit one row below 1280 px, so the narrow-computer layout
+   (pills on their own row under Home, as at 900-1199 px) runs up to 1279 px on every page. */
+@media (min-width: 1200px) and (max-width: 1279px) {
+  body > header.shrink-0 { min-height: 98px !important; }
+  header.top > .lead { order: 3; flex: 0 0 100% !important; } header.top > nav.site-nav { order: 2; margin-left: auto; }
+  .sitebar > .fam { display: none !important; } .sitebar > nav.site-nav { margin-left: auto; flex: none; }
+  .fam-phone { display: flex !important; justify-content: flex-start; flex-wrap: wrap; gap: 6px; padding: 10px 24px 0 276px; }
+  .fam.fam-phone { padding-top: 3px !important; }
+  body > header.shrink-0 { height: 98px !important; box-sizing: border-box !important; align-content: flex-start; }
+  header.shrink-0:has(> .site-nav-spacer) { padding-right: 24px !important; }
+  body > header.shrink-0 > [aria-label="Grandparent Branches"] { flex: 0 0 auto !important; margin: 50px 0 0 0 !important; flex-wrap: nowrap !important; }
+  body > header.shrink-0 #branch-pills { margin-top: 50px !important; flex-wrap: nowrap !important; max-width: none !important; width: auto !important; flex: 0 0 auto !important; }
+  body > header.shrink-0 > div > div:has(> nav.site-nav) { display: contents !important; }
+}
+'''
+
 JS = r'''
 /* Bigger text (Dec 2026): the button beside Home. Whole page 25% bigger, remembered in this browser.
    The size itself is set before the page draws by one line in <head>; this adds the button and keeps it in step. */
@@ -93,7 +110,8 @@ JS = r'''
 '''
 
 p = 'brand.css'; s = load(p); print(p)
-save(p, append_block(s, CSS, 'Bigger text (Dec 2026', 'Bigger text styles and three-row phone header'))
+s = append_block(s, CSS, 'Bigger text (Dec 2026', 'Bigger text styles and three-row phone header')
+save(p, append_block(s, CSS2, 'runs up to 1279 px', 'narrow-computer layout up to 1279 px'))
 p = 'brand.js'; s = load(p); print(p)
 save(p, append_block(s, JS, 'Bigger text (Dec 2026', 'Bigger text button'))
 
