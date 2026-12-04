@@ -101,3 +101,23 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", setup); else setup();
 })();
+
+/* Bigger text (Dec 2026): the button beside Home. Whole page 25% bigger, remembered in this browser.
+   The size itself is set before the page draws by one line in <head>; this adds the button and keeps it in step. */
+(function () {
+  var KEY = "ff-bigger-text", on = document.documentElement.classList.contains("ff-big");
+  function label() { return on ? "Normal text" : "Bigger text"; }
+  function add() {
+    var home = document.querySelector(".site-home"); if (!home || document.querySelector(".ff-textsize")) return;
+    var b = document.createElement("button"); b.type = "button"; b.className = "ff-textsize"; b.setAttribute("aria-pressed", String(on));
+    b.innerHTML = '<span class="aa" aria-hidden="true">A<span>A</span></span><span class="w">' + label() + "</span>";
+    b.addEventListener("click", function () {
+      on = !on; try { localStorage.setItem(KEY, on ? "1" : "0"); } catch (e) {}
+      document.documentElement.classList.toggle("ff-big", on);
+      b.setAttribute("aria-pressed", String(on)); b.querySelector(".w").textContent = label();
+      window.dispatchEvent(new Event("resize"));
+    });
+    home.insertAdjacentElement("afterend", b);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", add); else add();
+})();
