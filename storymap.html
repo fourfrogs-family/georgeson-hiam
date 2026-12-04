@@ -429,6 +429,11 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
   .viewer-row .hl-btn { margin-left: 0 !important; }
   .viewer-row .hl-btn.hl-none { display: none !important; }
   .viewer-row .row-end { margin-left: auto; }
+  /* phones: words only, so five buttons fit one line (Halley, 4 Dec) */
+  @media (max-width: 640px) {
+    .viewer-row .zoom-btn svg { display: none; }
+    .viewer-row .zoom-btn { padding: 7px 11px; gap: 0; }
+  }
 </style>
 </head>
 <body class="h-screen flex flex-col overflow-hidden">
