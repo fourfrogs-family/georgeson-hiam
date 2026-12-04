@@ -38,7 +38,7 @@ def index(path):
     s = put(s, CSS, 'otd-tidy-css')
     # 1. The leaf becomes the link to the Calendar.
     old_leaf = '<span class="leaf"><span class="mo" id="otd-mo"></span><span class="dd" id="otd-dd"></span></span>'
-    new_leaf = '<a class="leaf" id="otd-leaf" href="calendar.html" aria-label="Open the calendar on this day"><span class="mo" id="otd-mo"></span><span class="dd" id="otd-dd"></span></a>'
+    new_leaf = '<a class="leaf" id="otd-leaf" href="calendar.html"><span class="ff-sr-only">Open the calendar on </span><span class="mo" id="otd-mo"></span><span class="dd" id="otd-dd"></span></a>'
     if 'id="otd-leaf"' not in s:
         must(s, old_leaf, 'the date leaf'); s = s.replace(old_leaf, new_leaf, 1)
     # 2. No label, no Full calendar button.

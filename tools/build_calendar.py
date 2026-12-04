@@ -176,7 +176,7 @@ HTML=r'''<!DOCTYPE html>
   .day:hover { border-color:var(--ink); }
   .day .n { font:700 17px 'Playfair Display',Georgia,serif; }
   .day.empty { background:transparent; border-color:transparent; cursor:default; }
-  .day.none .n { color:#9AA19C; font-weight:600; }
+  .day.none .n { color:#6B736E; font-weight:600; }  /* a11y A7.6: 4.9:1, was 2.6:1 */
   .day.today { border-color:var(--ink); }
   .day.today .n::after { content:' today'; font:600 10px Inter,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
   .day.sel { border:2px solid var(--ink); box-shadow:0 0 0 5px #E9E5DC; padding:7px; }

@@ -52,3 +52,17 @@ html.ff-has-band footer { display: none !important; }
 @media (max-width: 380px) {
   .fam-phone a, #pills .pill, #all-branches-tab, .branch-tab, #branch-pills > button { padding-left: 7px !important; padding-right: 7px !important; gap: 4px !important; }
 }
+
+/* a11y Round 7 (Dec 2026). A7.1: a visible focus ring for keyboard users on every control, whatever the page set.
+   Shows only when moving with the keyboard (and in text fields), so taps and clicks look as before. */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible,
+summary:focus-visible, [tabindex]:focus-visible, [role="button"]:focus-visible {
+  outline: 3px solid #351f38 !important; outline-offset: 2px !important;
+}
+.ff-band :focus-visible, .zoom-box :focus-visible, #photo-lightbox [class*="bg-ink"] :focus-visible { outline-color: #cad942 !important; }
+/* A7.8: text for screen readers only. */
+.ff-sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* A7.2: the phone's "reduce motion" setting turns off CSS movement on every page. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
