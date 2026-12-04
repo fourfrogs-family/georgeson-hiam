@@ -29,13 +29,26 @@ new = '''<!-- The same header as every other page: branch pills, the five-tab se
   <a href="discoveries.html?view=stories" data-view="stories" class="site-tab">Bookshelf</a>
   <a href="discoveries.html?view=numbers" data-view="numbers" class="site-tab">Numbers</a>
   <a href="discoveries.html?view=subway" data-view="subway" class="site-tab">Subway map</a>
-</span></div>'''
+</span></div>
+<script>
+/* On a phone Discoveries' own pages come straight after the five tabs, before the branch pills (owner, 3 Dec 2026, C4):
+   the row moves into the header there, and back under it on a computer. */
+(function () {
+  var sub = document.getElementById('disc-sub'), head = document.querySelector('header.top'), lead = head && head.querySelector('.lead');
+  if (!sub || !head || !lead) return;
+  function place() { if (window.innerWidth < 900) { if (sub.parentNode !== head) head.insertBefore(sub, lead); } else if (sub.parentNode === head) head.insertAdjacentElement('afterend', sub); }
+  place(); window.addEventListener('resize', place);
+})();
+</script>'''
 s = s[:a] + new + s[b:]
 css = '''<style id="disc-sub-css">
 .dseg { display:inline-flex; padding:3px; border:1px solid var(--hair); border-radius:999px; background:var(--parch2); }
 .dseg .site-tab { display:inline-flex; align-items:center; padding:7px 14px; border-radius:999px; font:600 12px Inter,sans-serif; color:var(--muted); text-decoration:none; white-space:nowrap; }
 .dseg .site-tab:hover { color:var(--ink); }
 .dseg .site-tab.is-current { background:var(--ink); color:#fff; }
+@media (max-width: 899px) { header.top > #disc-sub { order:-1; flex:0 0 100%; padding:0; border:0; justify-content:flex-start; background:none; }
+  header.top > #disc-sub .dseg { width:100%; } header.top > #disc-sub .dseg .site-tab { flex:1 1 0; justify-content:center; padding:7px 6px; }
+  header.top > #disc-sub ~ .lead { flex:0 0 100%; } }
 </style>
 '''
 i = s.index('<style id="site-home-css">')
