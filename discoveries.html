@@ -156,7 +156,9 @@
   #age-range { display:block; width:100%; height:28px; margin:2px 0 12px; accent-color:#1E2421; cursor:pointer; }
   #age-rows .row .nm b a { font-weight:700; }
   .agek { flex:none; font:600 11px/1 Inter,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
-  .age-ext { margin-top:12px; }
+  .age-ext { margin-top:14px; }   /* one fact per line, read as sentences (Halley, 4 Dec 2026) */
+  .age-ext p { margin:0 0 6px; font:500 15px/1.45 Inter,sans-serif; color:var(--ink); }
+  .age-ext a { font-weight:600; }
   .linkbtn { padding:0; border:0; background:none; font:inherit; font-weight:600; color:inherit; text-decoration:underline; cursor:pointer; }
   /* Branch trading cards */
   .tcards { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px; padding-top:14px; }
@@ -2121,7 +2123,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       '<button type="button" class="charrow" data-age-step="1" aria-label="One year older">+</button></div><p class="age-head" id="age-head"></p></div>' +
       '<svg id="age-chart" viewBox="0 0 1000 150" role="img" aria-label="Things our ancestors did, by age"></svg>' +
       '<input type="range" id="age-range" min="0" max="100" step="1" value="' + ageS.a + '" aria-label="Age">' +
-      '<div class="rows" id="age-rows"></div>' + (ext.length ? '<p class="legend age-ext">' + ext.join(' ') + '</p>' : '') + '</div></section>';
+      '<div class="rows" id="age-rows"></div>' + (ext.length ? '<div class="age-ext">' + ext.map(function (x) { return '<p>' + x + '</p>'; }).join('') + '</div>' : '') + '</div></section>';
   }
   function drawAgeChart() {
     var svg = document.getElementById('age-chart'); if (!svg) return;
