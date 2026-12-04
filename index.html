@@ -49,9 +49,13 @@
   #whats-new h2 { margin: 0; font: 700 28px/1.2 'Playfair Display', Georgia, serif; color: var(--ink); }
   .wn-upd { margin: 6px 0 20px; font: 500 13px/1.4 Inter, system-ui, sans-serif; color: var(--muted); }
   .wn-tally { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 26px; }
-  .wn-tally div { padding: 16px 14px; border: 1px solid var(--hair); border-radius: 14px; background: var(--paper); text-align: center; }
-  .wn-tally b { display: block; font: 700 30px/1 'Playfair Display', Georgia, serif; color: var(--ink); }
-  .wn-tally span { display: block; margin-top: 8px; font: 500 12.5px/1.3 Inter, system-ui, sans-serif; color: var(--muted); }
+  /* totals are doors (Halley, 3 Dec 2026): about half as tall as before, each one a link that looks tappable */
+  .wn-tally a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 7px 8px; border: 1px solid var(--hair); border-radius: 12px; background: var(--paper); text-align: center; text-decoration: none; color: var(--ink); }
+  .wn-tally a:hover { background: #F3EEE3; border-color: #B9B1A2; }
+  .wn-tally a:focus-visible { outline: 3px solid #351f38; outline-offset: 2px; }
+  .wn-tally b { font: 700 21px/1.05 'Playfair Display', Georgia, serif; color: var(--ink); }
+  .wn-tally span { font: 500 13px/1.25 Inter, system-ui, sans-serif; color: var(--ink); text-decoration: underline; text-decoration-color: #B9B1A2; text-underline-offset: 3px; }
+  .wn-tally span::after { content: "\00A0\203A"; }
   .wn-log h3 { margin: 22px 0 8px; font: 700 12px/1 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
   .wn-log ul { margin: 0; padding-left: 20px; }
   .wn-log li { margin: 0 0 8px; font: 400 15.5px/1.55 Inter, system-ui, sans-serif; color: var(--ink); }
@@ -373,10 +377,10 @@ header.top .lede { font-size: 1rem; }
     <h2 id="wn-h">What's new</h2>
     <p class="wn-upd">Last updated 2 December 2026</p>
     <div class="wn-tally">
-      <div><b>209</b><span>ancestors on the Wheel</span></div>
-      <div><b>484</b><span>records and photos</span></div>
-      <div><b>68</b><span>family stories</span></div>
-      <div><b>508</b><span>dated events</span></div>
+      <a href="wheel.html"><b>209</b><span>ancestors on the Wheel</span></a>
+      <a href="storymap.html?branch=all&amp;show=everyone"><b>484</b><span>records and photos</span></a>
+      <a href="discoveries.html?view=stories"><b>68</b><span>family stories</span></a>
+      <a href="storymap.html?view=timeline"><b>508</b><span>dated events</span></a>
     </div>
     <div class="wn-log">
       <h3>2 December 2026</h3>
@@ -391,7 +395,7 @@ header.top .lede { font-size: 1rem; }
       </ul>
     </div>
   </section>
-  <div class="proof-foot" style="max-width:720px;margin:28px auto 0;padding:0 16px"><p class="proof-note"><svg class="seal" viewBox="0 0 36 40" aria-hidden="true"><path d="M12 26 L8 39 L12.5 36.5 L15 40 L17 28Z" fill="#d9982b"/><path d="M24 26 L28 39 L23.5 36.5 L21 40 L19 28Z" fill="#c65c44"/><polygon points="18.00,1.00 20.43,3.21 23.47,1.96 25.00,4.88 28.28,4.74 28.72,8.00 31.86,9.00 31.16,12.21 33.76,14.22 32.00,17.00 33.76,19.78 31.16,21.79 31.86,25.00 28.72,26.00 28.28,29.26 25.00,29.12 23.47,32.04 20.43,30.79 18.00,33.00 15.57,30.79 12.53,32.04 11.00,29.12 7.72,29.26 7.28,26.00 4.14,25.00 4.84,21.79 2.24,19.78 4.00,17.00 2.24,14.22 4.84,12.21 4.14,9.00 7.28,8.00 7.72,4.74 11.00,4.88 12.53,1.96 15.57,3.21" fill="#351f38"/><circle cx="18" cy="17" r="11.5" fill="none" stroke="#cad942" stroke-width="1.2" stroke-dasharray="1.4 1.4"/><g transform="translate(9.36 8.78) scale(0.27)"><ellipse cx="32" cy="40" rx="24" ry="17" fill="#cad942"/><circle cx="19" cy="22" r="9" fill="#cad942"/><circle cx="45" cy="22" r="9" fill="#cad942"/><circle cx="19" cy="21" r="4" fill="#f1e7cf"/><circle cx="45" cy="21" r="4" fill="#f1e7cf"/><circle cx="19" cy="21" r="2" fill="#2a1a2c"/><circle cx="45" cy="21" r="2" fill="#2a1a2c"/><path d="M21 43 Q32 51 43 43" fill="none" stroke="#2a1a2c" stroke-width="3" stroke-linecap="round"/></g></svg><span>Some family links are proven and some are still probable. Each person's page says which.</span></p></div>
+  <div class="proof-foot" style="max-width:720px;margin:28px auto 0;padding:0 16px"><p class="proof-note"><svg class="seal" viewBox="0 0 34 34" aria-hidden="true" style="height:38px"><path transform="rotate(0 17 17)" d="M17 17 q5.425 -7.75 0 -15.5 q-5.425 7.75 0 15.5z" fill="#cad942"/><path transform="rotate(30 17 17)" d="M17 17 q5.425 -7.75 0 -15.5 q-5.425 7.75 0 15.5z" fill="#688243"/><path transform="rotate(60 17 17)" d="M17 17 q5.425 -7.75 0 -15.5 q-5.425 7.75 0 15.5z" fill="#cad942"/><path transform="rotate(90 17 17)" d="M17 17 q5.425 -7.75 0 -15.5 q-5.425 7.75 0 15.5z" fill="#688243"/><path transform="rotate(120 17 17)" d="M17 17 q5.425 -7.75 0 -15.5 q-5.425 7.75 0 15.5z" fill="#cad942"/><path transform="rotate(150 17 17)" d="M17 17 q5.425 -7.75 0 -15.5 q-5.425 7.75 0 15.5z" fill="#688243"/><path transform="rotate(180 17 17)" d="M17 17 q5.425 -7.75 0 -15.5 q-5.425 7.75 0 15.5z" fill="#cad942"/><path transform="rotate(210 17 17)" d="M17 17 q5.425 -7.75 0 -15.5 q-5.425 7.75 0 15.5z" fill="#688243"/><path transform="rotate(240 17 17)" d="M17 17 q5.425 -7.75 0 -15.5 q-5.425 7.75 0 15.5z" fill="#cad942"/><path transform="rotate(270 17 17)" d="M17 17 q5.425 -7.75 0 -15.5 q-5.425 7.75 0 15.5z" fill="#688243"/><path transform="rotate(300 17 17)" d="M17 17 q5.425 -7.75 0 -15.5 q-5.425 7.75 0 15.5z" fill="#cad942"/><path transform="rotate(330 17 17)" d="M17 17 q5.425 -7.75 0 -15.5 q-5.425 7.75 0 15.5z" fill="#688243"/><circle cx="17" cy="17" r="8.5" fill="#351f38"/><path d="M13.4 17.2l2.5 2.5 4.8-5" fill="none" stroke="#f1e7cf" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Some family links are proven and some are still probable. Each person's page says which.</span></p></div>
 <footer>A work in progress. Some links between generations are proven and some are still probable; each ancestor's page says which.</footer>
 </div>
 <script src="discoveries-home.js"></script>
@@ -440,7 +444,8 @@ header.top .lede { font-size: 1rem; }
   } else {
     var key = function (e) { return ((e.m - m + 12) % 12) * 40 + (e.d - d) + (e.m === m && e.d < d ? 480 : 0); };
     var n = E.slice().sort(function (a, b) { return key(a) - key(b); })[0];
-    box.innerHTML = '<span class="ln" style="display:block;color:#57605B">Nothing recorded for today. Next: <a href="calendar.html?d=' + n.m + '-' + n.d + '">' + n.d + ' ' + MN[n.m - 1] + '</a></span>';
+    function relDay(m, d) { var t = new Date(); t.setHours(0, 0, 0, 0); var x = new Date(t.getFullYear(), m - 1, d); if (x < t) x.setFullYear(x.getFullYear() + 1); var n = Math.round((x - t) / 864e5); return n === 1 ? 'tomorrow, ' : (n > 1 && n < 7 ? ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][x.getDay()] + ', ' : ''); }
+    box.innerHTML = '<span class="ln" style="display:block;color:#57605B">Nothing recorded for today. Next: ' + relDay(n.m, n.d) + '<a href="calendar.html?d=' + n.m + '-' + n.d + '">' + n.d + ' ' + MN[n.m - 1] + '</a></span>';
   }
   document.getElementById('otd').hidden = false;
 })();
