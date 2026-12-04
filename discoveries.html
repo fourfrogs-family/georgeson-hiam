@@ -730,6 +730,16 @@ button, a, .pill, input, select, label { touch-action:manipulation; }
 .arrange label { white-space:nowrap; display:flex; align-items:center; gap:6px; margin:0 -1px; padding:0 10px; border:1px solid #F3E3B0; background:#FFFDF8; font:600 12px/1 Inter,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:#6B5238; }
 .arrange select { border:0; background:none; font:600 15px Inter,sans-serif; letter-spacing:0; text-transform:none; color:#1E2421; padding:6px 2px; cursor:pointer; }
 .book.dim { opacity:.22; }
+.arrange .arrico { flex:none; color:#6B5238; }
+/* "Surprise me" as a big gold book standing first on the top shelf */
+.goldbook { flex:none; align-self:flex-end; position:relative; width:52px; height:210px; margin:0 6px 0 2px; padding:22px 0 10px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; border:0; border-radius:5px 5px 1px 1px; cursor:pointer; color:#3A2A10;
+  background:linear-gradient(90deg, #8E6A1E 0, #D9B354 18%, #F6DD8E 42%, #E2BE62 64%, #A97E26 100%); box-shadow:inset 0 0 0 1px rgba(80,55,10,.5), 0 0 14px rgba(246,221,142,.55); transition:transform .18s ease; touch-action:manipulation; }
+.goldbook::before, .goldbook::after { content:''; position:absolute; left:0; right:0; border-top:2px solid #6E4E10; }
+.goldbook::before { top:10px; height:4px; border-bottom:1px solid #6E4E10; } .goldbook::after { bottom:34px; }
+.goldbook .ttl { writing-mode:vertical-rl; font:800 15px/1 'Playfair Display',Georgia,serif; letter-spacing:.04em; }
+.goldbook .gq { font:800 20px/1 'Playfair Display',Georgia,serif; }
+.goldbook:hover { transform:translateY(-6px); } .goldbook:focus-visible { outline:3px solid #1E2421; outline-offset:2px; }
+@media (max-width:640px) { .goldbook { width:46px; height:206px; } }
 /* a divider grows to fit a long group name (e.g. "2nd great-grandparents") instead of cutting it off */
 .divider { height:auto; min-height:140px; padding:8px 0; } .divider span { max-height:200px; } .book.hit { transform:translateY(-6px); box-shadow:inset 0 0 0 1px rgba(0,0,0,.22), 0 0 0 3px #F3E3B0; }
 @media (max-width:640px) { .shelfsearch { flex-basis:100%; } .arrange { flex:1; } .arrange label { flex:1; justify-content:center; } }
@@ -1126,15 +1136,24 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     var n = g - 3, sfx = (n % 10 === 2 && n % 100 !== 12) ? 'nd' : (n % 10 === 3 && n % 100 !== 13) ? 'rd' : (n % 10 === 1 && n % 100 !== 11) ? 'st' : 'th';
     return n + sfx + ' great-grandparents';
   }
+  /* Draft: the count line has some fun with whichever branches are picked */
+  function shelfCount(n) {
+    var one = oneBranch(), nm = one ? BRNAME[one] : '';
+    if (!n) return 'An empty shelf, for now';
+    if (isAll()) return n + ' family stories, and room for yours';
+    if (one && n <= 5) return 'Only ' + n + ' so far: the ' + nm + ' shelf is waiting for more';
+    if (one) return n + ' ' + nm + ' tales on the shelf';
+    return n + ' stories from the ' + selNames() + ' branches';
+  }
   var ARRANGE = [['time', 'Oldest first'], ['place', 'Place'], ['topic', 'Topic'], ['gen', 'Generation']];
   function buildShelfDraft() {   // only with ?draft=1, so Halley can judge it before it replaces "Sort the shelf"
     var ctl = document.querySelector('#view-stories .crownctl'); if (!ctl || ctl.querySelector('.shelfdraft')) return;
     ctl.innerHTML = '<div class="shelfdraft"><div class="shelfsearch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>' +
       '<input id="st-q" type="text" inputmode="search" enterkeyhint="search" placeholder="Search a name, place or word" aria-label="Search the books" autocomplete="off"><button type="button" id="st-qx" aria-label="Clear the search" hidden>&times;</button></div>' +
       '<span class="shelfhits" id="st-hits" aria-live="polite"></span>' +
-      '<div class="arrange"><button type="button" class="arr" data-arr="-1" aria-label="Previous way to arrange">&lsaquo;</button><label>Arrange by <select id="st-arr">' +
-      ARRANGE.map(function (a) { return '<option value="' + a[0] + '">' + a[1] + '</option>'; }).join('') + '</select></label><button type="button" class="arr" data-arr="1" aria-label="Next way to arrange">&rsaquo;</button></div>' +
-      '<button type="button" class="surprise" id="st-surprise">Surprise me</button></div>';
+      '<div class="arrange"><button type="button" class="arr" data-arr="-1" aria-label="Previous way to arrange">&lsaquo;</button><label title="Arrange the books"><svg class="arrico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="3.5" height="16" rx=".8"/><rect x="8.5" y="7" width="3.5" height="13" rx=".8"/><rect x="14" y="10" width="3.5" height="10" rx=".8"/><path d="M19.5 20.5 22 12"/></svg><select id="st-arr" aria-label="Arrange the books by">' +
+      ARRANGE.map(function (a) { return '<option value="' + a[0] + '">' + a[1] + '</option>'; }).join('') + '</select></label><button type="button" class="arr" data-arr="1" aria-label="Next way to arrange">&rsaquo;</button></div></div>';
+    var h = document.querySelector('#view-stories .crown h1'); if (h) h.classList.add('sronly');   // the tab already says Bookshelf
     var q = document.getElementById('st-q');
     q.addEventListener('input', function () { document.getElementById('st-qx').hidden = !q.value; applySearch(); });
     document.getElementById('st-qx').addEventListener('click', function () { q.value = ''; this.hidden = true; applySearch(); q.focus(); });
@@ -1170,7 +1189,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     var wantBook = state.book; state.book = null;
     var S = shelf.list;
     var ys = S.map(function (x) { return x.y; });
-    document.getElementById('st-count').textContent = S.length + (S.length === 1 ? ' family story' : ' family stories') + selIn();
+    document.getElementById('st-count').textContent = state.draft ? shelfCount(S.length) : S.length + (S.length === 1 ? ' family story' : ' family stories') + selIn();
     // Sort the shelf: the same books grouped another way, each group behind a divider card. The data is already oldest first.
     var sort = SORTS[state.sort] ? state.sort : 'time', key = SORTS[sort][1], order = [], groups = {};
     S.forEach(function (x) { var k = key(x, S); if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(x); });
@@ -1187,19 +1206,20 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     packShelves();
     if (wantBook !== null && wantBook !== undefined) { var wi = shelf.list.indexOf((window.DISCOVERY_STORIES || [])[wantBook]); if (wi >= 0) openBook(wi); }
   }
+  var GOLDBOOK = '<button type="button" class="goldbook" id="st-surprise" aria-label="Surprise me: open a book at random"><span class="ttl">Surprise me</span><span class="gq">?</span></button>';
   function packShelves() {
     var box = document.getElementById('st-list'), S = shelf.list;
     if (!S.length) { box.innerHTML = '<div class="empty" style="margin:14px 0">No stories in this branch yet.</div>'; return; }
     var cs = getComputedStyle(box), phone = window.innerWidth <= 640;
     var room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - (phone ? 4 : 8), gap = phone ? 2 : 3;
-    var rows = [[]], used = 0;
+    var rows = [[]], used = state.draft ? 60 : 0;   // draft: room for the gold "Surprise me" book at the start of the top shelf
     S.forEach(function (x, i) {
       var z = bookSize(x), w = z.w + 4 + (shelf.label[i] ? 26 + gap : 0);
       if (used + w > room && rows[rows.length - 1].length) { rows.push([]); used = 0; }
       rows[rows.length - 1].push(i); used += w + gap;
     });
-    box.innerHTML = rows.map(function (r) {
-      return '<div class="shelfrow">' + r.map(function (i) {
+    box.innerHTML = rows.map(function (r, ri) {
+      return '<div class="shelfrow">' + (state.draft && ri === 0 ? GOLDBOOK : '') + r.map(function (i) {
         var x = S[i], z = bookSize(x), h = 0; for (var c = 0; c < x.t.length; c++) h = (h * 31 + x.t.charCodeAt(c)) % 9973;   // steady per title, so a book looks the same however the shelf is sorted
         return (shelf.label[i] ? '<div class="divider"><span>' + esc(shelf.label[i]) + '</span></div>' : '') +
           '<button type="button" class="book s' + (h % 3) + '" data-book="' + i + '" aria-expanded="false" aria-label="' + esc(x.y + ': ' + x.t) + '" style="--c:' + col(x.b) + ';--dk:' + [0, 8, 14, 4, 18][h % 5] + '%;width:' + (z.w + [0, 2, 4][h % 3]) + 'px;height:' + z.h + 'px"><span class="ttl" style="' + 'height:' + (z.h - 48) + 'px">' + esc(x.t) + '</span><span class="yr">' + esc(x.y) + '</span></button>';
