@@ -1,0 +1,15 @@
+{
+  "site": "georgeson-hiam",
+  "img_dir": "",
+  "branches": {
+    "Georgeson": "Georgeson • Dailey • Dain • Hoisington",
+    "Rosenow": "Rosenow • Müller • Raimann",
+    "Hiam": "Hiam • Lee • Moldrem • Wunder",
+    "Berg": "Berg • Aronson • Zbytovsky • Jung"
+  },
+  "site_name": null,
+  "git_branches": [
+    "main"
+  ],
+  "note": "This site's own settings. tools/site_own.py checks every page against them. Never copy this file between sites."
+}
