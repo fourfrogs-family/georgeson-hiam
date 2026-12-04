@@ -5013,5 +5013,38 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
   if (document.readyState === 'complete') setTimeout(build, 0); else window.addEventListener('load', () => setTimeout(build, 0));
 })();
 </script>
+<style id="places-links-css">
+  #mf-card .mf-place{display:block;width:fit-content;margin:2px 0 12px;font:600 15px Inter,sans-serif;color:#1E2421;text-decoration:underline;text-decoration-color:#C9C2B4;text-underline-offset:3px}
+  #mf-places{text-decoration:none;display:inline-flex;align-items:center}
+  /* one more button in the map row: on a narrow computer screen the row may take two lines instead of running off the edge */
+  @media (min-width:1024px){ #mf-bar{flex-wrap:wrap;row-gap:8px} #mf-tools{min-width:max-content} }
+</style>
+<script id="places-links-js">
+(function () {
+  const ERA_PLACE = {"0": ["CLAYDON", "Claydon"], "1": ["WINDSOR_CT", "Windsor"], "2": ["LANCASTER_MA", "Lancaster"], "3": ["FARMINGTON_CT", "Farmington"], "4": ["KARLEBY_FALSTER", "Karleby"], "5": ["WOODSTOCK_VT", "Woodstock"], "6": ["IRELAND", "Ireland"], "7": ["BREGNINGE_LOL", "Laagerup"], "8": ["KARLEBY_FALSTER", "Karleby"], "9": ["CENTERVILLE_NY", "Centerville"], "10": ["CHARLES_CITY", "Charles City area"], "11": ["MILWAUKEE", "Milwaukee"], "12": ["ST_LAWRENCE_WI", "Town of St. Lawrence"], "13": ["RACINE_WI", "Racine"], "14": ["WAUPACA_TOWN", "Town of Waupaca"], "15": ["WAUPACA", "Waupaca"], "16": ["ROCKERVILLE", "Rockerville"], "17": ["RICHLAND_CENTER", "Richland Center"], "18": ["HELVETIA_WI", "Town of Helvetia"], "19": ["KAUKAUNA", "Kaukauna"], "20": ["PASADENA", "Pasadena"], "21": ["ANAHEIM", "Anaheim"], "22": ["ROSEBURG_OR", "Roseburg"], "23": ["HOLMEDAL", "Holmedal"], "24": ["JIMRAMOV", "Jimramov"], "25": ["MCLEOD", "Bergen"], "26": ["HELEN_MCLEOD", "Helen Township"], "27": ["DOYON", "Doyon"], "28": ["WACONIA", "Waconia"], "29": ["BERGEN_DOUGLAS", "Belle River Township"], "30": ["MISSION_CREEK", "Mission Creek Township"], "31": ["WATERLOO_IA", "Waterloo"], "32": ["COON_RAPIDS", "Morningside Memorial Gardens"], "33": ["DAMME", "Damme"], "34": ["JANOWO_KROBEN", "Janowo"], "35": ["RADNICE", "Radnice"], "36": ["WEST_GROVE_IA", "West Grove"], "37": ["BERLIN_CHARLOTTENBURG", "Berlin-Charlottenburg"], "38": ["WEISSWASSER", "Weißwasser"], "39": ["FRIEDENAU", "Berlin-Friedenau"], "40": ["CHICAGO", "Chicago"], "41": ["CHICAGO", "Chicago"], "42": ["ALMOND_WI", "Town of Almond"], "43": ["MUTTERSCHIED", "Mutterschied"], "44": ["LUSTER", "Luster"], "45": ["MOOR", "Moor colony"], "46": ["GRIMM", "Grimm colony"], "47": ["NES_HALLINGDAL", "Nes i Hallingdal"], "48": ["KULEN", "Kulen farm"], "49": ["MOLDREM", "Moldrem farm"], "50": ["SPILKEVIK", "Spilkevik"], "51": ["PRIMROSE_WI", "Primrose Township"], "52": ["FREEMAN_WI", "Freeman Township"], "53": ["RICHLAND_DT", "Richland County"], "54": ["LACROSSE", "La Crosse"], "55": ["HUSSENBACH", "Hussenbach colony"], "56": ["ARENDAHL", "Arendahl Township"], "57": ["LISBON_ND", "Lisbon"], "58": ["TULLER_ND", "Tuller Township"], "59": ["EUREKA_AB", "Eureka municipality"], "60": ["TACOMA", "Tacoma"], "61": ["PUYALLUP", "Puyallup"], "62": ["MANCHESTER_IA", "Manchester"], "63": ["FARGO", "Fargo"], "64": ["LISBON_ND", "Lisbon"]};
+  const PAGE = 'places-trial.html';
+  function sync() {
+    const card = document.getElementById('mf-card'); if (!card) return;
+    let a = card.querySelector('.mf-place');
+    if (!a) { a = document.createElement('a'); a.className = 'mf-place'; card.insertBefore(a, card.querySelector('.mf-read')); }
+    const el = document.getElementById('era-card-' + state.activeEraIndex);
+    const hit = el ? ERA_PLACE[el.dataset.gidx] : null;
+    a.hidden = !hit;
+    if (hit) { a.href = PAGE + '?p=' + encodeURIComponent(hit[0]); a.textContent = 'Everything that happened in ' + hit[1] + ' \u203a'; }
+  }
+  function build() {
+    const story = document.getElementById('mf-story');
+    if (!story) return setTimeout(build, 50);
+    if (!document.getElementById('mf-places')) {
+      const b = document.createElement('a'); b.id = 'mf-places'; b.className = 'mf-btn'; b.href = PAGE; b.textContent = 'Places';
+      story.insertAdjacentElement('afterend', b);
+    }
+    const orig = window.highlightEra;
+    window.highlightEra = function () { const r = orig.apply(this, arguments); sync(); return r; };
+    sync();
+  }
+  if (document.readyState === 'complete') setTimeout(build, 30); else window.addEventListener('load', () => setTimeout(build, 30));
+})();
+</script>
 </body>
 </html>

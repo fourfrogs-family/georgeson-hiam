@@ -107,18 +107,24 @@ def build_events(rows):
         used.add(id(r)); out.append(e)
     return out
 
-# documents: the pictures the Wheel already shows (wheel.html SRC, so the Wheel's privacy checks carry over),
-# placed by the Images tab's Place ID for that file
+# documents: the pictures the Wheel already shows (its own photos and its SRC records, so the Wheel's privacy checks
+# carry over), placed by the Images tab's Place ID for that file. 'w' is the Wheel person whose viewer holds the picture:
+# a tap opens wheel.html?person=w&doc=file&from=places (round 2; tools/wheel/open_doc_link.py adds that to the Wheel).
 SRC = json.loads(re.search(r'const SRC = (\{.*?\});\n', wheel, flags=re.S).group(1))
 PLACE_OF = {r.get('File name', '').strip(): r.get('Place ID', '').strip() for r in IM if r.get('File name')}
 PHOTO = {'Portrait', 'Family Photo', 'Photo', 'Gravestone', 'Headstone'}
+held = []   # (file, record, wheel pid), Wheel order, generation by generation
+for v in sorted(A.values(), key=lambda v: int(v['ahn'])):
+    if v.get('private') or not v.get('pid'): continue
+    for im in v.get('images', []): held.append((im.get('url', ''), im, v['pid']))
+    for k in v.get('src', []):
+        if k in SRC: held.append((SRC[k].get('f', ''), SRC[k], v['pid']))
 docs_by = {}; seen = set()
-for k, d in SRC.items():
-    f = d.get('f', ''); pid = PLACE_OF.get(f, '')
-    if not pid or f in seen or not os.path.exists('site/' + f): continue
+for f, d, who in held:
+    pid = PLACE_OF.get(f, '')
+    if not f or not pid or f in seen or not os.path.exists('site/' + f): continue
     seen.add(f)
-    who = next((x[1] for x in d.get('pp', []) if x[1] in ONWHEEL), '')
-    docs_by.setdefault(pid, []).append({'f': f, 't': d.get('title') or f, 'y': str(d.get('year') or ''),
+    docs_by.setdefault(pid, []).append({'f': f, 't': d.get('hh') or d.get('title') or f, 'y': str(d.get('year') or ''),
                                         'k': 'photo' if d.get('type') in PHOTO else 'doc', 'w': who})
 
 eras_by = {}
@@ -141,12 +147,35 @@ for pid in sorted(set(events_by) | set(docs_by) | set(eras_by)):
     eras = sorted(eras_by.get(pid, []), key=lambda e: e['s'])
     if not evs and not docs and not eras: continue
     brs = sorted({e['b'] for e in evs + eras if e['b']})
-    years = [e['y'] for e in evs] + [e['s'] for e in eras if e['s']] + [int(r['End year']) for r in WW if r.get('Place ID','').strip() == pid and r.get('End year','').isdigit()]
+    years = [e['y'] for e in evs] + [e['s'] for e in eras if e['s']] + [int(d['y'][:4]) for d in docs if d['y'][:4].isdigit()] + [int(r['End year']) for r in WW if r.get('Place ID','').strip() == pid and r.get('End year','').isdigit()]
     PLACES[pid] = {'n': place_name(pid), 'a': area_line(pid), 'lat': PL[pid].get('Latitude', ''), 'lng': PL[pid].get('Longitude', ''),
                    'br': brs, 'yr': [min(years), max(years)] if years else [], 'ev': evs, 'docs': docs, 'eras': eras,
                    'from': sorted(x for x in moves_from.get(pid, ()) if x in PL), 'to': sorted(x for x in moves_to.get(pid, ()) if x in PL)}
 NAMES = {pid: place_name(pid) for pid in PL}
-print(len(PLACES), 'places;', sum(len(p['ev']) for p in PLACES.values()), 'event lines;', sum(len(p['docs']) for p in PLACES.values()), 'pictures')
+
+# people for the search box (the Wheel's search: name, other names, places, country, years), with the towns in their life
+in_place = {}
+for pid, p in PLACES.items():
+    for e in p['ev']:
+        for n, w in e['p']:
+            if w: in_place.setdefault(w, []).append((e['y'], pid))
+    for d in p['docs']:
+        if d['w']: in_place.setdefault(d['w'], []).append((int(d['y'][:4]) if d['y'][:4].isdigit() else 9999, pid))
+# Living people are left out of the people search and the person view (privacy §7: a living adult appears with a name
+# and a place in the tree only, so never a list of the towns in their life). Site chat, 3 Dec 2026.
+LIVING = {r['Person ID'].strip() for r in table('People') if r.get('Living?', '').strip().lower() in ('yes', 'unknown')}
+PEOPLE = []
+for v in sorted(A.values(), key=lambda v: int(v['ahn'])):
+    if v.get('private') or v.get('pid') not in ONWHEEL or v.get('pid') in LIVING: continue
+    life = [(0, x[2]) for x in v.get('life', []) if len(x) > 2 and x[2] in PLACES]   # Wheel life order first
+    order = []
+    for _, pid in life + sorted(in_place.get(v['pid'], [])):
+        if pid not in order: order.append(pid)
+    if not order: continue
+    hay = ' '.join(str(v.get(k) or '') for k in ('name', 'surname', 'otherNames', 'birthPlace', 'deathPlace', 'country', 'countryDisplay', 'lifespan', 'given'))
+    PEOPLE.append({'id': v['pid'], 'n': v['name'], 'l': v.get('lifespan', ''), 'c': v.get('country', '') if v.get('country') != 'Unknown' else '',
+                   'b': branch(v.get('branch', '')), 'h': hay, 'pl': order})
+print(len(PEOPLE), 'people in the search;', len(PLACES), 'places;', sum(len(p['ev']) for p in PLACES.values()), 'event lines;', sum(len(p['docs']) for p in PLACES.values()), 'pictures')
 
 # ---------- page: head and header from the Calendar ----------
 cal = open('site/calendar.html', encoding='utf-8').read()
@@ -155,7 +184,12 @@ top = cal[:head_end]
 top = top.replace('<title>Family Calendar</title>', '<title>Places</title>')
 top = top.replace('calendar.html"', 'places-trial.html"')
 top = re.sub(r'<span class="site-tab is-current" aria-current="page">Calendar</span>', '<a href="calendar.html" class="site-tab">Calendar</a>', top)
-assert '<title>Places</title>' in top and 'is-current' not in top.split('<header', 1)[1], 'calendar header changed; check the template'
+# Places lives inside the StoryMap (Halley, 3 Dec 2026), so no tab of its own: the StoryMap tab shows as the current
+# one, but stays a link, so one tap goes back to the map.
+STORYMAP = 'storymap.html' if '--out' in sys.argv else 'storymap-trial-mapfirst.html'
+top = top.replace('<a href="storymap.html" class="site-tab">StoryMap</a>', f'<a href="{STORYMAP}" class="site-tab is-current" aria-current="page">StoryMap</a>', 1)
+assert 'aria-current="page">StoryMap</a>' in top, 'no StoryMap tab in the calendar header'
+assert '<title>Places</title>' in top and top.split('<header', 1)[1].count('is-current') == 1, 'calendar header changed; check the template'
 
 CSS = r'''<style id="places-css">
 main.pl{display:block;min-width:0;max-width:1080px;margin:0 auto;padding:24px 24px 56px}
@@ -200,20 +234,37 @@ main.pl{display:block;min-width:0;max-width:1080px;margin:0 auto;padding:24px 24
   .pl .docs{display:flex;overflow-x:auto;gap:12px;margin-right:-16px}.pl .doc{flex:0 0 140px}
   .plbar .search{width:100%;margin-left:0;order:-1}
 }
+.plbar .search{position:relative}
+.plbar .search button.x{display:none;border:0;background:none;padding:6px;margin-right:-6px;color:#545E58;cursor:pointer;min-width:32px;min-height:32px}
+.plbar .search.has button.x{display:inline-flex;align-items:center;justify-content:center}
+#pl-drop{position:absolute;top:calc(100% + 4px);right:0;width:340px;max-width:calc(100vw - 32px);max-height:min(70vh,460px);overflow-y:auto;background:#FBFAF7;border:1px solid #E2DDD3;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:60}
+#pl-drop[hidden]{display:none}
+#pl-drop .hd{padding:10px 14px 4px;font:600 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#545E58}
+#pl-drop a{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 14px;text-decoration:none;color:#1E2421;border-top:1px solid #EEEAE2}
+#pl-drop a:hover,#pl-drop a:focus{background:#F2EEE6;outline:0}
+#pl-drop a .n{font:500 15px Inter,sans-serif}#pl-drop a .sub{font:400 13px Inter,sans-serif;color:#545E58}
+#pl-drop a i{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none;margin-left:auto}
+#pl-drop .none{padding:12px 14px;font:400 14px Inter,sans-serif;color:#545E58}
+.pl .showall{margin-top:12px;min-height:44px;padding:0 16px;border:1px solid #E2DDD3;border-radius:10px;background:#fff;font:500 15px Inter,sans-serif;color:#1E2421;cursor:pointer}
+.pl .lede{margin:6px 0 14px;font:400 16px/1.5 Inter,sans-serif;color:#545E58}
+@media (max-width:760px){ #pl-drop{left:0;right:auto;width:100%;max-width:100%} }
 </style>
 '''
 BAR = '''<div class="bar plbar"><a class="segb" id="all-places" href="places-trial.html">All places</a>
-<label class="search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#545E58" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
-<span class="sr-only" style="position:absolute;left:-9999px">Search</span><input id="pl-q" type="search" placeholder="Search name, place, country…" autocomplete="off"></label></div>
+<div class="search" id="pl-sbox"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#545E58" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+<input id="pl-q" type="text" placeholder="Search name, place, country…" autocomplete="off" aria-label="Search name, place, country" aria-controls="pl-drop">
+<button class="x" id="pl-x" type="button" aria-label="Clear search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+<div id="pl-drop" hidden></div></div></div>
 <main class="pl" id="pl"></main>
 '''
 JS = r'''<script>
 const PLACES = __PLACES__;
 const NAMES = __NAMES__;
+const PEOPLE = __PEOPLE__;
 const BR = { georgeson:['Georgeson','#3B5B8C'], rosenow:['Rosenow','#7A3E5C'], hiam:['Hiam','#2E5E4E'], berg:['Berg','#8C5A2B'] };
 const MN = ['','January','February','March','April','May','June','July','August','September','October','November','December'];
 const esc = (t) => String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
-const state = { sel: new Set(), q: '' };
+const state = { sel: new Set() };
 const shown = (b) => !state.sel.size || !b || state.sel.has(b);
 const col = (b) => (BR[b] || ['', '#545E58'])[1];
 const plink = (id) => PLACES[id] ? `<a href="places-trial.html?p=${encodeURIComponent(id)}">${esc(NAMES[id] || id)}</a>` : esc(NAMES[id] || id);
@@ -234,13 +285,21 @@ function renderPills() {
     render();
   }));
 }
+function idxRow(id, p) {
+  return `<a href="places-trial.html?p=${encodeURIComponent(id)}"><i style="--c:${col(p.br[0])}"></i><span><span class="n">${esc(p.n)}</span><br><span class="sub">${p.br.map((b) => BR[b][0]).join(' · ')}${p.yr.length ? (p.br.length ? ' · ' : '') + p.yr[0] + (p.yr[1] !== p.yr[0] ? '–' + p.yr[1] : '') : ''}</span></span><span class="c">${p.ev.length ? count(p.ev.length, 'event', 'events') : picWords(p.docs)} &rsaquo;</span></a>`;
+}
 function renderIndex() {
-  const q = state.q.trim().toLowerCase();
   let list = Object.entries(PLACES).filter(([id, p]) => (!state.sel.size || p.br.some((b) => state.sel.has(b))));
-  if (q) list = list.filter(([id, p]) => (p.n + ' ' + p.a).toLowerCase().includes(q) || p.ev.some((e) => e.p.some((x) => x[0].toLowerCase().includes(q))));
   list.sort((a, b) => b[1].ev.length - a[1].ev.length || a[1].n.localeCompare(b[1].n));
-  const rows = list.map(([id, p]) => `<a href="places-trial.html?p=${encodeURIComponent(id)}"><i style="--c:${col(p.br[0])}"></i><span><span class="n">${esc(p.n)}</span><br><span class="sub">${p.br.map((b) => BR[b][0]).join(' · ')}${p.yr.length ? ' · ' + p.yr[0] + (p.yr[1] !== p.yr[0] ? '–' + p.yr[1] : '') : ''}</span></span><span class="c">${p.ev.length ? count(p.ev.length, 'event', 'events') : picWords(p.docs)} &rsaquo;</span></a>`).join('');
-  document.getElementById('pl').innerHTML = `<h1 style="margin-bottom:6px">Places</h1><div class="idx">${rows || '<p class="empty">No place matches that search.</p>'}</div>`;
+  document.getElementById('pl').innerHTML = `<h1 style="margin-bottom:6px">Places</h1><p class="lede">Every town in the family story, the busiest first. Tap one to see who lived there and what happened.</p><div class="idx">${list.map(([id, p]) => idxRow(id, p)).join('')}</div>`;
+}
+function renderPerson(pid) {
+  const who = PEOPLE.find((x) => x.id === pid);
+  if (!who) { document.getElementById('pl').innerHTML = `<p class="empty">No places for that person yet. <a href="places-trial.html">See all places</a></p>`; return; }
+  document.title = who.n + ' · Places';
+  const rows = who.pl.filter((id) => PLACES[id]).map((id) => idxRow(id, PLACES[id])).join('');
+  document.getElementById('pl').innerHTML = `<div class="eyebrow">${esc(who.l)}</div><h1 style="margin:4px 0 6px">Places in ${esc(who.n)}'s life</h1>
+    <p class="lede">In the order they come in the story. <a href="wheel.html?person=${esc(who.id)}">Open ${esc(who.n.split(' ')[0])} on the Wheel</a></p><div class="idx">${rows}</div>`;
 }
 function renderPlace(id) {
   const p = PLACES[id];
@@ -255,16 +314,17 @@ function renderPlace(id) {
     const when = e.d && e.m ? e.d + ' ' + MN[e.m] : (e.m ? MN[e.m] : '');
     const meta = [BR[e.b] ? BR[e.b][0] : '', when, e.n || ''].filter(Boolean).join(' · ');
     return `<div class="row"><div class="y">${y}</div><div><div class="s">${e.k.replace('{w}', who(e.p))}</div>${meta ? `<div class="m"><i style="--c:${col(e.b)}"></i>${esc(meta)}</div>` : ''}</div></div>`; }).join('');
-  const show = p.docs.slice(0, 6);
-  const docs = show.map((d) => `<a class="doc" href="${d.w ? 'wheel.html?person=' + encodeURIComponent(d.w) : esc(d.f)}"><img loading="lazy" alt="" src="${esc(d.f)}">${esc(d.t)}</a>`).join('');
+  const docs = p.docs.map((d, i) => `<a class="doc" ${i >= 6 ? 'data-more hidden' : ''} href="wheel.html?person=${encodeURIComponent(d.w)}&amp;doc=${encodeURIComponent(d.f)}&amp;from=places"><img loading="lazy" alt="" src="${esc(d.f)}">${esc(d.t)}${d.y ? `<br><span style="color:#545E58">${esc(d.y)}</span>` : ''}</a>`).join('');
   const links = [p.from.length ? 'Came from ' + p.from.map(plink).join(', ') + '.' : '', p.to.length ? 'Went on to ' + p.to.map(plink).join(', ') + '.' : ''].filter(Boolean).join('<br>');
   document.getElementById('pl').innerHTML = `
     <div class="ptop"><div class="t">${p.a ? `<div class="eyebrow">${esc(p.a)}</div>` : ''}<h1>${esc(p.n)}</h1><div class="chips">${chips}</div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px"><a class="btn" href="storymap.html">See it on the StoryMap</a></div></div>${mini}</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px"><a class="btn" href="__SM__?branch=${p.br[0] || ''}">Back to the StoryMap</a></div></div>${mini}</div>
     ${eras ? `<section><h2>Who lived here</h2><div class="eras">${eras}</div></section>` : ''}
     <div class="two"><section><h2>What happened here</h2>${rows ? `<div style="border-top:1px solid #E2DDD3">${rows}</div>` : '<p class="empty">No dated events here yet.</p>'}</section>
-    <div>${p.docs.length ? `<section><h2>${picWords(p.docs)} from here</h2><div class="docs">${docs}</div>${p.docs.length > 6 ? `<span class="more">and ${p.docs.length - 6} more on the people's Wheel pages</span>` : ''}</section>` : ''}
+    <div>${p.docs.length ? `<section><h2>${picWords(p.docs)} from here</h2><div class="docs">${docs}</div>${p.docs.length > 6 ? `<button class="showall" id="pl-all" type="button">Show all ${p.docs.length}</button>` : ''}</section>` : ''}
     ${links ? `<section><h2>Came from, went on to</h2><div class="links">${links}</div></section>` : ''}</div></div>`;
+  const all = document.getElementById('pl-all');
+  if (all) all.addEventListener('click', () => { document.querySelectorAll('.doc[data-more]').forEach((a) => { a.hidden = false; }); all.remove(); });
   if (mini && window.L) {
     const ll = [+p.lat, +p.lng];
     const m = L.map('pl-map', { zoomControl:false, attributionControl:true, dragging:false, scrollWheelZoom:false, doubleClickZoom:false, boxZoom:false, keyboard:false, touchZoom:false, tap:false }).setView(ll, 8);
@@ -275,20 +335,48 @@ function renderPlace(id) {
 }
 function render() {
   renderPills();
-  const id = new URLSearchParams(location.search).get('p');
-  document.getElementById('all-places').style.display = id ? '' : 'none';
-  if (id) renderPlace(id.toUpperCase()); else renderIndex();
+  const q = new URLSearchParams(location.search), id = q.get('p'), who = q.get('who');
+  document.getElementById('all-places').style.display = (id || who) ? '' : 'none';
+  if (id) renderPlace(id.toUpperCase()); else if (who) renderPerson(who.toUpperCase()); else renderIndex();
 }
-document.getElementById('pl-q').addEventListener('input', (e) => {
-  state.q = e.target.value;
-  if (new URLSearchParams(location.search).get('p')) { history.replaceState(null, '', 'places-trial.html'); }
-  render();
+// Search: the Wheel's search box (same words, same look); picks a place, or a person's places.
+const plain = (t) => String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]+/g, ' ');
+const sbox = document.getElementById('pl-sbox'), qin = document.getElementById('pl-q'), drop = document.getElementById('pl-drop');
+const PL_HAY = Object.fromEntries(Object.entries(PLACES).map(([id, p]) => [id, ' ' + plain(p.n + ' ' + p.a + ' ' + id.replace(/_/g, ' ')) + ' ']));
+const PE_HAY = PEOPLE.map((x) => ' ' + plain(x.h) + ' ');
+function search(v) {
+  const words = plain(v).trim().split(' ').filter(Boolean);
+  sbox.classList.toggle('has', !!v);
+  if (!words.length) { drop.hidden = true; drop.innerHTML = ''; return; }
+  const hit = (hay) => words.every((w) => hay.includes(w.length <= 1 ? ' ' + w + ' ' : w));
+  const places = Object.keys(PLACES).filter((id) => hit(PL_HAY[id])).sort((a, b) => PLACES[b].ev.length - PLACES[a].ev.length).slice(0, 8);
+  const people = PEOPLE.filter((x, i) => hit(PE_HAY[i])).slice(0, 12);
+  let h = '';
+  if (places.length) h += '<div class="hd">Places</div>' + places.map((id) => { const p = PLACES[id]; return `<a href="places-trial.html?p=${encodeURIComponent(id)}"><span><span class="n">${esc(p.n)}</span><br><span class="sub">${p.ev.length ? count(p.ev.length, 'event', 'events') : picWords(p.docs)}</span></span><i style="--c:${col(p.br[0])}"></i></a>`; }).join('');
+  if (people.length) h += '<div class="hd">People</div>' + people.map((x) => `<a href="places-trial.html?who=${encodeURIComponent(x.id)}"><span><span class="n">${esc(x.n)}</span><br><span class="sub">${[x.l, x.c].filter(Boolean).map(esc).join(' · ')} · ${count(x.pl.length, 'place', 'places')}</span></span><i style="--c:${col(x.b)}"></i></a>`).join('');
+  drop.innerHTML = h || '<div class="none">Nothing matches that yet. Try a surname or a town.</div>';
+  drop.hidden = false;
+}
+qin.addEventListener('input', (e) => search(e.target.value));
+qin.addEventListener('focus', () => { if (qin.value.trim()) drop.hidden = false; });
+qin.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { const a = drop.querySelector('a'); if (a) location.href = a.href; }
+  if (e.key === 'Escape') { drop.hidden = true; }
+  if (e.key === 'ArrowDown') { const a = drop.querySelector('a'); if (a) { e.preventDefault(); a.focus(); } }
 });
+drop.addEventListener('keydown', (e) => {
+  const links = [...drop.querySelectorAll('a')], i = links.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown' && i < links.length - 1) { e.preventDefault(); links[i + 1].focus(); }
+  if (e.key === 'ArrowUp') { e.preventDefault(); (i > 0 ? links[i - 1] : qin).focus(); }
+  if (e.key === 'Escape') { drop.hidden = true; qin.focus(); }
+});
+document.getElementById('pl-x').addEventListener('click', () => { qin.value = ''; search(''); qin.focus(); });
+document.addEventListener('click', (e) => { if (!e.target.closest('#pl-sbox')) drop.hidden = true; });
 render();
 </script>
 '''
 LEAF = '<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />\n<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>\n'
-page = top.replace('</head>', LEAF + CSS + '</head>', 1) + BAR + JS.replace('__PLACES__', json.dumps(PLACES, ensure_ascii=False, separators=(',', ':'))).replace('__NAMES__', json.dumps(NAMES, ensure_ascii=False, separators=(',', ':'))) + '</body>\n</html>\n'
+page = top.replace('</head>', LEAF + CSS + '</head>', 1) + BAR + JS.replace('__SM__', STORYMAP).replace('__PLACES__', json.dumps(PLACES, ensure_ascii=False, separators=(',', ':'))).replace('__NAMES__', json.dumps(NAMES, ensure_ascii=False, separators=(',', ':'))).replace('__PEOPLE__', json.dumps(PEOPLE, ensure_ascii=False, separators=(',', ':'))) + '</body>\n</html>\n'
 if '--out' not in sys.argv:
     page = page.replace('places-trial.html', 'places-trial.html')  # trial name kept everywhere
 else:
