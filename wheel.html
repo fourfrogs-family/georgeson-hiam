@@ -349,6 +349,20 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     .viewer-row .zoom-btn { padding: 7px 11px; gap: 0; }
   }
 </style>
+<style id="phone-stage-css">
+  /* Phone: the wheel gets the screen (rules §3, §4). tools/phone_wheel_stage.py */
+  #wh-toggle-row { display: none; }
+  @media (max-width: 640px) {
+    #wh-bar { display: none !important; }
+    #wh-bar.wh-open { display: block !important; }
+    #wh-toggle-row { display: flex; align-items: center; gap: 8px; padding: 6px 12px 0; background: #FAF8F4; }
+    #wh-toggle { font: 600 12px/1 Inter, system-ui, sans-serif; color: #1E2421; background: #fff;
+                 border: 1px solid #DDD6C8; border-radius: 999px; padding: 6px 12px; }
+    #wh-toggle[aria-expanded="true"] { background: #351F38; border-color: #351F38; color: #fff; }
+    /* the floating zoom controls sit at the bottom left of the stage: keep the fan above them */
+    #chart-container { padding-bottom: 112px; }
+  }
+</style>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden bg-parchment text-ink">
 
@@ -3147,6 +3161,31 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
   }
   function init() { ['lb-img', 'lightbox-img'].forEach(setup); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+<script id="phone-stage-js">
+/* Phone: the wheel gets the screen (rules §3, §4). tools/phone_wheel_stage.py */
+(function () {
+  const bar = document.getElementById('wh-bar');
+  const stage = document.getElementById('chart-container');
+  if (!bar || !stage) return;
+  const row = document.createElement('div'); row.id = 'wh-toggle-row';
+  const btn = document.createElement('button'); btn.id = 'wh-toggle'; btn.type = 'button';
+  btn.setAttribute('aria-expanded', bar.classList.contains('wh-open') ? 'true' : 'false');
+  btn.textContent = bar.classList.contains('wh-open') ? 'Hide search and filters' : 'Search and filters';
+  row.appendChild(btn);
+  stage.parentNode.insertBefore(row, stage);
+  function sync() {
+    const open = bar.classList.contains('wh-open');
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.textContent = open ? 'Hide search and filters' : 'Search and filters';
+    try { sessionStorage.setItem('ff-wh-bar', open ? '1' : '0'); } catch (e) {}
+    // the stage changed height: let the page fit the fan again
+    window.dispatchEvent(new Event('resize'));
+  }
+  try { if (sessionStorage.getItem('ff-wh-bar') === '1') bar.classList.add('wh-open'); } catch (e) {}
+  btn.addEventListener('click', () => { bar.classList.toggle('wh-open'); sync(); });
+  sync();
 })();
 </script>
 </body>
