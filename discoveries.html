@@ -2032,7 +2032,9 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     return '<span class="slot" role="img" aria-label="' + txt + '">' + h + '</span>';
   }
   /* The eyebrow counts down how many facts are left. After the last one the number rolls to zero and says so;
-     the next press starts again. New facts are added at the front of the list, so a returning visitor meets them first. */
+     the next press starts again. The list is shuffled each time the page opens. */
+  /* A new order each time the page opens (Halley, 4 Dec 2026): the first fact is random and "Another fact" never repeats one. */
+  function shuffled(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function showFact() {
     var box = document.getElementById('num-fact'); if (!box) return;
     if (!factList.length) { box.hidden = true; return; }
@@ -2469,7 +2471,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   }
 
   function renderFact() {   // the fun-fact card on the Discoveries front page
-    factList = facts(pick()); if (state.factFor !== state.branch) { state.fact = 0; state.factFor = state.branch; } showFact();
+    if (state.factFor !== state.branch || !factList.length) { factList = shuffled(facts(pick())); state.fact = 0; state.factFor = state.branch; } showFact();   // one shuffle per open (and per branch), so coming back to this page mid-visit never repeats a fact
   }
   function renderNumbers() {
     var P = pick();
@@ -2592,7 +2594,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   var saved = null; try { saved = JSON.parse(sessionStorage.getItem('familySiteDiscoveries') || 'null'); } catch (e) { saved = null; }
   var qs0 = new URLSearchParams(location.search);
   if (saved && saved.view === state.view && state.view !== 'cards' && !qs0.get('branch') && !qs0.get('book') && !qs0.get('boat') && !qs0.get('chart')) {
-    state.branch = saved.branch || 'all'; state.chart = saved.chart || state.chart; state.fact = saved.fact || 0; state.factFor = saved.factFor;
+    state.branch = saved.branch || 'all'; state.chart = saved.chart || state.chart; state.fact = 0; state.factFor = saved.factFor;   // facts start fresh on each open; the order is new each time
     if (saved.book !== null && saved.book !== undefined) state.book = saved.book;
     if (saved.boat) state.boat = saved.boat;
     if (saved.t !== null && saved.t !== undefined) { race.t = saved.t; race.started = true; }
