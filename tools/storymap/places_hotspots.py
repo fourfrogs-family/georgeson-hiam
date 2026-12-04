@@ -1,6 +1,7 @@
 """Places on the map (Halley's idea, 4 Dec 2026, trial on the option B StoryMap page).
 
-Tapping "Places" no longer leaves the map. The map zooms out to every place on the site. The five
+Tapping "Places" no longer leaves the map. The map frames the five busiest places; "All places" zooms out to
+every place, and tapping a place flies in close to it. The five
 busiest places (most people plus events) get a big dot with their number of events that pulses a few
 times; every other place gets a small still dot. Tapping a dot shows that place below the map: name,
 years, family, the place's story line, who was there, counts, and "Everything that happened in X ›" to
@@ -112,9 +113,8 @@ JS = r'''<script id="ph-js">
     map.closePopup();
     stage.classList.add('ph-on'); below.classList.add('ph-on'); panel.hidden = false;
     layer.addTo(map);
-    // a computer shows every place, Oregon to the Volga; a phone is too narrow for that, so it frames the five busiest
-    const narrow = window.matchMedia('(max-width:700px)').matches;
-    map.fitBounds(L.latLngBounds((narrow ? PH.slice(0, TOP) : PH).map((p) => [p.lat, p.lng])), { padding: narrow ? [34, 34] : [24, 24] });
+    // the map opens close on the five busiest places (Halley, 4 Dec 2026); "All places" zooms out to every one
+    map.fitBounds(L.latLngBounds(PH.slice(0, TOP).map((p) => [p.lat, p.lng])), { padding: [34, 34] });
     show(0, true);
   }
 
@@ -128,6 +128,7 @@ JS = r'''<script id="ph-js">
 
   function show(i, quiet) {
     cur = i; const p = PH[i];
+    if (!quiet) map.flyTo([p.lat, p.lng], Math.max(map.getZoom(), 6), { duration: 0.8 });   // close enough that neighbouring dots come apart
     PH.forEach((q, j) => { const el = q.m.getElement(); if (el) el.querySelector('.ph-dot').classList.toggle('ph-sel', j === i); });
     const yrs = p.yr.length ? (p.yr[0] === p.yr[1] ? p.yr[0] : p.yr[0] + '–' + p.yr[1]) : '';
     const fam = p.br.map((b) => NAME[b]).filter(Boolean).join(' and ');
@@ -145,9 +146,10 @@ JS = r'''<script id="ph-js">
       (whoLine ? '<p>' + whoLine + '</p>' : '') +
       (nums ? '<p class="ph-meta">' + esc(nums) + '</p>' : '') +
       '<a class="ph-all" href="' + PAGE + '?p=' + encodeURIComponent(p.id) + '">Everything that happened in ' + esc(short) + ' ›</a>' +
-      '<p class="ph-top">Busiest places: ' + PH.slice(0, TOP).map((q, j) => '<button type="button" data-i="' + j + '"' + (j === i ? ' aria-current="true"' : '') + '>' + esc(q.n.split(',')[0]) + '</button>').join(' · ') + '</p>';
+      '<p class="ph-top">Busiest places: ' + PH.slice(0, TOP).map((q, j) => '<button type="button" data-i="' + j + '"' + (j === i ? ' aria-current="true"' : '') + '>' + esc(q.n.split(',')[0]) + '</button>').join(' · ') + ' · <button type="button" class="ph-allbtn">All places</button></p>';
     panel.querySelector('#ph-back').addEventListener('click', stop);
-    panel.querySelectorAll('.ph-top button').forEach((b) => b.addEventListener('click', () => show(+b.dataset.i)));
+    panel.querySelectorAll('.ph-top button[data-i]').forEach((b) => b.addEventListener('click', () => show(+b.dataset.i)));
+    panel.querySelector('.ph-allbtn').addEventListener('click', () => map.flyToBounds(L.latLngBounds(PH.map((q) => [q.lat, q.lng])), { padding: [24, 24], duration: 0.8 }));
     if (!quiet && window.matchMedia('(max-width:1023px)').matches) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
