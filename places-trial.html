@@ -228,7 +228,9 @@ main.pl{display:block;min-width:0;max-width:1080px;margin:0 auto;padding:24px 24
 .pl .links{font:400 16px/1.7 Inter,sans-serif;color:#1E2421}
 .pl .idx a{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #E2DDD3;text-decoration:none;color:#1E2421}
 .pl .idx .n{font:700 18px "Playfair Display",Georgia,serif}.pl .idx .sub{font:500 13px Inter,sans-serif;color:#545E58}
-.pl .idx .c{margin-left:auto;font:600 14px Inter,sans-serif;color:#545E58;white-space:nowrap}
+.pl .idx .c{margin-left:auto;font:600 14px Inter,sans-serif;color:#545E58;white-space:nowrap;text-align:right}
+.pl .idx a > span:not(.c){min-width:0}
+@media (max-width:480px){ .pl .idx .c{white-space:normal;flex:0 1 38%} }   /* Bigger text on a phone: the count wraps instead of running off the screen */
 .pl .idx i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
 .pl .empty{font:400 16px Inter,sans-serif;color:#545E58;padding:16px 0}
 .plbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
