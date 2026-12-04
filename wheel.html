@@ -335,6 +335,15 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
   /* Controls that fill a clipped frame: the ring sits just inside the edge. */
   html body :is(#zoom-in, #zoom-out, .leaflet-container, .leaflet-control-zoom a, .leaflet-control-attribution a):focus-visible { outline-offset: -4px !important; }
 </style>
+<style id="row-order-css">
+  /* Viewer button row (rules §3). tools/viewer_row_order.py */
+  .viewer-row { justify-content: flex-start !important; }
+  .viewer-row .zoom-btn { font-size: 11.5px; padding: 7px 10px; gap: 6px; }
+  .viewer-row .zoom-btn svg { width: 14px; height: 14px; }
+  .viewer-row .hl-btn { margin-left: 0 !important; }
+  .viewer-row .hl-btn.hl-none { display: none !important; }
+  .viewer-row .row-end { margin-left: auto; }
+</style>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden bg-parchment text-ink">
 
@@ -546,13 +555,13 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       <!-- Caption & Citation footer -->
       <div class="px-5 py-3.5 bg-paper border-t border-hairline">
         <p id="lb-caption" class="text-sm text-ink leading-relaxed"></p>
-        <div class="flex flex-wrap items-center justify-between gap-2 mt-2 text-[11px] text-muted">
-          <span id="lb-citation" style="display:none"></span><span style="flex:1"></span>
-          <button type="button" class="zoom-btn" id="lb-read-btn" style="display:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v13M12 6C9.5 4.3 6.5 4.3 4 5.5v13c2.5-1.2 5.5-1.2 8 .5M12 6c2.500-1.700 5.500-1.700 8-.5v13c-2.500-1.200-5.500-1.200-8 .5"/></svg> Read the text</button>
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-2 text-[11px] text-muted viewer-row"><button type="button" class="zoom-btn" id="lb-read-btn" style="display:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v13M12 6C9.5 4.3 6.5 4.3 4 5.5v13c2.5-1.2 5.5-1.2 8 .5M12 6c2.500-1.700 5.500-1.700 8-.5v13c-2.500-1.200-5.500-1.200-8 .5"/></svg> Read the text</button>
           <button type="button" class="zoom-btn" id="lb-src-btn" style="display:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg> Source</button>
           <button type="button" class="zoom-btn" id="lb-ppl-btn" style="display:none" aria-label="People in this record"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.600-7 8-7s8 2.600 8 7"/></svg> 0</button>
+          
+          <span id="lb-citation" style="display:none"></span>
           <button type="button" class="zoom-btn" data-zoom-for="lb-img" onclick="toggleDocZoom('lb-img')"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3M11 8v6M8 11h6"/></svg> Zoom in</button>
-          <a id="lb-open-raw" href="#" target="_blank" rel="noopener noreferrer" class="underline hover:text-ink font-medium shrink-0">Open original image &nearr;</a>
+          <span class="row-end"></span><a id="lb-open-raw" href="#" target="_blank" rel="noopener noreferrer" class="underline hover:text-ink font-medium shrink-0">Open original image &nearr;</a>
         </div>
       </div>
       <div id="lb-tx" class="tx-panel" style="display:none"></div>
@@ -3120,7 +3129,10 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     const b = document.createElement('button'); b.type = 'button'; b.className = 'zoom-btn hl-btn hl-none'; b.dataset.hlFor = imgId;
     b.setAttribute('aria-pressed', 'false'); b.title = 'Highlight our family on this record';
     b.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l-5 5v4h4l5-5"/><path d="M14.5 5.5l4 4L11 17l-4-4z"/><path d="M15 21h6"/></svg>Highlight';
-    zoom.insertAdjacentElement('afterend', b);
+    // second in the row, after Read the text (viewer_row_order.py, 4 Dec 2026)
+    const srcBtn = document.getElementById(imgId === 'lb-img' ? 'lb-src-btn' : 'lightbox-src-btn');
+    if (srcBtn && srcBtn.parentNode === zoom.parentNode) srcBtn.insertAdjacentElement('beforebegin', b);
+    else zoom.insertAdjacentElement('afterend', b);
     b.addEventListener('click', (e) => { e.stopPropagation(); on = !on; try { sessionStorage.setItem(KEY, on ? '1' : '0'); } catch (er) {} place(img); });
     img.addEventListener('load', () => requestAnimationFrame(() => place(img)));
     new MutationObserver(() => requestAnimationFrame(() => place(img))).observe(img, { attributes: true, attributeFilter: ['src', 'class', 'style'] });
