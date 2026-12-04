@@ -37,6 +37,8 @@
   .ff-band { margin-top: 0 !important; }
 </style>
 <script>/* a wrong address can be several folders deep: read brand.css and brand.js from the site's own top folder */(function(){var s=location.pathname.split("/")[1];if(s)document.write('<base href="/'+s+'/">');})();</script>
+<script>try{if(localStorage.getItem("ff-bigger-text")==="1")document.documentElement.classList.add("ff-big")}catch(e){}</script>
+<style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
 <link rel="stylesheet" href="brand.css" />
 <script src="brand.js" defer></script>
 </head>
