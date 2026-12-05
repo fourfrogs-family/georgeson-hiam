@@ -20,6 +20,7 @@ It only adds; a page that already has the lines is left alone. Exit code 1 if an
 and --apply was not given. To undo on a page, delete the two lines.
 Chosen by Halley on 3 Dec 2026 (see claude/rules-proposed-brand-touches.md).
 """
+import re
 import sys
 
 LINES = '<link rel="stylesheet" href="brand.css" />\n<script src="brand.js" defer></script>\n'
@@ -31,7 +32,7 @@ def main(argv):
     missing = 0
     for f in files:
         s = open(f, encoding='utf-8').read()
-        if 'href="brand.css"' in s:
+        if re.search(r'href="brand\.css(\?v=[0-9a-f]*)?"', s):   # a version tag is fine (tools/version_tags.py)
             print(f'{f}: has the brand lines')
             continue
         if s.count('</head>') != 1:
