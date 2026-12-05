@@ -13,5 +13,7 @@
   ],
   "note": "This site's own settings. tools/site_own.py checks every page against them. Never copy this file between sites.",
   "publish_gate": false,
-  "publish_gate_note": "Off until the founder decides about the 328 pictures marked Not public (5 Dec 2026)."
+  "publish_gate_note": "Off until the founder decides about the 328 pictures marked Not public (5 Dec 2026).",
+  "audience": "family",
+  "audience_note": "Family site (sheet §17, merge 12): the publish gate allows Public and Family site."
 }
