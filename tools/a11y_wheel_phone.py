@@ -120,7 +120,7 @@ for p in ['wheel.html', 'wheel-trial-order.html']:
              'B2 centre name 12 px')
     s = swap(s, "            if (rest) hub.append('tspan').attr('x', 0).attr('dy', '1.15em').text(truncateLabel(rest, 14));\n",
                 "            if (rest) hub.append('tspan').attr('x', 0).attr('dy', '1.15em').text(truncateLabel(rest, 14));\n"
-                "            if (a11yPhoneNames()) { const box = hub.node().getBBox(), max = d.outerR * 1.6; if (box.width > max) hub.attr('font-size', (a11yPx(12) * max / box.width) + 'px'); }   // a11y B2: a long centre label (brothers and sisters) shrinks to fit the centre\n",
+                "            if (a11yPhoneNames()) { const box = hub.node().getBBox(), max = d.outerR * 1.6; if (box.width > max) hub.attr('font-size', (a11yPx(12) * max / box.width) + 'px'); }   // a11y B2: a long centre label (siblings) shrinks to fit the centre\n",
              'B2 centre name fits the centre')
     s = swap(s, "        const useTangential = d.gen <= 3 || (d.gen === 4 && shownGen() === 5);\n",
                 "        const useTangential = d.gen <= 3 || (d.gen === 4 && shownGen() === 5);\n"
