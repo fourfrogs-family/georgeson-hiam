@@ -536,6 +536,11 @@ render();
 </body>
 </html>
 '''
+# Dates the way people say them (date rules, D1 = A, 5 Dec 2026): full month names in every caption.
+import os as _os, sys as _sys
+_sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
+from full_month_names import fix as _fm
+E = json.loads(_fm(json.dumps(E, ensure_ascii=False))[0]); U = json.loads(_fm(json.dumps(U, ensure_ascii=False))[0])
 open('site/calendar.html','w',encoding='utf-8').write(HTML.replace('__EVENTS__',json.dumps(E,ensure_ascii=False,separators=(',',':'))).replace('__UNDATED__',json.dumps(U,ensure_ascii=False,separators=(',',':'))))
 import subprocess
 open('site/calendar-data.js','w',encoding='utf-8').write('window.FAMILY_EVENTS='+json.dumps(E,ensure_ascii=False,separators=(',',':'))+';\n')
