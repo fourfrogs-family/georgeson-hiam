@@ -5,12 +5,16 @@ Reads a sheet export (People.csv, Events.csv, Images.csv in one folder,
 columns found by header name, never by letter) and the site's own data, and
 fails if the site publishes:
 
-  1. a person whose People "Publication" is not "Public" (Wheel, Discoveries,
+Which Publication values may appear depends on the site (sheet §17, merge 12): a family site
+(site.json "audience": "family", the default) allows "Public" and "Family site"; the showcase or
+anything public ("audience": "public") allows "Public" only.
+
+  1. a person whose People "Publication" isn't allowed here (Wheel, Discoveries,
      Calendar, StoryMap people, Family stories). A Wheel placeholder marked
      private carries no data and is allowed.
-  2. a Calendar card whose event row is not "Public", or whose
+  2. a Calendar card whose event row isn't allowed here, or whose
      "Includes a living person?" is Yes (held unless the founder says otherwise).
-  3. a hosted picture whose Images row is not "Public".
+  3. a hosted picture whose Images row isn't allowed here.
   4. PRV04 (TR-EXP-05): a card participant with no Person ID, unless the
      event's "Mentioned (no ID)" lists that name.
 
@@ -92,6 +96,14 @@ def main():
     pub_person = {r['Person ID'].strip(): r['Publication'].strip() for r in people if r['Person ID'].strip()}
     pub_image = {os.path.basename(r['File name'].strip()): r['Publication'].strip() for r in images if r['File name'].strip()}
     held = {h.strip() for h in a.hold.split(',') if h.strip()}
+    try:
+        cfg = json.load(open(os.path.join(a.site, 'site.json'), encoding='utf-8'))
+    except (OSError, ValueError):
+        cfg = {}
+    audience = cfg.get('audience', 'family')
+    if audience not in ('family', 'public'):
+        print(f'publish gate: site.json "audience" must be "family" or "public", not {audience!r}'); return 2
+    ALLOWED = {'Public', 'Family site'} if audience == 'family' else {'Public'}
 
     fails, warns = [], []
     site = a.site
@@ -148,7 +160,7 @@ def main():
             continue
         for row in rows:  # identical cards can come from more than one row: every one must pass
             eid = row['Event ID'].strip()
-            if row['Publication'].strip() != 'Public':
+            if row['Publication'].strip() not in ALLOWED:
                 fails.append(f'Calendar shows {eid} ({label}), Publication "{row["Publication"].strip()}"')
             elif row['Includes a living person?'].strip() == 'Yes':
                 fails.append(f'Calendar shows {eid} ({label}), includes a living person')
@@ -168,7 +180,7 @@ def main():
         p = pub_person.get(pid)
         if p is None:
             warns.append(f'{pid} ({", ".join(sorted(where))}) is not on the People tab')
-        elif p != 'Public':
+        elif p not in ALLOWED:
             fails.append(f'{pid} ({", ".join(sorted(where))}) is published, People Publication "{p}"')
 
     # ---- hosted pictures ----
@@ -184,10 +196,10 @@ def main():
         if p is None:
             no_row += 1
             warns.append(f'picture with no Images row: {rel}')
-        elif p != 'Public':
+        elif p not in ALLOWED:
             fails.append(f'picture {rel} is hosted, Images Publication "{p}"')
 
-    print(f'Publish gate: {len(seen)} people, {len(cards)} calendar cards, {len(files)} pictures checked. '
+    print(f'Publish gate ({audience} site: allows {" and ".join(sorted(ALLOWED))}): {len(seen)} people, {len(cards)} calendar cards, {len(files)} pictures checked. '
           f'{len(fails)} problems; {len(warns)} warnings ({unmatched} cards and {no_row} pictures with no sheet row).')
     for f in fails:
         print('  FAIL ' + f)

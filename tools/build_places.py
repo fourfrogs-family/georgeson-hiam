@@ -86,7 +86,7 @@ events_by = {}
 for r in EV:
     pid = r.get('Place ID', '').strip()
     if 'Publication' not in r: raise SystemExit('Events has no "Publication" column (found by header): nothing built.')
-    if not pid or r.get('Publication', '').strip() != 'Public' or r.get('Includes a living person?', '').strip() == 'Yes': continue
+    if not pid or r.get('Publication', '').strip() not in ('Public', 'Family site') or r.get('Includes a living person?', '').strip() == 'Yes': continue  # family site: sheet §17, merge 12
     if not r.get('Year', '').isdigit(): continue
     events_by.setdefault(pid, []).append(r)
 
