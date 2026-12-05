@@ -31,6 +31,10 @@ def append_block(s, block, marker, label):
 
 EARLY = '<script>try{if(localStorage.getItem("ff-bigger-text")==="1")document.documentElement.classList.add("ff-big")}catch(e){}</script>\n'
 LINK = '<link rel="stylesheet" href="brand.css" />'
+import re as _re
+def _link(s):
+    m = _re.findall(r'<link rel="stylesheet" href="brand\.css(?:\?v=[0-9a-f]*)?" />', s)
+    return m[0] if len(m) == 1 else LINK   # LINK_RE: a version-tagged line counts too
 # Screen-reader-only text must stay hidden even when a browser pairs a new page with an old cached brand.css
 # (seen on Clint's home page, 3 Dec 2026), so the page carries the rule itself too.
 SR = '<style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>\n'
@@ -124,8 +128,8 @@ save(p, append_block(s, JS, 'Bigger text (Dec 2026', 'Bigger text button'))
 
 for p in sorted(glob.glob('*.html')) + [x for x in ['tools/build_calendar.py'] if os.path.exists(x)]:
     s = load(p)
-    if '.ff-sr-only{' not in s and s.count(LINK) == 1: s = s.replace(LINK, SR + LINK, 1); save(p, s); print(p, '\n  done: screen-reader text rule in the page')
+    if '.ff-sr-only{' not in s and s.count(_link(s)) == 1: s = s.replace(_link(s), SR + _link(s), 1); save(p, s); print(p, '\n  done: screen-reader text rule in the page')
     if 'ff-bigger-text' in s: print(p, '\n  already: early size line'); continue
-    if s.count(LINK) != 1: print(p, '\n  skipped: no single brand.css line'); continue
-    save(p, s.replace(LINK, EARLY + LINK, 1)); print(p, '\n  done: early size line')
+    if s.count(_link(s)) != 1: print(p, '\n  skipped: no single brand.css line'); continue
+    save(p, s.replace(_link(s), EARLY + _link(s), 1)); print(p, '\n  done: early size line')
 print('Bigger text done. Check header_positions.py with Bigger text off and on.')
