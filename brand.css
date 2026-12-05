@@ -213,3 +213,13 @@ html body :is(#branch-pills, #pills, .fam, .fam-phone) {
   html body :is(#cty-prev, #cty-next) { display: none !important; }
 }
 /* /N12-WRAP */
+
+/* N12-ARROWS (Halley's pick A, 4 Dec 2026; tools/wheel_key_arrows.py): on a phone the Wheel's colour key is one row
+   with an arrow at each end; an arrow fades at the end and stays in place. Hidden from 641 px up (the row wraps). */
+.ff-keyrow { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.ff-keyrow > #wh-lens-row { flex: 1 1 auto; min-width: 0; -webkit-mask-image: none !important; mask-image: none !important; }
+.ff-key-arr { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 999px; border: 1px solid #DDD6C8; background: #fff;
+  color: #1E2421; font: 600 22px/1 Inter, system-ui, sans-serif; display: inline-flex; align-items: center; justify-content: center; touch-action: manipulation; }
+.ff-key-arr[aria-disabled="true"] { opacity: .35; cursor: default; }
+@media (min-width: 641px) { .ff-key-arr { display: none !important; } }
+/* /N12-ARROWS */
