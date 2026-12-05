@@ -2,8 +2,8 @@
 """Check the file names of public images before they go to GitHub.
 
 Reads the Images tab exported as CSV (File > Download > CSV, or any CSV whose
-header row has "File name" and "Public_OK"). For every row whose Public_OK is
-Yes or With_Credit it reports:
+header row has "File name" and "Publication"). For every row whose Publication is
+"Public" it reports (02, 5 Dec 2026: Publication decides, not Public_OK):
 
   - names that aren't NFC (accented letters stored the decomposed way)
   - doubled extensions (".jpg.jpg"), upper-case or unusual extensions
@@ -54,11 +54,11 @@ def main():
 
     with open(a.csv, encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f))
-    if not rows or "File name" not in rows[0] or "Public_OK" not in rows[0]:
-        sys.exit('The CSV needs "File name" and "Public_OK" columns (found by header, not letter).')
+    if not rows or "File name" not in rows[0] or "Publication" not in rows[0]:
+        sys.exit('The CSV needs "File name" and "Publication" columns (found by header, not letter).')
 
     public = [r["File name"] for r in rows
-              if r.get("Public_OK", "").strip() in ("Yes", "With_Credit") and r.get("File name", "").strip()]
+              if r.get("Publication", "").strip() == "Public" and r.get("File name", "").strip()]
     problems = 0
 
     def report(title, items):
