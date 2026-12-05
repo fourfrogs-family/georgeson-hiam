@@ -96,6 +96,7 @@
   #done h2 { margin:10px 0 8px; font:700 30px 'Playfair Display',Georgia,serif; }
   #done p { margin:0 0 22px; font:400 18px/1.55 Inter,sans-serif; color:#3C4540; }
   [hidden] { display:none !important; }
+.privacy-note { margin: 12px 0 0; font-size: 1rem; line-height: 1.5; color: inherit; max-width: 40em; }
 </style>
 <style id="site-home-css">
 /* One round button at the far right of every header: Home on every page, Discoveries on the home page.
@@ -254,6 +255,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       <p class="msg bad" id="fail" role="alert" hidden></p>
       <p class="msg wait" id="wait" role="status" hidden>Sending. Please keep this page open.</p>
       <button type="submit" class="big go" id="send">Send</button>
+      <p class="privacy-note">What you send goes only to Halley, who looks after this site. Nothing shows on the site until she has checked it with you. Your email or phone is used only to reply to you. To have something you sent taken back, email the address below.</p>
       <div class="help">
         <p>Having trouble sending? Email it instead:</p>
         <p class="addr" id="addr">ribbit@fourfrogs.family</p>
@@ -398,7 +400,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
 
   // ---- Send
   var DAYS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-  var WHY = { busy: 'A lot has been sent today. Please try again tomorrow.', name: 'Please add your name, then press Send again.',
+  var WHY = { busy: 'A lot has been sent today. Please try again tomorrow.', sender: "You've sent a lot today, thank you! Please send the rest tomorrow, or use the email address below.", name: 'Please add your name, then press Send again.',
     date: 'Something in the date could not be read. Please check it and press Send again.',
     type: 'This page is not switched on yet. Please use the email address below for now.' };
   var TRY_AGAIN = 'It did not go through. Everything you typed is still here. Please check your connection and press Send again, or use the email address below.';
