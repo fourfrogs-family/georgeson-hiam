@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Add the Rana Chura Žába Groda brand touches to family-site pages (and to builder scripts' page templates).
+"""Add the Four Frogs Family brand touches to family-site pages (and to builder scripts' page templates).
 
 It adds two lines just before </head>, after the page's own styles so they take effect:
 
