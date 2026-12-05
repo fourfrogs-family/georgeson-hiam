@@ -1,6 +1,9 @@
 import json,re
 tabs=json.load(open('sheet_tabs.json')); ev=tabs['Events']; h=ev[0]
 rows=[dict(zip(h,r+['']*(len(h)-len(r)))) for r in ev[1:] if any(r)]
+# Publish gate (02, 5 Dec 2026): Publication decides, not the legacy Share column; a living person holds the row back.
+if 'Publication' not in h: raise SystemExit('Events has no "Publication" column (found by header): nothing built.')
+def is_public(r): return r.get('Publication','').strip()=='Public' and r.get('Includes a living person?','').strip()!='Yes'
 w=open('site/wheel.html',encoding='utf-8').read()
 A=json.loads(re.search(r'const ANCESTORS = (\{.*?\});\n',w,flags=re.S).group(1))
 onwheel={v['pid'] for v in A.values() if not v.get('private')}
@@ -9,7 +12,7 @@ pp=tabs['People'][0]; PEO={r[0]:dict(zip(pp,r+['']*(len(pp)-len(r)))) for r in t
 BR={'Hiam':'hiam','Georgeson':'georgeson','Berg':'berg','Rosenow':'rosenow'}
 MN=['','January','February','March','April','May','June','July','August','September','October','November','December']
 MA={m[:3].lower():i for i,m in enumerate(MN) if m}
-pub=[r for r in rows if r['Share publicly?']!='No' and r['Includes a living person?']!='Yes' and r['Month'].isdigit() and r['Day'].isdigit()]
+pub=[r for r in rows if is_public(r) and r['Month'].isdigit() and r['Day'].isdigit()]
 def dstr(r,ref=None): return f"{int(r['Day'])} {MN[int(r['Month'])]}"+(f" {r['Year']}" if (ref is None or r['Year']!=ref['Year']) and r['Year'] else '')
 def pids(r): return [p.strip() for p in r['Person ID(s)'].split(',') if p.strip()]
 # pair births with baptisms, deaths with burials: each card names the other date
@@ -109,7 +112,7 @@ for r in pub:
     E.append(e)
 U=[]
 for r in rows:
-    if r['Share publicly?']=='No' or r['Includes a living person?']=='Yes' or not r['Year'].isdigit() or (r['Month'].isdigit() and r['Day'].isdigit()): continue
+    if not is_public(r) or not r['Year'].isdigit() or (r['Month'].isdigit() and r['Day'].isdigit()): continue
     ids=pids(r); names=[n.strip() for n in re.split(r'\s*&\s*',r['Person(s)'])]
     ppl=[[names[i] if i<len(names) else '', ids[i] if i<len(ids) and ids[i] in onwheel else ''] for i in range(max(len(names),1))] if len(names)==len(ids) else [[r['Person(s)'], ids[0] if len(ids)==1 and ids[0] in onwheel else '']]
     pl0,note=place(r); pl,t=tidy(r,pl0)

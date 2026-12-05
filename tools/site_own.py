@@ -108,6 +108,14 @@ for p in pages:
 import subprocess
 _g = subprocess.run([sys.executable, '-I', 'tools/wheel/minimize_ancestors.py', '--check'], capture_output=True, text=True)
 if _g.returncode: problems += [x for x in _g.stdout.splitlines() if x.startswith(tuple(pages)) or 'carries' in x]
+# Publish gate (02 Data Engineering, 5 Dec 2026): the site holds only what the sheet marks Public,
+# and no event participant goes unlinked (PRV04). Needs a sheet export kept outside the repo:
+# FF_SHEET_EXPORT=/path/to/export. On when site.json says "publish_gate": true.
+if CFG.get('publish_gate'):
+    _p = subprocess.run([sys.executable, '-I', 'tools/publish_gate.py'], capture_output=True, text=True)
+    if _p.returncode:
+        problems += [('publish gate: ' + x.strip()[5:].strip()) if x.startswith('  FAIL') else x.strip()
+                     for x in _p.stdout.splitlines() if x.startswith('  FAIL') or x.startswith('publish gate:')] or ['publish gate failed']
 for f in fixed: print('fixed:', f)
 if problems:
     print(f'site_own.py: {len(problems)} problem(s) on {CFG.get("site")}:')
