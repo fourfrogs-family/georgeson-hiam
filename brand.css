@@ -223,3 +223,13 @@ html body :is(#branch-pills, #pills, .fam, .fam-phone) {
 .ff-key-arr[aria-disabled="true"] { opacity: .35; cursor: default; }
 @media (min-width: 641px) { .ff-key-arr { display: none !important; } }
 /* /N12-ARROWS */
+
+/* N11-FADE (Halley, 4 Dec 2026; tools/arrows_fade_n11.py): an arrow with nothing further that way fades and stays put. */
+#wh-bar .lens-pick .arr[aria-disabled="true"], .cty-arr[aria-disabled="true"] { opacity: .35 !important; cursor: default !important; }
+/* /N11-FADE */
+
+/* N20-TWINS (Halley, 4 Dec 2026; tools/wheel_cousins_n20.py): both wedges of an ancestor who is on the wheel twice light up together. */
+path.wedge-path.ff-twin-lit { stroke: #351f38 !important; stroke-width: 4px !important; }
+.ff-twin-mark:focus { outline: none; }
+.ff-twin-mark:focus-visible circle { stroke: #351f38; stroke-width: 3px; }
+/* /N20-TWINS */
