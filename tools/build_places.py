@@ -9,8 +9,8 @@ One HTML file holds every town. places-trial.html opens on the list of all place
 places-trial.html?p=CHICAGO opens one town. The page's head and header are copied from
 site/calendar.html, so tab icon, noindex, preview, brand lines and the shared header match.
 
-Privacy: events with "Share publicly? = No" or "Includes a living person? = Yes" are left out,
-the same filter as the Calendar. Names link to the Wheel only for people on the Wheel who are not private.
+Privacy: only events whose "Publication" is "Public" and whose "Includes a living person?" isn't Yes
+are shown, the same filter as the Calendar (02, 5 Dec 2026; the legacy Share column is no longer read). Names link to the Wheel only for people on the Wheel who are not private.
 Pictures: only files that exist in site/ are shown (same names as the Images tab).
 """
 import json, re, os, sys, html
@@ -85,7 +85,8 @@ PAIR = {'Burial': 'Death', 'Baptism': 'Birth'}   # shown on the line of the even
 events_by = {}
 for r in EV:
     pid = r.get('Place ID', '').strip()
-    if not pid or r.get('Share publicly?') == 'No' or r.get('Includes a living person?') == 'Yes': continue
+    if 'Publication' not in r: raise SystemExit('Events has no "Publication" column (found by header): nothing built.')
+    if not pid or r.get('Publication', '').strip() != 'Public' or r.get('Includes a living person?', '').strip() == 'Yes': continue
     if not r.get('Year', '').isdigit(): continue
     events_by.setdefault(pid, []).append(r)
 
