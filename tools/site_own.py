@@ -104,6 +104,10 @@ for p in pages:
     for mref in sorted(missing):
         problems.append(f'{p}: picture not in the repo: {urllib.parse.unquote(mref)}')
 
+# Private Wheel entries carry no data (LP-000 N10): tools/wheel/minimize_ancestors.py --check
+import subprocess
+_g = subprocess.run([sys.executable, '-I', 'tools/wheel/minimize_ancestors.py', '--check'], capture_output=True, text=True)
+if _g.returncode: problems += [x for x in _g.stdout.splitlines() if x.startswith(tuple(pages)) or 'carries' in x]
 for f in fixed: print('fixed:', f)
 if problems:
     print(f'site_own.py: {len(problems)} problem(s) on {CFG.get("site")}:')
