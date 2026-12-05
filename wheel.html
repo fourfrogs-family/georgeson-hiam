@@ -3202,5 +3202,34 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
   sync();
 })();
 </script>
+<script id="ff-key-arrows">
+/* Wheel colour key on a phone: one row with arrows at both ends that fade at the end (Halley's pick A, 4 Dec 2026;
+   tools/wheel_key_arrows.py). From 641 px up the row wraps and the arrows are hidden by brand.css. */
+(function () {
+  function mk(cls, label, ch) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'ff-key-arr ' + cls;
+    b.setAttribute('aria-label', label); b.title = label; b.innerHTML = ch; return b;
+  }
+  function attach() {
+    var row = document.getElementById('wh-lens-row');
+    if (!row || row.parentElement.classList.contains('ff-keyrow')) return;
+    var wrap = document.createElement('div'); wrap.className = 'ff-keyrow';
+    row.parentElement.insertBefore(wrap, row);
+    var prev = mk('ff-key-prev', 'Earlier colours in the key', '&lsaquo;'), next = mk('ff-key-next', 'More colours in the key', '&rsaquo;');
+    wrap.append(prev, row, next);
+    function paint() {
+      var atStart = row.scrollLeft < 4, atEnd = row.scrollLeft + row.clientWidth >= row.scrollWidth - 4;
+      [[prev, atStart], [next, atEnd]].forEach(function (p) { p[0].setAttribute('aria-disabled', String(p[1])); });
+    }
+    function go(d) { return function () { if (this.getAttribute('aria-disabled') === 'true') return; row.scrollBy({ left: d * row.clientWidth * 0.8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }; }
+    prev.addEventListener('click', go(-1)); next.addEventListener('click', go(1));
+    row.addEventListener('scroll', paint, { passive: true }); window.addEventListener('resize', paint);
+    new MutationObserver(function () { setTimeout(paint, 0); }).observe(row, { childList: true });
+    paint();
+  }
+  new MutationObserver(attach).observe(document.documentElement, { childList: true, subtree: true });
+  if (document.readyState !== 'loading') attach(); else document.addEventListener('DOMContentLoaded', attach);
+})();
+</script>
 </body>
 </html>
