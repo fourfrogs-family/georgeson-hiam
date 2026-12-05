@@ -3,7 +3,7 @@ tabs=json.load(open('sheet_tabs.json')); ev=tabs['Events']; h=ev[0]
 rows=[dict(zip(h,r+['']*(len(h)-len(r)))) for r in ev[1:] if any(r)]
 # Publish gate (02, 5 Dec 2026): Publication decides, not the legacy Share column; a living person holds the row back.
 if 'Publication' not in h: raise SystemExit('Events has no "Publication" column (found by header): nothing built.')
-def is_public(r): return r.get('Publication','').strip()=='Public' and r.get('Includes a living person?','').strip()!='Yes'
+def is_public(r): return r.get('Publication','').strip() in ('Public','Family site') and r.get('Includes a living person?','').strip()!='Yes'  # family site: sheet §17, merge 12
 w=open('site/wheel.html',encoding='utf-8').read()
 A=json.loads(re.search(r'const ANCESTORS = (\{.*?\});\n',w,flags=re.S).group(1))
 onwheel={v['pid'] for v in A.values() if not v.get('private')}
