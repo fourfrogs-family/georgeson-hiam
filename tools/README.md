@@ -85,3 +85,27 @@ The builder needs node. It prints which Wheel emigrant it placed on which crossi
     python3 -I tools/compare_replacement.py OLD.jpg NEW_PAGE.jpg [NEW_PAGE2.jpg] --out check/
 
 A weak match usually means a different page, a second filming of the same book, or an old image made of stitched strips. A gain under about 1.3 means the new scan isn't really sharper: keep the old one. Needs opencv-python and numpy.
+
+`fill_generation_from_siblings.py` plans blank Generation fills on People from a sibling's generation, and lists the rest (siblings disagree, or no parent or sibling link). It writes a plan CSV and changes nothing.
+
+    python3 -I tools/fill_generation_from_siblings.py people.csv [plan.csv]
+
+`match_image_events.py` plans Images Event IDs where the record type, the first person and the year match exactly one event, and lists near misses, several matches and no match. Images with no Person IDs are skipped. It writes a plan CSV and changes nothing.
+
+    python3 -I tools/match_image_events.py images.csv events.csv [plan.csv]
+
+`backfill_birth_death_events.py` plans missing Birth and Death events from People rows (it skips living people, baptism-only births and burial-date deaths). `BLOCKS` and `LINEMAP` hold the owner's ID blocks; a customer build sets its own. It writes a plan CSV and changes nothing.
+
+    python3 -I tools/backfill_birth_death_events.py people.csv events.csv [plan.csv]
+
+`gap_candidates.py` lists blank birth places, death places, birth years and flags on People that the sheet's own data could fill, with the evidence for each, for the owner to approve group by group. It changes nothing.
+
+    python3 -I tools/gap_candidates.py People.csv [--out report.csv]
+
+`check_people_events.py` lists every single-person birth or death whose place differs between People and Events, and exits 1 if there are any. It changes nothing.
+
+    python3 -I tools/check_people_events.py People.csv Events.csv
+
+`rules_check.py` checks the split rules docs after a merge: no rule line in two docs (or twice in one), numbered rules in order, every `tools/...` path the rules name exists in the repo, and no rule still pointing at a project copy (`claude/tools-…`) of a script that's now here. It prints FAIL lines and exits 1 if any.
+
+    python3 -I tools/rules_check.py RULES_DIR [REPO_DIR]
