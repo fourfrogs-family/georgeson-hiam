@@ -56,7 +56,7 @@ import tempfile
 
 from PIL import Image, ImageOps
 
-BASE = 'https://halleyarchives.github.io/familyimages/'   # full address: only for the sheet's report row
+BASE = 'https://fourfrogs.family/georgeson-hiam/'   # full address: only for the sheet's report row
 PAGE_BASE = ''   # pages name pictures by relative address, so the live copy serves its own (3 Dec 2026)
 KEY = 'const ANCESTORS = '
 MAX_SIDE = 3200
