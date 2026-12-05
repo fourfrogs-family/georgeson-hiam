@@ -14,7 +14,8 @@ var CONFIG = {
   FOLDER_NAME: 'Family site submissions',
   SHEET_NAME: 'Family site submissions (review)',
   MAX_BYTES: 26 * 1024 * 1024,   // a little above the 25 MB the page allows
-  DAILY_LIMIT: 80,               // submissions per day, a brake on junk
+  DAILY_LIMIT: 150,              // whole site per day: the outer brake on junk
+  SENDER_LIMIT: 15,              // per sender (name + contact) per day, so one person can't use up the day for everyone
   TYPES: {                       // extension -> type saved in Drive
     jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', gif: 'image/gif',
     webp: 'image/webp', heic: 'image/heic', heif: 'image/heif',
@@ -88,10 +89,13 @@ function doPost(e) {
     var props = PropertiesService.getScriptProperties();
     var tz = Session.getScriptTimeZone();
     var now = new Date();
+    var who = senderKey_(name, d.contact);
+    if (!underSenderLimit_(props, now, tz, who)) return reply_({ ok: false, error: 'sender' });
     if (!underDailyLimit_(props, now, tz)) return reply_({ ok: false, error: 'busy' });
 
     var bytes = Utilities.base64Decode(d.data);
     if (bytes.length > CONFIG.MAX_BYTES) return reply_({ ok: false, error: 'size' });
+    if (!looksLike_(bytes, type)) return reply_({ ok: false, error: 'type' });
     var stamp = Utilities.formatDate(now, tz, 'yyyy-MM-dd HHmm');
     var saved = stamp + ' ' + name.replace(/[\\\/:*?"<>|]/g, '_') + ' - ' + fileName;
     var folder = DriveApp.getFolderById(props.getProperty('FOLDER_ID'));
@@ -128,7 +132,9 @@ function saveDate_(d, name) {
   if (!what || !who || (!year && !month)) return reply_({ ok: false, error: 'date' });
   var props = PropertiesService.getScriptProperties();
   var now = new Date();
-  if (!underDailyLimit_(props, now, Session.getScriptTimeZone())) return reply_({ ok: false, error: 'busy' });
+  var tzd = Session.getScriptTimeZone();
+  if (!underSenderLimit_(props, now, tzd, senderKey_(name, d.contact))) return reply_({ ok: false, error: 'sender' });
+  if (!underDailyLimit_(props, now, tzd)) return reply_({ ok: false, error: 'busy' });
 
   var ss = SpreadsheetApp.openById(props.getProperty('SHEET_ID'));
   var sh = ss.getSheetByName('Dates');
@@ -166,6 +172,54 @@ function underDailyLimit_(props, now, tz) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/** One key per sender per day: name and contact, lower-cased, hashed so the key holds no readable details. */
+function senderKey_(name, contact) {
+  var raw = (String(name || '') + '|' + String(contact || '')).toLowerCase().replace(/\s+/g, ' ').trim();
+  var h = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, raw);
+  return h.slice(0, 12).map(function (b) { return ((b + 256) % 256).toString(16); }).join('');
+}
+
+function underSenderLimit_(props, now, tz, who) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var key = 'S_' + Utilities.formatDate(now, tz, 'yyyy-MM-dd') + '_' + who;
+    var n = Number(props.getProperty(key) || 0);
+    if (n >= CONFIG.SENDER_LIMIT) return false;
+    props.setProperty(key, String(n + 1));
+    return true;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** First bytes of the file must match its type (photos, scans, PDFs only). */
+function looksLike_(bytes, type) {
+  var b = bytes.slice(0, 12).map(function (x) { return (x + 256) % 256; });
+  var hex = b.map(function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+  var ascii = String.fromCharCode.apply(null, b);
+  switch (type) {
+    case 'image/jpeg': return hex.indexOf('ffd8ff') === 0;
+    case 'image/png': return hex.indexOf('89504e47') === 0;
+    case 'image/gif': return ascii.indexOf('GIF8') === 0;
+    case 'image/webp': return ascii.indexOf('RIFF') === 0 && ascii.slice(8, 12) === 'WEBP';
+    case 'image/tiff': return hex.indexOf('49492a00') === 0 || hex.indexOf('4d4d002a') === 0;
+    case 'image/bmp': return ascii.indexOf('BM') === 0;
+    case 'application/pdf': return ascii.indexOf('%PDF') === 0;
+    case 'image/heic': case 'image/heif': return ascii.slice(4, 8) === 'ftyp';
+    default: return false;
+  }
+}
+
+/** Run by hand now and then: clears per-sender counters older than today. */
+function clearOldCounters() {
+  var props = PropertiesService.getScriptProperties();
+  var today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  Object.keys(props.getProperties()).forEach(function (k) {
+    if ((k.indexOf('S_') === 0 || k.indexOf('COUNT_') === 0) && k.indexOf(today) < 0) props.deleteProperty(k);
+  });
 }
 
 function whole_(v, min, max) {
