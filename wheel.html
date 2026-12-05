@@ -957,7 +957,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       if (!p || p.private) return [];
       const all = (p.images || []).concat((p.src || []).map(k => SRC[k]).filter(Boolean));
       // date order, oldest first, undated last (doc_order.py)
-      const yr = (im) => { const y = parseInt(im.year, 10); return Number.isFinite(y) ? y : im.gy || 99999; };
+      const yr = (im) => { const s = String(im.year || ''); const y = s.match(/(?<!\d)(\d{4})(?!\d)/); if (!y) return im.gy || 99999; const mo = s.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/i); const d = s.match(/^\s*(\d{1,2})\s+[A-Za-z]/); const m = mo ? 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(mo[1].toLowerCase()) / 3 + 1 : 0; return +y[1] + (m * 32 + (d ? +d[1] : 0)) / 1000; };  // doc_order_dates.py
       const byYear = (a, b) => yr(a) - yr(b);
       return all.filter(im => !im.shared).sort(byYear).concat(all.filter(im => im.shared).sort(byYear));
     }
