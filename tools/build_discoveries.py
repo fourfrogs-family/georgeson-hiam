@@ -922,6 +922,12 @@ def main():
     if dry:
         print('Dry run: nothing written.')
         return
+    # Dates the way people say them (date rules, D1 = A, 5 Dec 2026): full month names, full-year spans.
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from full_month_names import fix as _fm
+    _full = lambda o: json.loads(_fm(json.dumps(o, ensure_ascii=False))[0])
+    people, crossings, stories, moves, subway = (_full(people), _full(crossings), _full(stories),
+                                                 _full(moves), _full(subway))
     body = json.dumps(people, ensure_ascii=False, separators=(',', ':'))
     with open('discoveries-data.js', 'w', encoding='utf8') as f:
         f.write('/* Written by tools/build_discoveries.py from wheel.html. Do not edit by hand. */\n')
