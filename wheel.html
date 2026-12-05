@@ -791,6 +791,32 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       g.value = String(need); g.dispatchEvent(new Event('change', { bubbles: true }));
       selectAncestor(ahn, true);
     }
+    // N17: how many generations are on file behind this person (0 when neither parent is).
+    const ffDeeperMemo = {};
+    function ffDeeperGens(ahn) {
+      if (ahn in ffDeeperMemo) return ffDeeperMemo[ahn];
+      const f = ANCESTORS[2 * ahn], m = ANCESTORS[2 * ahn + 1];
+      return (ffDeeperMemo[ahn] = (f || m) ? 1 + Math.max(f ? ffDeeperGens(2 * ahn) : 0, m ? ffDeeperGens(2 * ahn + 1) : 0) : 0);
+    }
+    // N20: cousins who married put one ancestor on the wheel twice.
+    function ffTwinsOf(ahn) {
+      const p = ANCESTORS[ahn]; if (!p || !p.pid) return [ahn];
+      return Object.keys(ANCESTORS).map(Number).filter((k) => ANCESTORS[k].pid === p.pid).sort((a, b) => a - b);
+    }
+    function ffCousinLine(ahn) {
+      const tw = ffTwinsOf(ahn); if (tw.length < 2) return '';
+      let a = tw[0], b = tw[1], pa = a, pb = b;
+      while (a !== b) { if (a > b) { pa = a; a = Math.floor(a / 2); } else { pb = b; b = Math.floor(b / 2); } }
+      const nm = (k) => { const q = ANCESTORS[k]; return q ? ((q.given && q.surname) ? `${q.given} ${q.surname}` : q.name) : ''; };
+      const x = Math.min(pa, pb), y = Math.max(pa, pb);
+      return (ANCESTORS[x] && ANCESTORS[y] && !ANCESTORS[x].private && !ANCESTORS[y].private) ? `${nm(x)} and ${nm(y)} were distant cousins.` : '';
+    }
+    let ffLit = null;
+    function ffLightTwins(ahn) {
+      const tw = ffTwinsOf(ahn), key = tw.join(',');
+      ffLit = ffLit === key ? null : key;
+      d3.selectAll('path.wedge-path').classed('ff-twin-lit', (w) => !!ffLit && tw.includes(w.ahn));
+    }
     function isOnWheel(ahn) {
       const r = relOf(ahn);
       return r !== null && r <= Math.pow(2, shownGen()) - 1;
@@ -1499,6 +1525,21 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
               .attr('opacity', 0.45);
           }
 
+          // N20: an ancestor who fills two wedges (cousins married) gets a matching mark on both
+          const ffTw = ffTwinsOf(d.ahn);
+          if (ffTw.length > 1 && !p.private) {
+            const tr = d.innerR + 7, tx = tr * Math.sin(d.midAngle), ty = -tr * Math.cos(d.midAngle);
+            const ffSay = `${p.name} is on the wheel twice. ${ffCousinLine(d.ahn)} Tap to light up both.`;
+            const tg = labelG.append('g').attr('class', 'wedge-label ff-twin-mark').attr('data-ahn', d.ahn)
+              .attr('role', 'button').attr('tabindex', 0).attr('aria-label', ffSay).style('cursor', 'pointer')
+              .on('click', (event) => { event.stopPropagation(); ffLightTwins(d.ahn); })
+              .on('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); ffLightTwins(d.ahn); } });
+            tg.append('title').text(ffSay);
+            tg.append('circle').attr('cx', tx).attr('cy', ty).attr('r', 11).attr('fill', 'transparent');
+            tg.append('path').attr('d', `M ${tx} ${ty - 5} L ${tx + 5} ${ty} L ${tx} ${ty + 5} L ${tx - 5} ${ty} Z`)
+              .attr('fill', '#351f38').attr('stroke', '#fff').attr('stroke-width', 1.5);
+          }
+
           // Subtle '+' indicator on Gen 7 outer rim if deeper documented lineage (Gen 8+) exists
           if (d.hasDeeper) {
             const plusR = d.outerR + 8;
@@ -1511,15 +1552,17 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
                 event.stopPropagation();
                 selectAncestor(d.ahn, true);
                 // bring the list of earlier ancestors into view and flash it, so the click visibly does something
-                setTimeout(() => {
+                setTimeout(() => {   // N17: the jump is instant
                   const blk = document.getElementById('deeper-block');
                   if (!blk) return;
-                  blk.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  blk.scrollIntoView({ behavior: 'auto', block: 'start' });
                   blk.style.transition = 'background-color .3s'; blk.style.backgroundColor = '#F3E7C9'; blk.style.borderRadius = '8px';
                   setTimeout(() => { blk.style.backgroundColor = ''; }, 1400);
-                }, 250);
+                }, 0);
               });
-            plusG.append('title').text(`More ancestors behind ${p.private ? 'this person' : p.name}: open the card to see them listed`);
+            const ffMore = ffDeeperGens(d.ahn), ffSay = `${ffMore} more generation${ffMore === 1 ? '' : 's'}, further back than the wheel shows`;
+            plusG.attr('role', 'button').attr('aria-label', ffSay);
+            plusG.append('title').text(ffSay);
             plusG.append('circle').attr('cx', px).attr('cy', py).attr('r', 7).attr('fill', 'transparent');
             plusG.append('text')
               .attr('x', px)
@@ -1529,7 +1572,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
               .attr('fill', '#57605B')
               .attr('font-size', '11px')
               .attr('font-weight', '700')
-              .text('+');
+              .text('+' + (ffMore || ''));   // N17: a count, not a bare +
           }
         }
       });
@@ -2137,6 +2180,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
             </button>` : ''}
           <div class="min-w-0 flex-1">
             <h2 class="font-serif text-2xl font-semibold text-ink leading-snug">${escapeHtml(p.name)}</h2>
+            ${ffCousinLine(ahn) ? `<p class="ff-cousin-line mt-1 text-[14px] text-ink"><span aria-hidden="true" style="color:#351f38">&#9670;</span> ${escapeHtml(ffCousinLine(ahn))}</p>` : ''}
             ${p.otherNames ? `<div class="text-xs text-muted italic mt-0.5">Also recorded as: ${escapeHtml(p.otherNames)}</div>` : ''}
             ${p.lifespan ? `<div class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-parchment border border-hairline text-xs font-medium text-ink tracking-wide">${escapeHtml(p.lifespan)}</div>` : ''}
             ${p.pid ? `<div class="mt-2"><button type="button" onclick="copyPersonLink('${p.pid}', this)" title="Copy a link that opens the wheel on this person" class="text-[11px] text-muted underline hover:text-ink">Copy link to ${escapeHtml((p.given || p.name).split(' ')[0])}</button></div>` : ''}
@@ -3009,7 +3053,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         const mk = (id, txt) => { const b = document.createElement('button'); b.type = 'button'; b.id = id; b.className = 'cty-arr'; b.textContent = txt; return b; };
         const prev = mk('cty-prev', '\u2039'), next = mk('cty-next', 'More \u203A');
         crow.insertBefore(prev, items); crow.appendChild(next);
-        const paint = () => { prev.hidden = items.scrollLeft < 4; next.hidden = items.scrollLeft + items.clientWidth >= items.scrollWidth - 4; items.classList.toggle('more', !next.hidden); };
+        const paint = () => { const s = items.scrollLeft < 4, e = items.scrollLeft + items.clientWidth >= items.scrollWidth - 4; prev.setAttribute('aria-disabled', String(s)); next.setAttribute('aria-disabled', String(e)); items.classList.toggle('more', !e); };   // N11: fade in place, don't vanish
         prev.addEventListener('click', () => items.scrollBy({ left: -items.clientWidth * 0.8 }));
         next.addEventListener('click', () => { const r = items.getBoundingClientRect(), cutOff = [...items.children].find((k) => k.getBoundingClientRect().right > r.right - 30); items.scrollBy({ left: cutOff ? cutOff.getBoundingClientRect().left - r.left : items.clientWidth * 0.8 }); });   // the pill that was cut off becomes the first one
         items.addEventListener('scroll', paint, { passive: true }); window.addEventListener('resize', paint);
@@ -3044,7 +3088,10 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         right.insertBefore(wrap, box.nextSibling);
         const arrow = (d, label, ch) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'arr'; b.title = label; b.setAttribute('aria-label', label); b.innerHTML = ch;
           b.addEventListener('click', () => { const i = gen.selectedIndex + d; if (i < 0 || i >= gen.options.length) return; gen.selectedIndex = i; gen.dispatchEvent(new Event('change', { bubbles: true })); }); return b; };
-        wrap.append(arrow(-1, 'Fewer generations', '&lsaquo;'), gbox, arrow(1, 'More generations', '&rsaquo;'));
+        const fewer = arrow(-1, 'Fewer generations', '&lsaquo;'), more = arrow(1, 'More generations', '&rsaquo;');
+        wrap.append(fewer, gbox, more);
+        const ends = () => { fewer.setAttribute('aria-disabled', String(gen.selectedIndex <= 0)); more.setAttribute('aria-disabled', String(gen.selectedIndex >= gen.options.length - 1)); };   // N11: arrows fade at the end
+        gen.addEventListener('change', ends); ends();
       }
       const panel = document.getElementById('lens-panel'), btn = document.getElementById('lens-btn');
       const open = (on) => { panel.hidden = !on; btn.setAttribute('aria-expanded', String(on)); };
