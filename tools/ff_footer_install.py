@@ -12,7 +12,7 @@ brand:   the brand pages listed in BRAND_PAGES load /ff-footer.js before </body>
 """
 import glob, os, re, sys
 
-BRAND_PAGES = ['how-i-built-this/index.html', 'your-family/index.html', 'family-stories/index.html']
+BRAND_PAGES = ['how-i-built-this/index.html', 'your-family/index.html', 'family-stories/index.html', 'about/index.html', 'silly-gilly/index.html']
 assert os.path.exists('ff-footer.js'), 'copy ff-footer.js to the repo root first'
 mode = sys.argv[1] if len(sys.argv) > 1 else ''
 changed = []
