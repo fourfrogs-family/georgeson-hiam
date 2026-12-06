@@ -2069,7 +2069,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   /* "Who was alive when" and "Names" were cut on 3 Dec (owner): the Wheel's "Could have met" and "Name river" tell the same. */
   var CHARTS = [['age', 'At your age', function (P) { return ageSection(P); }],
     ['cards', 'Branch trading cards', function () { return tradingCards(); }], ['miles', 'Miles travelled', function () { return milesSection(); }],
-    ['river', 'Name river', function (P) { return nameRiver(P); }], ['ladder', 'Generation ladder', function (P) { return ladder(P); }],
+    ['river', 'Name river', function (P) { return nameRiver(P); }],
     ['seasons', 'Birthdays and weddings', function () { return seasons(); }], ['countries', 'Countries', function (P) { return countryBar(P); }]];
   function showChart(keepPlace) {
     toggleAlive(false); if (typeof toggleMiles === 'function') toggleMiles(false);
