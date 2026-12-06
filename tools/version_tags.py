@@ -7,7 +7,7 @@ names; this puts the tags back). Leaves the trading cards chat's cards-trial.htm
     python3 -I tools/version_tags.py --check  # exit 1 if any page's tag is out of date (for the pre-push checks)
 """
 import glob, hashlib, os, re, sys
-FILES = ['brand.css', 'brand.js', 'pictures.js', 'pictures-web.js']
+FILES = ['brand.css', 'brand.js', 'pictures.js', 'pictures-web.js', 'ff-footer.js']
 tag = {f: hashlib.sha1(open(f, 'rb').read()).hexdigest()[:8] for f in FILES if os.path.exists(f)}
 check = '--check' in sys.argv
 stale, changed = [], []
