@@ -58,4 +58,15 @@ elif mode == 'brand':
         save(p, s, n)
 else:
     sys.exit(__doc__)
+# Version tag for sites without tools/version_tags.py (the example family archive, the brand site), so a phone
+# fetches the new footer as soon as the shared file changes. Rerun this script after every change to ff-footer.js.
+import hashlib
+tag = hashlib.sha1(open('ff-footer.js', 'rb').read()).hexdigest()[:8]
+if not os.path.exists('tools/version_tags.py'):
+    pages = BRAND_PAGES if mode == 'brand' else sorted(glob.glob('*.html'))
+    for p in pages:
+        if not os.path.exists(p):
+            continue
+        s = open(p, encoding='utf-8').read()
+        save(p, s, re.sub(r'(src="/?ff-footer\.js)(?:\?v=[0-9a-f]*)?(")', r'\g<1>?v=' + tag + r'\g<2>', s))
 print('changed:', ', '.join(changed) if changed else 'nothing')
