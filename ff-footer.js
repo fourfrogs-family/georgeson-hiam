@@ -20,6 +20,7 @@
     ['Your family', 'https://fourfrogs.family/your-family/'],
     ['How I built this', 'https://fourfrogs.family/how-i-built-this/']
   ];
+  var COMPANY = [['Join the waitlist', 'https://fourfrogs.family/your-family/#waitlist']];   // founder, 6 Dec, 2:56 am
   var CONTACT = [['ribbit@fourfrogs.family', 'mailto:ribbit@fourfrogs.family']];
   if (!archive) CONTACT.push(['Halley Georgeson on LinkedIn', 'https://www.linkedin.com/in/mrshalleyg']);
 
@@ -35,7 +36,7 @@
     '.ffcf{--p:#351f38;--dp:#4a2f4e;--c:#f1e7cf;--l:#cad942;background:var(--p);color:var(--c);border-top:6px solid var(--dp);' +
       'font:400 17px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;text-align:left;margin:40px 0 0;box-sizing:border-box}' +
     '.ffcf *,.ffcf *::before,.ffcf *::after{box-sizing:border-box}' +
-    '.ffcf-in{max-width:1440px;margin:0 auto;padding:64px 96px 40px;display:grid;grid-template-columns:5fr 3fr 3fr;gap:48px;align-items:start}' +
+    '.ffcf-in{max-width:1440px;margin:0 auto;padding:64px 96px 40px;display:grid;grid-template-columns:4fr 3fr 3fr 3fr;gap:48px;align-items:start}' +
     '.ffcf-brand a{display:inline-flex;align-items:center;gap:12px;min-height:44px;color:var(--c);text-decoration:none;' +
       'font:700 19px/1.2 "Grandstander",Georgia,serif;word-spacing:.22em}' +
     '.ffcf-frog{width:52px;height:52px;flex:none}' +
@@ -45,7 +46,7 @@
     '.ffcf li a{display:flex;align-items:center;min-height:44px;color:var(--c);text-decoration:none;font-size:17px;overflow-wrap:anywhere}' +
     '.ffcf a:hover{color:#fff;text-decoration:underline;text-decoration-color:var(--l);text-decoration-thickness:2px;text-underline-offset:5px}' +
     '.ffcf a:focus-visible,.ffcf button:focus-visible{outline:3px solid var(--l)!important;outline-offset:3px!important;border-radius:4px}' +
-    '@media (max-width:1023px){.ffcf-in{grid-template-columns:repeat(2,minmax(0,1fr));padding:56px 48px 40px;gap:40px}.ffcf-brand{grid-column:1/-1}}' +
+    '@media (max-width:1023px){.ffcf-in{grid-template-columns:repeat(3,minmax(0,1fr));padding:56px 48px 40px;gap:40px}.ffcf-brand{grid-column:1/-1}}' +
     '@media (max-width:659px){.ffcf-in{display:block;padding:40px 24px 32px}.ffcf-frog{width:44px;height:44px}' +
       '.ffcf nav{margin-top:28px}.ffcf li a{min-height:52px;border-top:1px solid var(--dp);justify-content:space-between;gap:12px}' +
       '.ffcf li:last-child a{border-bottom:1px solid var(--dp)}' +
@@ -73,6 +74,7 @@
       '<div class="ffcf-brand"><a href="https://fourfrogs.family/">' + FROG + '<span>Made by Four Frogs Family</span></a>' +
       '<p>Made with every generation in mind.</p></div>' +
       '<nav aria-labelledby="' + idp + '-explore"><h2 id="' + idp + '-explore">Explore</h2>' + links(EXPLORE) + '</nav>' +
+      '<nav aria-labelledby="' + idp + '-company"><h2 id="' + idp + '-company">Company</h2>' + links(COMPANY) + '</nav>' +
       '<nav aria-labelledby="' + idp + '-contact"><h2 id="' + idp + '-contact">Contact</h2>' + links(CONTACT) + '</nav>' +
       '</div>';
   }
