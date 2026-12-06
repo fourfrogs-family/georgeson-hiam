@@ -20,7 +20,7 @@
     ['Your family', 'https://fourfrogs.family/your-family/'],
     ['How I built this', 'https://fourfrogs.family/how-i-built-this/']
   ];
-  var COMPANY = [['Join the waitlist', 'https://fourfrogs.family/your-family/#waitlist']];   // founder, 6 Dec, 2:56 am
+  var COMPANY = [['About us', 'https://fourfrogs.family/about/'], ['Join the waitlist', 'https://fourfrogs.family/your-family/#waitlist']];   // waitlist: founder, 6 Dec, 2:56 am; About us: founder directive, 6 Dec, 2:34 pm
   var CONTACT = [['ribbit@fourfrogs.family', 'mailto:ribbit@fourfrogs.family']];
   if (!archive) CONTACT.push(['Halley Georgeson on LinkedIn', 'https://www.linkedin.com/in/mrshalleyg']);
 
