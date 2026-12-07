@@ -499,6 +499,15 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
   /* Controls that fill a clipped frame: the ring sits just inside the edge. */
   html body :is(#zoom-in, #zoom-out, .leaflet-container, .leaflet-control-zoom a, .leaflet-control-attribution a):focus-visible { outline-offset: -4px !important; }
 </style>
+<style id="short-screen-css">
+  /* phones and small tablets: the page scrolls. Map first (about half the screen), then the play bar and the stop card. */
+  @media (max-width: 1023px) {
+    html, html body { height: auto !important; min-height: 100% !important; overflow-y: auto !important; }
+    html body #view-storymap { flex: none !important; overflow: visible !important; }
+    html body #map-stage { flex: none !important; height: 52dvh !important; min-height: 260px !important; }
+    html body #mf-below { flex: none !important; overflow: visible !important; }
+  }
+</style>
 </head>
 <body class="h-screen flex flex-col overflow-hidden">
 
