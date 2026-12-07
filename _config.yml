@@ -4,3 +4,11 @@ exclude:
   - places-trial.html
   - storymap-trial-cardbelow.html
   - storymap-trial-mapfirst.html
+# Held newspaper clippings (Halley's call, 7 Dec 2026, ~1:45 pm PT: off the public site until checked).
+# Removed from the page data; the files stay in the repository so the hold is easy to undo.
+  - P011_Rosenow_obituary_1997_ALMOND_WI.jpg
+  - web/P011_Rosenow_obituary_1997_ALMOND_WI.jpg
+  - P005-P512_Rosenow_county-fair-4H_1949_PORTAGE_CO_WI.jpg
+  - P004-P005_Georgeson-Rosenow_marriage-announcement_1955_APPLETON.jpg
+  - P512_Rosenow-Nowak_wedding_1956_WAUPACA.jpg
+  - P550_Dorfert_obituary_1966_ALMOND_WI.jpg
