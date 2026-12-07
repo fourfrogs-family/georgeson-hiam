@@ -1,0 +1,6 @@
+# Hide unfinished trial pages from public serving (founder prelaunch brief; CTO, 7 Dec 2026, 12:40 pm PT).
+# Kept in the repository: source and history intact, still visible on GitHub. Not access control.
+exclude:
+  - places-trial.html
+  - storymap-trial-cardbelow.html
+  - storymap-trial-mapfirst.html
