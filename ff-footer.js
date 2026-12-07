@@ -24,6 +24,8 @@
     ['Our philosophy', 'https://fourfrogs.family/our-philosophy/'],
     ['How I built this', 'https://fourfrogs.family/how-i-built-this/']
   ];
+  // Inside the example archive, its own link only confuses (persona review, 7 Dec 2026): leave it out there.
+  if (/^\/mustermann-vandersample(\/|$)/.test(location.pathname)) EXPLORE = EXPLORE.filter(function (x) { return x[1].indexOf('/mustermann-vandersample/') < 0; });
   var COMPANY = archive ? [['About us', 'https://fourfrogs.family/about/'], ['Join the waitlist', 'https://fourfrogs.family/your-family/#waitlist'], ['Contact', 'https://fourfrogs.family/contact/'], ['Privacy notice', 'https://fourfrogs.family/privacy/']]   // waitlist: founder, 6 Dec, 2:56 am; About us: founder directive, 6 Dec, 2:34 pm
     : [['Join the waitlist', 'https://fourfrogs.family/your-family/#waitlist'], ['Contact', 'https://fourfrogs.family/contact/'], ['Privacy notice', 'https://fourfrogs.family/privacy/']];
 
