@@ -10,6 +10,8 @@ the Places page. "Back to the story" (or "Places" again) returns to the story pi
 Data comes from the Places trial page (places-trial.html), which is already built without living people.
 Run from the repo root, after tools/storymap/card_below.py:
     python3 -I tools/storymap/places_hotspots.py storymap-trial-cardbelow.html
+Live (founder, 6 Dec 2026, 4:22 pm: option B goes live): pass the live Places page as the second argument:
+    python3 -I tools/storymap/places_hotspots.py storymap.html places.html
 Safe to run twice (it replaces its own block).
 """
 import json
@@ -17,7 +19,8 @@ import re
 import sys
 
 PAGE = sys.argv[1]
-src = open('places-trial.html', encoding='utf-8').read()
+PLACES_PAGE = sys.argv[2] if len(sys.argv) > 2 else 'places-trial.html'
+src = open(PLACES_PAGE, encoding='utf-8').read()
 P = json.loads(re.search(r'const PLACES = (\{.*?\});\n', src).group(1))
 
 rows = []
@@ -79,7 +82,7 @@ CSS = r'''<style id="ph-css">
 JS = r'''<script id="ph-js">
 (function () {
   const PH = __DATA__;
-  const TOP = 5, PAGE = 'places-trial.html';
+  const TOP = 5, PAGE = '__PLACES_PAGE__';
   const COL = { georgeson: '#3B5B8C', rosenow: '#7A3E5C', hiam: '#2E5E4E', berg: '#8C5A2B' };
   const NAME = { georgeson: 'Georgeson', rosenow: 'Rosenow', hiam: 'Hiam', berg: 'Berg' };
   const esc = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -161,7 +164,7 @@ JS = r'''<script id="ph-js">
 s = open(PAGE, encoding='utf-8').read()
 s = re.sub(r'<style id="ph-css">.*?</style>\n', '', s, flags=re.S)
 s = re.sub(r'<script id="ph-js">.*?</script>\n', '', s, flags=re.S)
-block = CSS + JS.replace('__DATA__', json.dumps(rows, ensure_ascii=False, separators=(',', ':')))
+block = CSS + JS.replace('__PLACES_PAGE__', PLACES_PAGE).replace('__DATA__', json.dumps(rows, ensure_ascii=False, separators=(',', ':')))
 assert s.count('</body>') == 1
 s = s.replace('</body>', block + '</body>')
 open(PAGE, 'w', encoding='utf-8').write(s)
