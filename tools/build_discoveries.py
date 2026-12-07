@@ -879,6 +879,10 @@ def main():
             unit = (m_.get('unit') or '')
             if re.search(r'to check|Possible', unit):
                 continue
+            # A war named only because a lineage-society application is cited, or only in a story's title, is a lead to
+            # follow, not service (Numbers audit on Clint's site, 7 Dec 2026: two people 'served' in a war that began after they died).
+            if re.search(r'cited in an? [^)]*application|from a story title', unit + ' ' + (m_.get('conflict') or ''), re.I):
+                continue
             mil.append([m_.get('conflict') or '', 0 if re.search(r'Draft registration', unit) else 1])
         if mil:
             p['mil'] = mil
