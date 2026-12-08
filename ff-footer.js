@@ -140,6 +140,15 @@
     document.head.appendChild(st);
     h.classList.add('ffsh'); document.documentElement.classList.add('ffsh-on');
     function fit() {
+      // Short windows (phones on their side, 200% zoom): the bar would take too much of the screen, so it scrolls normally.
+      var on = window.innerHeight >= 500;
+      h.classList.toggle('ffsh', on); document.documentElement.classList.toggle('ffsh-on', on);
+      if (!on) { h.style.top = ''; h.style.minHeight = ''; return; }
+      // Home and Bigger text are positioned inside the header on some pages: keep the bar tall enough to hold them.
+      h.style.minHeight = '';
+      var hb = h.getBoundingClientRect().bottom, low = hb;
+      [].forEach.call(h.querySelectorAll('.site-home,.ff-textsize'), function (x) { var b = x.getBoundingClientRect(); if (b.height) low = Math.max(low, b.bottom + 6); });
+      if (low > hb + 1) h.style.minHeight = Math.ceil(h.getBoundingClientRect().height + (low - hb)) + 'px';
       var hr = h.getBoundingClientRect(), home = h.querySelector('.site-home');
       var rowTop = nav.getBoundingClientRect().top; if (home) rowTop = Math.min(rowTop, home.getBoundingClientRect().top);
       var hide = Math.max(0, Math.round(rowTop - hr.top - 6)); if (hide < 12) hide = 0;
