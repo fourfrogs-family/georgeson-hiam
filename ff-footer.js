@@ -39,19 +39,19 @@
       'font:400 17px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;text-align:left;margin:12px 0 0;box-sizing:border-box}' +
     'footer.ffcf{padding:0;margin:12px 0 0}.ffcf-sheet footer.ffcf{margin:0}' +
     '.ffcf *,.ffcf *::before,.ffcf *::after{box-sizing:border-box}' +
-    '.ffcf-in{max-width:1440px;margin:0 auto;padding:24px 48px 20px;display:grid;grid-template-columns:4fr 3fr 3fr;gap:32px;align-items:start}' +
+    '.ffcf-in{max-width:1440px;margin:0 auto;padding:24px 48px 20px;display:grid;grid-template-columns:4fr 6fr;gap:32px;align-items:start}' +
     '.ffcf-brand a{display:inline-flex;align-items:center;gap:12px;min-height:44px;color:var(--c);text-decoration:none;' +
       'font:700 19px/1.2 "Grandstander",Georgia,serif;word-spacing:.22em}' +
     '.ffcf-frog{width:40px;height:40px;flex:none}' +
     '.ffcf-brand p{margin:4px 0 0;font-size:15px;line-height:1.55;color:var(--c)}' +
-    '.ffcf h2{margin:0 0 4px;font:600 15px/1.4 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}' +
+    '.ffcf nav ul{display:grid;grid-template-columns:repeat(2,max-content);column-gap:48px}' +
     '.ffcf ul{list-style:none;margin:0;padding:0}' +
     '.ffcf li a{display:flex;align-items:center;min-height:44px;color:var(--c);text-decoration:none;font-size:17px;overflow-wrap:anywhere}' +
     '.ffcf a:hover{color:#fff;text-decoration:underline;text-decoration-color:var(--l);text-decoration-thickness:2px;text-underline-offset:5px}' +
     '.ffcf a:focus-visible,.ffcf button:focus-visible{outline:3px solid var(--l)!important;outline-offset:3px!important;border-radius:4px}' +
-    '@media (max-width:1023px){.ffcf-in{grid-template-columns:repeat(2,minmax(0,1fr));padding:24px 32px 20px;gap:24px}.ffcf-brand{grid-column:1/-1}}' +
+    '@media (max-width:1023px){.ffcf-in{grid-template-columns:1fr;padding:24px 32px 20px;gap:16px}}' +
     '@media (max-width:659px){.ffcf-in{display:block;padding:20px 16px 16px}.ffcf-frog{width:36px;height:36px}' +
-      '.ffcf nav{margin-top:12px}.ffcf li a{min-height:44px;border-top:1px solid var(--dp);justify-content:space-between;gap:12px}' +
+      '.ffcf nav{margin-top:12px}.ffcf nav ul{display:block}.ffcf li a{min-height:44px;border-top:1px solid var(--dp);justify-content:space-between;gap:12px}' +
       '.ffcf li:last-child a{border-bottom:1px solid var(--dp)}' +
       '.ffcf li a::after{content:"";flex:none;width:9px;height:9px;border-right:2px solid var(--c);border-top:2px solid var(--c);transform:rotate(45deg);margin-right:6px}' +
       '.ffcf li a:focus-visible{outline-offset:-3px!important}}' +
@@ -76,8 +76,7 @@
     return '<div class="ffcf-in">' +
       '<div class="ffcf-brand"><a href="https://fourfrogs.family/">' + FROG + '<span>Four Frogs Family</span></a>' +   // not "Made by": the tagline below already says Made (founder, 7 Dec 2026, 2:02 pm)
       '<p>Made with every generation in mind.</p></div>' +
-      (EXPLORE.length ? '<nav aria-labelledby="' + idp + '-explore"><h2 id="' + idp + '-explore">Explore</h2>' + links(EXPLORE) + '</nav>' : '') +   // no empty Explore heading inside the example archive
-      '<nav aria-labelledby="' + idp + '-company"><h2 id="' + idp + '-company">Company</h2>' + links(COMPANY) + '</nav>' +
+      '<nav aria-label="Site links">' + links(EXPLORE.concat(COMPANY)) + '</nav>' +   // one group, no Explore/Company headings (founder, 8 Dec 2026: "they can all hang out together")
       '</div>';
   }
   function addCSS() {
