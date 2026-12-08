@@ -124,6 +124,31 @@
     }
     bar.addEventListener('click', function () { box ? close() : open(); });
   }
-  function start() { addCSS(); if (fullScreen) sheet(); else scrolling(); }
+  // Archive pages: the row with the section menu and Home stays on screen while you scroll (founder, 7 Dec 2026, 4:26 pm).
+  // Only that row stays: anything above it in the header (the branch pills, moved up on phones) scrolls away.
+  function stickyMenu() {
+    var h = document.querySelector('header.top'), nav = h && h.querySelector('nav.site-nav');
+    if (!h || !nav) return;
+    var st = document.createElement('style'); st.id = 'ffsh-css';
+    st.textContent = 'header.top.ffsh{position:sticky;z-index:45}' +
+      '@media (max-width:899px){header.top.ffsh>.lead,header.top.ffsh>.bar{order:-5!important}}' +   // these scroll away; Home and the menu stay
+
+      'html.ffsh-on{scroll-padding-top:calc(var(--ffh,0px) + 8px)}' +
+      'html.ffsh-on .crown,html.ffsh-on .pp-bar,html.ffsh-on #x-stage,html.ffsh-on .ystrip{top:var(--ffh,0px)!important}' +
+      'html.ffsh-on .lanehead{top:calc(var(--ffh,0px) + 92px)!important}' +
+      'html.ffsh-on #x-left,html.ffsh-on #x-side{top:calc(var(--ffh,0px) + 12px)!important}';
+    document.head.appendChild(st);
+    h.classList.add('ffsh'); document.documentElement.classList.add('ffsh-on');
+    function fit() {
+      var hr = h.getBoundingClientRect(), home = h.querySelector('.site-home');
+      var rowTop = nav.getBoundingClientRect().top; if (home) rowTop = Math.min(rowTop, home.getBoundingClientRect().top);
+      var hide = Math.max(0, Math.round(rowTop - hr.top - 6)); if (hide < 12) hide = 0;
+      h.style.top = (-hide) + 'px';
+      document.documentElement.style.setProperty('--ffh', Math.round(hr.height - hide) + 'px');
+    }
+    fit(); window.addEventListener('resize', fit);
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(h);
+  }
+  function start() { addCSS(); if (fullScreen) sheet(); else { scrolling(); if (archive) stickyMenu(); } }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
