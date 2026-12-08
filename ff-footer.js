@@ -17,12 +17,10 @@
   var fullScreen = /^(wheel|storymap)/.test(page);
 
   var EXPLORE = archive ? [
-    ['See an example family archive', 'https://fourfrogs.family/mustermann-vandersample/'],
-    ['How I built this', 'https://fourfrogs.family/how-i-built-this/']   // 'Your family' removed: it led to the waitlist page under a misleading label (Marketing Bible audit, founder GO 7 Dec 12:10 pm)
+    ['See an example family archive', 'https://fourfrogs.family/mustermann-vandersample/']   // 'How I built this' removed (founder, 7 Dec 2026, 4:28 pm); 'Your family' removed: it led to the waitlist page under a misleading label (Marketing Bible audit, founder GO 7 Dec 12:10 pm)
   ] : [   // brand pages, waitlist announcement (founder brief, 7 Dec 2026, 11:25 am): no demo links
     ['About us', 'https://fourfrogs.family/about/'],
-    ['Our philosophy', 'https://fourfrogs.family/our-philosophy/'],
-    ['How I built this', 'https://fourfrogs.family/how-i-built-this/']
+    ['Our philosophy', 'https://fourfrogs.family/our-philosophy/']   // 'How I built this' removed (founder, 7 Dec 2026, 4:28 pm)
   ];
   // Inside the example archive, its own link only confuses (persona review, 7 Dec 2026): leave it out there.
   if (/^\/mustermann-vandersample(\/|$)/.test(location.pathname)) EXPLORE = EXPLORE.filter(function (x) { return x[1].indexOf('/mustermann-vandersample/') < 0; });
@@ -79,7 +77,7 @@
     return '<div class="ffcf-in">' +
       '<div class="ffcf-brand"><a href="https://fourfrogs.family/">' + FROG + '<span>Four Frogs Family</span></a>' +   // not "Made by": the tagline below already says Made (founder, 7 Dec 2026, 2:02 pm)
       '<p>Made with every generation in mind.</p></div>' +
-      '<nav aria-labelledby="' + idp + '-explore"><h2 id="' + idp + '-explore">Explore</h2>' + links(EXPLORE) + '</nav>' +
+      (EXPLORE.length ? '<nav aria-labelledby="' + idp + '-explore"><h2 id="' + idp + '-explore">Explore</h2>' + links(EXPLORE) + '</nav>' : '') +   // no empty Explore heading inside the example archive
       '<nav aria-labelledby="' + idp + '-company"><h2 id="' + idp + '-company">Company</h2>' + links(COMPANY) + '</nav>' +
       '</div>';
   }
