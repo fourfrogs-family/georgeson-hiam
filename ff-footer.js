@@ -5,7 +5,7 @@
    How a page uses it:  <script src="ff-footer.js" data-variant="archive" defer></script>
      data-variant="archive"  family and customer archives.
      (no attribute)          brand pages.
-   Contact is its own page (/contact/), linked under Company, not a footer column (founder, 7 Dec 2026, 2:03 pm).
+   Contact is its own page (/contact/), linked under Company, not a footer column (founder, 7 Dec 2026, 2:03 pm). Label "Help & Contact" (founder, 11 Dec 2026).
    Scrolling pages: the footer replaces an existing footer band (footer.band / .ff-band) or goes at the end of the page.
    Full-screen pages (wheel*, storymap*): a 52 px "Site info" bar under the app opens the footer in a bottom sheet (§5a).
    No copyright row until CAF confirms the legal entity (§8a); no planned link until its page is live (§3). */
@@ -23,8 +23,8 @@
   ];
   // Inside the example archive, its own link only confuses (persona review, 7 Dec 2026): leave it out there.
   if (/^\/mustermann-vandersample(\/|$)/.test(location.pathname)) EXPLORE = EXPLORE.filter(function (x) { return x[1].indexOf('/mustermann-vandersample/') < 0; });
-  var COMPANY = archive ? [['Join the waitlist', 'https://fourfrogs.family/your-family/#waitlist'], ['Contact', 'https://fourfrogs.family/contact/'], ['Privacy notice', 'https://fourfrogs.family/privacy/']]   // waitlist: founder, 6 Dec, 2:56 am; About us removed (founder, 7 Dec 2026, 8:20 pm: page taken off the site)
-    : [['Join the waitlist', 'https://fourfrogs.family/your-family/#waitlist'], ['Contact', 'https://fourfrogs.family/contact/'], ['Privacy notice', 'https://fourfrogs.family/privacy/']];
+  var COMPANY = archive ? [['Join the waitlist', 'https://fourfrogs.family/your-family/#waitlist'], ['Help & Contact', 'https://fourfrogs.family/contact/'], ['Privacy notice', 'https://fourfrogs.family/privacy/']]   // waitlist: founder, 6 Dec, 2:56 am; About us removed (founder, 7 Dec 2026, 8:20 pm: page taken off the site)
+    : [['Join the waitlist', 'https://fourfrogs.family/your-family/#waitlist'], ['Help & Contact', 'https://fourfrogs.family/contact/'], ['Privacy notice', 'https://fourfrogs.family/privacy/']];
 
   var FROG = '<svg class="ffcf-frog" viewBox="0 0 64 64" aria-hidden="true" focusable="false">' +
     '<ellipse cx="32" cy="40" rx="24" ry="17" fill="#cad942"/><circle cx="19" cy="22" r="9" fill="#cad942"/>' +
