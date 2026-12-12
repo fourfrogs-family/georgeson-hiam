@@ -336,7 +336,10 @@
       var rowTop = nav.getBoundingClientRect().top; if (home) rowTop = Math.min(rowTop, home.getBoundingClientRect().top);
       var hide = Math.max(0, Math.round(rowTop - hr.top - 6)); if (hide < 12) hide = 0;
       h.style.top = (-hide) + 'px';
-      document.documentElement.style.setProperty('--ffh', Math.round(hr.height - hide) + 'px');
+      // --ffh is used inside the page, which Bigger text zooms (html zoom 1.25), while these sizes are measured on screen:
+      // divide by that zoom so the sticky bars sit right under the menu, with no gap (06 L-37a, 12 Dec 2026).
+      var z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+      document.documentElement.style.setProperty('--ffh', Math.round((hr.height - hide) / z) + 'px');
     }
     fit(); window.addEventListener('resize', fit);
     if (window.ResizeObserver) new ResizeObserver(fit).observe(h);
