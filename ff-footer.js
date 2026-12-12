@@ -8,13 +8,37 @@
    Contact is its own page (/contact/), linked under Company, not a footer column (founder, 7 Dec 2026, 2:03 pm). Label "Help & Contact" (founder, 11 Dec 2026).
    Scrolling pages: the footer replaces an existing footer band (footer.band / .ff-band) or goes at the end of the page.
    Full-screen pages (wheel*, storymap*): a 52 px "Site info" bar under the app opens the footer in a bottom sheet (§5a).
-   No copyright row until CAF confirms the legal entity (§8a); no planned link until its page is live (§3). */
+   No copyright row until CAF confirms the legal entity (§8a); no planned link until its page is live (§3).
+   Settings (founder pick, 11 Dec 2026, 2:58 pm: "Working settings, every page"): a Settings button in the footer links
+   opens one panel on every page and archive: text size, less motion, and language (English for now). Choices are kept
+   only in this browser (localStorage ff-bigger-text, ff-less-motion) and are never sent anywhere. */
 (function () {
   if (window.__ffFooter) return; window.__ffFooter = 1;
   var me = document.currentScript;
   var archive = !!(me && me.getAttribute('data-variant') === 'archive');
   var page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   var fullScreen = /^(wheel|storymap)/.test(page);
+
+  // Settings are applied first, before anything else draws or animates.
+  var BIG = 'ff-bigger-text', CALM = 'ff-less-motion';
+  function pref(k) { try { return localStorage.getItem(k) === '1'; } catch (e) { return false; } }
+  function setPref(k, on) { try { localStorage.setItem(k, on ? '1' : '0'); } catch (e) {} }
+  var root = document.documentElement;
+  if (!archive) root.classList.add('ffb');
+  if (pref(BIG)) root.classList.add('ff-big');
+  var mm = window.matchMedia;
+  function calm(on) {
+    root.classList.toggle('ff-calm', on);
+    // Less motion also answers "yes" to every prefers-reduced-motion check, so maps and pages that already honour
+    // the system setting (fly-to, tours, carousels) calm down too.
+    if (!mm) return;
+    window.matchMedia = on ? function (q) {
+      var r = mm.call(window, q);
+      if (!/prefers-reduced-motion\s*:\s*reduce/.test(q)) return r;
+      try { return Object.create(r, { matches: { value: true } }); } catch (e) { return r; }
+    } : mm;
+  }
+  if (pref(CALM)) calm(true);
 
   var EXPLORE = archive ? [
     ['See an example family archive', 'https://fourfrogs.family/mustermann-vandersample/']   // 'How I built this' removed (founder, 7 Dec 2026, 4:28 pm); 'Your family' removed: it led to the waitlist page under a misleading label (Marketing Bible audit, founder GO 7 Dec 12:10 pm)
@@ -67,16 +91,51 @@
     '.ffcf-close{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:8px 16px 0 auto;padding:0 16px;' +
       'border:1px solid #8a6a8d;border-radius:999px;background:transparent;color:#f1e7cf;font:600 15px/1 Inter,system-ui,sans-serif;cursor:pointer}' +
     '.ffcf-top{display:flex;justify-content:flex-end;padding:8px 8px 0}' +
-    '@media (prefers-reduced-motion:reduce){.ffcf *,.ffcf-sheet{transition:none!important;animation:none!important}}';
+    '@media (prefers-reduced-motion:reduce){.ffcf *,.ffcf-sheet{transition:none!important;animation:none!important}}' +
+    /* Settings */
+    /* Bigger text: archives zoom the whole page in their own brand.css; brand pages zoom everything but the top bar,
+       which would not fit a small phone at 125%. */
+    'html.ff-big:not(.ffb) .ffst{zoom:.8}html.ffb.ff-big body>:not(header):not(dialog):not(script):not(style){zoom:1.25}html.ffb.ff-big main :is(svg,img,video,iframe){max-width:100%;min-width:0}' +
+    'html.ff-calm *,html.ff-calm *::before,html.ff-calm *::after{animation-duration:0s!important;animation-iteration-count:1!important;' +
+      'transition-duration:0s!important;transition-delay:0s!important;scroll-behavior:auto!important}' +
+    '.ffcf-set{display:flex;align-items:center;width:100%;min-height:44px;padding:0;border:0;background:none;color:var(--c);' +
+      'font:inherit;font-size:17px;text-align:left;cursor:pointer}' +
+    '.ffcf-set:hover{color:#fff;text-decoration:underline;text-decoration-color:var(--l);text-decoration-thickness:2px;text-underline-offset:5px}' +
+    '@media (max-width:659px){.ffcf li .ffcf-set{border-top:1px solid var(--dp);justify-content:space-between;gap:12px}' +
+      '.ffcf li:last-child .ffcf-set{border-bottom:1px solid var(--dp)}' +
+      '.ffcf li .ffcf-set::after{content:"";flex:none;width:9px;height:9px;border-right:2px solid var(--c);border-top:2px solid var(--c);transform:rotate(45deg);margin-right:6px}}' +
+    '.ffst{width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:0;border:0;border-radius:14px;' +
+      'background:#fbf6ea;color:#2a1a2c;box-shadow:0 12px 40px rgba(0,0,0,.35);font:400 16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}' +
+    '.ffst::backdrop{background:rgba(26,22,27,.55)}' +
+    '.ffst *{box-sizing:border-box}' +
+    '.ffst-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 4px 18px}' +
+    '.ffst h2{margin:0;font:700 20px/1.2 "Grandstander",Georgia,serif;color:#351f38}' +
+    '.ffst-x{min-width:44px;min-height:44px;padding:0 12px;border:1px solid #c9b9cb;border-radius:999px;background:#fff;color:#351f38;font:600 15px/1 Inter,system-ui,sans-serif;cursor:pointer}' +
+    '.ffst fieldset{margin:0;padding:8px 18px 10px;border:0;border-top:1px solid #e6dcc6}' +
+    '.ffst legend{float:left;width:100%;padding:0;margin:0 0 6px;font-weight:700;font-size:16px;color:#351f38}' +
+    '.ffst-seg{clear:both;display:flex;gap:6px}' +
+    '.ffst-seg label{flex:1;position:relative}' +
+    '.ffst-seg input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}' +
+    '.ffst-seg span{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 10px;border:1px solid #c9b9cb;border-radius:10px;' +
+      'background:#fff;color:#351f38;font-size:16px;font-weight:600;text-align:center}' +
+    '.ffst-seg input:checked+span{background:#351f38;border-color:#351f38;color:#fff}' +
+    '.ffst-seg input:focus-visible+span{outline:3px solid #6b4a6f;outline-offset:2px}' +
+    '.ffst-seg input:disabled+span{color:#6d6170;background:#f3eee3;cursor:not-allowed}' +
+    '.ffst p{clear:both;margin:6px 0 0;font-size:15px;color:#4a3d4c}' +
+    '.ffst-ft{padding:8px 18px 14px;border-top:1px solid #e6dcc6}' +
+    '.ffst-ft p{margin:0}' +
+    '.ffst a{color:#351f38;text-decoration:underline;text-underline-offset:.3em}' +
+    '.ffst :focus-visible{outline:3px solid #6b4a6f;outline-offset:2px}';
 
   function links(items) {
     return '<ul>' + items.map(function (x) { return '<li><a href="' + x[1] + '">' + x[0] + '</a></li>'; }).join('') + '</ul>';
   }
+  var SETBTN = '<li><button type="button" class="ffcf-set" aria-haspopup="dialog">Settings</button></li>';
   function footerHTML(idp) {
     return '<div class="ffcf-in">' +
       '<div class="ffcf-brand"><a href="https://fourfrogs.family/">' + FROG + '<span>Four Frogs Family</span></a>' +   // not "Made by": the tagline below already says Made (founder, 7 Dec 2026, 2:02 pm)
       '<p>Made with every generation in mind.</p></div>' +
-      '<nav aria-label="Site links">' + links(EXPLORE.concat(COMPANY)) + '</nav>' +   // one group, no Explore/Company headings (founder, 8 Dec 2026: "they can all hang out together")
+      '<nav aria-label="Site links">' + links(EXPLORE.concat(COMPANY)).replace('</ul>', SETBTN + '</ul>') + '</nav>' +   // one group, no Explore/Company headings (founder, 8 Dec 2026: "they can all hang out together")
       '</div>';
   }
   function addCSS() {
@@ -122,6 +181,45 @@
     }
     bar.addEventListener('click', function () { box ? close() : open(); });
   }
+  // The Settings panel: one native modal dialog (it keeps focus inside and closes on Escape by itself).
+  var dlg;
+  function seg(name, items) {
+    return '<div class="ffst-seg">' + items.map(function (x) {
+      return '<label><input type="radio" name="' + name + '" value="' + x[0] + '"' + (x[2] ? ' checked' : '') + (x[3] ? ' disabled' : '') +
+        '><span>' + x[1] + '</span></label>';
+    }).join('') + '</div>';
+  }
+  function settings() {
+    if (dlg) dlg.remove();
+    var big = root.classList.contains('ff-big'), still = root.classList.contains('ff-calm');
+    dlg = document.createElement('dialog'); dlg.className = 'ffst'; dlg.setAttribute('aria-labelledby', 'ffst-h');
+    dlg.innerHTML = '<div class="ffst-hd"><h2 id="ffst-h">Settings</h2><button type="button" class="ffst-x">Close</button></div>' +
+      '<fieldset><legend>Text size</legend>' + seg('ffst-size', [['0', 'Normal', !big], ['1', 'Bigger', big]]) + '</fieldset>' +
+      '<fieldset><legend>Motion</legend>' + seg('ffst-motion', [['0', 'Normal', !still], ['1', 'Less motion', still]]) +
+        '<p>Stops moving pictures, slides and map flights.</p></fieldset>' +
+      '<fieldset><legend>Language</legend>' + seg('ffst-lang', [['en', 'English', true]]) +
+        '<p>More languages are coming. A person will check each one before it goes live.</p></fieldset>' +
+      '<div class="ffst-ft"><p>Kept only in this browser. Nothing is sent to us. <a href="https://fourfrogs.family/privacy/#h-visit">Privacy notice</a></p></div>';
+    document.body.appendChild(dlg);
+    dlg.querySelector('.ffst-x').addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });   // a click on the dimmed backdrop
+    dlg.addEventListener('close', function () { dlg.remove(); dlg = null; });
+    dlg.addEventListener('change', function (e) {
+      var t = e.target, on = t.value === '1';
+      if (t.name === 'ffst-size') {
+        var tb = document.querySelector('.ff-textsize');   // archives: the Bigger text button beside Home keeps its own label in step
+        if (tb && root.classList.contains('ff-big') !== on) tb.click();
+        else { setPref(BIG, on); root.classList.toggle('ff-big', on); window.dispatchEvent(new Event('resize')); }
+      } else if (t.name === 'ffst-motion') { setPref(CALM, on); calm(on); }
+    });
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+    var c = dlg.querySelector('input:checked'); if (c) c.focus();
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.ffcf-set'); if (!b) return;
+    var sh = document.querySelector('.ffcf-sheet .ffcf-close'); if (sh && sh.contains(b) === false && b.closest('.ffcf-sheet')) sh.click();
+    settings();
+  });
   // Archive pages: the row with the section menu and Home stays on screen while you scroll (founder, 7 Dec 2026, 4:26 pm).
   // Only that row stays: anything above it in the header (the branch pills, moved up on phones) scrolls away.
   function stickyMenu() {
