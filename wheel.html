@@ -339,6 +339,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     #chart-container { padding-bottom: 112px; }
   }
 </style>
+<script src="family-lines-data.js?v=671c07ca"></script><script src="family-lines.js?v=671c07ca"></script>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden bg-parchment text-ink">
 
@@ -1604,6 +1605,8 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
 
         // 1b. Several family lines picked together
         if (state.multiFilter.size && getGen(d.ahn) >= 3 && !state.multiFilter.has(d.branch)) dimmed = true;
+        // 1c. Family lines picked in the row: people off them are dimmed (12 Dec 2026)
+        if (window.FFLines && getGen(d.ahn) >= 3 && !FFLines.keep(d.person && !d.person.private ? [d.person.pid] : [], String(d.branch || '').toLowerCase())) dimmed = true;
 
         // 2. Search filter dimming
         if (hasSearch && !state.searchMatches.has(d.ahn)) {
@@ -1633,6 +1636,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
           if (!p || !state.countrySel.has(p.country || 'Unknown')) dimmed = true;
         }
         if (state.multiFilter.size && getGen(ahn) >= 3 && !state.multiFilter.has(getBranchForSlot(ahn))) dimmed = true;
+        if (window.FFLines && getGen(ahn) >= 3 && !FFLines.keep(ANCESTORS[ahn] && !ANCESTORS[ahn].private ? [ANCESTORS[ahn].pid] : [], String(getBranchForSlot(ahn) || '').toLowerCase())) dimmed = true;
         if (hasSearch && !state.searchMatches.has(ahn)) dimmed = true;
         if (lineageSet && !lineageSet.has(ahn)) dimmed = true;
 
@@ -3255,6 +3259,34 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
   }
   new MutationObserver(attach).observe(document.documentElement, { childList: true, subtree: true });
   if (document.readyState !== 'loading') attach(); else document.addEventListener('DOMContentLoaded', attach);
+})();
+</script>
+<script id="fl-wheel">
+// Family lines (12 Dec 2026): the same row as the StoryMap, after Colour by / Depth; people off the picked lines are dimmed
+(function () {
+  if (!window.FFLines) return;
+  const Q0 = location.search;
+  const cap = (b) => Object.keys(BRANCH_ROOT).find((k) => k.toLowerCase() === b);
+  const shownBranches = () => (state.multiFilter.size ? [...state.multiFilter] : (branchOfRoot() ? [branchOfRoot()] : [])).map((k) => k.toLowerCase());
+  function start() {
+    if (typeof BRANCH_ROOT === 'undefined' || !document.querySelector('#wh-bar .tlb-row > .tlb-right')) return setTimeout(start, 150);
+    const q = new URLSearchParams(Q0);
+    if (!q.has('branch') && !q.has('branches') && !q.has('person') && !q.has('p')) {
+      const sb = FFLines.branches().map(cap).filter(Boolean);
+      if (sb.length === 1) centreWheelOn(BRANCH_ROOT[sb[0]], false);
+      else if (sb.length > 1 && sb.length < Object.keys(BRANCH_ROOT).length) { state.multiFilter = new Set(sb); centreWheelOn(1, false, true); applyVisualStates(); }
+    }
+    const _legend = renderLegend;
+    renderLegend = function () { const r = _legend.apply(this, arguments); try { FFLines.sync(shownBranches()); } catch (e) {} return r; };
+    FFLines.mount({ after: document.querySelector('#wh-bar .tlb-row > .tlb-right'), branches: shownBranches, onChange: () => applyVisualStates() });
+    // on a phone the bar folds behind "Search and filters": the lines stay out, under that button
+    const mq = window.matchMedia('(max-width: 640px)');
+    const place = () => { const box = document.getElementById('ff-lines'), tr = document.getElementById('wh-toggle-row'), a = document.querySelector('#wh-bar .tlb-row > .tlb-right');
+      if (!box) return; if (mq.matches && tr) { if (box.parentElement !== tr) tr.appendChild(box); } else if (a && box.previousElementSibling !== a) a.after(box); };
+    mq.addEventListener('change', place); place();
+    applyVisualStates();
+  }
+  if (document.readyState === 'complete') setTimeout(start, 300); else window.addEventListener('load', () => setTimeout(start, 300));
 })();
 </script>
 </body>
