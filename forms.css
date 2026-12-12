@@ -113,3 +113,23 @@ select { width:100%; min-height:44px; padding:8px 10px; border:1.5px solid var(-
   .steps { margin:0; padding-left:22px; font-size:15px; }
   .steps li + li { margin-top:4px; }
   @media (forced-colors: active) { .kind:has(input:checked) { outline:3px solid Highlight; } .num { border:1px solid CanvasText; } }
+/* Choose from the family tree (round 2, 12 Dec 2026): tap instead of type */
+.who-row { display:flex; gap:8px; align-items:stretch; }
+.who-row input { flex:1 1 12em; min-width:0; }
+.who-row .btn { flex:none; }
+@media (max-width:560px) { .who-row { flex-wrap:wrap; } .who-row .btn { flex:1 1 100%; } }
+.tree-pick { margin:8px 0 0; padding:10px 12px; border:1.5px solid var(--purple); border-radius:10px; background:#fff; }
+.tp-head { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.tp-head h3 { margin:0; font:600 16px/1.3 Inter,sans-serif; }
+.tp-close { min-height:44px; padding:6px 14px; }
+.tp-branches { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px; }
+@media (max-width:480px) { .tp-side { padding:6px 10px; } }
+.tp-side { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:6px 12px; border:1.5px solid var(--line); border-radius:999px; background:#fff; color:var(--ink); font:600 15px/1.2 Inter,sans-serif; cursor:pointer; }
+.tp-side[aria-pressed="true"] { border-color:var(--purple); background:var(--purple); color:#fff; }
+.tp-gen { border-top:1px solid var(--hair); }
+.tp-gen summary { min-height:44px; display:flex; align-items:center; cursor:pointer; font:600 15px/1.3 Inter,sans-serif; }
+.tp-gen ul { list-style:none; margin:0 0 8px; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(min(14em,100%),1fr)); gap:4px; }
+.tp-gen button { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; width:100%; min-height:44px; padding:6px 10px; border:1px solid var(--hair); border-radius:8px; background:#fff; color:var(--ink); text-align:left; font:600 15px/1.3 Inter,sans-serif; cursor:pointer; }
+.tp-gen button:hover, .tp-gen button:focus-visible { border-color:var(--purple); background:#F7F2F7; }
+.tp-gen button small { font-weight:400; color:var(--muted); font-size:14px; }
+.tp-gen button .tp-on { color:var(--tresample, #3E7B5A); font-weight:600; }
