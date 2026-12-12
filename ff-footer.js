@@ -24,7 +24,8 @@
   function pref(k) { try { return localStorage.getItem(k) === '1'; } catch (e) { return false; } }
   function setPref(k, on) { try { localStorage.setItem(k, on ? '1' : '0'); } catch (e) {} }
   var root = document.documentElement;
-  if (!archive) root.classList.add('ffb');
+  // Brand pages zoom for Bigger text, except pages built on a fixed stage (Silly Gilly), which already scale themselves.
+  if (!archive && !/^\/silly-gilly\//.test(location.pathname)) root.classList.add('ffb');
   if (pref(BIG)) root.classList.add('ff-big');
   var mm = window.matchMedia;
   function calm(on) {
@@ -38,6 +39,20 @@
       try { return Object.create(r, { matches: { value: true } }); } catch (e) { return r; }
     } : mm;
   }
+  // Maps: CSS can't stop Leaflet's flights, so with Less motion on every move jumps straight to its place instead.
+  function calmMaps() {
+    var L = window.L, P = L && L.Map && L.Map.prototype; if (!P || P.__ffCalm) return; P.__ffCalm = 1;
+    function wrap(name, at) {
+      var f = P[name]; if (!f) return;
+      P[name] = function () {
+        var a = [].slice.call(arguments);
+        if (root.classList.contains('ff-calm')) { a[at] = L.extend({}, a[at], { animate: false }); if (name === 'flyTo') return P.setView.call(this, a[0], a[1], a[2]); if (name === 'flyToBounds') return P.fitBounds.call(this, a[0], a[1]); }
+        return f.apply(this, a);
+      };
+    }
+    wrap('setView', 2); wrap('flyTo', 2); wrap('flyToBounds', 1); wrap('fitBounds', 1); wrap('panTo', 1); wrap('panBy', 1); wrap('setZoom', 1);
+  }
+  calmMaps(); window.addEventListener('load', calmMaps);
   if (pref(CALM)) calm(true);
 
   var EXPLORE = archive ? [
