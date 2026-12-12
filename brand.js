@@ -101,6 +101,13 @@
       window.dispatchEvent(new Event("resize"));
     });
     home.insertAdjacentElement("afterend", b);
+    // Brand pass (7 Dec 2026): on a computer the button sits beside Home at Home's own height, whatever sits above
+    // the header (the brand bar), so it is never covered.
+    function align() {
+      b.style.top = "";
+      if (getComputedStyle(b).position === "absolute" && b.offsetParent === home.offsetParent) b.style.top = home.offsetTop + "px";
+    }
+    align(); window.addEventListener("resize", align); window.addEventListener("load", align);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", add); else add();
 })();
