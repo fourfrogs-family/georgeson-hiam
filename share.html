@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="description" content="Send a family photo or document to the Family Ancestry Archive. Nothing is shown on the site until it has been reviewed." />
 <link rel="stylesheet" href="fonts/fonts.css" />
-<link rel="stylesheet" href="forms.css?v=20261212b" />
+<link rel="stylesheet" href="forms.css?v=20261212c" />
 <meta http-equiv="Content-Security-Policy" content="connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'" />
 <style>
   :root { --ink:#2a1a2c; --muted:#4a4250; --hair:#e4dccf; --parch:#f8f5ee; --parch2:#F2EEE6; --georgeson:#3B5B8C; --rosenow:#7A3E5C; --hiam:#2E5E4E; --berg:#8C5A2B; --bad:#9B2C2C; }
@@ -128,13 +128,22 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       <!-- 1. Who -->
       <fieldset class="q" id="q-who">
         <legend><span class="num" aria-hidden="true"></span>Who is it about?</legend>
-        <span class="hint" id="who-hint">Type a name and pick the person from the list. Add everyone it's about. Leave it empty if you're not sure.</span>
+        <span class="hint" id="who-hint">Search by name, or choose from the family tree. Add everyone it's about. Leave it empty if you're not sure.</span>
         <ul class="chips" id="chips" aria-label="People it's about"></ul>
         <p class="note" id="pnote" role="status" hidden></p>
         <label class="ff-sr-only" for="who">Add a person</label>
-        <input type="search" id="who" maxlength="120" autocomplete="off" placeholder="Start typing a name" role="combobox" aria-expanded="false" aria-describedby="who-hint" aria-controls="sugg" aria-autocomplete="list" enterkeyhint="done" />
+        <div class="who-row">
+          <input type="search" id="who" maxlength="120" autocomplete="off" placeholder="Search by name" role="combobox" aria-expanded="false" aria-describedby="who-hint" aria-controls="sugg" aria-autocomplete="list" enterkeyhint="done" />
+          <button type="button" class="btn" id="tree-open" aria-expanded="false" aria-controls="tree-pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5v4M12 11.5 5 16.5M12 11.5l7 5"/></svg>Choose from the family tree</button>
+        </div>
         <span class="ff-sr-only" id="who-live" role="status" aria-live="polite"></span>
         <ul class="sugg" id="sugg" aria-label="Matching people" hidden></ul>
+        <div class="tree-pick" id="tree-pick" role="region" aria-labelledby="tree-pick-h" hidden>
+          <div class="tp-head"><h3 id="tree-pick-h">Choose from the family tree</h3><button type="button" class="btn tp-close" id="tree-close">Close</button></div>
+          <p class="hint" style="margin:0 0 6px">Pick a side of the family, then tap the person.</p>
+          <div class="tp-branches" id="tp-branches" role="group" aria-label="Side of the family"></div>
+          <div id="tp-list"></div>
+        </div>
         <p class="note priv" id="living-note" hidden>Someone you picked is <b>living</b>. Anything about living people is seen only by family members who are signed in, and the person can ask for it to be hidden at any time.</p>
       </fieldset>
 
@@ -264,6 +273,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     <div class="actions">
       <a class="btn go" id="done-back" href="wheel.html">Back to the family tree</a>
       <button type="button" class="btn" id="again">Share something else</button>
+      <button type="button" class="btn" id="again-new">Choose someone else</button>
     </div>
   </section>
 </main>
@@ -308,7 +318,10 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     });
     var living = picked.some(function (it) { return it.p && isLiving(it.p); });
     $('living-note').hidden = !living;
-    if (living) $('living').checked = true;
+    // A person the tree knows may be living keeps that protection: the box is ticked and locked while they are picked.
+    var lv = $('living');
+    if (living) { lv.checked = true; lv.disabled = true; lv.setAttribute('data-auto', '1'); }
+    else if (lv.getAttribute('data-auto')) { lv.disabled = false; lv.checked = false; lv.removeAttribute('data-auto'); }
     syncPrivacy(); syncBack();
   }
   function add(p, name) {
@@ -350,6 +363,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   who.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') { e.preventDefault(); var first = sugg.querySelector('button'); if (!sugg.hidden && first) first.click(); }
     else if (e.key === 'ArrowDown' && !sugg.hidden) { e.preventDefault(); var f = sugg.querySelector('button'); if (f) f.focus(); }
+    else if (e.key === 'ArrowDown' && !who.value.trim()) { e.preventDefault(); openTree(); }
     else if (e.key === 'Escape') { sugg.hidden = true; who.setAttribute('aria-expanded', 'false'); }
   });
   function listKeys(list, input) {
@@ -357,10 +371,59 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       var bs = Array.prototype.slice.call(list.querySelectorAll('button')), i = bs.indexOf(document.activeElement);
       if (e.key === 'ArrowDown' && i < bs.length - 1) { e.preventDefault(); bs[i + 1].focus(); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); (i > 0 ? bs[i - 1] : input).focus(); }
-      else if (e.key === 'Escape') { list.hidden = true; input.focus(); }
+      else if (e.key === 'Escape') { list.hidden = true; input.setAttribute('aria-expanded', 'false'); input.focus(); }
     });
   }
   listKeys(sugg, who);
+
+  // ---- Choose from the family tree: the Wheel's people by side of the family and by generation, one tap each.
+  // (The same rings the Wheel draws; the Family tree's own list view groups them the same way.)
+  var GEN = ['', 'Home generation', 'Parents', 'Grandparents', 'Great-grandparents'];
+  function genLabel(g) { return GEN[g] || (g - 3) + '× great-grandparents'; }
+  var tp = $('tree-pick'), tpOpen = $('tree-open'), tpSide = '';
+  function drawTreeBranches() {
+    var box = $('tp-branches'); box.textContent = '';
+    var sides = [];
+    PEOPLE.forEach(function (p) { if (sides.indexOf(p[3]) < 0) sides.push(p[3]); });
+    var ORDER = Object.keys(BRANCH);   // the site's own branch order; anything else last
+    sides.sort(function (a, b) { var x = ORDER.indexOf(a), y = ORDER.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
+    if (!tpSide) tpSide = sides[0];
+    sides.forEach(function (sd) {
+      var b = el('button', 'tp-side'); b.type = 'button'; b.setAttribute('aria-pressed', String(sd === tpSide));
+      var d = el('i', 'dot'); d.style.setProperty('--c', 'var(--' + (BRANCH[sd] ? sd : 'all') + ')'); b.appendChild(d);
+      b.appendChild(document.createTextNode((BRANCH[sd] || 'Others').replace(/ branch$/, '')));
+      b.addEventListener('click', function () { tpSide = sd; drawTreeBranches(); drawTreeList(); });
+      box.appendChild(b);
+    });
+  }
+  function drawTreeList() {
+    var box = $('tp-list'); box.textContent = '';
+    var gens = {};
+    PEOPLE.forEach(function (p) { if (p[3] === tpSide) (gens[p[5]] = gens[p[5]] || []).push(p); });
+    Object.keys(gens).map(Number).sort(function (a, b) { return a - b; }).forEach(function (g, gi) {
+      var det = el('details', 'tp-gen'); if (gi < 2) det.open = true;
+      var sm = el('summary', null, genLabel(g) + ' (' + gens[g].length + ')'); det.appendChild(sm);
+      var ul = el('ul');
+      gens[g].slice().sort(function (a, b) { return (parseInt(a[2], 10) || 9999) - (parseInt(b[2], 10) || 9999); }).forEach(function (p) {
+        var li = el('li'), b = el('button'); b.type = 'button';
+        var on = picked.some(function (it) { return it.p === p; });
+        b.appendChild(el('span', 'tp-n', p[1])); if (p[2]) b.appendChild(el('small', null, p[2]));
+        if (on) { b.setAttribute('aria-pressed', 'true'); b.appendChild(el('small', 'tp-on', 'Added')); }
+        b.addEventListener('click', function () { add(p); closeTree(); });
+        li.appendChild(b); ul.appendChild(li);
+      });
+      det.appendChild(ul); box.appendChild(det);
+    });
+  }
+  function openTree() {
+    sugg.hidden = true; who.setAttribute('aria-expanded', 'false');
+    drawTreeBranches(); drawTreeList(); tp.hidden = false; tpOpen.setAttribute('aria-expanded', 'true');
+    var first = $('tp-branches').querySelector('[aria-pressed="true"]'); if (first) first.focus();
+  }
+  function closeTree() { tp.hidden = true; tpOpen.setAttribute('aria-expanded', 'false'); tpOpen.focus(); }
+  tpOpen.addEventListener('click', function () { if (tp.hidden) openTree(); else closeTree(); });
+  $('tree-close').addEventListener('click', closeTree);
+  tp.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); closeTree(); } });
 
   // Arriving from a person's page: share.html?person=Name (or a wheel id such as P101).
   // Only people on the public wheel are matched. Anything else gets the same plain note, so the page never
@@ -571,6 +634,8 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       $('done-1').textContent = 'It is looked at first. Nothing appears on the site until it has been added.';
       $('done-3').textContent = 'If there is a question, the email or phone you gave is the only way you will be contacted.';
     }
+    $('again').textContent = picked.length === 1 ? 'Share something else about ' + picked[0].name : 'Share something else';
+    $('again-new').hidden = !picked.length;
     $('formwrap').hidden = true; $('done').hidden = false; window.scrollTo(0, 0); $('done').focus({ preventScroll: true });
   }
 
@@ -675,6 +740,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     $('mine').checked = false;   // name and contact stay, so a second photo is quicker
     $('done').hidden = true; $('formwrap').hidden = false; window.scrollTo(0, 0); $('who').focus({ preventScroll: true });
   });
+  $('again-new').addEventListener('click', function () { picked = []; drawChips(); $('again').click(); });
 
   // share.html?kind=memory or ?kind=fix starts on that choice (links from Family Mysteries).
   try { var k0 = new URLSearchParams(location.search).get('kind'); var r0 = DET[k0] && document.querySelector('input[name=kind][value=' + k0 + ']'); if (r0) r0.checked = true; } catch (e) {}
