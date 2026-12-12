@@ -128,7 +128,7 @@ select { width:100%; min-height:44px; padding:8px 10px; border:1.5px solid var(-
 .tp-side[aria-pressed="true"] { border-color:var(--purple); background:var(--purple); color:#fff; }
 .tp-gen { border-top:1px solid var(--hair); }
 .tp-gen summary { min-height:44px; display:flex; align-items:center; cursor:pointer; font:600 15px/1.3 Inter,sans-serif; }
-.tp-gen ul { list-style:none; margin:0 0 8px; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(14em,1fr)); gap:4px; }
+.tp-gen ul { list-style:none; margin:0 0 8px; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(min(14em,100%),1fr)); gap:4px; }
 .tp-gen button { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 8px; width:100%; min-height:44px; padding:6px 10px; border:1px solid var(--hair); border-radius:8px; background:#fff; color:var(--ink); text-align:left; font:600 15px/1.3 Inter,sans-serif; cursor:pointer; }
 .tp-gen button:hover, .tp-gen button:focus-visible { border-color:var(--purple); background:#F7F2F7; }
 .tp-gen button small { font-weight:400; color:var(--muted); font-size:14px; }
