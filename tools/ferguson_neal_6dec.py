@@ -43,7 +43,7 @@ MARG = ['Margaret Catherine Ferguson', 'P053']
 NEAL = ['Nelson S. Neal', '']
 
 NEW = [
-    dict(f='P053_Hoisington-Neal_marriage-notice_1897_HERMOSA.jpg', id='1Ex9RCAEDIGmBjPCnP33Qa1eSBBzshPp6',
+    dict(f='img-5hzymnkktv.jpg', id='1Ex9RCAEDIGmBjPCnP33Qa1eSBBzshPp6',
          title='Margaret marries again, 1896',
          caption='At 62, the widowed Margaret Hoisington married N. S. Neal, 75, at Hermosa on Christmas Eve 1896. '
                  'The paper joked that he had captured a wife and an office in three months.',
@@ -52,7 +52,7 @@ NEW = [
          sx='Source: ' + RCJ + ', 5 January 1897, p. 1 (Newspapers.com)', type='Vital/Church Record',
          kd='5 January 1897', y=1897, hh='Keystone Notes', hk='Newspaper · 1897 · Hermosa, South Dakota',
          pp=[MARG, NEAL], hb=[0.0, 0.05, 1.0, 0.32], w=['hermosa'], storymap=True),
-    dict(f='P053_Neal_death-report_1900_RAPID_CITY.jpg', id='1tc1bwz-eWCExD1nZXAoZvUBddqBywHK_',
+    dict(f='img-uui69vkuve.jpg', id='1tc1bwz-eWCExD1nZXAoZvUBddqBywHK_',
          title='N. S. Neal dies, 1900',
          caption="Margaret's second husband, N. S. Neal, died at Etta Mine in December 1900. The paper remembered him "
                  "as an eyewitness to the robbery that ended with the lynching of the highwayman Lame Johnny.",
@@ -61,7 +61,7 @@ NEW = [
          sx='Source: ' + RCJ + ', 28 December 1900, p. 1 (Newspapers.com)', type='Obituary',
          kd='28 December 1900', y=1900, hh='N. S. Neal Dead', hk='Newspaper · 1900',
          pp=[MARG, NEAL], hb=[0.0, 0.0, 1.0, 0.27], storymap=False),   # no place ID: Wheel only
-    dict(f='P053_Neal_final-proof-notice_1902_RAPID_CITY.jpg', id='10fq3nd16bpjRKYo_5GvhJKzE3l-ZN37a',
+    dict(f='img-h729u8nbqy.jpg', id='10fq3nd16bpjRKYo_5GvhJKzE3l-ZN37a',
          title='Margaret proves up the homestead, 1902',
          caption='Widowed a second time, Margaret proved up the Neal homestead herself in 1902, with four neighbours '
                  'from Spokane, South Dakota, as witnesses.',

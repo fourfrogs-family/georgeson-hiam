@@ -25,22 +25,22 @@ ELLA = ['Ella M. Hoisington Bobier', '']
 
 # file name -> (printed headline shown as the viewer title, or None to use the display title; people in the record)
 NEW = {
-    'P053_Neal_alive-report_1901_CUSTER.jpg': (None, [NEAL, MARG]),
-    'P053_Neal_death-report_1901_BISMUTH.jpg': ('No Mistake this Time', [NEAL, MARG]),
-    'P053_Hoisington-Neal_marriage-license_1896_CUSTER.jpg': (None, [NEAL, MARG]),
-    'P052-P053_Hoisington_son-injured_1883_BATTLE_CREEK.jpg': (None, [ISAAC, MARG]),
-    'P052_Hoisington_sawmill_1884_BATTLE_CREEK.jpg': (None, [ISAAC]),
-    'P052_Hoisington_bridge-lumber_1885_CUSTER.jpg': (None, [ISAAC]),
-    'P052_Hoisington_sawmill-road-petition_1887_CUSTER.jpg': (None, [ISAAC]),
-    'P052-P053_Hoisington-bridge_1889_CUSTER.jpg': (None, [ISAAC, MARG]),
-    'P052-P053_Hoisington-sons_road-bills_1890_CUSTER.jpg': (None, [ISAAC, MARG]),
-    'P052-P053_Hoisington_final-homestead-entry_1893_RAPID_CITY.jpg': ('Land Office', [MARG, ISAAC]),
-    'P052-P053_Albert-Hoisington_foreclosure_1893_CUSTER.jpg': ('Foreclosure Notice', [ALBERT, ISAAC, MARG]),
-    'P052-P053_Hoisington_land-patent_1894_RAPID_CITY.jpg': ('Land Office', [MARG, ISAAC]),
-    'P052-P053_Ella-Hoisington-Bobier_marriage_1884_BATTLE_RIVER.jpg': ('Battle River Items', [ELLA, ISAAC, MARG]),
-    'P052-P053_Ella-Bobier_probate-notice_1902_CUSTER.jpg': ('Notice of Application for Probate of Will', [ELLA, ISAAC, MARG]),
+    'img-uruhjj5vrn.jpg': (None, [NEAL, MARG]),
+    'img-trphnjddyn.jpg': ('No Mistake this Time', [NEAL, MARG]),
+    'img-7gve7rm4pk.jpg': (None, [NEAL, MARG]),
+    'img-uznth69stz.jpg': (None, [ISAAC, MARG]),
+    'img-qvbrzsacrq.jpg': (None, [ISAAC]),
+    'img-uew7in4nfn.jpg': (None, [ISAAC]),
+    'img-8psea9zybe.jpg': (None, [ISAAC]),
+    'img-vfjrngs3ud.jpg': (None, [ISAAC, MARG]),
+    'img-uvdkda9cnw.jpg': (None, [ISAAC, MARG]),
+    'img-skwts5fsqr.jpg': ('Land Office', [MARG, ISAAC]),
+    'img-3q4ggw3jx3.jpg': ('Foreclosure Notice', [ALBERT, ISAAC, MARG]),
+    'img-f7iz5ybz3t.jpg': ('Land Office', [MARG, ISAAC]),
+    'img-6zzsvpf4z8.jpg': ('Battle River Items', [ELLA, ISAAC, MARG]),
+    'img-iet2yfamue.jpg': ('Notice of Application for Probate of Will', [ELLA, ISAAC, MARG]),
 }
-REFRESH = 'P053_Neal_death-report_1900_RAPID_CITY.jpg'   # row 632: corrected title and caption (4:25 am)
+REFRESH = 'img-uui69vkuve.jpg'   # row 632: corrected title and caption (4:25 am)
 NEVER = 'P052-P053_Ella-Hoisington_marriage-license_1893_RAPID_CITY.jpg'   # row 641: not our family, not public
 
 
