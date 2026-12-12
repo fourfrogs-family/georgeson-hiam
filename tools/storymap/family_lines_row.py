@@ -20,11 +20,11 @@ CSS = r'''<style id="famlines-css">
   #ff-lines .fl-toggle[aria-expanded="true"] .fl-sum { display: none; }
   #ff-lines .fl-toggle svg { width: 14px; height: 14px; transition: transform .15s; }
   #ff-lines .fl-toggle[aria-expanded="false"] svg { transform: rotate(-90deg); }
-  #ff-lines #fl-chips { display: flex; align-items: center; gap: 6px; flex: 1 1 auto; min-width: 0; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: thin; padding: 2px 2px 2px 0; }
+  #ff-lines #fl-chips { display: flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: thin; padding: 2px 2px 2px 0; }
   #ff-lines #fl-chips[hidden] { display: none; }
   #ff-lines #fl-chips > * { flex: none; }
   #ff-lines .fl-chip { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid #e4dccf; background: #fff; color: #2a1a2c; font: 500 14px Inter, system-ui, sans-serif; cursor: pointer; box-shadow: inset 4px 0 0 var(--fl-c, #2a1a2c); white-space: nowrap; }
-  #ff-lines .fl-chip.fl-all { box-shadow: none; }
+  #ff-lines .fl-chip.fl-clear { flex: none; padding: 0 8px; box-shadow: none; background: none; border-color: transparent; text-decoration: underline; text-underline-offset: .3em; }
   #ff-lines .fl-chip[aria-pressed="true"] { background: var(--fl-c, #2a1a2c); border-color: var(--fl-c, #2a1a2c); color: var(--fl-on, #fff); font-weight: 600; box-shadow: none; }
   #ff-lines .fl-chip:focus-visible, #ff-lines .fl-toggle:focus-visible { outline: 3px solid #2a1a2c; outline-offset: 2px; }
   #ff-lines .fl-fam { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; font: 600 12px Inter, system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #4a4250; }
@@ -113,16 +113,16 @@ JS = r'''<script id="famlines-js">
     const chev = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
     let h = `<button type="button" class="fl-toggle" aria-expanded="${!hide}" aria-controls="fl-chips" title="${hide ? 'Show' : 'Hide'} the family lines">${chev}Family lines<span class="fl-sum">· ${esc(summary(p))}</span></button>`;
     h += `<div id="fl-chips" role="group" aria-label="Family lines"${hide ? ' hidden' : ''}>`;
-    h += `<button type="button" class="fl-chip fl-all" data-k="" aria-pressed="${!p.length}">All lines</button>`;
     f.forEach((b) => {
       const tints = lineTintsFor(b), meta = BRANCH_META[b];
-      if (many) h += `<span class="fl-fam" aria-hidden="true"><i style="background:${meta.color}"></i>${esc(famName(b))}</span>`;
       real(b).forEach((x) => {
         const k = b + '|' + x.key, on = p.includes(k), c = tints[x.key] || meta.color;
         h += `<button type="button" class="fl-chip" data-k="${esc(k)}" aria-pressed="${on}" style="--fl-c:${c};--fl-on:${readableOn(c)}" aria-label="${esc(x.label)} line, ${esc(famName(b))} branch">${esc(x.label)}</button>`;
       });
     });
+    // no "All lines" chip and no family names (Halley, 12 Dec: the header pills already say which families): a Clear button shows only once a line is picked
     h += '</div>';
+    if (p.length) h += `<button type="button" class="fl-chip fl-clear" data-k="" aria-label="Clear the picked lines and show all lines">Clear</button>`;
     box.innerHTML = h;
     const ch = box.querySelector('#fl-chips');
     const edges = () => { ch.classList.toggle('fl-more-l', ch.scrollLeft > 2); ch.classList.toggle('fl-more-r', ch.scrollLeft + ch.clientWidth < ch.scrollWidth - 2); };
@@ -145,7 +145,7 @@ JS = r'''<script id="famlines-js">
     const total = fams().reduce((n, b) => n + real(b).length, 0);
     if (p.length >= total) p = [];
     apply(p);
-    render(k);
+    render(k || (box.querySelector('.fl-chip') || {}).dataset?.k);
   }
   // put the row in its spot: on the map between the map styles and Places; on the Timeline first in its bar
   function mount() {
