@@ -4732,7 +4732,9 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
       const soon = document.getElementById('share-soon');
       const tpl = (window.SHARE_FORM && window.SHARE_FORM.url) || '';
       if (tpl) {
-        go.href = tpl.replace(/\{branch\}/g, encodeURIComponent(ctx.branch || '')).replace(/\{line\}/g, encodeURIComponent(ctx.line || '')).replace(/\{person\}/g, encodeURIComponent(ctx.person || ''));
+        go.href = tpl.replace(/\{branch\}/g, encodeURIComponent(ctx.branch || '')).replace(/\{line\}/g, encodeURIComponent(ctx.line || '')).replace(/\{person\}/g, encodeURIComponent(ctx.pid || ctx.person || ''));
+        // Straight to the form in this tab (the form has its own Back link); the dialog stays only for when no form is set.
+        location.href = go.href; return;
         go.style.display = 'inline-block'; soon.style.display = 'none';
       } else { go.style.display = 'none'; soon.style.display = 'inline'; }
       document.getElementById('share-modal').style.display = 'flex';
