@@ -67,7 +67,7 @@ TX_1955 = ("Mr. and Mrs. Walter Rosenow, Almond, announce the marriage of their 
 
 # file, drive id, title, caption, citation, source line, type, date key, year, heading, top line, people, box, cards, StoryMap
 NEW = [
-    dict(f='P005-P512_Rosenow_county-fair-4H_1949_PORTAGE_CO_WI.jpg', id='17MfIX8yhGHmTzqK-s8F_kSCA1sEf6t02',
+    dict(f='img-gwmeijh2jt.jpg', id='17MfIX8yhGHmTzqK-s8F_kSCA1sEf6t02',
          title='Portage County fair results, 1949',
          caption='At the 1949 county fair Marian, 17, placed third with her yearling Guernsey and her little sister '
                  'Irene, 12, third with a yearling Holstein, both for the Lucky Clover 4-H club.',
@@ -77,7 +77,7 @@ NEW = [
          kd='6 September 1949', y=1949, hh='Portage County fair results', hk='Newspaper · 1949 · Portage County, Wisconsin',
          pp=[MARIAN, IRENE], hb=[0.01, 0.095, 0.98, 0.23], cards=['5'],
          sm=dict(b=['rosenow'], lk=['rosenow|Rosenow'], w=['almond'], n=['Marian Rosenow'], l='rosenow')),
-    dict(f='P004-P005_Georgeson-Rosenow_marriage-announcement_1955_APPLETON.jpg', id='1AegDcaiZKPFHbhT5UemLoT7HbOEimNNF',
+    dict(f='img-sw5im2vi5a.jpg', id='1AegDcaiZKPFHbhT5UemLoT7HbOEimNNF',
          title='Marriage announcement, Donald Georgeson and Marian Rosenow',
          caption='Walter and Jenny announced that Marian had married Donald Georgeson in a brief double-ring ceremony '
                  'in Appleton, with her sister Irene as an attendant.',
@@ -88,7 +88,7 @@ NEW = [
          tx=TX_1955, cards=['4', '5'],
          sm=dict(b=['georgeson', 'rosenow'], lk=['georgeson|Georgeson', 'rosenow|Rosenow'], w=['waupaca'],
                  n=['Donald Dean Georgeson', 'Marian Rosenow'], l='georgeson rosenow')),
-    dict(f='P512_Rosenow-Nowak_wedding_1956_WAUPACA.jpg', id='1Pw5YkzfpYhxyHNe6Vy6fct7QwH1WMe8R',
+    dict(f='img-s89hjj9png.jpg', id='1Pw5YkzfpYhxyHNe6Vy6fct7QwH1WMe8R',
          title='Wedding report, Irene Rosenow and Arnold Nowak',
          caption='Irene married at Immanuel Evangelical Lutheran in Waupaca, with her sister Marian as matron of '
                  'honor in pink brocade.',
@@ -97,7 +97,7 @@ NEW = [
          kd='1 June 1956', y=1956, hh='Irene Rosenow and Arnold Nowak', hk='Newspaper · 1956 · Waupaca, Wisconsin',
          pp=[IRENE, MARIAN], hb=[0.02, 0.165, 0.96, 0.23], cards=['5'],
          sm=dict(b=['rosenow'], lk=['rosenow|Rosenow'], w=['almond'], n=['Marian Rosenow'], l='rosenow')),
-    dict(f='P550_Dorfert_obituary_1966_ALMOND_WI.jpg', id='1MH4Koux4xH4eEx9QF0IpJK4nOFOJ9JUp',
+    dict(f='img-rvydkwyagb.jpg', id='1MH4Koux4xH4eEx9QF0IpJK4nOFOJ9JUp',
          title='Obituary, George O. Dorfert',
          caption="Jenny's stepfather George fought for Germany in France, Russia and Belgium, then spent 22 years at "
                  "International Harvester in Chicago before farming near Almond.",
