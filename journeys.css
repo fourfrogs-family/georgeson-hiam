@@ -1,0 +1,129 @@
+/* Family journey maps: the migrations globe laid flat (Design, 8 Dec 2026). Built from the design preview by mkcss.py; everything sits under .jmap so the archive's own styles are untouched. */
+.jmap{--purple:#351f38;--deep:#4a2f4e;--lav:#8a6a8d;--lime:#cad942;--green:#688243;--mustard:#d9982b;--orange:#c65c44;--cream:#f8f5ee;--ribbon:#f1e7cf;--ink:#1a161b;--soft:#3e3744;--line:#e2d9cb}
+.jmap a:focus-visible,.jmap button:focus-visible,.jmap select:focus-visible,.jmap svg:focus-visible{outline:3px solid var(--purple);outline-offset:3px}
+/* Focus ring purple on light backgrounds (mustard was 2.28:1 on cream; 06, 11 Dec 2026); mustard kept over the purple map, header and footer. */
+.jmap .j-mapbox :focus-visible{outline-color:var(--mustard)}
+.jmap #map:focus:not(:focus-visible){outline:none}
+.jmap .sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.jmap{max-width:1180px;margin:0 auto;padding:8px max(2vw,12px) 20px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.85fr);gap:16px;align-items:start}
+.jmap .j-stage{position:sticky;top:8px;display:flex;gap:8px;align-items:stretch}
+.jmap .j-mapbox{position:relative;flex:1 1 auto;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--purple)}
+.jmap #map{display:block;width:100%;height:min(72vh,620px);max-height:none;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.jmap #map[data-zoom="off"]{cursor:default}
+.jmap #map:active{cursor:grabbing}
+.jmap .j-sea{fill:var(--purple)}
+.jmap .j-land{fill:var(--green);stroke:#556b36;stroke-width:.6;vector-effect:non-scaling-stroke}
+.jmap .j-landbg{fill:var(--green)}
+.jmap .j-hills{fill:#7c9553;stroke:none}
+.jmap .j-water{fill:none;stroke:var(--purple);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.jmap .j-road{fill:none;stroke:#e9e2c8;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.85;vector-effect:non-scaling-stroke}
+.jmap .j-rail{fill:none;stroke:#3f5228;stroke-width:2;stroke-dasharray:1 4;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.jmap .j-route path{fill:none;stroke:#b79fba;stroke-width:1.6;stroke-linecap:round;opacity:.8;vector-effect:non-scaling-stroke}
+.jmap .j-route path.guess{stroke-dasharray:1.5 5}
+.jmap .j-route.on path{stroke:var(--lime);stroke-width:3.4;opacity:1}
+.jmap .j-route.on.ghost path{stroke-width:2;opacity:.45;stroke-dasharray:2 5}
+.jmap .j-trail-case{fill:none;stroke:var(--purple);stroke-width:6.4;stroke-linecap:round;stroke-linejoin:round}
+.jmap .j-trail{fill:none;stroke:var(--lime);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.jmap .j-pin .j-dot{fill:var(--mustard);stroke:var(--ribbon);stroke-width:1.8}
+.jmap .j-pin.on .j-dot{fill:var(--lime);stroke:var(--purple)}
+.jmap .j-pin.here .j-dot{fill:var(--orange);stroke:var(--ribbon)}
+.jmap .j-pins{pointer-events:none}
+.jmap .j-car{pointer-events:none}
+.jmap .j-town{fill:var(--ribbon);stroke:var(--purple);stroke-width:1.4}
+.jmap .j-lab{font:600 13px Inter,system-ui,sans-serif;fill:var(--purple);paint-order:stroke;stroke:var(--ribbon);stroke-width:4px;stroke-linejoin:round}
+.jmap .j-lab.state{font:700 13px Inter,system-ui,sans-serif;letter-spacing:.3em;fill:#fff;stroke:#3f5228;stroke-width:3px}
+.jmap .j-lab.sea{font:italic 600 15px "Playfair Display",Georgia,serif;fill:#cbb7ce;stroke:none;letter-spacing:.06em}
+.jmap .j-lab.sea.sm{font-size:13px}
+.jmap .j-lab.water{font:italic 600 13px Inter,system-ui,sans-serif;fill:var(--ribbon);stroke:var(--purple);stroke-width:3px}
+.jmap .j-lab.hills{font:italic 700 15px "Playfair Display",Georgia,serif;fill:#f1e7cf;stroke:#556b36;stroke-width:3px}
+.jmap #year{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:2;margin:0;padding:2px 12px;border-radius:999px;background:var(--cream);border:2px solid var(--purple);color:var(--purple);font:700 18px/1.4 "Grandstander",system-ui,sans-serif;font-variant-numeric:tabular-nums;pointer-events:none}
+.jmap #year[hidden]{display:none}
+.jmap .j-key{margin:0;padding:6px 10px;list-style:none;border-top:1px solid var(--line);background:var(--cream);font:600 13px/1.5 Inter,system-ui,sans-serif;color:var(--purple);display:flex;flex-wrap:wrap;gap:2px 16px}
+.jmap .j-key li{display:flex;align-items:center;gap:8px}
+.jmap .j-key svg{flex:none}
+.jmap .j-ctl{flex:none;align-self:flex-start;display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:999px;background:rgba(248,245,238,.94);border:1px solid var(--line)}
+.jmap .j-ctl button{width:44px;height:44px;border-radius:50%;border:2px solid var(--purple);background:var(--cream);color:var(--purple);display:grid;place-items:center;cursor:pointer;padding:0;font:700 24px/1 Inter,system-ui,sans-serif}
+.jmap .j-ctl button:hover{background:#fff}
+.jmap .j-ctl button[aria-disabled="true"]{opacity:.4;cursor:default}
+.jmap .j-ctl button[hidden]{display:none}
+.jmap #pause svg{width:18px;height:18px;fill:currentColor}
+.jmap #pause .ic-pause{display:none}
+.jmap #pause[data-paused="no"] .ic-pause{display:block}
+.jmap #pause[data-paused="no"] .ic-play{display:none}
+.jmap #reset svg,.jmap #replay svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.jmap .j-ctl #surprise{background:var(--lime)}
+.jmap #surprise svg{width:22px;height:22px;fill:#fff;stroke:currentColor;stroke-width:1.8}
+.jmap #surprise .j-dot{fill:var(--purple);stroke:none}
+.jmap .j-side{display:grid;gap:10px}
+.jmap .j-filt{display:flex;align-items:center;gap:8px;font:600 15px Inter,system-ui,sans-serif;color:var(--deep)}
+.jmap .j-filt select{min-height:44px;flex:1 1 auto;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--purple);font:600 15px Inter,system-ui,sans-serif;padding:0 10px}
+.jmap #card{position:relative;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px 14px 12px 22px;display:grid;gap:12px}
+.jmap #card[hidden]{display:none}
+.jmap #card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:var(--line)}
+.jmap #card::after{content:"";position:absolute;left:0;top:0;width:7px;height:calc(var(--p,1) * 100%);background:var(--lime)}
+.jmap .j-place{margin:0;font:700 13px/1.3 Inter,system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--deep);display:flex;align-items:center;gap:7px}
+.jmap .j-place.j-top{color:var(--soft)}
+.jmap .gdot{flex:none;width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px var(--line)}
+.jmap .jm+.jm{border-top:1px solid var(--line);padding-top:12px}
+.jmap .jm h2{margin:2px 0 0;font:700 22px/1.2 "Playfair Display",Georgia,serif;color:var(--purple);text-wrap:balance}
+.jmap .jm p{margin:0}
+.jmap .jm .j-ft{margin-top:2px;color:var(--soft);font-size:15px}
+.jmap .jm .j-ft .j-yr{font-weight:600;color:var(--deep)}
+.jmap .jm .j-tx{margin-top:6px}
+.jmap .jm dl{margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:14.5px;line-height:1.45;color:var(--soft)}
+.jmap .jm dl:empty{display:none}
+.jmap .jm dt{font-weight:600;color:var(--deep)}
+.jmap .jm dd{margin:0}
+.jmap .jm .j-who{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.jmap .jm .j-who a{text-decoration:none;display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:999px;color:var(--purple);font:600 14.5px Inter,system-ui,sans-serif;text-decoration:none}
+.jmap .jm .j-who a::after{content:"\203A";margin-left:6px;color:var(--lav)}
+.jmap .jm .j-who a:hover{border-color:var(--lav)}
+.jmap #jlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.jmap #jlist li[hidden]{display:none}
+.jmap #jlist button{text-decoration:none;position:relative;width:100%;min-height:48px;text-align:left;display:flex;flex-direction:column;justify-content:center;padding:5px 10px 5px 18px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--purple);font:600 14.5px/1.3 Inter,system-ui,sans-serif;cursor:pointer}
+.jmap #jlist button::before{content:"";position:absolute;left:7px;top:9px;bottom:9px;width:4px;border-radius:2px;background:var(--g,var(--line))}
+.jmap #jlist button .j-y{font-weight:400;font-size:13.5px;color:var(--soft)}
+.jmap #jlist button:hover{border-color:var(--lav)}
+.jmap #jlist button[aria-pressed="true"]{background:var(--purple);border-color:var(--purple);color:#fff}
+.jmap #jlist button[aria-pressed="true"] .j-y{color:#e9dfee}
+.jmap .j-fine{margin:2px 0 0;font-size:13.5px;line-height:1.45;color:var(--soft)}
+@media (max-width:860px){
+.jmap{grid-template-columns:1fr;gap:10px;padding-top:4px}
+.jmap .j-stage{position:sticky;top:0;z-index:3;background:var(--cream);padding:4px 0}
+.jmap .j-stage{display:block}
+.jmap .j-ctl{flex-direction:row;justify-content:center;width:max-content;max-width:100%;margin:6px auto 0;gap:6px;padding:4px 6px}
+.jmap .j-key{font-size:12.5px;padding:4px 8px;gap:0 12px}
+}
+@media (max-width:420px){
+.jmap #jlist{grid-template-columns:1fr}
+}
+.jmap .j-under{display:flex;align-items:center;justify-content:space-between;gap:2px 12px;flex-wrap:wrap;border-top:1px solid var(--line);background:var(--cream);padding:2px 8px}
+.jmap .j-under .j-key{border-top:0;background:none;padding:4px 0}
+.jmap .j-speed{display:flex;align-items:center;gap:4px;font:600 13px Inter,system-ui,sans-serif;color:var(--deep)}
+.jmap .j-speed[hidden]{display:none}
+.jmap .j-speed span{margin-right:2px}
+.jmap .j-speed button{min-height:44px;min-width:44px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--purple);font:600 13px Inter,system-ui,sans-serif;cursor:pointer}
+.jmap .j-speed button[aria-pressed="true"]{background:var(--purple);border-color:var(--purple);color:#fff}
+@media (max-width:860px){
+.jmap .j-under{padding:2px 6px}
+.jmap .j-speed button{padding:0 8px}
+}
+.jmap{font:400 16px/1.5 Inter,system-ui,sans-serif;color:var(--ink)}
+.jmap .jhead{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0}
+.jmap .jhead h1{margin:0;font:700 26px/1.15 "Playfair Display",Georgia,serif;color:var(--purple)}
+.jmap .jhead p{margin:0;color:var(--soft);font-size:15px}
+.jmap .jback{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--purple);font:600 15px Inter,system-ui,sans-serif;text-decoration:none}
+.jmap a{color:var(--deep)}
+/* the archive's menu row stays on screen (ff-footer.js stickyMenu): the map sits under it; on a phone the map scrolls with the page */
+html.ffsh-on .jmap .j-stage{top:calc(var(--ffh,0px) + 8px)}
+@media (max-width:860px){.jmap .j-stage,html.ffsh-on .jmap .j-stage{position:static}}
+/* Even, compact list and Previous / Next in an open story (founder feedback, 12 Dec 2026) */
+.jmap #jlist li{display:flex}
+.jmap #jlist button{height:100%;justify-content:flex-start;padding-top:6px;padding-bottom:6px}
+.jmap #jlist button .j-y{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.jmap #card{gap:8px;padding-top:10px}
+.jmap .j-pn{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.jmap .j-pn button{flex:none;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--purple);font:600 14.5px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.jmap .j-pn button:hover:not([disabled]){border-color:var(--lav)}
+.jmap .j-pn button[disabled]{opacity:.45;cursor:default}
+.jmap .j-pn .j-top{flex:1 1 auto;justify-content:center;text-align:center;min-width:0}
