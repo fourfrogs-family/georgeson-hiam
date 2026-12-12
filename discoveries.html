@@ -813,6 +813,8 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   /* Controls that fill a clipped frame: the ring sits just inside the edge. */
   html body :is(#zoom-in, #zoom-out, .leaflet-container, .leaflet-control-zoom a, .leaflet-control-attribution a):focus-visible { outline-offset: -4px !important; }
 </style>
+<script src="family-lines-data.js?v=671c07ca"></script><script src="family-lines.js?v=671c07ca"></script>
+<style id="fl-host-css">#fl-host{display:flex;padding:8px 16px;border-bottom:1px solid var(--hair,#e4dccf)}#fl-host>#ff-lines{flex:1 1 0;min-width:0}</style>
 </head>
 <body>
 <!-- The same header as every other page: branch pills, the five-tab section switch, Home at the top left.
@@ -1057,7 +1059,8 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     a = BR.map(function (x) { return x[0]; }).filter(function (k) { return a.indexOf(k) >= 0; });
     state.branch = !a.length || a.length === BR.length ? 'all' : a.join(',');
   }
-  function pick() { return isAll() ? PEOPLE : PEOPLE.filter(function (p) { return has(p.br); }); }
+  function pick() { var P = isAll() ? PEOPLE : PEOPLE.filter(function (p) { return has(p.br); });
+    return window.FFLines ? P.filter(function (p) { return FFLines.keep([p.id], p.br); }) : P; }   // and only people on the picked family lines (12 Dec 2026)
 
   function longestLives(P) {
     var L = P.map(function (p) { return { p: p, a: ageBetween(p.b, p.d) }; }).filter(function (x) { return x.a; });
@@ -2514,6 +2517,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     var h = '<button type="button" class="pill all' + (isAll() ? ' on' : '') + '" data-b="all" aria-pressed="' + isAll() + '"><span>All<span class="pl-long"> branches</span></span></button>';
     BR.forEach(function (b) { h += '<button type="button" class="pill' + (!isAll() && has(b[0]) ? ' on' : '') + '" style="--c:' + col(b[0]) + '" data-b="' + b[0] + '" aria-pressed="' + (!isAll() && has(b[0])) + '"><span class="dot"></span>' + b[1] + '</button>'; });
     document.getElementById('pills').innerHTML = h;
+    if (window.FFLines) FFLines.sync(isAll() ? [] : SEL());   // remember the branches for the other pages
   }
   function shareLink(kind, id) { return 'discoveries.html?view=' + (kind === 'book' ? 'stories&book=' : 'crossings&boat=') + encodeURIComponent(id); }
   function url() { var q = []; if (state.view !== 'cards') q.push('view=' + state.view); if (state.branch !== 'all') q.push('branch=' + state.branch); if (state.view === 'numbers' && state.chart && state.chart !== 'age') q.push('chart=' + state.chart); if (state.draft) q.push('draft=1'); return 'discoveries.html' + (q.length ? '?' + q.join('&') : ''); }
@@ -2532,6 +2536,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     var q = new URLSearchParams(location.search), v = q.get('view'), b = q.get('branch');
     state.view = VIEWS[v] ? v : 'cards';
     state.branch = 'all'; (b || '').split(',').forEach(function (k) { if (BRNAME[k]) toggleBranch(k); });
+    if (!b && window.FFLines) FFLines.branches().forEach(function (k) { if (BRNAME[k]) toggleBranch(k); });   // the branches last picked on any page
     state.chart = q.get('chart') || state.chart || 'age';
     state.book = q.get('book') !== null && q.get('book') !== '' ? +q.get('book') : null;
     state.boat = q.get('boat') || null;
@@ -2611,6 +2616,13 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   }
   window.addEventListener('pagehide', remember);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') remember(); });
+  // Family lines (12 Dec 2026): the same row as every other page, after the Discoveries page switch
+  if (window.FFLines) FFLines.mount({ after: document.getElementById('switch'), branches: function () { return isAll() ? [] : SEL(); },
+    onChange: function () { state.factFor = null; renderPills(); if (VIEWS[state.view]) VIEWS[state.view][1](); else renderFact(); } });
+  (function () { var host = null; function place() { var box = document.getElementById('ff-lines'), sw = document.getElementById('switch'), head = document.querySelector('header.top'); if (!box || !sw || !head) return;
+    if (window.innerWidth < 900) { if (!host) { host = document.createElement('div'); host.id = 'fl-host'; } if (host.previousElementSibling !== head) head.after(host); if (box.parentNode !== host) host.appendChild(box); }
+    else { if (host && host.parentNode) host.remove(); if (box.previousElementSibling !== sw) sw.after(box); } }
+    if (window.FFLines) { place(); window.addEventListener('resize', place); } })();   // phone: under the header, as on every other page
   read();
   var saved = null; try { saved = JSON.parse(sessionStorage.getItem('familySiteDiscoveries') || 'null'); } catch (e) { saved = null; }
   var qs0 = new URLSearchParams(location.search);

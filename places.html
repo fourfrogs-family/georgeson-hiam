@@ -276,6 +276,7 @@ main.pl{display:block;min-width:0;max-width:1080px;margin:0 auto;padding:24px 24
   /* Controls that fill a clipped frame: the ring sits just inside the edge. */
   html body :is(#zoom-in, #zoom-out, .leaflet-container, .leaflet-control-zoom a, .leaflet-control-attribution a):focus-visible { outline-offset: -4px !important; }
 </style>
+<script src="family-lines-data.js?v=671c07ca"></script><script src="family-lines.js?v=671c07ca"></script>
 </head>
 <body>
 <header class="top">
@@ -306,6 +307,9 @@ const MN = ['','January','February','March','April','May','June','July','August'
 const esc = (t) => String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const state = { sel: new Set() };
 const shown = (b) => !state.sel.size || !b || state.sel.has(b);
+// Family lines row (12 Dec 2026): an event shows only when someone in it is on the picked lines
+const onLines = (e) => !window.FFLines || FFLines.keep((e.p || []).map((x) => x[1]), e.b);
+if (window.FFLines) { const sb = FFLines.branches().filter((k) => BR[k]); if (sb.length) state.sel = new Set(sb); }   // the branches last picked on any page
 const col = (b) => (BR[b] || ['', '#4a4250'])[1];
 const plink = (id) => PLACES[id] ? `<a href="places.html?p=${encodeURIComponent(id)}">${esc(NAMES[id] || id)}</a>` : esc(NAMES[id] || id);
 function who(p) { return p.map((x) => x[1] ? `<a href="wheel.html?person=${esc(x[1])}" title="Open on the Wheel">${esc(x[0])}</a>` : esc(x[0])).join(' and '); }
@@ -326,10 +330,10 @@ function renderPills() {
   }));
 }
 function idxRow(id, p) {
-  return `<a href="places.html?p=${encodeURIComponent(id)}"><i style="--c:${col(p.br[0])}"></i><span><span class="n">${esc(p.n)}</span><br><span class="sub">${p.br.map((b) => BR[b][0]).join(' · ')}${p.yr.length ? (p.br.length ? ' · ' : '') + p.yr[0] + (p.yr[1] !== p.yr[0] ? '–' + p.yr[1] : '') : ''}</span></span><span class="c">${p.ev.length ? count(p.ev.length, 'event', 'events') : picWords(p.docs)} &rsaquo;</span></a>`;
+  return `<a href="places.html?p=${encodeURIComponent(id)}"><i style="--c:${col(p.br[0])}"></i><span><span class="n">${esc(p.n)}</span><br><span class="sub">${p.br.map((b) => BR[b][0]).join(' · ')}${p.yr.length ? (p.br.length ? ' · ' : '') + p.yr[0] + (p.yr[1] !== p.yr[0] ? '–' + p.yr[1] : '') : ''}</span></span><span class="c">${((n) => n ? count(n, 'event', 'events') : picWords(p.docs))(window.FFLines && FFLines.active().length ? p.ev.filter((e) => shown(e.b) && onLines(e)).length : p.ev.length)} &rsaquo;</span></a>`;
 }
 function renderIndex() {
-  let list = Object.entries(PLACES).filter(([id, p]) => (!state.sel.size || p.br.some((b) => state.sel.has(b))));
+  let list = Object.entries(PLACES).filter(([id, p]) => (!state.sel.size || p.br.some((b) => state.sel.has(b))) && (!window.FFLines || !FFLines.active().length || p.ev.some((e) => shown(e.b) && onLines(e))));
   list.sort((a, b) => b[1].ev.length - a[1].ev.length || a[1].n.localeCompare(b[1].n));
   document.getElementById('pl').innerHTML = `<h1 style="margin-bottom:6px">Places</h1><p class="lede">Every town in the family story, the busiest first. Tap one to see who lived there and what happened.</p><div class="idx">${list.map(([id, p]) => idxRow(id, p)).join('')}</div>`;
 }
@@ -349,7 +353,7 @@ function renderPlace(id) {
   const chips = p.br.map((b) => `<span class="chip"><i style="--c:${col(b)}"></i>${BR[b][0]}</span>`).join('') + (yr ? `<span class="chip" style="border-style:dashed">${yr}</span>` : '');
   const mini = (p.lat && p.lng) ? `<div class="mini" id="pl-map" role="img" aria-label="Map showing ${esc(p.n)}"></div>` : '';
   const eras = p.eras.filter((e) => shown(e.b)).map((e) => `<div class="era" style="--c:${col(e.b)}"><div class="y">${esc(e.y)}</div><p>${esc(e.t)}</p></div>`).join('');
-  const evs = p.ev.filter((e) => shown(e.b)); let last = null;
+  const evs = p.ev.filter((e) => shown(e.b) && onLines(e)); let last = null;
   const rows = evs.map((e) => { const y = e.y !== last ? e.y : ''; last = e.y;
     const when = e.d && e.m ? e.d + ' ' + MN[e.m] : (e.m ? MN[e.m] : '');
     const meta = [BR[e.b] ? BR[e.b][0] : '', when, e.n || ''].filter(Boolean).join(' · ');
@@ -413,6 +417,15 @@ drop.addEventListener('keydown', (e) => {
 document.getElementById('pl-x').addEventListener('click', () => { qin.value = ''; search(''); qin.focus(); });
 document.addEventListener('click', (e) => { if (!e.target.closest('#pl-sbox')) drop.hidden = true; });
 render();
+</script>
+<script id="fl-places">
+// Family lines (12 Dec 2026): the same row as every other page, after "All places"
+if (window.FFLines) {
+  const _render = render;
+  render = function () { _render(); FFLines.sync(state.sel.size ? [...state.sel] : []); };
+  FFLines.mount({ after: document.getElementById('all-places'), branches: () => (state.sel.size ? [...state.sel] : Object.keys(BR)), onChange: () => _render() });
+  _render();
+}
 </script>
 </body>
 </html>
