@@ -11,7 +11,10 @@
    No copyright row until CAF confirms the legal entity (§8a); no planned link until its page is live (§3).
    Settings (founder pick, 11 Dec 2026, 2:58 pm: "Working settings, every page"): a Settings button in the footer links
    opens one panel on every page and archive: text size, less motion, and language (English for now). Choices are kept
-   only in this browser (localStorage ff-bigger-text, ff-less-motion) and are never sent anywhere. */
+   only in this browser (localStorage ff-bigger-text, ff-less-motion) and are never sent anywhere.
+   Top bar (founder pick, 12 Dec 2026: "A: Slim bar across the top"): a page with <div id="ff-topset"></div> (the brand home
+   page) gets the same settings in one slim strip: language, Bigger text, Less motion and More options. Options that don't
+   work yet are listed and labelled Coming; languages other than English stay Coming until a person checks each translation. */
 (function () {
   if (window.__ffFooter) return; window.__ffFooter = 1;
   var me = document.currentScript;
@@ -140,7 +143,26 @@
     '.ffst-ft{padding:8px 18px 14px;border-top:1px solid #e6dcc6}' +
     '.ffst-ft p{margin:0}' +
     '.ffst a{color:#351f38;text-decoration:underline;text-underline-offset:.3em}' +
-    '.ffst :focus-visible{outline:3px solid #6b4a6f;outline-offset:2px}';
+    '.ffst :focus-visible{outline:3px solid #6b4a6f;outline-offset:2px}' +
+    '.ffst-soon{list-style:none;margin:0;padding:0;clear:both}.ffst-soon li{display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:32px;border-bottom:1px solid #eee4d0;font-size:15px}' +
+    '.ffts-tag{flex:none;padding:1px 8px;border-radius:999px;background:#351f38;color:#fff;font:700 12px/1.5 Inter,system-ui,sans-serif}' +
+    /* Top bar */
+    '.ffts{position:relative;width:100%;text-align:left;font:600 15px/1.2 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#f1e7cf}' +
+    '.ffts *{box-sizing:border-box}.ffts-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}' +
+    '.ffts-lang{display:inline-flex;align-items:center;gap:6px}.ffts-lang span{font-weight:500}' +
+    '.ffts select,.ffts-b{min-height:44px;padding:0 14px;border:1px solid rgba(241,231,207,.6);border-radius:999px;background:#2a1a2c;color:#f1e7cf;font:600 15px/1.2 Inter,system-ui,sans-serif;cursor:pointer}' +
+    '.ffts select{width:8.5em;padding-right:8px}.ffts-row .login{margin-left:auto}.ffts select option{background:#fff;color:#2a1a2c}.ffts select option:disabled{color:#6d6170}' +
+    '.ffts-b{display:inline-flex;align-items:center;gap:6px}.ffts-b[aria-pressed=true]{background:#cad942;border-color:#cad942;color:#2a1a2c}' +
+    '.ffts-b[aria-pressed=true]::before{content:"\\2713";font-weight:700}.ffts-b[aria-expanded]::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg);margin-left:2px}' +
+    '.ffts-b[aria-expanded=true]::after{transform:translateY(2px) rotate(-135deg)}' +
+    '.ffts-b:hover,.ffts select:hover{border-color:#cad942}' +
+    '.ffts :focus-visible{outline:3px solid #cad942;outline-offset:2px}' +
+    '.ffts-more{position:absolute;left:0;top:calc(100% + 6px);z-index:40;width:min(520px,calc(100vw - 24px));padding:10px 16px 12px;border-radius:12px;background:#fbf6ea;color:#2a1a2c;box-shadow:0 10px 30px rgba(0,0,0,.35);font:400 15px/1.45 Inter,system-ui,sans-serif}' +
+    '.ffts-more[hidden]{display:none}.ffts-more h2{margin:0 0 4px;font:700 16px/1.3 Inter,system-ui,sans-serif;color:#351f38}' +
+    '.ffts-more ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;column-gap:16px}' +
+    '.ffts-more li{display:flex;justify-content:space-between;gap:8px;align-items:center;min-height:34px;border-bottom:1px solid #e6dcc6}' +
+    '.ffts-more p{margin:8px 0 0;font-size:14px;color:#4a3d4c}.ffts-more a{color:#351f38;text-underline-offset:.25em}.ffts-more :focus-visible{outline-color:#6b4a6f}' +
+    '@media (max-width:560px){.ffts-lang span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.ffts-row{gap:6px}.ffts select{width:7.2em}.ffts-more ul{grid-template-columns:1fr}.ffts-b,.ffts select{padding:0 11px}}';
 
   function links(items) {
     return '<ul>' + items.map(function (x) { return '<li><a href="' + x[1] + '">' + x[0] + '</a></li>'; }).join('') + '</ul>';
@@ -196,6 +218,58 @@
     }
     bar.addEventListener('click', function () { box ? close() : open(); });
   }
+
+  // Shared by the panel and the top bar: one way to change each setting, so both always agree.
+  function setBig(on) {
+    var tb = document.querySelector('.ff-textsize');   // archives: the Bigger text button beside Home keeps its own label in step
+    if (tb && root.classList.contains('ff-big') !== on) tb.click();
+    else { setPref(BIG, on); root.classList.toggle('ff-big', on); window.dispatchEvent(new Event('resize')); }
+    syncBar();
+  }
+  function setCalm(on) { setPref(CALM, on); calm(on); syncBar(); }
+  // Prepared, not working yet (Design Bible ch 03 §4, ch 05 §3.1–3.2, ch 09 §17). Each moves out of this list only when it changes something.
+  var SOON = ['Region or country', 'High contrast', 'Less data (fewer pictures)', 'List instead of pictures', 'Dates and calendars', 'Name order'];
+  function soonList(cls) { return '<ul class="' + cls + '">' + SOON.map(function (x) { return '<li>' + x + '<span class="ffts-tag">Coming</span></li>'; }).join('') + '</ul>'; }
+  // Own-name first, English name second (CLDR autonyms; Research Desk verifies before any language goes live). Only English works.
+  var LANGS = [['am','አማርኛ','Amharic'],['ar','العربية','Arabic','rtl'],['hy','Հայերեն','Armenian'],['bn','বাংলা','Bengali'],['yue','粵語','Cantonese'],['chr','ᏣᎳᎩ','Cherokee'],['zh-Hans','简体中文','Chinese, Simplified'],['zh-Hant','繁體中文','Chinese, Traditional'],['hr','Hrvatski','Croatian'],['cs','Čeština','Czech'],['da','Dansk','Danish'],['nl','Nederlands','Dutch'],['en','English','English'],['fil','Filipino','Filipino'],['fi','Suomi','Finnish'],['fr','Français','French'],['de','Deutsch','German'],['el','Ελληνικά','Greek'],['gu','ગુજરાતી','Gujarati'],['ht','Kreyòl ayisyen','Haitian Creole'],['haw','ʻŌlelo Hawaiʻi','Hawaiian'],['he','עברית','Hebrew','rtl'],['hi','हिन्दी','Hindi'],['hmn','Hmoob','Hmong'],['hu','Magyar','Hungarian'],['id','Bahasa Indonesia','Indonesian'],['ga','Gaeilge','Irish'],['it','Italiano','Italian'],['ja','日本語','Japanese'],['km','ខ្មែរ','Khmer'],['ko','한국어','Korean'],['lo','ລາວ','Lao'],['lt','Lietuvių','Lithuanian'],['mi','Te reo Māori','Māori'],['nv','Diné bizaad','Navajo'],['nb','Norsk bokmål','Norwegian Bokmål'],['fa','فارسی','Persian','rtl'],['pl','Polski','Polish'],['pt','Português','Portuguese'],['pa','ਪੰਜਾਬੀ','Punjabi (Gurmukhi)'],['pa-Arab','پنجابی','Punjabi (Shahmukhi)','rtl'],['ro','Română','Romanian'],['ru','Русский','Russian'],['gd','Gàidhlig','Scottish Gaelic'],['sr','Српски','Serbian'],['sk','Slovenčina','Slovak'],['so','Soomaali','Somali'],['es','Español','Spanish'],['sw','Kiswahili','Swahili'],['sv','Svenska','Swedish'],['ta','தமிழ்','Tamil'],['th','ไทย','Thai'],['tr','Türkçe','Turkish'],['uk','Українська','Ukrainian'],['ur','اردو','Urdu','rtl'],['vi','Tiếng Việt','Vietnamese'],['cy','Cymraeg','Welsh'],['yi','ייִדיש','Yiddish','rtl'],['yo','Èdè Yorùbá','Yoruba']];
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var bar;
+  function syncBar() {
+    if (!bar) return;
+    bar.querySelector('[data-k=big]').setAttribute('aria-pressed', String(root.classList.contains('ff-big')));
+    bar.querySelector('[data-k=calm]').setAttribute('aria-pressed', String(root.classList.contains('ff-calm')));
+  }
+  function topBar() {
+    var host = document.getElementById('ff-topset'); if (!host) return;
+    var opts = LANGS.map(function (l) {
+      var en = l[0] === 'en';
+      return '<option value="' + l[0] + '"' + (en ? ' selected' : ' disabled') + ' lang="' + l[0] + '"' + (l[3] ? ' dir="rtl"' : '') + '>' +
+        esc(l[1]) + (en ? '' : ' – ' + esc(l[2]) + ' (coming)') + '</option>';
+    }).join('');
+    bar = document.createElement('div'); bar.className = 'ffts'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Settings');
+    bar.innerHTML = '<div class="ffts-row">' +
+      '<label class="ffts-lang"><span>Language</span><select aria-label="Language">' + opts + '</select></label>' +
+      '<button type="button" class="ffts-b" data-k="big" aria-pressed="false">Bigger text</button>' +
+      '<button type="button" class="ffts-b" data-k="calm" aria-pressed="false">Less motion</button>' +
+      '<button type="button" class="ffts-b" aria-expanded="false" aria-controls="ffts-more">More options</button></div>' +
+      '<div class="ffts-more" id="ffts-more" hidden><h2>Coming</h2>' + soonList('') +
+      '<p>English works now. ' + (LANGS.length - 1) + ' more languages are listed by their own names and stay Coming until a person checks each translation. ' +
+      'Your choices are kept only in this browser. <a href="https://fourfrogs.family/privacy/#h-visit">Privacy notice</a></p></div>';
+    host.appendChild(bar);
+    var lg = host.parentNode.querySelector('a.login'); if (lg) bar.querySelector('.ffts-row').appendChild(lg);   // a page's sign-in link joins the same row
+    var more = bar.querySelector('[aria-controls]'), box = bar.querySelector('.ffts-more');
+    function show(on) { box.hidden = !on; more.setAttribute('aria-expanded', String(on)); }
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var k = b.getAttribute('data-k');
+      if (k === 'big') setBig(!root.classList.contains('ff-big'));
+      else if (k === 'calm') setCalm(!root.classList.contains('ff-calm'));
+      else if (b === more) show(box.hidden);
+    });
+    bar.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !box.hidden) { show(false); more.focus(); } });
+    document.addEventListener('click', function (e) { if (!box.hidden && !bar.contains(e.target)) show(false); });
+    syncBar();
+  }
   // The Settings panel: one native modal dialog (it keeps focus inside and closes on Escape by itself).
   var dlg;
   function seg(name, items) {
@@ -214,6 +288,7 @@
         '<p>Stops moving pictures, slides and map flights.</p></fieldset>' +
       '<fieldset><legend>Language</legend>' + seg('ffst-lang', [['en', 'English', true]]) +
         '<p>More languages are coming. A person will check each one before it goes live.</p></fieldset>' +
+      '<fieldset><legend>Coming</legend>' + soonList('ffst-soon') + '</fieldset>' +
       '<div class="ffst-ft"><p>Kept only in this browser. Nothing is sent to us. <a href="https://fourfrogs.family/privacy/#h-visit">Privacy notice</a></p></div>';
     document.body.appendChild(dlg);
     dlg.querySelector('.ffst-x').addEventListener('click', function () { dlg.close(); });
@@ -221,11 +296,8 @@
     dlg.addEventListener('close', function () { dlg.remove(); dlg = null; });
     dlg.addEventListener('change', function (e) {
       var t = e.target, on = t.value === '1';
-      if (t.name === 'ffst-size') {
-        var tb = document.querySelector('.ff-textsize');   // archives: the Bigger text button beside Home keeps its own label in step
-        if (tb && root.classList.contains('ff-big') !== on) tb.click();
-        else { setPref(BIG, on); root.classList.toggle('ff-big', on); window.dispatchEvent(new Event('resize')); }
-      } else if (t.name === 'ffst-motion') { setPref(CALM, on); calm(on); }
+      if (t.name === 'ffst-size') setBig(on);
+      else if (t.name === 'ffst-motion') setCalm(on);
     });
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
     var c = dlg.querySelector('input:checked'); if (c) c.focus();
@@ -269,6 +341,6 @@
     fit(); window.addEventListener('resize', fit);
     if (window.ResizeObserver) new ResizeObserver(fit).observe(h);
   }
-  function start() { addCSS(); if (fullScreen) sheet(); else { scrolling(); if (archive) stickyMenu(); } }
+  function start() { addCSS(); topBar(); if (fullScreen) sheet(); else { scrolling(); if (archive) stickyMenu(); } }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
