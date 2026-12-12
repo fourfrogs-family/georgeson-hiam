@@ -2928,6 +2928,8 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
     const LINE_PEOPLE = {"berg|Berg":{"pid":"P024","who":"Carl Justin Berg","n":5,"a":[28,56,57,114,115]},"berg|Aronson":{"pid":"P025","who":"Anna Maria Aronson","n":5,"a":[29,58,59,118,119]},"berg|Zbytovsky":{"pid":"P026","who":"Frank Anton Zbytovsky","n":9,"a":[30,60,61,120,121,240,241,242,243]},"berg|JungGroup":{"pid":"P027","who":"Wilhelmina \"Minnie\" Jung","n":7,"a":[31,62,63,124,125,126,127]},"georgeson|Georgeson":{"pid":"P008","who":"Clitus J. Georgeson","n":19,"a":[8,16,17,32,33,64,65,66,67,128,129,130,131,132,133,260,261,262,263]},"georgeson|DaileyGroup":{"pid":"P016","who":"Francis \"Frank\" Dailey","n":5,"a":[18,36,37,72,73]},"georgeson|Dain":{"pid":"P017","who":"Lucy Margaret Dain","n":61,"a":[19,38,39,76,77,78,79,152,153,156,157,304,305,312,313,314,315,608,609,624,625,628,629,1248,1249,1250,1251,1256,1257,2496,2497,2500,2501,2502,2503,2512,2513,4994,4995,5000,5001,5002,5003,5006,5007,5024,9988,9989,9990,9991,10000,10001,10004,10005,10012,10013,19978,20000,20001,20026,20027]},"georgeson|NewEngland":{"pid":"P031","who":"Mary Catherine Hoisington","n":51,"a":[39,78,79,156,157,312,313,314,315,624,625,628,629,1248,1249,1250,1251,1256,1257,2496,2497,2500,2501,2502,2503,2512,2513,4994,4995,5000,5001,5002,5003,5006,5007,5024,9988,9989,9990,9991,10000,10001,10004,10005,10012,10013,19978,20000,20001,20026,20027]},"rosenow|Rosenow":{"pid":"P018","who":"Ernst Friedrich Wilhelm Rosenow","n":6,"a":[20,40,41,80,81,82]},"rosenow|MullerGroup":{"pid":"P019","who":"Bertha Amalie Müller","n":5,"a":[21,42,43,84,85]},"rosenow|RaimannGroup":{"pid":"P011","who":"Johanna \"Jenny\" Margarete Raymann","n":16,"a":[11,23,46,47,92,93,94,95,184,185,186,187,188,189,190,191]},"hiam|Hiam":{"pid":"P021","who":"George C. Hiam","n":29,"a":[24,48,49,96,97,98,99,192,193,194,195,384,385,386,387,388,389,390,391,772,773,778,779,780,781,782,783,1544,1562]},"hiam|Lee":{"pid":"P022","who":"Thea Jeanette Lee","n":26,"a":[25,50,51,100,101,102,103,200,201,202,203,204,205,206,207,408,409,410,411,412,414,415,828,829,830,831]},"hiam|Moldrem":{"pid":"P039","who":"Agnes Moldrem","n":18,"a":[51,102,103,204,205,206,207,408,409,410,411,412,414,415,828,829,830,831]},"hiam|WunderGroup":{"pid":"P013","who":"Katherine Wunder","n":7,"a":[13,26,27,52,53,54,55]}};
     function activeLineKeys() { return isMulti() ? state.multiLines.slice() : [state.activeLine]; }
     function activePeopleCount() {
+      // several branches picked: every line of each picked branch (ancestor numbers are per branch, so the branches add up)
+      if (state.overview) return ovList().reduce((n, b) => { const seen = new Set(); BRANCH_META[b].lineFilters.forEach((f) => ((LINE_PEOPLE[b + '|' + f.key] || {}).a || []).forEach((x) => seen.add(x))); return n + seen.size; }, 0);
       const seen = new Set();
       activeLineKeys().forEach((k) => ((LINE_PEOPLE[state.branch + '|' + k] || {}).a || []).forEach((x) => seen.add(x)));
       return seen.size;
@@ -2962,6 +2964,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
     function lineDocList() {
       const out = [];
       const ks = isMulti() ? state.multiLines : [state.activeLine];
+      if (state.overview) { const fams = ovList(); DOCS.forEach((d, i) => { if (!d.x && fams.some((b) => d.b.includes(b))) out.push(i); }); return out.sort((a, b) => (DOCS[a].y || 9999) - (DOCS[b].y || 9999) || a - b); }
       DOCS.forEach((d, i) => { if (!d.x && d.b.includes(state.branch) && ks.some((k) => docInLine(d, k))) out.push(i); });
       return out.sort((a, b) => (DOCS[a].y || 9999) - (DOCS[b].y || 9999) || a - b);
     }
@@ -4561,6 +4564,15 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
   </div>
   <script>
     window.openPeople = function () {
+      if (state.overview) {   // several branches picked: the wheel with those branches
+        const fams = ovList();
+        const q2 = 'branches=' + fams.join(',');
+        document.getElementById('people-modal-title').textContent = `${fams.map(ovName).join(' + ')}: ${activePeopleCount()} ancestors`;
+        document.getElementById('people-modal-open').href = 'wheel.html?' + q2;
+        document.getElementById('people-frame').src = 'wheel.html?' + q2 + '&embed=1';
+        document.getElementById('people-modal').style.display = 'flex';
+        return;
+      }
       const b = state.branch;
       const keys = activeLineKeys();
       const one = keys.length === 1 ? LINE_PEOPLE[b + '|' + keys[0]] : null;
@@ -4941,6 +4953,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
           + '</div>';
       }).join('');
       el.querySelectorAll('.ov-line').forEach((btn) => btn.addEventListener('click', () => { ovOpenBranch(btn.dataset.b); setActiveLine(btn.dataset.line); }));
+      paintLinePills();   // the ancestors and documents counts cover every picked branch
     }
     function ovPanelRender() {
       ovLinePills();
