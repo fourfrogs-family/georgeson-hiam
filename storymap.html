@@ -508,6 +508,15 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
     html body #mf-below { flex: none !important; overflow: visible !important; }
   }
 </style>
+<style id="ov-line-groups">
+  /* Several branches picked: one row of line chips per branch, under its name; rows wrap (no sideways scroll) */
+  html body:not(#ff-r4):not(.ff-r4) #line-filters.ov-grouped { flex-wrap: wrap !important; overflow: visible !important; -webkit-mask-image: none !important; mask-image: none !important; row-gap: 6px; }
+  html body:not(#ff-r4):not(.ff-r4) #line-filters.ov-grouped .ov-fam { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: 0 0 100%; min-width: 0; }
+  html body:not(#ff-r4):not(.ff-r4) #line-filters.ov-grouped .ov-fam-name { display: inline-flex; align-items: center; gap: 6px; font: 700 12px/1.2 Inter, system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #4a4250; margin-right: 2px; }
+  html body:not(#ff-r4):not(.ff-r4) #line-filters.ov-grouped .ov-fam-name i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  html body:not(#ff-r4):not(.ff-r4) #line-filters.ov-grouped .line-pill { white-space: nowrap; }
+  html body:not(#ff-r4):not(.ff-r4) #line-filters.ov-grouped .line-pill:last-child { margin-right: 0; }
+</style>
 </head>
 <body class="h-screen flex flex-col overflow-hidden">
 
@@ -2403,6 +2412,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
 
       // 1. Build Line Filter Pills
       const filtersEl = document.getElementById('line-filters');
+      filtersEl.classList.remove('ov-grouped');
       filtersEl.innerHTML = (meta.lineFilters.length > 1 ? `
         <button data-line="MULTI" title="Show every line of this branch together" class="line-pill px-2.5 py-1 rounded-full text-xs font-medium bg-parchmentDark text-ink border border-hairline hover:border-ink transition">All lines</button>` : '') + meta.lineFilters.map((f) => `
         <button data-line="${f.key}" class="line-pill px-2.5 py-1 rounded-full text-xs ${f.key === state.activeLine ? 'font-semibold bg-branch text-white' : 'font-medium bg-parchmentDark text-ink border border-hairline hover:border-ink'} transition">${f.label}</button>
@@ -2930,7 +2940,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
     }
     function paintLinePills() {
       const tints = lineTintsFor(state.branch);
-      document.querySelectorAll('#line-filters .line-pill').forEach((b) => {
+      document.querySelectorAll('#line-filters .line-pill:not(.ov-line)').forEach((b) => {
         const allOn = isMulti() && state.multiLines.length === BRANCH_META[state.branch].lineFilters.filter((f) => f.key !== 'ALL').length;
         const on = b.dataset.line === 'MULTI' ? allOn : (allOn ? true : (isMulti() ? state.multiLines.includes(b.dataset.line) : b.dataset.line === state.activeLine));
         const col = b.dataset.line === 'MULTI' ? '#1E2421' : (tints[b.dataset.line] || BRANCH_META[state.branch].color);
@@ -4917,7 +4927,23 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
         <a href="discoveries.html?view=crossings" style="display:block;padding:6px 2px 10px;font:600 13px Inter,system-ui,sans-serif;color:#1E2421;text-decoration:underline;text-underline-offset:3px">See every crossing, with ships and ports &rarr;</a>` : ''}`;
     }
 
+    // Several branches picked: Family lines lists every picked branch's lines, each under its branch name (founder, 12 Dec 2026).
+    // A line opens that branch's own map with that line.
+    function ovLinePills() {
+      const el = document.getElementById('line-filters');
+      if (!el || !state.overview) return;
+      const fams = ovList().filter((b) => BRANCH_META[b] && BRANCH_META[b].lineFilters);
+      el.classList.add('ov-grouped');
+      el.innerHTML = fams.map((b) => {
+        const meta = BRANCH_META[b], tints = lineTintsFor(b), keys = meta.lineFilters.filter((f) => f.key !== 'ALL');
+        return `<div class="ov-fam" role="group" aria-label="${ovName(b)} lines"><span class="ov-fam-name" aria-hidden="true"><i style="background:${meta.color}"></i>${ovName(b)}</span>`
+          + keys.map((f) => `<button type="button" data-b="${b}" data-line="${f.key}" title="Open the ${f.label} line" aria-label="${f.label} line, ${ovName(b)} branch" class="line-pill ov-line px-2.5 py-1 rounded-full text-xs font-medium bg-parchmentDark text-ink border border-hairline hover:border-ink transition" style="box-shadow:inset 4px 0 0 ${tints[f.key] || meta.color}">${f.label}</button>`).join('')
+          + '</div>';
+      }).join('');
+      el.querySelectorAll('.ov-line').forEach((btn) => btn.addEventListener('click', () => { ovOpenBranch(btn.dataset.b); setActiveLine(btn.dataset.line); }));
+    }
     function ovPanelRender() {
+      ovLinePills();
       const panel = document.getElementById('ov-panel');
       panel.innerHTML = ovPanelHtml(); panel.scrollTop = 0;
       document.getElementById('ov-info').addEventListener('click', (ev) => { const t = document.getElementById('ov-info-text'); t.hidden = !t.hidden; ev.currentTarget.setAttribute('aria-expanded', String(!t.hidden)); });
