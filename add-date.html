@@ -404,7 +404,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   });
   whereIn.addEventListener('keydown', function (e) {
     if (e.key === 'ArrowDown' && !psugg.hidden) { e.preventDefault(); psugg.querySelector('button').focus(); }
-    else if (e.key === 'Escape') psugg.hidden = true; whereIn.setAttribute('aria-expanded', 'false');
+    else if (e.key === 'Escape') { psugg.hidden = true; whereIn.setAttribute('aria-expanded', 'false'); }
   });
   listKeys(psugg, whereIn);
 
@@ -449,7 +449,8 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     else if (e === 'Something else' && !txt('other')) errs.push(['event', 'Say what it was.', 'other']);
     var w = '', wf = 'year';
     if (dayT !== '' && !(/^\d{1,2}$/.test(dayT) && day >= 1 && day <= (month ? DAYS[month - 1] : 31))) { w = 'That day doesn’t look right. Use a number from 1 to ' + (month ? DAYS[month - 1] : 31) + ', or leave it empty.'; wf = 'day'; }
-    else if (yearT !== '' && !(/^\d{4}$/.test(yearT) && year >= 1000 && year <= new Date().getFullYear())) { w = 'Give the year as four numbers, such as 1921, or leave it empty.'; wf = 'year'; }
+    else if (yearT !== '' && /^\d{4}$/.test(yearT) && year > new Date().getFullYear()) { w = 'That year hasn\u2019t come yet. Check the year, or leave it empty.'; wf = 'year'; }
+    else if (yearT !== '' && !(/^\d{4}$/.test(yearT) && year >= 1000)) { w = 'Give the year as four numbers, such as 1921, or leave it empty.'; wf = 'year'; }
     else if (!year && !month) { w = 'Give at least a year or a month.'; wf = 'year'; }
     else if (day && !month) { w = 'Choose the month that goes with that day.'; wf = 'month'; }
     else if (day && month === 2 && day === 29 && year && !(year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0))) { w = year + ' had no 29 February. Check the day or the year.'; wf = 'day'; }
