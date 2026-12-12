@@ -10,6 +10,10 @@ archive: every page that loads brand.js also loads ff-footer.js (data-variant="a
 brand:   the brand pages listed in BRAND_PAGES load /ff-footer.js before </body>; their <footer class="band"> stays as the
          fallback for visitors without JavaScript, without its "A work in progress" line (founder, 6 Dec, 2:02 am).
 """
+import sys
+sys.exit("Retired 12 Dec 2026: ff-footer.js is served once from /assets/engine/<version>/ on fourfrogs.family "
+         "(brand repo). Pin pages with the brand repo tools/engine/pin_engine.py <repo> <version>.")
+
 import glob, os, re, sys
 
 BRAND_PAGES = ['how-i-built-this/index.html', 'your-family/index.html', 'family-stories/index.html', 'about/index.html', 'silly-gilly/index.html']
