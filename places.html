@@ -17,10 +17,9 @@
 <meta property="og:image:height" content="627" />
 <meta property="og:image:alt" content="A family fan chart on a sheet of paper, on a purple background scattered with leaves and plus signs" />
 <meta name="twitter:card" content="summary_large_image" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="fonts/fonts.css" />
 <style>
-  :root { --ink:#1E2421; --muted:#545E58; --hair:#E2DDD3; --parch:#FAF8F4; --parch2:#F2EEE6; --georgeson:#3B5B8C; --rosenow:#7A3E5C; --hiam:#2E5E4E; --berg:#8C5A2B; }
+  :root { --ink:#2a1a2c; --muted:#4a4250; --hair:#e4dccf; --parch:#f8f5ee; --parch2:#F2EEE6; --georgeson:#3B5B8C; --rosenow:#7A3E5C; --hiam:#2E5E4E; --berg:#8C5A2B; }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--parch); color:var(--ink); font-family:Inter,system-ui,sans-serif; }
   a { color:inherit; }
@@ -32,7 +31,7 @@
   nav.site-nav .site-tab:hover { color:var(--ink); }
   nav.site-nav .site-tab.is-current { color:#fff; background:var(--ink); }
   .bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; padding:10px 24px 12px; border-bottom:1px solid var(--hair); background:var(--parch); }
-  .lab { font:600 10px/1 Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#6B736E; margin-right:2px; }
+  .lab { font:600 10px/1 Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#6a5f6d; margin-right:2px; }
   /* Same start as every other page: Home, the branch pills, the section switch in the top right corner. */
   header.top { padding-top:9px; padding-bottom:9px; }
   header.top .lead { display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; min-width:0; }
@@ -50,12 +49,12 @@
   .navbtn { min-width:44px; height:44px; padding:0 14px; border:1px solid var(--hair); border-radius:10px; background:#fff; font:600 14px Inter,sans-serif; color:var(--ink); cursor:pointer; }
   .navbtn:hover { border-color:var(--ink); }
   .grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; }
-  .dow { font:600 11px Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#6B736E; text-align:center; padding:4px 0; }
+  .dow { font:600 11px Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#6a5f6d; text-align:center; padding:4px 0; }
   .day { min-height:78px; padding:8px; border:1px solid var(--hair); border-radius:12px; background:#fff; text-align:left; cursor:pointer; font:inherit; color:inherit; display:flex; flex-direction:column; justify-content:space-between; }
   .day:hover { border-color:var(--ink); }
   .day .n { font:700 17px 'Playfair Display',Georgia,serif; }
   .day.empty { background:transparent; border-color:transparent; cursor:default; }
-  .day.none .n { color:#6B736E; font-weight:600; }  /* a11y A7.6: 4.9:1, was 2.6:1 */
+  .day.none .n { color:#6a5f6d; font-weight:600; }  /* a11y A7.6: 4.9:1, was 2.6:1 */
   .day.today { border-color:var(--ink); }
   .day.today .n::after { content:' today'; font:600 10px Inter,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
   .day.sel { border:2px solid var(--ink); box-shadow:0 0 0 5px #E9E5DC; padding:7px; }
@@ -63,14 +62,14 @@
   .dots i { width:9px; height:9px; border-radius:999px; background:var(--c); display:inline-block; }
   .dots b { font:600 11px Inter,sans-serif; color:var(--muted); margin-left:2px; }
   aside h2 { margin:0 0 14px; font:700 26px 'Playfair Display',Georgia,serif; }
-  @media (max-width:640px){ .day { min-height:46px; padding:4px 5px; border-radius:9px; } .day.sel { padding:3px 4px; box-shadow:0 0 0 3px #E9E5DC; } .day .n { font-size:14px; } .day.today .n::after { content:''; } .dots { gap:2px; } .dots i { width:6px; height:6px; } .dots b { font-size:9px; } .grid { gap:4px; } aside h2 { font:600 12px/1 Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#6B736E; margin:6px 0 10px; } }
+  @media (max-width:640px){ .day { min-height:46px; padding:4px 5px; border-radius:9px; } .day.sel { padding:3px 4px; box-shadow:0 0 0 3px #E9E5DC; } .day .n { font-size:14px; } .day.today .n::after { content:''; } .dots { gap:2px; } .dots i { width:6px; height:6px; } .dots b { font-size:9px; } .grid { gap:4px; } aside h2 { font:600 12px/1 Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#6a5f6d; margin:6px 0 10px; } }
   aside .sub { font:400 13px Inter,sans-serif; color:var(--muted); margin-bottom:14px; }
   .ev { border:1px solid var(--hair); border-left:6px solid var(--c); border-radius:14px; background:#fff; padding:14px 16px; margin-bottom:12px; }
   .ev .k { font:600 11px Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--c); }
   .ev .who { margin:6px 0 0; font:700 19px/1.25 'Playfair Display',Georgia,serif; }
-  .ev .who a { text-decoration:underline; text-decoration-color:#C9C1B2; text-underline-offset:3px; }
+  .ev .who a { text-decoration:underline; text-decoration-color:#C9C1B2; text-underline-offset: .3em; }
   .ev .who a:hover { text-decoration-color:var(--ink); }
-  .ev .where { display:flex; align-items:center; gap:6px; margin-top:8px; font:500 14px/1.3 Inter,sans-serif; color:#3C4540; }
+  .ev .where { display:flex; align-items:center; gap:6px; margin-top:8px; font:500 14px/1.3 Inter,sans-serif; color:#4a4250; }
   .ev .where svg { flex:none; color:var(--muted); }
   .ev p { margin:10px 0 0; font:400 14px/1.55 Inter,sans-serif; }
   .ev .bap { margin-top:8px; font:600 12px Inter,sans-serif; color:var(--muted); }
@@ -97,13 +96,13 @@
   .yr + .yr { border-top:1px solid #F0ECE3; }
   .yr > summary { list-style:none; display:grid; grid-template-columns:50px 104px minmax(0,1fr); align-items:baseline; gap:0 10px; padding:4px 14px 4px 10px; border-left:5px solid var(--c); cursor:pointer; }
   .yr > summary::-webkit-details-marker { display:none; }
-  .yr > summary:hover, .yr[open] > summary { background:#FAF8F4; }
+  .yr > summary:hover, .yr[open] > summary { background:#f8f5ee; }
   .yr .y { font:700 15px/1.3 'Playfair Display',Georgia,serif; font-variant-numeric:tabular-nums; }
   .yr .t { display:inline-flex; align-items:center; gap:6px; font:600 10.5px/1.3 Inter,sans-serif; letter-spacing:.07em; text-transform:uppercase; color:var(--c); }
   .yr .t svg { flex:none; width:14px; height:14px; }
   .yr .w b { font:600 14px/1.3 Inter,sans-serif; }
   .yr .w b a { text-decoration:none; }
-  .yr .w b a:hover { text-decoration:underline; text-underline-offset:3px; }
+  .yr .w b a:hover { text-decoration:underline; text-underline-offset: .3em; }
   .yr .w i { font:400 13px/1.4 Inter,sans-serif; font-style:normal; color:var(--muted); margin-left:8px; }
   .yr > .ev { margin:0 12px 12px 15px; }
   .ystrip .yb.merged { flex:4 1 0; }
@@ -120,7 +119,7 @@
   .lanehead small { font:600 14px Inter,sans-serif; color:var(--ink); }
   .lanehead button:hover, .ystarts button:hover { background:color-mix(in srgb, var(--c) 10%, white); text-decoration:none; }
   .lanehead + h2.decade { margin-top:8px; padding-top:0; border-top:0; }
-  .lanehead button:hover small, .ystarts button:hover { text-decoration:underline; text-underline-offset:3px; }
+  .lanehead button:hover small, .ystarts button:hover { text-decoration:underline; text-underline-offset: .3em; }
   .ystarts { display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; padding:10px 2px 0; font:500 12px Inter,sans-serif; color:var(--muted); }
   .ystarts > span { font:600 11px Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; }
   .ystarts i { width:9px; height:9px; border-radius:999px; background:var(--c); }
@@ -147,15 +146,15 @@
   .decade { margin:26px 0 10px; padding-top:14px; border-top:1px solid var(--hair); font:700 22px 'Playfair Display',Georgia,serif; scroll-margin-top:12px; }
   .none-msg { border:1px dashed #C9C1B2; border-radius:14px; padding:16px; font:400 14px/1.5 Inter,sans-serif; color:var(--muted); }
   .adddate { max-width:1320px; margin:0 auto; padding:0 24px 44px; font:400 15px/1.5 Inter,sans-serif; color:var(--muted); text-align:center; }
-  .adddate a { color:var(--ink); font-weight:600; text-underline-offset:3px; }
+  .adddate a { color:var(--ink); font-weight:600; text-underline-offset: .3em; }
   .linkbtn { border:0; background:none; padding:0; font:600 14px Inter,sans-serif; color:var(--ink); text-decoration:underline; cursor:pointer; }
 </style>
 <style id="site-home-css">
 /* One round button at the far right of every header: Home on every page, Discoveries on the home page.
    Same size and same spot everywhere, so the section switch never moves from page to page. Branch pills start at the left edge.
    On a phone: the switch and this button are the first row, the pills the second. (Owner's decision, 2 Dec 2026.) */
-.site-home { box-sizing:border-box; flex:none; width:38px; height:38px; display:inline-flex; align-items:center; justify-content:center; border-radius:999px; border:1px solid #DDD6C8; background:#fff; color:#1E2421; text-decoration:none; }
-.site-home:hover, .site-home:focus-visible { border-color:#1E2421; outline:none; }
+.site-home { box-sizing:border-box; flex:none; width:38px; height:38px; display:inline-flex; align-items:center; justify-content:center; border-radius:999px; border:1px solid #e4dccf; background:#fff; color:#2a1a2c; text-decoration:none; }
+.site-home:hover, .site-home:focus-visible { border-color:#2a1a2c; outline:none; }
 .site-home svg { width:18px; height:18px; display:block; }
 @media (max-width: 899px) { nav.site-nav { flex:1 1 auto; min-width:0; max-width:none !important; } nav.site-nav > .site-tab { flex:1 1 auto; width:auto !important; min-width:0; padding:0 !important; font-size:12.5px; } nav.site-nav { gap:2px; } }
 header.top { padding-top:9px !important; padding-bottom:9px !important; min-height:57px; } header.top nav.site-nav { margin-left:auto; } header.top .site-home { margin-left:-4px; }
@@ -165,7 +164,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
 /* Home sits at the top left, as a word, on every page; Discoveries is a tab in the switch. (Owner's decision, 2 Dec 2026, late.) */
 .site-home { width:auto !important; padding:0 14px 0 11px; gap:7px; font:600 13px/1 Inter,system-ui,sans-serif; }
 .site-home::after { content:'Home'; }
-.site-home.is-here { background:#1E2421; border-color:#1E2421; color:#fff; cursor:default; }
+.site-home.is-here { background:#2a1a2c; border-color:#2a1a2c; color:#fff; cursor:default; }
 @media (min-width: 900px) {
   nav.site-nav { right:24px !important; }
   .site-home { position:absolute !important; top:9px; left:24px; right:auto !important; margin-left:0 !important; z-index:45; }
@@ -192,9 +191,9 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
 </style>
 <script>try{if(localStorage.getItem("ff-bigger-text")==="1")document.documentElement.classList.add("ff-big")}catch(e){}</script>
 <style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
-<link rel="stylesheet" href="brand.css?v=930958a2" />
+<link rel="stylesheet" href="brand.css?v=20261212fam" />
 <script src="pictures-web.js?v=6b0915ec"></script><script src="pictures.js?v=025cdd3f"></script>
-<script src="brand.js?v=d25bde0d" defer></script>
+<script src="brand.js?v=20261212fam" defer></script>
 <script src="ff-footer.js?v=c0bc2661" data-variant="archive" defer></script>
 <style id="hdr-one-row">
   /* one header row from 1152 px (Halley, 4 Dec 2026): "All" for "All branches", slimmer pills */
@@ -203,46 +202,46 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     html :is(.sitebar > .fam a, #pills .pill, #branch-pills > button, .branch-tab, #all-branches-tab) { padding-left: 10px !important; padding-right: 10px !important; }
   }
 </style>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+<script src="vendor/leaflet/leaflet.js"></script>
 <style id="places-css">
 main.pl{display:block;min-width:0;max-width:1080px;margin:0 auto;padding:24px 24px 56px}
-.pl h1{margin:0;font:700 44px/1.1 "Playfair Display",Georgia,serif;color:#1E2421}
-.pl h2{margin:0 0 10px;font:700 22px "Playfair Display",Georgia,serif;color:#1E2421}
-.pl .eyebrow{font:600 13px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#545E58}
+.pl h1{margin:0;font:700 44px/1.1 "Playfair Display",Georgia,serif;color:#2a1a2c}
+.pl h2{margin:0 0 10px;font:700 22px "Playfair Display",Georgia,serif;color:#2a1a2c}
+.pl .eyebrow{font:600 13px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#4a4250}
 .pl .ptop{display:flex;gap:28px;align-items:stretch;margin-bottom:28px}
 .pl .ptop .t{flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px;min-width:0}
 .pl .chips{display:flex;flex-wrap:wrap;gap:8px}
-.pl .chip{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:1px solid #E2DDD3;border-radius:999px;background:#fff;font:500 14px Inter,sans-serif;color:#1E2421}
+.pl .chip{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:1px solid #e4dccf;border-radius:999px;background:#fff;font:500 14px Inter,sans-serif;color:#2a1a2c}
 .pl .chip i{width:9px;height:9px;border-radius:50%;background:var(--c)}
-.pl .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid #E2DDD3;border-radius:10px;background:#fff;font:500 15px Inter,sans-serif;color:#1E2421;text-decoration:none}
-.pl .mini{width:300px;height:200px;flex:none;border-radius:14px;overflow:hidden;border:1px solid #E2DDD3;background:#D7E3E6}
+.pl .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid #e4dccf;border-radius:10px;background:#fff;font:500 15px Inter,sans-serif;color:#2a1a2c;text-decoration:none}
+.pl .mini{width:300px;height:200px;flex:none;border-radius:14px;overflow:hidden;border:1px solid #e4dccf;background:#D7E3E6}
 .pl .mini .leaflet-control-attribution{font-size:10px}
 .pl section{margin-bottom:30px}
 .pl .eras{display:flex;gap:16px;flex-wrap:wrap}
-.pl .era{flex:1 1 300px;min-width:0;padding:16px 18px;border-radius:14px;background:#fff;border:1px solid #E2DDD3;border-top:4px solid var(--c)}
-.pl .era .y{font:600 13px Inter,sans-serif;color:#545E58}.pl .era p{margin:6px 0 0;font:400 16px/1.55 Inter,sans-serif;color:#1E2421}
+.pl .era{flex:1 1 300px;min-width:0;padding:16px 18px;border-radius:14px;background:#fff;border:1px solid #e4dccf;border-top:4px solid var(--c)}
+.pl .era .y{font:600 13px Inter,sans-serif;color:#4a4250}.pl .era p{margin:6px 0 0;font:400 16px/1.55 Inter,sans-serif;color:#2a1a2c}
 .pl .two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px}
-.pl .row{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:11px 0;border-bottom:1px solid #E2DDD3}
-.pl .row .y{font:700 18px "Playfair Display",Georgia,serif;color:#1E2421}
-.pl .row .s{font:400 16px/1.45 Inter,sans-serif;color:#1E2421}
-.pl .row .s a{color:inherit;text-decoration:underline;text-decoration-color:#C9C2B4;text-underline-offset:3px}
-.pl .row .m{display:flex;gap:8px;align-items:center;margin-top:3px;font:500 13px Inter,sans-serif;color:#545E58}
+.pl .row{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:11px 0;border-bottom:1px solid #e4dccf}
+.pl .row .y{font:700 18px "Playfair Display",Georgia,serif;color:#2a1a2c}
+.pl .row .s{font:400 16px/1.45 Inter,sans-serif;color:#2a1a2c}
+.pl .row .s a{color:inherit;text-decoration:underline;text-decoration-color:#C9C2B4;text-underline-offset: .3em}
+.pl .row .m{display:flex;gap:8px;align-items:center;margin-top:3px;font:500 13px Inter,sans-serif;color:#4a4250}
 .pl .row .m i{width:8px;height:8px;border-radius:50%;background:var(--c)}
 .pl .docs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.pl .doc{text-decoration:none;color:#1E2421;font:500 13px/1.35 Inter,sans-serif}
-.pl .doc img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top;border-radius:10px;border:1px solid #E2DDD3;background:#F2EEE6;margin-bottom:6px}
+.pl .doc{text-decoration:none;color:#2a1a2c;font:500 13px/1.35 Inter,sans-serif}
+.pl .doc img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top;border-radius:10px;border:1px solid #e4dccf;background:#F2EEE6;margin-bottom:6px}
 .pl .more{display:inline-block;margin-top:10px;font:600 15px Inter,sans-serif}
-.pl .links{font:400 16px/1.7 Inter,sans-serif;color:#1E2421}
-.pl .idx a{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #E2DDD3;text-decoration:none;color:#1E2421}
-.pl .idx .n{font:700 18px "Playfair Display",Georgia,serif}.pl .idx .sub{font:500 13px Inter,sans-serif;color:#545E58}
-.pl .idx .c{margin-left:auto;font:600 14px Inter,sans-serif;color:#545E58;white-space:nowrap;text-align:right}
+.pl .links{font:400 16px/1.7 Inter,sans-serif;color:#2a1a2c}
+.pl .idx a{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #e4dccf;text-decoration:none;color:#2a1a2c}
+.pl .idx .n{font:700 18px "Playfair Display",Georgia,serif}.pl .idx .sub{font:500 13px Inter,sans-serif;color:#4a4250}
+.pl .idx .c{margin-left:auto;font:600 14px Inter,sans-serif;color:#4a4250;white-space:nowrap;text-align:right}
 .pl .idx a > span:not(.c){min-width:0}
 @media (max-width:480px){ .pl .idx .c{white-space:normal;flex:0 1 38%} }   /* Bigger text on a phone: the count wraps instead of running off the screen */
 .pl .idx i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
-.pl .empty{font:400 16px Inter,sans-serif;color:#545E58;padding:16px 0}
+.pl .empty{font:400 16px Inter,sans-serif;color:#4a4250;padding:16px 0}
 .plbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.plbar .search{display:flex;align-items:center;gap:8px;height:40px;width:300px;max-width:100%;margin-left:auto;padding:0 12px;border:1px solid #E2DDD3;border-radius:10px;background:#fff}
+.plbar .search{display:flex;align-items:center;gap:8px;height:40px;width:300px;max-width:100%;margin-left:auto;padding:0 12px;border:1px solid #e4dccf;border-radius:10px;background:#fff}
 .plbar .search input{border:0;outline:0;font:400 15px Inter,sans-serif;width:100%;background:transparent}
 @media (max-width:760px){
   main.pl{padding:18px 16px 40px}.pl h1{font-size:34px}.pl .ptop{flex-direction:column;gap:12px}.pl .mini{width:100%;height:160px}
@@ -251,18 +250,18 @@ main.pl{display:block;min-width:0;max-width:1080px;margin:0 auto;padding:24px 24
   .plbar .search{width:100%;margin-left:0;order:-1}
 }
 .plbar .search{position:relative}
-.plbar .search button.x{display:none;border:0;background:none;padding:6px;margin-right:-6px;color:#545E58;cursor:pointer;min-width:32px;min-height:32px}
+.plbar .search button.x{display:none;border:0;background:none;padding:6px;margin-right:-6px;color:#4a4250;cursor:pointer;min-width:32px;min-height:32px}
 .plbar .search.has button.x{display:inline-flex;align-items:center;justify-content:center}
-#pl-drop{position:absolute;top:calc(100% + 4px);right:0;width:340px;max-width:calc(100vw - 32px);max-height:min(70vh,460px);overflow-y:auto;background:#FBFAF7;border:1px solid #E2DDD3;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:60}
+#pl-drop{position:absolute;top:calc(100% + 4px);right:0;width:340px;max-width:calc(100vw - 32px);max-height:min(70vh,460px);overflow-y:auto;background:#FBFAF7;border:1px solid #e4dccf;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:60}
 #pl-drop[hidden]{display:none}
-#pl-drop .hd{padding:10px 14px 4px;font:600 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#545E58}
-#pl-drop a{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 14px;text-decoration:none;color:#1E2421;border-top:1px solid #EEEAE2}
+#pl-drop .hd{padding:10px 14px 4px;font:600 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#4a4250}
+#pl-drop a{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 14px;text-decoration:none;color:#2a1a2c;border-top:1px solid #EEEAE2}
 #pl-drop a:hover,#pl-drop a:focus{background:#F2EEE6;outline:0}
-#pl-drop a .n{font:500 15px Inter,sans-serif}#pl-drop a .sub{font:400 13px Inter,sans-serif;color:#545E58}
+#pl-drop a .n{font:500 15px Inter,sans-serif}#pl-drop a .sub{font:400 13px Inter,sans-serif;color:#4a4250}
 #pl-drop a i{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none;margin-left:auto}
-#pl-drop .none{padding:12px 14px;font:400 14px Inter,sans-serif;color:#545E58}
-.pl .showall{margin-top:12px;min-height:44px;padding:0 16px;border:1px solid #E2DDD3;border-radius:10px;background:#fff;font:500 15px Inter,sans-serif;color:#1E2421;cursor:pointer}
-.pl .lede{margin:6px 0 14px;font:400 16px/1.5 Inter,sans-serif;color:#545E58}
+#pl-drop .none{padding:12px 14px;font:400 14px Inter,sans-serif;color:#4a4250}
+.pl .showall{margin-top:12px;min-height:44px;padding:0 16px;border:1px solid #e4dccf;border-radius:10px;background:#fff;font:500 15px Inter,sans-serif;color:#2a1a2c;cursor:pointer}
+.pl .lede{margin:6px 0 14px;font:400 16px/1.5 Inter,sans-serif;color:#4a4250}
 @media (max-width:760px){ #pl-drop{left:0;right:auto;width:100%;max-width:100%} }
 </style>
 <style id="focus-room-css">
@@ -284,8 +283,8 @@ main.pl{display:block;min-width:0;max-width:1080px;margin:0 auto;padding:24px 24
     <span id="pills" role="group" aria-label="Branches"></span>
   </div>
   <nav class="site-nav" aria-label="Sections">
-    <a href="wheel.html" class="site-tab">Wheel</a>
-    <a href="storymap.html" class="site-tab is-current" aria-current="page">StoryMap</a>
+    <a href="wheel.html" class="site-tab"><span class="ff-lg">Family tree</span><span class="ff-sm">Tree</span></a>
+    <a href="storymap.html" class="site-tab is-current" aria-current="page"><span class="ff-lg">Map of moves</span><span class="ff-sm">Map</span></a>
     <a href="storymap.html?view=timeline" class="site-tab">Timeline</a>
     <a href="calendar.html" class="site-tab">Calendar</a>
     <a href="discoveries.html" class="site-tab">Discoveries</a>
@@ -293,7 +292,7 @@ main.pl{display:block;min-width:0;max-width:1080px;margin:0 auto;padding:24px 24
   <a class="site-home" href="index.html" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></a>
 </header>
 <div class="bar plbar"><a class="segb" id="all-places" href="places.html">All places</a>
-<div class="search" id="pl-sbox"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#545E58" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+<div class="search" id="pl-sbox"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4a4250" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
 <input id="pl-q" type="text" placeholder="Search name, place, country…" autocomplete="off" aria-label="Search name, place, country" aria-controls="pl-drop">
 <button class="x" id="pl-x" type="button" aria-label="Clear search"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
 <div id="pl-drop" hidden></div></div></div>
@@ -307,7 +306,7 @@ const MN = ['','January','February','March','April','May','June','July','August'
 const esc = (t) => String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const state = { sel: new Set() };
 const shown = (b) => !state.sel.size || !b || state.sel.has(b);
-const col = (b) => (BR[b] || ['', '#545E58'])[1];
+const col = (b) => (BR[b] || ['', '#4a4250'])[1];
 const plink = (id) => PLACES[id] ? `<a href="places.html?p=${encodeURIComponent(id)}">${esc(NAMES[id] || id)}</a>` : esc(NAMES[id] || id);
 function who(p) { return p.map((x) => x[1] ? `<a href="wheel.html?person=${esc(x[1])}" title="Open on the Wheel">${esc(x[0])}</a>` : esc(x[0])).join(' and '); }
 function count(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
@@ -355,13 +354,13 @@ function renderPlace(id) {
     const when = e.d && e.m ? e.d + ' ' + MN[e.m] : (e.m ? MN[e.m] : '');
     const meta = [BR[e.b] ? BR[e.b][0] : '', when, e.n || ''].filter(Boolean).join(' · ');
     return `<div class="row"><div class="y">${y}</div><div><div class="s">${e.k.replace('{w}', who(e.p))}</div>${meta ? `<div class="m"><i style="--c:${col(e.b)}"></i>${esc(meta)}</div>` : ''}</div></div>`; }).join('');
-  const docs = p.docs.map((d, i) => `<a class="doc" ${i >= 6 ? 'data-more hidden' : ''} href="wheel.html?person=${encodeURIComponent(d.w)}&amp;doc=${encodeURIComponent(d.f)}&amp;from=places"><img loading="lazy" alt="" src="${esc(d.f)}">${esc(d.t)}${d.y ? `<br><span style="color:#545E58">${esc(d.y)}</span>` : ''}</a>`).join('');
+  const docs = p.docs.map((d, i) => `<a class="doc" ${i >= 6 ? 'data-more hidden' : ''} href="wheel.html?person=${encodeURIComponent(d.w)}&amp;doc=${encodeURIComponent(d.f)}&amp;from=places"><img loading="lazy" alt="" src="${esc(d.f)}">${esc(d.t)}${d.y ? `<br><span style="color:#4a4250">${esc(d.y)}</span>` : ''}</a>`).join('');
   const links = [p.from.length ? 'Came from ' + p.from.map(plink).join(', ') + '.' : '', p.to.length ? 'Went on to ' + p.to.map(plink).join(', ') + '.' : ''].filter(Boolean).join('<br>');
   document.getElementById('pl').innerHTML = `
     <div class="ptop"><div class="t">${p.a ? `<div class="eyebrow">${esc(p.a)}</div>` : ''}<h1>${esc(p.n)}</h1><div class="chips">${chips}</div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px"><a class="btn" href="storymap.html?branch=${p.br[0] || ''}">Back to the StoryMap</a></div></div>${mini}</div>
     ${eras ? `<section><h2>Who lived here</h2><div class="eras">${eras}</div></section>` : ''}
-    <div class="two"><section><h2>What happened here</h2>${rows ? `<div style="border-top:1px solid #E2DDD3">${rows}</div>` : '<p class="empty">No dated events here yet.</p>'}</section>
+    <div class="two"><section><h2>What happened here</h2>${rows ? `<div style="border-top:1px solid #e4dccf">${rows}</div>` : '<p class="empty">No dated events here yet.</p>'}</section>
     <div>${p.docs.length ? `<section><h2>${picWords(p.docs)} from here</h2><div class="docs">${docs}</div>${p.docs.length > 6 ? `<button class="showall" id="pl-all" type="button">Show all ${p.docs.length}</button>` : ''}</section>` : ''}
     ${links ? `<section><h2>Came from, went on to</h2><div class="links">${links}</div></section>` : ''}</div></div>`;
   const all = document.getElementById('pl-all');
