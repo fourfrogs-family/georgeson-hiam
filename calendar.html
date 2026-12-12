@@ -147,6 +147,8 @@
   .none-msg { border:1px dashed #C9C1B2; border-radius:14px; padding:16px; font:400 14px/1.5 Inter,sans-serif; color:var(--muted); }
   .adddate { max-width:1320px; margin:0 auto; padding:0 24px 44px; font:400 15px/1.5 Inter,sans-serif; color:var(--muted); text-align:center; }
   .adddate a { color:var(--ink); font-weight:600; text-underline-offset: .3em; }
+  .day-add { margin:10px 0 0; font:600 15px/1.4 Inter,sans-serif; }
+  .day-add a { display:inline-flex; align-items:center; min-height:44px; color:var(--ink); text-underline-offset:.3em; }
   .linkbtn { border:0; background:none; padding:0; font:600 14px Inter,sans-serif; color:var(--ink); text-decoration:underline; cursor:pointer; }
 </style>
 <style id="site-home-css">
@@ -422,9 +424,9 @@ function renderDay() {
     const n = nearest(state.m, state.d);
     box.innerHTML = `<div class="none-msg">Nothing is recorded for this day yet.${n ? ` The next date with something on it is ${relDay(n.m, n.d)}<button class="linkbtn" id="jump">${n.d} ${MN[n.m - 1]}</button>.` : ''}</div>`;
     const j = document.getElementById('jump'); if (j) j.addEventListener('click', () => { state.m = n.m; state.d = n.d; render(); });
-    return;
-  }
-  box.innerHTML = ev.map((e) => card(e, false)).join('');
+  } else box.innerHTML = ev.map((e) => card(e, false)).join('');
+  // Every day offers to add a date for it (the form fills in the day and month).
+  box.insertAdjacentHTML('beforeend', `<p class="day-add"><a href="add-date.html?month=${state.m}&amp;day=${state.d}">+ Add a date for ${state.d} ${MN[state.m - 1]}</a></p>`);
 }
 function card(e, full) {
     const c = (BR[e.b] || ['', '#4a4250'])[1];
