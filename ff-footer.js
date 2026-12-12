@@ -104,7 +104,7 @@
     '@media (max-width:659px){.ffcf li .ffcf-set{border-top:1px solid var(--dp);justify-content:space-between;gap:12px}' +
       '.ffcf li:last-child .ffcf-set{border-bottom:1px solid var(--dp)}' +
       '.ffcf li .ffcf-set::after{content:"";flex:none;width:9px;height:9px;border-right:2px solid var(--c);border-top:2px solid var(--c);transform:rotate(45deg);margin-right:6px}}' +
-    '.ffst{width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:0;border:0;border-radius:14px;' +
+    '.ffst{text-align:left;width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:0;border:0;border-radius:14px;' +
       'background:#fbf6ea;color:#2a1a2c;box-shadow:0 12px 40px rgba(0,0,0,.35);font:400 16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}' +
     '.ffst::backdrop{background:rgba(26,22,27,.55)}' +
     '.ffst *{box-sizing:border-box}' +
