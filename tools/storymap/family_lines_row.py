@@ -15,9 +15,10 @@ CSS = r'''<style id="famlines-css">
   /* One Family lines row (12 Dec 2026): on the map it sits between the map styles and Places; on the Timeline
      it is the first row. Same chips, same order, same behaviour everywhere; it can be folded away. */
   #ff-lines { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; }
-  #ff-lines .fl-toggle { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid #e4dccf; border-radius: 10px; background: #fff; color: #2a1a2c; font: 600 14px Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
-  #ff-lines .fl-toggle .fl-sum { font-weight: 500; color: #4a4250; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+  #ff-lines .fl-toggle { flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid #e4dccf; border-radius: 10px; background: #fff; color: #2a1a2c; font: 600 14px Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+  #ff-lines .fl-toggle .fl-sum { display: inline-block; min-width: 0; flex: 0 1 auto; font-weight: 500; color: #4a4250; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }   /* folded: the summary gives way, so Clear always fits (06 F-55b) */
   #ff-lines .fl-toggle[aria-expanded="true"] .fl-sum { display: none; }
+  #ff-lines .fl-toggle[aria-expanded="true"] { flex: none; }
   #ff-lines .fl-toggle svg { width: 14px; height: 14px; transition: transform .15s; }
   #ff-lines .fl-toggle[aria-expanded="false"] svg { transform: rotate(-90deg); }
   #ff-lines #fl-chips { display: flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: thin; padding: 2px 2px 2px 0; }
@@ -96,7 +97,12 @@ JS = r'''<script id="famlines-js">
     } finally { busy = false; }
     save(); render();
   }
+  // what this page shows is saved for the other pages only once the visitor has picked something here,
+  // so a first visit's default branch does not narrow the Calendar or the Family tree
+  let touched = false;
+  document.addEventListener('click', (ev) => { if (ev.target.closest && ev.target.closest('.branch-tab, #all-branches-tab, #ff-lines button, #tab-timeline, #tab-storymap, [data-ov-branch], .line-pill')) touched = true; }, true);
   function save() {
+    if (!touched) return;
     try { localStorage.setItem(KEY, JSON.stringify({ branches: fams(), lines: picks() })); } catch (e) {}
   }
   function saved() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
@@ -129,7 +135,7 @@ JS = r'''<script id="famlines-js">
     ch.addEventListener('scroll', edges, { passive: true });
     ch.addEventListener('wheel', (ev) => { if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX) && ch.scrollWidth > ch.clientWidth) { ch.scrollLeft += ev.deltaY; ev.preventDefault(); } }, { passive: false });
     requestAnimationFrame(edges);
-    if (focusKey != null) { const el = box.querySelector(focusKey === '\u0000t' ? '.fl-toggle' : `.fl-chip[data-k="${focusKey}"]`); if (el) { el.focus({ preventScroll: true }); const r = el.getBoundingClientRect(), c = ch.getBoundingClientRect(); if (r.left < c.left || r.right > c.right) ch.scrollLeft += r.left - c.left - (c.width - r.width) / 2; edges(); } }
+    if (focusKey != null) { let el = box.querySelector(focusKey === '\u0000t' ? '.fl-toggle' : `.fl-chip[data-k="${focusKey}"]`); if (!el || el.closest('[hidden]')) el = box.querySelector('.fl-toggle');   /* folded: focus the toggle, never a hidden chip (06 F-55a) */ if (el) { el.focus({ preventScroll: true }); const r = el.getBoundingClientRect(), c = ch.getBoundingClientRect(); if (r.left < c.left || r.right > c.right) ch.scrollLeft += r.left - c.left - (c.width - r.width) / 2; edges(); } }
   }
   function click(ev) {
     const t = ev.target.closest('.fl-toggle, .fl-chip'); if (!t) return;
