@@ -19,75 +19,19 @@
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="description" content="Send a family photo or document to the Family Ancestry Archive. Nothing is shown on the site until it has been reviewed." />
 <link rel="stylesheet" href="fonts/fonts.css" />
+<link rel="stylesheet" href="forms.css?v=20261212b" />
+<meta http-equiv="Content-Security-Policy" content="connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'" />
 <style>
   :root { --ink:#2a1a2c; --muted:#4a4250; --hair:#e4dccf; --parch:#f8f5ee; --parch2:#F2EEE6; --georgeson:#3B5B8C; --rosenow:#7A3E5C; --hiam:#2E5E4E; --berg:#8C5A2B; --bad:#9B2C2C; }
   * { box-sizing: border-box; }
-  body { margin:0; background:var(--parch); color:var(--ink); font-family:Inter,system-ui,sans-serif; }
+  body { margin:0; background:var(--parch); color:var(--ink); font:400 16px/1.5 Inter,system-ui,sans-serif; }
   a { color:inherit; }
   header.top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:10px 24px; border-bottom:1px solid var(--hair); background:var(--parch); }
-  .home { display:inline-flex; align-items:center; gap:4px; padding:6px 10px; border:1px solid var(--hair); border-radius:8px; background:#fff; font:600 12px Inter,sans-serif; text-decoration:none; }
-  .badge { font:600 10px/1 Inter,sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#fff; background:var(--ink); padding:5px 8px; border-radius:4px; }
   nav.site-nav { display:inline-flex; align-items:center; gap:4px; padding:4px; height:38px; border:1px solid var(--hair); border-radius:999px; background:var(--parch2); }
   nav.site-nav .site-tab { width:86px; height:28px; display:inline-flex; align-items:center; justify-content:center; border-radius:999px; font:500 12px Inter,sans-serif; color:var(--muted); text-decoration:none; }
   nav.site-nav .site-tab:hover { color:var(--ink); }
-  @media (max-width:520px){ header.top { padding:10px 14px; } nav.site-nav .site-tab { width:auto; padding:0 11px; } }
 
-  main { max-width:640px; margin:0 auto; padding:28px 20px 64px; }
-  .stripe { display:flex; gap:6px; margin-bottom:18px; }
-  .stripe span { width:44px; height:6px; border-radius:3px; }
-  h1 { margin:0 0 10px; font:700 clamp(30px,7vw,38px)/1.15 'Playfair Display',Georgia,serif; text-wrap:balance; }
-  .lede { margin:0 0 8px; font:400 18px/1.55 Inter,sans-serif; color:#4a4250; }
-  .promise { margin:16px 0 26px; padding:14px 16px; border:1px solid var(--hair); border-left:6px solid var(--hiam); border-radius:14px; background:#fff; font:500 16px/1.5 Inter,sans-serif; }
-
-  .step { margin:0 0 22px; padding:0; border:0; min-width:0; }
-  .step > label:not(.tick), .step > legend { display:block; padding:0; margin:0 0 4px; font:600 18px/1.35 Inter,sans-serif; }
-  .hint { display:block; margin:0 0 8px; font:400 15px/1.45 Inter,sans-serif; color:var(--muted); }
-  .opt { font-weight:500; color:var(--muted); }
-  input[type=text], textarea { width:100%; padding:14px; border:1.5px solid #BDB5A6; border-radius:12px; background:#fff; color:var(--ink); font:400 18px/1.4 Inter,system-ui,sans-serif; }
-  textarea { min-height:96px; resize:vertical; }
-  input[type=text]:focus, textarea:focus, .big:focus-visible { outline:3px solid #9DB3D6; outline-offset:2px; border-color:var(--ink); }
-
-  .big { display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:60px; padding:14px 18px; border-radius:14px; border:2px solid var(--ink); background:#fff; color:var(--ink); font:600 19px/1.2 Inter,sans-serif; cursor:pointer; text-align:center; }
-  .big.go { background:var(--ink); color:#fff; }
-  .big[disabled] { opacity:.55; cursor:default; }
-  #file { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; }
-  #picked { margin-top:12px; }
-  .pk { display:flex; align-items:center; gap:14px; margin-bottom:8px; padding:10px; border:1px solid var(--hair); border-radius:14px; background:#fff; }
-  .pk img, .pk .noimg { width:72px; height:72px; object-fit:cover; border-radius:10px; flex:none; background:var(--parch2); }
-  .pk .noimg { display:flex; align-items:center; justify-content:center; font:600 12px Inter,sans-serif; color:var(--muted); }
-  .pk .meta { flex:1; min-width:0; }
-  .pk .fn { font:600 16px/1.35 Inter,sans-serif; word-break:break-word; }
-  .pk .fs { font:400 14px Inter,sans-serif; color:var(--muted); }
-  .pk .rm { flex:none; min-height:44px; padding:8px 12px; border:1.5px solid #BDB5A6; border-radius:10px; background:#fff; color:var(--ink); font:600 14px Inter,sans-serif; cursor:pointer; }
-
-  .tick input { width:24px; height:24px; margin:0; accent-color:var(--ink); flex:none; }
-  .tick { display:flex; align-items:flex-start; gap:12px; padding:14px; border:1.5px solid #BDB5A6; border-radius:14px; background:#fff; font:500 18px/1.4 Inter,sans-serif; cursor:pointer; }
-  #sugg, .sgbox { margin-top:10px; }
-  #sugg .lab, .sgbox .lab, #tags .lab { display:block; margin:0 0 6px; font:600 15px Inter,sans-serif; color:var(--muted); }
-  .sg { display:flex; align-items:center; gap:12px; width:100%; min-height:56px; margin:0 0 8px; padding:10px 14px; border:1.5px solid #BDB5A6; border-radius:12px; background:#fff; color:var(--ink); text-align:left; font:600 17px/1.3 Inter,sans-serif; cursor:pointer; }
-  .sg:hover, .sg:focus-visible { border-color:var(--ink); outline:none; box-shadow:inset 0 0 0 1px var(--ink); }
-  .sg i, .tag i { width:12px; height:12px; border-radius:999px; background:var(--c, #9AA19C); flex:none; }
-  .sg small { display:block; font:400 14px Inter,sans-serif; color:var(--muted); }
-  #tags { margin-top:10px; }
-  .tag { display:inline-flex; align-items:center; gap:8px; margin:0 8px 8px 0; padding:6px 6px 6px 12px; border:1px solid var(--hair); border-radius:999px; background:#fff; font:600 15px Inter,sans-serif; }
-  .tag button { width:32px; height:32px; border:0; border-radius:999px; background:var(--parch2); color:var(--ink); font:600 18px/1 Inter,sans-serif; cursor:pointer; }
-  .help { margin:22px 0 0; padding:16px; border:1px solid var(--hair); border-radius:14px; background:#fff; text-align:center; font:400 16px/1.5 Inter,sans-serif; color:#4a4250; }
-  .help p { margin:0; }
-  .help .addr { margin:6px 0 12px; font:600 19px/1.3 Inter,sans-serif; color:var(--ink); word-break:break-word; -webkit-user-select:all; user-select:all; }
-  .help-btns { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
-  .mini { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:10px 18px; border:1.5px solid var(--ink); border-radius:12px; background:#fff; color:var(--ink); font:600 16px Inter,sans-serif; text-decoration:none; cursor:pointer; }
-  .help .copied { margin-top:10px; font-weight:600; color:var(--hiam); }
-  .trap { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
-
-  .msg { margin:0 0 16px; padding:14px 16px; border-radius:14px; font:500 17px/1.5 Inter,sans-serif; }
-  .msg.bad { border:1.5px solid var(--bad); background:#FBEFEF; color:#6B1D1D; }
-  .msg.wait { border:1px solid var(--hair); background:#fff; }
-  .err { display:block; margin-top:6px; font:600 15px Inter,sans-serif; color:var(--bad); }
-  #done { text-align:center; padding:30px 20px; border:1px solid var(--hair); border-radius:18px; background:#fff; }
-  #done h2 { margin:10px 0 8px; font:700 30px 'Playfair Display',Georgia,serif; }
-  #done p { margin:0 0 22px; font:400 18px/1.55 Inter,sans-serif; color:#4a4250; }
   [hidden] { display:none !important; }
-.privacy-note { margin: 12px 0 0; font-size: 1rem; line-height: 1.5; color: inherit; max-width: 40em; }
 </style>
 <style id="site-home-css">
 /* One round button at the far right of every header: Home on every page, Discoveries on the home page.
@@ -157,9 +101,6 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
 </head>
 <body>
 <header class="top">
-  <div style="display:flex;align-items:center;gap:12px">
-    <span class="badge">Share a photo</span>
-  </div>
   <nav class="site-nav" aria-label="Sections">
     <a href="wheel.html" class="site-tab"><span class="ff-lg">Family tree</span><span class="ff-sm">Tree</span></a>
     <a href="storymap.html" class="site-tab"><span class="ff-lg">Map of moves</span><span class="ff-sm">Map</span></a>
@@ -170,264 +111,470 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   <a class="site-home" href="index.html" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></a>
 </header>
 
-<main>
-  <div id="formwrap">
-    <div class="stripe" aria-hidden="true"><span style="background:var(--georgeson)"></span><span style="background:var(--rosenow)"></span><span style="background:var(--hiam)"></span><span style="background:var(--berg)"></span></div>
-    <h1>Share a photo or document</h1>
-    <p class="lede">Have an old family photo, a letter, a certificate or a clipping? Send it here. Tell us what you know; a guess is welcome.</p>
-    <p class="promise">Nothing you send appears on the site by itself. It is looked at first, and only added if it belongs.</p>
+<main class="sh" id="main">
+  <a class="sh-back" id="back" href="wheel.html"><span aria-hidden="true">&larr;</span> <span id="back-t">Back to the family tree</span></a>
 
-    <p class="msg bad" id="closed" hidden>This page is not open yet. Please check back soon.</p>
+  <div id="formwrap">
+    <h1>Share with the family</h1>
+    <p class="sh-lede">Add a photo or document, a memory, or a correction about someone in this family.</p>
+    <div class="sh-practice practice-only" id="practice" role="note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></svg>
+      <p><b>This is a practice form.</b> The family here is made up, so nothing you type or choose leaves this page, and nothing is saved. Try it to see how sharing works.</p>
+    </div>
+
+    <div class="sumerr" id="sumerr" tabindex="-1" hidden><h2>Please check 1 thing</h2><ul id="sumerr-list"></ul></div>
 
     <form id="f" novalidate>
-      <div class="step">
-        <label for="file" id="file-lab">1. Choose the photos or documents</label>
-        <span class="hint">Photos from your phone, scans, or PDFs. You can add several that belong together, such as the front and back of one photo.</span>
-        <input type="file" id="file" multiple accept="image/*,application/pdf" aria-describedby="file-err" />
-        <button type="button" class="big" id="pick">Choose photos or files</button>
-        <div id="picked" hidden></div>
-        <span class="err" id="file-err" role="alert" hidden></span>
-      </div>
-
-      <div class="step">
-        <label for="who">2. Who is in it?</label>
-        <span class="hint">Names from left to right if you can, with a comma between them. &ldquo;Not sure&rdquo; is fine.</span>
-        <textarea id="who" maxlength="1500" autocomplete="off"></textarea>
-        <div id="sugg" aria-live="polite" hidden></div>
-        <div id="tags" hidden></div>
-      </div>
-
-      <div class="step">
-        <label for="when">3. Roughly when?</label>
-        <span class="hint">A year or a guess, such as &ldquo;about 1955&rdquo; or &ldquo;before the war&rdquo;.</span>
-        <input type="text" id="when" maxlength="200" />
-      </div>
-
-      <div class="step">
-        <label for="where">4. Where?</label>
-        <span class="hint">A town, a farm, a church, whatever you know.</span>
-        <input type="text" id="where" maxlength="250" autocomplete="off" />
-        <div id="psugg" class="sgbox" aria-live="polite" hidden></div>
-      </div>
-
-      <div class="step">
-        <label for="note">5. Anything else? <span class="opt">(if you like)</span></label>
-        <span class="hint">The story behind it, who had it, what is written on the back.</span>
-        <textarea id="note" maxlength="3850"></textarea>
-      </div>
-
-      <div class="step">
-        <label for="name">6. Your name</label>
-        <input type="text" id="name" maxlength="120" autocomplete="name" aria-describedby="name-err" />
-        <span class="err" id="name-err" role="alert" hidden></span>
-      </div>
-
-      <div class="step">
-        <label for="contact">7. Your email or phone <span class="opt">(if you like)</span></label>
-        <span class="hint">Only used if there is a question about what you sent.</span>
-        <input type="text" id="contact" maxlength="200" autocomplete="email" />
-      </div>
-
-      <fieldset class="step">
-        <legend>8. Sharing</legend>
-        <span class="hint">Tick what applies. Leave them empty if you are not sure.</span>
-        <label class="tick"><input type="checkbox" id="ok" /><span>It is fine to show this on the family site.</span></label>
-        <label class="tick" style="margin-top:10px"><input type="checkbox" id="living" /><span>Someone in it is still living.</span></label>
-        <label class="tick" style="margin-top:10px"><input type="checkbox" id="minor" /><span>A child who is under 18 today is in it.</span></label>
-        <label class="tick" style="margin-top:10px"><input type="checkbox" id="credit" /><span>Credit me by name as the person who shared it.</span></label>
+      <!-- 1. Who -->
+      <fieldset class="q" id="q-who">
+        <legend><span class="num" aria-hidden="true"></span>Who is it about?</legend>
+        <span class="hint" id="who-hint">Type a name and pick the person from the list. Add everyone it's about. Leave it empty if you're not sure.</span>
+        <ul class="chips" id="chips" aria-label="People it's about"></ul>
+        <p class="note" id="pnote" role="status" hidden></p>
+        <label class="ff-sr-only" for="who">Add a person</label>
+        <input type="search" id="who" maxlength="120" autocomplete="off" placeholder="Start typing a name" role="combobox" aria-expanded="false" aria-describedby="who-hint" aria-controls="sugg" aria-autocomplete="list" enterkeyhint="done" />
+        <span class="ff-sr-only" id="who-live" role="status" aria-live="polite"></span>
+        <ul class="sugg" id="sugg" aria-label="Matching people" hidden></ul>
+        <p class="note priv" id="living-note" hidden>Someone you picked is <b>living</b>. Anything about living people is seen only by family members who are signed in, and the person can ask for it to be hidden at any time.</p>
       </fieldset>
 
-      <div class="trap" aria-hidden="true"><label>Leave this empty <input type="text" id="website" tabindex="-1" autocomplete="off" /></label></div>
-
-      <p class="msg bad" id="fail" role="alert" hidden></p>
-      <p class="msg wait" id="wait" role="status" hidden>Sending. A large photo can take a minute. Please keep this page open.</p>
-      <button type="submit" class="big go" id="send">Send</button>
-      <p class="privacy-note">What you send goes only to Halley, who looks after this site. Nothing shows on the site until she has checked it with you. Your email or phone is used only to reply to you. To have something you sent taken back, email the address below.</p>
-      <div class="help">
-        <p>Having trouble sending? Email it instead, and say who is in it:</p>
-        <p class="addr" id="addr">ribbit@fourfrogs.family</p>
-        <div class="help-btns">
-          <button type="button" class="mini" id="copy">Copy the address</button>
-          <a class="mini" href="mailto:ribbit@fourfrogs.family?subject=Family%20photo%20or%20document">Open my email</a>
+      <!-- 2. What -->
+      <fieldset class="q" id="q-kind">
+        <legend><span class="num" aria-hidden="true"></span>What would you like to share?</legend>
+        <div class="kinds">
+          <label class="kind"><input type="radio" name="kind" value="photo" checked /><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-8 8"/></svg><span><b>A photo or document</b><small>A picture, letter, certificate or clipping</small></span></label>
+          <label class="kind"><input type="radio" name="kind" value="memory" /><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span><b>A memory</b><small>A story you remember or were told</small></span></label>
+          <label class="kind"><input type="radio" name="kind" value="fix" /><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/></svg><span><b>A correction</b><small>Something on the site looks wrong</small></span></label>
         </div>
-        <p class="copied" id="copied" role="status" hidden>Copied. Paste it into the &ldquo;To&rdquo; line of a new email.</p>
+      </fieldset>
+
+      <!-- 3. Details (changes with the choice above) -->
+      <fieldset class="q" id="q-det">
+        <legend><span class="num" aria-hidden="true"></span><span id="det-h">Your photo or document</span></legend>
+
+        <div id="d-file">
+          <span class="hint" id="file-hint">Photos from your phone, scans or PDFs. Add the front and back of one photo together.</span>
+          <input type="file" id="file" multiple accept="image/*,application/pdf" tabindex="-1" aria-hidden="true" aria-label="Choose files" />
+          <button type="button" class="btn" id="pick" aria-describedby="file-hint file-err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.5V4M7.5 8.5 12 4l4.5 4.5M4.5 14.5V18a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3.5"/></svg><span id="pick-t">Choose photos or files</span></button>
+          <ul class="picked" id="picked" aria-label="Chosen files" hidden></ul>
+          <p class="local"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>On this practice page your files stay on your device.</p>
+          <span class="err" id="file-err" hidden></span>
+        </div>
+
+        <div id="d-memory" class="f" hidden>
+          <label for="story">Your memory</label>
+          <span class="hint" id="story-hint">Write it the way you'd tell it. Say who told you, if it was passed down.</span>
+          <textarea id="story" maxlength="4000" aria-describedby="story-hint story-err"></textarea>
+          <span class="err" id="story-err" hidden></span>
+        </div>
+
+        <div id="d-fix" hidden>
+          <div class="f">
+            <label for="wrong">What looks wrong?</label>
+            <span class="hint" id="wrong-hint">For example: &ldquo;Otto's birth year says 1885&rdquo;.</span>
+            <input type="text" id="wrong" maxlength="300" aria-describedby="wrong-hint wrong-err" />
+            <span class="err" id="wrong-err" hidden></span>
+          </div>
+          <div class="f">
+            <label for="right">What should it say? <span class="opt">(if you know)</span></label>
+            <input type="text" id="right" maxlength="300" />
+          </div>
+          <fieldset class="sub" id="q-how">
+            <legend class="sub-h">How do you know?</legend>
+            <span class="hint">The family keeps what a record says apart from what people remember. Both are welcome.</span>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="how" value="A record shows it" /><span>A record or document shows it<small>You can add a photo of it below</small></span></label>
+              <label class="choice"><input type="radio" name="how" value="I remember it myself" /><span>I remember it myself</span></label>
+              <label class="choice"><input type="radio" name="how" value="Family told me" /><span>Family told me</span></label>
+              <label class="choice"><input type="radio" name="how" value="Not sure" checked /><span>I'm not sure</span></label>
+            </div>
+          </fieldset>
+        </div>
+
+        <div id="d-when" class="row2 f">
+          <div><label for="when">Roughly when? <span class="opt">(if you know)</span></label><input type="text" id="when" maxlength="200" placeholder="About 1955" /></div>
+          <div><label for="where">Where? <span class="opt">(if you know)</span></label><input type="text" id="where" maxlength="250" autocomplete="off" placeholder="A town, farm or church" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="psugg" />
+            <span class="ff-sr-only" id="where-live" role="status" aria-live="polite"></span>
+            <ul class="sugg" id="psugg" aria-label="Places already on the site" hidden></ul></div>
+        </div>
+
+        <div class="f" id="d-note">
+          <label for="note">Anything else? <span class="opt">(if you like)</span></label>
+          <span class="hint" id="note-hint">Who kept it, what's written on the back, the story behind it.</span>
+          <textarea id="note" maxlength="3000" aria-describedby="note-hint"></textarea>
+        </div>
+      </fieldset>
+
+      <!-- 4. Privacy -->
+      <fieldset class="q" id="q-see">
+        <legend><span class="num" aria-hidden="true"></span>Who can see it?</legend>
+        <span class="hint">Nothing is shown until the archive's caretakers have looked at it.</span>
+        <div class="choices" role="radiogroup" aria-label="Who can see it">
+          <label class="choice"><input type="radio" name="see" value="family" checked /><span>Family members with access to this archive</span></label>
+          <label class="choice"><input type="radio" name="see" value="keepers" /><span>Only the archive's caretakers, for now<small>Good for something sensitive, or if you're not sure</small></span></label>
+        </div>
+        <div class="sub">
+          <p class="sub-h">Tick any that apply</p>
+          <div class="choices">
+            <label class="choice"><input type="checkbox" id="living" /><span>Someone in it is still living</span></label>
+            <label class="choice"><input type="checkbox" id="minor" /><span>A child under 18 is in it</span></label>
+          </div>
+          <p class="note priv" id="minor-note" role="status" hidden>Because a child is in it, only the caretakers will see it until a parent or guardian says yes.</p>
+          <p class="note priv" id="liv-note2" hidden>Living people can ask for it to be hidden at any time, and it is never shown outside the family.</p>
+        </div>
+        <div class="sub choices" id="q-ok" style="margin:10px -10px 0;padding-left:0">
+          <label class="choice"><input type="checkbox" id="mine" aria-describedby="mine-hint mine-err" /><span>It's mine to share, or the person it belongs to has said yes
+            <small id="mine-hint">Please share your own photos and papers, not screenshots from Ancestry or other paid sites.</small></span></label>
+          <span class="err" id="mine-err" hidden style="margin:0 10px 6px"></span>
+          <label class="choice"><input type="checkbox" id="credit" checked /><span>Show my name with it, as the person who shared it</span></label>
+          <p class="hint practice-only" style="margin:6px 10px 0">In a real archive you'd be signed in, so your name comes from your account. This practice page never asks for your name, email or phone.</p>
+        </div>
+      </fieldset>
+
+      <fieldset class="q live-only" id="q-me" hidden>
+        <legend><span class="num" aria-hidden="true"></span>About you</legend>
+        <span class="hint">So the family knows who sent it. Your email or phone is never shown.</span>
+        <div class="f"><label for="name">Your name</label><input type="text" id="name" maxlength="120" autocomplete="name" aria-describedby="name-err" /><span class="err" id="name-err" hidden></span></div>
+        <div class="f"><label for="contact">Your email or phone <span class="opt">(if you like)</span></label><span class="hint" id="contact-hint">Only used if there's a question about what you sent.</span><input type="text" id="contact" maxlength="200" autocomplete="email" aria-describedby="contact-hint" /></div>
+        <div class="trap" aria-hidden="true"><label>Leave this empty <input type="text" id="website" tabindex="-1" autocomplete="off" /></label></div>
+      </fieldset>
+      <p class="sumerr" id="fail" role="alert" hidden></p>
+      <p class="note" id="wait" role="status" hidden></p>
+      <div class="actions">
+        <button type="submit" class="btn go" id="send">Send (practice)</button>
+        <span class="small practice-only">Nothing is sent from this page.</span>
       </div>
     </form>
-    <p class="help" style="border:0;background:none;padding:0">Only have a date, with no photo or paper? <a href="add-date.html" style="font-weight:600">Add a date</a></p>
+    <p class="alt live-only" hidden>Having trouble sending? Email it to <a href="mailto:ribbit@fourfrogs.family?subject=Family%20photo%20or%20document">ribbit@fourfrogs.family</a> and say who it is about.</p>
+    <p class="alt">Only have a date? <a href="add-date.html">Add a date</a></p>
   </div>
 
-  <div id="done" role="status" tabindex="-1" hidden>
-    <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#2E5E4E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M7.500 12.500l3 3 6-6.500"/></svg>
-    <h2 id="done-h">Thank you. It arrived.</h2>
-    <p>It will be looked at before anything is added to the site.</p>
-    <button type="button" class="big" id="again">Send another</button>
-  </div>
+  <section id="done" tabindex="-1" aria-labelledby="done-t" hidden>
+    <div class="done-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m7.5 12.5 3 3 6-6.5"/></svg><h1 id="done-t">Practice finished</h1></div>
+    <p class="sh-lede" id="done-lede"><b>Nothing was sent or saved.</b> Here is what you would have shared.</p>
+    <div class="q"><dl class="recap" id="recap"></dl></div>
+    <div class="q">
+      <h2 class="qh" id="done-sh">What happens in a real family archive</h2>
+      <ol class="steps" style="clear:both">
+        <li id="done-1">The archive's caretakers look at it first. Nothing appears until they add it.</li>
+        <li id="done-who">It shows with the person it's about, with your name as the one who shared it.</li>
+        <li id="done-3">You can find it later in what you've shared, and take it back at any time.</li>
+      </ol>
+    </div>
+    <div class="actions">
+      <a class="btn go" id="done-back" href="wheel.html">Back to the family tree</a>
+      <button type="button" class="btn" id="again">Share something else</button>
+    </div>
+  </section>
 </main>
-
 <script>
 (function () {
-  // The address of the Google script that receives submissions (ends in /exec).
+  // The address of the Google script that receives what is sent (ends in /exec). Empty = practice form:
+  // nothing is sent, the page says so, and its Content-Security-Policy blocks sending anyway.
   var ENDPOINT = 'https://script.google.com/macros/s/AKfycbzlXNE7fipC9hwWitf9gpbipKR9UlBlRZurrRf3Xmo5QmPL0gGgCDAaN9MnNWLu5gts0g/exec';
-  var MAX = 25 * 1024 * 1024;
+  var LIVE = !!ENDPOINT;
+  var MAX = 25 * 1024 * 1024, MAX_FILES = 10;
   var OK_EXT = /\.(jpe?g|png|gif|webp|heic|heif|tiff?|bmp|pdf)$/i;
-
+  var MIME_EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp', 'image/heic': 'heic', 'image/heif': 'heif', 'image/tiff': 'tif', 'image/bmp': 'bmp', 'application/pdf': 'pdf' };
+  var BRANCH = { georgeson: 'Georgeson branch', rosenow: 'Rosenow branch', hiam: 'Hiam branch', berg: 'Berg branch', all: 'Home generation' };
   var $ = function (id) { return document.getElementById(id); };
-  var form = $('f'), fileIn = $('file'), sendBtn = $('send'), files = [];
-  var MAX_FILES = 10, batch = { total: 0, sent: 0 };
-
-  if (!ENDPOINT) { $('closed').hidden = false; sendBtn.disabled = true; }
-
-  function show(id, text) { var el = $(id); if (text != null) el.textContent = text; el.hidden = false; }
-  function hide(id) { $(id).hidden = true; }
-
-  // ---- Name suggestions from the Wheel (public people only; refreshed by tools/submissions/build_people.py)
-  var PEOPLE = /*PEOPLE-START*/[["P004","Donald Dean Georgeson","1931 – 2002","georgeson","",3],["P007","Margaret Ann Berg","1941 – 1996","berg","",3],["P005","Marian Rosenow","1931 – 1967","rosenow","",3],["P006","Thomas Duane Hiam","","hiam","",3],["P012","Clifford Leonard Hiam","1910 – 1965","hiam","",4],["P008","Clitus J. Georgeson","1905 – 1978","georgeson","Clitus Joseph Georgeson; Clitus Josef Georgsen (1905 birth certificate); Cletus Yorkson (1910 census)",4],["P014","Elmo Melford Berg","1904 – 1980","berg","",4],["P015","Emily Rosella Zbytovsky","1919 – 1993","berg","",4],["P011","Johanna \"Jenny\" Margarete Raymann","1909 – 1997","rosenow","Rajman",4],["P013","Katherine Wunder","1909 – 1983","hiam","Katherine Ladwig",4],["P009","Mary E. Dailey","1908 – 1980","georgeson","",4],["P010","Walter Reinhold Rosenow","1903 – 1981","rosenow","Walther",4],["P025","Anna Maria Aronson","1874 – 1951","berg","Anna Maria Aronsdotter; Mary A. Berg; Marie Anna Aronson Berg; Marie Berg",5],["P019","Bertha Amalie Müller","1867 – 1950","rosenow","Mueller; Rosenow",5],["P139","Bessie C. Fredrikson","1882 – 1958","georgeson","Bessy; Bessie Georgeson; Bessie Yorkson",5],["P024","Carl Justin Berg","1867 – 1957","berg","Carl Justin Jansson; Justin Berg; Justin C. Berg",5],["P138","Elmer Henry Georgeson","1881 – 1949","georgeson","Elmer Georgson; Elmer Georgsen; Elmer Yorkson",5],["P018","Ernst Friedrich Wilhelm Rosenow","1863 – 1931","rosenow","",5],["P016","Francis \"Frank\" Dailey","1866 – 1953","georgeson","",5],["P026","Frank Anton Zbytovsky","1888 – 1970","berg","",5],["P021","George C. Hiam","c. 1863 – 1934","hiam","Hoium, Hiom",5],["P023","Henry Wunder","1870 – 1960","hiam","",5],["P017","Lucy Margaret Dain","1889 – 1964","georgeson","",5],["P127","Mary (Marie) Elizabeth Schiffner","1876 – 1936","hiam","Marie Wunder",5],["P022","Thea Jeanette Lee","1892 – 1955","hiam","Thea Genette; Thea Johnson",5],["P027","Wilhelmina \"Minnie\" Jung","1887 – 1941","berg","",5],["P020","Wilhelmine Rajman","1886 – 1962","rosenow","Rayman, Raymann, Vilhelmina, Vilema, Wilhelmina, Dörfert, Dorfert",5],["P039","Agnes Moldrem","1870 – 1960","hiam","Agnethe Susanne Jonsdatter; Agnes J. / Agnes S. Lee",6],["P043","Anna Brita Andersdotter","b. 1829","berg","",6],["P045","Anna Brita Eriksdotter","b. 1850","berg","Anna Britta Ersdotter; 'Bertha' Thompson (1900); Mrs. A. K. Thompson (1906 obituary); 'Bretta Thompson' and 'Britta Erickson' (her children's death certificates)",6],["P129","Anna Klein","","hiam","",6],["P501","Anna Paulina Petruschke","","rosenow","Paulina; Petruschke",6],["P044","Aron Eriksson","1850 – 1887","berg","",6],["P036","Christian Christophersen Hoium","1828 – 1893","hiam","Høyum, Hoium, Hiom, Hayum",6],["P033","Christine Eickmann","1821 – 1865","rosenow","",6],["P028","Edward Dailey","c. 1828 – 1931","georgeson","",6],["P500","Friedrich Wilhelm Müller","b. 1833","rosenow","Friedr. Wilh. Mueller; Wilhelm Müller",6],["P032","Friedrich Wilhelm Rosenow","1823 – 1905","rosenow","",6],["P128","Gottlieb Schiffner","","hiam","",6],["P030","James Addison Dain","1845 – 1925","georgeson","",6],["P034","Jan Antonín Raimann","b. 1846","rosenow","",6],["P042","Jan Niklas Andersson","b. 1823","berg","Jan Niclas Andersson; 'Nicholas Janson' (Carl Justin's death certificate)",6],["P100","Johannes Wunder","b. 1849","hiam","",6],["P046","John Zbytovsky","1857 – 1928","berg","",6],["P048","Julius Jung","1857 – 1945","berg","",6],["P101","Katherine Helwig","b. 1850","hiam","",6],["P141","Kirsten \"Kate\" Rasmussen","1856 – 1950","georgeson","Kate; Christine; Chirsten",6],["P140","Lars Hendrik Johansen Georgsen","1844 – 1916","georgeson","Lars H. Georgson; Lars Yorkson; Lars Gorgenson; Lars Georgeson",6],["P037","Liv \"Elizabeth\" Jørgensdatter","1834 – c. 1874","hiam","Elizabeth Him/Hiam, Liffy Lee, Liv Lien, Liv Høium, Hiome",6],["P049","Maria T. Putzke","1865 – 1939","berg","",6],["P035","Marie Bolehovská","b. 1846","rosenow","",6],["P031","Mary Catherine Hoisington","1863 – 1944","georgeson","Mary C. Dain Theisen",6],["P047","Mary Mareš","1864 – 1939","berg","Marie Marešová",6],["P029","Mary Quirk","1837 – 1902","georgeson","",6],["P038","Thomas Edward Lee","1870 – 1941","hiam","",6],["P050","Addison Dain","1812 – c. 1878","georgeson","Addison Dean, Dane",7],["P059","Agathe Thorsdatter","1795 – 1876","hiam","",7],["P422","Anders Bryngelsson","1789 – 1865","berg","",7],["P154","Ane Marie Jensdatter","1817 – 1895","georgeson","Ane Marie Jensen; Ane Maria Jensdatter",7],["P902","Anton Putzke","c. 1837 – 1904","berg","Anthony Putzkey",7],["P126","Antonia Doležalová","1824 – 1914","berg","",7],["P557","Barbora Klementová","","rosenow","",7],["P600","Barney Dailey","c. 1805 – 1880","georgeson","",7],["P061","Birgit Guttormsdatter","1821 – 1893","hiam","Betsy, Bergit, Bergith Lee",7],["P058","Christopher Hansen (Leirmo, later Høyum)","1796 – 1847","hiam","",7],["P051","Eleuthera Davis","c. 1811 – c. 1896","georgeson","",7],["P123","Erik Ersson","b. 1822","berg","",7],["P056","František Raimann","1813 – 1872","rosenow","",7],["P143","Gjertrud Hansdatter","1821 – 1905","georgeson","Gertrude Georgson; Gertrude Yorkson; Gertrude Mickelson",7],["P502","Gottlieb Müller","b. c. 1806","rosenow","Gottlieb Mueller",7],["P423","Ingeborg Olsdotter","b. 1793","berg","",7],["P052","Isaac Earl Hoisington","c. 1832 – 1888","georgeson","",7],["P601","Jane (maiden name unknown)","b. c. 1803","georgeson","Jane Dailey",7],["P142","Johan Frederik Georgsen","1814 – 1903","georgeson","John F. Yorkson; John Georgson; Johan Friderich Emil Georgson (wrong, in trees)",7],["P900","Johann Jung","1826 – 1913","berg","John Jung; Johann Georg Jung (trees); possibly \"John Young\" (1885 census)",7],["P503","Johanna Beata Sauer","b. 1810","rosenow","Beata; Beate",7],["P062","Jon Gabriel Jenssen (Moldrem)","1841 – 1876","hiam","John Moldrem, John J. Moldrem",7],["P556","Josef Bolehovský","","rosenow","",7],["P125","Joseph Zbytovsky","1825 – 1883","berg","",7],["P064","Jørgen Toresen (Lie)","1796 – 1868","hiam","John Lee, Jorgen Thoresen Lien",7],["P063","Lucie Eriksdatter","1842 – 1931","hiam","Lucy, Lucina, Lucy Alexson, Lucy Kendall",7],["P053","Margaret Catherine Ferguson","c. 1833 – 1914","georgeson","Margaretta, Margret",7],["P901","Maria (Hendricks?) Jung","1824 – 1919","berg","Mary Jung; Maria Hendricks; Mary Henrick",7],["P124","Maria Persdotter","b. 1821","berg","",7],["P903","Marie (Konzen?) Putzke","d. 1894","berg","Mary Konzen Putzke",7],["P057","Marie Plechatá","b. 1820","rosenow","",7],["P504","Martin Eikmann","c. 1792 – 1857","rosenow","Eickmann; Eichmann",7],["P054","Michael Friedrich Rosenow","1787 – 1850","rosenow","",7],["P065","Randi Guttormsdatter","1795 – 1870","hiam","Amanda Lee, Randi Lien",7],["P153","Rasmus Jacobsen","c. 1814 – 1887","georgeson","Rasmus Jakobsen",7],["P060","Tore Jørgensen Lie (Lee)","1826 – 1892","hiam","Tony, Theodore, Tory, Torey, Thore Lee",7],["P055","Wilhelmine Weyer","1798 – 1850","rosenow","",7],["P559","Anna Bolehovská","","rosenow","",8],["P069","Anne Jonsdatter Rand","b. 1815","hiam","",8],["P099","Brithe Larsdatter","c. 1773 – 1866","hiam","",8],["P907","Eleonora (Šafářová?)","","berg","Eleonora Františka \"Gaffr\"; Gaffrová",8],["P104","Erik Peder Martinussen","1806 – 1876","hiam","",8],["P560","František Klement","","rosenow","",8],["P552","František Raiman","","rosenow","Raimann, Rajman",8],["P144","Georg Henrik Pabst","1768 – 1824","georgeson","Georg Henrick Pabst",8],["P066","Guttorm Torstensen","1785 – 1872","hiam","",8],["P096","Hans Olsen (Leirmo)","1764 – 1823","hiam","",8],["P147","Hans Simonsen","c. 1772 – 1842","georgeson","Hans Simonsen (Karlebye)",8],["P067","Ingeborg Tollevsdatter","1786 – 1871","hiam","",8],["P074","Isaac Hoisington Jr.","c. 1788 – c. 1858","georgeson","",8],["P155","Jacob Rasmussen","","georgeson","Jacob Heinrich Friederich Rasmussen (tree; middle names probably a mix-up)",8],["P070","James Luddington Dean","1764 – 1860","georgeson","",8],["P558","Jan Bolehovský","","rosenow","",8],["P068","Jens Olsen (Moldrem)","1811 – 1887","hiam","",8],["P553","Johanna (Zvoníčková?)","","rosenow","Zvorčíková; Zvoříšková (readings differ)",8],["P554","Josef Plechatý","","rosenow","",8],["P561","Josefa Liewald(?)","","rosenow","Liewald (reading uncertain)",8],["P906","Joseph Zbytovsky (Sr.)","1800 – 1845","berg","Josef Zbytovsky",8],["P064","Jørgen Toresen (Lie)","1796 – 1868","hiam","John Lee, Jorgen Thoresen Lien",8],["P145","Karen Christophersdatter","","georgeson","Karen Kristophersdr",8],["P097","Kristi Nielsdatter","1767 – 1814","hiam","",8],["P148","Maren Larsdatter","c. 1780 – 1823","georgeson","Maren Laursdatter; Maren Larsdr; Maren Lars Datter",8],["P156","Maren Olsdatter","","georgeson","Maren Olesdatter",8],["P905","Mariana Horvas","","berg","Marian \"Cornas\" (death certificate); Mariana Horváth (trees)",8],["P555","Marie Jelínová","","rosenow","Jelín(?)",8],["P075","Mary C. Sawyer","1795 – 1877","georgeson","",8],["P065","Randi Guttormsdatter","1795 – 1870","hiam","Amanda Lee, Randi Lien",8],["P071","Ruth (maiden name unknown)","d. c. 1822","georgeson","",8],["P105","Susanne Larsdatter","1807 – 1879","hiam","",8],["P904","Thomas Doležal","","berg","Tomáš Doležal; Thomas Dolezal",8],["P098","Thor Pedersen (Skaar)","1770 – 1815","hiam","",8],["P205","Agathe Torbjørnsdatter","1744 – 1787","hiam","Agatha Torbiørnsdatter Schaar",9],["P107","Agnethe Andersdatter","b. c. 1785","hiam","",9],["P112","Brithe Paulsdatter","c. 1779 – 1833","hiam","",9],["P073","Elizabeth Luddington","b. 1737","georgeson","",9],["P150","Giertrud Jørgensdatter","b. c. 1732","georgeson","Giertrud Jorgensdr",9],["P203","Ingeborg Pedersdatter","c. 1745 – 1796","hiam","Ingebor Pedersdatter Høyum; Marem",9],["P076","Isaac Hoisington","1760 – 1836","georgeson","",9],["P201","Johanna Hansdatter","b. 1738","hiam","Johanna Hansdotter",9],["P152","Johanne Hansdatter","b. c. 1741","georgeson","Johanne Hans Datter",9],["P108","Jon Antonsen (Rand)","","hiam","",9],["P111","Lars Gregoriussen","c. 1766 – 1847","hiam","",9],["P206","Lars Hermundsen (Mørkri)","c. 1726 – 1802","hiam","Lars Hermundsen Mørkrid",9],["P151","Lars Pedersen","b. c. 1754","georgeson","Lars Pedersen Breen [Trøen] (tree only)",9],["P078","Luke Sawyer","b. c. 1762","georgeson","",9],["P207","Martha Eriksdatter","1751 – 1826","hiam","",9],["P110","Martinus Erichsen","","hiam","",9],["P202","Nils Johannesen Høyum","1739 – 1804","hiam","Niels Johansen Høgeim, Niels Johansen Høijum",9],["P200","Ole Christophersen (Øvrebø)","","hiam","Ole Christophersen Øfrebø",9],["P106","Ole Jensen (Molrem)","","hiam","",9],["P204","Peder Torsen (Skaar)","1722 – c. 1785","hiam","Peder Schaar",9],["P079","Polly (Mary) Smith","","georgeson","",9],["P077","Priscilla Denman","","georgeson","",9],["P149","Simon Rasmussen","b. c. 1735","georgeson","Simon Rasmusen; Simon Skrædder Rasmusen; Simon Rasmussen (Væver)",9],["P109","Siri Jonsdatter","","hiam","",9],["P072","Zachariah Dains","b. 1737","georgeson","",9],["P630","Abigail Dains","c. 1715 – 1772","georgeson","Abigaill Deens",10],["P209","Christi Pedersdatter","c. 1709 – 1762","hiam","Kirsti Pedersdatter, Christi Pedersdatter Høyum",10],["P080","Col. Joab Hoisington","1736 – 1777","georgeson","",10],["P214","Erik Hanssen (Dalsøren/Skagen)","d. 1756","hiam","Eric Hansen Dahlsøren",10],["P113","Gregorius Larsen","b. c. 1739","hiam","",10],["P212","Hermund Andersen (Mørkri)","c. 1704 – 1789","hiam","Hermund Mørkrid",10],["P208","Johannes Pedersen Høyum","c. 1702 – 1762","hiam","Johannes Høyum",10],["P215","Kirsti Christophersdatter","c. 1716 – 1767","hiam","Kirsten Christophersdatter Schagen, Hauge",10],["P211","Martha Siursdatter","","hiam","",10],["P114","Marthe Olsdatter","b. c. 1736","hiam","",10],["P081","Mary Boardman","1739 – 1804","georgeson","",10],["P605","Mary Sawyer","","georgeson","",10],["P629","Oxenbridge Dains","1713 – 1796","georgeson","Oxenbridge Deens",10],["P115","Paul (Povel) Jacobsen","b. c. 1744","hiam","",10],["P090","Phineas Sawyer","c. 1713 – 1787","georgeson","",10],["P116","Susanne Olsdatter","c. 1752 – 1838","hiam","",10],["P213","Synneve Hansdatter (Leirmo)","d. 1785","hiam","",10],["P210","Torbjørn Olsen (Åsen)","c. 1710 – 1795","hiam","Torbiørn Olsen Aasen",10],["P084","Ephraim Boardman","1711 – 1761","georgeson","",11],["P217","Hans Christophersen Leirmo","c. 1667 – 1744","hiam","Hans Leirmo",11],["P082","John Hoisington (III)","1713 – 1797","georgeson","",11],["P603","Mary (surname unknown)","","georgeson","Mary Sawyer",11],["P085","Mehitabel Cole","1708 – 1769","georgeson","",11],["P602","Nathaniel Sawyer","1670 – 1757","georgeson","",11],["P216","Peder Thorsen Høyum","c. 1646 – 1744","hiam","Peder Thorsen Høyeim",11],["P083","Sarah Templer","d. c. 1750","georgeson","",11],["P087","Elizabeth Shailor","d. 1729","georgeson","",12],["P088","Isaac Boardman Jr.","1666 – 1719","georgeson","",12],["P607","John Cole","1665 – c. 1708","georgeson","",12],["P086","John Hoisington (II)","c. 1690 – 1728","georgeson","",12],["P604","Mary Prescott","","georgeson","",12],["P608","Mehitabel Loomis","1672 – 1729","georgeson","Mabel, Mabell Loomis; Mabel Cole",12],["P089","Rebecca Benton","","georgeson","",12],["P091","Thomas Sawyer","c. 1616 – 1706","georgeson","",12],["P621","Abel Shailor","1673 – 1744","georgeson","",13],["P617","Abiah (surname unknown)","","georgeson","Abiah Boardman",13],["P613","Edward Benton Jr.","c. 1637 – c. 1698","georgeson","",13],["P622","Elizabeth Ackley","d. c. 1698","georgeson","",13],["P616","Isaac Boardman Sr.","1642 – 1719","georgeson","",13],["P606","John Sawyer","","georgeson","",13],["P614","Mary (surname unknown)","c. 1642 – 1702","georgeson","Mary Benton",13],["P610","Mary Judd","","georgeson","",13],["P609","Thomas Loomis","c. 1624 – 1689","georgeson","",13],["P615","Alice Purden","","georgeson","",14],["P094","Edward Benton","c. 1600 – 1680","georgeson","",14],["P626","Hannah (surname unknown)","","georgeson","Hannah Ackley",14],["P092","Joseph Loomis","d. 1658","georgeson","",14],["P624","Marah Spencer","","georgeson","",14],["P619","Mary Betts","","georgeson","",14],["P093","Mary White","d. 1652","georgeson","",14],["P625","Nicholas Ackley","d. 1695","georgeson","",14],["P618","Samuel Boreman","b. 1615","georgeson","Samuel Boardman",14],["P623","Thomas Shailer","c. 1645 – c. 1692","georgeson","Thomas Shailor",14],["P612","Bridget Allgar","","georgeson","",15],["P095","Christopher Boreman","1581 – 1640","georgeson","",15],["P627","Gerrard Spencer","","georgeson","",15],["P620","Julian Carter","b. 1583","georgeson","",15],["P611","Robert White","d. 1617","georgeson","",15]]/*PEOPLE-END*/;
-  var who = $('who'), sugg = $('sugg'), tagsBox = $('tags'), tagged = [];
-  function norm(t) { return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ø/g, 'o').replace(/æ/g, 'ae').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, ' ').trim(); }
-  var INDEX = PEOPLE.map(function (p) { return { p: p, n: norm(p[1]).split(' '), o: norm(p[4]).split(' ') }; });
-  function fragment() {
-    var upto = who.value.slice(0, who.selectionStart == null ? who.value.length : who.selectionStart);
-    var m = upto.match(/(?:^|[,;\n]|\band\b|&)([^,;\n&]*)$/i);
-    var raw = m ? m[1] : upto, lead = raw.match(/^\s*/)[0].length;
-    return { start: upto.length - raw.length + lead, end: upto.length, text: raw.trim() };
-  }
-  function has(tokens, q) { return q.every(function (w) { return tokens.some(function (t) { return t.indexOf(w) === 0; }); }); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ø/g, 'o').replace(/æ/g, 'ae').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, ' ').trim(); }
+  function has(tokens, q) { return q.every(function (w) { return tokens.some(function (t) { return t.indexOf(w) === 0; }); }); }
+
+  // ---- People on the family wheel (public people only; [id, name, years, branch, other names, generation])
+  var PEOPLE = 
+/*PEOPLE-START*/[["P004","Donald Dean Georgeson","1931 – 2002","georgeson","",3],["P007","Margaret Ann Berg","1941 – 1996","berg","",3],["P005","Marian Rosenow","1931 – 1967","rosenow","",3],["P006","Thomas Duane Hiam","","hiam","",3],["P012","Clifford Leonard Hiam","1910 – 1965","hiam","",4],["P008","Clitus J. Georgeson","1905 – 1978","georgeson","Clitus Joseph Georgeson; Clitus Josef Georgsen (1905 birth certificate); Cletus Yorkson (1910 census)",4],["P014","Elmo Melford Berg","1904 – 1980","berg","",4],["P015","Emily Rosella Zbytovsky","1919 – 1993","berg","",4],["P011","Johanna \"Jenny\" Margarete Raymann","1909 – 1997","rosenow","Rajman",4],["P013","Katherine Wunder","1909 – 1983","hiam","Katherine Ladwig",4],["P009","Mary E. Dailey","1908 – 1980","georgeson","",4],["P010","Walter Reinhold Rosenow","1903 – 1981","rosenow","Walther",4],["P025","Anna Maria Aronson","1874 – 1951","berg","Anna Maria Aronsdotter; Mary A. Berg; Marie Anna Aronson Berg; Marie Berg",5],["P019","Bertha Amalie Müller","1867 – 1950","rosenow","Mueller; Rosenow",5],["P139","Bessie C. Fredrikson","1882 – 1958","georgeson","Bessy; Bessie Georgeson; Bessie Yorkson",5],["P024","Carl Justin Berg","1867 – 1957","berg","Carl Justin Jansson; Justin Berg; Justin C. Berg",5],["P138","Elmer Henry Georgeson","1881 – 1949","georgeson","Elmer Georgson; Elmer Georgsen; Elmer Yorkson",5],["P018","Ernst Friedrich Wilhelm Rosenow","1863 – 1931","rosenow","",5],["P016","Francis \"Frank\" Dailey","1866 – 1953","georgeson","",5],["P026","Frank Anton Zbytovsky","1888 – 1970","berg","",5],["P021","George C. Hiam","c. 1863 – 1934","hiam","Hoium, Hiom",5],["P023","Henry Wunder","1870 – 1960","hiam","",5],["P017","Lucy Margaret Dain","1889 – 1964","georgeson","",5],["P127","Mary (Marie) Elizabeth Schiffner","1876 – 1936","hiam","Marie Wunder",5],["P022","Thea Jeanette Lee","1892 – 1955","hiam","Thea Genette; Thea Johnson",5],["P027","Wilhelmina \"Minnie\" Jung","1887 – 1941","berg","",5],["P020","Wilhelmine Rajman","1886 – 1962","rosenow","Rayman, Raymann, Vilhelmina, Vilema, Wilhelmina, Dörfert, Dorfert",5],["P039","Agnes Moldrem","1870 – 1960","hiam","Agnethe Susanne Jonsdatter; Agnes J. / Agnes S. Lee",6],["P043","Anna Brita Andersdotter","b. 1829","berg","",6],["P045","Anna Brita Eriksdotter","b. 1850","berg","Anna Britta Ersdotter; 'Bertha' Thompson (1900); Mrs. A. K. Thompson (1906 obituary); 'Bretta Thompson' and 'Britta Erickson' (her children's death certificates)",6],["P129","Anna Klein","","hiam","",6],["P501","Anna Paulina Petruschke","","rosenow","Paulina; Petruschke",6],["P044","Aron Eriksson","1850 – 1887","berg","",6],["P036","Christian Christophersen Hoium","1828 – 1893","hiam","Høyum, Hoium, Hiom, Hayum",6],["P033","Christine Eickmann","1821 – 1865","rosenow","",6],["P028","Edward Dailey","c. 1828 – 1931","georgeson","",6],["P500","Friedrich Wilhelm Müller","b. 1833","rosenow","Friedr. Wilh. Mueller; Wilhelm Müller",6],["P032","Friedrich Wilhelm Rosenow","1823 – 1905","rosenow","",6],["P128","Gottlieb Schiffner","","hiam","",6],["P030","James Addison Dain","1845 – 1925","georgeson","",6],["P034","Jan Antonín Raimann","b. 1846","rosenow","",6],["P042","Jan Niklas Andersson","b. 1823","berg","Jan Niclas Andersson; 'Nicholas Janson' (Carl Justin's death certificate)",6],["P100","Johannes Wunder","b. 1849","hiam","",6],["P046","John Zbytovsky","1857 – 1928","berg","",6],["P048","Julius Jung","1857 – 1945","berg","",6],["P101","Katherine Helwig","b. 1850","hiam","",6],["P141","Kirsten \"Kate\" Rasmussen","1856 – 1950","georgeson","Kate; Christine; Chirsten",6],["P140","Lars Hendrik Johansen Georgsen","1844 – 1916","georgeson","Lars H. Georgson; Lars Yorkson; Lars Gorgenson; Lars Georgeson",6],["P037","Liv \"Elizabeth\" Jørgensdatter","1834 – c. 1874","hiam","Elizabeth Him/Hiam, Liffy Lee, Liv Lien, Liv Høium, Hiome",6],["P049","Maria T. Putzke","1865 – 1939","berg","",6],["P035","Marie Bolehovská","b. 1846","rosenow","",6],["P031","Mary Catherine Hoisington","1863 – 1944","georgeson","Mary C. Dain Theisen",6],["P047","Mary Mareš","1864 – 1939","berg","Marie Marešová",6],["P029","Mary Quirk","1837 – 1902","georgeson","",6],["P038","Thomas Edward Lee","1870 – 1941","hiam","",6],["P050","Addison Dain","1812 – c. 1878","georgeson","Addison Dean, Dane",7],["P059","Agathe Thorsdatter","1795 – 1876","hiam","",7],["P422","Anders Bryngelsson","1789 – 1865","berg","",7],["P154","Ane Marie Jensdatter","1817 – 1895","georgeson","Ane Marie Jensen; Ane Maria Jensdatter",7],["P902","Anton Putzke","c. 1837 – 1904","berg","Anthony Putzkey",7],["P126","Antonia Doležalová","1824 – 1914","berg","",7],["P557","Barbora Klementová","","rosenow","",7],["P600","Barney Dailey","c. 1805 – 1880","georgeson","",7],["P061","Birgit Guttormsdatter","1821 – 1893","hiam","Betsy, Bergit, Bergith Lee",7],["P058","Christopher Hansen (Leirmo, later Høyum)","1796 – 1847","hiam","",7],["P051","Eleuthera Davis","c. 1811 – c. 1896","georgeson","",7],["P123","Erik Ersson","b. 1822","berg","",7],["P056","František Raimann","1813 – 1872","rosenow","",7],["P143","Gjertrud Hansdatter","1821 – 1905","georgeson","Gertrude Georgson; Gertrude Yorkson; Gertrude Mickelson",7],["P502","Gottlieb Müller","b. c. 1806","rosenow","Gottlieb Mueller",7],["P423","Ingeborg Olsdotter","b. 1793","berg","",7],["P052","Isaac Earl Hoisington","c. 1832 – 1888","georgeson","",7],["P601","Jane (maiden name unknown)","b. c. 1803","georgeson","Jane Dailey",7],["P142","Johan Frederik Georgsen","1814 – 1903","georgeson","John F. Yorkson; John Georgson; Johan Friderich Emil Georgson (wrong, in trees)",7],["P900","Johann Jung","1826 – 1913","berg","John Jung; Johann Georg Jung (trees); possibly \"John Young\" (1885 census)",7],["P503","Johanna Beata Sauer","b. 1810","rosenow","Beata; Beate",7],["P062","Jon Gabriel Jenssen (Moldrem)","1841 – 1876","hiam","John Moldrem, John J. Moldrem",7],["P556","Josef Bolehovský","","rosenow","",7],["P125","Joseph Zbytovsky","1825 – 1883","berg","",7],["P064","Jørgen Toresen (Lie)","1796 – 1868","hiam","John Lee, Jorgen Thoresen Lien",7],["P063","Lucie Eriksdatter","1842 – 1931","hiam","Lucy, Lucina, Lucy Alexson, Lucy Kendall",7],["P053","Margaret Catherine Ferguson","c. 1833 – 1914","georgeson","Margaretta, Margret",7],["P901","Maria (Hendricks?) Jung","1824 – 1919","berg","Mary Jung; Maria Hendricks; Mary Henrick",7],["P124","Maria Persdotter","b. 1821","berg","",7],["P903","Marie (Konzen?) Putzke","d. 1894","berg","Mary Konzen Putzke",7],["P057","Marie Plechatá","b. 1820","rosenow","",7],["P504","Martin Eikmann","c. 1792 – 1857","rosenow","Eickmann; Eichmann",7],["P054","Michael Friedrich Rosenow","1787 – 1850","rosenow","",7],["P065","Randi Guttormsdatter","1795 – 1870","hiam","Amanda Lee, Randi Lien",7],["P153","Rasmus Jacobsen","c. 1814 – 1887","georgeson","Rasmus Jakobsen",7],["P060","Tore Jørgensen Lie (Lee)","1826 – 1892","hiam","Tony, Theodore, Tory, Torey, Thore Lee",7],["P055","Wilhelmine Weyer","1798 – 1850","rosenow","",7],["P559","Anna Bolehovská","","rosenow","",8],["P069","Anne Jonsdatter Rand","b. 1815","hiam","",8],["P099","Brithe Larsdatter","c. 1773 – 1866","hiam","",8],["P907","Eleonora (Šafářová?)","","berg","Eleonora Františka \"Gaffr\"; Gaffrová",8],["P104","Erik Peder Martinussen","1806 – 1876","hiam","",8],["P560","František Klement","","rosenow","",8],["P552","František Raiman","","rosenow","Raimann, Rajman",8],["P144","Georg Henrik Pabst","1768 – 1824","georgeson","Georg Henrick Pabst",8],["P066","Guttorm Torstensen","1785 – 1872","hiam","",8],["P096","Hans Olsen (Leirmo)","1764 – 1823","hiam","",8],["P147","Hans Simonsen","c. 1772 – 1842","georgeson","Hans Simonsen (Karlebye)",8],["P067","Ingeborg Tollevsdatter","1786 – 1871","hiam","",8],["P074","Isaac Hoisington Jr.","c. 1788 – c. 1858","georgeson","",8],["P155","Jacob Rasmussen","","georgeson","Jacob Heinrich Friederich Rasmussen (tree; middle names probably a mix-up)",8],["P070","James Luddington Dean","1764 – 1860","georgeson","",8],["P558","Jan Bolehovský","","rosenow","",8],["P068","Jens Olsen (Moldrem)","1811 – 1887","hiam","",8],["P553","Johanna (Zvoníčková?)","","rosenow","Zvorčíková; Zvoříšková (readings differ)",8],["P554","Josef Plechatý","","rosenow","",8],["P561","Josefa Liewald(?)","","rosenow","Liewald (reading uncertain)",8],["P906","Joseph Zbytovsky (Sr.)","1800 – 1845","berg","Josef Zbytovsky",8],["P064","Jørgen Toresen (Lie)","1796 – 1868","hiam","John Lee, Jorgen Thoresen Lien",8],["P145","Karen Christophersdatter","","georgeson","Karen Kristophersdr",8],["P097","Kristi Nielsdatter","1767 – 1814","hiam","",8],["P148","Maren Larsdatter","c. 1780 – 1823","georgeson","Maren Laursdatter; Maren Larsdr; Maren Lars Datter",8],["P156","Maren Olsdatter","","georgeson","Maren Olesdatter",8],["P905","Mariana Horvas","","berg","Marian \"Cornas\" (death certificate); Mariana Horváth (trees)",8],["P555","Marie Jelínová","","rosenow","Jelín(?)",8],["P075","Mary C. Sawyer","1795 – 1877","georgeson","",8],["P065","Randi Guttormsdatter","1795 – 1870","hiam","Amanda Lee, Randi Lien",8],["P071","Ruth (maiden name unknown)","d. c. 1822","georgeson","",8],["P105","Susanne Larsdatter","1807 – 1879","hiam","",8],["P904","Thomas Doležal","","berg","Tomáš Doležal; Thomas Dolezal",8],["P098","Thor Pedersen (Skaar)","1770 – 1815","hiam","",8],["P205","Agathe Torbjørnsdatter","1744 – 1787","hiam","Agatha Torbiørnsdatter Schaar",9],["P107","Agnethe Andersdatter","b. c. 1785","hiam","",9],["P112","Brithe Paulsdatter","c. 1779 – 1833","hiam","",9],["P073","Elizabeth Luddington","b. 1737","georgeson","",9],["P150","Giertrud Jørgensdatter","b. c. 1732","georgeson","Giertrud Jorgensdr",9],["P203","Ingeborg Pedersdatter","c. 1745 – 1796","hiam","Ingebor Pedersdatter Høyum; Marem",9],["P076","Isaac Hoisington","1760 – 1836","georgeson","",9],["P201","Johanna Hansdatter","b. 1738","hiam","Johanna Hansdotter",9],["P152","Johanne Hansdatter","b. c. 1741","georgeson","Johanne Hans Datter",9],["P108","Jon Antonsen (Rand)","","hiam","",9],["P111","Lars Gregoriussen","c. 1766 – 1847","hiam","",9],["P206","Lars Hermundsen (Mørkri)","c. 1726 – 1802","hiam","Lars Hermundsen Mørkrid",9],["P151","Lars Pedersen","b. c. 1754","georgeson","Lars Pedersen Breen [Trøen] (tree only)",9],["P078","Luke Sawyer","b. c. 1762","georgeson","",9],["P207","Martha Eriksdatter","1751 – 1826","hiam","",9],["P110","Martinus Erichsen","","hiam","",9],["P202","Nils Johannesen Høyum","1739 – 1804","hiam","Niels Johansen Høgeim, Niels Johansen Høijum",9],["P200","Ole Christophersen (Øvrebø)","","hiam","Ole Christophersen Øfrebø",9],["P106","Ole Jensen (Molrem)","","hiam","",9],["P204","Peder Torsen (Skaar)","1722 – c. 1785","hiam","Peder Schaar",9],["P079","Polly (Mary) Smith","","georgeson","",9],["P077","Priscilla Denman","","georgeson","",9],["P149","Simon Rasmussen","b. c. 1735","georgeson","Simon Rasmusen; Simon Skrædder Rasmusen; Simon Rasmussen (Væver)",9],["P109","Siri Jonsdatter","","hiam","",9],["P072","Zachariah Dains","b. 1737","georgeson","",9],["P630","Abigail Dains","c. 1715 – 1772","georgeson","Abigaill Deens",10],["P209","Christi Pedersdatter","c. 1709 – 1762","hiam","Kirsti Pedersdatter, Christi Pedersdatter Høyum",10],["P080","Col. Joab Hoisington","1736 – 1777","georgeson","",10],["P214","Erik Hanssen (Dalsøren/Skagen)","d. 1756","hiam","Eric Hansen Dahlsøren",10],["P113","Gregorius Larsen","b. c. 1739","hiam","",10],["P212","Hermund Andersen (Mørkri)","c. 1704 – 1789","hiam","Hermund Mørkrid",10],["P208","Johannes Pedersen Høyum","c. 1702 – 1762","hiam","Johannes Høyum",10],["P215","Kirsti Christophersdatter","c. 1716 – 1767","hiam","Kirsten Christophersdatter Schagen, Hauge",10],["P211","Martha Siursdatter","","hiam","",10],["P114","Marthe Olsdatter","b. c. 1736","hiam","",10],["P081","Mary Boardman","1739 – 1804","georgeson","",10],["P605","Mary Sawyer","","georgeson","",10],["P629","Oxenbridge Dains","1713 – 1796","georgeson","Oxenbridge Deens",10],["P115","Paul (Povel) Jacobsen","b. c. 1744","hiam","",10],["P090","Phineas Sawyer","c. 1713 – 1787","georgeson","",10],["P116","Susanne Olsdatter","c. 1752 – 1838","hiam","",10],["P213","Synneve Hansdatter (Leirmo)","d. 1785","hiam","",10],["P210","Torbjørn Olsen (Åsen)","c. 1710 – 1795","hiam","Torbiørn Olsen Aasen",10],["P084","Ephraim Boardman","1711 – 1761","georgeson","",11],["P217","Hans Christophersen Leirmo","c. 1667 – 1744","hiam","Hans Leirmo",11],["P082","John Hoisington (III)","1713 – 1797","georgeson","",11],["P603","Mary (surname unknown)","","georgeson","Mary Sawyer",11],["P085","Mehitabel Cole","1708 – 1769","georgeson","",11],["P602","Nathaniel Sawyer","1670 – 1757","georgeson","",11],["P216","Peder Thorsen Høyum","c. 1646 – 1744","hiam","Peder Thorsen Høyeim",11],["P083","Sarah Templer","d. c. 1750","georgeson","",11],["P087","Elizabeth Shailor","d. 1729","georgeson","",12],["P088","Isaac Boardman Jr.","1666 – 1719","georgeson","",12],["P607","John Cole","1665 – c. 1708","georgeson","",12],["P086","John Hoisington (II)","c. 1690 – 1728","georgeson","",12],["P604","Mary Prescott","","georgeson","",12],["P608","Mehitabel Loomis","1672 – 1729","georgeson","Mabel, Mabell Loomis; Mabel Cole",12],["P089","Rebecca Benton","","georgeson","",12],["P091","Thomas Sawyer","c. 1616 – 1706","georgeson","",12],["P621","Abel Shailor","1673 – 1744","georgeson","",13],["P617","Abiah (surname unknown)","","georgeson","Abiah Boardman",13],["P613","Edward Benton Jr.","c. 1637 – c. 1698","georgeson","",13],["P622","Elizabeth Ackley","d. c. 1698","georgeson","",13],["P616","Isaac Boardman Sr.","1642 – 1719","georgeson","",13],["P606","John Sawyer","","georgeson","",13],["P614","Mary (surname unknown)","c. 1642 – 1702","georgeson","Mary Benton",13],["P610","Mary Judd","","georgeson","",13],["P609","Thomas Loomis","c. 1624 – 1689","georgeson","",13],["P615","Alice Purden","","georgeson","",14],["P094","Edward Benton","c. 1600 – 1680","georgeson","",14],["P626","Hannah (surname unknown)","","georgeson","Hannah Ackley",14],["P092","Joseph Loomis","d. 1658","georgeson","",14],["P624","Marah Spencer","","georgeson","",14],["P619","Mary Betts","","georgeson","",14],["P093","Mary White","d. 1652","georgeson","",14],["P625","Nicholas Ackley","d. 1695","georgeson","",14],["P618","Samuel Boreman","b. 1615","georgeson","Samuel Boardman",14],["P623","Thomas Shailer","c. 1645 – c. 1692","georgeson","Thomas Shailor",14],["P612","Bridget Allgar","","georgeson","",15],["P095","Christopher Boreman","1581 – 1640","georgeson","",15],["P627","Gerrard Spencer","","georgeson","",15],["P620","Julian Carter","b. 1583","georgeson","",15],["P611","Robert White","d. 1617","georgeson","",15]]/*PEOPLE-END*/;
+  // No dates on the wheel means the person may be living: treat them as living (fail closed).
+  function isLiving(p) { return !p[2]; }
+  function colour(p) { return 'var(--' + (BRANCH[p[3]] ? p[3] : 'all') + ')'; }
+  // One row per person: a person can sit in two places on the Wheel (cousin marriages), and both rows have the same id.
+  PEOPLE = PEOPLE.filter(function (p, i) { return PEOPLE.findIndex(function (q) { return q[0] === p[0]; }) === i; });
+  var INDEX = PEOPLE.map(function (p) { return { p: p, n: norm(p[1]).split(' '), o: norm(p[4]).split(' ') }; });
+
+  // ---- 1. Who it's about: chips, with suggestions from the wheel
+  var who = $('who'), sugg = $('sugg'), chips = $('chips'), picked = [];   // {p: wheel row or null, name}
+  function drawChips() {
+    chips.textContent = '';
+    picked.forEach(function (it, i) {
+      var li = el('li', 'chip'); if (it.p) li.style.setProperty('--c', colour(it.p));
+      var t = el('span', null, it.name);
+      if (it.p && it.p[2]) { t.appendChild(document.createTextNode(' ')); t.appendChild(el('span', 'yrs', it.p[2])); }
+      if (!it.p) { t.appendChild(document.createTextNode(' ')); t.appendChild(el('span', 'yrs', '(as typed)')); }
+      li.appendChild(t);
+      var x = el('button', null, '×'); x.type = 'button'; x.setAttribute('aria-label', 'Remove ' + it.name);
+      x.addEventListener('click', function () { picked.splice(i, 1); drawChips(); who.focus(); });
+      li.appendChild(x); chips.appendChild(li);
+    });
+    var living = picked.some(function (it) { return it.p && isLiving(it.p); });
+    $('living-note').hidden = !living;
+    if (living) $('living').checked = true;
+    syncPrivacy(); syncBack();
+  }
+  function add(p, name) {
+    if (picked.some(function (it) { return (p && it.p === p) || (!p && norm(it.name) === norm(name)); })) return;
+    picked.push({ p: p, name: p ? p[1] : name });
+    drawChips();
+  }
   function suggest() {
-    var f = fragment(), q = norm(f.text).split(' ').filter(Boolean);
+    var raw = who.value.trim(), q = norm(raw).split(' ').filter(Boolean);
     sugg.textContent = '';
-    if (norm(f.text).length < 3) { sugg.hidden = true; return; }
+    if (norm(raw).length < 2) { sugg.hidden = true; who.setAttribute('aria-expanded', 'false'); return; }
     var hits = [];
     INDEX.forEach(function (x) {
-      if (tagged.indexOf(x.p) >= 0 && norm(f.text) === norm(x.p[1])) return;
+      if (picked.some(function (it) { return it.p === x.p; })) return;
       var byName = has(x.n, q);
       if (byName || has(x.n.concat(x.o), q)) hits.push({ p: x.p, rank: (byName ? 0 : 100) + x.p[5] });
     });
     hits.sort(function (a, b) { return a.rank - b.rank; });
-    hits = hits.slice(0, 5);
-    if (!hits.length) { sugg.hidden = true; return; }
-    sugg.appendChild(el('span', 'lab', 'On the family wheel. Tap the right person, or just keep typing:'));
-    hits.forEach(function (h) {
-      var b = el('button', 'sg'); b.type = 'button';
-      var dot = el('i'); dot.style.setProperty('--c', 'var(--' + h.p[3] + ')'); b.appendChild(dot);
-      var txt = el('span', null, h.p[1]); if (h.p[2]) txt.appendChild(el('small', null, h.p[2]));
-      b.appendChild(txt);
-      b.addEventListener('click', function () { choose(h.p); });
-      sugg.appendChild(b);
+    hits.slice(0, 5).forEach(function (h) {
+      var li = el('li'), b = el('button'); b.type = 'button';
+      var d = el('i', 'dot'); d.style.setProperty('--c', colour(h.p)); b.appendChild(d);
+      var t = el('span', null, h.p[1]);
+      var sub = [h.p[2], BRANCH[h.p[3]] || ''].filter(Boolean).join(' · ');
+      t.appendChild(document.createTextNode(' ')); t.appendChild(el('small', null, sub));
+      b.appendChild(t);
+      b.addEventListener('click', function () { add(h.p); who.value = ''; sugg.hidden = true; who.setAttribute('aria-expanded', 'false'); who.focus(); });
+      li.appendChild(b); sugg.appendChild(li);
     });
-    sugg.hidden = false;
+    // Always offer to keep the name as typed, for someone who isn't on the wheel.
+    var li = el('li'), b = el('button'); b.type = 'button';
+    b.appendChild(el('span', null, 'Add “' + raw + '” as typed'));
+    b.addEventListener('click', function () { add(null, raw.slice(0, 120)); who.value = ''; sugg.hidden = true; who.setAttribute('aria-expanded', 'false'); who.focus(); });
+    li.appendChild(b); sugg.appendChild(li);
+    sugg.hidden = false; who.setAttribute('aria-expanded', 'true');
+    var nh = Math.min(hits.length, 5);
+    $('who-live').textContent = (nh ? nh + (nh === 1 ? ' person matches' : ' people match') : 'No one on the tree matches') + '. Press the down arrow to choose.';
   }
-  function choose(p) {
-    var f = fragment(), v = who.value;
-    who.value = v.slice(0, f.start) + p[1] + ', ' + v.slice(f.end).replace(/^\s*,?\s*/, '');
-    var at = f.start + p[1].length + 2;
-    if (tagged.indexOf(p) < 0) tagged.push(p);
-    drawTags(); sugg.hidden = true; sugg.textContent = '';
-    who.focus(); try { who.setSelectionRange(at, at); } catch (e) {}
-  }
-  function drawTags() {
-    tagsBox.textContent = '';
-    if (!tagged.length) { tagsBox.hidden = true; return; }
-    tagsBox.appendChild(el('span', 'lab', 'Matched to the family wheel:'));
-    tagged.forEach(function (p) {
-      var t = el('span', 'tag'); var dot = el('i'); dot.style.setProperty('--c', 'var(--' + p[3] + ')'); t.appendChild(dot);
-      t.appendChild(el('span', null, p[1] + (p[2] ? ' (' + p[2] + ')' : '')));
-      var x = el('button', null, '\u00d7'); x.type = 'button'; x.setAttribute('aria-label', 'Remove ' + p[1]);
-      x.addEventListener('click', function () { tagged.splice(tagged.indexOf(p), 1); drawTags(); });
-      t.appendChild(x); tagsBox.appendChild(t);
+  who.addEventListener('input', suggest);
+  who.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); var first = sugg.querySelector('button'); if (!sugg.hidden && first) first.click(); }
+    else if (e.key === 'ArrowDown' && !sugg.hidden) { e.preventDefault(); var f = sugg.querySelector('button'); if (f) f.focus(); }
+    else if (e.key === 'Escape') { sugg.hidden = true; who.setAttribute('aria-expanded', 'false'); }
+  });
+  function listKeys(list, input) {
+    list.addEventListener('keydown', function (e) {
+      var bs = Array.prototype.slice.call(list.querySelectorAll('button')), i = bs.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown' && i < bs.length - 1) { e.preventDefault(); bs[i + 1].focus(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); (i > 0 ? bs[i - 1] : input).focus(); }
+      else if (e.key === 'Escape') { list.hidden = true; input.focus(); }
     });
-    tagsBox.hidden = false;
   }
-  // A match only counts if the name is still in what they typed.
-  function whoWithMatches() {
-    var text = who.value.trim().replace(/,\s*$/, ''), n = norm(text);
-    var keep = tagged.filter(function (p) { return n.indexOf(norm(p[1])) >= 0; });
-    if (!keep.length) return text;
-    return text + '\n[On the Wheel: ' + keep.map(function (p) { return p[1] + (p[2] ? ' (' + p[2] + ')' : '') + ' ' + p[0]; }).join('; ') + ']';
+  listKeys(sugg, who);
+
+  // Arriving from a person's page: share.html?person=Name (or a wheel id such as P101).
+  // Only people on the public wheel are matched. Anything else gets the same plain note, so the page never
+  // tells a visitor whether a private person exists.
+  var backHref = 'wheel.html', backName = '';
+  (function () {
+    var raw = '';
+    try { raw = new URLSearchParams(location.search).get('person') || ''; } catch (e) {}
+    raw = raw.replace(/[\u0000-\u001f\u007f<>]/g, '').trim().slice(0, 120);
+    if (!raw) return;
+    var n = norm(raw), id = raw.toUpperCase();
+    var hit = PEOPLE.filter(function (p) { return p[0] === id; });
+    if (!hit.length) hit = PEOPLE.filter(function (p) { return norm(p[1]) === n; });
+    if (hit.length === 1) { add(hit[0]); backHref = 'wheel.html?person=' + encodeURIComponent(hit[0][0]); backName = hit[0][1]; }
+    else if (hit.length > 1) {
+      // Two people with the same name (older links send the name, not the id): let the visitor pick.
+      var pn2 = $('pnote');
+      pn2.textContent = hit.length + ' people in this family are called ' + hit[0][1] + '. Pick the right one below.';
+      pn2.hidden = false;
+      who.value = hit[0][1]; setTimeout(suggest, 0);
+    }
+    else {
+      var pn = $('pnote');
+      pn.textContent = 'We couldn’t find that person in this family. You can type a name below, or leave it empty.';
+      pn.hidden = false;
+    }
+  })();
+  // Came from another page of this archive (StoryMap, Mysteries...)? Back goes there instead.
+  (function () {
+    var PAGES = { 'storymap.html': 'the Map of moves', 'mysteries.html': 'Family Mysteries', 'discoveries.html': 'Discoveries', 'index.html': 'Home', 'calendar.html': 'the Calendar', 'across.html': 'Across the ocean', 'moves.html': 'the Map of moves' };
+    try {
+      var r = new URL(document.referrer), here = new URL(location.href);
+      if (r.origin !== here.origin || r.pathname.replace(/[^/]*$/, '') !== here.pathname.replace(/[^/]*$/, '')) return;
+      var page = r.pathname.split('/').pop() || 'index.html';
+      if (page === 'wheel.html' || !PAGES[page]) return;
+      if (page === 'storymap.html' && /view=timeline/.test(r.search)) PAGES[page] = 'the Timeline';
+      backHref = page + r.search + r.hash; backName = PAGES[page];
+    } catch (e) {}
+  })();
+  function syncBack() {
+    var t = backName ? 'Back to ' + backName : 'Back to the family tree';
+    $('back').href = backHref; $('back-t').textContent = t;
+    $('done-back').href = backHref; $('done-back').textContent = t;
   }
-  // ---- Place suggestions under "Where?" (places already on the site)
-  var PLACES = /*PLACES-START*/[["BALE_ND","Bale Township (Ransom Co., North Dakota)"],["BERGEN_DOUGLAS","Belle River Twp. (Osakis) (Douglas Co., Minnesota)"],["MCLEOD","Bergen / Hale Twp., McLeod Co. (McLeod Co., Minnesota)"],["BERLIN_CHARLOTTENBURG","Berlin-Charlottenburg (Charlottenburg, Charlottenburg-Wilmersdorf, Berlin)"],["FRIEDENAU","Berlin-Friedenau (Friedenau, Tempelhof-Schöneberg, Berlin)"],["BEROUN_MN","Beroun (Pine Co., Minnesota)"],["BETHEL_VT","Bethel (Windsor Co., Vermont)"],["BOLTON_CT","Bolton (Tolland Co., Connecticut)"],["BORGUND_AAL","Borgund (Ålesund) (Ålesund, Møre og Romsdal)"],["BRAINTREE_ESSEX","Braintree, Essex"],["BROOKFIELD_VT","Brookfield (Orange Co., Vermont)"],["CARVER","Carver County (Waconia) (Carver Co., Minnesota)"],["CENTERVILLE_NY","Centerville (Allegany Co., New York)"],["CENTRALIA_WA","Centralia (Lewis Co., Washington)"],["CHARLES_CITY","Charles City area (Floyd Co., Iowa)"],["CHICAGO","Chicago (Cook Co., Illinois)"],["CLAY_MN","Clay County (Moorhead) (Moorhead, Clay Co., Minnesota)"],["CLAYDON","Claydon, Oxfordshire"],["DAMME","Damme (near Prenzlau) (Damme, Grünow (Amt Gramzow), Uckermark, Brandenburg)"],["DAVIK","Davik / Rugsund (Bremanger, Vestland)"],["DELAWARE_IA","Delaware County (Delaware Co., Iowa)"],["DEVILS_LAKE","Devils Lake (Ramsey Co., North Dakota)"],["DICK_CEM","Dick Cemetery, near Englevale (Ransom Co., North Dakota)"],["DOYON","Doyon / Bartlett Twp. (Ramsey Co., North Dakota)"],["ENGLEVALE","Englevale / Hanson Twp. (Ransom Co., North Dakota)"],["EPPING","Epping, Essex"],["FARMINGTON_CT","Farmington / Southington (Hartford Co., Connecticut)"],["SPANAWAY","Fir Lane Memorial Park, Spanaway (Pierce Co., Washington)"],["FITCHBURG","Fitchburg (Worcester Co., Massachusetts)"],["FREDERSDORF_UM","Fredersdorf (near Zichow) (Fredersdorf, Zichow (Amt Gramzow), Uckermark, Brandenburg)"],["FREEMAN_WI","Freeman Township (Ferryville) (Crawford Co., Wisconsin)"],["GAR_CEM_DL","G.A.R. Cemetery, Devils Lake (Devils Lake, Ramsey Co., North Dakota)"],["GERMANY","Germany (place unknown) (Germany)"],["GLENCOE","Glencoe (McLeod Co., Minnesota)"],["GOL","Gol (Gol, Buskerud)"],["GUILFORD_CT","Guilford (New Haven Co., Connecticut)"],["HADDAM","Haddam (Middlesex Co., Connecticut)"],["HAFSLO","Hafslo (Luster, Vestland)"],["HAMBURG","Hamburg (Hamburg, Germany)"],["HELEN_MCLEOD","Helen Township (McLeod Co., Minnesota (around Glencoe))"],["HEMSEDAL","Hemsedal church (Nes parish) (Hemsedal, Buskerud)"],["HERMOSA","Hermosa (Custer Co., South Dakota)"],["HILLSIDE_CEM_MH","Hillside Cemetery (Hillside Cemetery, 1280 10 Ave SW, Medicine Hat, Alberta)"],["HOLMDEL","Holmdel (Monmouth Co., New Jersey)"],["HOLMEDAL","Holmedal, Värmland (Holmedal, Årjäng, Värmland)"],["HOYUM","Høyum farm, Luster (Luster, Vestland)"],["IOLA","Iola (Waupaca Co., Wisconsin)"],["IRELAND","Ireland (county unknown) (Ireland)"],["JANOWO_KROBEN","Janowo, Kreis Kröben (Janowo, Gmina Jutrosin, Rawicz County, Greater Poland)"],["JIMRAMOV","Jimramov, Moravia (Jimramov, Žďár nad Sázavou district)"],["KARLEBY_FALSTER","Karleby, Falster (Guldborgsund, Region Zealand)"],["KULEN","Kulen farm, Vågsøy (Vågsøy, Kinn, Vestland)"],["LACROSSE","La Crosse (La Crosse Co., Wisconsin)"],["BREGNINGE_LOL","Laagerup, Bregninge parish, Lolland (Bregninge (near Sakskøbing), Guldborgsund, Region Zealand)"],["LANCASTER_MA","Lancaster (Worcester Co., Massachusetts)"],["LANESBORO","Lanesboro (Fillmore Co., Minnesota)"],["LEIRMO","Leirmo farm, Gaupne (Gaupne, Luster, Vestland)"],["LIBLIN","Liblín (Liblín, Rokycany district)"],["LISBON_ND","Lisbon (Ransom Co., North Dakota)"],["LONG_PRAIRIE","Long Prairie (Todd Co., Minnesota)"],["LUSTER","Luster (Luster, Vestland)"],["MEDICINE_HAT","Medicine Hat (Medicine Hat, Alberta)"],["MESSING","Messing, Essex"],["MIDGAARD","Midgaard farm, Vågsøy (Vågsøy, Kinn, Vestland)"],["MILWAUKEE","Milwaukee (Milwaukee Co., Wisconsin)"],["MINNEAPOLIS","Minneapolis (Hennepin Co., Minnesota)"],["MOLDREM","Moldrem farm, Utvik (Innvik) (Utvik, Stryn, Vestland)"],["COON_RAPIDS","Morningside Memorial Gardens, Coon Rapids (Anoka Co., Minnesota)"],["MORKRI","Mørkri farm (Mørkridsdalen), Luster (Mørkridsdalen near Skjolden, Luster, Vestland)"],["NES_HALLINGDAL","Nes i Hallingdal (Nesbyen, Buskerud)"],["NEW_YORK","New York City (New York)"],["NEWBURY_VT","Newbury (Orange Co., Vermont)"],["NORWICH_CT","Norwich (New London Co., Connecticut)"],["NYSTED","Nysted, Lolland (Guldborgsund, Region Zealand)"],["OAKWOOD_LISBON","Oakwood Cemetery (Oakwood Cemetery, Lisbon, Ransom Co., North Dakota)"],["OUTAGAMIE_WI","Outagamie County (Appleton) (Outagamie Co., Wisconsin)"],["PASADENA","Pasadena (Los Angeles Co., California)"],["POLICE","Police nad Metují (Police nad Metují, Náchod district)"],["PORTAGE_CO_WI","Portage County (Portage Co., Wisconsin (county seat Stevens Point))"],["PUYALLUP","Puyallup (Pierce Co., Washington)"],["QUEBEC","Quebec City (Quebec)"],["KETTINGE_RAAGELUNDE","Raagelunde, Kettinge parish, Lolland (Kettinge (near Nysted), Guldborgsund, Region Zealand)"],["RADNICE","Radnice, Bohemia (Radnice, Rokycany district)"],["RADSTED","Radsted, Lolland (Guldborgsund, Region Zealand)"],["RAMSEY_MN","Ramsey County (Ramsey Co., Minnesota)"],["RAND","Rand farm (Innvik) (Innvik, Stryn, Vestland)"],["RICHLAND_CENTER","Richland Center (Richland Co., Wisconsin)"],["ROCHESTER_MN","Rochester (Olmsted Co., Minnesota)"],["ROSEBURG_OR","Roseburg (Douglas Co., Oregon)"],["RUTLAND_VT","Rutland (Rutland Co., Vermont)"],["SAULT_MI","Sault Ste. Marie (Chippewa Co., Michigan)"],["SELJE","Selje parish (Vågsøy) (Selje / Kinn, Vestland)"],["SHALFORD","Shalford, Essex"],["SHERBURNE_VT","Sherburne (Killington) (Rutland Co., Vermont)"],["SKAAR","Skaar farm, Luster (Luster (Dale), Vestland)"],["ST_PAUL","St. Paul (Ramsey Co., Minnesota)"],["STEVENS_POINT","Stevens Point (Portage Co., Wisconsin)"],["SWEDEN","Sweden (parish unknown) (Sweden)"],["SZKARADOWO","Szkaradowo (Skaradowo) (Szkaradowo, Gmina Jutrosin, Rawicz County, Greater Poland)"],["SONDER_ALSLEV","Sønder Alslev, Falster (Guldborgsund, Region Zealand)"],["BUENA_VISTA_WI","Town of Buena Vista, Portage Co. (Buena Vista, Portage Co., Wisconsin)"],["HELVETIA_WI","Town of Helvetia (RFD Manawa) (Waupaca Co., Wisconsin)"],["ST_LAWRENCE_WI","Town of St. Lawrence (Ogdensburg) (Waupaca Co., Wisconsin)"],["STERLING_VERNON","Town of Sterling (Vernon Co., Wisconsin)"],["WAUPACA_TOWN","Town of Waupaca (farm 4 mi north of the city) (Waupaca Co., Wisconsin)"],["TULLER_ND","Tuller Township (Ransom Co., North Dakota (north of Lisbon, near Buttzville))"],["VALHALLA_MKE","Valhalla Cemetery, Milwaukee (Valhalla Memorial Park, Milwaukee, Wisconsin)"],["VALLEY_CITY","Valley City (Barnes Co., North Dakota)"],["VECOV","Věcov, Moravia (Věcov, Žďár nad Sázavou district)"],["WACONIA","Waconia (Carver Co., Minnesota)"],["WARTIN","Wartin (Wartin, Casekow, Uckermark, Brandenburg)"],["WATERLOO_IA","Waterloo (Black Hawk Co., Iowa)"],["WAUPACA","Waupaca (Waupaca Co., Wisconsin)"],["WEISSWASSER","Weißwasser (Weißwasser, Saxony)"],["WETHERSFIELD","Wethersfield (Hartford Co., Connecticut)"],["WILLIAMSTOWN_VT","Williamstown (Orange Co., Vermont)"],["WINDHAM_CT","Windham (Windham Co., Connecticut)"],["WINDSOR_CT","Windsor (Hartford Co., Connecticut)"],["LAKETOWN","Zoar Moravian Church, Laketown Twp. (Carver Co., Minnesota)"]]/*PLACES-END*/;
+  syncBack();
+  // ---- Places already on the site, under "Where?"
+  var PLACES = 
+/*PLACES-START*/[["BALE_ND","Bale Township (Ransom Co., North Dakota)"],["BERGEN_DOUGLAS","Belle River Twp. (Osakis) (Douglas Co., Minnesota)"],["MCLEOD","Bergen / Hale Twp., McLeod Co. (McLeod Co., Minnesota)"],["BERLIN_CHARLOTTENBURG","Berlin-Charlottenburg (Charlottenburg, Charlottenburg-Wilmersdorf, Berlin)"],["FRIEDENAU","Berlin-Friedenau (Friedenau, Tempelhof-Schöneberg, Berlin)"],["BEROUN_MN","Beroun (Pine Co., Minnesota)"],["BETHEL_VT","Bethel (Windsor Co., Vermont)"],["BOLTON_CT","Bolton (Tolland Co., Connecticut)"],["BORGUND_AAL","Borgund (Ålesund) (Ålesund, Møre og Romsdal)"],["BRAINTREE_ESSEX","Braintree, Essex"],["BROOKFIELD_VT","Brookfield (Orange Co., Vermont)"],["CARVER","Carver County (Waconia) (Carver Co., Minnesota)"],["CENTERVILLE_NY","Centerville (Allegany Co., New York)"],["CENTRALIA_WA","Centralia (Lewis Co., Washington)"],["CHARLES_CITY","Charles City area (Floyd Co., Iowa)"],["CHICAGO","Chicago (Cook Co., Illinois)"],["CLAY_MN","Clay County (Moorhead) (Moorhead, Clay Co., Minnesota)"],["CLAYDON","Claydon, Oxfordshire"],["DAMME","Damme (near Prenzlau) (Damme, Grünow (Amt Gramzow), Uckermark, Brandenburg)"],["DAVIK","Davik / Rugsund (Bremanger, Vestland)"],["DELAWARE_IA","Delaware County (Delaware Co., Iowa)"],["DEVILS_LAKE","Devils Lake (Ramsey Co., North Dakota)"],["DICK_CEM","Dick Cemetery, near Englevale (Ransom Co., North Dakota)"],["DOYON","Doyon / Bartlett Twp. (Ramsey Co., North Dakota)"],["ENGLEVALE","Englevale / Hanson Twp. (Ransom Co., North Dakota)"],["EPPING","Epping, Essex"],["FARMINGTON_CT","Farmington / Southington (Hartford Co., Connecticut)"],["SPANAWAY","Fir Lane Memorial Park, Spanaway (Pierce Co., Washington)"],["FITCHBURG","Fitchburg (Worcester Co., Massachusetts)"],["FREDERSDORF_UM","Fredersdorf (near Zichow) (Fredersdorf, Zichow (Amt Gramzow), Uckermark, Brandenburg)"],["FREEMAN_WI","Freeman Township (Ferryville) (Crawford Co., Wisconsin)"],["GAR_CEM_DL","G.A.R. Cemetery, Devils Lake (Devils Lake, Ramsey Co., North Dakota)"],["GERMANY","Germany (place unknown) (Germany)"],["GLENCOE","Glencoe (McLeod Co., Minnesota)"],["GOL","Gol (Gol, Buskerud)"],["GUILFORD_CT","Guilford (New Haven Co., Connecticut)"],["HADDAM","Haddam (Middlesex Co., Connecticut)"],["HAFSLO","Hafslo (Luster, Vestland)"],["HAMBURG","Hamburg (Hamburg, Germany)"],["HELEN_MCLEOD","Helen Township (McLeod Co., Minnesota (around Glencoe))"],["HEMSEDAL","Hemsedal church (Nes parish) (Hemsedal, Buskerud)"],["HERMOSA","Hermosa (Custer Co., South Dakota)"],["HILLSIDE_CEM_MH","Hillside Cemetery (Hillside Cemetery, 1280 10 Ave SW, Medicine Hat, Alberta)"],["HOLMDEL","Holmdel (Monmouth Co., New Jersey)"],["HOLMEDAL","Holmedal, Värmland (Holmedal, Årjäng, Värmland)"],["HOYUM","Høyum farm, Luster (Luster, Vestland)"],["IOLA","Iola (Waupaca Co., Wisconsin)"],["IRELAND","Ireland (county unknown) (Ireland)"],["JANOWO_KROBEN","Janowo, Kreis Kröben (Janowo, Gmina Jutrosin, Rawicz County, Greater Poland)"],["JIMRAMOV","Jimramov, Moravia (Jimramov, Žďár nad Sázavou district)"],["KARLEBY_FALSTER","Karleby, Falster (Guldborgsund, Region Zealand)"],["KULEN","Kulen farm, Vågsøy (Vågsøy, Kinn, Vestland)"],["LACROSSE","La Crosse (La Crosse Co., Wisconsin)"],["BREGNINGE_LOL","Laagerup, Bregninge parish, Lolland (Bregninge (near Sakskøbing), Guldborgsund, Region Zealand)"],["LANCASTER_MA","Lancaster (Worcester Co., Massachusetts)"],["LANESBORO","Lanesboro (Fillmore Co., Minnesota)"],["LEIRMO","Leirmo farm, Gaupne (Gaupne, Luster, Vestland)"],["LIBLIN","Liblín (Liblín, Rokycany district)"],["LISBON_ND","Lisbon (Ransom Co., North Dakota)"],["LONG_PRAIRIE","Long Prairie (Todd Co., Minnesota)"],["LUSTER","Luster (Luster, Vestland)"],["MEDICINE_HAT","Medicine Hat (Medicine Hat, Alberta)"],["MESSING","Messing, Essex"],["MIDGAARD","Midgaard farm, Vågsøy (Vågsøy, Kinn, Vestland)"],["MILWAUKEE","Milwaukee (Milwaukee Co., Wisconsin)"],["MINNEAPOLIS","Minneapolis (Hennepin Co., Minnesota)"],["MOLDREM","Moldrem farm, Utvik (Innvik) (Utvik, Stryn, Vestland)"],["COON_RAPIDS","Morningside Memorial Gardens, Coon Rapids (Anoka Co., Minnesota)"],["MORKRI","Mørkri farm (Mørkridsdalen), Luster (Mørkridsdalen near Skjolden, Luster, Vestland)"],["NES_HALLINGDAL","Nes i Hallingdal (Nesbyen, Buskerud)"],["NEW_YORK","New York City (New York)"],["NEWBURY_VT","Newbury (Orange Co., Vermont)"],["NORWICH_CT","Norwich (New London Co., Connecticut)"],["NYSTED","Nysted, Lolland (Guldborgsund, Region Zealand)"],["OAKWOOD_LISBON","Oakwood Cemetery (Oakwood Cemetery, Lisbon, Ransom Co., North Dakota)"],["OUTAGAMIE_WI","Outagamie County (Appleton) (Outagamie Co., Wisconsin)"],["PASADENA","Pasadena (Los Angeles Co., California)"],["POLICE","Police nad Metují (Police nad Metují, Náchod district)"],["PORTAGE_CO_WI","Portage County (Portage Co., Wisconsin (county seat Stevens Point))"],["PUYALLUP","Puyallup (Pierce Co., Washington)"],["QUEBEC","Quebec City (Quebec)"],["KETTINGE_RAAGELUNDE","Raagelunde, Kettinge parish, Lolland (Kettinge (near Nysted), Guldborgsund, Region Zealand)"],["RADNICE","Radnice, Bohemia (Radnice, Rokycany district)"],["RADSTED","Radsted, Lolland (Guldborgsund, Region Zealand)"],["RAMSEY_MN","Ramsey County (Ramsey Co., Minnesota)"],["RAND","Rand farm (Innvik) (Innvik, Stryn, Vestland)"],["RICHLAND_CENTER","Richland Center (Richland Co., Wisconsin)"],["ROCHESTER_MN","Rochester (Olmsted Co., Minnesota)"],["ROSEBURG_OR","Roseburg (Douglas Co., Oregon)"],["RUTLAND_VT","Rutland (Rutland Co., Vermont)"],["SAULT_MI","Sault Ste. Marie (Chippewa Co., Michigan)"],["SELJE","Selje parish (Vågsøy) (Selje / Kinn, Vestland)"],["SHALFORD","Shalford, Essex"],["SHERBURNE_VT","Sherburne (Killington) (Rutland Co., Vermont)"],["SKAAR","Skaar farm, Luster (Luster (Dale), Vestland)"],["ST_PAUL","St. Paul (Ramsey Co., Minnesota)"],["STEVENS_POINT","Stevens Point (Portage Co., Wisconsin)"],["SWEDEN","Sweden (parish unknown) (Sweden)"],["SZKARADOWO","Szkaradowo (Skaradowo) (Szkaradowo, Gmina Jutrosin, Rawicz County, Greater Poland)"],["SONDER_ALSLEV","Sønder Alslev, Falster (Guldborgsund, Region Zealand)"],["BUENA_VISTA_WI","Town of Buena Vista, Portage Co. (Buena Vista, Portage Co., Wisconsin)"],["HELVETIA_WI","Town of Helvetia (RFD Manawa) (Waupaca Co., Wisconsin)"],["ST_LAWRENCE_WI","Town of St. Lawrence (Ogdensburg) (Waupaca Co., Wisconsin)"],["STERLING_VERNON","Town of Sterling (Vernon Co., Wisconsin)"],["WAUPACA_TOWN","Town of Waupaca (farm 4 mi north of the city) (Waupaca Co., Wisconsin)"],["TULLER_ND","Tuller Township (Ransom Co., North Dakota (north of Lisbon, near Buttzville))"],["VALHALLA_MKE","Valhalla Cemetery, Milwaukee (Valhalla Memorial Park, Milwaukee, Wisconsin)"],["VALLEY_CITY","Valley City (Barnes Co., North Dakota)"],["VECOV","Věcov, Moravia (Věcov, Žďár nad Sázavou district)"],["WACONIA","Waconia (Carver Co., Minnesota)"],["WARTIN","Wartin (Wartin, Casekow, Uckermark, Brandenburg)"],["WATERLOO_IA","Waterloo (Black Hawk Co., Iowa)"],["WAUPACA","Waupaca (Waupaca Co., Wisconsin)"],["WEISSWASSER","Weißwasser (Weißwasser, Saxony)"],["WETHERSFIELD","Wethersfield (Hartford Co., Connecticut)"],["WILLIAMSTOWN_VT","Williamstown (Orange Co., Vermont)"],["WINDHAM_CT","Windham (Windham Co., Connecticut)"],["WINDSOR_CT","Windsor (Hartford Co., Connecticut)"],["LAKETOWN","Zoar Moravian Church, Laketown Twp. (Carver Co., Minnesota)"]]/*PLACES-END*/;
   var whereIn = $('where'), psugg = $('psugg'), placePick = null;
   var PINDEX = PLACES.map(function (p) { return { p: p, n: norm(p[1]).split(' ') }; });
-  function suggestPlace() {
+  whereIn.addEventListener('input', function () {
     var q = norm(whereIn.value).split(' ').filter(Boolean);
     psugg.textContent = '';
     if (placePick && whereIn.value !== placePick[1]) placePick = null;
-    if (norm(whereIn.value).length < 3 || placePick) { psugg.hidden = true; return; }
+    if (norm(whereIn.value).length < 3 || placePick) { psugg.hidden = true; whereIn.setAttribute('aria-expanded', 'false'); return; }
     var hits = PINDEX.filter(function (x) { return has(x.n, q); }).slice(0, 5);
-    if (!hits.length) { psugg.hidden = true; return; }
-    psugg.appendChild(el('span', 'lab', 'Places already on the site. Tap one, or just keep typing:'));
     hits.forEach(function (h) {
-      var b = el('button', 'sg', h.p[1]); b.type = 'button';
-      b.addEventListener('click', function () { placePick = h.p; whereIn.value = h.p[1]; psugg.hidden = true; psugg.textContent = ''; });
-      psugg.appendChild(b);
+      var li = el('li'), b = el('button', null, h.p[1]); b.type = 'button';
+      b.addEventListener('click', function () { placePick = h.p; whereIn.value = h.p[1]; psugg.hidden = true; whereIn.setAttribute('aria-expanded', 'false'); whereIn.focus(); });
+      li.appendChild(b); psugg.appendChild(li);
     });
-    psugg.hidden = false;
+    psugg.hidden = !hits.length; whereIn.setAttribute('aria-expanded', String(!!hits.length));
+    $('where-live').textContent = hits.length ? hits.length + (hits.length === 1 ? ' place matches' : ' places match') + '. Press the down arrow to choose.' : '';
+  });
+  whereIn.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown' && !psugg.hidden) { e.preventDefault(); psugg.querySelector('button').focus(); }
+    else if (e.key === 'Escape') { psugg.hidden = true; whereIn.setAttribute('aria-expanded', 'false'); }
+  });
+  listKeys(psugg, whereIn);
+
+  // ---- 2. The kind of thing changes step 3
+  var DET = {
+    photo:  { h: 'Your photo or document', file: true, fileHint: 'Photos from your phone, scans or PDFs. Add the front and back of one photo together.', when: true, note: 'Who kept it, what’s written on the back, the story behind it.' },
+    memory: { h: 'Your memory', file: false, when: true, note: null },
+    fix:    { h: 'The correction', file: true, fileHint: 'If you have the record, add a photo of it. This is optional.', when: false, note: 'Anything that helps the caretakers check it.' }
+  };
+  function kind() { var r = document.querySelector('input[name=kind]:checked'); return r ? r.value : 'photo'; }
+  function syncKind() {
+    var k = kind(), d = DET[k];
+    $('det-h').textContent = d.h;
+    $('d-file').hidden = !d.file; $('file-hint').textContent = d.fileHint || '';
+    $('pick-t').textContent = files.length ? 'Add another' : (k === 'fix' ? 'Add a photo of the record' : 'Choose photos or files');
+    $('d-memory').hidden = k !== 'memory';
+    $('d-fix').hidden = k !== 'fix';
+    $('d-when').hidden = !d.when;
+    $('d-note').hidden = !d.note; if (d.note) $('note-hint').textContent = d.note;
+    clearErrs();
   }
-  function whereWithMatch() { var v = whereIn.value.trim(); return placePick && v === placePick[1] ? v + ' [Place: ' + placePick[0] + ']' : v; }
-  whereIn.addEventListener('input', suggestPlace);
+  Array.prototype.forEach.call(document.querySelectorAll('input[name=kind]'), function (r) { r.addEventListener('change', syncKind); });
 
-  // Arriving from a person's page (share.html?person=Name) starts the list with that person.
-  try {
-    var from = (new URLSearchParams(location.search).get('person') || '').trim().slice(0, 120);
-    if (from) {
-      who.value = from + ', ';
-      var same = PEOPLE.filter(function (p) { return p[1] === from; });
-      if (same.length === 1) { tagged.push(same[0]); drawTags(); }
-    }
-  } catch (e) {}
-  who.addEventListener('input', suggest);
-  who.addEventListener('click', suggest);
-
-  $('pick').addEventListener('click', function () { fileIn.click(); });
-
-  var MIME_EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 'image/webp': 'webp', 'image/heic': 'heic', 'image/heif': 'heif', 'image/tiff': 'tif', 'image/bmp': 'bmp', 'application/pdf': 'pdf' };
-  // Returns a problem in plain words, or '' if the file can be sent.
+  // ---- Files: shown here only, never read or sent
+  var fileIn = $('file'), files = [];
   function problem(f) {
-    if (/^video\//.test(f.type) || /\.(mov|mp4|m4v|avi)$/i.test(f.name)) return 'is a video. Only photos, scans and PDFs can be sent here.';
-    if (!OK_EXT.test(f.name) && !MIME_EXT[f.type]) return 'is a kind of file that cannot be sent here. Please choose a photo, a scan or a PDF.';
-    if (f.size === 0) return 'came through empty. If it is kept in iCloud or another online album, open it in your Photos app first so it downloads to this phone, then choose it again.';
-    if (f.size > MAX) return 'is too large to send here (over 25 MB). Try a smaller copy.';
+    if (/^video\//.test(f.type) || /\.(mov|mp4|m4v|avi)$/i.test(f.name)) return 'is a video. Only photos, scans and PDFs can be added here.';
+    if (!OK_EXT.test(f.name) && !MIME_EXT[f.type]) return 'is a kind of file that can’t be added here. Please choose a photo, a scan or a PDF.';
+    if (f.size === 0) return 'came through empty. If it’s kept in iCloud or another online album, open it in your Photos app first, then choose it again.';
+    if (f.size > MAX) return 'is too large (over 25 MB). Try a smaller copy.';
     return '';
   }
-  function sendName(f) { return OK_EXT.test(f.name) ? f.name : (f.name || 'photo') + '.' + MIME_EXT[f.type]; }
   function sizeText(n) { return n < 1048576 ? Math.max(1, Math.round(n / 1024)) + ' KB' : (n / 1048576).toFixed(1) + ' MB'; }
-
   function drawFiles() {
     var box = $('picked'); box.textContent = '';
     files.forEach(function (it) {
-      var row = el('div', 'pk');
-      if (/^image\//.test(it.file.type) || /\.(jpe?g|png|gif|webp|bmp)$/i.test(it.file.name)) {
+      var row = el('li', 'pk');
+      if (/^image\/(jpeg|png|gif|webp|bmp)/.test(it.file.type)) {
         var img = el('img'); img.alt = '';
-        img.onerror = function () { var n = el('div', 'noimg', 'Photo'); if (img.parentNode) row.replaceChild(n, img); };
+        img.onerror = function () { if (img.parentNode) row.replaceChild(el('span', 'noimg', 'Photo'), img); };
         if (!it.url) it.url = URL.createObjectURL(it.file);
         img.src = it.url; row.appendChild(img);
-      } else row.appendChild(el('div', 'noimg', 'PDF'));
-      var meta = el('div', 'meta'); meta.appendChild(el('div', 'fn', it.file.name)); meta.appendChild(el('div', 'fs', sizeText(it.file.size)));
+      } else row.appendChild(el('span', 'noimg', /pdf/i.test(it.file.type + it.file.name) ? 'PDF' : 'Photo'));
+      var meta = el('span', 'meta'); meta.appendChild(el('span', 'fn', it.file.name)); meta.appendChild(document.createElement('br')); meta.appendChild(el('span', 'fs', sizeText(it.file.size)));
       row.appendChild(meta);
       var rm = el('button', 'rm', 'Remove'); rm.type = 'button'; rm.setAttribute('aria-label', 'Remove ' + it.file.name);
-      rm.addEventListener('click', function () { if (it.url) URL.revokeObjectURL(it.url); files.splice(files.indexOf(it), 1); drawFiles(); });
+      rm.addEventListener('click', function () { if (it.url) URL.revokeObjectURL(it.url); files.splice(files.indexOf(it), 1); drawFiles(); $('pick').focus(); });
       row.appendChild(rm); box.appendChild(row);
     });
     box.hidden = !files.length;
-    $('pick').textContent = files.length ? 'Add another' : 'Choose photos or files';
+    $('pick-t').textContent = files.length ? 'Add another' : (kind() === 'fix' ? 'Add a photo of the record' : 'Choose photos or files');
   }
-
+  $('pick').addEventListener('click', function () { fileIn.click(); });
   fileIn.addEventListener('change', function () {
-    var picked = Array.prototype.slice.call(fileIn.files || []), bad = [];
-    hide('file-err'); hide('fail');
-    picked.forEach(function (f) {
+    var bad = [];
+    hideErr('file');
+    Array.prototype.forEach.call(fileIn.files || [], function (f) {
       var why = problem(f);
-      if (why) { bad.push('\u201c' + (f.name || 'That file') + '\u201d ' + why); return; }
+      if (why) { bad.push('“' + (f.name || 'That file') + '” ' + why); return; }
       if (files.some(function (it) { return it.file.name === f.name && it.file.size === f.size && it.file.lastModified === f.lastModified; })) return;
-      if (files.length >= MAX_FILES) { if (bad.indexOf('Only ' + MAX_FILES + ' can be sent at once. Send these, then send the rest.') < 0) bad.push('Only ' + MAX_FILES + ' can be sent at once. Send these, then send the rest.'); return; }
+      if (files.length >= MAX_FILES) { var m = 'Up to ' + MAX_FILES + ' at a time.'; if (bad.indexOf(m) < 0) bad.push(m); return; }
       files.push({ file: f, url: null });
     });
-    fileIn.value = '';   // so the same file can be chosen again after a Remove
+    fileIn.value = '';
     drawFiles();
-    if (bad.length) show('file-err', bad.join(' '));
+    if (bad.length) showErr('file', bad.join(' '));
   });
 
+  // ---- 4. Privacy: a child in it means caretakers only (fail closed)
+  function syncPrivacy() {
+    var minor = $('minor').checked, fam = document.querySelector('input[name=see][value=family]'), keep = document.querySelector('input[name=see][value=keepers]');
+    if (minor) { keep.checked = true; fam.disabled = true; } else fam.disabled = false;
+    $('minor-note').hidden = !minor;
+    $('liv-note2').hidden = !$('living').checked || !$('living-note').hidden;
+  }
+  $('minor').addEventListener('change', syncPrivacy);
+  $('living').addEventListener('change', syncPrivacy);
+
+  // ---- Checking and the practice "send"
+  var ERR_Q = { file: 'q-det', story: 'q-det', wrong: 'q-det', mine: 'q-ok', name: 'q-me' };
+  function showErr(k, msg) { var e = $(k + '-err'); e.textContent = msg; e.hidden = false; $(ERR_Q[k] === 'q-ok' ? 'q-see' : ERR_Q[k]).classList.add('has-err'); }
+  function hideErr(k) { $(k + '-err').hidden = true; }
+  function clearErrs() {
+    ['file', 'story', 'wrong', 'mine', 'name'].forEach(hideErr); $('fail').hidden = true;
+    Array.prototype.forEach.call(document.querySelectorAll('.has-err'), function (q) { q.classList.remove('has-err'); });
+    $('sumerr').hidden = true;
+  }
+  var FOCUS = { file: 'pick', story: 'story', wrong: 'wrong', mine: 'mine', name: 'name' };
+  $('f').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    clearErrs();
+    var k = kind(), errs = [];
+    if (k === 'photo' && !files.length) errs.push(['file', 'Choose a photo or document to share.']);
+    if (k === 'memory' && !$('story').value.trim()) errs.push(['story', 'Write your memory in the box.']);
+    if (k === 'fix' && !$('wrong').value.trim()) errs.push(['wrong', 'Say what looks wrong.']);
+    if (!$('mine').checked) errs.push(['mine', 'Tick the box to say it’s yours to share, or that the owner said yes.']);
+    if (LIVE && !txt('name')) errs.push(['name', 'Add your name.']);
+    if (errs.length) {
+      var list = $('sumerr-list'); list.textContent = '';
+      errs.forEach(function (e) {
+        showErr(e[0], e[1]);
+        var li = el('li'), a = el('a', null, e[1]); a.href = '#' + FOCUS[e[0]];
+        a.addEventListener('click', function (x) { x.preventDefault(); $(FOCUS[e[0]]).focus(); });
+        li.appendChild(a); list.appendChild(li);
+      });
+      $('sumerr').querySelector('h2').textContent = errs.length === 1 ? 'Please check 1 thing' : 'Please check ' + errs.length + ' things';
+      $('sumerr').hidden = false; $('sumerr').focus();
+      return;
+    }
+    if (LIVE) sendAll(k); else showRecap(k);
+  });
+  function txt(id) { return $(id).value.trim(); }
+  function showRecap(k, n) {
+    var rows = [];
+    rows.push(['About', picked.length ? picked.map(function (it) { return it.name; }).join(', ') : 'Not sure yet']);
+    rows.push(['What', { photo: 'A photo or document', memory: 'A memory', fix: 'A correction' }[k]]);
+    if (k === 'memory') rows.push(['Memory', txt('story')]);
+    if (k === 'fix') {
+      rows.push(['Looks wrong', txt('wrong')]);
+      if (txt('right')) rows.push(['Should say', txt('right')]);
+      rows.push(['How you know', document.querySelector('input[name=how]:checked').value]);
+    }
+    if (files.length) rows.push(['Files', files.map(function (it) { return it.file.name; }).join('\n')]);
+    if (DET[k].when) { if (txt('when')) rows.push(['When', txt('when')]); if (txt('where')) rows.push(['Where', txt('where')]); }
+    if (DET[k].note && txt('note')) rows.push(['Also', txt('note')]);
+    var see = document.querySelector('input[name=see]:checked').value;
+    rows.push(['Who can see it', see === 'family' ? 'Family members with access' : 'Only the caretakers, for now']);
+    var flags = [];
+    if ($('living').checked) flags.push('Someone living is in it');
+    if ($('minor').checked) flags.push('A child under 18 is in it');
+    if (flags.length) rows.push(['Privacy', flags.join('\n')]);
+    rows.push(['Your name', $('credit').checked ? 'Shown with it' : 'Not shown']);
+    var dl = $('recap'); dl.textContent = '';
+    rows.forEach(function (r) { dl.appendChild(el('dt', null, r[0])); dl.appendChild(el('dd', null, r[1])); });
+    if (LIVE) $('done-who').textContent = see === 'keepers' || $('minor').checked ? 'It stays private for now, and is only looked at.' : 'Once added, it shows with ' + (picked.length === 1 ? picked[0].name : 'the people it\u2019s about') + ' on the family site.' + ($('credit').checked ? ' Your name shows as the person who shared it.' : '');
+    else $('done-who').textContent = (see === 'keepers' ? 'Only the caretakers see it until you or they change that.' : 'Once added, it shows with ' + (picked.length === 1 ? picked[0].name : 'the people it’s about') + ' for family members who are signed in.') + ($('credit').checked ? ' Your name shows as the person who shared it.' : '');
+    if (LIVE) {
+      $('done-t').textContent = n === 2 ? 'Thank you. Both arrived.' : n > 1 ? 'Thank you. All ' + n + ' arrived.' : 'Thank you. It arrived.';
+      $('done-lede').textContent = 'Here is what you sent.';
+      $('done-sh').textContent = 'What happens next';
+      $('done-1').textContent = 'It is looked at first. Nothing appears on the site until it has been added.';
+      $('done-3').textContent = 'If there is a question, the email or phone you gave is the only way you will be contacted.';
+    }
+    $('formwrap').hidden = true; $('done').hidden = false; window.scrollTo(0, 0); $('done').focus({ preventScroll: true });
+  }
+
+  // ---- Sending (only when ENDPOINT is set): one photo at a time, as the family's Google script expects
   function toBase64(file) {
     return new Promise(function (resolve, reject) {
       var r = new FileReader();
@@ -436,98 +583,103 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       r.readAsDataURL(file);
     });
   }
-
+  function sendName(f) { return OK_EXT.test(f.name) ? f.name : (f.name || 'photo') + '.' + MIME_EXT[f.type]; }
+  // Names as typed, then the wheel ids, so the reviewer can match people without guessing.
+  function whoText() {
+    var t = picked.map(function (it) { return it.name; }).join(', ');
+    var ids = picked.filter(function (it) { return it.p; });
+    return ids.length ? t + '\n[On the Wheel: ' + ids.map(function (it) { return it.p[1] + (it.p[2] ? ' (' + it.p[2] + ')' : '') + ' ' + it.p[0]; }).join('; ') + ']' : t;
+  }
   var WHY = {
     size: 'That file is too large to send here. Try a smaller copy.',
-    type: 'That kind of file cannot be sent here. Please choose a photo, a scan or a PDF.',
+    type: 'That kind of file can\u2019t be sent here. Please choose a photo, a scan or a PDF.',
     busy: 'A lot has been sent today. Please try again tomorrow.',
-    sender: "You've sent a lot today, thank you! Please send the rest tomorrow, or use the email address below.",
+    sender: 'You have sent a lot today. Please try again tomorrow.',
     name: 'Please add your name, then press Send again.'
   };
-  var TRY_AGAIN = 'did not go through. Everything you typed is still here. Please check your connection and press Send again, or use the email address below.';
-  var READ_FAIL = 'could not be read from this phone. If it is kept in iCloud or another online album, open it in your Photos app first so it downloads, then remove it here and choose it again.';
-
-  function sendOne(it, i, total, common) {
-    return toBase64(it.file).then(function (data) {
-      if (!data) { var e = new Error('read'); e.read = true; throw e; }
-      var body = { fileName: sendName(it.file), data: data };
-      Object.keys(common).forEach(function (k) { body[k] = common[k]; });
-      if (total > 1) body.note = (body.note ? body.note + '\n' : '') + '[Sent together: ' + (i + 1) + ' of ' + total + ']';
-      return fetch(ENDPOINT, {
-        method: 'POST',
-        // Sent as plain text so the browser does not need a pre-check Google's script cannot answer.
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(body)
-      });
-    }, function () { var e = new Error('read'); e.read = true; throw e; }).then(function (res) {
-      if (!res.ok) throw new Error('http');
-      return res.json();
-    }).then(function (out) {
-      if (!out || out.ok !== true) { var e = new Error('refused'); e.why = out && out.error; throw e; }
-    });
-  }
-
-  form.addEventListener('submit', function (ev) {
-    ev.preventDefault();
-    if (!ENDPOINT || sendBtn.disabled) return;
-    hide('fail'); hide('file-err'); hide('name-err');
-    var name = $('name').value.trim();
-    if (!files.length) { show('file-err', 'Please choose the photo or document first.'); $('pick').focus(); return; }
-    if (!name) { show('name-err', 'Please add your name.'); $('name').focus(); return; }
+  var batch = { total: 0, sent: 0 };
+  function sendAll(k) {
+    var see = document.querySelector('input[name=see]:checked').value;
+    var flags = [];
+    if ($('minor').checked) flags.push('[Child under 18 in it: yes]');
+    if (see === 'keepers') flags.push('[Caretakers only for now]');
+    flags.push('[Theirs to share: yes]');
+    if ($('credit').checked) flags.push('[Credit me by name: yes]');
     var common = {
-      who: whoWithMatches(), when: $('when').value, where: whereWithMatch(),
-      note: $('note').value.trim() + ($('minor').checked ? '\n[Child under 18 in it: yes]' : '') + ($('credit').checked ? '\n[Credit me by name: yes]' : ''),
-      living: $('living').checked ? 'Yes' : '', name: name, contact: $('contact').value,
-      okToShow: $('ok').checked, website: $('website').value
+      who: whoText(), when: txt('when'), where: placePick && txt('where') === placePick[1] ? txt('where') + ' [Place: ' + placePick[0] + ']' : txt('where'),
+      note: (txt('note') + '\n' + flags.join('\n')).trim(),
+      living: $('living').checked ? 'Yes' : '', name: txt('name'), contact: txt('contact'),
+      okToShow: see === 'family' && !$('minor').checked, website: $('website').value
     };
     // After a partial send, the rest keep their place in the same set ("3 of 5"), so the rows can be matched up.
     if (!(batch.total && files.length === batch.total - batch.sent)) batch = { total: files.length, sent: 0 };
-    var queue = files.slice(), total = batch.total, sent = batch.sent;
-    sendBtn.disabled = true; $('pick').disabled = true; sendBtn.textContent = 'Sending\u2026';
+    var queue = files.slice(), total = batch.total, sent = batch.sent, names = files.map(function (it) { return it.file.name; });
+    var btn = $('send'); btn.disabled = true; $('pick').disabled = true; btn.textContent = 'Sending\u2026';
     function next() {
       if (!queue.length) return Promise.resolve();
       var it = queue[0];
-      show('wait', total > 1 ? 'Sending ' + (sent + 1) + ' of ' + total + '. Please keep this page open.' : 'Sending. A large photo can take a minute. Please keep this page open.');
-      return sendOne(it, sent, total, common).then(function () {
+      $('wait').textContent = total > 1 ? 'Sending ' + (sent + 1) + ' of ' + total + '. Please keep this page open.' : 'Sending. A large photo can take a minute. Please keep this page open.';
+      $('wait').hidden = false;
+      return toBase64(it.file).then(function (data) {
+        var body = { fileName: sendName(it.file), data: data };
+        Object.keys(common).forEach(function (x) { body[x] = common[x]; });
+        if (total > 1) body.note = (body.note ? body.note + '\n' : '') + '[Sent together: ' + (sent + 1) + ' of ' + total + ']';
+        // Plain text, so the browser needs no pre-check that Google's script can't answer.
+        return fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+      }, function () { var e = new Error('read'); e.read = true; throw e; }).then(function (res) {
+        if (!res.ok) throw new Error('http');
+        return res.json();
+      }).then(function (out) {
+        if (!out || out.ok !== true) { var e = new Error('refused'); e.why = out && out.error; throw e; }
         sent++; batch.sent = sent; queue.shift();
         if (it.url) URL.revokeObjectURL(it.url);
         files.splice(files.indexOf(it), 1); drawFiles();
         return next();
-      }, function (err) { err.item = it; throw err; });
+      }).catch(function (err) { if (!err.item) err.item = it; throw err; });   // keep the file that really failed
     }
     next().then(function () {
       batch = { total: 0, sent: 0 };
-      $('done-h').textContent = total === 2 ? 'Thank you. Both arrived.' : total > 1 ? 'Thank you. All ' + total + ' arrived.' : 'Thank you. It arrived.';
-      $('formwrap').hidden = true; show('done'); $('done').focus(); window.scrollTo(0, 0);
+      files = names.map(function (nm) { return { file: { name: nm } }; });   // for the recap only
+      showRecap(k, total); files = [];
     }).catch(function (err) {
       var label = '\u201c' + ((err.item && err.item.file.name) || 'It') + '\u201d ';
-      var msg = err.read ? label + READ_FAIL : (err.why && WHY[err.why]) ? WHY[err.why] : label + TRY_AGAIN;
+      var msg = err.read ? label + 'couldn\u2019t be read from this device. If it\u2019s kept in iCloud or another online album, open it in your Photos app first, then remove it here and choose it again.'
+        : (err.why && WHY[err.why]) ? WHY[err.why] : label + 'didn\u2019t go through. Everything you typed is still here. Check your connection and press Send again, or use the email address below.';
       if (sent) msg = sent + ' of ' + total + ' arrived safely. ' + msg;
-      show('fail', msg);
-    }).then(function () {
-      sendBtn.disabled = false; $('pick').disabled = false; sendBtn.textContent = 'Send'; hide('wait');
-    });
-  });
+      $('fail').textContent = msg; $('fail').hidden = false; $('fail').focus && $('fail').setAttribute('tabindex', '-1'); $('fail').focus();
+    }).then(function () { btn.disabled = false; $('pick').disabled = false; btn.textContent = 'Send'; $('wait').hidden = true; });
+  }
 
-  $('copy').addEventListener('click', function () {
-    var text = $('addr').textContent, done = function () { show('copied'); };
-    var old = function () {
-      var r = document.createRange(); r.selectNodeContents($('addr'));
-      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
-      try { if (document.execCommand('copy')) done(); } catch (e) {}
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, old); else old();
-  });
-
+  // Live site: a real form. Show "About you" and the email fallback, hide the practice wording, and offer only
+  // what the family's Google script accepts (photos and documents).
+  if (LIVE) {
+    Array.prototype.forEach.call(document.querySelectorAll('.practice-only'), function (x) { x.hidden = true; });
+    Array.prototype.forEach.call(document.querySelectorAll('.live-only'), function (x) { x.hidden = false; });
+    $('send').textContent = 'Send';
+    ['memory', 'fix'].forEach(function (v) { var r = document.querySelector('input[name=kind][value=' + v + ']'); r.closest('label').remove(); });
+    document.querySelector('input[name=kind][value=photo]').checked = true;
+    $('q-kind').hidden = true;
+    document.querySelector('h1').textContent = 'Share a photo or document';
+    document.querySelector('.sh-lede').textContent = 'An old family photo, a letter, a certificate or a clipping. Tell us what you know; a guess is welcome.';
+    var lock = document.querySelector('.local'); if (lock) lock.hidden = true;
+    // a family site is not behind a sign-in yet, so the privacy words say what really happens there
+    document.querySelector('input[name=see][value=family]').nextElementSibling.textContent = 'It\u2019s fine to show it on the family site';
+    document.querySelector('input[name=see][value=keepers]').nextElementSibling.firstChild.textContent = 'Keep it private for now';
+    $('living-note').innerHTML = 'Someone you picked is <b>living</b>. Anything about living people is kept private unless they agree, and they can ask for it to be taken down at any time.';
+    $('liv-note2').textContent = 'It is kept private unless they agree, and they can ask for it to be taken down at any time.';
+    $('minor-note').textContent = 'Because a child is in it, it stays private until a parent or guardian says yes.';
+  }
   $('again').addEventListener('click', function () {
-    // Keep the sender's name and contact so a second photo is quicker.
-    ['who', 'when', 'where', 'note'].forEach(function (id) { $(id).value = ''; });
-    tagged = []; drawTags(); hide('sugg'); placePick = null; hide('psugg');
-    $('ok').checked = false; $('living').checked = false; $('credit').checked = false; $('minor').checked = false; fileIn.value = ''; files = []; drawFiles();
-    hide('done'); $('formwrap').hidden = false; window.scrollTo(0, 0);
+    ['story', 'wrong', 'right', 'when', 'where', 'note'].forEach(function (id) { $(id).value = ''; });
+    files.forEach(function (it) { if (it.url) URL.revokeObjectURL(it.url); }); files = []; drawFiles(); placePick = null;
+    $('mine').checked = false;   // name and contact stay, so a second photo is quicker
+    $('done').hidden = true; $('formwrap').hidden = false; window.scrollTo(0, 0); $('who').focus({ preventScroll: true });
   });
+
+  // share.html?kind=memory or ?kind=fix starts on that choice (links from Family Mysteries).
+  try { var k0 = new URLSearchParams(location.search).get('kind'); var r0 = DET[k0] && document.querySelector('input[name=kind][value=' + k0 + ']'); if (r0) r0.checked = true; } catch (e) {}
+  syncKind(); syncPrivacy();
 })();
 </script>
-<script>(function(){var a=document.querySelector('a.home');try{if(a&&document.referrer&&new URL(document.referrer).origin===location.origin&&history.length>1){a.innerHTML='&larr; Back';a.title='Back to the page you came from';a.addEventListener('click',function(e){e.preventDefault();history.back();});}}catch(e){}})();</script>
 </body>
 </html>
