@@ -2226,7 +2226,8 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
           ${imagesHtml}
 
           <div class="pt-3 border-t border-hairline">
-            <button type="button" class="share-open-btn" onclick="openShare({ person: ANCESTORS[${ahn}].name, branch: getBranchForSlot(${ahn}) })" style="border:1px dashed #B9B1A2;background:transparent;border-radius:999px;padding:5px 12px;font:600 11px Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;white-space:nowrap" title="Send a photo or record of this person">+ Share a photo or record of ${escapeHtml(p.given ? p.given.split(' ')[0] : p.name)}</button>
+            <button type="button" class="share-open-btn" onclick="openShare({ person: ANCESTORS[${ahn}].name, pid: ANCESTORS[${ahn}].pid, branch: getBranchForSlot(${ahn}) })" style="border:1px dashed #B9B1A2;background:transparent;border-radius:999px;padding:5px 12px;font:600 11px Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;white-space:nowrap" title="Send a photo or record of this person">+ Share a photo or record of ${escapeHtml(p.given ? p.given.split(' ')[0] : p.name)}</button>
+            <a class="share-open-btn" href="add-date.html?person=${encodeURIComponent(p.pid || '')}" style="display:inline-flex;align-items:center;margin-left:6px;border:1px dashed #B9B1A2;background:transparent;border-radius:999px;padding:5px 12px;font:600 11px Inter,system-ui,sans-serif;color:#2a1a2c;text-decoration:none;white-space:nowrap" title="Add a birthday, wedding day or other date for this person">+ Add a date</a>
           </div>
 
           <!-- Deeper Documented Lineage (Gen 8+) -->
@@ -2620,7 +2621,9 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       const soon = document.getElementById('share-soon');
       const tpl = (window.SHARE_FORM && window.SHARE_FORM.url) || '';
       if (tpl) {
-        go.href = tpl.replace(/\{branch\}/g, encodeURIComponent(ctx.branch || '')).replace(/\{line\}/g, encodeURIComponent(ctx.line || '')).replace(/\{person\}/g, encodeURIComponent(ctx.person || ''));
+        go.href = tpl.replace(/\{branch\}/g, encodeURIComponent(ctx.branch || '')).replace(/\{line\}/g, encodeURIComponent(ctx.line || '')).replace(/\{person\}/g, encodeURIComponent(ctx.pid || ctx.person || ''));
+        // Straight to the form in this tab (the form has its own Back link); the dialog stays only for when no form is set.
+        location.href = go.href; return;
         go.style.display = 'inline-block'; soon.style.display = 'none';
       } else { go.style.display = 'none'; soon.style.display = 'inline'; }
       document.getElementById('share-modal').style.display = 'flex';
