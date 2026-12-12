@@ -162,7 +162,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
         <legend><span class="num" aria-hidden="true"></span><span id="det-h">Your photo or document</span></legend>
 
         <div id="d-file">
-          <span class="hint" id="file-hint">Photos from your phone, scans or PDFs. Add the front and back of one photo together.</span>
+          <span class="hint" id="file-hint">Choose a photo, scan or PDF. If there’s writing or a stamp on the back, include a picture of both sides.</span>
           <input type="file" id="file" multiple accept="image/*,application/pdf" tabindex="-1" aria-hidden="true" aria-label="Choose files" />
           <button type="button" class="btn" id="pick" aria-describedby="file-hint file-err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.5V4M7.5 8.5 12 4l4.5 4.5M4.5 14.5V18a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3.5"/></svg><span id="pick-t">Choose photos or files</span></button>
           <ul class="picked" id="picked" aria-label="Chosen files" hidden></ul>
@@ -235,7 +235,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
           <label class="choice"><input type="checkbox" id="mine" aria-describedby="mine-hint mine-err" /><span>It's mine to share, or the person it belongs to has said yes
             <small id="mine-hint">Please share your own photos and papers, not screenshots from Ancestry or other paid sites.</small></span></label>
           <span class="err" id="mine-err" hidden style="margin:0 10px 6px"></span>
-          <label class="choice"><input type="checkbox" id="credit" checked /><span>Show my name with it, as the person who shared it</span></label>
+          <label class="choice"><input type="checkbox" id="credit" checked /><span>Credit me for sharing this</span></label>
           <p class="hint practice-only" style="margin:6px 10px 0">In a real archive you'd be signed in, so your name comes from your account. This practice page never asks for your name, email or phone.</p>
         </div>
       </fieldset>
@@ -497,9 +497,9 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
 
   // ---- 2. The kind of thing changes step 3
   var DET = {
-    photo:  { h: 'Your photo or document', file: true, fileHint: 'Photos from your phone, scans or PDFs. Add the front and back of one photo together.', when: true, note: 'Who kept it, what’s written on the back, the story behind it.' },
+    photo:  { h: 'Your photo or document', file: true, fileHint: 'Choose a photo, scan or PDF. If there’s writing or a stamp on the back, include a picture of both sides.', when: true, note: 'Who kept it, what’s written on the back, the story behind it.' },
     memory: { h: 'Your memory', file: false, when: true, note: null },
-    fix:    { h: 'The correction', file: true, fileHint: 'If you have the record, add a photo of it. This is optional.', when: false, note: 'Anything that helps the caretakers check it.' }
+    fix:    { h: 'The correction', file: true, fileHint: 'If you have the record, add a photo of it. This is optional.', when: false, note: 'Tell us what you’d change and where you found the information, if you know.' }
   };
   function kind() { var r = document.querySelector('input[name=kind]:checked'); return r ? r.value : 'photo'; }
   function syncKind() {
@@ -626,13 +626,13 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     rows.push(['Your name', $('credit').checked ? 'Shown with it' : 'Not shown']);
     var dl = $('recap'); dl.textContent = '';
     rows.forEach(function (r) { dl.appendChild(el('dt', null, r[0])); dl.appendChild(el('dd', null, r[1])); });
-    if (LIVE) $('done-who').textContent = see === 'keepers' || $('minor').checked ? 'It stays private for now, and is only looked at.' : 'Once added, it shows with ' + (picked.length === 1 ? picked[0].name : 'the people it\u2019s about') + ' on the family site.' + ($('credit').checked ? ' Your name shows as the person who shared it.' : '');
+    if (LIVE) $('done-who').textContent = see === 'keepers' || $('minor').checked ? 'It will be reviewed privately.' : 'Once added, it shows with ' + (picked.length === 1 ? picked[0].name : 'the people it\u2019s about') + ' on the family site.' + ($('credit').checked ? ' Your name shows as the person who shared it.' : '');
     else $('done-who').textContent = (see === 'keepers' ? 'Only the caretakers see it until you or they change that.' : 'Once added, it shows with ' + (picked.length === 1 ? picked[0].name : 'the people it’s about') + ' for family members who are signed in.') + ($('credit').checked ? ' Your name shows as the person who shared it.' : '');
     if (LIVE) {
       $('done-t').textContent = n === 2 ? 'Thank you. Both arrived.' : n > 1 ? 'Thank you. All ' + n + ' arrived.' : 'Thank you. It arrived.';
       $('done-lede').textContent = 'Here is what you sent.';
       $('done-sh').textContent = 'What happens next';
-      $('done-1').textContent = 'It is looked at first. Nothing appears on the site until it has been added.';
+      $('done-1').textContent = 'We’ll review what you sent before anything is added to the archive.';
       $('done-3').textContent = 'If there is a question, the email or phone you gave is the only way you will be contacted.';
     }
     $('again').textContent = picked.length === 1 ? 'Share something else about ' + picked[0].name : 'Share something else';
@@ -661,7 +661,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     type: 'That kind of file can\u2019t be sent here. Please choose a photo, a scan or a PDF.',
     busy: 'A lot has been sent today. Please try again tomorrow.',
     sender: 'You have sent a lot today. Please try again tomorrow.',
-    name: 'Please add your name, then press Send again.'
+    name: 'Please add your name, then choose Send for review again.'
   };
   var batch = { total: 0, sent: 0 };
   function sendAll(k) {
@@ -710,10 +710,10 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     }).catch(function (err) {
       var label = '\u201c' + ((err.item && err.item.file.name) || 'It') + '\u201d ';
       var msg = err.read ? label + 'couldn\u2019t be read from this device. If it\u2019s kept in iCloud or another online album, open it in your Photos app first, then remove it here and choose it again.'
-        : (err.why && WHY[err.why]) ? WHY[err.why] : label + 'didn\u2019t go through. Everything you typed is still here. Check your connection and press Send again, or use the email address below.';
+        : (err.why && WHY[err.why]) ? WHY[err.why] : label + 'didn\u2019t go through. Everything you typed is still here. Check your connection and choose Send for review again, or use the email address below.';
       if (sent) msg = sent + ' of ' + total + ' arrived safely. ' + msg;
       $('fail').textContent = msg; $('fail').hidden = false; $('fail').focus && $('fail').setAttribute('tabindex', '-1'); $('fail').focus();
-    }).then(function () { btn.disabled = false; $('pick').disabled = false; btn.textContent = 'Send'; $('wait').hidden = true; });
+    }).then(function () { btn.disabled = false; $('pick').disabled = false; btn.textContent = 'Send for review'; $('wait').hidden = true; });
   }
 
   // Live site: a real form. Show "About you" and the email fallback, hide the practice wording, and offer only
@@ -721,16 +721,16 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   if (LIVE) {
     Array.prototype.forEach.call(document.querySelectorAll('.practice-only'), function (x) { x.hidden = true; });
     Array.prototype.forEach.call(document.querySelectorAll('.live-only'), function (x) { x.hidden = false; });
-    $('send').textContent = 'Send';
+    $('send').textContent = 'Send for review';
     ['memory', 'fix'].forEach(function (v) { var r = document.querySelector('input[name=kind][value=' + v + ']'); r.closest('label').remove(); });
     document.querySelector('input[name=kind][value=photo]').checked = true;
     $('q-kind').hidden = true;
     document.querySelector('h1').textContent = 'Share a photo or document';
-    document.querySelector('.sh-lede').textContent = 'An old family photo, a letter, a certificate or a clipping. Tell us what you know; a guess is welcome.';
+    document.querySelector('.sh-lede').textContent = 'A name on the back of a photo can be as helpful as the photo itself. Share a photo or document and tell us what you know. If you’re unsure, say so.';
     var lock = document.querySelector('.local'); if (lock) lock.hidden = true;
     // a family site is not behind a sign-in yet, so the privacy words say what really happens there
-    document.querySelector('input[name=see][value=family]').nextElementSibling.textContent = 'It\u2019s fine to show it on the family site';
-    document.querySelector('input[name=see][value=keepers]').nextElementSibling.firstChild.textContent = 'Keep it private for now';
+    document.querySelector('input[name=see][value=family]').nextElementSibling.textContent = 'Okay to add to the family archive after review';
+    document.querySelector('input[name=see][value=keepers]').nextElementSibling.firstChild.textContent = 'Keep it private for review';
     $('living-note').innerHTML = 'Someone you picked is <b>living</b>. Anything about living people is kept private unless they agree, and they can ask for it to be taken down at any time.';
     $('liv-note2').textContent = 'It is kept private unless they agree, and they can ask for it to be taken down at any time.';
     $('minor-note').textContent = 'Because a child is in it, it stays private until a parent or guardian says yes.';

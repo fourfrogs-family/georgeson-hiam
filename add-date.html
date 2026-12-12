@@ -116,7 +116,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
 
   <div id="formwrap">
     <h1>Add a date</h1>
-    <p class="sh-lede">A birthday, a wedding day or another date the family calendar is missing. Part of a date is fine.</p>
+    <p class="sh-lede">Know when someone was born, got married, or moved? Share the date you know, even if you only know part of it.</p>
     <div class="sh-practice practice-only" id="practice" role="note">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></svg>
       <p><b>This is a practice form.</b> The family here is made up, so nothing you type or choose leaves this page, and nothing is saved. Try it to see how adding a date works.</p>
@@ -166,7 +166,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       <!-- 3. When and where -->
       <fieldset class="q" id="q-when">
         <legend><span class="num" aria-hidden="true"></span>When and where?</legend>
-        <span class="hint" id="when-hint">Fill in what you know and leave the rest empty. A year alone, or a day and month without the year, is fine.</span>
+        <span class="hint" id="when-hint">Enter what you know. A year on its own is fine. If you know the day and month but not the year, you can leave the year blank.</span>
         <div class="dmy">
           <div><label for="day">Day</label><select id="day" aria-describedby="when-hint when-err"><option value=""></option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option></select></div>
           <div><label for="month">Month</label><select id="month" aria-describedby="when-err"><option value=""></option><option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select></div>
@@ -174,10 +174,10 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
         </div>
         <span class="err" id="when-err" hidden></span>
         <div class="choices" style="margin-top:6px">
-          <label class="choice"><input type="checkbox" id="guess" /><span>This is a guess, or close but not certain</span></label>
+          <label class="choice"><input type="checkbox" id="guess" /><span>This date is approximate</span></label>
         </div>
         <div class="f">
-          <label for="aswritten">As the record writes it <span class="opt">(if different)</span></label>
+          <label for="aswritten">Date as written in the record <span class="opt">(if different)</span></label>
           <span class="hint" id="aw-hint">For example an old calendar or another language: &ldquo;12 Brumaire an XII&rdquo;, &ldquo;den 3. Mai&rdquo;. The family keeps the original wording.</span>
           <input type="text" id="aswritten" maxlength="200" aria-describedby="aw-hint" />
         </div>
@@ -200,7 +200,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
           <label class="choice"><input type="radio" name="how" value="Not sure" checked /><span>I'm not sure</span></label>
         </div>
         <div class="f" id="recwrap" hidden>
-          <label for="record">Which record? <span class="opt">(if you like)</span></label>
+          <label for="record">What record did you use? <span class="opt">(if you like)</span></label>
           <input type="text" id="record" maxlength="250" placeholder="Gravestone at St. Mary's, Fredericksburg" />
           <p class="hint practice-only" style="margin:6px 0 0">Have a photo of it? <a href="share.html?kind=photo" id="share-link" style="font-weight:600;color:var(--ink)">Share a photo</a> after this.</p>
         </div>
@@ -215,7 +215,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
         </div>
         <p class="note priv" id="liv-note2" hidden>Their date stays private. It helps the family tree but isn't shown on the Calendar or the Timeline.</p>
         <div class="choices" style="margin-top:4px">
-          <label class="choice"><input type="checkbox" id="credit" checked /><span>Show my name with it, as the person who added it</span></label>
+          <label class="choice"><input type="checkbox" id="credit" checked /><span>Credit me for sharing this date</span></label>
         </div>
         <p class="hint" style="margin:6px 0 0">In a real archive you'd be signed in, so your name comes from your account. This practice page never asks for your name, email or phone.</p>
       </fieldset>
@@ -562,10 +562,10 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     $('done-where').textContent = where;
     $('again').textContent = picked.length === 1 ? 'Add another date for ' + picked[0].name : 'Add another date for the same people';
     if (LIVE) {
-      $('done-t').textContent = 'Thank you. It arrived.';
+      $('done-t').textContent = 'Date received';
       $('done-lede').textContent = 'Here is what you sent.';
       $('done-sh').textContent = 'What happens next';
-      $('done-1').textContent = 'It is checked first. Nothing changes on the site until it has been added.';
+      $('done-1').textContent = 'We’ll review the date before adding it to the archive.';
       $('done-3').textContent = 'If there is a question, the email or phone you gave is the only way you will be contacted.';
     }
     $('formwrap').hidden = true; $('done').hidden = false; window.scrollTo(0, 0); $('done').focus({ preventScroll: true });
@@ -573,7 +573,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
 
   // ---- Sending (only when ENDPOINT is set), in the shape the family's Google script expects (kind: 'date')
   var WHY = { busy: 'A lot has been sent today. Please try again tomorrow.', sender: 'You have sent a lot today. Please try again tomorrow.',
-    name: 'Please add your name, then press Send again.', date: 'Please give the person, what happened, and at least a year or a month.' };
+    name: 'Please add your name, then choose Send date again.', date: 'Please give the person, what happened, and at least a year or a month.' };
   function sendDate(e, day, month, year) {
     var ids = picked.filter(function (it) { return it.p; });
     var who = picked.map(function (it) { return it.name; }).join(', ') + (ids.length ? '\n[On the Wheel: ' + ids.map(function (it) { return it.p[1] + (it.p[2] ? ' (' + it.p[2] + ')' : '') + ' ' + it.p[0]; }).join('; ') + ']' : '');
@@ -587,15 +587,15 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       .then(function (res) { if (!res.ok) throw new Error('http'); return res.json(); })
       .then(function (out) { if (!out || out.ok !== true) { var x = new Error('refused'); x.why = out && out.error; throw x; } showRecap(e, day, month, year); })
       .catch(function (err) {
-        $('fail').textContent = (err.why && WHY[err.why]) || 'It didn\u2019t go through. Everything you typed is still here. Check your connection and press Send again, or use the email address below.';
+        $('fail').textContent = (err.why && WHY[err.why]) || 'It didn\u2019t go through. Everything you typed is still here. Check your connection and choose Send date again, or use the email address below.';
         $('fail').hidden = false; $('fail').setAttribute('tabindex', '-1'); $('fail').focus();
       })
-      .then(function () { btn.disabled = false; btn.textContent = 'Send'; $('wait').hidden = true; });
+      .then(function () { btn.disabled = false; btn.textContent = 'Send date'; $('wait').hidden = true; });
   }
   if (LIVE) {
     Array.prototype.forEach.call(document.querySelectorAll('.practice-only'), function (x) { x.hidden = true; });
     Array.prototype.forEach.call(document.querySelectorAll('.live-only'), function (x) { x.hidden = false; });
-    $('send').textContent = 'Send';
+    $('send').textContent = 'Send date';
     $('living-note').innerHTML = 'Someone you picked is <b>living</b>. Living people\u2019s dates stay private: they help the family tree, but they aren\u2019t shown on the site.';
     $('liv-note2').textContent = 'Their date stays private. It helps the family tree but isn\u2019t shown on the site.';
   }
