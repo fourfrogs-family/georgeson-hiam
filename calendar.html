@@ -312,6 +312,20 @@ html body:not(#ff-r4):not(.ff-r4) #yrs-list h2.decade { scroll-margin-top: calc(
 }
 </style>
 <style id="ystrip-am-css">html body:not(#ff-r4):not(.ff-r4) .ystrip .yb.am em { display: none !important; }</style>
+<style id="monthhead-wrap-css">
+/* 06 L-26a (12 Dec 2026): at 320 px with Bigger text the month header pushed the page 65 px sideways. The one-column
+   grid may shrink below its content, and the month buttons wrap onto a second line instead. */
+@media (max-width: 900px) { html body:not(#ff-r4):not(.ff-r4) main#calmain { grid-template-columns: minmax(0, 1fr) !important; } }
+html body:not(#ff-r4):not(.ff-r4) .monthhead > div { flex-wrap: wrap; row-gap: 6px; }
+/* Bigger text on the narrowest phones: the month buttons keep only their arrows on screen (the month names stay for
+   screen readers) and the weekday heads show one letter, so the week still fits in seven columns. */
+@media (max-width: 400px) {
+  html.ff-big body:not(#ff-r4):not(.ff-r4) .monthhead .nm { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  html.ff-big body:not(#ff-r4):not(.ff-r4) .monthhead .navbtn { min-width: 44px !important; justify-content: center; }
+  html.ff-big body:not(#ff-r4):not(.ff-r4) .dow { font-size: 0 !important; letter-spacing: 0 !important; }
+  html.ff-big body:not(#ff-r4):not(.ff-r4) .dow::first-letter { font-size: 15px; }
+}
+</style>
 </head>
 <body>
 <header class="top">
