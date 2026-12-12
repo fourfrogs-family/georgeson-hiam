@@ -19,6 +19,8 @@ CSS = r'''<style id="famlines-css">
   #ff-lines .fl-toggle .fl-sum { display: inline-block; min-width: 0; flex: 0 1 auto; font-weight: 500; color: #4a4250; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }   /* folded: the summary gives way, so Clear always fits (06 F-55b) */
   #ff-lines .fl-toggle[aria-expanded="true"] .fl-sum { display: none; }
   #ff-lines .fl-toggle[aria-expanded="true"] { flex: none; }
+  /* phone and tablet: the bar is one column; never wrap it into a second column off the screen (Bigger text at 320 px, 06 F-55b) */
+  @media (max-width: 1023px) { html body #mf-bar { flex-wrap: nowrap; } }
   #ff-lines .fl-toggle svg { width: 14px; height: 14px; transition: transform .15s; }
   #ff-lines .fl-toggle[aria-expanded="false"] svg { transform: rotate(-90deg); }
   #ff-lines #fl-chips { display: flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: thin; padding: 2px 2px 2px 0; }
