@@ -165,7 +165,10 @@ SIDE_CSS = r'''<style id="mapside-css">
   html body.ph-mode:not(#ff-r4):not(.ff-r4) #mf-mapcol > :is(.mf-play, #ov-controls) { display: none !important; }
   #mf-side { flex: 0 0 380px; min-height: 0; overflow-y: auto; background: #fff; border-left: 1px solid #e4dccf; overscroll-behavior: contain; }
   #mf-side.ph-on > #mf-strip { display: none !important; }
-  body.mf-ov #mf-side:not(.ph-on) { display: none; }
+  body.mf-ov #mf-side:not(.ph-on):not(.has-lines) { display: none; }
+  #mf-side-lines { padding: 14px 18px 18px; }
+  #mf-side-lines[hidden], #mf-side.ph-on > #mf-side-lines { display: none !important; }
+  html body:not(#ff-r4):not(.ff-r4) #mf-side-lines #line-filters.ov-grouped { display: flex !important; flex-direction: column; align-items: stretch; gap: 10px; }
   #mf-below { display: none !important; }
   /* the stop card in the panel: Previous / Next on top, the whole story under them */
   #mf-side #mf-strip { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; padding: 14px 18px 18px !important; border: 0 !important; }
@@ -207,6 +210,19 @@ SIDE_JS = r'''<script id="mapside-js">
     // the all-branches view brings its own play bar: it goes in the same place as the story's
     const keepBar = () => { const c = $('ov-controls'); if (c && c.parentElement === stage) stage.after(c); };
     new MutationObserver(keepBar).observe(stage, { childList: true }); keepBar();
+    // All branches with several picked: Family lines and the counts go in the panel, not over the map
+    const lines = $('line-filters'), slot = document.createElement('div'); slot.id = 'mf-side-lines'; slot.hidden = true;
+    side.insertBefore(slot, side.firstChild);
+    const mark = document.createComment('line-filters'); lines.parentElement.insertBefore(mark, lines);
+    const syncLines = () => {
+      const want = window.matchMedia('(min-width:1024px)').matches && document.body.classList.contains('mf-ov') && lines.classList.contains('ov-grouped');
+      if (want && lines.parentElement !== slot) slot.appendChild(lines);
+      else if (!want && lines.parentElement === slot) mark.after(lines);
+      slot.hidden = !want; side.classList.toggle('has-lines', want);
+    };
+    new MutationObserver(syncLines).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    new MutationObserver(syncLines).observe(lines, { attributes: true, attributeFilter: ['class'] });
+    window.matchMedia('(min-width:1024px)').addEventListener('change', syncLines); syncLines();
     let t = 0;
     new ResizeObserver(() => { clearTimeout(t); t = setTimeout(() => { try { map.invalidateSize(); } catch (e) {} }, 60); }).observe(stage);
     setTimeout(() => { try { map.invalidateSize(); } catch (e) {} const rf = $('reset-overview-btn'); if (rf) rf.click(); }, 80);
