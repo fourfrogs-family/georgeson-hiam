@@ -253,8 +253,8 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
 </style>
 <script>try{if(localStorage.getItem("ff-bigger-text")==="1")document.documentElement.classList.add("ff-big")}catch(e){}</script>
 <style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
-<link rel="stylesheet" href="brand.css?v=20261212fam" />
-<script src="brand.js?v=20261212fam" defer></script>
+<link rel="stylesheet" href="brand.css?v=20261212fam2" />
+<script src="brand.js?v=20261212fam2" defer></script>
 <script src="ff-footer.js?v=1c98db17" data-variant="archive" defer></script>
 <style id="pills-1024-css">
   /* 900-1199 px: pills on the second row, level with the Calendar's (owner, 3 Dec 2026) */
@@ -3000,6 +3000,15 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         #wh-dock .whb-seg { display:inline-flex; align-items:center; background:#EFECE4; border:1px solid #e4dccf; border-radius:8px; padding:2px; font-size:12px; font-weight:500; box-shadow:0 1px 2px rgba(30,36,33,.06); }
         #wh-reset { height:32px; padding:0 12px; border:1px solid #e4dccf; border-radius:8px; background:#fff; font:600 12px/1 Inter,system-ui,sans-serif; color:#2a1a2c; cursor:pointer; box-shadow:0 1px 2px rgba(30,36,33,.06); }
         #wh-reset:hover { border-color:#2a1a2c; }
+        /* 06 W1: on phones the zoom buttons sit in the empty top-right corner as two 44 px icon buttons, off the wedges; the dock fits one row */
+        @media (max-width:640px) {
+          html body div:has(> #zoom-in) { top:8px !important; right:8px !important; bottom:auto !important; left:auto !important; height:auto !important; }
+          html body div:has(> #zoom-in) > button { width:44px; height:44px; gap:0; }
+          html body div:has(> #zoom-in) > button > span { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+          #wh-dock { left:8px; right:8px; justify-content:center; gap:6px; }
+          #wh-dock .seg-btn { white-space:nowrap; padding-left:8px; padding-right:8px; }
+          #wh-reset { white-space:nowrap; padding:0 10px; }
+        }
         #wh-bar #wh-country-row #legend-items.more { -webkit-mask-image:linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image:linear-gradient(to right, #000 calc(100% - 36px), transparent); }
         #lens-btn { display:inline-flex; align-items:center; gap:8px; height:32px; padding:0 10px; width:252px; border:1px solid #e4dccf; border-radius:8px; background:#fff; cursor:pointer; font:600 12px/1 Inter,system-ui,sans-serif; color:#2a1a2c; }
         #lens-btn::before { content:'Colour by'; font:600 10px/1 Inter,system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#6a5f6d; }
@@ -3289,5 +3298,6 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
   if (document.readyState === 'complete') setTimeout(start, 300); else window.addEventListener('load', () => setTimeout(start, 300));
 })();
 </script>
+<script src="tree-list.js?v=20261212b"></script>
 </body>
 </html>
