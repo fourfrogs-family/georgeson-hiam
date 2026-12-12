@@ -233,3 +233,108 @@ path.wedge-path.ff-twin-lit { stroke: #351f38 !important; stroke-width: 4px !imp
 .ff-twin-mark:focus { outline: none; }
 .ff-twin-mark:focus-visible circle { stroke: #351f38; stroke-width: 3px; }
 /* /N20-TWINS */
+
+/* ==== Four Frogs look, ported from the example archive (12 Dec 2026, tools/brand_port_12dec.py) ==== */
+/* Brand pass (Halley, 7 Dec 2026): brand colours and the sitemap's menu names, compact. */
+/* The menu in the brand's colours (as on the brand pages' top bar): purple, cream names, lime for the page you're on. */
+html nav.site-nav, html .dseg { background: var(--ff-purple) !important; border-color: var(--ff-purple) !important; }
+html nav.site-nav .site-tab, html .dseg .site-tab { color: var(--ff-cream) !important; }
+html nav.site-nav .site-tab:hover, html .dseg .site-tab:hover { color: #fff !important; text-decoration: underline; text-decoration-color: var(--ff-lime); text-underline-offset: 4px; }
+html nav.site-nav .site-tab.is-current, html .dseg .site-tab.is-current, html nav.site-nav .site-tab[aria-current="page"] {
+  background: var(--ff-lime) !important; border-color: var(--ff-lime) !important; color: var(--ff-purple) !important; text-decoration: none; }
+html nav.site-nav :focus-visible, html .dseg :focus-visible { outline-color: var(--ff-lime) !important; }
+
+/* "Site info" sheet on the full-screen pages, slim (Halley, 3:47 pm: "MUCH slimmer"). ff-footer.js stays byte-identical
+   across sites; these rules change only how the sheet looks on this archive. One short band: the links in a row, the
+   column headings kept for screen readers only, Close at the end of the row. */
+.ffcf-sheet { max-height: 60vh !important; border-radius: 14px 14px 0 0 !important; }
+.ffcf-sheet .ffcf-top { position: absolute; top: 6px; right: 8px; padding: 0 !important; z-index: 2; }
+.ffcf-sheet .ffcf-close { margin: 0 !important; min-height: 44px; }
+.ffcf-sheet .ffcf-in { display: flex !important; flex-wrap: wrap; align-items: center; gap: 0 22px !important; padding: 6px 150px 8px 20px !important; max-width: none !important; }
+.ffcf-sheet .ffcf-brand a { min-height: 44px; font-size: 16px !important; gap: 8px !important; }
+.ffcf-sheet .ffcf-frog { width: 26px !important; height: 26px !important; }
+.ffcf-sheet .ffcf-brand p { display: none; }
+.ffcf-sheet .ffcf nav { display: contents; margin: 0 !important; }
+.ffcf-sheet .ffcf h2 { position: absolute !important; width: 1px; height: 1px; margin: -1px !important; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ffcf-sheet .ffcf ul { display: flex; flex-wrap: wrap; gap: 0 18px; }
+.ffcf-sheet .ffcf li a { min-height: 44px !important; font-size: 15px !important; border: 0 !important; }
+.ffcf-sheet .ffcf li a::after { content: none !important; }
+@media (max-width: 659px) { .ffcf-sheet .ffcf-in { padding: 54px 16px 10px !important; gap: 0 16px !important; } .ffcf-sheet .ffcf-top { top: 6px; } }
+/* Long menu names on a computer, short ones on a phone (the sitemap's names: Family tree, Map of moves). */
+.ff-sm { display: none; }
+@media (max-width: 599px) { .ff-lg { display: none; } .ff-sm { display: inline; } }
+
+/* ---- Round 3 (Halley, 7 Dec 2026, 3:57 pm): "this is a footnote, not a highlight" — tighter, site-wide ---- */
+html .proof-foot { margin: 14px 0 0 !important; }
+html .proof-foot .proof-note { display: block; margin: 0 !important; padding: 0 !important; border: 0; background: none; border-radius: 0; font: 400 14px/1.45 Inter, system-ui, sans-serif !important; color: var(--muted, #4a4250); text-align: center; }
+html .proof-foot .proof-note svg.seal { display: none; }
+html body footer:not(.ffcf) { padding: 12px 0 16px !important; margin-top: 12px !important; font-size: 14px !important; }
+
+/* ---- Round 4: views re-pass (8 Dec 2026, Halley: "a repass at the storymap, timeline, calendar in our design bible") ----
+   One header on every page, measured against Design Bible ch 03 (15 px floor), ch 04 §2 (44 px control row, shared
+   controls at the same spot on every page) and ch 09 S3/S6. Slim comes from cutting padding, never from shrinking
+   what people read or tap. Desktop: Home, Bigger text, the branch pills, the menu on one 60 px row. Phone: Home and
+   Bigger text; the menu; the pills (the same three rows on every page). */
+html body .site-home, html body .ff-textsize { height: 44px !important; min-height: 44px; font-size: 15px !important; }
+html body .site-home { min-width: 44px; }
+html body .ff-textsize .aa { font-size: 15px !important; }
+html body :is(#pills .pill, #branch-pills > button, .branch-tab, #all-branches-tab, .fam a, .fam-phone a) {
+  min-height: 44px !important; height: 44px !important; padding-top: 0 !important; padding-bottom: 0 !important;
+  font-size: 15px !important; line-height: 1 !important; box-sizing: border-box; display: inline-flex !important; align-items: center;
+  padding-left: 11px !important; padding-right: 11px !important; gap: 6px !important; }
+html body #all-branches-tab, html body #pills .pill.all, html body #branch-pills > button:first-child { min-width: 48px !important; justify-content: center; }
+html body .pl-long { display: none !important; }   /* "All", as on phones: the row fits beside Home at 1366 px */
+html body :is(#pills .pill, #branch-pills > button, .branch-tab, #all-branches-tab) :is(.dot, span[class*="rounded-full"]) { width: 9px !important; height: 9px !important; }
+/* the menu: each name is a 44 px target; the lime "you are here" is drawn 6 px inside it, so the bar stays slim */
+html body nav.site-nav { height: 44px !important; padding: 0 !important; gap: 0 !important; overflow: visible !important; }
+html body nav.site-nav > .site-tab { width: auto !important; height: 44px !important; min-height: 44px; padding: 0 6px !important;
+  font: 500 15px/1 Inter, system-ui, sans-serif !important; letter-spacing: 0 !important; border: 6px solid transparent !important;
+  background-clip: padding-box !important; box-sizing: border-box !important; white-space: nowrap; }
+html body nav.site-nav > .site-tab.is-current, html body nav.site-nav > .site-tab[aria-current="page"] { border-color: transparent !important; }
+html body nav.site-nav > .site-tab :is(.ff-lg, .ff-sm) { font-size: inherit !important; }
+@media (min-width: 900px) {
+  html body header:has(nav.site-nav), html body > header.top, html body .sitebar {
+    position: relative !important; min-height: 60px !important; height: auto !important; box-sizing: border-box !important;
+    padding: 8px 24px 8px 263px !important; display: flex !important; flex-wrap: wrap !important; align-items: center !important;
+    align-content: center !important; column-gap: 16px !important; row-gap: 8px !important; }
+  html body .site-home { position: absolute !important; top: 8px !important; left: 24px !important; right: auto !important; margin: 0 !important; }
+  html body .ff-textsize { position: absolute !important; top: 8px !important; left: 117px !important; width: 134px !important; }
+  html body header:has(nav.site-nav) nav.site-nav, html body > header.top nav.site-nav, html body .sitebar nav.site-nav {
+    position: static !important; margin: 0 0 0 auto !important; transform: none !important; right: auto !important; top: auto !important; flex: none !important; }
+  html body header .site-nav-spacer { display: none !important; }
+  html body header:has(nav.site-nav) :is(#pills, #branch-pills, [aria-label="Grandparent Branches"]) { margin: 0 !important; gap: 6px !important; flex-wrap: wrap !important; }
+  html body > header.top > .lead { margin: 0 !important; }
+  /* the site menu row stays on screen while you scroll, on desktop too (founder 7 Dec; Halley 11 Dec: the menu follows, not the newspaper bar) */
+  html body header.ffsh:has(nav.site-nav), html body > header.top.ffsh { position: sticky !important; }
+  html body header:has(nav.site-nav) > div:has(nav.site-nav), html body header > div > div:has(> nav.site-nav) { display: contents !important; }
+}
+/* below 1360 px the pills and the menu don't fit beside Home: the pills take a second row, under Home, left-aligned */
+@media (min-width: 900px) and (max-width: 1359px) {
+  html body header:has(nav.site-nav), html body > header.top { padding-top: 8px !important; }
+  html body header:has(nav.site-nav) :is(#pills, #branch-pills, [aria-label="Grandparent Branches"]), html body > header.top > .lead { order: 5 !important; flex: 0 0 calc(100% + 239px) !important; margin-left: -239px !important; }
+  html body > header.top > .lead > #pills { flex: none !important; margin-left: 0 !important; }
+}
+@media (max-width: 899px) {
+  html body header:has(nav.site-nav), html body > header.top { padding: 8px 16px !important; row-gap: 8px !important; column-gap: 8px !important; }
+  html body .ff-textsize { order: -3 !important; margin-left: auto !important; }
+  html body .site-home { order: -4 !important; position: static !important; }
+  html body nav.site-nav { order: -2 !important; flex: 0 0 100% !important; }
+  html body nav.site-nav > .site-tab { flex: 1 1 auto !important; padding: 0 4px !important; }
+  html body header > div > div:has(> nav.site-nav) { flex: 0 0 100% !important; min-width: 0 !important; }
+  html body header:has(nav.site-nav) :is(#pills, #branch-pills, [aria-label="Grandparent Branches"]), html body > header.top > .lead { order: 3 !important; flex: 0 0 100% !important; margin: 0 !important; }
+  html body header:has(nav.site-nav) :is(#pills, #branch-pills, [aria-label="Grandparent Branches"]) { display: flex !important; flex-wrap: wrap !important; overflow: visible !important; gap: 6px !important; }
+  html body :is(#pills .pill, #branch-pills > button, .branch-tab, #all-branches-tab) { flex: 1 1 auto !important; justify-content: center; padding: 0 10px !important; max-width: none !important; }
+}
+@media (max-width: 380px) { html body nav.site-nav > .site-tab { font-size: 14.5px !important; padding: 0 2px !important; border-width: 4px !important; } }
+/* 06 G1 (11 Dec 2026): at 320 px the five names had no room between them and the lime "you are here" touched its
+   neighbours. The 4 px transparent borders go (40 px back), the header's side padding narrows, and the names get a small gap. */
+@media (max-width: 380px) {
+  html body header:has(nav.site-nav), html body > header.top { padding-left: 8px !important; padding-right: 8px !important; }
+  html body nav.site-nav { gap: 2px !important; padding-left: 4px !important; padding-right: 4px !important; }
+  html body nav.site-nav > .site-tab { border-width: 0 !important; padding: 0 5px !important; position: relative; isolation: isolate; }
+  /* the lime mark is a slim pill drawn inside the 44 px tap area, so a short name like "Tree" doesn't become a lime circle */
+  html body nav.site-nav > .site-tab:is(.is-current, [aria-current="page"]) { background: transparent !important; }
+  html body nav.site-nav > .site-tab:is(.is-current, [aria-current="page"])::before { content: ""; position: absolute; inset: 8px 0; border-radius: 999px; background: var(--ff-lime); z-index: -1; }
+}
+/* Underlines break around descenders (g, p, y) instead of cutting through them (Halley, 11 Dec) */
+html body :is(a, button, [role="link"]) { text-decoration-skip-ink: auto; }

@@ -18,11 +18,9 @@
 <meta property="og:image:alt" content="A family fan chart on a sheet of paper, on a purple background scattered with leaves and plus signs" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="description" content="An interactive family wheel and migration StoryMap for the Georgeson, Rosenow, Hiam and Berg families." />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="fonts/fonts.css" />
 <style>
-  :root { --parchment:#F9F7F2; --paper:#FFFFFF; --ink:#1E2421; --muted:#57605B; --hair:#E5DFD3;
+  :root { --parchment:#f8f5ee; --paper:#FFFFFF; --ink:#2a1a2c; --muted:#4a4250; --hair:#e4dccf;
           --georgeson:#3B5B8C; --rosenow:#7A3E5C; --hiam:#2E5E4E; --berg:#8C5A2B; }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
@@ -54,12 +52,12 @@
   .wn-tally a:hover { background: #F3EEE3; border-color: #B9B1A2; }
   .wn-tally a:focus-visible { outline: 3px solid #351f38; outline-offset: 2px; }
   .wn-tally b { font: 700 21px/1.05 'Playfair Display', Georgia, serif; color: var(--ink); }
-  .wn-tally span { font: 500 13px/1.25 Inter, system-ui, sans-serif; color: var(--ink); text-decoration: underline; text-decoration-color: #B9B1A2; text-underline-offset: 3px; }
+  .wn-tally span { font: 500 13px/1.25 Inter, system-ui, sans-serif; color: var(--ink); text-decoration: underline; text-decoration-color: #B9B1A2; text-underline-offset: .3em; }
   .wn-tally span::after { content: "\00A0\203A"; }
   .wn-log h3 { margin: 22px 0 8px; font: 700 12px/1 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
   .wn-log ul { margin: 0; padding-left: 20px; }
   .wn-log li { margin: 0 0 8px; font: 400 15.5px/1.55 Inter, system-ui, sans-serif; color: var(--ink); }
-  .wn-log a { color: var(--ink); font-weight: 600; text-underline-offset: 3px; }
+  .wn-log a { color: var(--ink); font-weight: 600; text-underline-offset: .3em; }
   @media (max-width: 640px) { .quick-lab { flex: 0 0 100%; text-align: center; margin: 6px 0 0; } .quick { gap: 8px 6px; } .quick a.qp[style] { padding: 6px 10px; font-size: 12px; gap: 6px; min-height: 36px; flex: 1 0 auto; justify-content: center; }
     .wn-tally { grid-template-columns: repeat(2, 1fr); } }
   .stripe { display: flex; justify-content: center; gap: 6px; margin-bottom: 26px; }
@@ -76,15 +74,15 @@
   .disc-say { flex: 1; min-width: 0; display: block; }
   .disc-fact .eyebrow { display: block; color: #B9C2BD; }
   .disc-t { display: block; margin: 6px 0 10px; font: 400 16px/1.5 Inter, system-ui, sans-serif; }
-  .disc-fact a { color: #fff; font: 600 14px Inter, system-ui, sans-serif; text-underline-offset: 3px; }
+  .disc-fact a { color: #fff; font: 600 14px Inter, system-ui, sans-serif; text-underline-offset: .3em; }
   .disc-body { padding: 26px 28px; }
   #disc h2 { font-family: "Playfair Display", Georgia, serif; font-size: 1.65rem; margin: 4px 0 8px; }
   #disc p { margin: 0 0 16px; color: var(--muted); font-size: .96rem; }
   .disc-links { display: flex; flex-wrap: wrap; gap: 10px; }
   .disc-links a { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 16px; border: 1px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink); font: 600 15px Inter, system-ui, sans-serif; text-decoration: none; }
   .disc-links a:hover, .disc-links a:focus-visible { background: var(--ink); color: #fff; outline: none; }
-  #disc.nofact { grid-template-columns: 1fr; }
-  @media (max-width: 760px) { #disc { grid-template-columns: 1fr; } .disc-fact { padding: 22px 20px; } .disc-num { min-width: 84px; } .disc-num b { font-size: 52px; } .disc-body { padding: 22px 20px; } .disc-links a { flex: 1 1 100%; } }
+  #disc.nofact { grid-template-columns: minmax(0, 1fr); }
+  @media (max-width: 760px) { #disc { grid-template-columns: minmax(0, 1fr); } .disc-fact { padding: 22px 20px; } .disc-num { min-width: 84px; } .disc-num b { font-size: 52px; } .disc-body { padding: 22px 20px; } .disc-links a { flex: 1 1 100%; } }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; padding: 12px 0 28px; }
   .card { background: var(--paper); border: 1px solid var(--hair); border-radius: 16px; padding: 28px; display: flex; flex-direction: column; text-decoration: none;
           transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
@@ -116,9 +114,9 @@
   #otd .lines { flex: 1; min-width: 0; text-align: left; }
   #otd .lab { font: 600 10px/1 Inter, system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 2px 0 6px; }
   #otd .ln { font: 400 15px/1.45 Inter, system-ui, sans-serif; margin: 0 0 6px; }
-  #otd .ln a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: #B9B1A2; text-underline-offset: 3px; }
+  #otd .ln a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: #B9B1A2; text-underline-offset: .3em; }
   #otd .ln b { font-weight: 600; margin-right: 6px; }
-  #otd .ln i { display: inline-block; width: 8px; height: 8px; border-radius: 999px; background: var(--c, #545E58); margin-right: 7px; }
+  #otd .ln i { display: inline-block; width: 8px; height: 8px; border-radius: 999px; background: var(--c, #4a4250); margin-right: 7px; }
   #otd .chev { flex: none; align-self: center; font: 400 22px/1 Inter, system-ui, sans-serif; color: var(--muted); }
   @media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }
 
@@ -127,10 +125,10 @@
     padding: 0 24px; background: rgba(249,247,242,.95); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid var(--hair); }
   .sitebar .brand { font: 600 15px/1 'Playfair Display', Georgia, serif; color: var(--ink); text-decoration: none; white-space: nowrap; }
   nav.site-nav { display: inline-flex; align-items: center; gap: 4px; padding: 4px; height: 38px; box-sizing: border-box;
-    border-radius: 999px; border: 1px solid #DDD6C8; background: #F3EFE6; font: 500 12px/1 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    border-radius: 999px; border: 1px solid #e4dccf; background: #F3EFE6; font: 500 12px/1 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
   nav.site-nav > .site-tab { box-sizing: border-box; width: 86px; height: 28px; display: inline-flex; align-items: center; justify-content: center;
-    border-radius: 999px; text-decoration: none; white-space: nowrap; color: #57605B; }
-  nav.site-nav > .site-tab:hover { color: #1E2421; background: #fff; }
+    border-radius: 999px; text-decoration: none; white-space: nowrap; color: #4a4250; }
+  nav.site-nav > .site-tab:hover { color: #2a1a2c; background: #fff; }
   @media (max-width: 640px) {
     .sitebar { justify-content: center; padding: 0 8px; height: 52px; }
     .sitebar .brand { display: none; }
@@ -141,7 +139,7 @@
   .sitebar { justify-content: flex-start; gap: 18px; }
   .sitebar nav.site-nav { margin-left: auto; }
   .fam { display: flex; align-items: center; gap: 6px; }
-  .fam a { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid #E2DDD3; background: #fff;
+  .fam a { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid #e4dccf; background: #fff;
     font: 600 12px/16px Inter, system-ui, sans-serif; color: var(--ink); text-decoration: none; white-space: nowrap; }
   .fam a i { width: 8px; height: 8px; border-radius: 999px; background: var(--c); }
   .fam a:hover, .fam a:focus-visible { border-color: var(--c, var(--ink)); box-shadow: inset 0 0 0 1px var(--c, var(--ink)); outline: none; }
@@ -162,8 +160,8 @@
 /* One round button at the far right of every header: Home on every page, Discoveries on the home page.
    Same size and same spot everywhere, so the section switch never moves from page to page. Branch pills start at the left edge.
    On a phone: the switch and this button are the first row, the pills the second. (Owner's decision, 2 Dec 2026.) */
-.site-home { box-sizing:border-box; flex:none; width:38px; height:38px; display:inline-flex; align-items:center; justify-content:center; border-radius:999px; border:1px solid #DDD6C8; background:#fff; color:#1E2421; text-decoration:none; }
-.site-home:hover, .site-home:focus-visible { border-color:#1E2421; outline:none; }
+.site-home { box-sizing:border-box; flex:none; width:38px; height:38px; display:inline-flex; align-items:center; justify-content:center; border-radius:999px; border:1px solid #e4dccf; background:#fff; color:#2a1a2c; text-decoration:none; }
+.site-home:hover, .site-home:focus-visible { border-color:#2a1a2c; outline:none; }
 .site-home svg { width:18px; height:18px; display:block; }
 @media (max-width: 860px) { nav.site-nav { flex:1 1 auto; min-width:0; max-width:none !important; } nav.site-nav > .site-tab { flex:1 1 auto; width:auto !important; min-width:0; padding:0 !important; font-size:12.5px; } nav.site-nav { gap:2px; } }
 .sitebar .site-home { margin-left:-10px; }
@@ -173,7 +171,7 @@
 /* Home sits at the top left, as a word, on every page; Discoveries is a tab in the switch. (Owner's decision, 2 Dec 2026, late.) */
 .site-home { width:auto !important; padding:0 14px 0 11px; gap:7px; font:600 13px/1 Inter,system-ui,sans-serif; }
 .site-home::after { content:'Home'; }
-.site-home.is-here { background:#1E2421; border-color:#1E2421; color:#fff; cursor:default; }
+.site-home.is-here { background:#2a1a2c; border-color:#2a1a2c; color:#fff; cursor:default; }
 @media (min-width: 900px) {
   nav.site-nav { right:24px !important; }
   .site-home { position:absolute !important; top:9px; left:24px; right:auto !important; margin-left:0 !important; z-index:45; }
@@ -233,9 +231,9 @@ header.top .lede { font-size: 1rem; }
 </style>
 <script>try{if(localStorage.getItem("ff-bigger-text")==="1")document.documentElement.classList.add("ff-big")}catch(e){}</script>
 <style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
-<link rel="stylesheet" href="brand.css?v=930958a2" />
+<link rel="stylesheet" href="brand.css?v=20261212fam" />
 <script src="pictures-web.js?v=6b0915ec"></script><script src="pictures.js?v=025cdd3f"></script>
-<script src="brand.js?v=d25bde0d" defer></script>
+<script src="brand.js?v=20261212fam" defer></script>
 <script src="ff-footer.js?v=c0bc2661" data-variant="archive" defer></script>
 <style id="otd-tidy-css">
   #otd{align-items:center;gap:16px;padding:14px 18px 14px 14px}
@@ -276,7 +274,7 @@ header.top .lede { font-size: 1rem; }
   #otd .ln + .ln { margin-top: 2px !important; }
   #otd .ln .sub { display: inline !important; margin: 0 0 0 6px !important; }
   #otd .ln .sub::before { content: "\00B7\00A0"; }
-  #otd .otd-all { flex: none; font: 600 14px/1.3 Inter, system-ui, sans-serif; color: var(--ink); text-decoration: underline; text-decoration-color: #B9B1A2; text-underline-offset: 3px; padding: 10px 0; }
+  #otd .otd-all { flex: none; font: 600 14px/1.3 Inter, system-ui, sans-serif; color: var(--ink); text-decoration: underline; text-decoration-color: #B9B1A2; text-underline-offset: .3em; padding: 10px 0; }
   @media (max-width: 640px) { #otd { flex-wrap: wrap; } #otd .lines { flex: 1 1 calc(100% - 60px); } #otd .otd-all { flex: 1 1 100%; padding: 4px 0 2px; } }
   /* "Add to the archive" as a slim row inside What's new */
   #add-row { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; margin: 22px 0 0; padding: 10px 14px; border: 1px solid var(--hair); border-radius: 12px; background: var(--paper); }
@@ -324,8 +322,8 @@ header.top .lede { font-size: 1rem; }
 <div class="sitebar">
   <div class="fam" aria-label="Go to one side of the family"><a class="all" href="storymap.html?branch=all" title="All four branches on one map"><span>All<span class="pl-long">&nbsp;branches</span></span></a><a style="--c:var(--georgeson)" href="wheel.html?branch=georgeson" title="Georgeson, Dailey, Dain, Hoisington (opens the Wheel)"><i></i>Georgeson</a><a style="--c:var(--rosenow)" href="wheel.html?branch=rosenow" title="Rosenow, M&uuml;ller, Raimann (opens the Wheel)"><i></i>Rosenow</a><a style="--c:var(--hiam)" href="wheel.html?branch=hiam" title="Hiam, Lee, Moldrem, Wunder (opens the Wheel)"><i></i>Hiam</a><a style="--c:var(--berg)" href="wheel.html?branch=berg" title="Berg, Aronson, Zbytovsky, Jung (opens the Wheel)"><i></i>Berg</a></div>
   <nav class="site-nav" aria-label="Sections">
-    <a href="wheel.html" class="site-tab">Wheel</a>
-    <a href="storymap.html" class="site-tab">StoryMap</a>
+    <a href="wheel.html" class="site-tab"><span class="ff-lg">Family tree</span><span class="ff-sm">Tree</span></a>
+    <a href="storymap.html" class="site-tab"><span class="ff-lg">Map of moves</span><span class="ff-sm">Map</span></a>
     <a href="storymap.html?view=timeline" class="site-tab">Timeline</a>
     <a href="calendar.html" class="site-tab">Calendar</a>
     <a href="discoveries.html" class="site-tab">Discoveries</a>
@@ -361,9 +359,9 @@ header.top .lede { font-size: 1rem; }
           </g>
         </svg>
         <span class="eyebrow">Who they were</span>
-        <h2>Wheel</h2>
+        <h2>Family tree</h2>
         <p>Every known ancestor on one fan chart. Tap a name for their page.</p>
-        <span class="go">Open the wheel</span>
+        <span class="go">Open the family tree</span>
       </a>
 
       <a class="card" href="storymap.html">
@@ -378,9 +376,9 @@ header.top .lede { font-size: 1rem; }
           <g stroke="#fff" stroke-width="2"><circle cx="232" cy="62" r="6" fill="#2E5E4E"/><circle cx="78" cy="74" r="6" fill="#2E5E4E"/><circle cx="248" cy="86" r="6" fill="#8C5A2B"/><circle cx="92" cy="96" r="6" fill="#8C5A2B"/><circle cx="222" cy="84" r="6" fill="#7A3E5C"/><circle cx="60" cy="92" r="6" fill="#7A3E5C"/><circle cx="212" cy="56" r="6" fill="#3B5B8C"/><circle cx="52" cy="66" r="6" fill="#3B5B8C"/></g>
         </svg>
         <span class="eyebrow">How they got here</span>
-        <h2>StoryMap</h2>
+        <h2>Map of moves</h2>
         <p>The journeys, told place by place on a map.</p>
-        <span class="go">Open the StoryMap</span>
+        <span class="go">Open the map</span>
       </a>
       <a class="card" href="storymap.html?view=timeline">
         <svg viewBox="0 0 300 150" aria-hidden="true">
@@ -486,7 +484,7 @@ header.top .lede { font-size: 1rem; }
     var text = (vb && e.e !== 'Military') ? who + ' ' + vb : who;
     if (note && note.length > 110) note = note.slice(0, 107).replace(/[ ,;]+\S*$/, '') + '\u2026';
     text += note ? '<span class="sub">' + esc(note) + '</span>' : '';
-    return '<span class="ln" style="display:block;--c:' + (BR[e.b] || '#545E58') + '"><i></i>' + (e.y ? '<b>' + e.y + '</b>' : '') + text + '</span>';
+    return '<span class="ln" style="display:block;--c:' + (BR[e.b] || '#4a4250') + '"><i></i>' + (e.y ? '<b>' + e.y + '</b>' : '') + text + '</span>';
   };
   document.getElementById('otd-mo').textContent = MN[m - 1].slice(0, 3);
   document.getElementById('otd-dd').innerHTML = '<span>' + d + '</span>';
@@ -498,7 +496,7 @@ header.top .lede { font-size: 1rem; }
     var key = function (e) { return ((e.m - m + 12) % 12) * 40 + (e.d - d) + (e.m === m && e.d < d ? 480 : 0); };
     var n = E.slice().sort(function (a, b) { return key(a) - key(b); })[0];
     function relDay(m, d) { var t = new Date(); t.setHours(0, 0, 0, 0); var x = new Date(t.getFullYear(), m - 1, d); if (x < t) x.setFullYear(x.getFullYear() + 1); var n = Math.round((x - t) / 864e5); return n === 1 ? 'tomorrow, ' : (n > 1 && n < 7 ? ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][x.getDay()] + ', ' : ''); }
-    box.innerHTML = '<span class="ln" style="display:block;color:#57605B">Nothing recorded for today. Next: ' + relDay(n.m, n.d) + '<a href="calendar.html?d=' + n.m + '-' + n.d + '">' + n.d + ' ' + MN[n.m - 1] + '</a></span>';
+    box.innerHTML = '<span class="ln" style="display:block;color:#4a4250">Nothing recorded for today. Next: ' + relDay(n.m, n.d) + '<a href="calendar.html?d=' + n.m + '-' + n.d + '">' + n.d + ' ' + MN[n.m - 1] + '</a></span>';
   }
   document.getElementById('otd').hidden = false;
 })();
