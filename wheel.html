@@ -17,41 +17,16 @@
   <meta property="og:image:height" content="627" />
   <meta property="og:image:alt" content="A family fan chart on a sheet of paper, on a purple background scattered with leaves and plus signs" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="fonts/fonts.css" />
   <script src="pictures-web.js?v=6b0915ec"></script><script src="pictures.js?v=025cdd3f"></script>
-<script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            parchment: '#F9F7F2',
-            paper: '#FFFFFF',
-            ink: '#1E2421',
-            muted: '#57605B',
-            hairline: '#E5DFD3',
-            georgeson: '#3B5B8C',
-            rosenow: '#7A3E5C',
-            hiam: '#2E5E4E',
-            berg: '#8C5A2B',
-          },
-          fontFamily: {
-            serif: ['"Playfair Display"', 'Georgia', 'serif'],
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          }
-        }
-      }
-    };
-  </script>
+<link rel="stylesheet" href="vendor/tailwind-wheel.css" />
+  <script src="vendor/d3.v7.min.js"></script>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+  <script src="vendor/leaflet/leaflet.js"></script>
   <style>
     html, body {
-      background-color: #F9F7F2;
-      color: #1E2421;
+      background-color: #f8f5ee;
+      color: #2a1a2c;
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       margin: 0;
       padding: 0;
@@ -65,7 +40,7 @@
       height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: #F9F7F2;
+      background: #f8f5ee;
     }
     ::-webkit-scrollbar-thumb {
       background: #D5CEBF;
@@ -83,12 +58,12 @@
       opacity: 0.22;
     }
     .wedge-path.lineage-highlight {
-      stroke: #1E2421 !important;
+      stroke: #2a1a2c !important;
       stroke-width: 1.8px !important;
       filter: drop-shadow(0 1px 3px rgba(30, 36, 33, 0.22));
     }
     .wedge-path.selected-wedge {
-      stroke: #1E2421 !important;
+      stroke: #2a1a2c !important;
       stroke-width: 2.3px !important;
       filter: drop-shadow(0 2px 5px rgba(30, 36, 33, 0.28));
     }
@@ -111,8 +86,8 @@
       transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
     }
     .seg-btn.active {
-      background-color: #1E2421;
-      color: #F9F7F2;
+      background-color: #2a1a2c;
+      color: #f8f5ee;
       box-shadow: 0 1px 2px rgba(30, 36, 33, 0.14);
     }
 
@@ -135,8 +110,8 @@
       background-size: 20px 20px !important; width: 30px !important; height: 30px !important;
     }
     #life-map-note { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 1000; pointer-events: none;
-      background: rgba(255,255,255,.92); border: 1px solid #E5DFD3; border-radius: 6px; padding: 6px 8px;
-      font: 11px/1.35 Inter, sans-serif; color: #57605B; }
+      background: rgba(255,255,255,.92); border: 1px solid #e4dccf; border-radius: 6px; padding: 6px 8px;
+      font: 11px/1.35 Inter, sans-serif; color: #4a4250; }
 
     /* Lightbox backdrop */
     #lightbox-modal {
@@ -147,14 +122,14 @@
     /* The Wheel / StoryMap / Timeline switch is identical on every page and pinned to one
        spot, so the pointer never has to move when changing section. */
     nav.site-nav { display: inline-flex; align-items: center; gap: 4px; padding: 4px; height: 38px; box-sizing: border-box;
-      border-radius: 999px; border: 1px solid #DDD6C8; background: #F3EFE6;
+      border-radius: 999px; border: 1px solid #e4dccf; background: #F3EFE6;
       font: 500 12px/1 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
     nav.site-nav > .site-tab { box-sizing: border-box; width: 86px; height: 28px; padding: 0; margin: 0; border: 0;
       display: inline-flex; align-items: center; justify-content: center; border-radius: 999px;
       font: inherit; letter-spacing: 0; text-decoration: none; white-space: nowrap; cursor: pointer;
-      color: #57605B; background: transparent; box-shadow: none; }
-    nav.site-nav > .site-tab:hover { color: #1E2421; }
-    nav.site-nav > .site-tab.is-current { color: #fff; background: var(--site-nav-active, #1E2421); cursor: default; }
+      color: #4a4250; background: transparent; box-shadow: none; }
+    nav.site-nav > .site-tab:hover { color: #2a1a2c; }
+    nav.site-nav > .site-tab.is-current { color: #fff; background: var(--site-nav-active, #2a1a2c); cursor: default; }
     .site-nav-spacer { display: none; }
     @media (min-width: 900px) {
       nav.site-nav { position: fixed; top: 9px; right: 24px; z-index: 45; }
@@ -163,19 +138,19 @@
   </style>
   <style>
 
-    .tx-panel { max-height: 34vh; overflow: auto; padding: 14px 20px 16px; background: #fff; border-top: 1px solid #E2DDD3; }
-    .tx-panel h4 { margin: 0 0 8px; font: 600 11px Inter, system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #545E58; }
-    .tx-panel p { margin: 0 0 8px; font: 400 14px/1.6 Georgia, 'Times New Roman', serif; color: #1E2421; }
-    .tx-panel dl { margin: 0 0 8px; display: grid; grid-template-columns: minmax(120px, 30%) 1fr; gap: 6px 14px; font: 400 13px/1.5 Inter, system-ui, sans-serif; color: #1E2421; }
-    .tx-panel dt { color: #545E58; font-weight: 600; } .tx-panel dd { margin: 0; }
+    .tx-panel { max-height: 34vh; overflow: auto; padding: 14px 20px 16px; background: #fff; border-top: 1px solid #e4dccf; }
+    .tx-panel h4 { margin: 0 0 8px; font: 600 11px Inter, system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #4a4250; }
+    .tx-panel p { margin: 0 0 8px; font: 400 14px/1.6 Georgia, 'Times New Roman', serif; color: #2a1a2c; }
+    .tx-panel dl { margin: 0 0 8px; display: grid; grid-template-columns: minmax(120px, 30%) 1fr; gap: 6px 14px; font: 400 13px/1.5 Inter, system-ui, sans-serif; color: #2a1a2c; }
+    .tx-panel dt { color: #4a4250; font-weight: 600; } .tx-panel dd { margin: 0; }
     .tx-panel .tx-note { margin: 10px 0 0; font: 500 11px/1.4 Inter, system-ui, sans-serif; color: #7A5A12; }
     .zoomable { cursor: zoom-in; }
     .zoomable.is-zoomed { cursor: zoom-out; max-width: none !important; max-height: none !important; width: 240% !important; }
-    .zoom-btn { display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 999px; border: 1px solid #1E2421; background: #fff; color: #1E2421; font: 600 12px Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+    .zoom-btn { display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 999px; border: 1px solid #2a1a2c; background: #fff; color: #2a1a2c; font: 600 12px Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
     .zoom-btn:hover { background: #F2EEE6; }
     #dossier-panel.dossier-closed { display: none; }
     .deeper-plus { cursor: pointer; pointer-events: all; }
-    .deeper-plus:hover text { fill: #1E2421; }
+    .deeper-plus:hover text { fill: #2a1a2c; }
   </style>
   <style>
     /* ---- phones ---- */
@@ -190,7 +165,7 @@
       #lightbox-modal { z-index: 90 !important; }
       /* Phones: the way out of the viewer is a labelled Back button, top left, where Home sits on every page */
       #lightbox-modal > div > div:first-child > div:last-child { display: contents; }
-      #lb-close { order: -1; flex: none; margin-right: 10px; padding: 7px 10px !important; border: 1px solid #DDD6C8; border-radius: 8px !important; background: #fff; }
+      #lb-close { order: -1; flex: none; margin-right: 10px; padding: 7px 10px !important; border: 1px solid #e4dccf; border-radius: 8px !important; background: #fff; }
       #lb-close svg { display: none; }
       #lb-close::before { content: '\2190\00a0 Back'; font: 600 13px/1 Inter, system-ui, sans-serif; }
       #lb-counter { order: 9; flex: none; margin-left: 10px; }
@@ -222,8 +197,8 @@
 /* One round button at the far right of every header: Home on every page, Discoveries on the home page.
    Same size and same spot everywhere, so the section switch never moves from page to page. Branch pills start at the left edge.
    On a phone: the switch and this button are the first row, the pills the second. (Owner's decision, 2 Dec 2026.) */
-.site-home { box-sizing:border-box; flex:none; width:38px; height:38px; display:inline-flex; align-items:center; justify-content:center; border-radius:999px; border:1px solid #DDD6C8; background:#fff; color:#1E2421; text-decoration:none; }
-.site-home:hover, .site-home:focus-visible { border-color:#1E2421; outline:none; }
+.site-home { box-sizing:border-box; flex:none; width:38px; height:38px; display:inline-flex; align-items:center; justify-content:center; border-radius:999px; border:1px solid #e4dccf; background:#fff; color:#2a1a2c; text-decoration:none; }
+.site-home:hover, .site-home:focus-visible { border-color:#2a1a2c; outline:none; }
 .site-home svg { width:18px; height:18px; display:block; }
 @media (max-width: 899px) { nav.site-nav { flex:1 1 auto; min-width:0; max-width:none !important; } nav.site-nav > .site-tab { flex:1 1 auto; width:auto !important; min-width:0; padding:0 !important; font-size:12.5px; } nav.site-nav { gap:2px; } }
 @media (min-width: 900px) { nav.site-nav { right:70px !important; } .site-home { position:fixed; top:9px; right:24px; z-index:45; } }
@@ -235,7 +210,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
 /* Home sits at the top left, as a word, on every page; Discoveries is a tab in the switch. (Owner's decision, 2 Dec 2026, late.) */
 .site-home { width:auto !important; padding:0 14px 0 11px; gap:7px; font:600 13px/1 Inter,system-ui,sans-serif; }
 .site-home::after { content:'Home'; }
-.site-home.is-here { background:#1E2421; border-color:#1E2421; color:#fff; cursor:default; }
+.site-home.is-here { background:#2a1a2c; border-color:#2a1a2c; color:#fff; cursor:default; }
 @media (min-width: 900px) {
   nav.site-nav { right:24px !important; }
   .site-home { position:absolute !important; top:9px; left:24px; right:auto !important; margin-left:0 !important; z-index:45; }
@@ -278,8 +253,8 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
 </style>
 <script>try{if(localStorage.getItem("ff-bigger-text")==="1")document.documentElement.classList.add("ff-big")}catch(e){}</script>
 <style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
-<link rel="stylesheet" href="brand.css?v=930958a2" />
-<script src="brand.js?v=d25bde0d" defer></script>
+<link rel="stylesheet" href="brand.css?v=20261212fam" />
+<script src="brand.js?v=20261212fam" defer></script>
 <script src="ff-footer.js?v=c0bc2661" data-variant="archive" defer></script>
 <style id="pills-1024-css">
   /* 900-1199 px: pills on the second row, level with the Calendar's (owner, 3 Dec 2026) */
@@ -356,9 +331,9 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
   @media (max-width: 640px) {
     #wh-bar { display: none !important; }
     #wh-bar.wh-open { display: block !important; }
-    #wh-toggle-row { display: flex; align-items: center; gap: 8px; padding: 6px 12px 0; background: #FAF8F4; }
-    #wh-toggle { font: 600 12px/1 Inter, system-ui, sans-serif; color: #1E2421; background: #fff;
-                 border: 1px solid #DDD6C8; border-radius: 999px; padding: 6px 12px; }
+    #wh-toggle-row { display: flex; align-items: center; gap: 8px; padding: 6px 12px 0; background: #f8f5ee; }
+    #wh-toggle { font: 600 12px/1 Inter, system-ui, sans-serif; color: #2a1a2c; background: #fff;
+                 border: 1px solid #e4dccf; border-radius: 999px; padding: 6px 12px; }
     #wh-toggle[aria-expanded="true"] { background: #351F38; border-color: #351F38; color: #fff; }
     /* the floating zoom controls sit at the bottom left of the stage: keep the fan above them */
     #chart-container { padding-bottom: 112px; }
@@ -368,12 +343,12 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
 <body class="flex flex-col h-screen w-screen overflow-hidden bg-parchment text-ink">
 
   <!-- TOP EDITORIAL HEADER & CONTROLS -->
-  <header class="shrink-0 border-b px-4 lg:px-6 py-2.5 z-40 relative" style="background:#FAF8F4;border-color:#E2DDD3">
+  <header class="shrink-0 border-b px-4 lg:px-6 py-2.5 z-40 relative" style="background:#f8f5ee;border-color:#e4dccf">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <!-- Title & Privacy Badge -->
       <div class="flex items-center gap-3 min-w-0">
-        <div id="branch-emblem" style="width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font:700 18px 'Playfair Display',Georgia,serif;color:#F9F7F2;background:#1E2421;flex-shrink:0;transition:background-color .2s">A</div>
-        <span id="branch-badge" style="font:600 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:#1E2421;padding:4.5px 8px;border-radius:4px;white-space:nowrap;transition:background-color .2s">All branches</span>
+        <div id="branch-emblem" style="width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font:700 18px 'Playfair Display',Georgia,serif;color:#f8f5ee;background:#2a1a2c;flex-shrink:0;transition:background-color .2s">A</div>
+        <span id="branch-badge" style="font:600 10px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:#2a1a2c;padding:4.5px 8px;border-radius:4px;white-space:nowrap;transition:background-color .2s">All branches</span>
       </div>
 
       <div id="branch-pills" class="flex flex-wrap items-center gap-1.5" aria-label="Grandparent branches"></div>
@@ -383,8 +358,8 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         <!-- Site sections: Wheel, StoryMap, Timeline -->
         <div class="site-nav-spacer" aria-hidden="true"></div>
         <nav class="site-nav" aria-label="Sections">
-          <span class="site-tab is-current" aria-current="page">Wheel</span>
-          <a href="storymap.html" class="site-tab">StoryMap</a>
+          <span class="site-tab is-current" aria-current="page"><span class="ff-lg">Family tree</span><span class="ff-sm">Tree</span></span>
+          <a href="storymap.html" class="site-tab"><span class="ff-lg">Map of moves</span><span class="ff-sm">Map</span></a>
           <a href="storymap.html?view=timeline" class="site-tab">Timeline</a>
           <a href="calendar.html" class="site-tab">Calendar</a>
           <a href="discoveries.html" class="site-tab">Discoveries</a>
@@ -402,11 +377,11 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     #wh-bar #wh-country-row .tlb-label { padding-top: 8px; }
     #wh-bar #wh-country-row #legend-items { flex: 1; min-width: 0; }
     #wh-bar #wh-country-row.is-shown { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(221,214,200,.7); }
-    #wh-bar .tlb-label { font: 600 10px/1 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #6B736E; margin-right: 2px; white-space: nowrap; }
+    #wh-bar .tlb-label { font: 600 10px/1 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #6a5f6d; margin-right: 2px; white-space: nowrap; }
     #wh-bar .tlb-right { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-    #wh-bar .whb-box { display: inline-flex; align-items: center; background: #fff; border: 1px solid #DDD6C8; border-radius: 8px; padding: 4px 10px; }
-    #wh-bar .whb-seg { display: inline-flex; align-items: center; background: #EFECE4; border: 1px solid #DDD6C8; border-radius: 8px; padding: 2px; font-size: 12px; font-weight: 500; }
-    #wh-bar .whb-note { display: inline-flex; align-items: center; gap: 10px; font-size: 11px; color: #6B736E; margin-left: 6px; }
+    #wh-bar .whb-box { display: inline-flex; align-items: center; background: #fff; border: 1px solid #e4dccf; border-radius: 8px; padding: 4px 10px; }
+    #wh-bar .whb-seg { display: inline-flex; align-items: center; background: #EFECE4; border: 1px solid #e4dccf; border-radius: 8px; padding: 2px; font-size: 12px; font-weight: 500; }
+    #wh-bar .whb-note { display: inline-flex; align-items: center; gap: 10px; font-size: 11px; color: #6a5f6d; margin-left: 6px; }
     @media (max-width: 700px) { #wh-bar { padding: 10px 14px; } #wh-bar .tlb-right { margin-left: 0; width: 100%; } }
   </style>
   <div id="wh-bar" class="bg-parchment border-b border-hairline shrink-0 shadow-sm">
@@ -437,7 +412,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         </div>
       <span class="whb-note" style="display:none">
         <span class="inline-flex items-center gap-1.5" title="A dashed, empty wedge is an ancestor not yet found">
-            <span style="display:inline-block;width:18px;height:12px;border-radius:3px;background:#fff;border:1.5px dashed #6B736E"></span>
+            <span style="display:inline-block;width:18px;height:12px;border-radius:3px;background:#fff;border:1.5px dashed #6a5f6d"></span>
             <span class="font-medium text-ink">= research gap</span>
           </span>
         <span id="tree-stats" class="hidden md:inline text-ink font-medium"></span>
@@ -464,8 +439,8 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         </div>
 
         <!-- Colour by: one menu. The two original buttons stay in the page, hidden, and the menu presses them. -->
-        <label class="whb-box" style="gap:6px;cursor:pointer"><span style="font:600 10px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#6B736E;white-space:nowrap">Colour by</span>
-          <select id="color-by" aria-label="Colour the wheel by" style="border:0;background:transparent;font:600 12px/1.6 Inter,system-ui,sans-serif;color:#1E2421;cursor:pointer;outline:none;max-width:170px"></select></label>
+        <label class="whb-box" style="gap:6px;cursor:pointer"><span style="font:600 10px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#6a5f6d;white-space:nowrap">Colour by</span>
+          <select id="color-by" aria-label="Colour the wheel by" style="border:0;background:transparent;font:600 12px/1.6 Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;outline:none;max-width:170px"></select></label>
         <div class="whb-seg" style="display:none">
           <button id="color-branch" class="seg-btn active px-2.5 py-1 rounded text-[11px]" data-color="branch">By Branch</button>
           <button id="color-country" class="seg-btn px-2.5 py-1 rounded text-[11px] text-muted hover:text-ink" data-color="country">By Country</button>
@@ -530,7 +505,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     <aside id="dossier-panel" class="dossier-closed w-full sm:w-[390px] lg:w-[420px] shrink-0 bg-paper border-l border-hairline flex flex-col h-full z-20 absolute sm:static right-0 top-0 bottom-0 translate-x-full sm:translate-x-0 transition-transform duration-200">
       <!-- Mobile close bar -->
       <div class="sm:hidden flex items-center gap-3 px-4 py-2.5 border-b border-hairline bg-parchment">
-        <button id="close-dossier-mobile" title="Back to the wheel" style="font:600 13px/1 Inter,system-ui,sans-serif;padding:8px 11px;border:1px solid #DDD6C8;border-radius:8px;background:#fff;color:#1E2421;white-space:nowrap">&larr; Back to the wheel</button>
+        <button id="close-dossier-mobile" title="Back to the wheel" style="font:600 13px/1 Inter,system-ui,sans-serif;padding:8px 11px;border:1px solid #e4dccf;border-radius:8px;background:#fff;color:#2a1a2c;white-space:nowrap">&larr; Back to the wheel</button>
         <span class="text-xs font-semibold uppercase tracking-wider text-muted">Ancestor Dossier</span>
       </div>
 
@@ -869,10 +844,10 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       const a = rgb(c); if (!a) return c;
       const hex = (v) => '#' + v.map((n) => Math.round(n).toString(16).padStart(2, '0')).join('');
       const ok = (v, t) => (a11yRatio(hex(v), t) || 0) >= 4.5;
-      if (ok(a, '#1E2421') || ok(a, '#FFFFFF')) return c;
+      if (ok(a, '#2a1a2c') || ok(a, '#FFFFFF')) return c;
       const mix = (v, to, t) => v.map((n, i) => n + (to[i] - n) * t);
       for (let t = 0.02; t <= 1.0001; t += 0.02) {
-        const l = mix(a, [255, 255, 255], t); if (ok(l, '#1E2421')) return hex(l);
+        const l = mix(a, [255, 255, 255], t); if (ok(l, '#2a1a2c')) return hex(l);
         const d = mix(a, [30, 36, 33], t); if (ok(d, '#FFFFFF')) return hex(d);
       }
       return c;
@@ -903,13 +878,13 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         // Mix with warm parchment as generation increases
         const mixAmounts = { 3: 0.14, 4: 0.32, 5: 0.50, 6: 0.66, 7: 0.78 };
         const t = mixAmounts[eg] ?? 0.78;
-        return d3.interpolateRgb(base, '#F9F7F2')(t);
+        return d3.interpolateRgb(base, '#f8f5ee')(t);
       } else {
         const cKey = p.country || 'Unknown';
         const base = (COUNTRIES[cKey] && COUNTRIES[cKey].color) || '#B8B0A0';
         const mixAmounts = { 3: 0.18, 4: 0.30, 5: 0.42, 6: 0.54, 7: 0.64 };
         const t = mixAmounts[eg] ?? 0.64;
-        return d3.interpolateRgb(base, '#F9F7F2')(t);
+        return d3.interpolateRgb(base, '#f8f5ee')(t);
       }
     }
 
@@ -928,7 +903,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     function getWedgeTextColor(slot) {
       const fg = getWedgeTextColorBase(slot), bg = getWedgeFill(slot), r = a11yRatio(fg, bg);
       if (r == null || r >= 4.5) return fg;
-      return a11yRatio('#1E2421', bg) >= a11yRatio('#FFFFFF', bg) ? '#1E2421' : '#FFFFFF';
+      return a11yRatio('#2a1a2c', bg) >= a11yRatio('#FFFFFF', bg) ? '#2a1a2c' : '#FFFFFF';
     }
     function getWedgeTextColorBase(slot) {
       if (!slot.person) return '#8B8376';
@@ -938,7 +913,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       if (state.lens) return lensText(p);
       if (eg === 3) return '#FFFFFF';
       if (eg === 4 && state.colorMode === 'branch') return '#FFFFFF';
-      return '#1E2421';
+      return '#2a1a2c';
     }
 
     // Source images: the copy on the site (GitHub) when there is one. The few without one stay in
@@ -1322,7 +1297,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         .attr('data-ahn', d => d.ahn)
         .attr('d', arcGen)
         .attr('fill', d => getWedgeFill(d))
-        .attr('stroke', d => d.person ? '#F9F7F2' : '#C5BDB0')
+        .attr('stroke', d => d.person ? '#f8f5ee' : '#C5BDB0')
         .attr('stroke-width', d => d.person ? (d.gen >= 6 ? 0.85 : 1.2) : 0.9)
         .attr('stroke-dasharray', d => d.person ? null : '3,3')
         .on('mouseenter', function(event, d) {
@@ -1522,7 +1497,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
               .attr('cx', dx)
               .attr('cy', dy)
               .attr('r', d.gen >= 7 ? 1.8 : 2.2)
-              .attr('fill', '#1E2421')
+              .attr('fill', '#2a1a2c')
               .attr('opacity', 0.45);
           }
 
@@ -1570,7 +1545,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
               .attr('y', py)
               .attr('text-anchor', 'middle')
               .attr('dominant-baseline', 'central')
-              .attr('fill', '#57605B')
+              .attr('fill', '#4a4250')
               .attr('font-size', '11px')
               .attr('font-weight', '700')
               .text('+' + (ffMore || ''));   // N17: a count, not a bare +
@@ -1677,7 +1652,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       if (!d.person) {
         ttName.textContent = `Unknown Ancestor (#${d.ahn})`;
         ttDates.textContent = `Generation ${getGen(d.ahn)} • Open Research Gap`;
-        const bColor = BRANCHES[d.branch]?.color || '#57605B';
+        const bColor = BRANCHES[d.branch]?.color || '#4a4250';
         ttMeta.innerHTML = d.branch && BRANCHES[d.branch]
           ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-parchment border border-hairline text-ink"><span class="w-1.5 h-1.5 rounded-full" style="background:${bColor}"></span>${d.branch}</span>`
           : '';
@@ -1861,8 +1836,8 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       return block('Siblings', f.s, f.sx) + block('Half-siblings', f.h, 0) + block('Children', f.k, f.kx);
     }
     // One pill look for the whole site: resting = soft grey with a colour dot; on = filled with its colour.
-    const PILL_CSS = 'display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font:500 12px/1.3 Inter,system-ui,sans-serif;border:1px solid #DDD6C8;background:#EFECE4;color:#1E2421;cursor:pointer;white-space:nowrap;transition:background-color .15s,border-color .15s';
-    const HEAD_PILL_CSS = 'display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font:600 12px/16px Inter,system-ui,sans-serif;border:1px solid #E2DDD3;background:#FFFFFF;color:#1E2421;cursor:pointer;white-space:nowrap;transition:all .15s';
+    const PILL_CSS = 'display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font:500 12px/1.3 Inter,system-ui,sans-serif;border:1px solid #e4dccf;background:#EFECE4;color:#2a1a2c;cursor:pointer;white-space:nowrap;transition:background-color .15s,border-color .15s';
+    const HEAD_PILL_CSS = 'display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font:600 12px/16px Inter,system-ui,sans-serif;border:1px solid #e4dccf;background:#FFFFFF;color:#2a1a2c;cursor:pointer;white-space:nowrap;transition:all .15s';
     function headPillOn(btn, col) {
       const h = String(col).replace('#', ''); const [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
       btn.style.backgroundColor = `rgba(${r}, ${g}, ${b}, 0.12)`; btn.style.borderColor = col; btn.style.boxShadow = `inset 0 0 0 1px ${col}`;
@@ -1870,12 +1845,12 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     function pillOn(btn, col) {
       const h = String(col).replace('#', ''); const [r, g, b] = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
       btn.style.backgroundColor = col; btn.style.borderColor = col; btn.style.fontWeight = '600';
-      btn.style.color = (0.299 * r + 0.587 * g + 0.114 * b) > 165 ? '#1E2421' : '#FFFFFF';
+      btn.style.color = (0.299 * r + 0.587 * g + 0.114 * b) > 165 ? '#2a1a2c' : '#FFFFFF';
     }
     function updateBranchBadge() {
       const em = document.getElementById('branch-emblem'), bd = document.getElementById('branch-badge');
       if (!em || !bd) return;
-      let label = 'All branches', col = '#1E2421', letter = 'A';
+      let label = 'All branches', col = '#2a1a2c', letter = 'A';
       if (state.multiFilter.size) { label = [...state.multiFilter].join(' + '); letter = '+'; }
       else if (state.rootAhn !== 1) {
         const key = branchOfRoot() || getBranchForSlot(state.rootAhn);
@@ -2038,7 +2013,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       const cObj = COUNTRIES[p.country] || COUNTRIES['Unknown'];
       const deeperList = getDeeperAncestors(ahn).filter(a => !a.private && !isOnWheel(a.ahn));   // ancestors the wheel is not drawing right now
       const lifeStops = getLifeStops(p);
-      const lifeColor = (branchObj && branchObj.color) || '#57605B';
+      const lifeColor = (branchObj && branchObj.color) || '#4a4250';
 
       // Uncertainty badge styling (ONLY rendered if uncertain — never "Proven")
       let uncertaintyBadgeHtml = '';
@@ -2251,7 +2226,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
           ${imagesHtml}
 
           <div class="pt-3 border-t border-hairline">
-            <button type="button" class="share-open-btn" onclick="openShare({ person: ANCESTORS[${ahn}].name, branch: getBranchForSlot(${ahn}) })" style="border:1px dashed #B9B1A2;background:transparent;border-radius:999px;padding:5px 12px;font:600 11px Inter,system-ui,sans-serif;color:#1E2421;cursor:pointer;white-space:nowrap" title="Send a photo or record of this person">+ Share a photo or record of ${escapeHtml(p.given ? p.given.split(' ')[0] : p.name)}</button>
+            <button type="button" class="share-open-btn" onclick="openShare({ person: ANCESTORS[${ahn}].name, branch: getBranchForSlot(${ahn}) })" style="border:1px dashed #B9B1A2;background:transparent;border-radius:999px;padding:5px 12px;font:600 11px Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;white-space:nowrap" title="Send a photo or record of this person">+ Share a photo or record of ${escapeHtml(p.given ? p.given.split(' ')[0] : p.name)}</button>
           </div>
 
           <!-- Deeper Documented Lineage (Gen 8+) -->
@@ -2325,7 +2300,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       const src = d.sx !== undefined ? d.sx : (d.s || d.citation ? 'Source: ' + (d.s || d.citation) : '');
       const ppl = d.pp || [];
       const parts = {
-        ppl: ppl.length ? '<h4>People in this record</h4><p style="font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.5;display:flex;flex-wrap:wrap;gap:6px 26px;margin:0 0 6px">' + ppl.map((p) => p[1] ? '<a href="wheel.html?person=' + esc(p[1]) + '" style="font-weight:600;text-decoration:underline;text-underline-offset:3px;white-space:nowrap">' + esc(p[0]) + '</a>' : '<span style="white-space:nowrap">' + esc(p[0]) + '</span>').join('') + '</p>' + (ppl.some((p) => p[1]) ? '<div class="tx-note" style="color:#545E58">An underlined name opens that person on the Wheel.</div>' : '') : '',
+        ppl: ppl.length ? '<h4>People in this record</h4><p style="font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.5;display:flex;flex-wrap:wrap;gap:6px 26px;margin:0 0 6px">' + ppl.map((p) => p[1] ? '<a href="wheel.html?person=' + esc(p[1]) + '" style="font-weight:600;text-decoration:underline;text-underline-offset: .3em;white-space:nowrap">' + esc(p[0]) + '</a>' : '<span style="white-space:nowrap">' + esc(p[0]) + '</span>').join('') + '</p>' + (ppl.some((p) => p[1]) ? '<div class="tx-note" style="color:#4a4250">An underlined name opens that person on the Wheel.</div>' : '') : '',
         src: src ? '<h4>Where this comes from</h4><p style="font-family:Inter,system-ui,sans-serif;font-size:14px">' + esc(src.replace(/^Source: /, '')) + '</p>' : '',
         read: d.tx ? txHtml(d.tx) : ''
       };
@@ -2342,7 +2317,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         btn.onclick = () => {
           open = open === k ? null : k;
           panel.style.display = open ? '' : 'none'; panel.innerHTML = open ? parts[open] : ''; panel.scrollTop = 0;
-          Object.keys(parts).forEach((j) => { const bj = document.getElementById(pre + '-' + j + '-btn'); if (bj) { bj.setAttribute('aria-expanded', String(open === j)); bj.style.background = open === j ? '#1E2421' : ''; bj.style.color = open === j ? '#fff' : ''; } });
+          Object.keys(parts).forEach((j) => { const bj = document.getElementById(pre + '-' + j + '-btn'); if (bj) { bj.setAttribute('aria-expanded', String(open === j)); bj.style.background = open === j ? '#2a1a2c' : ''; bj.style.color = open === j ? '#fff' : ''; } });
         };
         btn.style.background = ''; btn.style.color = '';
       });
@@ -2426,7 +2401,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         dropdown.innerHTML = `<div class="px-3 py-2.5 text-xs text-muted">No matching ancestors found.</div>`;
       } else {
         dropdown.innerHTML = matches.slice(0, 20).map(p => {
-          const bColor = BRANCHES[p.branch]?.color || '#57605B';
+          const bColor = BRANCHES[p.branch]?.color || '#4a4250';
           return `
             <button
               class="w-full text-left px-3 py-2 hover:bg-parchment transition-colors flex items-center justify-between gap-2"
@@ -2611,12 +2586,12 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
 
   <!-- Share a photo or record: one dialog for the whole site. Set SHARE_FORM.url when the form exists. -->
   <div id="share-modal" style="display:none;position:fixed;inset:0;z-index:5000;background:rgba(30,36,33,.55);align-items:center;justify-content:center;padding:16px;font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif">
-    <div role="dialog" aria-modal="true" aria-labelledby="share-title" style="background:#FBFAF6;border:1px solid #DDD6C8;border-radius:14px;max-width:460px;width:100%;padding:22px 24px;box-shadow:0 12px 40px rgba(0,0,0,.25);color:#1E2421">
+    <div role="dialog" aria-modal="true" aria-labelledby="share-title" style="background:#FBFAF6;border:1px solid #e4dccf;border-radius:14px;max-width:460px;width:100%;padding:22px 24px;box-shadow:0 12px 40px rgba(0,0,0,.25);color:#2a1a2c">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
         <h2 id="share-title" style="margin:0;font:600 19px/1.3 'Playfair Display',Georgia,serif">Share a photo or record</h2>
-        <button type="button" onclick="closeShare()" aria-label="Close" style="border:1px solid #DDD6C8;background:#fff;border-radius:999px;width:28px;height:28px;font-size:16px;line-height:1;cursor:pointer;color:#57605B">&times;</button>
+        <button type="button" onclick="closeShare()" aria-label="Close" style="border:1px solid #e4dccf;background:#fff;border-radius:999px;width:28px;height:28px;font-size:16px;line-height:1;cursor:pointer;color:#4a4250">&times;</button>
       </div>
-      <p id="share-for" style="margin:6px 0 12px;font-size:13px;color:#57605B"></p>
+      <p id="share-for" style="margin:6px 0 12px;font-size:13px;color:#4a4250"></p>
       <p style="margin:0 0 6px;font-size:13px;line-height:1.5">Have something that belongs with this family? It helps to have ready:</p>
       <ul style="margin:0 0 12px 18px;padding:0;font-size:13px;line-height:1.6">
         <li>who is in it, or whose record it is</li>
@@ -2624,11 +2599,11 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         <li>where it came from (a family album, a relative, an archive)</li>
         <li>whether it can be shown publicly or should stay with family</li>
       </ul>
-      <p style="margin:0 0 16px;font-size:12px;line-height:1.5;color:#57605B">Please send your own photos and papers, not screenshots from Ancestry or other paid sites. Nothing appears on the site until it has been looked over.</p>
+      <p style="margin:0 0 16px;font-size:12px;line-height:1.5;color:#4a4250">Please send your own photos and papers, not screenshots from Ancestry or other paid sites. Nothing appears on the site until it has been looked over.</p>
       <div style="display:flex;justify-content:flex-end;gap:8px;align-items:center">
-        <span id="share-soon" style="font-size:12px;color:#57605B;margin-right:auto">The upload form opens soon.</span>
-        <button type="button" onclick="closeShare()" style="border:1px solid #DDD6C8;background:#fff;border-radius:999px;padding:7px 14px;font:500 12px Inter,system-ui,sans-serif;cursor:pointer;color:#1E2421">Close</button>
-        <a id="share-go" href="#" target="_blank" rel="noopener" style="display:none;border-radius:999px;padding:8px 16px;font:600 12px Inter,system-ui,sans-serif;text-decoration:none;color:#fff;background:#1E2421">Continue to the form &rarr;</a>
+        <span id="share-soon" style="font-size:12px;color:#4a4250;margin-right:auto">The upload form opens soon.</span>
+        <button type="button" onclick="closeShare()" style="border:1px solid #e4dccf;background:#fff;border-radius:999px;padding:7px 14px;font:500 12px Inter,system-ui,sans-serif;cursor:pointer;color:#2a1a2c">Close</button>
+        <a id="share-go" href="#" target="_blank" rel="noopener" style="display:none;border-radius:999px;padding:8px 16px;font:600 12px Inter,system-ui,sans-serif;text-decoration:none;color:#fff;background:#2a1a2c">Continue to the form &rarr;</a>
       </div>
     </div>
   </div>
@@ -2677,7 +2652,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         sec.id = 'dossier-stories'; sec.className = 'pt-4 border-t border-hairline';
         sec.innerHTML = `<h3 class="text-[10px] uppercase tracking-widest font-semibold text-muted" style="margin-bottom:8px">Family stories (${titles.length})</h3>` +
           titles.slice().sort((a, b) => (STORY_TEXT[a].y || 0) - (STORY_TEXT[b].y || 0)).map((t) => { const x = STORY_TEXT[t];
-            return `<details style="border:1px solid #DDD6C8;border-radius:10px;background:#fff;margin-bottom:8px"><summary style="cursor:pointer;padding:10px 12px;font:600 13.5px/1.35 'Playfair Display',Georgia,serif;color:#1E2421"><span style="font:600 11px/1 Inter,system-ui,sans-serif;color:#B8860B;margin-right:8px">${esc(x.y)}</span>${esc(t)}</summary><div style="padding:0 12px 12px;font:400 13px/1.55 Inter,system-ui,sans-serif;color:#3A423E">${x.p ? `<div style="font-size:11px;color:#6B736E;margin-bottom:4px">${esc(x.p)}</div>` : ''}${esc(x.d)}</div></details>`; }).join('');
+            return `<details style="border:1px solid #e4dccf;border-radius:10px;background:#fff;margin-bottom:8px"><summary style="cursor:pointer;padding:10px 12px;font:600 13.5px/1.35 'Playfair Display',Georgia,serif;color:#2a1a2c"><span style="font:600 11px/1 Inter,system-ui,sans-serif;color:#B8860B;margin-right:8px">${esc(x.y)}</span>${esc(t)}</summary><div style="padding:0 12px 12px;font:400 13px/1.55 Inter,system-ui,sans-serif;color:#3A423E">${x.p ? `<div style="font-size:11px;color:#6a5f6d;margin-bottom:4px">${esc(x.p)}</div>` : ''}${esc(x.d)}</div></details>`; }).join('');
         (at.closest('div') || at).before(sec);
         return out;
       }; }
@@ -2731,7 +2706,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         band: (p) => { const [b, d] = lensSpan(p); if (b === null) return 3; const y = state.lensYear; return y < b ? 1 : (d !== null ? y > d : y > b + 100) ? 2 : 0; } },
       { key: 'met', group: 'when', litBands: [0, 1, 2], label: 'Could have met', note: 'Tap anyone on the wheel to see who was alive at the same time as them.',
         dyn: () => { const t = state.lensMeet ? ANCESTORS[state.lensMeet] : null; return t ? t.name : ''; },
-        bands: [['The person you tapped', '#1E2421'], ['Alive at the same time', '#2E7D6B'], ['Perhaps: no death year on record', '#A9D3C5'], ['Died before they were born', '#B9B2A6'], ['Born after they died', '#C9D3E6'], ['No dates', LENS_BLANK], ['Tap anyone on the wheel', '#DDE7E2']],
+        bands: [['The person you tapped', '#2a1a2c'], ['Alive at the same time', '#2E7D6B'], ['Perhaps: no death year on record', '#A9D3C5'], ['Died before they were born', '#B9B2A6'], ['Born after they died', '#C9D3E6'], ['No dates', LENS_BLANK], ['Tap anyone on the wheel', '#DDE7E2']],
         band: (p) => lensMet(p) },
       // Age at becoming a parent: this person's age when their child on this line was born. Exact birth years only; when either
       // side is an estimate it gets its own pale band. A child whose details are private (living family) counts as not known,
@@ -2808,7 +2783,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     function lensFill(p) { const l = lensOf(); if (!l || !p || p.private) return LENS_BLANK; const i = l.band(p); return state.lensSel && state.lensSel.size && !state.lensSel.has(i) ? LENS_DIM : l.bands[i][1]; }
     function lensText(p) {
       const h = lensFill(p).replace('#', ''), r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
-      return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#1E2421' : '#FFFFFF';
+      return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#2a1a2c' : '#FFFFFF';
     }
     // the key: what each colour means, with how many ancestors are in it
     function lensCounts() {
@@ -2874,7 +2849,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         document.querySelectorAll('#wh-lens-row .a11y-more').forEach((x) => x.remove());
         const row = document.getElementById('wh-lens-row'), g = document.getElementById('gen-select'); if (!row || !n || !g) return;
         const b = document.createElement('button'); b.type = 'button'; b.className = 'a11y-more';
-        b.style.cssText = 'flex:none;min-height:36px;padding:0 14px;border:1px solid #1E2421;border-radius:999px;background:#fff;font:600 13px/1 Inter,system-ui,sans-serif;color:#1E2421;cursor:pointer;white-space:nowrap';
+        b.style.cssText = 'flex:none;min-height:36px;padding:0 14px;border:1px solid #2a1a2c;border-radius:999px;background:#fff;font:600 13px/1 Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;white-space:nowrap';
         b.textContent = n + (n === 1 ? ' more in an older generation' : ' more in older generations') + ' \u00b7 Show';
         b.addEventListener('click', () => { b.remove(); g.value = String(depth); g.dispatchEvent(new Event('change', { bubbles: true })); });
         g.addEventListener('change', () => b.remove(), { once: true });   // gone once the depth changes another way
@@ -2902,7 +2877,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         const ys = []; LENS_PEOPLE().forEach((p) => { const [b, d] = lensSpan(p); if (b !== null) ys.push(b); if (d !== null) ys.push(d); });
         const lo = Math.min(...ys), hi = Math.max(...ys);
         lensYearInit();
-        ctl = `<span style="display:inline-flex;align-items:center;gap:8px;flex:0 0 210px;margin-left:auto"><button type="button" id="lens-play" aria-label="Play" style="width:30px;height:30px;flex:none;border:0;border-radius:999px;background:#1E2421;color:#fff;font-size:11px;cursor:pointer">▶</button><b id="lens-year-out" style="font:700 16px 'Playfair Display',Georgia,serif;min-width:42px">${state.lensYear}</b><input id="lens-year" type="range" min="${lo}" max="${hi}" step="1" value="${state.lensYear}" aria-label="Year" style="flex:1;min-width:120px;accent-color:#1E2421;cursor:pointer"></span>`;
+        ctl = `<span style="display:inline-flex;align-items:center;gap:8px;flex:0 0 210px;margin-left:auto"><button type="button" id="lens-play" aria-label="Play" style="width:30px;height:30px;flex:none;border:0;border-radius:999px;background:#2a1a2c;color:#fff;font-size:11px;cursor:pointer">▶</button><b id="lens-year-out" style="font:700 16px 'Playfair Display',Georgia,serif;min-width:42px">${state.lensYear}</b><input id="lens-year" type="range" min="${lo}" max="${hi}" step="1" value="${state.lensYear}" aria-label="Year" style="flex:1;min-width:120px;accent-color:#2a1a2c;cursor:pointer"></span>`;
       }
       if (l.sets) ctl = `<span class="lens-sets" role="group" aria-label="Group by">${l.sets.map((x, i) => `<button type="button" data-set="${i}" class="${i === l.setAt ? 'on' : ''}">${x.name}</button>`).join('')}</span>`;
       row.title = l.note;
@@ -2966,7 +2941,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         #wh-bar #wh-keys #wh-country-row.is-shown { overflow:hidden; gap:8px; }
         #wh-bar #wh-country-row #legend-items { overflow-x:auto; scrollbar-width:none; scroll-behavior:smooth; }
         #wh-bar #wh-country-row #legend-items::-webkit-scrollbar { display:none; }
-        .cty-arr { flex:none; height:30px; padding:0 10px; border:1px solid #DDD6C8; border-radius:999px; background:#fff; font:600 12px/1 Inter,system-ui,sans-serif; color:#1E2421; cursor:pointer; white-space:nowrap; }
+        .cty-arr { flex:none; height:30px; padding:0 10px; border:1px solid #e4dccf; border-radius:999px; background:#fff; font:600 12px/1 Inter,system-ui,sans-serif; color:#2a1a2c; cursor:pointer; white-space:nowrap; }
         .cty-arr[hidden] { display:none; }
         
         #wh-bar #wh-lens-row, #wh-bar #wh-keys #wh-country-row.is-shown { margin-top:0; padding-top:0; border-top:0; height:34px; box-sizing:content-box; display:flex; align-items:center; flex-wrap:nowrap; gap:14px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; }
@@ -2975,16 +2950,16 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         #wh-bar #wh-country-row.is-shown #legend-items { flex-wrap:nowrap !important; }
         #wh-bar #wh-country-row.is-shown #legend-items > * { flex:none; white-space:nowrap; }
         #wh-lens-row > * { flex:none; }
-        #wh-lens-row .lens-note { flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:400 12px/1.3 Inter,system-ui,sans-serif; color:#6B736E; }
+        #wh-lens-row .lens-note { flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:400 12px/1.3 Inter,system-ui,sans-serif; color:#6a5f6d; }
         .lens-pick { position:relative; display:inline-flex; align-items:center; gap:4px; }
-        .lens-pick .arr { width:30px; height:32px; border:1px solid #DDD6C8; border-radius:8px; background:#fff; color:#1E2421; font:600 16px/1 Inter,system-ui,sans-serif; cursor:pointer; }
-        .lens-pick .arr:hover, #lens-btn:hover { border-color:#1E2421; }
+        .lens-pick .arr { width:30px; height:32px; border:1px solid #e4dccf; border-radius:8px; background:#fff; color:#2a1a2c; font:600 16px/1 Inter,system-ui,sans-serif; cursor:pointer; }
+        .lens-pick .arr:hover, #lens-btn:hover { border-color:#2a1a2c; }
         #gen-select { width:122px; }
         #lens-btn > span { flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:left; }
-        .lens-chip { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 10px 0 8px; border:1px solid #DDD6C8; border-radius:999px; background:#fff; font:500 12px/1 Inter,system-ui,sans-serif; color:#1E2421; white-space:nowrap; cursor:pointer; }
+        .lens-chip { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 10px 0 8px; border:1px solid #e4dccf; border-radius:999px; background:#fff; font:500 12px/1 Inter,system-ui,sans-serif; color:#2a1a2c; white-space:nowrap; cursor:pointer; }
         .lens-chip > span { width:13px; height:13px; border-radius:4px; background:var(--c); border:1px solid rgba(30,36,33,.18); }
-        .lens-chip b { font-weight:500; color:#6B736E; }
-        .lens-chip.on { border-color:#1E2421; box-shadow:inset 0 0 0 1px #1E2421; font-weight:600; }
+        .lens-chip b { font-weight:500; color:#6a5f6d; }
+        .lens-chip.on { border-color:#2a1a2c; box-shadow:inset 0 0 0 1px #2a1a2c; font-weight:600; }
         .lens-chip.off { opacity:.5; }
         .lens-chip.nopick { cursor:default; }
         /* Colour by and Depth come first, search last (owner, 3 Dec 2026) */
@@ -2998,8 +2973,8 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         #wh-bar .lens-pick > .arr { height:34px; border-radius:0; position:relative; z-index:1; }
         #wh-bar .lens-pick > .arr:first-child { border-radius:9px 0 0 9px; }
         #wh-bar .lens-pick > .arr:last-child { border-radius:0 9px 9px 0; }
-        #wh-bar .lens-pick > #lens-btn, #wh-bar .lens-pick > .whb-box { box-sizing:border-box; height:34px; border-radius:0; margin:0 -1px; border:1px solid #DDD6C8; background:#fff; }
-        #wh-bar .lens-pick > .arr:hover, #wh-bar .lens-pick > #lens-btn:hover, #wh-bar .lens-pick > .whb-box:hover { border-color:#1E2421; z-index:2; }
+        #wh-bar .lens-pick > #lens-btn, #wh-bar .lens-pick > .whb-box { box-sizing:border-box; height:34px; border-radius:0; margin:0 -1px; border:1px solid #e4dccf; background:#fff; }
+        #wh-bar .lens-pick > .arr:hover, #wh-bar .lens-pick > #lens-btn:hover, #wh-bar .lens-pick > .whb-box:hover { border-color:#2a1a2c; z-index:2; }
         #wh-bar #lens-btn::after { content:none; }
         #wh-bar #gen-select { -webkit-appearance:none; appearance:none; background-image:none; padding-right:4px; }
         #wh-bar .lens-pick > .whb-box { cursor:pointer; }
@@ -3007,29 +2982,29 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         #wh-bar .lens-pick > #lens-btn, #wh-bar .lens-pick > .whb-box { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%236B736E' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M6 4h7M6 8h7M6 12h7'/%3E%3Ccircle cx='3' cy='4' r='.6' fill='%236B736E'/%3E%3Ccircle cx='3' cy='8' r='.6' fill='%236B736E'/%3E%3Ccircle cx='3' cy='12' r='.6' fill='%236B736E'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-size:14px 14px; background-position:10px 50%; padding-left:31px !important; }
         /* On a phone the search box comes first, full width, as on the Timeline, so it never moves between the two (owner, 3 Dec 2026) */
         @media (max-width:700px) { #wh-bar > .tlb-row:first-child > .relative { order:-2; margin-left:0; width:100%; } #wh-bar > .tlb-row:first-child > .relative > div { width:100% !important; } }
-        .lens-sets { display:inline-flex; padding:2px; border:1px solid #DDD6C8; border-radius:999px; background:#EFECE4; }
-        .lens-sets button { height:24px; padding:0 11px; border:0; border-radius:999px; background:transparent; font:600 11.5px/1 Inter,system-ui,sans-serif; color:#6B736E; cursor:pointer; }
-        .lens-sets button.on { background:#1E2421; color:#fff; }
+        .lens-sets { display:inline-flex; padding:2px; border:1px solid #e4dccf; border-radius:999px; background:#EFECE4; }
+        .lens-sets button { height:24px; padding:0 11px; border:0; border-radius:999px; background:transparent; font:600 11.5px/1 Inter,system-ui,sans-serif; color:#6a5f6d; cursor:pointer; }
+        .lens-sets button.on { background:#2a1a2c; color:#fff; }
         #wh-bar #wh-lens-row { gap:8px; }
         #wh-bar #wh-lens-row.more { -webkit-mask-image:linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image:linear-gradient(to right, #000 calc(100% - 40px), transparent); }
         #wh-lens-row .tlb-label { margin-right:4px; }
         #wh-bar #wh-country-row > .tlb-label { display:none; }   /* Colour by already says Country */
         #wh-dock { position:absolute; left:60px; bottom:16px; z-index:10; display:flex; align-items:center; gap:8px; }
-        #wh-dock .whb-seg { display:inline-flex; align-items:center; background:#EFECE4; border:1px solid #DDD6C8; border-radius:8px; padding:2px; font-size:12px; font-weight:500; box-shadow:0 1px 2px rgba(30,36,33,.06); }
-        #wh-reset { height:32px; padding:0 12px; border:1px solid #DDD6C8; border-radius:8px; background:#fff; font:600 12px/1 Inter,system-ui,sans-serif; color:#1E2421; cursor:pointer; box-shadow:0 1px 2px rgba(30,36,33,.06); }
-        #wh-reset:hover { border-color:#1E2421; }
+        #wh-dock .whb-seg { display:inline-flex; align-items:center; background:#EFECE4; border:1px solid #e4dccf; border-radius:8px; padding:2px; font-size:12px; font-weight:500; box-shadow:0 1px 2px rgba(30,36,33,.06); }
+        #wh-reset { height:32px; padding:0 12px; border:1px solid #e4dccf; border-radius:8px; background:#fff; font:600 12px/1 Inter,system-ui,sans-serif; color:#2a1a2c; cursor:pointer; box-shadow:0 1px 2px rgba(30,36,33,.06); }
+        #wh-reset:hover { border-color:#2a1a2c; }
         #wh-bar #wh-country-row #legend-items.more { -webkit-mask-image:linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image:linear-gradient(to right, #000 calc(100% - 36px), transparent); }
-        #lens-btn { display:inline-flex; align-items:center; gap:8px; height:32px; padding:0 10px; width:252px; border:1px solid #DDD6C8; border-radius:8px; background:#fff; cursor:pointer; font:600 12px/1 Inter,system-ui,sans-serif; color:#1E2421; }
-        #lens-btn::before { content:'Colour by'; font:600 10px/1 Inter,system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#6B736E; }
-        #lens-btn::after { content:''; margin-left:auto; width:7px; height:7px; border-right:1.6px solid #1E2421; border-bottom:1.6px solid #1E2421; transform:rotate(45deg) translateY(-2px); }
-        #lens-panel { position:absolute; right:0; top:calc(100% + 6px); z-index:60; width:min(860px, calc(100vw - 28px)); padding:14px; border:1px solid #DDD6C8; border-radius:14px; background:#fff; box-shadow:0 12px 32px rgba(30,36,33,.16); display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px 14px; }
+        #lens-btn { display:inline-flex; align-items:center; gap:8px; height:32px; padding:0 10px; width:252px; border:1px solid #e4dccf; border-radius:8px; background:#fff; cursor:pointer; font:600 12px/1 Inter,system-ui,sans-serif; color:#2a1a2c; }
+        #lens-btn::before { content:'Colour by'; font:600 10px/1 Inter,system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#6a5f6d; }
+        #lens-btn::after { content:''; margin-left:auto; width:7px; height:7px; border-right:1.6px solid #2a1a2c; border-bottom:1.6px solid #2a1a2c; transform:rotate(45deg) translateY(-2px); }
+        #lens-panel { position:absolute; right:0; top:calc(100% + 6px); z-index:60; width:min(860px, calc(100vw - 28px)); padding:14px; border:1px solid #e4dccf; border-radius:14px; background:#fff; box-shadow:0 12px 32px rgba(30,36,33,.16); display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px 14px; }
         @media (max-width:980px) { #lens-panel { grid-template-columns:repeat(2, minmax(0,1fr)); } }
         #lens-panel[hidden] { display:none; }
-        #lens-panel h4 { margin:6px 0 4px; font:600 10px/1 Inter,system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#6B736E; }
+        #lens-panel h4 { margin:6px 0 4px; font:600 10px/1 Inter,system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#6a5f6d; }
         #lens-panel .top { grid-column:1 / -1; }
-        #lens-panel [data-v] { display:flex; align-items:center; gap:9px; width:100%; padding:7px 9px; border:1px solid transparent; border-radius:9px; background:transparent; cursor:pointer; text-align:left; font:500 13px/1.25 Inter,system-ui,sans-serif; color:#1E2421; }
+        #lens-panel [data-v] { display:flex; align-items:center; gap:9px; width:100%; padding:7px 9px; border:1px solid transparent; border-radius:9px; background:transparent; cursor:pointer; text-align:left; font:500 13px/1.25 Inter,system-ui,sans-serif; color:#2a1a2c; }
         #lens-panel [data-v]:hover { background:#F6F3EC; }
-        #lens-panel [data-v].on { background:#F3EFE6; border-color:#1E2421; font-weight:600; }
+        #lens-panel [data-v].on { background:#F3EFE6; border-color:#2a1a2c; font-weight:600; }
         #lens-panel .sw { display:inline-flex; flex:none; width:34px; height:14px; border-radius:4px; overflow:hidden; border:1px solid rgba(30,36,33,.15); }
         #lens-panel .sw i { flex:1; }
         @media (max-width:700px) { #lens-panel { grid-template-columns:1fr; right:auto; left:0; max-height:70vh; overflow-y:auto; } #lens-btn { min-width:0; } }`;
