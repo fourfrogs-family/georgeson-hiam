@@ -119,6 +119,10 @@
       justify-content: center;
     }
     body.basemap-satellite .leaflet-overlay-pane svg path.leaflet-interactive { filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 0 0.5px #fff); }
+    /* All-branches view: the wide tap line gets no glow (it washed the sea pale); the drawn line gets a thin outline on satellite only */
+    body.basemap-satellite .leaflet-overlay-pane svg path.ov-hit { filter: none; }
+    .leaflet-overlay-pane svg path.ov-case { display: none; }
+    body.basemap-satellite .leaflet-overlay-pane svg path.ov-case { display: inline; }
 
 
     .tx-panel { max-height: 34vh; overflow: auto; padding: 14px 20px 16px; background: #fff; border-top: 1px solid #e4dccf; }
@@ -4854,7 +4858,9 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
           if (h.yL > year) return;
           const pts = h.sea ? h.sea.map((p) => [p[0], p[1]]) : computeCurvedArc(h.fLat, h.fLng, h.tLat, h.tLng, 48, (c.i - 1.5) / 2);
           // a wide, almost invisible line under each path makes it easy to tap on a phone
-          L.polyline(pts, { color: col, weight: 18, opacity: 0.01 }).on('click', () => ovOpenBranch(c.b)).addTo(OV.layer);
+          L.polyline(pts, { color: col, weight: 18, opacity: 0.01, className: 'ov-hit' }).on('click', () => ovOpenBranch(c.b)).addTo(OV.layer);
+          // a thin light outline so the line stands out on the satellite picture (founder, 12 Dec 2026); hidden on the other maps
+          L.polyline(pts, { color: '#fff', weight: 6, opacity: 0.9, dashArray: h.st === 'dashed' ? '7 7' : null, interactive: false, className: 'ov-case' }).addTo(OV.layer);
           L.polyline(pts, { color: col, weight: 3.5, opacity: 0.92, dashArray: h.st === 'dashed' ? '7 7' : null, interactive: false }).addTo(OV.layer);
         });
         reached.forEach((g, k) => {
