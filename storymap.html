@@ -3034,19 +3034,57 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
       if (!hop) return haversineKm(A[0], A[1], era.lat, era.lng) < 150;
       return L.latLngBounds([[hop.fLat, hop.fLng], [hop.tLat, hop.tLng]]).pad(hop.km < 60 ? 0.9 : 0.3).contains(A);
     }
+    // Region rule (founder, 12 Dec 2026: "rules carry over from customer to customer"): once a
+    // story has landed in America, a stop whose places sit close together (a chain of places each
+    // within REGION_KM of the next: New Braunfels, Indianola and Fredericksburg in Texas) is shown
+    // close up, even if someone still has to cross the ocean later. A later crossing glides back
+    // out to show the sea and then returns to the region. Worked out from the stops alone, so every
+    // archive gets the same behaviour without per-line settings.
+    const REGION_KM = 600;
+    function regionAround(route, pos) {
+      if (pos === null || pos === undefined || !route[pos]) return null;
+      const here = ALL_ERAS[route[pos].g];
+      if (!here || !Number.isFinite(here.lat) || !Number.isFinite(here.lng) || !isAmericasLng(here.lng)) return null;
+      const places = [];
+      route.forEach((st) => {
+        const e = ALL_ERAS[st.g];
+        if (!e || !Number.isFinite(e.lat) || !Number.isFinite(e.lng) || !isAmericasLng(e.lng)) return;
+        if (!places.some((q) => Math.abs(q[0] - e.lat) < 1e-4 && Math.abs(q[1] - e.lng) < 1e-4)) places.push([e.lat, e.lng]);
+      });
+      const inR = [[here.lat, here.lng]];
+      let grew = true;
+      while (grew) {
+        grew = false;
+        places.forEach((q) => {
+          if (inR.some((r) => Math.abs(r[0] - q[0]) < 1e-4 && Math.abs(r[1] - q[1]) < 1e-4)) return;
+          if (inR.some((r) => haversineKm(r[0], r[1], q[0], q[1]) <= REGION_KM)) { inR.push(q); grew = true; }
+        });
+      }
+      return inR.length >= 2 ? inR : null;
+    }
     // Several lines together. The whole picture stays in view for as long as any stop still to
-    // come (or the move being shown) is across the ocean. Once the story is all on one side,
-    // the map closes in on the places there: the Midwest if that is all there is, wider if
-    // someone went on to the West Coast.
+    // come (or the move being shown) is across the ocean, unless the story has reached a region
+    // (see regionAround). Once the story is all on one side, the map closes in on the places
+    // there: the Midwest if that is all there is, wider if someone went on to the West Coast.
     function multiCamera(pos, era, hop) {
       const route = activeRoute();
       const isAm = (g) => { const e = ALL_ERAS[g]; return e && Number.isFinite(e.lng) && isAmericasLng(e.lng); };
       const ok = (g) => { const e = ALL_ERAS[g]; return e && Number.isFinite(e.lat) && Number.isFinite(e.lng); };
       const crossingNow = hop && isAmericasLng(hop.fLng) !== isAmericasLng(hop.tLng);
+      // a note about an earlier place across the ocean does not pull a region close-up back out
+      if (!hop && era && !isAmericasLng(era.lng) && /^region/.test(String(state.multiFrame)) && route[pos] && ALL_ERAS[route[pos].g] !== era) return 0;
+      // the region rule only takes over the "hold wide, a crossing is still to come" case, and only once every
+      // stop still to come is on this side (the crossings left start from places already on the map)
+      const later = (pos === null || pos === undefined) ? [] : route.slice(pos + 1);
+      const laterAbroad = later.some((s) => ok(s.g) && !isAm(s.g));
+      const laterCross = later.some((s) => ok(s.g) && s.f !== null && s.f !== undefined && ok(s.f) && !isAm(s.f));
+      let region = (crossingNow || laterAbroad || !laterCross) ? null : regionAround(route, pos);
+      // a move that comes into the region from far away is shown whole first
+      if (region && hop && !region.some((q) => haversineKm(q[0], q[1], hop.fLat, hop.fLng) <= REGION_KM)) region = null;
       const wide = pos === null || pos === undefined || crossingNow || (era && !isAmericasLng(era.lng))
-        || route.slice(pos + 1).some((s) => ok(s.g) && (!isAm(s.g) || (s.f !== null && s.f !== undefined && ok(s.f) && !isAm(s.f))));   // a stop abroad, or a crossing, still to come
+        || (!region && route.slice(pos + 1).some((s) => ok(s.g) && (!isAm(s.g) || (s.f !== null && s.f !== undefined && ok(s.f) && !isAm(s.f)))));   // a stop abroad, or a crossing, still to come
       // while any of the story is still across the ocean the map holds still: no stepping in and out
-      if (hop && !crossingNow && !wide) {
+      if (hop && !crossingNow && !wide && !region) {
         const mm = state.mapLayout === 'compact' ? paneFor(hop.tLng) : map;
         const px = mm.latLngToContainerPoint([hop.fLat, hop.fLng]).distanceTo(mm.latLngToContainerPoint([hop.tLat, hop.tLng]));
         if (px < 60 && hop.km < 150) {
@@ -3090,12 +3128,28 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
       }
       if (wide) {
         if (state.multiFrame !== 'wide') {
-          const glide = single && (state.multiFrame === 'close' || state.multiFrame === 'origin' || String(state.multiFrame).startsWith('run'));
-          const slow = state.multiFrame === 'origin' || String(state.multiFrame).startsWith('run');
+          const glide = single && (state.multiFrame === 'close' || state.multiFrame === 'origin' || /^(run|region)/.test(String(state.multiFrame)));
+          const slow = state.multiFrame === 'origin' || /^(run|region)/.test(String(state.multiFrame));
           refitToActiveLine(glide, slow ? 2.4 : 1.1);
           return glide ? (slow ? 3000 : 1200) : 400;
         }
         return 0;
+      }
+      if (region) {
+        const key = 'region' + region.map((q) => q[0].toFixed(2) + ',' + q[1].toFixed(2)).sort().join(';');
+        if (state.multiFrame === key) return 0;
+        if (state.multiFrame === 'close' && hop && (single ? map : americasMap).getBounds().pad(-0.05).contains([[hop.fLat, hop.fLng], [hop.tLat, hop.tLng]])) return 0;
+        const fromWide = state.multiFrame === 'wide' || state.multiFrame === 'origin';
+        state.multiFrame = key;
+        const rb = L.latLngBounds(region);
+        if (state.mapLayout === 'compact') {
+          setEuropePane(false);
+          americasMap.fitBounds(rb, { paddingTopLeft: [40, 50], paddingBottomRight: [40, 100], maxZoom: 7.5, animate: false });
+          renderAtlanticBridge();
+          return 300;
+        }
+        map.flyToBounds(rb, { paddingTopLeft: [60, 60], paddingBottomRight: [60, 110], maxZoom: 7.5, duration: fromWide ? 2.4 : 1.6 });
+        return fromWide ? 3000 : 2000;
       }
       if (state.multiFrame === 'home') return 0;
       const pts = route.filter((s) => ok(s.g) && isAm(s.g)).map((s) => [ALL_ERAS[s.g].lat, ALL_ERAS[s.g].lng]);
