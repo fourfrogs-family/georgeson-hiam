@@ -288,6 +288,8 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   // No dates on the wheel means the person may be living: treat them as living (fail closed).
   function isLiving(p) { return !p[2]; }
   function colour(p) { return 'var(--' + (BRANCH[p[3]] ? p[3] : 'all') + ')'; }
+  // One row per person: a person can sit in two places on the Wheel (cousin marriages), and both rows have the same id.
+  PEOPLE = PEOPLE.filter(function (p, i) { return PEOPLE.findIndex(function (q) { return q[0] === p[0]; }) === i; });
   var INDEX = PEOPLE.map(function (p) { return { p: p, n: norm(p[1]).split(' '), o: norm(p[4]).split(' ') }; });
 
   // ---- 1. Who it's about: chips, with suggestions from the wheel
@@ -633,7 +635,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
         if (it.url) URL.revokeObjectURL(it.url);
         files.splice(files.indexOf(it), 1); drawFiles();
         return next();
-      }).catch(function (err) { err.item = it; throw err; });
+      }).catch(function (err) { if (!err.item) err.item = it; throw err; });   // keep the file that really failed
     }
     next().then(function () {
       batch = { total: 0, sent: 0 };
