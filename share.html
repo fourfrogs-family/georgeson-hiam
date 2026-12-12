@@ -380,11 +380,12 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   // (The same rings the Wheel draws; the Family tree's own list view groups them the same way.)
   var GEN = ['', 'Home generation', 'Parents', 'Grandparents', 'Great-grandparents'];
   function genLabel(g) { return GEN[g] || (g - 3) + '× great-grandparents'; }
+  function sideOf(p) { return BRANCH[p[3]] ? p[3] : 'other'; }   // people outside the named branches share one 'Others' button
   var tp = $('tree-pick'), tpOpen = $('tree-open'), tpSide = '';
   function drawTreeBranches() {
     var box = $('tp-branches'); box.textContent = '';
     var sides = [];
-    PEOPLE.forEach(function (p) { if (sides.indexOf(p[3]) < 0) sides.push(p[3]); });
+    PEOPLE.forEach(function (p) { if (sides.indexOf(sideOf(p)) < 0) sides.push(sideOf(p)); });
     var ORDER = Object.keys(BRANCH);   // the site's own branch order; anything else last
     sides.sort(function (a, b) { var x = ORDER.indexOf(a), y = ORDER.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
     if (!tpSide) tpSide = sides[0];
@@ -399,7 +400,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   function drawTreeList() {
     var box = $('tp-list'); box.textContent = '';
     var gens = {};
-    PEOPLE.forEach(function (p) { if (p[3] === tpSide) (gens[p[5]] = gens[p[5]] || []).push(p); });
+    PEOPLE.forEach(function (p) { if (sideOf(p) === tpSide) (gens[p[5]] = gens[p[5]] || []).push(p); });
     Object.keys(gens).map(Number).sort(function (a, b) { return a - b; }).forEach(function (g, gi) {
       var det = el('details', 'tp-gen'); if (gi < 2) det.open = true;
       var sm = el('summary', null, genLabel(g) + ' (' + gens[g].length + ')'); det.appendChild(sm);
