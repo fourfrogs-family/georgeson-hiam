@@ -621,6 +621,7 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
   html body:not(#ff-r4):not(.ff-r4) #line-filters.ov-grouped .line-pill { white-space: nowrap; }
   html body:not(#ff-r4):not(.ff-r4) #line-filters.ov-grouped .line-pill:last-child { margin-right: 0; }
 </style>
+<style id="mf-maps-fit-css">/* phone + Bigger text: the map-style switch fits its row (06 I-55c) */@media (max-width:1023px){#mf-tools .mf-maps{max-width:100%;min-width:0;box-sizing:border-box}#mf-tools .mf-maps .basemap-btn{flex:1 1 0;min-width:0;padding-left:6px;padding-right:6px;text-align:center;white-space:nowrap}}</style>
 </head>
 <body class="h-screen flex flex-col overflow-hidden">
 
@@ -4008,7 +4009,7 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
         container.innerHTML = `${filtered.some((i) => i.dashed) ? `<p class="text-sm text-inkMuted mb-3"><span style="display:inline-block;width:22px;height:12px;border:2px dashed #4a4250;border-radius:4px;vertical-align:-1px;margin-right:6px"></span>A dashed edge: the move rests on a family tree or a best guess, not on a record.</p>` : ''}<div class="space-y-2.5">${filtered.map((it) => `
           <div data-year="${it.year}" class="rounded-xl border p-3.5 flex flex-wrap sm:flex-nowrap items-start justify-between gap-3 ${it.isHist ? 'bg-[#FDF6E9] border-[#B47B2B]/40' : it.isDoc ? 'bg-white border-ink/50 border-l-4' : 'bg-white border-hairline'}" style="${it.dashed ? `border:2px dashed ${it.col}` : ''}">
             <div class="flex items-start gap-3">
-              <span class="font-serif text-base font-bold px-2.5 py-0.5 rounded-lg shrink-0 ${it.isHist ? 'bg-[#B47B2B] text-white' : it.isDoc ? 'bg-ink text-white' : 'text-white'}" style="${it.isHist || it.isDoc ? '' : `background:${it.col}`}">${it.year}</span>
+              <span class="font-serif text-base font-bold px-2.5 py-0.5 rounded-lg shrink-0 ${it.isDoc ? 'bg-ink text-white' : ''}" style="${it.isDoc ? '' : `color:${readableOn(it.isHist ? '#94621F' : it.col)};background:${it.isHist ? '#94621F' : it.col}`}">${it.year}</span>
               <div>
                 <div class="text-sm font-serif font-bold text-ink">${it.title}</div>
                 ${(it.kl || it.rest) ? `<div class="text-[11px] text-inkMuted mb-1">${[it.kl, it.rest].filter(Boolean).join(' &bull; ')}</div>` : ''}
@@ -4031,7 +4032,7 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
               <div class="${idx % 2 === 0 ? 'md:col-start-1 md:pr-4' : 'md:col-start-2 md:pl-4'}">
                 <article class="rounded-xl border p-4 shadow-sm ${it.isHist ? 'bg-[#FDF6E9] border-[#B47B2B]/40' : it.isDoc ? 'bg-white border-ink/50 border-l-4' : 'bg-white border-hairline'}" style="${it.isLore ? 'background:#EEF5F3;border-color:#9CC1BA' : ''}${it.dashed ? `border:2px dashed ${it.col}` : ''}">
                   <div class="flex items-center justify-between gap-2 mb-1">
-                    <span class="font-serif text-sm font-bold px-2.5 py-0.5 rounded-full ${it.isHist ? 'bg-[#B47B2B] text-white' : it.isDoc ? 'bg-ink text-white' : 'text-white'}" style="${it.isHist || it.isDoc ? '' : `background:${it.col}`}">${it.year}</span>
+                    <span class="font-serif text-sm font-bold px-2.5 py-0.5 rounded-full ${it.isDoc ? 'bg-ink text-white' : ''}" style="${it.isDoc ? '' : `color:${readableOn(it.isHist ? '#94621F' : it.col)};background:${it.isHist ? '#94621F' : it.col}`}">${it.year}</span>
                     <span class="text-[10px] font-bold uppercase tracking-wider ${it.isHist ? 'text-[#7A5117]' : 'text-inkMuted'}">${it.kl || it.category}</span>
                   </div>
                   ${docHeroHtml(it)}
