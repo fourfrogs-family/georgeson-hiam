@@ -133,8 +133,3 @@ select { width:100%; min-height:44px; padding:8px 10px; border:1.5px solid var(-
 .tp-gen button:hover, .tp-gen button:focus-visible { border-color:var(--purple); background:#F7F2F7; }
 .tp-gen button small { font-weight:400; color:var(--muted); font-size:14px; }
 .tp-gen button .tp-on { color:var(--tresample, #3E7B5A); font-weight:600; }
-/* Council round (12 Dec): typed text not yet added, and the privacy-request link by a correction */
-.who-err-acts { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 2px; }
-.who-err-acts .btn { font-weight:600; }
-.fix-rights { margin:8px 0 0; }
-#fresh { margin:0 0 10px; }
