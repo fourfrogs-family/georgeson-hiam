@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="description" content="Tell the Family Ancestry Archive about a birth, marriage, death or other family date. Nothing is shown on the site until it has been reviewed." />
 <link rel="stylesheet" href="fonts/fonts.css" />
-<link rel="stylesheet" href="forms.css?v=20261212b" />
+<link rel="stylesheet" href="forms.css?v=20261212c" />
 <meta http-equiv="Content-Security-Policy" content="connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'" />
 <style>
   :root { --ink:#2a1a2c; --muted:#4a4250; --hair:#e4dccf; --parch:#f8f5ee; --parch2:#F2EEE6; --georgeson:#3B5B8C; --rosenow:#7A3E5C; --hiam:#2E5E4E; --berg:#8C5A2B; --bad:#9B2C2C; }
@@ -128,13 +128,22 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       <!-- 1. Who -->
       <fieldset class="q" id="q-who">
         <legend><span class="num" aria-hidden="true"></span>Whose date is it?</legend>
-        <span class="hint" id="who-hint">Type a name and pick the person from the list. For a wedding, add both people.</span>
+        <span class="hint" id="who-hint">Search by name, or choose from the family tree. For a wedding, add the other person if you know who they were.</span>
         <ul class="chips" id="chips" aria-label="People"></ul>
         <p class="note" id="pnote" role="status" hidden></p>
         <label class="ff-sr-only" for="who">Add a person</label>
-        <input type="search" id="who" maxlength="120" autocomplete="off" placeholder="Start typing a name" role="combobox" aria-expanded="false" aria-describedby="who-hint who-err" aria-controls="sugg" aria-autocomplete="list" enterkeyhint="done" />
+        <div class="who-row">
+          <input type="search" id="who" maxlength="120" autocomplete="off" placeholder="Search by name" role="combobox" aria-expanded="false" aria-describedby="who-hint who-err" aria-controls="sugg" aria-autocomplete="list" enterkeyhint="done" />
+          <button type="button" class="btn" id="tree-open" aria-expanded="false" aria-controls="tree-pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5v4M12 11.5 5 16.5M12 11.5l7 5"/></svg>Choose from the family tree</button>
+        </div>
         <span class="ff-sr-only" id="who-live" role="status" aria-live="polite"></span>
         <ul class="sugg" id="sugg" aria-label="Matching people" hidden></ul>
+        <div class="tree-pick" id="tree-pick" role="region" aria-labelledby="tree-pick-h" hidden>
+          <div class="tp-head"><h3 id="tree-pick-h">Choose from the family tree</h3><button type="button" class="btn tp-close" id="tree-close">Close</button></div>
+          <p class="hint" style="margin:0 0 6px">Pick a side of the family, then tap the person.</p>
+          <div class="tp-branches" id="tp-branches" role="group" aria-label="Side of the family"></div>
+          <div id="tp-list"></div>
+        </div>
         <span class="err" id="who-err" hidden></span>
         <p class="note priv" id="living-note" hidden>Someone you picked is <b>living</b>. Living people's dates stay private: they help the family tree, but they aren't shown on the Calendar or the Timeline.</p>
       </fieldset>
@@ -157,11 +166,11 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       <!-- 3. When and where -->
       <fieldset class="q" id="q-when">
         <legend><span class="num" aria-hidden="true"></span>When and where?</legend>
-        <span class="hint" id="when-hint">Fill in what you know. A year alone, or a day and month without the year, is fine.</span>
+        <span class="hint" id="when-hint">Fill in what you know and leave the rest empty. A year alone, or a day and month without the year, is fine.</span>
         <div class="dmy">
-          <div><label for="day">Day</label><input type="text" inputmode="numeric" id="day" maxlength="2" autocomplete="off" aria-describedby="when-hint when-err" /></div>
+          <div><label for="day">Day</label><select id="day" aria-describedby="when-hint when-err"><option value=""></option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option></select></div>
           <div><label for="month">Month</label><select id="month" aria-describedby="when-err"><option value=""></option><option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select></div>
-          <div><label for="year">Year</label><input type="text" inputmode="numeric" id="year" maxlength="4" autocomplete="off" aria-describedby="when-err" /></div>
+          <div><label for="year">Year</label><input type="text" inputmode="numeric" id="year" maxlength="4" autocomplete="off" list="years" aria-describedby="year-hint when-err" /><datalist id="years"></datalist></div>
         </div>
         <span class="err" id="when-err" hidden></span>
         <div class="choices" style="margin-top:6px">
@@ -244,6 +253,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     <div class="actions">
       <a class="btn go" id="done-back" href="calendar.html">Back to the Calendar</a>
       <button type="button" class="btn" id="again">Add another date</button>
+      <button type="button" class="btn" id="again-new">Choose someone else</button>
     </div>
   </section>
 </main>
@@ -288,7 +298,10 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     });
     var living = picked.some(function (it) { return it.p && isLiving(it.p); });
     $('living-note').hidden = !living;
-    if (living) $('living').checked = true;
+    // A person the tree knows may be living keeps that protection: the box is ticked and locked while they are picked.
+    var lv = $('living');
+    if (living) { lv.checked = true; lv.disabled = true; lv.setAttribute('data-auto', '1'); }
+    else if (lv.getAttribute('data-auto')) { lv.disabled = false; lv.checked = false; lv.removeAttribute('data-auto'); }
     syncPrivacy(); syncBack();
   }
   function add(p, name) {
@@ -330,6 +343,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   who.addEventListener('keydown', function (e) {
     if (e.key === 'Enter') { e.preventDefault(); var first = sugg.querySelector('button'); if (!sugg.hidden && first) first.click(); }
     else if (e.key === 'ArrowDown' && !sugg.hidden) { e.preventDefault(); var f = sugg.querySelector('button'); if (f) f.focus(); }
+    else if (e.key === 'ArrowDown' && !who.value.trim()) { e.preventDefault(); openTree(); }
     else if (e.key === 'Escape') { sugg.hidden = true; who.setAttribute('aria-expanded', 'false'); }
   });
   function listKeys(list, input) {
@@ -337,10 +351,59 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       var bs = Array.prototype.slice.call(list.querySelectorAll('button')), i = bs.indexOf(document.activeElement);
       if (e.key === 'ArrowDown' && i < bs.length - 1) { e.preventDefault(); bs[i + 1].focus(); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); (i > 0 ? bs[i - 1] : input).focus(); }
-      else if (e.key === 'Escape') { list.hidden = true; input.focus(); }
+      else if (e.key === 'Escape') { list.hidden = true; input.setAttribute('aria-expanded', 'false'); input.focus(); }
     });
   }
   listKeys(sugg, who);
+
+  // ---- Choose from the family tree: the Wheel's people by side of the family and by generation, one tap each.
+  // (The same rings the Wheel draws; the Family tree's own list view groups them the same way.)
+  var GEN = ['', 'Home generation', 'Parents', 'Grandparents', 'Great-grandparents'];
+  function genLabel(g) { return GEN[g] || (g - 3) + '× great-grandparents'; }
+  var tp = $('tree-pick'), tpOpen = $('tree-open'), tpSide = '';
+  function drawTreeBranches() {
+    var box = $('tp-branches'); box.textContent = '';
+    var sides = [];
+    PEOPLE.forEach(function (p) { if (sides.indexOf(p[3]) < 0) sides.push(p[3]); });
+    var ORDER = Object.keys(BRANCH);   // the site's own branch order; anything else last
+    sides.sort(function (a, b) { var x = ORDER.indexOf(a), y = ORDER.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
+    if (!tpSide) tpSide = sides[0];
+    sides.forEach(function (sd) {
+      var b = el('button', 'tp-side'); b.type = 'button'; b.setAttribute('aria-pressed', String(sd === tpSide));
+      var d = el('i', 'dot'); d.style.setProperty('--c', 'var(--' + (BRANCH[sd] ? sd : 'all') + ')'); b.appendChild(d);
+      b.appendChild(document.createTextNode((BRANCH[sd] || 'Others').replace(/ branch$/, '')));
+      b.addEventListener('click', function () { tpSide = sd; drawTreeBranches(); drawTreeList(); });
+      box.appendChild(b);
+    });
+  }
+  function drawTreeList() {
+    var box = $('tp-list'); box.textContent = '';
+    var gens = {};
+    PEOPLE.forEach(function (p) { if (p[3] === tpSide) (gens[p[5]] = gens[p[5]] || []).push(p); });
+    Object.keys(gens).map(Number).sort(function (a, b) { return a - b; }).forEach(function (g, gi) {
+      var det = el('details', 'tp-gen'); if (gi < 2) det.open = true;
+      var sm = el('summary', null, genLabel(g) + ' (' + gens[g].length + ')'); det.appendChild(sm);
+      var ul = el('ul');
+      gens[g].slice().sort(function (a, b) { return (parseInt(a[2], 10) || 9999) - (parseInt(b[2], 10) || 9999); }).forEach(function (p) {
+        var li = el('li'), b = el('button'); b.type = 'button';
+        var on = picked.some(function (it) { return it.p === p; });
+        b.appendChild(el('span', 'tp-n', p[1])); if (p[2]) b.appendChild(el('small', null, p[2]));
+        if (on) { b.setAttribute('aria-pressed', 'true'); b.appendChild(el('small', 'tp-on', 'Added')); }
+        b.addEventListener('click', function () { add(p); closeTree(); });
+        li.appendChild(b); ul.appendChild(li);
+      });
+      det.appendChild(ul); box.appendChild(det);
+    });
+  }
+  function openTree() {
+    sugg.hidden = true; who.setAttribute('aria-expanded', 'false');
+    drawTreeBranches(); drawTreeList(); tp.hidden = false; tpOpen.setAttribute('aria-expanded', 'true');
+    var first = $('tp-branches').querySelector('[aria-pressed="true"]'); if (first) first.focus();
+  }
+  function closeTree() { tp.hidden = true; tpOpen.setAttribute('aria-expanded', 'false'); tpOpen.focus(); }
+  tpOpen.addEventListener('click', function () { if (tp.hidden) openTree(); else closeTree(); });
+  $('tree-close').addEventListener('click', closeTree);
+  tp.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); closeTree(); } });
 
   // Arriving from a person's page: share.html?person=Name (or a wheel id such as P101).
   // Only people on the public wheel are matched. Anything else gets the same plain note, so the page never
@@ -450,7 +513,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     if (!e) errs.push(['event', 'Choose what happened.', 'ev0']);
     else if (e === 'Something else' && !txt('other')) errs.push(['event', 'Say what it was.', 'other']);
     var w = '', wf = 'year';
-    if (dayT !== '' && !(/^\d{1,2}$/.test(dayT) && day >= 1 && day <= (month ? DAYS[month - 1] : 31))) { w = 'That day doesn’t look right. Use a number from 1 to ' + (month ? DAYS[month - 1] : 31) + ', or leave it empty.'; wf = 'day'; }
+    if (dayT !== '' && !(/^\d{1,2}$/.test(dayT) && day >= 1 && day <= (month ? DAYS[month - 1] : 31))) { w = MN[month - 1] + ' has only ' + DAYS[month - 1] + ' days. Choose another day, or leave it empty.'; wf = 'day'; }
     else if (yearT !== '' && /^\d{4}$/.test(yearT) && year > new Date().getFullYear()) { w = 'That year hasn\u2019t come yet. Check the year, or leave it empty.'; wf = 'year'; }
     else if (yearT !== '' && !(/^\d{4}$/.test(yearT) && year >= 1000)) { w = 'Give the year as four numbers, such as 1921, or leave it empty.'; wf = 'year'; }
     else if (!year && !month) { w = 'Give at least a year or a month.'; wf = 'year'; }
@@ -483,13 +546,20 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     if (txt('where')) rows.push(['Where', txt('where')]);
     var how = document.querySelector('input[name=how]:checked').value;
     rows.push(['How you know', how + (how === 'A record shows it' && txt('record') ? ': ' + txt('record') : '')]);
-    if ($('living').checked) rows.push(['Privacy', 'Living: kept private']);
+    if ($('living').checked) rows.push(['Privacy', 'Someone living: kept private']);
     rows.push(['Your name', $('credit').checked ? 'Shown with it' : 'Not shown']);
     var dl = $('recap'); dl.textContent = '';
     rows.forEach(function (r) { dl.appendChild(el('dt', null, r[0])); dl.appendChild(el('dd', null, r[1])); });
-    $('done-where').textContent = $('living').checked
-      ? 'Because someone living is in it, it stays private: it helps the family tree but isn’t shown on the Calendar or the Timeline.'
-      : 'Once added, it shows on the Calendar, the Timeline and ' + (picked.length === 1 ? picked[0].name + '’s page' : 'each person’s page') + ($('guess').checked ? ', marked as a guess.' : '.');
+    // Where it will show depends on how much of the date is known (and never, for someone living).
+    var page = picked.length === 1 ? picked[0].name + '\u2019s page' : 'each person\u2019s page', guess = $('guess').checked ? ', marked as a guess' : '';
+    var where;
+    if ($('living').checked) where = 'Because someone living is in it, it stays private: it helps the family tree but isn\u2019t shown on the Calendar, the Timeline or anyone\u2019s page.';
+    else if (year && month && day) where = 'Once added, it shows on the Calendar on ' + day + ' ' + MN[month - 1] + ', on the Timeline in ' + year + ' and on ' + page + guess + '.';
+    else if (year) where = 'Once added, it shows on the Timeline in ' + year + ', in the Calendar\u2019s \u201cYear by year\u201d list and on ' + page + guess + '. Without ' + (month ? 'a day' : 'a day and month') + ' it can\u2019t go on a Calendar day.';
+    else if (day) where = 'Once added, it shows on the Calendar on ' + day + ' ' + MN[month - 1] + ' and on ' + page + guess + '. Without a year it can\u2019t go on the Timeline yet.';
+    else where = 'Once added, it shows on ' + page + guess + '. With only a month it can\u2019t go on the Calendar or the Timeline yet.';
+    $('done-where').textContent = where;
+    $('again').textContent = picked.length === 1 ? 'Add another date for ' + picked[0].name : 'Add another date for the same people';
     if (LIVE) {
       $('done-t').textContent = 'Thank you. It arrived.';
       $('done-lede').textContent = 'Here is what you sent.';
@@ -528,13 +598,31 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     $('living-note').innerHTML = 'Someone you picked is <b>living</b>. Living people\u2019s dates stay private: they help the family tree, but they aren\u2019t shown on the site.';
     $('liv-note2').textContent = 'Their date stays private. It helps the family tree but isn\u2019t shown on the site.';
   }
-  $('again').addEventListener('click', function () {
+  // A new date starts fresh: what happened, when, where and how you know are asked again (so a source isn't carried
+  // to the wrong event). "Choose someone else" clears the people too.
+  function again(keepPeople) {
     ['other', 'day', 'year', 'aswritten', 'where', 'record'].forEach(function (id) { $(id).value = ''; });
     $('month').value = ''; $('guess').checked = false; placePick = null;
     Array.prototype.forEach.call(document.querySelectorAll('input[name=event]'), function (r) { r.checked = false; });
+    document.querySelector('input[name=how][value="Not sure"]').checked = true; $('recwrap').hidden = true;
     $('otherwrap').hidden = true;
-    $('done').hidden = true; $('formwrap').hidden = false; window.scrollTo(0, 0); $('who').focus({ preventScroll: true });
-  });
+    if (!keepPeople) { picked = []; drawChips(); }
+    $('done').hidden = true; $('formwrap').hidden = false; window.scrollTo(0, 0);
+    (keepPeople ? document.querySelector('input[name=event]') : $('who')).focus({ preventScroll: true });
+  }
+  $('again').addEventListener('click', function () { again(true); });
+  $('again-new').addEventListener('click', function () { again(false); });
+
+  // Year: type it, or tap one from the list (around the person's lifetime when one person is picked).
+  function fillYears() {
+    var now = new Date().getFullYear(), lo = 1600, hi = now;
+    var one = picked.length === 1 && picked[0].p && picked[0].p[2] && picked[0].p[2].match(/(\d{4})\D+(\d{4})/);
+    if (one) { lo = Math.max(1000, +one[1] - 1); hi = Math.min(now, +one[2] + 5); }
+    var dl = $('years'); dl.textContent = '';
+    for (var y = lo; y <= hi; y++) { var o = document.createElement('option'); o.value = String(y); dl.appendChild(o); }
+  }
+  fillYears();
+  new MutationObserver(fillYears).observe(chips, { childList: true });
   syncPrivacy();
 })();
 </script>
