@@ -6,10 +6,10 @@ A full refresh from the sheet is still tools/viewer_family_zoom.py SHEET_EXPORT 
 """
 import json, re, sys
 BOXES = {   # from the master sheet's Images tab, Highlight_Box, read 4 Dec 2026 6:45 pm
- 'P202_Hoyum_census_1801_Hoyum.jpg': [0.52, 0.5842, 0.45, 0.2105],
- 'P050-P051-P030_Dain_census_1850_Centerville-NY.jpg': [0.15, 0.1117, 0.72, 0.2793],
- 'P050-P051-P030_Dain_census_1870_StLawrence.jpg': [0.035, 0.0, 0.745, 0.3575],
- 'P076_Hoisington_census_1800_Bridgewater-VT.jpg': [0.18, 0.3956, 0.69, 0.0374],
+ 'img-fqzf2v95mf.jpg': [0.52, 0.5842, 0.45, 0.2105],
+ 'img-vcqyk5zr7w.jpg': [0.15, 0.1117, 0.72, 0.2793],
+ 'img-22d3tsfzzg.jpg': [0.035, 0.0, 0.745, 0.3575],
+ 'img-id3krt67xh.jpg': [0.18, 0.3956, 0.69, 0.0374],
 }
 def enclosing(t, i):
     """start and end of the innermost {...} around position i (skips strings)."""
