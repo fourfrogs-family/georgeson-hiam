@@ -96,7 +96,12 @@ JS = r'''<script id="famlines-js">
     } finally { busy = false; }
     save(); render();
   }
+  // what this page shows is saved for the other pages only once the visitor has picked something here,
+  // so a first visit's default branch does not narrow the Calendar or the Family tree
+  let touched = false;
+  document.addEventListener('click', (ev) => { if (ev.target.closest && ev.target.closest('.branch-tab, #all-branches-tab, #ff-lines button, #tab-timeline, #tab-storymap, [data-ov-branch], .line-pill')) touched = true; }, true);
   function save() {
+    if (!touched) return;
     try { localStorage.setItem(KEY, JSON.stringify({ branches: fams(), lines: picks() })); } catch (e) {}
   }
   function saved() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
