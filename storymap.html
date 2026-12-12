@@ -608,7 +608,10 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
   /* Several branches picked: one row of line chips per branch, under its name; rows wrap (no sideways scroll) */
   html body:not(#ff-r4):not(.ff-r4) #line-filters.ov-grouped { flex-wrap: wrap !important; overflow: visible !important; -webkit-mask-image: none !important; mask-image: none !important; row-gap: 6px; }
   html body:not(#ff-r4):not(.ff-r4) #line-filters.ov-grouped .ov-fam { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: 0 0 100%; min-width: 0; }
-  html body:not(#ff-r4):not(.ff-r4) #line-filters.ov-grouped .ov-fam-name { display: inline-flex; align-items: center; gap: 6px; font: 700 12px/1.2 Inter, system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; color: #4a4250; margin-right: 2px; }
+  html body:not(#ff-r4):not(.ff-r4) #line-filters.ov-grouped .ov-fam-name { display: inline-flex; align-items: center; gap: 6px; font: 700 14px/1.2 Inter, system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #4a4250; margin-right: 2px; }
+  html body:not(#ff-r4):not(.ff-r4) #line-filters.ov-grouped .ov-count { min-height: 44px; padding: 0 4px; background: none; border: 0; font: 600 15px Inter, system-ui, sans-serif; color: #2a1a2c; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; margin-right: 12px; }
+  /* map-first layout (georgeson): the bar normally hides the lines on the shared map; the grouped list stays */
+  html body:not(#ff-r4):not(.ff-r4).mf-ov #mf-bar #line-filters.ov-grouped { display: flex !important; flex-basis: 100%; }
   html body:not(#ff-r4):not(.ff-r4) #line-filters.ov-grouped .ov-fam-name i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
   html body:not(#ff-r4):not(.ff-r4) #line-filters.ov-grouped .line-pill { white-space: nowrap; }
   html body:not(#ff-r4):not(.ff-r4) #line-filters.ov-grouped .line-pill:last-child { margin-right: 0; }
@@ -5050,6 +5053,15 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
           + '</div>';
       }).join('');
       el.querySelectorAll('.ov-line').forEach((btn) => btn.addEventListener('click', () => { ovOpenBranch(btn.dataset.b); setActiveLine(btn.dataset.line); }));
+      // map-first layout (lines sit in the bar over the map, the story panel is closed): the counts go in the bar with them
+      if (el.closest('#mf-bar')) {
+        const row = document.createElement('div'); row.className = 'ov-fam ov-counts';
+        const np = activePeopleCount(), dl = lineDocList();
+        row.innerHTML = (np ? `<button type="button" class="ov-count" data-k="people" title="See these people on the family wheel">${np} ancestors</button>` : '')
+          + (dl.length ? `<button type="button" class="ov-count" data-k="docs">${docWords(dl)}</button>` : '');
+        row.querySelectorAll('.ov-count').forEach((b) => b.addEventListener('click', () => { if (b.dataset.k === 'people') openPeople(); else { const l = lineDocList(); if (l.length) openDocs(l, 0); } }));
+        if (row.children.length) el.appendChild(row);
+      }
       paintLinePills();   // the ancestors and documents counts cover every picked branch
     }
     function ovPanelRender() {
