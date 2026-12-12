@@ -45,7 +45,7 @@ ISAAC = ['Isaac Earl Hoisington', 'P052']
 NEAL = ['Nelson S. Neal', '']
 
 NEW = [
-    dict(f='P053_Hoisington_fair-premium_1888_RAPID_CITY.jpg', id='134VGRKeHjkWmDNvo1eg889HL7ethCEXI',
+    dict(f='img-fg8sbu858n.jpg', id='134VGRKeHjkWmDNvo1eg889HL7ethCEXI',
          title="Margaret's prize flowers, 1888",
          caption='Seven months after Isaac died, Margaret won first premium for her display of cut flowers at the 1888 '
                  "county fair in Rapid City. Her son James's mare, Queen, took a second premium.",
@@ -55,7 +55,7 @@ NEW = [
          sx='Source: ' + RCJ + ', 22 September 1888, p. 1 (Newspapers.com)', type='Newspaper',
          kd='22 September 1888', y=1888, hh='The Fair', hk='Newspaper · 1888 · Rapid City, Dakota',
          pp=[MARG], hb=[0.0, 0.78, 1.0, 0.22], w=['black hills'], cards=['P053'], storymap=True),
-    dict(f='P053_Neal_commissioner-nomination_1896_CUSTER.jpg', id='1BORTjAi44hB19bdOo9pmYa7ubEekfUl2',
+    dict(f='img-swfk2rm5p7.jpg', id='1BORTjAi44hB19bdOo9pmYa7ubEekfUl2',
          title='Nelson runs for commissioner, 1896',
          caption='Two months before he married Margaret, Nelson Neal was on the ballot for Custer County commissioner. '
                  "He won, and by January 1897 he was signing the board's orders.",
@@ -65,7 +65,7 @@ NEW = [
          sx='Source: ' + CWC + ', 24 October 1896, p. 4 (Newspapers.com)', type='Newspaper',
          kd='24 October 1896', y=1896, hh='Notice of Nominations', hk='Newspaper · 1896',
          pp=[NEAL, MARG], hb=[0.0, 0.80, 1.0, 0.20], cards=['P053'], storymap=False),   # no place ID: Wheel only
-    dict(f='P052-P053_Oliver-Hoisington_marriage-notice_1901_KEYSTONE.jpg', id='1VKFt35r_4LOX8RHJhN9ps3CrL3vic89c',
+    dict(f='img-7iae557ute.jpg', id='1VKFt35r_4LOX8RHJhN9ps3CrL3vic89c',
          title='An Oliver Hoisington marries, 1901',
          caption='An Oliver Hoisington of Keystone married Miss Roda Harwood in January 1901. Margaret\'s son Oliver was '
                  'living next door at Hill City; whether this is him is still being checked.',
@@ -107,7 +107,7 @@ for d in NEW:
                      sx=d['sx'], kd=d['kd'], pp=d['pp'], hh=d['hh'], hk=d['hk'], hb=d['hb']))
 # The 1902 homestead notice (live since release 23) was pinned with 'city', which also matches Waupaca's stop
 # ("farm 4 miles north of the city"), so it sat in Wisconsin. Pin it to the Black Hills stop, like the 1888 notice.
-fix = [x for x in docs if x.get('f') == 'P053_Neal_final-proof-notice_1902_RAPID_CITY.jpg']
+fix = [x for x in docs if x.get('f') == 'img-h729u8nbqy.jpg']
 assert len(fix) == 1 and fix[0]['w'] == ['city', 'rapid'], fix
 fix[0]['w'] = ['black hills']
 open('storymap.html', 'w', encoding='utf-8').write(splice(s, [(d0, d1, dd(docs))]))
