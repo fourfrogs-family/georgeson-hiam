@@ -1,6 +1,7 @@
 // Draws the North Atlantic coastline used by the small maps on the Discoveries
 // "Crossings" page, and writes it to discoveries_land.json beside this file.
-// Only needs rerunning if the map's frame changes.
+// Only needs rerunning if the map's frame changes. 12 Dec 2026: frame widened to 14..78 N so Across the ocean can show
+// Wisconsin to the Volga on a wide screen without bare sea above and below the coastline.
 //   npm install world-atlas@2 topojson-client@3   (in any scratch folder)
 //   node /path/to/tools/discoveries_land.js       (run from that scratch folder)
 // Data: Natural Earth 1:110m land (public domain), via the world-atlas package.
@@ -8,7 +9,7 @@ const fs = require('fs'), path = require('path');
 const topo = require(path.resolve('node_modules/topojson-client'));
 const w = JSON.parse(fs.readFileSync(path.resolve('node_modules/world-atlas/land-110m.json'), 'utf8'));
 const land = topo.feature(w, w.objects.land);
-const L0 = -118, L1 = 52, B0 = 27, B1 = 70, K = Math.cos(50 * Math.PI / 180);
+const L0 = -118, L1 = 52, B0 = 14, B1 = 78, K = Math.cos(50 * Math.PI / 180);
 const X = (l) => (l - L0) * K, Y = (l) => B1 - l;
 function clip(ring) {
   const edges = [
