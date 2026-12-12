@@ -112,6 +112,12 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
 </header>
 
 <main class="sh" id="main">
+  <style id="share-only-css">/* Share form only (Council round, 12 Dec): typed text not yet added, the privacy-request link by a correction */
+.who-err-acts { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 2px; }
+.who-err-acts .btn { font-weight:600; }
+.fix-rights { margin:8px 0 0; }
+#fresh { margin:0 0 10px; }
+</style>
   <a class="sh-back" id="back" href="wheel.html"><span aria-hidden="true">&larr;</span> <span id="back-t">Back to the family tree</span></a>
 
   <div id="formwrap">
@@ -122,6 +128,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       <p><b>This is a practice form.</b> The family here is made up, so nothing you type or choose leaves this page, and nothing is saved. Try it to see how sharing works.</p>
     </div>
 
+    <p class="note" id="fresh" role="status" hidden></p>
     <div class="sumerr" id="sumerr" tabindex="-1" hidden><h2>Please check 1 thing</h2><ul id="sumerr-list"></ul></div>
 
     <form id="f" novalidate>
@@ -133,9 +140,10 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
         <p class="note" id="pnote" role="status" hidden></p>
         <label class="ff-sr-only" for="who">Add a person</label>
         <div class="who-row">
-          <input type="search" id="who" maxlength="120" autocomplete="off" placeholder="Search by name" role="combobox" aria-expanded="false" aria-describedby="who-hint" aria-controls="sugg" aria-autocomplete="list" enterkeyhint="done" />
+          <input type="search" id="who" maxlength="120" autocomplete="off" placeholder="Search by name" role="combobox" aria-expanded="false" aria-describedby="who-hint who-err" aria-controls="sugg" aria-autocomplete="list" enterkeyhint="done" />
           <button type="button" class="btn" id="tree-open" aria-expanded="false" aria-controls="tree-pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5v4M12 11.5 5 16.5M12 11.5l7 5"/></svg>Choose from the family tree</button>
         </div>
+        <div class="err who-err" id="who-err" hidden><span id="who-err-t"></span> <span class="who-err-acts"><button type="button" class="btn" id="who-keep"></button><button type="button" class="btn" id="who-drop">Leave it out</button></span></div>
         <span class="ff-sr-only" id="who-live" role="status" aria-live="polite"></span>
         <ul class="sugg" id="sugg" aria-label="Matching people" hidden></ul>
         <div class="tree-pick" id="tree-pick" role="region" aria-labelledby="tree-pick-h" hidden>
@@ -144,7 +152,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
           <div class="tp-branches" id="tp-branches" role="group" aria-label="Side of the family"></div>
           <div id="tp-list"></div>
         </div>
-        <p class="note priv" id="living-note" hidden>Someone you picked is <b>living</b>. Anything about living people is seen only by family members who are signed in, and the person can ask for it to be hidden at any time.</p>
+        <p class="note priv" id="living-note" hidden>Someone you picked is <b>living</b>. Only authorized reviewers could see this for now. Anything about a living person stays private unless they agree, and they can ask for it to be hidden.</p>
       </fieldset>
 
       <!-- 2. What -->
@@ -198,6 +206,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
               <label class="choice"><input type="radio" name="how" value="Not sure" checked /><span>I'm not sure</span></label>
             </div>
           </fieldset>
+          <p class="hint fix-rights">Is it about you? <a href="https://fourfrogs.family/faq/q/what-if-information-about-me-appears-in-someone-elses-archive/">Request privacy or removal of information about you</a></p>
         </div>
 
         <div id="d-when" class="row2 f">
@@ -217,7 +226,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       <!-- 4. Privacy -->
       <fieldset class="q" id="q-see">
         <legend><span class="num" aria-hidden="true"></span>Who can see it?</legend>
-        <span class="hint">Nothing is shown until the archive's caretakers have looked at it.</span>
+        <span class="hint">The people responsible for the archive review what you share first. Who can see it after review depends on the permissions for this item and the people in it.</span>
         <div class="choices" role="radiogroup" aria-label="Who can see it">
           <label class="choice"><input type="radio" name="see" value="family" checked /><span>Family members with access to this archive</span></label>
           <label class="choice"><input type="radio" name="see" value="keepers" /><span>Only the archive's caretakers, for now<small>Good for something sensitive, or if you're not sure</small></span></label>
@@ -228,15 +237,15 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
             <label class="choice"><input type="checkbox" id="living" /><span>Someone in it is still living</span></label>
             <label class="choice"><input type="checkbox" id="minor" /><span>A child under 18 is in it</span></label>
           </div>
-          <p class="note priv" id="minor-note" role="status" hidden>Because a child is in it, only the caretakers will see it until a parent or guardian says yes.</p>
-          <p class="note priv" id="liv-note2" hidden>Living people can ask for it to be hidden at any time, and it is never shown outside the family.</p>
+          <p class="note priv" id="minor-note" role="status" hidden>Because a child is in it, only authorized reviewers could see it for now. A parent or guardian’s required permission must be confirmed before wider sharing.</p>
+          <p class="note priv" id="liv-note2" hidden>Only authorized reviewers could see this for now. Living people can ask for it to be hidden, and it is never shown outside the family.</p>
         </div>
         <div class="sub choices" id="q-ok" style="margin:10px -10px 0;padding-left:0">
           <label class="choice"><input type="checkbox" id="mine" aria-describedby="mine-hint mine-err" /><span>It's mine to share, or the person it belongs to has said yes
             <small id="mine-hint">Please share your own photos and papers, not screenshots from Ancestry or other paid sites.</small></span></label>
           <span class="err" id="mine-err" hidden style="margin:0 10px 6px"></span>
-          <label class="choice"><input type="checkbox" id="credit" checked /><span>Credit me for sharing this</span></label>
-          <p class="hint practice-only" style="margin:6px 10px 0">In a real archive you'd be signed in, so your name comes from your account. This practice page never asks for your name, email or phone.</p>
+          <label class="choice"><input type="checkbox" id="credit" /><span>Show my name as the person who shared this, if it is added<small>Either way, the reviewers know who shared it.</small></span></label>
+          <p class="hint practice-only" style="margin:6px 10px 0">In a real archive, you can share while signed in, or use a valid invitation to share something without an account. A sharing invitation does not let you browse the private archive. This practice page never asks for your name, email or phone.</p>
         </div>
       </fieldset>
 
@@ -267,7 +276,8 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       <ol class="steps" style="clear:both">
         <li id="done-1">The archive's caretakers look at it first. Nothing appears until they add it.</li>
         <li id="done-who">It shows with the person it's about, with your name as the one who shared it.</li>
-        <li id="done-3">You can find it later in what you've shared, and take it back at any time.</li>
+        <li id="done-3">Signed-in contributors can find their own contributions in what they’ve shared. If you share through an invitation without an account, keep your private receipt: it includes the way to request withdrawal.</li>
+        <li id="done-4" class="practice-only">You can request withdrawal of your contribution. We will explain what can be restricted or removed. Copies already downloaded by others may not be recoverable.</li>
       </ol>
     </div>
     <div class="actions">
@@ -312,8 +322,8 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       if (it.p && it.p[2]) { t.appendChild(document.createTextNode(' ')); t.appendChild(el('span', 'yrs', it.p[2])); }
       if (!it.p) { t.appendChild(document.createTextNode(' ')); t.appendChild(el('span', 'yrs', '(as typed)')); }
       li.appendChild(t);
-      var x = el('button', null, '×'); x.type = 'button'; x.setAttribute('aria-label', 'Remove ' + it.name);
-      x.addEventListener('click', function () { picked.splice(i, 1); drawChips(); who.focus(); });
+      var x = el('button', null, '×'); x.type = 'button'; x.setAttribute('aria-label', 'Remove ' + label(it));
+      x.addEventListener('click', function () { picked.splice(i, 1); drawChips(); $('who-live').textContent = label(it) + ' removed.'; who.focus(); });
       li.appendChild(x); chips.appendChild(li);
     });
     var living = picked.some(function (it) { return it.p && isLiving(it.p); });
@@ -324,6 +334,9 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     else if (lv.getAttribute('data-auto')) { lv.disabled = false; lv.checked = false; lv.removeAttribute('data-auto'); }
     syncPrivacy(); syncBack();
   }
+  // What a chip, a Remove button and the receipt call someone: the years tell two Heinrichs apart.
+  function label(it) { return it.p ? it.name + (it.p[2] ? ' (' + it.p[2] + ')' : '') : it.name + ' (as typed)'; }
+  function knownLiving() { return picked.some(function (it) { return it.p && isLiving(it.p); }); }
   function add(p, name) {
     if (picked.some(function (it) { return (p && it.p === p) || (!p && norm(it.name) === norm(name)); })) return;
     picked.push({ p: p, name: p ? p[1] : name });
@@ -331,10 +344,10 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   }
   function suggest() {
     var raw = who.value.trim(), q = norm(raw).split(' ').filter(Boolean);
-    sugg.textContent = '';
-    if (norm(raw).length < 2) { sugg.hidden = true; who.setAttribute('aria-expanded', 'false'); return; }
+    sugg.textContent = ''; hideWhoErr();
+    if (!raw) { sugg.hidden = true; who.setAttribute('aria-expanded', 'false'); $('who-live').textContent = ''; return; }
     var hits = [];
-    INDEX.forEach(function (x) {
+    if (norm(raw).length >= 2) INDEX.forEach(function (x) {
       if (picked.some(function (it) { return it.p === x.p; })) return;
       var byName = has(x.n, q);
       if (byName || has(x.n.concat(x.o), q)) hits.push({ p: x.p, rank: (byName ? 0 : 100) + x.p[5] });
@@ -345,6 +358,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       var d = el('i', 'dot'); d.style.setProperty('--c', colour(h.p)); b.appendChild(d);
       var t = el('span', null, h.p[1]);
       var sub = [h.p[2], BRANCH[h.p[3]] || ''].filter(Boolean).join(' · ');
+      b.setAttribute('aria-label', h.p[1] + (sub ? ', ' + sub : ''));
       t.appendChild(document.createTextNode(' ')); t.appendChild(el('small', null, sub));
       b.appendChild(t);
       b.addEventListener('click', function () { add(h.p); who.value = ''; sugg.hidden = true; who.setAttribute('aria-expanded', 'false'); who.focus(); });
@@ -353,15 +367,24 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     // Always offer to keep the name as typed, for someone who isn't on the wheel.
     var li = el('li'), b = el('button'); b.type = 'button';
     b.appendChild(el('span', null, 'Add “' + raw + '” as typed'));
-    b.addEventListener('click', function () { add(null, raw.slice(0, 120)); who.value = ''; sugg.hidden = true; who.setAttribute('aria-expanded', 'false'); who.focus(); });
+    b.addEventListener('click', function () { keepTyped(); who.focus(); });
     li.appendChild(b); sugg.appendChild(li);
     sugg.hidden = false; who.setAttribute('aria-expanded', 'true');
     var nh = Math.min(hits.length, 5);
     $('who-live').textContent = (nh ? nh + (nh === 1 ? ' person matches' : ' people match') : 'No one on the tree matches') + '. Press the down arrow to choose.';
   }
+  function keepTyped() {
+    var raw = who.value.trim(); if (!raw) return;
+    add(null, raw.slice(0, 120)); who.value = ''; closeSugg(); hideWhoErr();
+    $('who-live').textContent = raw + ' added as typed.';
+  }
+  function closeSugg() { sugg.hidden = true; who.setAttribute('aria-expanded', 'false'); }
+  function hideWhoErr() { $('who-err').hidden = true; }
+  $('who-keep').addEventListener('click', function () { keepTyped(); who.focus(); });
+  $('who-drop').addEventListener('click', function () { who.value = ''; closeSugg(); hideWhoErr(); who.focus(); });
   who.addEventListener('input', suggest);
   who.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') { e.preventDefault(); var first = sugg.querySelector('button'); if (!sugg.hidden && first) first.click(); }
+    if (e.key === 'Enter') { e.preventDefault(); var first = sugg.querySelector('button'); if (!sugg.hidden && first) first.click(); else keepTyped(); }
     else if (e.key === 'ArrowDown' && !sugg.hidden) { e.preventDefault(); var f = sugg.querySelector('button'); if (f) f.focus(); }
     else if (e.key === 'ArrowDown' && !who.value.trim()) { e.preventDefault(); openTree(); }
     else if (e.key === 'Escape') { sugg.hidden = true; who.setAttribute('aria-expanded', 'false'); }
@@ -375,6 +398,15 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     });
   }
   listKeys(sugg, who);
+  // Leaving the field and its list (Tab, a click elsewhere) closes the list, so the field never stays "expanded".
+  function closeOnLeave(input, list) {
+    function out() {
+      setTimeout(function () { var a = document.activeElement; if (a !== input && !list.contains(a)) { list.hidden = true; input.setAttribute('aria-expanded', 'false'); } }, 0);
+    }
+    input.addEventListener('focusout', out); list.addEventListener('focusout', out);
+    list.addEventListener('mousedown', function (e) { e.preventDefault(); });   // a click on a choice (Safari doesn't focus buttons) still lands
+  }
+  closeOnLeave(who, sugg);
 
   // ---- Choose from the family tree: the Wheel's people by side of the family and by generation, one tap each.
   // (The same rings the Wheel draws; the Family tree's own list view groups them the same way.)
@@ -494,6 +526,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     else if (e.key === 'Escape') { psugg.hidden = true; whereIn.setAttribute('aria-expanded', 'false'); }
   });
   listKeys(psugg, whereIn);
+  closeOnLeave(whereIn, psugg);
 
   // ---- 2. The kind of thing changes step 3
   var DET = {
@@ -560,6 +593,12 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     if (bad.length) showErr('file', bad.join(' '));
   });
 
+  // ---- The effective restriction: from the people picked and the boxes together (fail closed)
+  function restriction() {
+    var known = knownLiving(), minor = $('minor').checked, living = known || $('living').checked;
+    var see = document.querySelector('input[name=see]:checked').value;
+    return { known: known, minor: minor, living: living, restricted: minor || living || see === 'keepers' };
+  }
   // ---- 4. Privacy: a child in it means caretakers only (fail closed)
   function syncPrivacy() {
     var minor = $('minor').checked, fam = document.querySelector('input[name=see][value=family]'), keep = document.querySelector('input[name=see][value=keepers]');
@@ -571,19 +610,23 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   $('living').addEventListener('change', syncPrivacy);
 
   // ---- Checking and the practice "send"
-  var ERR_Q = { file: 'q-det', story: 'q-det', wrong: 'q-det', mine: 'q-ok', name: 'q-me' };
-  function showErr(k, msg) { var e = $(k + '-err'); e.textContent = msg; e.hidden = false; $(ERR_Q[k] === 'q-ok' ? 'q-see' : ERR_Q[k]).classList.add('has-err'); }
+  var ERR_Q = { who: 'q-who', file: 'q-det', story: 'q-det', wrong: 'q-det', mine: 'q-ok', name: 'q-me' };
+  function showErr(k, msg) {
+    var e = $(k + '-err');
+    if (k === 'who') { $('who-err-t').textContent = msg; $('who-keep').textContent = 'Add “' + who.value.trim() + '”'; } else e.textContent = msg;
+    e.hidden = false; $(ERR_Q[k] === 'q-ok' ? 'q-see' : ERR_Q[k]).classList.add('has-err'); }
   function hideErr(k) { $(k + '-err').hidden = true; }
   function clearErrs() {
-    ['file', 'story', 'wrong', 'mine', 'name'].forEach(hideErr); $('fail').hidden = true;
+    ['who', 'file', 'story', 'wrong', 'mine', 'name'].forEach(hideErr); $('fail').hidden = true;
     Array.prototype.forEach.call(document.querySelectorAll('.has-err'), function (q) { q.classList.remove('has-err'); });
-    $('sumerr').hidden = true;
+    $('sumerr').hidden = true; $('fresh').hidden = true;
   }
-  var FOCUS = { file: 'pick', story: 'story', wrong: 'wrong', mine: 'mine', name: 'name' };
+  var FOCUS = { who: 'who-keep', file: 'pick', story: 'story', wrong: 'wrong', mine: 'mine', name: 'name' };
   $('f').addEventListener('submit', function (ev) {
     ev.preventDefault();
     clearErrs();
     var k = kind(), errs = [];
+    if (who.value.trim()) errs.push(['who', 'You typed “' + who.value.trim() + '” but didn’t add it. Add it as typed, or leave it out.']);
     if (k === 'photo' && !files.length) errs.push(['file', 'Choose a photo or document to share.']);
     if (k === 'memory' && !$('story').value.trim()) errs.push(['story', 'Write your memory in the box.']);
     if (k === 'fix' && !$('wrong').value.trim()) errs.push(['wrong', 'Say what looks wrong.']);
@@ -606,7 +649,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   function txt(id) { return $(id).value.trim(); }
   function showRecap(k, n) {
     var rows = [];
-    rows.push(['About', picked.length ? picked.map(function (it) { return it.name; }).join(', ') : 'Not sure yet']);
+    rows.push(['About', picked.length ? picked.map(label).join('\n') : 'Not sure yet']);
     rows.push(['What', { photo: 'A photo or document', memory: 'A memory', fix: 'A correction' }[k]]);
     if (k === 'memory') rows.push(['Memory', txt('story')]);
     if (k === 'fix') {
@@ -614,20 +657,27 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       if (txt('right')) rows.push(['Should say', txt('right')]);
       rows.push(['How you know', document.querySelector('input[name=how]:checked').value]);
     }
-    if (files.length) rows.push(['Files', files.map(function (it) { return it.file.name; }).join('\n')]);
+    if (DET[k].file && files.length) rows.push(['Files', files.map(function (it) { return it.file.name; }).join('\n')]);
     if (DET[k].when) { if (txt('when')) rows.push(['When', txt('when')]); if (txt('where')) rows.push(['Where', txt('where')]); }
     if (DET[k].note && txt('note')) rows.push(['Also', txt('note')]);
-    var see = document.querySelector('input[name=see]:checked').value;
-    rows.push(['Who can see it', see === 'family' ? 'Family members with access' : 'Only the caretakers, for now']);
+    var see = document.querySelector('input[name=see]:checked').value, r = restriction();
+    rows.push(['Reviewed first by', 'The archive’s authorized reviewers']);
+    rows.push(['After review', r.minor ? 'Only authorized reviewers, until a parent or guardian’s required permission is confirmed'
+      : r.living ? 'Only authorized reviewers, unless the living person agrees'
+      : see === 'keepers' ? 'Only authorized reviewers, for now'
+      : 'Family members with access, if it is added and the permissions for the people in it allow']);
     var flags = [];
-    if ($('living').checked) flags.push('Someone living is in it');
-    if ($('minor').checked) flags.push('A child under 18 is in it');
+    if (r.living) flags.push(r.known ? 'Someone living is in it (from the family tree)' : 'Someone living is in it');
+    if (r.minor) flags.push('A child under 18 is in it');
     if (flags.length) rows.push(['Privacy', flags.join('\n')]);
-    rows.push(['Your name', $('credit').checked ? 'Shown with it' : 'Not shown']);
+    rows.push(['Credit for sharing', $('credit').checked ? 'Your name, if it is added' : 'Not shown to the family. The reviewers still know who shared it.']);
     var dl = $('recap'); dl.textContent = '';
     rows.forEach(function (r) { dl.appendChild(el('dt', null, r[0])); dl.appendChild(el('dd', null, r[1])); });
-    if (LIVE) $('done-who').textContent = see === 'keepers' || $('minor').checked ? 'It will be reviewed privately.' : 'Once added, it shows with ' + (picked.length === 1 ? picked[0].name : 'the people it\u2019s about') + ' on the family site.' + ($('credit').checked ? ' Your name shows as the person who shared it.' : '');
-    else $('done-who').textContent = (see === 'keepers' ? 'Only the caretakers see it until you or they change that.' : 'Once added, it shows with ' + (picked.length === 1 ? picked[0].name : 'the people it’s about') + ' for family members who are signed in.') + ($('credit').checked ? ' Your name shows as the person who shared it.' : '');
+    if (LIVE) $('done-who').textContent = r.restricted ? 'It will be reviewed privately.' : 'Once added, it shows with ' + (picked.length === 1 ? picked[0].name : 'the people it\u2019s about') + ' on the family site.' + ($('credit').checked ? ' Your name shows as the person who shared it.' : '');
+    // Practice: the receipt says who could see it from the people and boxes together; a credit choice never widens it.
+    else $('done-who').textContent = r.minor ? 'Only authorized reviewers could see this for now. A parent or guardian’s required permission must be confirmed before wider sharing.'
+      : r.restricted ? 'Only authorized reviewers could see this for now.'
+      : 'Who can see it after review depends on the permissions for this item and the people in it.';
     if (LIVE) {
       $('done-t').textContent = n === 2 ? 'Thank you. Both arrived.' : n > 1 ? 'Thank you. All ' + n + ' arrived.' : 'Thank you. It arrived.';
       $('done-lede').textContent = 'Here is what you sent.';
@@ -635,7 +685,8 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       $('done-1').textContent = 'We’ll review what you sent before anything is added to the archive.';
       $('done-3').textContent = 'If there is a question, the email or phone you gave is the only way you will be contacted.';
     }
-    $('again').textContent = picked.length === 1 ? 'Share something else about ' + picked[0].name : 'Share something else';
+    $('again').textContent = picked.length === 1 ? 'Share something else about ' + picked[0].name : picked.length ? 'Share something else about the same ' + picked.length + ' people' : 'Share something else';
+    $('again-new').textContent = picked.length === 1 ? 'Choose someone else' : 'Start fresh';
     $('again-new').hidden = !picked.length;
     $('formwrap').hidden = true; $('done').hidden = false; window.scrollTo(0, 0); $('done').focus({ preventScroll: true });
   }
@@ -674,8 +725,8 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     var common = {
       who: whoText(), when: txt('when'), where: placePick && txt('where') === placePick[1] ? txt('where') + ' [Place: ' + placePick[0] + ']' : txt('where'),
       note: (txt('note') + '\n' + flags.join('\n')).trim(),
-      living: $('living').checked ? 'Yes' : '', name: txt('name'), contact: txt('contact'),
-      okToShow: see === 'family' && !$('minor').checked, website: $('website').value
+      living: restriction().living ? 'Yes' : '', name: txt('name'), contact: txt('contact'),
+      okToShow: !restriction().restricted, website: $('website').value
     };
     // After a partial send, the rest keep their place in the same set ("3 of 5"), so the rows can be matched up.
     if (!(batch.total && files.length === batch.total - batch.sent)) batch = { total: files.length, sent: 0 };
@@ -735,16 +786,29 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     $('liv-note2').textContent = 'It is kept private unless they agree, and they can ask for it to be taken down at any time.';
     $('minor-note').textContent = 'Because a child is in it, it stays private until a parent or guardian says yes.';
   }
-  $('again').addEventListener('click', function () {
-    ['story', 'wrong', 'right', 'when', 'where', 'note'].forEach(function (id) { $(id).value = ''; });
+  // Each contribution gets its own details. Only the people the button names are kept; the kind, evidence,
+  // files, privacy boxes, audience, permission and credit go back to how a new form starts.
+  function fresh(keepPeople) {
+    if (!keepPeople) picked = [];
+    ['story', 'wrong', 'right', 'when', 'where', 'note', 'who'].forEach(function (id) { $(id).value = ''; });
     files.forEach(function (it) { if (it.url) URL.revokeObjectURL(it.url); }); files = []; drawFiles(); placePick = null;
-    $('mine').checked = false;   // name and contact stay, so a second photo is quicker
+    var k1 = document.querySelector('input[name=kind][value=' + (DET[K0] && document.querySelector('input[name=kind][value=' + K0 + ']') ? K0 : 'photo') + ']'); if (k1) k1.checked = true;
+    document.querySelector('input[name=how][value="Not sure"]').checked = true;
+    document.querySelector('input[name=see][value=family]').checked = true;
+    $('minor').checked = false; $('mine').checked = false; $('credit').checked = $('credit').defaultChecked;
+    var lv = $('living'); lv.removeAttribute('data-auto'); lv.disabled = false; lv.checked = false;
+    drawChips(); syncKind(); syncPrivacy();   // a known-living person picked again locks the box again
+    var f = $('fresh');
+    f.textContent = picked.length ? 'New contribution about ' + picked.map(label).join(', ') + '. The other answers start fresh.' : 'New contribution. All the answers start fresh.';
+    f.hidden = false;
     $('done').hidden = true; $('formwrap').hidden = false; window.scrollTo(0, 0); $('who').focus({ preventScroll: true });
-  });
-  $('again-new').addEventListener('click', function () { picked = []; drawChips(); $('again').click(); });
+  }
+  $('again').addEventListener('click', function () { fresh(true); });
+  $('again-new').addEventListener('click', function () { fresh(false); });
 
   // share.html?kind=memory or ?kind=fix starts on that choice (links from Family Mysteries).
-  try { var k0 = new URLSearchParams(location.search).get('kind'); var r0 = DET[k0] && document.querySelector('input[name=kind][value=' + k0 + ']'); if (r0) r0.checked = true; } catch (e) {}
+  var K0 = '';
+  try { K0 = new URLSearchParams(location.search).get('kind') || ''; var r0 = DET[K0] && document.querySelector('input[name=kind][value=' + K0 + ']'); if (r0) r0.checked = true; } catch (e) {}
   syncKind(); syncPrivacy();
 })();
 </script>
