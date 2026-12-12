@@ -4907,12 +4907,22 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
     function ovLabels() {
       OV.labels.clearLayers();
       const placed = [];
+      // Labels stay inside the map (founder, 12 Dec 2026: "name falls off the page"): each label's width is measured, it goes on
+      // the side of its dot that has room, and if neither side has room it slides in from the edge.
+      const size = map.getSize(), M = 6;
+      const ctx = (ovLabels.c || (ovLabels.c = document.createElement('canvas'))).getContext('2d');
+      ctx.font = '600 15px Inter, system-ui, sans-serif';
+      const big = document.documentElement.classList.contains('ff-big') ? 1.2 : 1;
       (OV.heads || []).map((h) => ({ h, p: map.latLngToContainerPoint([h.lat, h.lng]) })).sort((a, b) => a.p.y - b.p.y).forEach(({ h, p }) => {
-        let dy = -30;
-        for (let guard = 0; guard < 12 && placed.some((q) => Math.abs(q.x - p.x) < 190 && Math.abs(q.y - (p.y + dy)) < 22); guard++) dy += 23;
-        placed.push({ x: p.x, y: p.y + dy });
-        const left = p.x > map.getSize().x - 170;
-        const html = `<span style="display:inline-block;transform:translate(${left ? 'calc(-100% - 11px)' : '11px'},${dy}px);white-space:nowrap;font:600 11.5px Inter,system-ui,sans-serif;color:#fff;background:${BRANCH_META[h.c.b].color};padding:4px 9px;border:1.5px solid #fff;border-radius:999px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)">${ovName(h.c.b)} &middot; ${escAttr(ovShort(h.e.loc))}</span>`;
+        const text = `${ovName(h.c.b)} \u00b7 ${ovShort(h.e.loc)}`;
+        const w = Math.ceil(ctx.measureText(text).width * big) + 21;   // 9 px padding and 1.5 px border each side
+        let x = p.x + 11;                                            // right of the dot
+        if (x + w > size.x - M) x = p.x - 11 - w;                    // no room: left of the dot
+        if (x < M) x = Math.max(M, Math.min(size.x - M - w, p.x - w / 2));   // no room either side: as close to the dot as fits
+        let dy = p.y - 30 < M ? 12 : -30;                            // near the top edge: below the dot
+        for (let guard = 0; guard < 12 && placed.some((q) => x < q.x2 + 8 && x + w > q.x - 8 && Math.abs(q.y - (p.y + dy)) < 22); guard++) dy += 23;
+        placed.push({ x, x2: x + w, y: p.y + dy });
+        const html = `<span style="display:inline-block;transform:translate(${Math.round(x - p.x)}px,${dy}px);white-space:nowrap;font:600 11.5px Inter,system-ui,sans-serif;color:#fff;background:${BRANCH_META[h.c.b].color};padding:4px 9px;border:1.5px solid #fff;border-radius:999px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)">${ovName(h.c.b)} &middot; ${escAttr(ovShort(h.e.loc))}</span>`;
         L.marker([h.lat, h.lng], { icon: L.divIcon({ className: '', html, iconSize: [0, 0] }), zIndexOffset: 600 }).on('click', () => ovOpenBranch(h.c.b)).on('keypress', (e) => { const k = e.originalEvent && e.originalEvent.key; if (k === 'Enter' || k === ' ') ovOpenBranch(h.c.b); }).addTo(OV.labels);   // a11y B6: Enter opens the branch from the marker itself
       });
     }
