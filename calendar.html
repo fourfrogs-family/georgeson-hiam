@@ -328,6 +328,7 @@ html body:not(#ff-r4):not(.ff-r4) .monthhead > div { flex-wrap: wrap; row-gap: 6
   html.ff-big body:not(#ff-r4):not(.ff-r4) .dow::first-letter { font-size: 15px; }
 }
 </style>
+<script src="family-lines-data.js?v=2a357812"></script><script src="family-lines.js?v=2a357812"></script>
 </head>
 <body>
 <header class="top">
@@ -390,9 +391,10 @@ const iconFor = (t) => ICON[t] || ICON[ICON_FOR[t]] || '';
 const MN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const now = new Date();
 const state = { y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate(), sel: new Set() };
+if (window.FFLines) { const sb = FFLines.branches().filter((k) => BR[k]); if (sb.length) state.sel = new Set(sb); }   // the branches last picked on any page
 { const q = /[?&]d=(\d{1,2})-(\d{1,2})/.exec(location.search); if (q && +q[1] >= 1 && +q[1] <= 12 && +q[2] >= 1 && +q[2] <= 31) { state.m = +q[1]; state.d = +q[2]; } }
 const esc = (t) => String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
-const shown = (e) => !state.sel.size || state.sel.has(e.b) || !e.b;
+const shown = (e) => (!state.sel.size || state.sel.has(e.b) || !e.b) && (!window.FFLines || FFLines.keep((e.p || []).map((x) => x[1]), e.b));   // Family lines row (12 Dec 2026)
 const onDay = (m, d) => EVENTS.filter((e) => e.m === m && e.d === d && shown(e));
 function renderPills() {
   const all = !state.sel.size;
@@ -554,6 +556,15 @@ document.getElementById('prev').addEventListener('click', () => { if (state.m ==
 document.getElementById('next').addEventListener('click', () => { if (state.m === 12) { state.m = 1; state.y++; } else state.m++; state.d = 1; render(); });
 document.getElementById('today').addEventListener('click', () => { state.y = now.getFullYear(); state.m = now.getMonth() + 1; state.d = now.getDate(); render(); });
 render();
+</script>
+<script id="fl-calendar">
+// Family lines (12 Dec 2026): the same row as the StoryMap, after Day by day / Year by year
+if (window.FFLines) {
+  const _render = render;
+  render = function () { _render(); FFLines.sync(state.sel.size ? [...state.sel] : []); };
+  FFLines.mount({ after: document.querySelector('.bar > .seg'), branches: () => (state.sel.size ? [...state.sel] : Object.keys(BR)), onChange: () => _render() });
+  _render();
+}
 </script>
 </body>
 </html>
