@@ -297,6 +297,20 @@ if os.path.exists(os.path.join(ROOT, S2)) and J:
         s = one(s, '</body>', blk + '\n</body>', '</body>')
     wr(S2, s)
 
+# ---------- 7: Places opens on every place (Halley, 13 Dec 2026 2:29 pm: "wouldn't it simply drop the migration lines
+# and pull up the dots with the numbers on a larger map view?"). Replaces the 4 Dec "five busiest places" opening. ----------
+if os.path.exists(os.path.join(ROOT, S2)):
+    s = rd(S2)
+    OLD = re.compile(r"      // the map opens close on the five busiest places \(Halley, 4 Dec 2026\);[^\n]*\n"
+                     r"      map\.fitBounds\(L\.latLngBounds\(PH\.slice\(0, TOP\)\.map\(\(p\) => \[p\.lat, p\.lng\]\)\), \{ padding: \[34, 34\] \}\);\n")
+    NEW = ("      // Places opens on every place, the same wide view as the journeys (Halley, 13 Dec 2026; was the five busiest, 4 Dec)\n"
+           "      map.fitBounds(L.latLngBounds(PH.map((p) => [p.lat, p.lng])), { padding: [34, 34], maxZoom: 7 });\n")
+    if NEW not in s:
+        s, n = OLD.subn(lambda _: NEW, s)
+        if n != 1:
+            raise SystemExit('finds_nav: Places opening line not found')
+        wr(S2, s)
+
 print('journey pages:', journey_pages)
 print('big journeys:', [j['title'] for j in J])
 print(('would change: ' if CHECK else 'changed: ') + (', '.join(changed) or 'nothing'))
