@@ -11,7 +11,7 @@ Same tool in every archive. It reads:
   tools/graveyards.json - the hand-kept rows: person, place, the words visitors read (short and plain);
   wheel.html            - ANCESTORS (each person must be shown there as died, not private) and PLACES;
   across.html           - the page it starts from, so the header, branch pills, family lines and engine match.
-It writes graveyards.html, and adds a "Graveyards" tab to the Discoveries page row in discoveries.html.
+It writes graveyards.html. Its card sits in the Migrations and maps chooser (tools/discoveries_tabs.py puts it there).
 
 Places come only from the Wheel's PLACES or from a row's own "at" (copied from the master sheet's Places tab,
 where places are set from evidence). Never a geocoder (place-integrity rule, 12 Dec 2026).
@@ -24,7 +24,6 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TAB = '<a href="graveyards.html" class="site-tab">Graveyards</a>'
 
 
 def e(t):
@@ -123,10 +122,9 @@ def build_page(tpl, cfg, data_tag, row):
     s = re.sub(r'(<meta (?:property|name)="(?:description|og:description|twitter:description)" content=")[^"]*"',
                lambda m: m.group(1) + e(cfg['sub']) + '"', s)
     # the Discoveries page row: discoveries.html's own row, with Graveyards as the current page
-    s2 = re.sub(r'(<span class="dseg" id="switch"[^>]*>).*?(</span></div>)', lambda m: m.group(1) + row + m.group(2), s, count=1, flags=re.S)
-    if s2 == s:
+    s, n = re.subn(r'(<span class="dseg" id="switch"[^>]*>).*?(</span></div>)', lambda m: m.group(1) + row + m.group(2), s, count=1, flags=re.S)
+    if not n:
         sys.exit('no #switch row in across.html')
-    s = s2
     # the ship drawings are not used here
     s = re.sub(r'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>.*?</defs></svg>\n', '', s, count=1, flags=re.S)
     cm = re.search(r'    <div class="j-ctl" role="group" aria-label="Map controls">.*?\n</div>', s, re.S)
@@ -184,19 +182,12 @@ def main():
         json.dumps(data, ensure_ascii=False, separators=(',', ':')) + ';\n'
     import hashlib
     tag = hashlib.sha1(js.encode()).hexdigest()[:8]
-    disc = (ROOT / 'discoveries.html').read_text(encoding='utf-8')
-    rowm = re.search(r'<span class="dseg" id="switch"[^>]*>(.*?)</span></div>', disc, re.S)
-    if not rowm:
-        sys.exit('no #switch row in discoveries.html')
-    row = rowm.group(1)
-    if 'graveyards.html' not in row:
-        newrow = row.rstrip('\n') + '\n  ' + TAB + '\n'
-        disc = disc.replace(row, newrow, 1)
-        row = newrow
-    cur = re.sub(r' data-view="[^"]*"', '', row).replace('class="site-tab is-current" aria-current="page"', 'class="site-tab"')
-    cur = cur.replace(TAB, '<a href="graveyards.html" class="site-tab is-current" aria-current="page">Graveyards</a>')
+    # the Discoveries row comes from tools/discoveries_tabs.py: Graveyards sits under Migrations and maps (13 Dec 2026)
+    sys.path.insert(0, str(ROOT / 'tools'))
+    from discoveries_tabs import row
+    cur = row('migrations')
     page = build_page(tpl, cfg, tag, cur)
-    outs = {'graveyards-data.js': js, 'graveyards.html': page, 'discoveries.html': disc}
+    outs = {'graveyards-data.js': js, 'graveyards.html': page}
     changed = [f for f, v in outs.items() if not (ROOT / f).exists() or (ROOT / f).read_text(encoding='utf-8') != v]
     if check:
         print('would change: ' + ', '.join(changed) if changed else 'up to date')

@@ -128,7 +128,7 @@ def chooser(disc, cfg):
         sec2 = sec[:k].rstrip() + '\n    ' + block + '\n  ' + sec[k:]
     disc = disc[:i] + sec2 + disc[j:]
     # the landing card's line names every map
-    disc = re.sub(r'(<a class="card" href="discoveries\.html\?view=migrations" data-view="migrations">.*?<h2>Migrations</h2>\s*<p>)[^<]*(</p>)',
+    disc = re.sub(r'(<a class="card" href="discoveries\.html\?view=migrations" data-view="migrations">.*?<h2>Migrations(?: and maps)?</h2>\s*<p>)[^<]*(</p>)',
                   lambda m: m.group(1) + e(cfg['landing']) + m.group(2), disc, count=1, flags=re.S)
     return disc
 
