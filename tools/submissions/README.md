@@ -89,6 +89,12 @@ Bigger text / Less motion settings and the kind of browser (for example "Safari 
 sees that list before they send. Feedback has its own limit (100 a day), so it never uses up the day for
 photos, dates or new relatives.
 
-This needs version 5 of `Code.gs`: paste it in, then Deploy > Manage deployments > edit > Version: New
-version (the address stays the same). Until then the button opens the visitor's email with the note
-written out, addressed to ribbit@fourfrogs.family.
+Visitors can add up to 3 screenshots or photos. The page redraws each one as a JPEG no longer than 1600 px,
+which drops camera details and GPS location, and the script saves them in a "Feedback pictures" folder
+inside the submissions folder (private to the script owner), with links in the row's "Pictures" column and
+in the email. A picture over 5 MB or that isn't a real JPEG/PNG is skipped; the note is still saved.
+
+This needs version 6 of `Code.gs` (version 5 had no pictures): paste it in, then Deploy > Manage
+deployments > edit > Version: New version (the address stays the same). Until then the button opens the
+visitor's email with the note written out, addressed to ribbit@fourfrogs.family, and asks them to attach
+any pictures there.

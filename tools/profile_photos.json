@@ -88,26 +88,26 @@
   "P140": {
    "src": "img-pgcdxukk3z.jpg",
    "box": [
-    0.45,
+    0.53,
     0.28,
     1,
     0.78
    ],
    "alt": "Lars Georgson",
    "note": "Crop from the studio couple portrait (Lars right).",
-   "crop": "img-h8f91vm6zs.jpg"
+   "crop": "img-83g8vtnbx2.jpg"
   },
   "P141": {
    "src": "img-pgcdxukk3z.jpg",
    "box": [
     0,
     0.3,
-    0.47,
+    0.44,
     0.78
    ],
    "alt": "Kirsten (Kate) Georgson",
    "note": "Crop from the studio couple portrait (Kate left); Pasadena solo is full-figure with a small face.",
-   "crop": "img-fwi3lnmu0z.jpg"
+   "crop": "img-gmg7h8xc40.jpg"
   }
  },
  "groups": [
