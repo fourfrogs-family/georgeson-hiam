@@ -10,7 +10,8 @@ the town, then its state (U.S.) or its country or region (elsewhere). Display on
 the record's own spelling.
 
 What it does, idempotently:
-  1. every page that uses the shared engine loads place-names.js in its <head>, before the page's own scripts;
+  1. every page that uses the shared engine loads place-names.js in its <head>, before the page's own scripts
+     (a copy lower in the page is moved up);
   2. a page that loads discoveries-data.js tidies it right after (FFPlace.tidyData: crossings, moves, story places);
   3. Wheel facts (Born, Died, Burial) and the Wheel's life-map places use FFPlace.full; Graveyards titles too;
      the Wheel's notes use FFPlace.prose (place words inside sentences); source lines stay as the record has them;
@@ -62,8 +63,13 @@ for p in sorted(repo.glob('*.html')) + sorted(repo.glob('whole-family.js')):
     if not m and p.suffix == '.html':
         continue
     ver = m.group(1) if m else ''
-    if p.suffix == '.html' and 'place-names.js' not in t and '</head>' in t:
-        t = t.replace('</head>', f'<script src="/assets/engine/{ver}/place-names.js"></script>\n</head>', 1)
+    if p.suffix == '.html' and '</head>' in t:
+        # it must load in the head, before the page's own scripts use it; a copy lower down is moved up
+        tag = re.compile(r'[ \t]*<script src="/assets/engine/v[0-9.]+/place-names\.js"></script>\n?')
+        head, _, body = t.partition('</head>')
+        if not tag.search(head):
+            body = tag.sub('', body)
+            t = head + f'<script src="/assets/engine/{ver}/place-names.js"></script>\n</head>' + body
     t = DATA_TAG.sub(r'\1\n<script>if (window.FFPlace) FFPlace.tidyData();</script>', t)
     for a, b in PATCHES:
         if a in t and b not in t:
