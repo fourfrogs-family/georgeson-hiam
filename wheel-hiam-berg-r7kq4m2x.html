@@ -246,9 +246,9 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
 </style>
 <script>try{if(localStorage.getItem("ff-bigger-text")==="1")document.documentElement.classList.add("ff-big")}catch(e){}</script>
 <style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
-<link rel="stylesheet" href="brand.css?v=20261212fam2" />
-<script src="brand.js?v=20261212fam2" defer></script>
-<script src="/assets/engine/v1.5.1/ff-footer.js" data-variant="archive" defer></script>
+<link rel="stylesheet" href="brand.css?v=20261213hdr" />
+<script src="brand.js?v=20261213hdr" defer></script>
+<script src="/assets/engine/v1.5.0/ff-footer.js" data-variant="archive" defer></script>
 <style id="pills-1024-css">
   /* 900-1199 px: pills on the second row, level with the Calendar's (owner, 3 Dec 2026) */
   @media (min-width:900px) and (max-width:1151px) {
@@ -1223,10 +1223,36 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       svgEl.addEventListener('pointercancel', stop);
     }
 
-    function fitChartToViewport(animate = true) {
+    // HDR-13DEC (Halley, 13 Dec 2026): the wheel stays put. On a wide screen (1200 px and up) the person's card takes a column
+    // on the right, so the wheel is always sized to fit beside it: opening or closing a card only slides the wheel sideways,
+    // it never grows, shrinks or moves up or down. Under 1200 px (phones and tablets) the card slides over the wheel,
+    // so nothing moves and the wheel keeps its full size (06 F-hdr-a).
+    function wheelFitBox() {
       const container = document.getElementById('chart-container');
+      const panel = document.getElementById('dossier-panel');
       const w = container.clientWidth || 800;
       const h = container.clientHeight || 600;
+      const beside = !!panel && getComputedStyle(panel).position !== 'absolute' && window.matchMedia('(min-width: 640px)').matches;
+      if (!beside) return { w, h, cx: w / 2 };
+      const open = !panel.classList.contains('dossier-closed');
+      const cardW = open ? panel.offsetWidth : (window.matchMedia('(min-width: 1024px)').matches ? 420 : 390);
+      const full = open ? w + cardW : w;
+      return { w: Math.max(240, full - cardW), h, cx: open ? w / 2 : full / 2 };
+    }
+    // HDR-13DEC: if the space for the wheel changes height after it is drawn (the shared footer and header finish
+    // loading after the wheel), fit again at once, so the wheel settles where it will stay instead of jumping later.
+    let wheelBoxH = 0;
+    function watchWheelHeight() {
+      const c = document.getElementById('chart-container');
+      if (!c || !window.ResizeObserver || c.dataset.ffWatch) return;
+      c.dataset.ffWatch = '1'; wheelBoxH = c.clientHeight;
+      new ResizeObserver(() => { if (c.clientHeight !== wheelBoxH) { wheelBoxH = c.clientHeight; fitChartToViewport(false); } }).observe(c);
+    }
+    function fitChartToViewport(animate = true) {
+      watchWheelHeight();
+      const box = wheelFitBox();
+      const w = box.w;
+      const h = box.h;
       const outerR = 460;
 
       let scale, tx, ty;
@@ -1235,14 +1261,14 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         const availW = w - 48;
         const availH = h - 56;
         scale = Math.min(availW / (outerR * 2.02), availH / (outerR * 1.32), 1.15);
-        tx = w / 2;
+        tx = box.cx;
         // Center vertically with slight upward bias since arch extends 15° below center
         ty = (h / 2) + (outerR * 0.34 * scale);
       } else {
         const availW = w - 48;
         const availH = h - 48;
         scale = Math.min(availW / (outerR * 2.08), availH / (outerR * 2.08), 1.05);
-        tx = w / 2;
+        tx = box.cx;
         ty = h / 2;
       }
 
@@ -1259,7 +1285,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     // the fitted size (the same sum as fitChartToViewport); a11yPhone() is true on a phone-width chart.
     function a11yPhone() { const c = document.getElementById('chart-container'); return ((c && c.clientWidth) || 800) < 640; }
     function a11yFitScale() {
-      const c = document.getElementById('chart-container'), w = (c && c.clientWidth) || 800, h = (c && c.clientHeight) || 600, R = 460;
+      const b = wheelFitBox(), w = b.w, h = b.h, R = 460;   // HDR-13DEC: the same box as fitChartToViewport
       return state.geometry === '210' ? Math.min((w - 48) / (R * 2.02), (h - 56) / (R * 1.32), 1.15)
                                       : Math.min((w - 48) / (R * 2.08), (h - 48) / (R * 2.08), 1.05);
     }
@@ -1522,8 +1548,8 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
             .attr('dominant-baseline', 'central')
             .attr('fill', textColor)
             .attr('font-size', `${fontPx}px`)
-            .attr('font-weight', d.gen === 3 ? '600' : '500')
-            .attr('font-family', d.gen === 3 ? '"Playfair Display", Georgia, serif' : 'Inter, sans-serif')
+            .attr('font-weight', '500')
+            .attr('font-family', 'Inter, sans-serif')   // HDR-13DEC: every ring in the same type (Halley, 13 Dec)
             .append('textPath')
               .attr('href', `#${nameId}`)
               .attr('startOffset', '50%')
