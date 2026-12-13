@@ -2641,7 +2641,7 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
   function cname(n) { return CSHORT[n] || n; }
   // Dark lettering on a light colour, where white would fall below 4.5:1 (06 N-7)
   function inkOn(hex) { hex = String(hex || '#000'); var v0 = /^var\((--[^)]+)\)$/.exec(hex); if (v0) hex = getComputedStyle(document.documentElement).getPropertyValue(v0[1]).trim() || '#000';
-    var h = hex.replace('#', ''); L = [0, 2, 4].map(function (i) { var v = parseInt(h.substr(i, 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    var h = hex.replace('#', ''), L = [0, 2, 4].map(function (i) { var v = parseInt(h.substr(i, 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
     return 1.05 / (0.2126 * L[0] + 0.7152 * L[1] + 0.0722 * L[2] + 0.05) < 4.5 ? '#1E2421' : '#fff'; }
   function oneCountryBar(P, colours, withText) {
     var c = countryCounts(P), L = Object.keys(c).sort(function (a, b) { return c[b] - c[a] || a.localeCompare(b); }), tot = L.reduce(function (t, n) { return t + c[n]; }, 0);
