@@ -145,3 +145,46 @@
   window.addEventListener("load", watch);
 })();
 /* /N22-SHOWING */
+
+/* HDR-13DEC (Halley, 13 Dec 2026, pick A): a My account button in every archive header, beside the menu. It opens the
+   nine account sections from the site map. Tester sign-in and Preferences work today; the rest say Coming until they
+   are built. tools/header_wheel_13dec.py, same in all three archives. */
+(function () {
+  var SECTIONS = [
+    ["Sign-in and security"], ["My privacy"], ["Preferences", "settings"], ["Helping and helpers"], ["Spaces and roles"],
+    ["Plan and billing"], ["Download everything"], ["Legacy and continuity"], ["Close account"]
+  ];
+  var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c1.6-3.6 4.6-5.5 8-5.5s6.4 1.9 8 5.5"/></svg>';
+  function add() {
+    var nav = document.querySelector("header nav.site-nav, .sitebar nav.site-nav");
+    if (!nav || document.querySelector(".ff-acct")) return;
+    var wrap = document.createElement("div"); wrap.className = "ff-acct-w";
+    var b = document.createElement("button"); b.type = "button"; b.className = "ff-acct";
+    b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-controls", "ff-acct-menu"); b.setAttribute("aria-label", "My account");
+    b.innerHTML = ICON + '<span class="w">Account</span>';
+    var m = document.createElement("div"); m.className = "ff-acct-menu"; m.id = "ff-acct-menu"; m.hidden = true;
+    var rows = SECTIONS.map(function (s) {
+      if (s[1] === "settings") return '<li><button type="button" class="ffcf-set">' + s[0] + "</button></li>";
+      return '<li><span class="ff-acct-soon">' + s[0] + " <em>Coming</em></span></li>";
+    }).join("");
+    m.innerHTML = '<h2>My account</h2><ul><li><a href="/sandbox-preview/">Tester sign-in</a></li></ul>' +
+      '<div class="ff-acct-sep" role="presentation"></div><ul aria-label="Account sections">' + rows + "</ul>";
+    wrap.appendChild(b); wrap.appendChild(m);
+    nav.insertAdjacentElement("afterend", wrap);
+    // the archive home page: its phone row of branch links goes above Home, where every other page has its branch names
+    var famP = document.querySelector(".fam-phone"), bar = document.querySelector(".sitebar");
+    if (famP && bar && famP.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_PRECEDING) bar.insertAdjacentElement("beforebegin", famP);
+    // the phone layout puts it beside Bigger text; on a computer it follows the menu (brand.css HDR-13DEC)
+    function show(on) {
+      m.hidden = !on; b.setAttribute("aria-expanded", String(on));
+      if (on) { var f = m.querySelector("a, button"); if (f) f.focus(); }
+    }
+    b.addEventListener("click", function () { show(m.hidden); });
+    m.addEventListener("click", function (e) { if (e.target.closest("a, button")) show(false); });
+    document.addEventListener("click", function (e) { if (!m.hidden && !wrap.contains(e.target)) show(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !m.hidden) { show(false); b.focus(); } });
+    wrap.addEventListener("focusout", function (e) { if (!m.hidden && e.relatedTarget && !wrap.contains(e.relatedTarget)) show(false); });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", add); else add();
+})();
+/* /HDR-13DEC */

@@ -1,0 +1,263 @@
+#!/usr/bin/env python3
+"""Header and Wheel stay put (Halley, 13 Dec 2026, 12:27 pm PT). Same file in all three archives; safe to rerun.
+
+  python3 tools/header_wheel_13dec.py          # apply
+  python3 tools/header_wheel_13dec.py --check  # exit 1 if anything is not applied
+
+What it does:
+  1. Wheel: the grandparents' ring uses the same type as every other ring (it was Playfair Display).
+  2. Wheel: one size whether or not a person's card is open. It is sized to fit beside the card, so opening a card
+     only slides it sideways; it never grows, shrinks or moves up or down.
+  3. brand.css block HDR-13DEC: one header on every page (the same rows and spots for Home, Bigger text, the menu,
+     My account and the branch names), the branch row's height kept before the pills are drawn (no jump while the
+     page loads), Discoveries' own tabs under the branch names, and one spot for search.
+  4. brand.js block HDR-13DEC: the My account button and its list of the nine account sections (Halley's pick A).
+  5. Every page's brand.css / brand.js tag moves to ?v=20261213hdr so browsers fetch the new files.
+"""
+import pathlib, re, sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+TAG = "20261213hdr"
+CHECK = "--check" in sys.argv
+problems = []
+
+# ---------------------------------------------------------------- 1 + 2: wheel pages
+FONT_OLD = """            .attr('font-weight', d.gen === 3 ? '600' : '500')
+            .attr('font-family', d.gen === 3 ? '"Playfair Display", Georgia, serif' : 'Inter, sans-serif')"""
+FONT_NEW = """            .attr('font-weight', '500')
+            .attr('font-family', 'Inter, sans-serif')   // HDR-13DEC: every ring in the same type (Halley, 13 Dec)"""
+
+FIT_OLD = """    function fitChartToViewport(animate = true) {
+      const container = document.getElementById('chart-container');
+      const w = container.clientWidth || 800;
+      const h = container.clientHeight || 600;
+      const outerR = 460;
+"""
+FIT_NEW = """    // HDR-13DEC (Halley, 13 Dec 2026): the wheel stays put. On a computer the person's card takes a column on the
+    // right, so the wheel is always sized to fit beside it: opening or closing a card only slides the wheel sideways,
+    // it never grows, shrinks or moves up or down. On a phone the card slides over the wheel, so nothing moves.
+    function wheelFitBox() {
+      const container = document.getElementById('chart-container');
+      const panel = document.getElementById('dossier-panel');
+      const w = container.clientWidth || 800;
+      const h = container.clientHeight || 600;
+      const beside = !!panel && getComputedStyle(panel).position !== 'absolute' && window.matchMedia('(min-width: 640px)').matches;
+      if (!beside) return { w, h, cx: w / 2 };
+      const open = !panel.classList.contains('dossier-closed');
+      const cardW = open ? panel.offsetWidth : (window.matchMedia('(min-width: 1024px)').matches ? 420 : 390);
+      const full = open ? w + cardW : w;
+      return { w: Math.max(240, full - cardW), h, cx: open ? w / 2 : full / 2 };
+    }
+    function fitChartToViewport(animate = true) {
+      const box = wheelFitBox();
+      const w = box.w;
+      const h = box.h;
+      const outerR = 460;
+"""
+FIT_TX_OLD = "        tx = w / 2;\n"
+FIT_TX_NEW = "        tx = box.cx;\n"
+A11Y_OLD = """      const c = document.getElementById('chart-container'), w = (c && c.clientWidth) || 800, h = (c && c.clientHeight) || 600, R = 460;"""
+A11Y_NEW = """      const b = wheelFitBox(), w = b.w, h = b.h, R = 460;   // HDR-13DEC: the same box as fitChartToViewport"""
+
+
+def wheel_page(path):
+    s = path.read_text(encoding="utf-8")
+    if "id=\"fan-svg\"" not in s:
+        return
+    t = s
+    if FONT_OLD in t:
+        t = t.replace(FONT_OLD, FONT_NEW)
+    elif FONT_NEW not in t and "d.gen === 3 ? '\"Playfair Display\"" in t:
+        problems.append(f"{path.name}: grandparent font line not in the expected form")
+    if FIT_OLD in t:
+        a = t.index(FIT_OLD)
+        b = t.index("const t = d3.zoomIdentity.translate(tx, ty).scale(scale);", a)
+        body = t[a:b].replace(FIT_OLD, FIT_NEW).replace(FIT_TX_OLD, FIT_TX_NEW)
+        t = t[:a] + body + t[b:]
+    elif "function wheelFitBox()" not in t:
+        problems.append(f"{path.name}: fitChartToViewport not in the expected form")
+    if A11Y_OLD in t:
+        t = t.replace(A11Y_OLD, A11Y_NEW)
+    if t != s:
+        if CHECK:
+            problems.append(f"{path.name}: wheel changes not applied")
+        else:
+            path.write_text(t, encoding="utf-8")
+
+
+# ---------------------------------------------------------------- 3 + 4: shared blocks
+CSS_BLOCK = r"""/* HDR-13DEC (Halley, 13 Dec 2026, 12:27 pm PT: "the menu is jumping around. we need it as consistent as possible across
+   all pages"). tools/header_wheel_13dec.py, same in all three archives. One header on every page:
+   computer: Home, Bigger text | branch names | the menu, My account. Phone: the branch names; Home, Bigger text,
+   My account; the menu; then anything that belongs to the page (Discoveries' own tabs). The phone order follows the
+   founder's 7 Dec call for scrolling pages (the branch names scroll away, Home and the menu stay on screen) and now
+   holds on the Wheel, StoryMap and the archive home page too. Search: one spot on every page. */
+/* the branch row keeps its height before the pills are drawn, so nothing below it jumps while the page loads */
+html body header:has(nav.site-nav) :is(#pills, #branch-pills, [aria-label="Grandparent Branches"]) { min-height: 44px; }
+/* the same dot in every pill, so the names wrap the same way on every page */
+html body #branch-pills > button > span:first-child:not(:last-child), html body :is(.fam, .fam-phone) a i { width: 9px !important; height: 9px !important; flex: none; }
+/* My account */
+html body .ff-acct-w { position: relative; flex: none; }
+html body .ff-acct { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 44px; min-width: 44px;
+  padding: 0 12px; border-radius: 999px; border: 1px solid #e4dccf; background: #fff; color: #2a1a2c; cursor: pointer;
+  font: 500 15px/1 Inter, system-ui, sans-serif; box-sizing: border-box; }
+html body .ff-acct svg { width: 18px; height: 18px; flex: none; }
+html body .ff-acct[aria-expanded="true"] { background: #351F38; border-color: #351F38; color: #fff; }
+html body .ff-acct-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 60; width: 264px; max-width: calc(100vw - 16px);
+  background: #fff; border: 1px solid #e4dccf; border-radius: 12px; box-shadow: 0 10px 28px rgba(42,26,44,.16); padding: 6px; box-sizing: border-box;
+  font: 400 15px/1.3 Inter, system-ui, sans-serif; color: #2a1a2c; text-align: left; }
+html body .ff-acct-menu[hidden] { display: none; }
+html body .ff-acct-menu h2 { margin: 6px 10px 4px; font: 600 13px/1.2 Inter, system-ui, sans-serif; color: #4a4250; }
+html body .ff-acct-menu ul { list-style: none; margin: 0; padding: 0; }
+html body .ff-acct-menu :is(a, button, .ff-acct-soon) { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+  min-height: 44px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left;
+  text-decoration: none; box-sizing: border-box; cursor: pointer; }
+html body .ff-acct-menu :is(a, button):hover { background: #f3efe6; }
+html body .ff-acct-menu .ff-acct-soon { cursor: default; color: #4a4250; }
+html body .ff-acct-menu .ff-acct-soon em { font: 500 13px/1 Inter, system-ui, sans-serif; font-style: normal; color: #4a4250;
+  background: #f3efe6; border-radius: 999px; padding: 4px 8px; }
+html body .ff-acct-menu .ff-acct-sep { height: 1px; background: #e4dccf; margin: 4px 6px; }
+@media (min-width: 900px) {
+  html body :is(header, .sitebar) .ff-acct-w { order: 4; }
+}
+/* the archive home page on a computer: its branch links sit in the header (never in a separate row under it) */
+@media (min-width: 900px) {
+  html body .fam.fam-phone { display: none !important; }
+  html body .sitebar > .fam:not(.fam-phone) { display: flex !important; flex-wrap: wrap !important; gap: 6px !important; }
+  html body .sitebar { height: auto !important; min-height: 60px !important; }
+}
+/* the archive home page on a computer: the branch links take the second row under Home, as the pills do on every page */
+@media (min-width: 900px) and (max-width: 1359px) {
+  html body .sitebar > .fam { order: 5 !important; flex: 0 0 calc(100% + 239px) !important; margin-left: -239px !important; flex-wrap: wrap; }
+}
+@media (max-width: 1099px) { html body .ff-acct { padding: 0; width: 44px; } html body .ff-acct .w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+@media (max-width: 899px) {
+  /* the Wheel's header has two wrapper boxes the other pages don't: they step aside, so its rows land where every page's do */
+  html body header:has(nav.site-nav) > div:has(nav.site-nav), html body header > div > div:has(> nav.site-nav) { display: contents !important; }
+  html body header:has(nav.site-nav) { display: flex !important; flex-wrap: wrap !important; align-items: center !important; }
+  html body header:has(nav.site-nav) > div > div:has(> #branch-emblem) { display: none !important; }
+  html body :is(header, .sitebar) .site-home { order: -6 !important; }
+  html body :is(header, .sitebar) .ff-textsize { order: -5 !important; margin-left: auto !important; }
+  html body :is(header, .sitebar) .ff-acct-w { order: -4 !important; }
+  html body :is(header, .sitebar) nav.site-nav { order: -2 !important; flex: 0 0 100% !important; }
+  /* the archive home page: the same rows, and its branch links in the same spot as the pills */
+  html body .sitebar { display: flex !important; flex-wrap: wrap !important; align-items: center !important; justify-content: flex-start !important;
+    height: auto !important; padding: 8px 16px !important; row-gap: 8px !important; column-gap: 8px !important; }
+  html body .sitebar .site-home { margin: 0 !important; }
+  html body .fam-phone { display: flex !important; flex-wrap: wrap !important; justify-content: flex-start !important; gap: 6px !important;
+    overflow: visible !important; padding: 8px 16px 0 !important; margin: 0 !important; min-height: 94px; align-content: flex-start; box-sizing: content-box; }
+  html body .fam.fam-phone { padding-top: 8px !important; padding-bottom: 0 !important; border-bottom: 0 !important; }
+  html body .sitebar { border-bottom: 1px solid #e4dccf !important; }
+  html body .fam-phone a { flex: 1 1 auto !important; justify-content: center; padding: 0 10px !important; font-size: 15px !important; }
+  html body .fam-phone .pl-long { display: none !important; }
+  html body header:has(nav.site-nav) :is(#pills, #branch-pills, [aria-label="Grandparent Branches"]) { min-height: 94px; align-content: flex-start; order: -8 !important; }
+  html body > header.top.top > .lead, html body > header.top.ffsh > .lead { order: -8 !important; }
+  /* Discoveries' own tabs come after the branch names, so the names sit in the same spot on every page
+     (Halley 13 Dec; was before them, owner 3 Dec C4) */
+  html body > header.top.top > #disc-sub, html body > header.top.ffsh > #disc-sub { order: 6 !important; }
+}
+@media (max-width: 380px) { /* after the phone block, so it wins */ html body .sitebar { padding-left: 8px !important; padding-right: 8px !important; } html body .fam-phone { padding-left: 8px !important; padding-right: 8px !important; } }
+/* Search: one spot on every page that has it (Family tree, Timeline, Places). Computer: the right end of the first row
+   under the header. Phone: the first row under the header, full width. */
+html body :is(#wh-bar, #tl-bar, .plbar) { position: relative; }
+html body :is(#wh-bar .tlb-row > .relative:has(#search-input), #tl-search-box, #pl-sbox) {
+  box-sizing: border-box !important; height: 44px !important; margin: 0 !important; }
+html body #wh-bar .tlb-row > .relative:has(#search-input) > div:first-child { width: 100% !important; max-width: none !important; }
+html body :is(#wh-bar .tlb-row > .relative:has(#search-input) > div:first-child, #tl-search-box, #pl-sbox) {
+  display: flex !important; align-items: center !important; height: 44px !important;
+  box-sizing: border-box !important; padding: 0 12px !important; background: #fff !important; border: 1px solid #e4dccf !important; border-radius: 8px !important; }
+html body :is(#search-input, #tl-search-input, #pl-q) { font: 400 15px/1.2 Inter, system-ui, sans-serif !important; min-width: 0; flex: 1 1 auto; height: 40px; border: 0 !important; background: transparent !important; }
+@media (min-width: 701px) {
+  html body :is(#wh-bar .tlb-row > .relative:has(#search-input), #tl-search-box, #pl-sbox) {
+    position: absolute !important; top: 10px !important; right: 24px !important; left: auto !important; width: 280px !important; }
+  html body :is(#wh-bar > .tlb-row:first-child, #tl-bar > .tlb-row:first-child, .plbar) { padding-right: 296px !important; min-height: 44px; }
+}
+@media (max-width: 700px) {
+  html body :is(#wh-bar .tlb-row > .relative:has(#search-input), #tl-search-box, #pl-sbox) {
+    position: relative !important; order: -10 !important; flex: 0 0 100% !important; width: 100% !important; }
+  html body :is(#wh-bar > .tlb-row:first-child, #tl-bar > .tlb-row:first-child, .plbar) { flex-wrap: wrap !important; }
+  html body :is(#wh-bar, #tl-bar, .plbar) { padding-left: 16px !important; padding-right: 16px !important; }
+}
+@media (max-width: 380px) { html body :is(#wh-bar, #tl-bar, .plbar) { padding-left: 8px !important; padding-right: 8px !important; } }
+/* /HDR-13DEC */
+"""
+
+JS_BLOCK = r"""/* HDR-13DEC (Halley, 13 Dec 2026, pick A): a My account button in every archive header, beside the menu. It opens the
+   nine account sections from the site map. Tester sign-in and Preferences work today; the rest say Coming until they
+   are built. tools/header_wheel_13dec.py, same in all three archives. */
+(function () {
+  var SECTIONS = [
+    ["Sign-in and security"], ["My privacy"], ["Preferences", "settings"], ["Helping and helpers"], ["Spaces and roles"],
+    ["Plan and billing"], ["Download everything"], ["Legacy and continuity"], ["Close account"]
+  ];
+  var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c1.6-3.6 4.6-5.5 8-5.5s6.4 1.9 8 5.5"/></svg>';
+  function add() {
+    var nav = document.querySelector("header nav.site-nav, .sitebar nav.site-nav");
+    if (!nav || document.querySelector(".ff-acct")) return;
+    var wrap = document.createElement("div"); wrap.className = "ff-acct-w";
+    var b = document.createElement("button"); b.type = "button"; b.className = "ff-acct";
+    b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-controls", "ff-acct-menu"); b.setAttribute("aria-label", "My account");
+    b.innerHTML = ICON + '<span class="w">Account</span>';
+    var m = document.createElement("div"); m.className = "ff-acct-menu"; m.id = "ff-acct-menu"; m.hidden = true;
+    var rows = SECTIONS.map(function (s) {
+      if (s[1] === "settings") return '<li><button type="button" class="ffcf-set">' + s[0] + "</button></li>";
+      return '<li><span class="ff-acct-soon">' + s[0] + " <em>Coming</em></span></li>";
+    }).join("");
+    m.innerHTML = '<h2>My account</h2><ul><li><a href="/sandbox-preview/">Tester sign-in</a></li></ul>' +
+      '<div class="ff-acct-sep" role="presentation"></div><ul aria-label="Account sections">' + rows + "</ul>";
+    wrap.appendChild(b); wrap.appendChild(m);
+    nav.insertAdjacentElement("afterend", wrap);
+    // the archive home page: its phone row of branch links goes above Home, where every other page has its branch names
+    var famP = document.querySelector(".fam-phone"), bar = document.querySelector(".sitebar");
+    if (famP && bar && famP.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_PRECEDING) bar.insertAdjacentElement("beforebegin", famP);
+    // the phone layout puts it beside Bigger text; on a computer it follows the menu (brand.css HDR-13DEC)
+    function show(on) {
+      m.hidden = !on; b.setAttribute("aria-expanded", String(on));
+      if (on) { var f = m.querySelector("a, button"); if (f) f.focus(); }
+    }
+    b.addEventListener("click", function () { show(m.hidden); });
+    m.addEventListener("click", function (e) { if (e.target.closest("a, button")) show(false); });
+    document.addEventListener("click", function (e) { if (!m.hidden && !wrap.contains(e.target)) show(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !m.hidden) { show(false); b.focus(); } });
+    wrap.addEventListener("focusout", function (e) { if (!m.hidden && e.relatedTarget && !wrap.contains(e.relatedTarget)) show(false); });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", add); else add();
+})();
+/* /HDR-13DEC */
+"""
+
+
+def block(path, text, start, end):
+    s = path.read_text(encoding="utf-8")
+    if start in s:
+        a = s.index(start)
+        b = s.index(end, a) + len(end)
+        t = s[:a] + text.strip("\n") + s[b:]
+    else:
+        t = s.rstrip("\n") + "\n\n" + text.strip("\n") + "\n"
+    if t != s:
+        if CHECK:
+            problems.append(f"{path.name}: HDR-13DEC block missing or out of date")
+        else:
+            path.write_text(t, encoding="utf-8")
+
+
+block(ROOT / "brand.css", CSS_BLOCK, "/* HDR-13DEC", "/* /HDR-13DEC */")
+block(ROOT / "brand.js", JS_BLOCK, "/* HDR-13DEC", "/* /HDR-13DEC */")
+
+# ---------------------------------------------------------------- pages
+for page in sorted(ROOT.glob("*.html")):
+    wheel_page(page)
+    s = page.read_text(encoding="utf-8")
+    t = re.sub(r'(href="brand\.css\?v=)[A-Za-z0-9]+', r"\g<1>" + TAG, s)
+    t = re.sub(r'(src="brand\.js\?v=)[A-Za-z0-9]+', r"\g<1>" + TAG, t)
+    if t != s:
+        if CHECK:
+            problems.append(f"{page.name}: brand tag not {TAG}")
+        else:
+            page.write_text(t, encoding="utf-8")
+
+if problems:
+    print("\n".join(problems))
+    sys.exit(1)
+print("header_wheel_13dec: " + ("all applied" if CHECK else "applied"))
