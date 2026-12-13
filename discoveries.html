@@ -2162,8 +2162,8 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     }
     if (mix.length > 1 && mix[mix.length - 1].n < 10) { for (var q4 = mix.length - 2; q4 >= 0; q4--) if (mix[q4].n >= 10) { mix.push(mix.splice(q4, 1)[0]); break; } }
     out = mix;
-    if (three) out.push(three); if (two) out.push(two);
-    out.push({ n: 1, t: 'fabulous Halley, who gathered every bit of this.', pre: '', year: false });
+    if (three) { three.fin = 1; out.push(three); } if (two) { two.fin = 1; out.push(two); }
+    out.push({ n: 1, t: 'fabulous Halley, who gathered every bit of this.', pre: '', year: false, fin: 1 });
     return out;
   }
   /* Every number gets as many reels as the longest number in the list (1 shows as 0001), so the counter and the
@@ -2620,7 +2620,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   }
 
   function renderFact() {   // the fun-fact card on the Discoveries front page
-    if (state.factFor !== state.branch || !factList.length) { factList = shuffled(facts(pick())); state.fact = 0; state.factFor = state.branch; } showFact();   // one shuffle per open (and per branch), so coming back to this page mid-visit never repeats a fact
+    if (state.factFor !== state.branch || !factList.length) { factList = (function (all) { return shuffled(all.filter(function (f) { return !f.fin; })).concat(all.filter(function (f) { return f.fin; })); })(facts(pick()));   /* the 3, 2, 1, 0 ending stays last (Numbers audit, 7 Dec 2026) */ state.fact = 0; state.factFor = state.branch; } showFact();   // one shuffle per open (and per branch), so coming back to this page mid-visit never repeats a fact
   }
   function renderNumbers() {
     var P = pick();
