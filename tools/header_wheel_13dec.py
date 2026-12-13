@@ -33,9 +33,10 @@ FIT_OLD = """    function fitChartToViewport(animate = true) {
       const h = container.clientHeight || 600;
       const outerR = 460;
 """
-FIT_NEW = """    // HDR-13DEC (Halley, 13 Dec 2026): the wheel stays put. On a computer the person's card takes a column on the
-    // right, so the wheel is always sized to fit beside it: opening or closing a card only slides the wheel sideways,
-    // it never grows, shrinks or moves up or down. On a phone the card slides over the wheel, so nothing moves.
+FIT_NEW = """    // HDR-13DEC (Halley, 13 Dec 2026): the wheel stays put. On a wide screen (1200 px and up) the person's card takes a column
+    // on the right, so the wheel is always sized to fit beside it: opening or closing a card only slides the wheel sideways,
+    // it never grows, shrinks or moves up or down. Under 1200 px (phones and tablets) the card slides over the wheel,
+    // so nothing moves and the wheel keeps its full size (06 F-hdr-a).
     function wheelFitBox() {
       const container = document.getElementById('chart-container');
       const panel = document.getElementById('dossier-panel');
@@ -155,20 +156,24 @@ html body .ff-acct-menu .ff-acct-sep { height: 1px; background: #e4dccf; margin:
     height: auto !important; padding: 8px 16px !important; row-gap: 8px !important; column-gap: 8px !important; }
   html body .sitebar .site-home { margin: 0 !important; }
   html body .fam-phone { display: flex !important; flex-wrap: wrap !important; justify-content: flex-start !important; gap: 6px !important;
-    overflow: visible !important; padding: 8px 16px 0 !important; margin: 0 !important; min-height: 94px; align-content: flex-start; box-sizing: content-box; }
+    overflow: visible !important; padding: 8px 16px 0 !important; margin: 0 !important; min-height: 44px; align-content: flex-start; box-sizing: content-box; }
   html body .fam.fam-phone { padding-top: 8px !important; padding-bottom: 0 !important; border-bottom: 0 !important; }
   html body .sitebar { border-bottom: 1px solid #e4dccf !important; }
   html body .fam-phone a { flex: 1 1 auto !important; justify-content: center; padding: 0 10px !important; font-size: 15px !important; }
   html body .fam-phone .pl-long { display: none !important; }
-  html body header:has(nav.site-nav) :is(#pills, #branch-pills, [aria-label="Grandparent Branches"]) { min-height: 94px; align-content: flex-start; order: -8 !important; }
+  html body header:has(nav.site-nav) :is(#pills, #branch-pills, [aria-label="Grandparent Branches"]) { min-height: 44px; align-content: flex-start; order: -8 !important; }
   html body > header.top.top > .lead, html body > header.top.ffsh > .lead { order: -8 !important; }
   /* Discoveries' own tabs come after the branch names, so the names sit in the same spot on every page
      (Halley 13 Dec; was before them, owner 3 Dec C4) */
   html body > header.top.top > #disc-sub, html body > header.top.ffsh > #disc-sub { order: 6 !important; }
 }
+/* two rows of branch names are kept only where they can wrap (under 600 px); wider, one row, so the Wheel keeps its size */
+@media (max-width: 599px) {
+  html body .fam-phone, html body header:has(nav.site-nav) :is(#pills, #branch-pills, [aria-label="Grandparent Branches"]) { min-height: 94px; }
+}
 @media (max-width: 380px) { /* after the phone block, so it wins */ html body .sitebar { padding-left: 8px !important; padding-right: 8px !important; } html body .fam-phone { padding-left: 8px !important; padding-right: 8px !important; } }
 /* Search: one spot on every page that has it (Family tree, Timeline, Places). Computer: the right end of the first row
-   under the header. Phone: the first row under the header, full width. */
+   under the header. Phone, and Bigger text under 1100 px: the first row under the header, full width (06 F-hdr-b). */
 html body :is(#wh-bar, #tl-bar, .plbar) { position: relative; }
 html body :is(#wh-bar .tlb-row > .relative:has(#search-input), #tl-search-box, #pl-sbox) {
   box-sizing: border-box !important; height: 44px !important; margin: 0 !important; }
@@ -178,9 +183,14 @@ html body :is(#wh-bar .tlb-row > .relative:has(#search-input) > div:first-child,
   box-sizing: border-box !important; padding: 0 12px !important; background: #fff !important; border: 1px solid #e4dccf !important; border-radius: 8px !important; }
 html body :is(#search-input, #tl-search-input, #pl-q) { font: 400 15px/1.2 Inter, system-ui, sans-serif !important; min-width: 0; flex: 1 1 auto; height: 40px; border: 0 !important; background: transparent !important; }
 @media (min-width: 701px) {
-  html body :is(#wh-bar .tlb-row > .relative:has(#search-input), #tl-search-box, #pl-sbox) {
+  html:not(.ff-big) body :is(#wh-bar .tlb-row > .relative:has(#search-input), #tl-search-box, #pl-sbox) {
     position: absolute !important; top: 10px !important; right: 24px !important; left: auto !important; width: 280px !important; }
-  html body :is(#wh-bar > .tlb-row:first-child, #tl-bar > .tlb-row:first-child, .plbar) { padding-right: 296px !important; min-height: 44px; }
+  html:not(.ff-big) body :is(#wh-bar > .tlb-row:first-child, #tl-bar > .tlb-row:first-child, .plbar) { padding-right: 296px !important; min-height: 44px; }
+}
+@media (min-width: 1100px) {
+  html.ff-big body :is(#wh-bar .tlb-row > .relative:has(#search-input), #tl-search-box, #pl-sbox) {
+    position: absolute !important; top: 10px !important; right: 24px !important; left: auto !important; width: 280px !important; }
+  html.ff-big body :is(#wh-bar > .tlb-row:first-child, #tl-bar > .tlb-row:first-child, .plbar) { padding-right: 296px !important; min-height: 44px; }
 }
 @media (max-width: 700px) {
   html body :is(#wh-bar .tlb-row > .relative:has(#search-input), #tl-search-box, #pl-sbox) {
@@ -188,7 +198,19 @@ html body :is(#search-input, #tl-search-input, #pl-q) { font: 400 15px/1.2 Inter
   html body :is(#wh-bar > .tlb-row:first-child, #tl-bar > .tlb-row:first-child, .plbar) { flex-wrap: wrap !important; }
   html body :is(#wh-bar, #tl-bar, .plbar) { padding-left: 16px !important; padding-right: 16px !important; }
 }
+/* Bigger text on screens under 1100 px: the search box takes the first row, full width, so nothing covers it (06 F-hdr-b) */
+@media (min-width: 701px) and (max-width: 1099px) {
+  html.ff-big body :is(#wh-bar .tlb-row > .relative:has(#search-input), #tl-search-box, #pl-sbox) {
+    position: relative !important; order: -10 !important; flex: 0 0 100% !important; width: 100% !important; }
+  html.ff-big body :is(#wh-bar > .tlb-row:first-child, #tl-bar > .tlb-row:first-child, .plbar) { flex-wrap: wrap !important; }
+}
 @media (max-width: 380px) { html body :is(#wh-bar, #tl-bar, .plbar) { padding-left: 8px !important; padding-right: 8px !important; } }
+/* Wheel, 640-1199 px (06 F-hdr-a): the person's card slides over the wheel, as on a phone, so the wheel keeps its full
+   size and nothing moves. From 1200 px the card takes its own column and the wheel is sized to fit beside it. */
+@media (min-width: 640px) and (max-width: 1199px) {
+  html body :has(> #dossier-panel) { position: relative; }
+  html body #dossier-panel { position: absolute !important; top: 0; right: 0; bottom: 0; z-index: 30; box-shadow: -8px 0 24px rgba(42,26,44,.14); }
+}
 /* the Wheel's family-lines row is added a moment after the page draws: its room is kept from the start */
 @media (min-width: 701px) { html:has(script[src*="family-lines.js"]) body #wh-bar > .tlb-row:first-child { min-height: 96px; align-content: flex-start; } }
 @media (max-width: 640px) {
