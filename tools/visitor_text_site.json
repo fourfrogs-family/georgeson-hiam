@@ -103,6 +103,18 @@
   [
    ";\\s*needs (?:his|her|their|a|the) [^;)\\\"]+",
    ""
+  ],
+  [
+   "Aunt Sharon: ",
+   "Family knowledge: "
+  ],
+  [
+   "photo sent by Aunt Sharon,",
+   "photo shared by a family member,"
+  ],
+  [
+   "sent by Aunt Sharon,",
+   "shared by a family member,"
   ]
  ],
  "banned": [
