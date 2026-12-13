@@ -662,6 +662,19 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       'Unknown':                        { label: 'Origin Unknown',    color: '#B8B0A0' }
     };
 
+    // One palette for every archive (Halley, 13 Dec 2026: "the colors are too similar"). Light, clearly different hues,
+    // all reading at 4.5:1 or better with dark text, drawn flat on every ring. The same country is the same colour everywhere.
+    const COUNTRY_COLOURS = {
+      'United States': '#6FBCE8', 'England': '#F2A541', 'Germany': '#5CC5B0', 'British America (colony)': '#C9A0DC',
+      'Ireland': '#A5D16A', 'Norway': '#E78FB8', 'Sweden': '#F0DA5A', 'Denmark': '#E8846A', 'France': '#9C9BEA',
+      'Belgium': '#F0DA5A', 'Luxembourg': '#E78FB8', 'Canada': '#E0AFA0', 'Russia/Volga': '#B9A3E6',
+      'Czech Republic/Bohemia/Moravia': '#CDB088', 'Unknown': '#C9C4BB'
+    };
+    Object.keys(COUNTRY_COLOURS).forEach((k) => { if (COUNTRIES[k]) COUNTRIES[k].color = COUNTRY_COLOURS[k]; });
+    // a country in the data but not in the list above gets its own key entry rather than the "unknown" colour
+    Object.values(ANCESTORS).forEach((p) => { const k = p && p.country; if (k && !COUNTRIES[k]) COUNTRIES[k] = {
+      label: k.replace(/\s*\(colony\)$/, ''), color: COUNTRY_COLOURS[k] || '#B9A3E6' }; });
+
     // =========================================================================
     // 2. APPLICATION STATE
     // =========================================================================
@@ -753,6 +766,15 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       }
       return d;
     }
+    // Depth reaches every generation on file (owner, 13 Dec 2026: "only 9 generations, though it goes further").
+    // Up to WHEEL_CLASSIC the wheel splits each wedge in two; deeper, it uses the compact layout (buildCompactSlots).
+    const WHEEL_CLASSIC = 9;
+    const WHEEL_DEEPEST = Math.max(WHEEL_CLASSIC, ...Object.keys(ANCESTORS).map((k) => getGen(+k)));
+    { const g = document.getElementById('gen-select');
+      if (g) for (let v = WHEEL_CLASSIC + 1; v <= WHEEL_DEEPEST; v++) {
+        const o = document.createElement('option'); o.value = String(v);
+        o.textContent = v === WHEEL_DEEPEST ? `All ${v} generations` : `${v} Generations`; g.appendChild(o);
+      } }
     function shownGen() {
       if (state.depthPickedFor === state.rootAhn) return state.maxGen;
       // a re-centred fan stops one ring past the last recorded generation (never fewer than three rings)
@@ -764,13 +786,13 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     function wheelMoreRings(ahn) {
       const r = relOf(ahn); if (r === null) return null;
       const need = Math.floor(Math.log2(r)) + 1, g = document.getElementById('gen-select');
-      const top = g ? Math.max(...[...g.options].map((o) => +o.value)) : 9;
+      const top = WHEEL_CLASSIC;   // further back than that, re-centre: the deep Depth settings are for the overview
       if (need <= top) return need;
       return ANCESTORS[ahn] ? top + 1 : null;   // past the deepest Depth: wheelShowMore re-centres instead
     }
     function wheelShowMore(ahn) {
       const need = wheelMoreRings(ahn), g = document.getElementById('gen-select'); if (!need || !g) return;
-      const top = Math.max(...[...g.options].map((o) => +o.value));
+      const top = WHEEL_CLASSIC;
       if (need > top) {   // further back than any Depth: centre on the person four generations below, so they sit on ring 5
         const down = Math.min(4, Math.floor(Math.log2(ahn)));
         let root = ahn >> down; while (root > 1 && !ANCESTORS[root]) root >>= 1;
@@ -896,10 +918,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         return d3.interpolateRgb(base, '#f8f5ee')(t);
       } else {
         const cKey = p.country || 'Unknown';
-        const base = (COUNTRIES[cKey] && COUNTRIES[cKey].color) || '#B8B0A0';
-        const mixAmounts = { 3: 0.18, 4: 0.30, 5: 0.42, 6: 0.54, 7: 0.64 };
-        const t = mixAmounts[eg] ?? 0.64;
-        return d3.interpolateRgb(base, '#f8f5ee')(t);
+        return (COUNTRIES[cKey] && COUNTRIES[cKey].color) || COUNTRY_COLOURS.Unknown;   // flat: a wash per ring made every country grey-blue
       }
     }
 
@@ -1270,11 +1289,41 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       if (maxGen === 5) return [0, 56, 126, 212, 316, 445];
       if (maxGen === 6) return [0, 50, 110, 178, 256, 350, 455];
       if (maxGen === 8) return [0, 38, 80, 126, 178, 236, 300, 374, 460];
-      if (maxGen >= 9) return [0, 34, 70, 110, 154, 202, 254, 312, 380, 460];
+      if (maxGen === 9) return [0, 34, 70, 110, 154, 202, 254, 312, 380, 460];
+      if (maxGen >= 10) { const r = [0, 30]; for (let g = 2; g <= maxGen; g++) r.push(Math.round(30 + 430 * (g - 1) / (maxGen - 1))); return r; }
       return [0, 44, 94, 150, 214, 286, 368, 460];
     }
 
+    // Past 9 generations an even split leaves the oldest wedges thinner than a hair (generation 18 would get
+    // 1/131072 of the fan). The deep view gives each person room by how many known ancestors stand behind them,
+    // and draws an empty wedge only beside a known parent or in the first three rings.
+    function buildCompactSlots() {
+      const n = shownGen(), radii = getRingRadii(n), isArch = state.geometry === '210';
+      const fanSpan = isArch ? (210 * Math.PI / 180) : (2 * Math.PI);
+      const fanStart = isArch ? (-105 * Math.PI / 180) : (state.rotation * Math.PI / 180);
+      const EMPTY = 0.35, memo = {}, slots = [];
+      const kids = (rel) => {
+        const g = getGen(rel); if (g >= n || !ANCESTORS[absOf(rel)]) return [];
+        const k = [rel * 2, rel * 2 + 1];
+        return g < 3 || k.some((x) => ANCESTORS[absOf(x)]) ? k : [];
+      };
+      const weight = (rel) => memo[rel] !== undefined ? memo[rel]
+        : (memo[rel] = ANCESTORS[absOf(rel)] ? (kids(rel).reduce((t, k) => t + weight(k), 0) || 1) : EMPTY);
+      const place = (rel, a0, a1) => {
+        const ahn = absOf(rel), gen = getGen(rel), person = ANCESTORS[ahn] || null;
+        slots.push({ ahn, gen, startAngle: a0, endAngle: a1, midAngle: (a0 + a1) / 2, innerR: radii[gen - 1], outerR: radii[gen],
+          person, branch: getBranchForSlot(ahn), hasDeeper: Boolean(gen === n && person && (ANCESTORS[ahn * 2] || ANCESTORS[ahn * 2 + 1])) });
+        const k = kids(rel); if (!k.length) return;
+        // parents and grandparents keep half of an even split, so a branch with few known names stays readable
+        const tot = k.reduce((t, x) => t + weight(x), 0), even = gen <= 2 ? 0.5 : 0; let a = a0;
+        k.forEach((x) => { const b = a + (a1 - a0) * (even / k.length + (1 - even) * weight(x) / tot); place(x, a, b); a = b; });
+      };
+      place(1, fanStart, fanStart + fanSpan);
+      return slots;
+    }
+
     function buildSlots() {
+      if (shownGen() > WHEEL_CLASSIC) return buildCompactSlots();
       const radii = getRingRadii(shownGen());
       const isArch = state.geometry === '210';
       const fanSpan = isArch ? (210 * Math.PI / 180) : (2 * Math.PI);
@@ -1313,6 +1362,10 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
 
     function renderChart() {
       { const gs = document.getElementById('gen-select'); if (gs) gs.value = String(shownGen()); }
+      { const h = document.getElementById('chart-hint'); let dn = document.getElementById('wheel-deep-note');
+        if (h && !dn) { dn = document.createElement('span'); dn.id = 'wheel-deep-note'; dn.style.cssText = 'flex-basis:100%;text-align:right'; h.after(dn); Object.assign(h.parentElement.style, { flexWrap: 'wrap', justifyContent: 'flex-end' }); }
+        if (dn) { const deep = shownGen() > WHEEL_CLASSIC; dn.hidden = !deep; if (h) { h.hidden = deep; h.parentElement.style.maxWidth = deep ? '300px' : ''; }   // the note stands in for the hint, so the box stays small (06 L-wd-a)
+          dn.textContent = deep ? `${shownGen() === WHEEL_DEEPEST ? "All " : ""}${shownGen()} generations. Lines with more known ancestors get more room.` : ''; } }
       const slots = buildSlots();
       const arcGen = d3.arc()
         .innerRadius(d => d.innerR)
@@ -1799,7 +1852,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
           const isActive = !state.countryNone && (state.countrySel.has(key) || !state.countrySel.size);
           const btn = document.createElement('button');
           btn.style.cssText = PILL_CSS;
-          btn.innerHTML = /* N22: the dot always shows */ `<span style="width:8px;height:8px;border-radius:999px;background:${c.color};flex-shrink:0"></span><span>${c.label}</span>`;
+          btn.innerHTML = /* N22: the swatch always shows; 18 px so it reads as the wedge colour (13 Dec 2026) */ `<span style="width:18px;height:18px;border-radius:5px;background:${c.color};border:1px solid rgba(30,36,33,.25);flex-shrink:0"></span><span>${c.label}</span>`;
           btn.style.fontWeight = '600';
           btn.setAttribute('aria-pressed', String(!state.countryNone && state.countrySel.has(key)));   // N22: purple only when picked; the dot is the key
           btn.addEventListener('click', () => {
@@ -2816,14 +2869,14 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       // side is an estimate it gets its own pale band. A child whose details are private (living family) counts as not known,
       // so a living person's birth year can't be worked out from it.
       { key: 'parentage', group: 'when', label: 'Age at becoming a parent', note: 'How old each ancestor was when their child on this line was born. Only exact birth years are coloured by age; estimated dates have their own band.',
-        bands: [['Under 25', '#DCEBEA'], ['25 to 29', '#A9D0CC'], ['30 to 34', '#6FAAA6'], ['35 to 39', '#3D7F7C'], ['40 or over', '#1F5552'], ['Estimated date', '#E2CB94'], ['Not known', LENS_BLANK]],
+        bands: [['Under 25 years old', '#DCEBEA'], ['25 to 29 years old', '#A9D0CC'], ['30 to 34 years old', '#6FAAA6'], ['35 to 39 years old', '#3D7F7C'], ['40 years old or over', '#1F5552'], ['Estimated date', '#E2CB94'], ['Not known', LENS_BLANK]],
         band: (p) => { const c = ANCESTORS[Math.floor(p.ahn / 2)]; if (!c || c.private) return 6; const a = lensExactYear(c), b = lensExactYear(p); if (a === null || b === null) return (lensYear(c) !== null && lensYear(p) !== null) ? 5 : 6; const g = a - b; return g < 25 ? 0 : g < 30 ? 1 : g < 35 ? 2 : g < 40 ? 3 : 4; } },
       { key: 'age', group: 'when', label: 'Age at death', note: 'How long each ancestor lived.',
-        bands: [['Under 40', '#F3E2BE'], ['40 to 59', '#E7C47E'], ['60 to 74', '#D6A040'], ['75 to 89', '#B0742A'], ['90 or more', '#754716'], ['Not known', LENS_BLANK]],
+        bands: [['Lived under 40 years', '#F3E2BE'], ['40 to 59 years', '#E7C47E'], ['60 to 74 years', '#D6A040'], ['75 to 89 years', '#B0742A'], ['90 years or more', '#754716'], ['Not known', LENS_BLANK]],
         band: (p) => { const a = p.ageAtDeath; return a === null || a === undefined || a === '' ? 5 : a < 40 ? 0 : a < 60 ? 1 : a < 75 ? 2 : a < 90 ? 3 : 4; } },
       { key: 'names', group: 'who', label: 'Shared first names', note: 'First names as the records spell them.', names: true, bands: [], band: () => 0 },
       { key: 'military', group: 'who', label: 'Served in the military', note: 'Ancestors with service on record, by the war or era of their first service.',
-        bands: [['French & Indian War', '#5B3A29'], ['Revolution', '#8A3B3B'], ['War of 1812', '#B5544A'], ['Civil War', '#3B5B8C'], ['World War I', '#6E8B3D'], ['World War II era', '#2E5E4E'], ['Other', '#8C7BB5'], ['None', '#E9E4DA']],
+        bands: [['French & Indian War', '#5B3A29'], ['Revolution', '#8A3B3B'], ['War of 1812', '#B5544A'], ['Civil War', '#3B5B8C'], ['World War I', '#6E8B3D'], ['World War II era', '#2E5E4E'], ['Other service', '#8C7BB5'], ['No service on record', '#E9E4DA']],
         band: (p) => { const m = (p.military || [])[0]; if (!m) return 7; const c = String(m.conflict || ''); const i = ['French and Indian', 'American Revolution', '1812', 'Civil War', 'World War I', 'World War II'].findIndex((w) => c.includes(w)); return c.includes('World War II') ? 5 : i < 0 ? 6 : i; } },
       { key: 'signs', group: 'who', label: 'Star signs', note: 'Sun signs, for ancestors whose full birth date is on record. No birth times were recorded, so there are no rising signs.',
         sets: [
@@ -2837,7 +2890,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         bands: [['Farming', '#6E8B3D'], ['Trade or craft', '#B0742A'], ['Other work', '#5E7A9A'], ['Not recorded', LENS_BLANK]],
         band: (p) => { const o = p.occupation || ''; return !o ? 3 : /farm|bonde|husmand|cottager|gaard|indsidder|inderste/i.test(o) ? 0 : /smith|maker|carpenter|mason|tailor|weaver|miller|mechanic|machinist|cooper|joiner/i.test(o) ? 1 : 2; } },
       { key: 'stories', sparse: true, group: 'know', label: 'Family stories', note: 'How many family stories each ancestor appears in.',
-        bands: [['In 3 or more stories', '#7A5606'], ['In 2', '#B8860B'], ['In 1', '#E0C272'], ['No story yet', '#E9E4DA']],
+        bands: [['In 3 or more stories', '#7A5606'], ['In 2 stories', '#B8860B'], ['In 1 story', '#E0C272'], ['No story yet', '#E9E4DA']],
         band: (p) => { const n = (STORY_PEOPLE[p.pid] || []).length; return n >= 3 ? 0 : n === 2 ? 1 : n === 1 ? 2 : 3; } },
       // Switched off 3 December 2026 (Halley): mostly repeated Proof and How much we have; keeps the menu near a dozen. Remove "hidden" to bring it back.
       { key: 'dates', group: 'know', hidden: true, label: 'Exact date, year only, or estimate', note: 'How exactly each ancestor\'s birth is known.',
@@ -2847,10 +2900,10 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         bands: [['Proven by records', '#3F6B57'], ['Probable', '#DDBB5C'], ['Working theory', '#D58A5A'], ['Educated guess', '#B5544A']],
         band: (p) => ({ 'Probable': 1, 'Working Theory': 2, 'Educated Guess': 3 })[p.uncertainty] || 0 },
       { key: 'twice', sparse: true, group: 'know', hidden: true, label: 'Twice in the tree', note: 'The family descends from these ancestors by two different lines, so they fill two places on the wheel.',
-        bands: [['In the tree twice', '#7A3E5C'], ['Once', '#E9E4DA']],
+        bands: [['In the tree twice', '#7A3E5C'], ['In the tree once', '#E9E4DA']],
         band: (p) => LENS_TWICE.has(p.pid) ? 0 : 1 },
       { key: 'records', group: 'know', label: 'How much we have', note: 'Records and pictures on each person\'s page. Pale wedges are where to dig next.',
-        bands: [['11 or more', '#2A6652'], ['6 to 10', '#5F9A84'], ['3 to 5', '#9DC4B2'], ['1 or 2', '#CFE1D8'], ['Nothing yet', '#F4F0E7']],
+        bands: [['11 or more records & photos', '#2A6652'], ['6 to 10 records & photos', '#5F9A84'], ['3 to 5 records & photos', '#9DC4B2'], ['1 or 2 records & photos', '#CFE1D8'], ['No records or photos yet', '#F4F0E7']],
         band: (p) => { const n = (p.src || []).length + (p.images || []).length; return n === 0 ? 4 : n <= 2 ? 3 : n <= 5 ? 2 : n <= 10 ? 1 : 0; } },
     ];
     const LENS_PEOPLE = () => Object.values(ANCESTORS).filter((p) => p && !p.private);
@@ -2890,14 +2943,32 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#2a1a2c' : '#FFFFFF';
     }
     // the key: what each colour means, with how many ancestors are in it
+    // who a colouring lights up: the picked colours, or everyone not in the quiet band
+    function lensLitTest(l) {
+      const quiet = l.quiet !== undefined ? l.quiet : l.bands.length - 1;
+      const sel = state.lensSel && state.lensSel.size ? state.lensSel : null;
+      return (p) => sel ? sel.has(l.band(p)) : l.litBands ? l.litBands.includes(l.band(p)) : l.band(p) !== quiet;
+    }
+    // Owner, 13 Dec 2026: the key said 40 born in England while only a few were lit. A count is now the people on the wheel as
+    // drawn; anyone lit further back along the same lines is counted on the "more in older generations" button.
     function lensCounts() {
       const l = lensOf(); if (!l) return;
-      const counts = l.bands.map(() => 0);
-      LENS_PEOPLE().forEach((p) => { counts[l.band(p)]++; });
+      const counts = l.bands.map(() => 0), all = l.bands.map(() => 0), deep = shownGen(), lit = lensLitTest(l);
+      let beyond = 0, need = 0;
+      LENS_PEOPLE().forEach((p) => {
+        const ring = lensRing(p); if (ring === null) return;
+        const i = l.band(p); all[i]++;
+        if (ring <= deep) counts[i]++; else if (lit(p)) { beyond++; need = Math.max(need, ring); }
+      });
       const sel = state.lensSel || new Set();
-      document.querySelectorAll('#wh-lens-row [data-band]').forEach((el) => { const i = +el.dataset.band, n = counts[i]; el.querySelector('b').textContent = n; el.style.display = n || l.year ? 'inline-flex' : 'none';
+      document.querySelectorAll('#wh-lens-row [data-band]').forEach((el) => { const i = +el.dataset.band, n = counts[i]; el.querySelector('b').textContent = n; el.style.display = all[i] || l.year ? 'inline-flex' : 'none';
+        if (el.dataset.t === undefined) el.dataset.t = el.title || '';
+        el.title = el.dataset.t + (all[i] > n ? `${el.dataset.t ? ' \u00b7 ' : ''}${n} on the wheel now, ${all[i] - n} more in older generations` : '');
         el.classList.toggle('on', sel.has(i)); el.classList.toggle('off', sel.size > 0 && !sel.has(i)); });
+      a11yMoreButton(beyond, Math.min(need, WHEEL_DEEPEST));
     }
+    { const inner = renderChart;   // depth, centre and year changes all redraw: keep the key's counts in step
+      renderChart = function () { const out = inner.apply(this, arguments); if (state.lens) lensCounts(); return out; }; }
     let lensTimer = null, lensRaf = 0;
     function lensStop() { if (lensTimer) { clearInterval(lensTimer); lensTimer = null; } const b = document.getElementById('lens-play'); if (b) b.textContent = '▶'; }
     function lensSetYear(y) {
@@ -2940,18 +3011,18 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       // a year colouring fans out a ring at a time: just far enough to show most of who is lit, not the whole tree
       const rings = lit.map(lensRing).sort((x, y) => x - y);
       const need = l.litBands ? rings[Math.min(rings.length - 1, Math.floor(rings.length * 0.6))] : rings[rings.length - 1], g = document.getElementById('gen-select'); if (!g) return;
-      const vals = [...g.options].map((o) => +o.value), pick = vals.find((v) => v >= need) || Math.max(...vals);
+      const vals = [...g.options].map((o) => +o.value).filter((v) => v <= WHEEL_CLASSIC), pick = vals.find((v) => v >= need) || Math.max(...vals);
       // a11y B2 (Halley, 3 December 2026): on a phone the wheel doesn't open itself past 4 generations, so names stay
       // 12 px. The key then says how many more are lit further back, with a button that opens the wheel out.
       const to = a11yPhone() ? Math.min(pick, 4) : pick;
       if (to > +g.value) { lensAuto = true; g.value = String(to); g.dispatchEvent(new Event('change', { bubbles: true })); lensAuto = false; }
-      if (to < pick) a11yMoreButton(lit.filter((p) => lensRing(p) > shownGen()).length, pick);
+      lensCounts();   // the "more in older generations" button
     }
     function a11yMoreButton(n, depth) {
       // after the key row is redrawn (lensKey runs right after this), so the button isn't wiped
       setTimeout(() => {
         document.querySelectorAll('#wh-lens-row .a11y-more').forEach((x) => x.remove());
-        const row = document.getElementById('wh-lens-row'), g = document.getElementById('gen-select'); if (!row || !n || !g) return;
+        const row = document.getElementById('wh-lens-row'), g = document.getElementById('gen-select'); if (!row || !n || !g || row.style.display === 'none') return;
         const b = document.createElement('button'); b.type = 'button'; b.className = 'a11y-more';
         b.style.cssText = 'flex:none;min-height:36px;padding:0 14px;border:1px solid #2a1a2c;border-radius:999px;background:#fff;font:600 13px/1 Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;white-space:nowrap';
         b.textContent = n + (n === 1 ? ' more in an older generation' : ' more in older generations') + ' \u00b7 Show';
@@ -3061,7 +3132,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         #gen-select { width:122px; }
         #lens-btn > span { flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:left; }
         .lens-chip { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 10px 0 8px; border:1px solid #e4dccf; border-radius:999px; background:#fff; font:500 12px/1 Inter,system-ui,sans-serif; color:#2a1a2c; white-space:nowrap; cursor:pointer; }
-        .lens-chip > span { width:13px; height:13px; border-radius:4px; background:var(--c); border:1px solid rgba(30,36,33,.18); }
+        .lens-chip > span { width:18px; height:18px; border-radius:5px; background:var(--c); border:1px solid rgba(30,36,33,.18); }
         .lens-chip b { font-weight:500; color:#6a5f6d; }
         .lens-chip.on { border-color:#2a1a2c; box-shadow:inset 0 0 0 1px #2a1a2c; font-weight:600; }
         .lens-chip.off { opacity:.5; }
