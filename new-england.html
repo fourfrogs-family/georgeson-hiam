@@ -1021,7 +1021,7 @@ window.HISTORIC = {"box":[-105.856,-69.173,39.2,46.952],"moves":[{"id":"M02","gr
   });
   var b = D.box, a = ll(b[3], b[0]), z = ll(b[2], b[1]);
   window.JM_DATA = { groups: CFG.groups, unit: 'move', journeys: J,
-    base: { sea: true, land: L.d, ll: ll, bounds: [a[0], a[1], z[0], z[1]], labels: [] } };
+    base: { sea: true, land: L.d, ll: ll, landBox: [0, 0, L.w, L.h], bounds: [a[0], a[1], z[0], z[1]], labels: [] } };
 })();
 
 (function () {
@@ -1066,6 +1066,7 @@ window.HISTORIC = {"box":[-105.856,-69.173,39.2,46.952],"moves":[{"id":"M02","gr
     if (window.FFLines) { place(); window.addEventListener('resize', place); } })();   // phone: under the header, as on every other page
 })();
 </script>
+<script src="/assets/engine/v1.5.0/place-names.js"></script>
 <script src="/assets/engine/v1.5.0/map-detail.js"></script>
 <script src="/assets/engine/v1.5.0/journeys.js"></script>
 <script>/* engine guard (13 Dec 2026): a 0-byte cached copy is fetched once more past the cache */(function(){var v=(document.querySelector('script[src*="/journeys.js"]')||{}).src||"";if(!window.JM&&v){var s=document.createElement("script");s.src=v.split("?")[0]+"?r="+Date.now();document.body.appendChild(s);}var m=document.querySelector(".jmap"),c=document.querySelector('link[href*="/journeys.css"]');if(m&&c&&!getComputedStyle(m).getPropertyValue("--purple")){var l=document.createElement("link");l.rel="stylesheet";l.href=c.href.split("?")[0]+"?r="+Date.now();document.head.appendChild(l);}})();</script>

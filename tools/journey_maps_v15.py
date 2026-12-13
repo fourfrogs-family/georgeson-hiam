@@ -47,6 +47,10 @@ for path in sorted(ROOT.glob('*.html')):
     # map detail data, just before the engine
     s = re.sub(r'(<script src="/assets/engine/(v[0-9.]+)/journeys\.js"></script>)',
                lambda m: m.group(1) if 'map-detail.js' in s else '<script src="/assets/engine/%s/map-detail.js"></script>\n%s' % (m.group(2), m.group(1)), s, count=1)
+    # the place-name rule for the cards' top lines (06 F-md-b); the place-names PR may add the same tag: one is kept
+    if 'place-names.js' not in s:
+        s = re.sub(r'(<script src="/assets/engine/(v[0-9.]+)/map-detail\.js"></script>)',
+                   lambda m: '<script src="/assets/engine/%s/place-names.js"></script>\n%s' % (m.group(2), m.group(1)), s, count=1)
     # an empty engine file from a cache (Cloudflare served 0-byte journeys.js on 13 Dec 2026) is asked for once more,
     # past the cache; same for journeys.css (C7 agreed)
     GUARD = ('<script>/* engine guard (13 Dec 2026): a 0-byte cached copy is fetched once more past the cache */'
@@ -67,8 +71,10 @@ for path in sorted(ROOT.glob('*.html')):
                  "      from: c.from,", 'across eyebrow')
         s = sub1(s, "pts: c.path, modes: modes, art: shipArt(c, sea), guess: modes.map(function () { return theory; }) };",
                  "pts: c.path, ways: { land: land, sea: sea }, art: shipArt(c, sea), guess: c.path.slice(1).map(function () { return theory; }) };", 'across ways')
+        s = s.replace("base: { sea: true, land: L.d, ll: ll, bounds: [a[0], a[1], z[0], z[1]], labels: CFG.labels",
+                      "base: { sea: true, land: L.d, ll: ll, landBox: [0, 0, L.w, L.h], bounds: [a[0], a[1], z[0], z[1]], labels: CFG.labels")
         s = sub1(s, "    base: { sea: true, land: L.d, bounds: [a[0], a[1], z[0], z[1]], labels: CFG.labels",
-                 "    base: { sea: true, land: L.d, ll: ll, bounds: [a[0], a[1], z[0], z[1]], labels: CFG.labels", 'across ll')
+                 "    base: { sea: true, land: L.d, ll: ll, landBox: [0, 0, L.w, L.h], bounds: [a[0], a[1], z[0], z[1]], labels: CFG.labels", 'across ll')
         s = sub1(s, NONE_OLD % 'crossings', NONE_NEW % ('crossings', 'crossings'), 'across none')
     if s != t:
         changed.append(path.name)
