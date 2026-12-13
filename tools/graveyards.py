@@ -162,7 +162,7 @@ def build_page(tpl, cfg, data_tag, row):
     if i < 0 or j < 0:
         sys.exit('crossings builder not found in across.html')
     s = s[:i] + BUILDER + s[j:]
-    s = s.replace("No crossings on the lines picked", "No graveyards on the lines picked")
+    s = s.replace("No crossings on the lines picked", "No graveyards on the lines picked").replace('None of these crossings are', 'None of these graveyards are')
     s = s.replace('if (window.FFShare) FFShare.drop(window.ACROSS_CFG.groups);   // branch-share.js',
                   'if (window.FFShare) FFShare.drop(window.ACROSS_CFG.groups);   // branch-share.js\nwindow.ACROSS_CFG.box = window.GRAVEYARDS.box;')
     s = re.sub(r"labels: \[\[[^\]]*\]\] \};", "labels: [] };", s, count=1)

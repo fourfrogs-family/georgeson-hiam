@@ -80,7 +80,7 @@ BUILDER = r'''/* Historic migration map: one journey per move, from the page's o
   });
   var b = D.box, a = ll(b[3], b[0]), z = ll(b[2], b[1]);
   window.JM_DATA = { groups: CFG.groups, unit: 'move', journeys: J,
-    base: { sea: true, land: L.d, ll: ll, bounds: [a[0], a[1], z[0], z[1]], labels: [] } };
+    base: { sea: true, land: L.d, ll: ll, landBox: [0, 0, L.w, L.h], bounds: [a[0], a[1], z[0], z[1]], labels: [] } };
 })();
 
 '''
