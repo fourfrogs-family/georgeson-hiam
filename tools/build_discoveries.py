@@ -951,6 +951,15 @@ def main():
         f.write('window.DISCOVERY_PEOPLE=' + body + ';\n')
         f.write('window.DISCOVERY_CROSSINGS=' + json.dumps(crossings, ensure_ascii=False, separators=(',', ':')) + ';\n')
         f.write('window.DISCOVERY_LAND=' + json.dumps(land, separators=(',', ':')) + ';\n')
+        # "Back then" history notes for stories (tools/stories/story_context.json, Research Desk-checked; story_people.py)
+        _ctx_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'stories', 'story_context.json')
+        if os.path.exists(_ctx_path):
+            _ctx = json.load(open(_ctx_path, encoding='utf-8')).get('stories', {})
+            for _s in stories:
+                _c = _ctx.get(_s.get('t'))
+                if _c and _c.get('ctx'):
+                    _s['ctx'] = _c['ctx']
+                    _s['src'] = _c.get('src', [])
         f.write('window.DISCOVERY_STORIES=' + json.dumps(stories, ensure_ascii=False, separators=(',', ':')) + ';\n')
         f.write('window.DISCOVERY_MOVES=' + json.dumps(moves, ensure_ascii=False, separators=(',', ':')) + ';\n')
         f.write('window.DISCOVERY_SUBWAY=' + json.dumps(subway, ensure_ascii=False, separators=(',', ':')) + ';\n')
