@@ -18,7 +18,7 @@
   <meta property="og:image:alt" content="A family fan chart on a sheet of paper, on a purple background scattered with leaves and plus signs" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="stylesheet" href="fonts/fonts.css" />
-<script src="/assets/engine/v1.2.1/branch-share.js" data-branches="georgeson:Georgeson,rosenow:Rosenow,hiam:Hiam,berg:Berg"></script>
+<script src="/assets/engine/v1.3.0/branch-share.js" data-branches="georgeson:Georgeson,rosenow:Rosenow,hiam:Hiam,berg:Berg"></script>
 <script src="pictures-web.js?v=6b0915ec"></script><script src="pictures.js?v=025cdd3f"></script>
 <link rel="stylesheet" href="vendor/tailwind-wheel.css" />
   <script src="vendor/d3.v7.min.js"></script>
@@ -256,7 +256,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
 <style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
 <link rel="stylesheet" href="brand.css?v=20261212fam2" />
 <script src="brand.js?v=20261212fam2" defer></script>
-<script src="/assets/engine/v1.2.1/ff-footer.js" data-variant="archive" defer></script>
+<script src="/assets/engine/v1.3.0/ff-footer.js" data-variant="archive" defer></script>
 <style id="pills-1024-css">
   /* 900-1199 px: pills on the second row, level with the Calendar's (owner, 3 Dec 2026) */
   @media (min-width:900px) and (max-width:1151px) {
@@ -340,7 +340,8 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     #chart-container { padding-bottom: 112px; }
   }
 </style>
-<script src="family-lines-data.js?v=671c07ca"></script><script src="/assets/engine/v1.2.1/family-lines.js"></script>
+<script src="family-lines-data.js?v=671c07ca"></script><script src="/assets/engine/v1.3.0/family-lines.js"></script>
+<script src="/assets/engine/v1.3.0/place-names.js"></script>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden bg-parchment text-ink">
 
@@ -1052,7 +1053,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       stops.forEach((s, i) => {
         const icon = L.divIcon({ className: '', html: `<div class="life-pin" style="background:${color}">${i + 1}</div>`, iconSize: [22, 22], iconAnchor: [11, 11] });
         const lines = s.events.map(e => `${escapeHtml(e.label)}${e.date ? ' ' + escapeHtml(e.date) : ''}`).join('<br>');
-        L.marker(pts[i], { icon }).addTo(lifeMap).bindPopup(`<strong>${escapeHtml(s.place.n)}</strong><br>${lines}`);
+        L.marker(pts[i], { icon }).addTo(lifeMap).bindPopup(`<strong>${escapeHtml(window.FFPlace ? FFPlace.full(s.place.n) : s.place.n)}</strong><br>${lines}`);
       });
       if (pts.length === 1) {
         lifeMap.setView(pts[0], 7);
@@ -2073,14 +2074,14 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       // Vital facts grid
       const facts = [];
       if (p.birthDate || p.birthPlace) {
-        facts.push({ label: 'Born', value: [p.birthDate, p.birthPlace].filter(Boolean).join(' • ') });
+        facts.push({ label: 'Born', value: [p.birthDate, window.FFPlace ? FFPlace.full(p.birthPlace) : p.birthPlace].filter(Boolean).join(' • ') });
       }
       if (p.deathDate || p.deathPlace) {
         const ageStr = p.ageAtDeath ? ` (age ~${p.ageAtDeath})` : '';
-        facts.push({ label: 'Died', value: [p.deathDate, p.deathPlace].filter(Boolean).join(' • ') + ageStr });
+        facts.push({ label: 'Died', value: [p.deathDate, window.FFPlace ? FFPlace.full(p.deathPlace) : p.deathPlace].filter(Boolean).join(' • ') + ageStr });
       }
       if (p.burial) {
-        facts.push({ label: 'Burial', value: p.burial });
+        facts.push({ label: 'Burial', value: window.FFPlace ? FFPlace.full(p.burial) : p.burial });
       }
       if (p.emigrationYear) {
         facts.push({ label: 'Emigration', value: `c. ${p.emigrationYear}` });
@@ -2234,7 +2235,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
                 ${lifeStops.map((s, i) => `
                   <li class="flex gap-2 text-xs leading-snug">
                     <span class="life-pin shrink-0" style="background:${lifeColor}; width:18px; height:18px; font-size:10px; border-width:0; box-shadow:none">${i + 1}</span>
-                    <span><span class="font-medium text-ink">${escapeHtml(s.place.n)}</span><br><span class="text-muted">${s.events.map(e => escapeHtml(e.label) + (e.date ? ' ' + escapeHtml(e.date) : '')).join(' &bull; ')}</span></span>
+                    <span><span class="font-medium text-ink">${escapeHtml(window.FFPlace ? FFPlace.full(s.place.n) : s.place.n)}</span><br><span class="text-muted">${s.events.map(e => escapeHtml(e.label) + (e.date ? ' ' + escapeHtml(e.date) : '')).join(' &bull; ')}</span></span>
                   </li>
                 `).join('')}
               </ol>
@@ -2245,7 +2246,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
           ${p.notes ? `
             <div class="pt-3 border-t border-hairline">
               <h3 class="text-[10px] uppercase tracking-widest font-semibold text-muted mb-1.5">Biographical Notes</h3>
-              <p class="text-[13px] text-ink leading-relaxed">${ffNoteHtml(p.notes)}</p>
+              <p class="text-[13px] text-ink leading-relaxed">${ffNoteHtml(window.FFPlace ? FFPlace.prose(p.notes) : p.notes)}</p>
             </div>
           ` : ''}
 
@@ -2254,14 +2255,14 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
             <div class="p-3.5 rounded-lg border border-hairline bg-[#F6F3EC]">
               <div class="text-[10px] uppercase tracking-widest font-semibold text-muted">Military Service &bull; ${escapeHtml(m.conflict)}</div>
               ${m.unit ? `<div class="text-xs font-semibold text-ink mt-1">${escapeHtml(m.unit)}${m.dates ? ` (${escapeHtml(m.dates)})` : ''}</div>` : ''}
-              ${m.notes ? `<p class="text-xs text-muted leading-relaxed mt-1">${ffNoteHtml(m.notes)}</p>` : ''}
+              ${m.notes ? `<p class="text-xs text-muted leading-relaxed mt-1">${ffNoteHtml(window.FFPlace ? FFPlace.prose(m.notes) : m.notes)}</p>` : ''}
             </div>
           `).join('')}
 
           <!-- Research Uncertainty Note (only when uncertain) -->
           ${p.uncertainty && p.proofNote ? `
             <div class="p-3 rounded-md bg-parchment border border-hairline text-xs text-muted leading-relaxed">
-              <span class="font-semibold text-ink">Research Note (${escapeHtml(p.uncertainty)}):</span> ${ffNoteHtml(p.proofNote)}
+              <span class="font-semibold text-ink">Research Note (${escapeHtml(p.uncertainty)}):</span> ${ffNoteHtml(window.FFPlace ? FFPlace.prose(p.proofNote) : p.proofNote)}
               ${({P139:'fredrikson-parents',P048:'jung-parents',P023:'wunder-father'})[p.pid] ? `<a class="ff-myst-link" href="mysteries.html?from=${p.pid}#${({P139:'fredrikson-parents',P048:'jung-parents',P023:'wunder-father'})[p.pid]}" style="display:inline-flex;align-items:center;min-height:44px;font:600 15px Inter,system-ui,sans-serif;color:#2a1a2c;text-decoration:underline;text-underline-offset:.3em">Investigate in Family Mysteries</a>` : ''}
             </div>
           ` : ''}
@@ -3394,7 +3395,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
   if (document.readyState === 'complete') setTimeout(start, 300); else window.addEventListener('load', () => setTimeout(start, 300));
 })();
 </script>
-<script src="/assets/engine/v1.2.1/tree-list.js"></script>
-<script src="/assets/engine/v1.2.1/add-relative.js" defer data-endpoint="https://script.google.com/macros/s/AKfycbzlXNE7fipC9hwWitf9gpbipKR9UlBlRZurrRf3Xmo5QmPL0gGgCDAaN9MnNWLu5gts0g/exec" data-keeper="Halley" data-email="ribbit@fourfrogs.family"></script>
+<script src="/assets/engine/v1.3.0/tree-list.js"></script>
+<script src="/assets/engine/v1.3.0/add-relative.js" defer data-endpoint="https://script.google.com/macros/s/AKfycbzlXNE7fipC9hwWitf9gpbipKR9UlBlRZurrRf3Xmo5QmPL0gGgCDAaN9MnNWLu5gts0g/exec" data-keeper="Halley" data-email="ribbit@fourfrogs.family"></script>
 </body>
 </html>
