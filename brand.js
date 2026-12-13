@@ -186,5 +186,17 @@
     wrap.addEventListener("focusout", function (e) { if (!m.hidden && e.relatedTarget && !wrap.contains(e.relatedTarget)) show(false); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", add); else add();
+  // Wheel, coloured by branch: the key row holds one plain line, so the row keeps its height (brand.css HDR-13DEC)
+  function branchNote() {
+    var keys = document.getElementById("wh-keys");
+    if (!keys) return false;
+    if (!document.getElementById("ff-branch-note")) {
+      var n = document.createElement("p"); n.id = "ff-branch-note";
+      n.textContent = "Each colour is a family branch. The branch names at the top are the key.";
+      keys.appendChild(n);
+    }
+    return true;
+  }
+  if (!branchNote()) { var tries = 0, t = setInterval(function () { if (branchNote() || ++tries > 40) clearInterval(t); }, 250); }
 })();
 /* /HDR-13DEC */
