@@ -112,6 +112,12 @@ WHEEL_HOOK = r'''<script id="branch-share-wheel">
     if (o && typeof o === 'object') Object.keys(o).forEach((k) => { o[k] = clean(o[k]); }); return o; };
   Object.values(ANCESTORS).forEach((p) => { if (Array.isArray(p.src)) p.src = p.src.filter((k) => SRC[k] && SRC[k].f); clean(p); });
   Object.keys(SRC).forEach((k) => { if (!SRC[k].f) delete SRC[k]; else clean(SRC[k]); });
+  // living relatives the keeper chose to name on share links (tools/branch_share_names.json): name only, never dates or places
+  const NAMED = __NAMES__;
+  Object.values(ANCESTORS).forEach((p) => { const n = p.private && NAMED[p.pid]; if (!n) return;
+    const g = [2 * p.ahn, 2 * p.ahn + 1].map((a) => ANCESTORS[a]).filter((q) => q && !q.private).map((q) => q.given || q.name);
+    Object.assign(p, { private: false, living: true, name: n.name, given: n.given, surname: n.surname || '', sex: n.sex || p.sex, images: [], src: [], notes: '', proofNote: '',
+      rel: g.length ? g.join(' and ') + ((n.sex || p.sex) === 'F' ? "'s daughter" : (n.sex || p.sex) === 'M' ? "'s son" : "'s child") : p.rel }); });
   const h = ANCESTORS[home];
   if (h && h.private) {
     const g = [2 * home, 2 * home + 1].map((a) => ANCESTORS[a]).filter((p) => p && !p.private).map((p) => p.given || p.name);
@@ -157,7 +163,21 @@ def wheel(s, p):
         sys.exit(f'{p}: wheel whole-family test not found')
     s = s.replace("&& state.rootAhn === 1", "&& state.rootAhn === WHEEL_HOME")
     # the hook runs after the main script (its consts are set) and before the lens script reads ANCESTORS
-    return resub(s, r"(\n    const BRANCH_ROOT = .*?\n  </script>\n)", lambda m: m.group(1) + WHEEL_HOOK, p, 'wheel hook place', re.S)
+    return resub(s, r"(\n    const BRANCH_ROOT = .*?\n  </script>\n)", lambda m: m.group(1) + wheel_hook(), p, 'wheel hook place', re.S)
+
+
+def wheel_hook():
+    return WHEEL_HOOK.replace('__NAMES__', json.dumps(share_names(), ensure_ascii=False, sort_keys=True))
+
+
+def share_names():
+    """Living people the keeper chose to name on share links: {pid: {name, given, surname, sex}}. Name only; the keeper's
+    sheet must say Share publicly = Yes for each. No file = nobody living is named."""
+    f = ROOT / 'tools' / 'branch_share_names.json'
+    if not f.exists():
+        return {}
+    d = json.loads(f.read_text(encoding='utf-8'))
+    return {k: {x: v[x] for x in ('name', 'given', 'surname', 'sex') if x in v} for k, v in d.get('people', {}).items()}
 
 
 STORYMAP_HOOK = r'''<script id="branch-share-storymap">
@@ -231,6 +251,8 @@ def main():
             s = s[:i] + tag + '\n' + s[i:]
         if name in HOOKS and 'FFShare' not in t and 'data-ffs-picker' not in t:   # already hooked: leave it
             s = HOOKS[name](s, name)
+        elif name == 'wheel.html' and '<script id="branch-share-wheel">' in s:   # refresh the Wheel hook (names file, hook changes)
+            s = re.sub(r'<script id="branch-share-wheel">.*?</script>\n', lambda m: wheel_hook(), s, count=1, flags=re.S)
         if s != t:
             changed.append((page, s))
     if not CHECK:   # nothing is written unless every page went through
