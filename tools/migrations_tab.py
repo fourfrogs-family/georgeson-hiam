@@ -69,7 +69,7 @@ def discoveries():
     else:
         blurb = 'How the family moved, on ' + ('two' if len(names) == 2 else str(len(names))) + ' maps: ' + ', '.join(names[:-1]) + ', and ' + names[-1] + '.'
     card = ('\n    <a class="card" href="' + CHOOSER + '" data-view="migrations">\n      ' + svg +
-            '\n      <span class="eyebrow">Leaving home</span>\n      <h2>Migrations</h2>\n      <p>' + blurb +
+            '\n      <span class="eyebrow">' + re.search(r'<span class="eyebrow">(.*?)</span>', cards[0]).group(1) + '</span>\n      <h2>Migrations</h2>\n      <p>' + blurb +
             '</p>\n      <span class="go">Open Migrations &rarr;</span>\n    </a>')
     # The landing page: one Migrations card where the first map card was; the others leave.
     first = s.index(cards[0])
