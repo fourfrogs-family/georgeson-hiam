@@ -178,6 +178,18 @@ if 'FINDS-13DEC scan' not in t:
             "  }\n"
             "  function turnPaper(d) {", 'turnPaper')
     t = one(t, '<style id="papers-css">', '<style id="papers-css">' + SCAN_CSS, 'papers-css open')
+
+# 06 L-nv-d: Transcript starts closed on each clipping, says whether it is open, and is 44 px tall
+if 'FINDS-13DEC-b' not in t:
+    t = one(t, "  function turnPaper(d) { papers.i += d; renderPapers(); }",
+            "  function turnPaper(d) { papers.i += d; papers.tx = false; renderPapers(); }   // FINDS-13DEC-b: each clipping opens without its transcript", 'turnPaper body')
+    t = one(t, "    document.getElementById('pp-n').textContent = (papers.i + 1) + ' of ' + L.length;\n    document.getElementById('pp-out').disabled = papers.z <= 0.8; document.getElementById('pp-in').disabled = papers.z >= 1.6;\n  }\n  function renderScan",
+            "    document.getElementById('pp-n').textContent = (papers.i + 1) + ' of ' + L.length;\n    document.getElementById('pp-out').disabled = papers.z <= 0.8; document.getElementById('pp-in').disabled = papers.z >= 1.6;\n    ppTxState(tx);\n  }\n  function ppTxState(tx) { var b = document.getElementById('pp-txb'); b.setAttribute('aria-pressed', !tx.hidden); b.setAttribute('aria-expanded', !tx.hidden); }\n  function renderScan", 'renderPapers tail')
+    t = one(t, " tx.hidden = !(x.tx && papers.tx);\n    document.getElementById('pp-n').textContent = (papers.i + 1) + ' of ' + L.length;\n    document.getElementById('pp-out').disabled = papers.z <= 0.8; document.getElementById('pp-in').disabled = papers.z >= 1.6;\n  }",
+            " tx.hidden = !(x.tx && papers.tx);\n    document.getElementById('pp-n').textContent = (papers.i + 1) + ' of ' + L.length;\n    document.getElementById('pp-out').disabled = papers.z <= 0.8; document.getElementById('pp-in').disabled = papers.z >= 1.6;\n    ppTxState(tx);\n  }", 'renderScan tail')
+    t = one(t, ".pp-bar .tb[hidden] { display: none; }", ".pp-bar .tb[hidden] { display: none; }\n#view-papers .pp-bar .tb { min-height: 44px; }", 'scan css')
+if '.pp-bar .tb { min-height: 44px; }' in t and '#view-papers .pp-bar .tb { min-height' not in t:
+    t = t.replace('.pp-bar .tb { min-height: 44px; }', '#view-papers .pp-bar .tb { min-height: 44px; }')
 wr(D, t)
 
 # papers-data.js for a family archive: the archive's own clippings
