@@ -246,13 +246,14 @@ BJ_START, BJ_END = '<!-- BIG-JOURNEYS-13DEC -->', '<!-- /BIG-JOURNEYS-13DEC -->'
 BJ = BJ_START + """
 <style>
 #bj-wrap{position:relative;display:inline-flex}
+#bj-btn{min-height:44px}
 #bj-btn[aria-expanded="true"]{background:#2a1a2c;color:#fff;border-color:#2a1a2c}
 #bj-menu{position:absolute;z-index:1200;top:calc(100% + 6px);left:0;width:min(330px,calc(100vw - 24px));max-height:min(70vh,520px);overflow:auto;margin:0;padding:6px;list-style:none;background:#fff;border:1px solid #e4dccf;border-radius:12px;box-shadow:0 10px 28px rgba(42,26,44,.22)}
 #bj-menu[hidden]{display:none}
 #bj-menu a{display:block;min-height:44px;padding:7px 10px;border-radius:8px;color:#2a1a2c;text-decoration:none;font:600 15px/1.3 Inter,system-ui,sans-serif}
 #bj-menu a small{display:block;font-weight:400;font-size:13px;color:#4a4250}
 #bj-menu a:hover,#bj-menu a:focus-visible{background:#f3eee4;outline:3px solid #cad942;outline-offset:-3px}
-@media (max-width:600px){#bj-menu{position:fixed;left:12px;right:12px;top:auto;width:auto}}
+@media (max-width:600px){#bj-menu{position:fixed;left:12px;right:12px;top:auto;bottom:12px;width:auto;max-height:calc(100dvh - 24px)}}
 </style>
 <script>
 (function () {   /* Big journeys (Halley, 13 Dec 2026): the family's journey maps open from the Map of moves */
