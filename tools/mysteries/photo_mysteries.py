@@ -79,16 +79,15 @@ def build(repo):
         none_named = re.search(r'\bthe people (in it )?are not named\b|\bpeople are not named\b', text, re.I)
         q = o.get('q') or ('Who is the person in this photo?' if possibly else 'Who are the people in this photo?' if none_named else 'Who else is in this photo?')
         records = [{'b': title, 't': v.get('caption') or 'The people in it are not all named.'}]
-        if v.get('citation') or v.get('sx'):
-            records.append({'b': 'Where the photo came from', 't': v.get('citation') or v.get('sx')})
+        # The source line stays on the person's card: it can carry usernames or other relatives' names.
         if people:
-            records.append({'b': 'Filed with', 't': ', '.join('%s (%s)' % (p['name'].replace('"', ''), p.get('lifespan', '').replace(' ', '')) if p.get('lifespan') else p['name'] for p in people) + '.'})
+            records.append({'b': 'Filed with', 't': ', '.join('%s (%s)' % (p['name'], p.get('lifespan', '').replace(' ', '')) if p.get('lifespan') else p['name'] for p in people) + '.'})
         names = [first(p.get('given') or p['name']) for p in people]
         if possibly and not o.get('suggests'):
             o = dict(o, suggests='It may be %s, but nothing on the photo names the sitter.' % (people[0]['name'].replace('"', '') if people else 'a relative'),
                      missing=o.get('missing') or 'A record or a relative who can say who the sitter is.')
         suggests = o.get('suggests') or ('The people in it are probably family or close friends of %s. That is only a guess until someone knows a face.' % (' and '.join(names[:2]) if names else 'the family'))
-        links = [{'href': 'wheel.html?person=%s' % p['pid'], 't': '%s on the family tree' % p['name'].replace('"', '')} for p in people[:3]]
+        links = [{'href': 'wheel.html?person=%s' % p['pid'], 't': '%s on the family tree' % p['name']} for p in people[:3]]
         links.append({'href': 'share.html?kind=memory' + ('&person=%s' % people[0]['pid'] if people else ''), 't': 'Know who is in it? Share a memory'})
         stem = re.sub(r'\.\w+$', '', f).replace('img-', '')
         qs.append({
