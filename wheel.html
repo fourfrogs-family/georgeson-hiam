@@ -1352,9 +1352,9 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     function renderChart() {
       { const gs = document.getElementById('gen-select'); if (gs) gs.value = String(shownGen()); }
       { const h = document.getElementById('chart-hint'); let dn = document.getElementById('wheel-deep-note');
-        if (h && !dn) { dn = document.createElement('span'); dn.id = 'wheel-deep-note'; dn.style.cssText = 'flex-basis:100%;text-align:right'; h.after(dn); Object.assign(h.parentElement.style, { flexWrap: 'wrap', justifyContent: 'flex-end', maxWidth: '440px' }); }
-        if (dn) { const deep = shownGen() > WHEEL_CLASSIC; dn.hidden = !deep;
-          dn.textContent = deep ? `${shownGen() === WHEEL_DEEPEST ? "All " : ""}${shownGen()} generations: lines with more ancestors known get more room. Zoom in to read names.` : ''; } }
+        if (h && !dn) { dn = document.createElement('span'); dn.id = 'wheel-deep-note'; dn.style.cssText = 'flex-basis:100%;text-align:right'; h.after(dn); Object.assign(h.parentElement.style, { flexWrap: 'wrap', justifyContent: 'flex-end', maxWidth: '300px' }); }
+        if (dn) { const deep = shownGen() > WHEEL_CLASSIC; dn.hidden = !deep; if (h) h.hidden = deep;   // the note stands in for the hint, so the box stays small (06 L-wd-a)
+          dn.textContent = deep ? `${shownGen() === WHEEL_DEEPEST ? "All " : ""}${shownGen()} generations. Lines with more known ancestors get more room.` : ''; } }
       const slots = buildSlots();
       const arcGen = d3.arc()
         .innerRadius(d => d.innerR)
