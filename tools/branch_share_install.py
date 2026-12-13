@@ -1,0 +1,226 @@
+#!/usr/bin/env python3
+"""Share just these branches: wire an archive's pages to the shared branch-share.js.
+
+Usage: python3 -I tools/branch_share_install.py [--check]   (run from the repo root; same file in every archive)
+
+Halley, 13 Dec 2026: "i meant bascially the whole site, with just two branches. there should be a way for people
+to do that when they share with their cousins." A link such as  <archive>/?share=hiam,berg  shows the whole
+archive cut down to those branches (Wheel, Map of moves, Timeline, Places, Calendar, Discoveries, Across the
+ocean, Home). The cutting is done by /assets/engine/<v>/branch-share.js; this tool adds, once per page:
+  * the script tag, first in <head>, with this archive's branch keys and names (from family-lines-data.js);
+  * a short hook where a page keeps its own data inline (each one does nothing unless a share link is open).
+Idempotent: a page that already has a hook is left as it is. Stops if a page has changed shape.
+"""
+import json, pathlib, re, sys
+
+ENGINE = '/assets/engine/v1.1.0/branch-share.js'
+ROOT = pathlib.Path('.')
+CHECK = '--check' in sys.argv
+SKIP = re.compile(r'(-trial|^wheel-.+-[a-z0-9]{8}\.html$)')   # trial pages, and the one-off share pages
+
+
+def branches():
+    t = (ROOT / 'family-lines-data.js').read_text(encoding='utf-8')
+    d = json.loads(re.search(r'window\.FF_LINES_DATA = (\{.*\});?\s*$', t, re.S).group(1))
+    # in the archive's usual order: the Wheel's four grandparent branches (BRANCH_ROOT), father's side first
+    w = (ROOT / 'wheel.html').read_text(encoding='utf-8')
+    order = re.findall(r"(\w+): \d", re.search(r'const BRANCH_ROOT = \{([^}]*)\}', w).group(1))
+    rank = {k.lower(): i for i, k in enumerate(order)}
+    bs = sorted(d['branches'], key=lambda b: rank.get(b['key'], 99))
+    return ','.join(f"{b['key']}:{b['name']}" for b in bs)
+
+
+def once(s, old, new, page, what):
+    n = s.count(old)
+    if n != 1:
+        sys.exit(f'{page}: {what}: expected 1 match, found {n}')
+    return s.replace(old, new)
+
+
+def resub(s, pat, rep, page, what, flags=0):
+    s2, n = re.subn(pat, rep, s, count=1, flags=flags)
+    if n != 1:
+        sys.exit(f'{page}: {what}: pattern not found')
+    return s2
+
+
+# ---- per-page hooks (each guarded: no share link open, no change) -------------------------------------------
+
+def calendar(s, p):
+    return resub(s, r"(\nconst BR = \{[^\n]*\};\n)",
+                 r"\1if (window.FFShare && FFShare.on) { FFShare.only(EVENTS); FFShare.only(UNDATED); FFShare.drop(BR); }   // branch-share.js\n",
+                 p, 'calendar BR')
+
+
+def places(s, p):
+    hook = ("if (window.FFShare && FFShare.on) {   // branch-share.js: only the shared branches' people, places and pictures\n"
+            "  FFShare.only(PEOPLE, (x) => x.b); const _ids = new Set(PEOPLE.map((x) => x.id));\n"
+            "  FFShare.drop(PLACES, (x) => { FFShare.only(x.br, (b) => b); FFShare.only(x.ev); FFShare.only(x.eras);\n"
+            "    FFShare.only(x.docs, (d) => _ids.has(d.w)); return x.br.length > 0; });\n"
+            "  Object.values(PLACES).forEach((x) => { FFShare.only(x.from, (id) => !!PLACES[id]); FFShare.only(x.to, (id) => !!PLACES[id]); });\n"
+            "  FFShare.drop(BR); }\n")
+    return resub(s, r"(\nconst BR = \{[^\n]*\};\n)", lambda m: m.group(1) + hook, p, 'places BR')
+
+
+def across(s, p):
+    return resub(s, r"(window\.ACROSS_CFG = \{.*?\};\n)", lambda m: m.group(1) + "if (window.FFShare) FFShare.drop(window.ACROSS_CFG.groups);   // branch-share.js\n",
+                 p, 'across ACROSS_CFG', re.S)
+
+
+def discoveries(s, p):
+    s = resub(s, r"(\n  var BR = \[\[[^\n]*\]\];\n)",
+              lambda m: m.group(1) + "  if (window.FFShare) FFShare.only(BR, function (b) { return b[0]; });   // branch-share.js\n", p, 'discoveries BR')
+    # "all" on a share link is all the shared branches, not the whole family
+    s = once(s, "function has(b) { return isAll() || SEL().indexOf(b) >= 0; }",
+             "function has(b) { return (isAll() && !(window.FFShare && FFShare.on)) || SEL().indexOf(b) >= 0; }", p, 'discoveries has')
+    s = once(s, "function selWhere() { return isAll() ? 'the whole family' :",
+             "function selWhere() { return isAll() ? (window.FFShare ? FFShare.phrase : 'the whole family') :", p, 'discoveries selWhere')
+    return s
+
+
+def index(s, p):
+    # the What's new counts and log are about the whole archive
+    s = once(s, '<p class="wn-upd">', '<p class="wn-upd ffs-whole">', p, 'index wn-upd')
+    s = once(s, '<div class="wn-tally">', '<div class="wn-tally ffs-whole">', p, 'index wn-tally')
+    s = once(s, '<div class="wn-log">', '<div class="wn-log ffs-whole">', p, 'index wn-log')
+    # the keeper's link maker ("Share just some branches"), under the add-to-the-archive row
+    s = once(s, '<div class="proof-foot"', '<div data-ffs-picker></div>\n  <div class="proof-foot"', p, 'index picker')
+    return s
+
+
+WHEEL_HOOK = r'''<script id="branch-share-wheel">
+/* Share just these branches (branch-share.js): the Wheel keeps only the shared branches' people and is centred
+   where they meet (Hiam + Berg: their daughter's family; one branch: that grandparent). Nothing runs without a share link. */
+(function () {
+  if (!window.FFShare || !FFShare.on) return;
+  const keep = Object.keys(BRANCH_ROOT).filter((k) => FFShare.has(k.toLowerCase()));
+  if (!keep.length) return;
+  const slots = keep.map((k) => BRANCH_ROOT[k]);
+  const under = (a, r) => { while (a > r) a = Math.floor(a / 2); return a === r; };
+  let home = slots[0]; while (home > 1 && !slots.every((x) => under(x, home))) home = Math.floor(home / 2);
+  const path = []; for (let a = home; a >= 1; a = Math.floor(a / 2)) path.push(a);
+  Object.keys(ANCESTORS).forEach((k) => { const a = +k; if (!path.includes(a) && !slots.some((x) => under(a, x))) delete ANCESTORS[k]; });
+  Object.keys(BRANCHES).forEach((k) => { if (!keep.includes(k)) delete BRANCHES[k]; });
+  Object.keys(BRANCH_ROOT).forEach((k) => { if (!keep.includes(k)) delete BRANCH_ROOT[k]; });
+  // living relatives below the meeting point stay private; their brothers and sisters are not listed
+  Object.keys(FAMILY).forEach((k) => { const p = ANCESTORS[k]; if (!p || p.private) delete FAMILY[k]; });
+  // a shared link carries only pictures that are on the site (Drive-only items need a family sign-in) and
+  // no sharer's name ("shared by First Last" becomes "shared by a family member"; credit is opt-in, 12 Dec 2026)
+  const CREDIT = /shared by (?!a family member|the )([A-Z][\p{L}\w.'-]*(?: \([\p{L}\w.'-]+\))?(?: [A-Z][\p{L}\w.'-]*)+)/gu;
+  const clean = (o) => { if (typeof o === 'string') return o.replace(CREDIT, 'shared by a family member');
+    if (o && typeof o === 'object') Object.keys(o).forEach((k) => { o[k] = clean(o[k]); }); return o; };
+  Object.values(ANCESTORS).forEach((p) => { if (Array.isArray(p.src)) p.src = p.src.filter((k) => SRC[k] && SRC[k].f); clean(p); });
+  Object.keys(SRC).forEach((k) => { if (!SRC[k].f) delete SRC[k]; else clean(SRC[k]); });
+  const h = ANCESTORS[home];
+  if (h && h.private) {
+    const g = [2 * home, 2 * home + 1].map((a) => ANCESTORS[a]).filter((p) => p && !p.private).map((p) => p.given || p.name);
+    h.name = 'Family'; h.given = 'Family'; h.rel = g.length ? g.join(' and ') + "'s family" : 'Their family'; h.images = []; h.src = [];
+  }
+  WHEEL_HOME = home; state.rootAhn = home;
+  document.addEventListener('DOMContentLoaded', () => setTimeout(() => { try { updateRootBanner(); } catch (e) {} }, 0));   // the badge names the shared branches
+  // the list view starts at the meeting point too
+  window.addEventListener('load', () => {
+    const sec = document.getElementById('tree-list'); if (!sec) return;
+    let li = sec.querySelector(':scope > ul > li');
+    for (let i = 0; li && i < path.length - 1; i++) li = li.querySelector(':scope > ul > li');   // 1 -> ... -> home: one parent each step
+    const top = sec.querySelector(':scope > ul > li'); if (li && top && li !== top) top.replaceWith(li);
+    if (li && h && h.private) { const n = li.querySelector('.tl-n'), m = li.querySelector('.tl-m'); if (n) n.textContent = 'Their family'; if (m) m.textContent = h.rel + ' (living, kept private)'; }
+    const sub = sec.querySelector('.tl-sub'); if (sub) sub.textContent = sub.textContent.replace(/^\d+ people, starting from the home generation/, Object.values(ANCESTORS).filter((p) => !p.private).length + ' people, starting from ' + (h && h.private ? h.rel : (h ? h.name : 'the centre')));
+  });
+})();
+</script>
+'''
+
+
+def wheel(s, p):
+    s = once(s, "    const state = {\n",
+             "    let WHEEL_HOME = 1;   // where the wheel comes back to: 1, or where a share link's branches meet (branch-share.js)\n"
+             "    function underHome(a) { while (a > WHEEL_HOME) a = Math.floor(a / 2); return a === WHEEL_HOME; }\n"
+             "    const state = {\n", p, 'wheel state')
+    s = once(s, "state.rootAhn = ahn && ahn >= 1 ? ahn : 1;", "state.rootAhn = ahn && ahn >= 1 && underHome(ahn) ? ahn : WHEEL_HOME;", p, 'wheel centre')
+    s = once(s, "if (ahn && ahn !== 1 && openCard) selectAncestor(ahn, false);",
+             "if (ahn && state.rootAhn !== WHEEL_HOME && openCard) selectAncestor(state.rootAhn, false);", p, 'wheel centre card')
+    s = once(s, "      if (state.rootAhn !== 1 && relOf(ahn) === null) {\n        state.rootAhn = 1;",
+             "      if (state.rootAhn !== WHEEL_HOME && relOf(ahn) === null) {\n        state.rootAhn = WHEEL_HOME;", p, 'wheel select')
+    s = once(s, "let label = 'All branches', col = '#2a1a2c', letter = 'A';",
+             "let label = window.FFShare && FFShare.on ? FFShare.names().replace(/,? and /, ' + ') : 'All branches', col = '#2a1a2c', letter = 'A';", p, 'wheel badge')
+    s = once(s, "if (state.rootAhn === 1) { el.classList.add('hidden'); return; }",
+             "if (state.rootAhn === WHEEL_HOME) { el.classList.add('hidden'); return; }", p, 'wheel banner')
+    s = once(s, "        if (!targetAhn) return '';", "        if (!targetAhn || !underHome(+targetAhn)) return '';", p, 'wheel nav')
+    # a private centre on a share link is the family there, not "Private"
+    s = once(s, "const displayName = targetP.private ? 'Private' : targetP.name;",
+             "const displayName = targetP.private ? (+targetAhn === WHEEL_HOME && WHEEL_HOME > 1 ? 'Their family' : 'Private') : targetP.name;", p, 'wheel nav name')
+    s = once(s, ".text(p.private ? 'Private' : '');", ".text(p.private ? (+p.ahn === WHEEL_HOME && WHEEL_HOME > 1 ? 'Family' : 'Private') : '');", p, 'wheel hub')
+    n = s.count("&& state.rootAhn === 1")
+    if n < 1:
+        sys.exit(f'{p}: wheel whole-family test not found')
+    s = s.replace("&& state.rootAhn === 1", "&& state.rootAhn === WHEEL_HOME")
+    # the hook runs after the main script (its consts are set) and before the lens script reads ANCESTORS
+    return resub(s, r"(\n    const BRANCH_ROOT = .*?\n  </script>\n)", lambda m: m.group(1) + WHEEL_HOOK, p, 'wheel hook place', re.S)
+
+
+STORYMAP_HOOK = r'''<script id="branch-share-storymap">
+/* Share just these branches (branch-share.js): the Map of moves and Timeline keep only the shared branches. */
+(function () {
+  if (!window.FFShare || !FFShare.on) return;
+  FFShare.drop(BRANCH_META);
+  FFShare.only(ALL_MIGRATIONS, (m) => m.branch);
+  FFShare.only(FAMILY_LORE);
+  FFShare.only(OV_WAVES);
+  FFShare.drop(OV_TRUNK);
+})();
+</script>
+'''
+
+
+def storymap(s, p):
+    s = resub(s, r"(const SHAREABLE_BRANCHES = \[[^\]]*\])(;)", r"\1.filter((b) => !window.FFShare || FFShare.has(b))\2", p, 'storymap shareable')
+    s = resub(s, r"const startBranch = urlBranch \|\| \(saved \? saved\.branch : '(\w+)'\);",
+              r"const startBranch = urlBranch || (saved ? saved.branch : (window.FFShare && FFShare.on ? FFShare.keys[0] : '\1'));", p, 'storymap start')
+    if "Switch all four branches on for the whole story.'" in s:   # not in every archive
+      s = once(s, "'The ocean crossings in these branches, oldest first. Switch all four branches on for the whole story.'",
+             "'The ocean crossings in these branches, oldest first.' + (" + "(window.FFShare && FFShare.on)" + " ? '' : ' Switch all four branches on for the whole story.')", p, 'storymap ov some')
+    share = "(window.FFShare && FFShare.on)"
+    s = once(s, "(branches.length === Object.keys(BRANCH_META).length ? 'All four branches' :",
+             f"(branches.length === Object.keys(BRANCH_META).length && !{share} ? 'All four branches' :", p, 'storymap tl eyebrow')
+    s = once(s, "${all ? 'All four branches' : (lk.length", "${all && !" + share + " ? 'All four branches' : (lk.length", p, 'storymap ov title')
+    s = once(s, "${all ? OV_LINE : (lk.length", "${all && !" + share + " ? OV_LINE : (lk.length", p, 'storymap ov line')
+    s = once(s, "${all ? `<span style=\"", "${all && !" + share + " ? `<span style=\"", p, 'storymap ov summary')
+    s = once(s, "all.title = state.view === 'timeline' ? 'Show all four branches on the Timeline' : 'Show all four branches on one map';",
+             "all.title = (state.view === 'timeline' ? 'Show all four branches on the Timeline' : 'Show all four branches on one map').replace('all four', " + share + " ? 'all the shared' : 'all four');",
+             p, 'storymap all title')
+    return resub(s, r"(\n    const OV_WAVES = .*?\n  </script>\n)", lambda m: m.group(1) + STORYMAP_HOOK, p, 'storymap hook place', re.S)
+
+
+HOOKS = {'calendar.html': calendar, 'places.html': places, 'across.html': across, 'discoveries.html': discoveries,
+         'index.html': index, 'wheel.html': wheel, 'storymap.html': storymap}
+
+
+def main():
+    tag = f'<script src="{ENGINE}" data-branches="{branches()}"></script>'
+    changed = []
+    for page in sorted(ROOT.glob('*.html')):
+        name = page.name
+        if SKIP.search(name):
+            continue
+        s = page.read_text(encoding='utf-8')
+        t = s
+        if 'src="' + ENGINE + '"' not in s:
+            i = s.find('<script')
+            if i < 0 or i > s.find('</head>'):
+                print(f'note: {name} has no script in <head> (a plain built page): left as it is')
+                continue
+            s = s[:i] + tag + '\n' + s[i:]
+        if name in HOOKS and 'FFShare' not in t and 'data-ffs-picker' not in t:   # already hooked: leave it
+            s = HOOKS[name](s, name)
+        if s != t:
+            changed.append((page, s))
+    if not CHECK:   # nothing is written unless every page went through
+        for page, s in changed:
+            page.write_text(s, encoding='utf-8')
+    changed = [p.name for p, _ in changed]
+    print(('would change' if CHECK else 'changed'), len(changed), 'pages:', ', '.join(changed) or '-')
+
+
+if __name__ == '__main__':
+    main()
