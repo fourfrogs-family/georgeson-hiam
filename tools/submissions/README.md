@@ -55,3 +55,24 @@ With `"storymap": true` in a decision and a place that is on the site, `accept.p
 The StoryMap is about migration. Use `"storymap": true` only for a place the family lived in or moved through, never for where an occasion happened to be held (Halley, 2 Dec 2026: her wedding reception photo belongs on Grandpa Tom's Wheel page only).
 
 With `"lore": "Story title"` the item joins that Family Lore story as an extra picture: its file name is added to the story's `more` list and it is not pinned to a stop. A story with more than one picture shows a small row of thumbnails in its map popup; tapping one makes it the main picture. On the Timeline the story's pictures open together in the viewer. The viewer marks shared items "Shared by family".
+
+## New relatives (the "+ Add a child" / "+ Add a relative" card)
+
+Every Wheel card has "+ Add a child" and "+ Add a relative" (shared engine v1.2.0, `add-relative.js`;
+wired by `tools/add_relative_install.py` with the settings in `tools/add_relative_site.json`). The card
+opens on the same page and sends `kind: "person"` to this script, which writes one row to a "New people"
+tab (created on the first one) and emails a notice. This needs version 4 of `Code.gs`: paste it in, then
+Deploy > Manage deployments > edit > Version: New version (the address stays the same). Until then the
+card says sending isn't switched on yet and opens the cousin's own email with everything written out,
+addressed to ribbit@fourfrogs.family. Nothing is saved by the old script.
+
+A row says who it was added from (name and P-number), the relationship (child, grandchild, parent,
+grandparent, sibling, partner, or "other: ..."), the parent it comes through, the other parent (a name,
+"Not known" or "Prefer not to say"; never filled in for them), name, born, living, died, under 18, how
+they know, the note, the credit tick (unticked unless they ticked it), the ?share= branches if they came
+from a share link, and a Ref. "Add their children" on the receipt sends the next person with
+"Linked to ref" set, so a family chain (a child, then that child's children) can be matched up.
+
+Living "Yes" or "Not sure" and under 18 "Yes" or "Not sure" stay private: add them to the People tab with
+Share publicly = No. A living adult is shown only with their own OK or their assisted consent recorded by
+the keeper. Under-18s are never public.
