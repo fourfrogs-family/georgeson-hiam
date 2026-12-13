@@ -900,6 +900,56 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         s.family = true;
       }
     });
+    // ff-profile-photos:start (tools/profile_photos.py; do not edit by hand)
+    const FF_PROFILE = {"P011": {"alt": "Jenny Rosenow", "src": "img-w3t355srkn.jpg"}, "P014": {"alt": "Elmo Berg", "crop": "img-6lttc0cen4.jpg", "src": "img-fv2s72pi9v.jpg"}, "P015": {"alt": "Emily Berg", "crop": "img-ck8hidpfla.jpg", "src": "img-fv2s72pi9v.jpg"}, "P034": {"alt": "Jan Rayman", "crop": "img-2k8h8hriou.jpg", "src": "img-59br4jfipe.jpg"}, "P035": {"alt": "Marie Raymanová", "crop": "img-fgzce2bxwq.jpg", "src": "img-59br4jfipe.jpg"}, "P046": {"alt": "John Zbytovsky", "crop": "img-hq9sod3ts4.jpg", "src": "img-pi8i6ke4c4.jpg"}, "P047": {"alt": "Mary Zbytovsky", "crop": "img-pzqa5pay34.jpg", "src": "img-pi8i6ke4c4.jpg"}, "P048": {"none": true}, "P140": {"alt": "Lars Georgson", "crop": "img-h8f91vm6zs.jpg", "src": "img-pgcdxukk3z.jpg"}, "P141": {"alt": "Kirsten (Kate) Georgson", "crop": "img-fwi3lnmu0z.jpg", "src": "img-pgcdxukk3z.jpg"}};
+    const FF_GROUP = ["img-59br4jfipe.jpg", "img-85sykqgs6v.jpg", "img-89k98dgixm.jpg", "img-aisu3fzmzq.jpg", "img-b5uuexs9tm.jpg", "img-fv2s72pi9v.jpg", "img-pgcdxukk3z.jpg", "img-pi8i6ke4c4.jpg", "img-y86j3fn3d4.jpg"];
+    const FF_CONTEXT = [{"f": "img-cts4vcq7c5.jpg", "t": "The porch of Sønder Alslev Church, Denmark, added in 1861, photographed in 2024.", "credit": "Family photograph, 2024", "places": ["SONDER_ALSLEV"]}, {"f": "img-4nbs8gdxby.jpg", "t": "Bregninge Church, Denmark, built about 1200, photographed in 2024.", "credit": "Family photograph, 2024", "places": ["BREGNINGE_LOL"]}, {"f": "img-w9zu2uackm.jpg", "t": "A village street near Jimramov, Czech Republic, photographed in 2022.", "credit": "Family photograph, 2022", "places": ["JIMRAMOV"]}];
+    const ffFile = (u) => { let s = String(u || '').split('?')[0].split('/').pop(); try { s = decodeURIComponent(s); } catch (e) {} return s; };
+    // The card's picture: only this person, their best picture (ideally adult), never a group photo whole.
+    function ffProfile(p, imgs) {
+      if (!p || p.private) return null;
+      const pick = FF_PROFILE[p.pid];
+      if (pick && pick.none) return null;
+      if (pick) {
+        const idx = imgs.findIndex((im) => ffFile(im.url) === pick.src);
+        if (idx >= 0) return { idx, url: pick.crop ? IMG_DIR + encodeURIComponent(pick.crop) : imgs[idx].url, alt: pick.alt || imgs[idx].title, crop: !!pick.crop, img: imgs[idx] };
+      }
+      const by = parseInt(String(p.birthDate || p.lifespan || '').match(/\d{4}/) || '', 10);
+      const isGroup = (im) => FF_GROUP.includes(ffFile(im.url)) || (im.pp && im.pp.length > 1) || /\b(and|with)\b|group|families|gathering|portraits of/i.test(im.title || '');
+      const isChild = (im) => {
+        if (/\b(as a (child|boy|girl|baby)|years? old|young (girl|boy)|baby)\b/i.test(im.title || '')) return true;
+        const y = parseInt(String(im.year || '').match(/\d{4}/) || '', 10);
+        return !!(y && by && y - by < 16);
+      };
+      const order = [(im) => !im.family && !isChild(im), (im) => !isChild(im), (im) => !im.family, () => true];
+      for (const ok of order) {
+        const idx = imgs.findIndex((im) => im.type === 'Portrait' && !isGroup(im) && ok(im));
+        if (idx >= 0) return { idx, url: imgs[idx].url, alt: imgs[idx].title, crop: false, img: imgs[idx] };
+      }
+      return null;
+    }
+    // No portrait: a context picture of a place in the person's life, clearly labelled as the place.
+    function ffContext(p) {
+      if (!p || p.private || !FF_CONTEXT.length) return null;
+      const yrs = String(p.lifespan || '').match(/\d{4}/g) || [];
+      const b = yrs[0] ? +yrs[0] : null, d = yrs[1] ? +yrs[1] : (b ? b + 80 : null);
+      for (const [label, date, pid] of (p.life || [])) {
+        const hit = FF_CONTEXT.find((c) => (c.places || []).includes(pid) && (!c.from || !b || (c.from <= d + 10 && (c.to || c.from) >= b - 10)));
+        if (hit) return hit;
+      }
+      return null;
+    }
+    function ffContextHtml(p) {
+      const c = ffContext(p); if (!c) return '';
+      const who = escapeHtml((p.given || p.name || '').split(' ')[0]);
+      return `<figure class="ff-context pt-3 border-t border-hairline">
+              <h3 class="text-[10px] uppercase tracking-widest font-semibold text-muted mb-2">The place</h3>
+              <img src="${escapeHtml(IMG_DIR + encodeURIComponent(c.f))}" alt="${escapeHtml(c.t)}" loading="lazy" class="w-full rounded-md border border-hairline" onerror="this.closest('figure').remove()" />
+              <figcaption class="mt-1.5 text-xs text-ink leading-relaxed">${escapeHtml(c.t)} <span class="text-muted">A picture of the place, not of ${who}.</span>
+                <span class="block text-[11px] text-muted mt-0.5">${c.source ? `<a href="${escapeHtml(c.source)}" target="_blank" rel="noopener" class="underline">${escapeHtml(c.credit)}<span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap"> (opens in a new tab)</span></a>` : escapeHtml(c.credit)}</span></figcaption>
+            </figure>`;
+    }
+    // ff-profile-photos:end
     function getImages(p) {
       if (!p || p.private) return [];
       const all = (p.images || []).concat((p.src || []).map(k => SRC[k]).filter(Boolean));
@@ -2025,8 +2075,8 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       let imagesHtml = '';
       const imgs = getImages(p);
       // A portrait that is public comes first; a family-only one is used if that is all there is.
-      let portraitIdx = imgs.findIndex(im => im.type === 'Portrait' && !im.family);
-      if (portraitIdx < 0) portraitIdx = imgs.findIndex(im => im.type === 'Portrait');
+      const prof = ffProfile(p, imgs);  // profile_photos.py
+      const portraitIdx = prof ? prof.idx : -1;
       if (imgs.length > 0) {
         const thumbOf = (img, idx) => `
           <button
@@ -2125,10 +2175,11 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
 
           <!-- Portrait (when there is one), Name & Visually Separate Lifespan -->
           <div class="flex items-start gap-3.5">
-          ${portraitIdx >= 0 ? `
-            <button onclick="openLightbox(${ahn}, ${portraitIdx})" title="${escapeHtml(imgs[portraitIdx].title)}" class="shrink-0 w-[84px] h-[104px] rounded-md overflow-hidden border border-hairline bg-[#ECE7DC] hover:border-ink transition-colors focus:outline-none">
-              <img src="${escapeHtml(imgs[portraitIdx].url)}" alt="${escapeHtml(imgs[portraitIdx].title)}" onerror="this.closest('button').remove()" class="w-full h-full object-cover" style="object-position: ${imgFocus(imgs[portraitIdx].url) === '50% 50%' ? '50% 12%' : imgFocus(imgs[portraitIdx].url)}; ${cropStyle(imgs[portraitIdx])}" ${turnOf(imgs[portraitIdx]) ? `data-turn="${turnOf(imgs[portraitIdx])}"` : ''} />
-            </button>` : ''}
+          ${prof ? `
+            <button onclick="openLightbox(${ahn}, ${prof.idx})" title="${escapeHtml(prof.crop ? 'See the whole photo: ' + prof.img.title : prof.img.title)}" class="shrink-0 w-[84px] h-[104px] rounded-md overflow-hidden border border-hairline bg-[#ECE7DC] hover:border-ink transition-colors focus:outline-none">
+              <img src="${escapeHtml(prof.url)}" alt="${escapeHtml(prof.alt)}" onerror="this.closest('button').remove()" class="w-full h-full object-cover" style="${prof.crop ? 'object-position: 50% 20%;' : `object-position: ${imgFocus(prof.url) === '50% 50%' ? '50% 12%' : imgFocus(prof.url)}; ${cropStyle(prof.img)}`}" ${!prof.crop && turnOf(prof.img) ? `data-turn="${turnOf(prof.img)}"` : ''} />
+            </button>` : `
+            <div class="ff-noportrait shrink-0 w-[84px] h-[104px] rounded-md border border-hairline bg-[#ECE7DC] flex items-center justify-center font-serif text-2xl text-muted" aria-hidden="true">${escapeHtml(((p.given || p.name || '').trim()[0] || '') + ((p.surname || '').trim()[0] || ''))}</div>`}
           <div class="min-w-0 flex-1">
             <h2 class="font-serif text-2xl font-semibold text-ink leading-snug">${escapeHtml(p.name)}</h2>
             ${ffCousinLine(ahn) ? `<p class="ff-cousin-line mt-1 text-[14px] text-ink"><span aria-hidden="true" style="color:#351f38">&#9670;</span> ${escapeHtml(ffCousinLine(ahn))}</p>` : ''}
@@ -2153,6 +2204,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
           <!-- Tree Navigation (with the generation line) -->
           ${treeNavHtml(true, true)}
           ${familyHtml(ahn)}
+          ${prof ? '' : ffContextHtml(p)}
 
           <!-- Life Map -->
           ${lifeStops.length > 0 ? `
