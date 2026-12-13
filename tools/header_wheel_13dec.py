@@ -48,7 +48,17 @@ FIT_NEW = """    // HDR-13DEC (Halley, 13 Dec 2026): the wheel stays put. On a c
       const full = open ? w + cardW : w;
       return { w: Math.max(240, full - cardW), h, cx: open ? w / 2 : full / 2 };
     }
+    // HDR-13DEC: if the space for the wheel changes height after it is drawn (the shared footer and header finish
+    // loading after the wheel), fit again at once, so the wheel settles where it will stay instead of jumping later.
+    let wheelBoxH = 0;
+    function watchWheelHeight() {
+      const c = document.getElementById('chart-container');
+      if (!c || !window.ResizeObserver || c.dataset.ffWatch) return;
+      c.dataset.ffWatch = '1'; wheelBoxH = c.clientHeight;
+      new ResizeObserver(() => { if (c.clientHeight !== wheelBoxH) { wheelBoxH = c.clientHeight; fitChartToViewport(false); } }).observe(c);
+    }
     function fitChartToViewport(animate = true) {
+      watchWheelHeight();
       const box = wheelFitBox();
       const w = box.w;
       const h = box.h;
@@ -179,6 +189,18 @@ html body :is(#search-input, #tl-search-input, #pl-q) { font: 400 15px/1.2 Inter
   html body :is(#wh-bar, #tl-bar, .plbar) { padding-left: 16px !important; padding-right: 16px !important; }
 }
 @media (max-width: 380px) { html body :is(#wh-bar, #tl-bar, .plbar) { padding-left: 8px !important; padding-right: 8px !important; } }
+/* the Wheel's family-lines row is added a moment after the page draws: its room is kept from the start */
+@media (min-width: 701px) { html:has(script[src*="family-lines.js"]) body #wh-bar > .tlb-row:first-child { min-height: 96px; align-content: flex-start; } }
+@media (max-width: 640px) {
+  html:has(script[src*="family-lines.js"]) body #wh-toggle-row { min-height: 90px; flex-wrap: wrap; align-content: flex-start; }
+  /* the phone's "Search and filters" row is made by the page's script: its room is kept until it arrives */
+  html body main:has(> #chart-container):not(:has(> #wh-toggle-row)) { padding-top: 32px; }
+  html:has(script[src*="family-lines.js"]) body main:has(> #chart-container):not(:has(> #wh-toggle-row)) { padding-top: 90px; }
+}
+/* My account is added by brand.js a moment after the page draws: its room beside the menu is kept from the start */
+@media (min-width: 900px) { html body :is(header, .sitebar):not(:has(.ff-acct-w)) nav.site-nav { margin-right: 60px !important; } }
+@media (min-width: 1100px) { html body :is(header, .sitebar):not(:has(.ff-acct-w)) nav.site-nav { margin-right: 127px !important; } }
+@media (max-width: 899px) { html body :is(header, .sitebar):not(:has(.ff-acct-w)) .ff-textsize { margin-right: 52px !important; } }
 /* /HDR-13DEC */
 """
 
