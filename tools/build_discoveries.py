@@ -446,6 +446,9 @@ STORY_TOPICS = {
         "The first waltz at 88",
         "The girl next door",
         "A wedding on her birthday",
+        "Kept so quiet",
+        "A wife and an office",
+        "A third wedding at Eureka",
     ],
     'Home and land': [
         "The house Deacon John built",
@@ -458,6 +461,8 @@ STORY_TOPICS = {
         "The widow's patent",
         "Three spellings and a lost farm",
         "Ninety on Roosevelt Avenue",
+        "The sawmill on Battle Creek",
+        "Hoisington Bros.",
     ],
     'Children': [
         "Baptized in her mother's name",
@@ -468,6 +473,7 @@ STORY_TOPICS = {
         "Jenny's father",
         "Eleven children, all living",
         "Twelve at Belle River",
+        "Eleven children, nine living",
     ],
     'Goodbyes': [
         "Ninety-eight winters at Høyum",
@@ -493,6 +499,8 @@ STORY_TOPICS = {
         "The Z stood for Zbytovsky",
         "Sworn to, 46 years later",
         "The obituary that tied it together",
+        "First prize for cut flowers",
+        "The liveliest corpse",
     ],
 }
 TOPIC_OF = {t: k for k, v in STORY_TOPICS.items() for t in v}
@@ -506,6 +514,8 @@ STORY_STARS = [
     '"A Sneak Thief"', 'The first waltz at 88', '"George Hiam has bought a team of mules"', 'Born on the way',
     "Jenny's father", 'Richard at the Somme', 'Sixty-one and starting over', '"Waupaca Farmer Dies, Age of 108"',
     'The Z stood for Zbytovsky', "The Old Man's Draft", 'On her birthday',
+    'The liveliest corpse',
+    'A wife and an office',
 ]
 
 
@@ -547,6 +557,11 @@ STORY_FACTS = {
     "The Old Man's Draft": (53, 'was Frank Zbytovsky\'s age when he had to register for the 1942 \u201cOld Man\u2019s Draft\u201d.', '', False),
     'Ninety on Roosevelt Avenue': (90, 'candles for Kate Georgson in 1946, in the house her son-in-law built.', '', False),
     'Sworn to, 46 years later': (46, 'years late: in 1941 Louie Georgson swore to his sister Cassie\'s 1895 birth, because she had no birth certificate.', '', False),
+    'A wife and an office': (75, "was Nelson Neal's age when he married the widowed Margaret Hoisington, 62, on Christmas Eve 1896.", '', False),
+    'Eleven children, nine living': (9, "of Margaret Hoisington's eleven children were living in 1900.", '', False),
+    'Kept so quiet': (15, 'was Ella Hoisington\'s age when she married Joseph Bobier in 1884, in a wedding "kept so quiet" the paper heard of it late.', 'about', False),
+    'First prize for cut flowers': (7, 'months after Isaac died, Margaret Hoisington took first prize for her cut flowers at the 1888 county fair.', '', False),
+    'The liveliest corpse': (1, 'month after the papers reported him dead, Nelson Neal walked into Custer on business: "the liveliest corpse we ever saw."', '', False),
 }
 
 
