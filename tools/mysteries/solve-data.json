@@ -193,6 +193,71 @@
      "t": "Katherine Helwig"
     }
    ]
+  },
+  {
+   "id": "hoium-graveyard",
+   "short": "Where Christian Hoium is buried",
+   "b": "hiam",
+   "q": "Where is Christian Hoium's graveyard?",
+   "tree": "Proven by records",
+   "records": [
+    {
+     "b": "Land record, Crawford County, Wisconsin, 1858",
+     "t": "Christian Hoium got land in Freeman Township, near Ferryville, on 1 June 1858."
+    },
+    {
+     "b": "His death, 1893",
+     "t": "He died on 6 September 1893 in Freeman Township."
+    },
+    {
+     "b": "Family research notes",
+     "t": "Say he was buried on his own farm. No record we've seen names the place or shows a marked grave."
+    },
+    {
+     "b": "His wife, Liv (Elizabeth)",
+     "t": "She was alive in September 1873, at a daughter's baptism. Her death and burial haven't been found."
+    }
+   ],
+   "suggests": "The notes point to the Hoium farm in Freeman Township, in Crawford County, the same county as Prairie du Chien. Where the graves are now, and whether they are still marked, isn't known.",
+   "missing": "A record or a visit that places the graves.",
+   "where": [
+    "His 1858 federal land record, which gives the farm's section and township, to match against later county plat maps.",
+    "Later deeds for the farm at the Crawford County courthouse in Prairie du Chien. A deed sometimes sets aside a family burial plot.",
+    "Cemetery listings for Crawford County made by local historical and genealogy societies, which often include small farm graveyards.",
+    "The burial records of the Norwegian Lutheran church the family attended."
+   ],
+   "clue": {
+    "legend": "The family notes say Christian was buried on his own farm. Does that tell us where the graves are today?",
+    "opts": [
+     {
+      "k": "n",
+      "t": "Yes"
+     },
+     {
+      "k": "y",
+      "t": "No"
+     },
+     {
+      "k": "u",
+      "t": "Not sure yet"
+     }
+    ],
+    "say": {
+     "y": "Right. It points to the farm, but farms change hands and small graveyards get lost. His 1858 land record shows where the farm was, which is where to start looking.",
+     "n": "Look again: the notes point to the farm, but not to a spot on it, and no record we've seen shows a marked grave.",
+     "u": "The notes point to his farm in Freeman Township. His 1858 land record shows where the farm was, which is where to start looking."
+    }
+   },
+   "links": [
+    {
+     "href": "wheel.html?person=P036",
+     "t": "Christian on the family tree"
+    },
+    {
+     "href": "wheel.html?person=P037",
+     "t": "Liv (Elizabeth)"
+    }
+   ]
   }
  ],
  "asks": [
