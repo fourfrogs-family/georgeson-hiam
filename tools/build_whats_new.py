@@ -2,8 +2,9 @@
 
 Compares the site's data with the snapshot taken the last time this ran
 (tools/whats_new_snapshot.json) and adds a dated entry to index.html for each
-new record, photo, family story and person. Also refreshes the four totals
-and the "Last updated" line. Run from the repo root after publishing changes:
+new record, photo, family story and person. The home page shows only these dated
+lines (no totals: totals undersold the archive, founder 12 Dec 2026), newest first,
+and keeps the newest KEEP dates. Run from the repo root after publishing changes:
 
     python3 -I tools/build_whats_new.py --dry-run     # show what it would add
     python3 -I tools/build_whats_new.py               # add it and save the snapshot
@@ -24,6 +25,7 @@ import re
 import sys
 
 SNAP = os.path.join('tools', 'whats_new_snapshot.json')
+KEEP = 3   # dated groups shown on the home page
 MONTHS = 'January February March April May June July August September October November December'.split()
 
 # First match wins. Checked against the record's title, then its type.
@@ -167,12 +169,6 @@ def main():
     date = args.date or '%d %s %d' % (today.day, MONTHS[today.month - 1], today.year)
 
     page = open('index.html', encoding='utf-8').read()
-    t = new['totals']
-    for label, n in (('ancestors on the Wheel', t['people']), ('records and photos', t['records']),
-                     ('family stories', t['stories']), ('dated events', t['events'])):
-        page, k = re.subn(r'<b>[\d,]+</b><span>%s</span>' % re.escape(label), '<b>%d</b><span>%s</span>' % (n, label), page)
-        if k != 1:
-            sys.exit('index.html: could not find the total for "%s"' % label)
     if lines:
         items = ''.join('        <li>%s</li>\n' % l for l in lines)
         head = '<div class="wn-log">\n      <h3>%s</h3>\n      <ul>\n' % date
@@ -182,12 +178,12 @@ def main():
             page = page.replace('<div class="wn-log">\n', head + items + '      </ul>\n', 1)
         else:
             sys.exit('index.html: could not find the What\'s new list')
-        page, k = re.subn(r'<p class="wn-upd">Last updated [^<]*</p>', '<p class="wn-upd">Last updated %s</p>' % date, page)
-        if k != 1:
-            sys.exit('index.html: could not find the "Last updated" line')
+        m = re.search(r'(<div class="wn-log">\n)(.*?)(    </div>)', page, re.S)   # keep the newest KEEP dates
+        groups = re.findall(r'      <h3>.*?</ul>\n', m.group(2), re.S)
+        page = page[:m.start(2)] + ''.join(groups[:KEEP]) + page[m.end(2):]
     for l in lines:
         print(' - ' + re.sub(r'<[^>]+>', '', l))
-    print('%d new line(s) for %s. Totals: %s' % (len(lines), date, t))
+    print('%d new line(s) for %s. Totals (not shown on the page): %s' % (len(lines), date, new['totals']))
     if args.dry_run:
         print('DRY RUN: nothing written.')
         return
