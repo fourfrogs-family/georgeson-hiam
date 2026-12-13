@@ -23,63 +23,78 @@
   ],
   [
    "^(?:Tree-only|Tree-only/Unproven \\(parents not researched\\)|Probable|Parents unproven|Unproven \\(parents not yet identified\\))$",
-   ""
+   "",
+   "proofNote"
   ],
   [
    "^Unproven \\(parents not yet identified; (.+)\\)$",
-   "{CAP1}"
+   "{CAP1}",
+   "proofNote"
   ],
   [
    "^Unproven \\(parents tree-only\\)$",
-   "Parents from family trees only."
+   "Parents from family trees only.",
+   "proofNote"
   ],
   [
    "^Unproven \\(his parents are tree-only potentials\\)$",
-   "His parents come from family trees only."
+   "His parents come from family trees only.",
+   "proofNote"
   ],
   [
    "^Unproven \\(her parents are tree-only potentials\\)$",
-   "Her parents come from family trees only."
+   "Her parents come from family trees only.",
+   "proofNote"
   ],
   [
    "^Unproven \\(one online tree\\)$",
-   "From one online tree."
+   "From one online tree.",
+   "proofNote"
   ],
   [
    "^Unproven death year \\(trees only\\)$",
-   "Death year from family trees only."
+   "Death year from family trees only.",
+   "proofNote"
   ],
   [
    "^Probable \\(strong\\)$",
-   "A strong match."
+   "A strong match.",
+   "proofNote"
   ],
   [
    "^Probable \\(([^()]+)\\)$",
-   "{CAP1}"
+   "{CAP1}",
+   "proofNote"
   ],
   [
    "^Probable: (.+)$",
-   "{CAP1}"
+   "{CAP1}",
+   "proofNote"
   ],
   [
    ";\\s*parents unknown(?= \\(|$)",
-   ""
+   "",
+   "proofNote"
   ],
   [
    "^Tree-only/Unproven \\((?:his|her) parents not (?:yet )?researched\\)$",
-   ""
+   "",
+   "proofNote"
   ],
   [
    "^Tree-only/Unproven: (?:his|her) parents are not yet identified$",
-   ""
+   "",
+   "proofNote"
   ],
   [
    "^Tree-only/Unproven: (?:his|her) parents are not yet identified \\((.+)\\)$",
-   "{CAP1}"
+   "{CAP1}",
+   "proofNote"
   ],
   [
    "^(?:Tree-only/)?Unproven \\((.+)\\)$",
-   "{CAP1}"
+   "{CAP1}",
+   "proofNote"
   ],
   [
    "\\bare tree-only\\b",

@@ -52,7 +52,7 @@ RULES = [
     (r'\b(?:Heritage|Health|Family) note from (' + SC + r'+?family tree on Ancestry): ', r'\1 says '),
     # 4. What the design already shows (dashed lines, Working Theory styling)
     (r'None in the file \(index citations in (' + SC + r'+?); the records themselves have not been seen yet\)', r'No source in \1'),
-    (r'\s*\(index citations in (' + SC + r'+?); the records themselves have not been seen yet\)', r' (as cited in \1)'),
+    (r'\s*\(index citations in (' + SC + r'+?); the records themselves have not been seen yet\)', r' (as cited in \1; records not yet seen)'),
     (r'\bUnproven: (the link to parents|this stop|this link|the link) comes from (' + SC + r'+?) and no record has been seen yet\.',
      lambda m: m.group(1)[:1].upper() + m.group(1)[1:] + ' comes from ' + m.group(2) + '.'),
     (r'\s*No record has been seen (?:yet )?for the ' + SC + r'+? (?:connection|link|claim)\.', ''),
@@ -75,14 +75,18 @@ def site_rules():
         return [], [], []
     S = json.load(open(SITE_FILE, encoding='utf-8'))
     cap1 = lambda m: m.group(1)[:1].upper() + m.group(1)[1:]          # "{CAP1}": group 1, first letter capitalised
-    rep = [(r[0].replace('{SC}', SC), cap1 if r[1] == '{CAP1}' else r[1]) for r in S.get('rules', [])]
+    # A rule may name the one data field it applies to as a third item, e.g. "proofNote" (so a bare "Probable" research
+    # note can go without touching the "Probable" rating in "uncertainty").
+    rep = [(r[0].replace('{SC}', SC), cap1 if r[1] == '{CAP1}' else r[1]) + ((r[2],) if len(r) > 2 else ()) for r in S.get('rules', [])]
     return rep, [b.replace('{SC}', SC) for b in S.get('banned', [])], S.get('skip_files', [])
 
-def visitor(text, extra=None):
+def visitor(text, extra=None, field=None):
     """Visitor version of one piece of person text (a note, research note, source line). Plain string in, plain out."""
     out = text
-    for pat, rep in RULES + (extra if extra is not None else site_rules()[0]):
-        out = re.sub(pat, rep, out)
+    for r in RULES + (extra if extra is not None else site_rules()[0]):
+        if len(r) > 2 and r[2] != field:
+            continue
+        out = re.sub(r[0], r[1], out)
     return re.sub(r'  +', ' ', out).strip() if out != text else out
 
 STR = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
@@ -92,16 +96,22 @@ def apply_text(t, extra):
     def one(m):
         s = m.group(1)
         new = s
-        for pat, rep in RULES + extra:
-            new = re.sub(pat, rep, new)
+        k = re.search(r'"(\w+)"\s*:\s*$', t[max(0, m.start() - 40):m.start()])
+        key = k.group(1) if k else None
+        for r in RULES + extra:
+            if len(r) > 2 and r[2] != key:
+                continue
+            new = re.sub(r[0], r[1], new)
         if new != s:
             new = re.sub(r'(?<=\S)  +(?=\S)', ' ', new).replace(' ,', ',').replace('( ', '(')
         return '"' + new + '"'
     t = STR.sub(one, t)
     def tagtext(m):  # text between tags (no quotes involved), e.g. a <p> intro on the Wheel
         s = m.group(1); new = s
-        for pat, rep in RULES + extra:
-            new = re.sub(pat, rep, new)
+        for r in RULES + extra:
+            if len(r) > 2:
+                continue
+            new = re.sub(r[0], r[1], new)
         return '>' + new + '<'
     parts = re.split(r'(<(?:script|style)\b.*?</(?:script|style)>)', t, flags=re.S)   # page text only, not code
     return ''.join(x if i % 2 else re.sub(r'>([^<>"]{20,})<', tagtext, x) for i, x in enumerate(parts))
