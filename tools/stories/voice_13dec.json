@@ -201,7 +201,7 @@
  },
  "Twelve at Belle River": {
   "old": "On their 40-acre farm Julius and Maria Jung raised twelve children, and in 1910 all twelve were living. Minnie grew up there.",
-  "new": "On their 40-acre farm Julius and Maria Jung raised twelve children. In 1910 all twelve were living. Minnie grew up there, in what must have been a very loud house."
+  "new": "On their 40-acre farm Julius and Maria Jung raised twelve children. In 1910 all twelve were living. Minnie grew up there, one of the twelve."
  },
  "Antonia's last service": {
   "old": "Antonia Zbytovsky, born Catholic in Moravia, was buried from the Zoar Moravian Church in 1914, aged 90, after thirty years as a widow among her daughters' families. Her obituary called her \"one of the pioneer settlers of this county\". It also gave her a Bavarian birthplace and a sailing date of 15 June 1875, but the Hamburg passenger list says Moravia and 21 July, so the newspaper was probably working from memory.",
@@ -258,5 +258,49 @@
  "Brought home to Waupaca": {
   "old": "Kirsten Georgson died in Pasadena on 25 September 1950, at 94. She was brought home and buried in Lakeside Cemetery in Waupaca.",
   "new": "Kirsten Georgson died in Pasadena on 25 September 1950, at 94. She was brought home to Waupaca and buried in Lakeside Cemetery."
+ },
+ "Married in the cathedral": {
+  "old": "The newspapers said Edward Dailey came from Ireland to Milwaukee in 1840 and worked for some years on a farm near Wisconsin Rapids. In 1862 he married Mary Quirk in St. John's Cathedral in Milwaukee.",
+  "new": "The newspapers said Edward Dailey came from Ireland to Milwaukee in 1840 and spent some years working on a farm near Wisconsin Rapids. In 1862 he married Mary Quirk. Not in a farmhouse parlour, either: in St. John's Cathedral in Milwaukee."
+ },
+ "First prize for cut flowers": {
+  "old": "Isaac Earl Hoisington died on 1 February 1888. Seven months later, at the county fair at Hermosa, South Dakota, his widow, Margaret, took first prize for her cut flowers.",
+  "new": "Isaac Earl Hoisington died on 1 February 1888. Seven months later his widow, Margaret, took her cut flowers to the county fair at Hermosa, South Dakota. They won first prize."
+ },
+ "The liveliest corpse": {
+  "old": "In December 1900 the papers reported Nelson Neal dead. A month later he walked into Custer on business, and the editor called him \"the liveliest corpse we ever saw.\" When his death was reported again, in June 1901, the Rapid City paper headed it \"No Mistake this Time.\"",
+  "new": "In December 1900 the papers reported Nelson Neal dead. A month later he walked into Custer on business. The editor called him \"the liveliest corpse we ever saw.\" When his death was reported again, in June 1901, the Rapid City paper headed it \"No Mistake this Time.\" Fair enough."
+ },
+ "7:30 on a Sunday morning": {
+  "old": "Clitus Josef Georgsen was born at 7:30 on a Sunday morning, 10 December 1905, to farmer Elmer Georgsen and Bessie Fredrikson. His birth certificate is the record that ties the Waupaca Georgesons to the Danish Georgsen family.",
+  "new": "Clitus Josef Georgsen was born at 7:30 on a Sunday morning, 10 December 1905, to farmer Elmer Georgsen and Bessie Fredrikson. Somebody wrote down the minute. That birth certificate is the record that ties the Waupaca Georgesons to the Danish Georgsen family."
+ },
+ "A third wedding at Eureka": {
+  "old": "In February 1905 a Canadian-born widow, Margaret C. Neal, married William P. Cowie at Eureka, California. The licence says her late husband was Nelson Neal, so she was very likely Margaret Hoisington, then about 70, though the clerk wrote sixty. How she came back to Wisconsin is not known.",
+  "new": "In February 1905 a Canadian-born widow, Margaret C. Neal, married William P. Cowie at Eureka, California. The licence says her late husband was Nelson Neal, so she was very likely Margaret Hoisington. She was about 70. The clerk wrote sixty. How she came back to Wisconsin is not known."
+ },
+ "Levi of the cavalry": {
+  "old": "Margaret Hoisington's youngest son, Levi, had served in Troop M of the 4th U.S. Cavalry and Troop E of the 3rd U.S. Volunteer Cavalry. His pension file may yet name his mother's Canadian birthplace.",
+  "new": "Levi was Margaret Hoisington's youngest son. He served in Troop M of the 4th U.S. Cavalry and in Troop E of the 3rd U.S. Volunteer Cavalry. His pension file may still hold one useful line: where in Canada his mother was born."
+ },
+ "Farming alone in Alberta": {
+  "old": "After his marriage ended, George Hiam went north to Canada. The 1926 census finds him farming alone in Eureka municipality, Alberta. He died at Medicine Hat in 1934.",
+  "new": "After his marriage ended, George Hiam went north to Canada. The 1926 census finds him in Eureka municipality, Alberta, farming alone. He died at Medicine Hat in 1934."
+ },
+ "The Old Man's Draft": {
+  "old": "At 53, farmer Frank Zbytovsky had to register in the 1942 \"Old Man's Draft\", which took the names of men too old to fight. He gave the Doyon postmaster as the person who would always know his address.",
+  "new": "In 1942 Frank Zbytovsky was a 53-year-old farmer, and he still had to register for the draft. It was the \"Old Man's Draft\", which took the names of men too old to fight. Asked for someone who would always know his address, he named the Doyon postmaster. Sensible."
+ },
+ "Ninety on Roosevelt Avenue": {
+  "old": "Kate Georgson kept her 90th birthday in 1946 in the Roosevelt Avenue house her son-in-law built, next door to her daughter Victoria. The family wonders if the houses were Sears kit homes; that isn't proven yet.",
+  "new": "Kate Georgson kept her 90th birthday in 1946 in the house on Roosevelt Avenue that her son-in-law built, right next door to her daughter Victoria. The family wonders if the houses were Sears kit homes, ordered from the catalogue and put together on the lot. That isn't proven yet."
+ },
+ "On her birthday": {
+  "old": "Wilhelmine Dörfert died at 2 a.m. on Sunday 14 January 1962 at Riverside Memorial Hospital in Waupaca. It was her 76th birthday.",
+  "new": "Wilhelmine Dörfert died at Riverside Memorial Hospital in Waupaca at 2 a.m. on Sunday 14 January 1962. It was her 76th birthday."
+ },
+ "Two sisters, two brothers": {
+  "old": "Two Dailey sisters very likely married two Georgeson brothers. Lucy Dailey's 1964 obituary lists her daughters Mrs. Clitus Georgeson of Waupaca and Mrs. Harry Georgeson of Ogdensburg, and Clitus's own obituary in 1978 names his brother, Harry of Ogdensburg. Their children would be double first cousins, sharing all four grandparents.",
+  "new": "Two Dailey sisters very likely married two Georgeson brothers. When Lucy Dailey died in 1964, her obituary listed her daughters as Mrs. Clitus Georgeson of Waupaca and Mrs. Harry Georgeson of Ogdensburg. When Clitus died in 1978, his obituary named his brother, Harry of Ogdensburg. Their children would be double first cousins, sharing all four grandparents."
  }
 }
