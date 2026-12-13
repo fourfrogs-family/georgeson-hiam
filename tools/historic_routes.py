@@ -56,17 +56,22 @@ BUILDER = r'''/* Historic migration map: one journey per move, from the page's o
 (function () {
   var D = window.HISTORIC, L = window.DISCOVERY_LAND, CFG = window.ACROSS_CFG;
   function ll(lat, lng) { return [(lng - L.lng0) * L.k, L.lat1 - lat]; }
-  function last(s) { return s.split(', ').pop(); }
+  // A move is a straight line (the move, not the road), cut into short stretches so the engine can tell land from sea
+  // along it (v1.5.0). Overland before 1850 the family walks (our walkers, with the moving dot at their feet; founder,
+  // 13 Dec 2026); at sea, and overland from 1850 when the way is not recorded, the plain moving dot.
+  var N = 24;
   var J = D.moves.map(function (m) {
+    var a = ll(m.flat, m.flon), b = ll(m.tlat, m.tlon), pts = [];
+    for (var k = 0; k <= N; k++) pts.push([a[0] + (b[0] - a[0]) * k / N, a[1] + (b[1] - a[1]) * k / N]);
     return { id: 'mv-' + m.id.toLowerCase(), group: m.group, title: m.who, y0: m.y0, y1: m.y1,
-      when: m.y0 === m.y1 ? String(m.y0) : m.y0 + ' to ' + m.y1,
-      eyebrow: last(m.from) === last(m.to) ? last(m.to) : last(m.from) + ' to ' + last(m.to), from: m.from, to: m.to,
+      when: m.y0 === m.y1 ? String(m.y0) : m.y0 + ' to ' + m.y1, from: m.from, to: m.to,
       text: m.line, facts: [], people: m.people, pids: m.people.map(function (p) { return p.pid; }),
-      theory: m.dashed, pts: [ll(m.flat, m.flon), ll(m.tlat, m.tlon)], modes: ['mark'], art: null, guess: [m.dashed] };
+      theory: m.dashed, pts: pts, ways: { land: m.y0 < 1850 ? 'foot' : 'mark', sea: 'mark' }, art: null,
+      guess: pts.slice(1).map(function () { return m.dashed; }) };
   });
   var b = D.box, a = ll(b[3], b[0]), z = ll(b[2], b[1]);
   window.JM_DATA = { groups: CFG.groups, unit: 'move', journeys: J,
-    base: { sea: true, land: L.d, bounds: [a[0], a[1], z[0], z[1]], labels: [] } };
+    base: { sea: true, land: L.d, ll: ll, bounds: [a[0], a[1], z[0], z[1]], labels: [] } };
 })();
 
 '''
@@ -85,7 +90,7 @@ def page(tpl, cfg, mp, moves, groups):
     s = re.sub(r'<title>[^<]*</title>', '<title>' + e(t) + '</title>', s, count=1)
     s = re.sub(r'(<meta (?:property|name)="(?:og:title|twitter:title)" content=")[^"]*"', lambda m: m.group(1) + e(t) + '"', s)
     s = re.sub(r'(<meta (?:property|name)="(?:description|og:description|twitter:description)" content=")[^"]*"', lambda m: m.group(1) + e(mp['sub']) + '"', s)
-    s = re.sub(r'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>.*?</defs></svg>\n', '', s, count=1, flags=re.S)
+    # the vehicle drawings stay: the walkers carry overland moves (engine v1.5.0, 13 Dec 2026)
     # heading, history note, map label, key, list heading, fine print
     s2 = re.sub(r'<div class="jhead">.*?</div>', lambda m: '<div class="jhead"><a class="jback" href="discoveries.html?view=migrations">&lsaquo; Back</a><h1>%s</h1><p>%s</p></div>' % (e(t), e(mp['sub'])), s, count=1, flags=re.S)
     if s2 == s:
@@ -107,7 +112,7 @@ def page(tpl, cfg, mp, moves, groups):
     if i < 0 or j < 0:
         sys.exit('crossings builder not found in across.html')
     s = s[:i] + js + BUILDER + s[j:]
-    s = s.replace('No crossings on the lines picked', 'No moves on the lines picked')
+    s = s.replace('No crossings on the lines picked', 'No moves on the lines picked').replace('None of these crossings are', 'None of these moves are')
     s = re.sub(r"labels: \[\[[^\]]*\]\] \};", "labels: [] };", s, count=1)
     return s
 
