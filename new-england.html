@@ -1001,8 +1001,17 @@ window.HISTORIC = {"box":[-105.856,-69.173,39.2,46.952],"moves":[{"id":"M02","gr
   // along it (v1.5.0). How they travelled is not recorded, so it is the plain moving dot on land and at sea; walkers only
   // where walking is documented (Research Desk, 13 Dec 2026: the Volga colonists went mostly by water).
   var N = 24;
+  // A map may give the usual route of its time (m.route, m.modes from the map's "typical" block, sourced by the Research
+  // Desk): then the vehicle changes by leg along it and the card says "Usually" (13 Dec 2026, To the Volga).
   var J = D.moves.map(function (m) {
     var a = ll(m.flat, m.flon), b = ll(m.tlat, m.tlon), pts = [];
+    if (m.route) {
+      pts = m.route.map(function (q) { return ll(q[0], q[1]); });
+      return { id: 'mv-' + m.id.toLowerCase(), group: m.group, title: m.who, y0: m.y0, y1: m.y1,
+        when: m.y0 === m.y1 ? String(m.y0) : m.y0 + ' to ' + m.y1, from: m.from, to: m.to,
+        text: m.line, facts: m.how ? [['How', m.how]] : [], people: m.people, pids: m.people.map(function (p) { return p.pid; }),
+        theory: true, pts: pts, modes: m.modes, art: m.y0 < 1800 ? { sail: m.y0 < 1700 ? 'w14' : 'w15' } : null, guess: m.modes.map(function () { return true; }) };
+    }
     for (var k = 0; k <= N; k++) pts.push([a[0] + (b[0] - a[0]) * k / N, a[1] + (b[1] - a[1]) * k / N]);
     return { id: 'mv-' + m.id.toLowerCase(), group: m.group, title: m.who, y0: m.y0, y1: m.y1,
       when: m.y0 === m.y1 ? String(m.y0) : m.y0 + ' to ' + m.y1, from: m.from, to: m.to,
