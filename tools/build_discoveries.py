@@ -449,6 +449,7 @@ STORY_TOPICS = {
         "Kept so quiet",
         "A wife and an office",
         "A third wedding at Eureka",
+        "Two sisters, two brothers",
     ],
     'Home and land': [
         "The house Deacon John built",
@@ -562,6 +563,7 @@ STORY_FACTS = {
     'Kept so quiet': (15, 'was Ella Hoisington\'s age when she married Joseph Bobier in 1884, in a wedding "kept so quiet" the paper heard of it late.', 'about', False),
     'First prize for cut flowers': (7, 'months after Isaac died, Margaret Hoisington took first prize for her cut flowers at the 1888 county fair.', '', False),
     'The liveliest corpse': (1, 'month after the papers reported him dead, Nelson Neal walked into Custer on business: "the liveliest corpse we ever saw."', '', False),
+    'Two sisters, two brothers': (4, 'grandparents in common: the children of two Dailey sisters who very likely married two Georgeson brothers would be double first cousins.', '', False),
 }
 
 
