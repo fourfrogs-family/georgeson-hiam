@@ -223,6 +223,22 @@ html body :is(#search-input, #tl-search-input, #pl-q) { font: 400 15px/1.2 Inter
 @media (min-width: 900px) { html body :is(header, .sitebar):not(:has(.ff-acct-w)) nav.site-nav { margin-right: 60px !important; } }
 @media (min-width: 1100px) { html body :is(header, .sitebar):not(:has(.ff-acct-w)) nav.site-nav { margin-right: 127px !important; } }
 @media (max-width: 899px) { html body :is(header, .sitebar):not(:has(.ff-acct-w)) .ff-textsize { margin-right: 52px !important; } }
+/* The Wheel's colour key is always one row of the same height, with arrows at both ends, as on a phone (Halley, 13 Dec
+   2:26 pm PT: Star signs pushed the Wheel down, Branch pulled it up). Before, the key wrapped on a computer (pick 2A,
+   4 Dec), so its height changed with each colouring. Coloured by branch, the row holds a one-line note instead. */
+html body #wh-bar #wh-row2 { min-height: 46px; }
+html body #wh-bar #wh-row2#wh-row2#wh-row2:not(#ff-x) { display: flex !important; }   /* beats N22-PILLS, which closed it up when coloured by branch */
+html body #wh-bar :is(#wh-lens-row, #wh-country-row.is-shown, .ff-keyrow) { height: 46px !important; box-sizing: border-box !important; }
+@media (min-width: 641px) {
+  html body #wh-bar :is(#wh-lens-row, #legend-items, #wh-country-row.is-shown) {
+    flex-wrap: nowrap !important; overflow-x: auto !important; overflow-y: hidden !important; row-gap: 0; scrollbar-width: none; }
+  html body #wh-bar :is(#wh-lens-row, #legend-items) > * { flex: 0 0 auto !important; }
+  html body #wh-bar .ff-keyrow > .ff-key-arr { display: inline-flex !important; }
+  html body #wh-bar :is(#cty-prev, #cty-next) { display: inline-flex !important; align-items: center; }
+}
+html body #wh-bar .ff-keyrow:has(> #wh-lens-row[style*="none"]) { display: none !important; }
+html body #ff-branch-note { display: none; align-items: center; min-height: 46px; margin: 0; font: 400 14px/1.3 Inter, system-ui, sans-serif; color: #4a4250; }
+html body #wh-keys:has(#wh-lens-row[style*="none"]):not(:has(#wh-country-row.is-shown)) #ff-branch-note { display: flex; }
 /* /HDR-13DEC */
 """
 
@@ -266,6 +282,18 @@ JS_BLOCK = r"""/* HDR-13DEC (Halley, 13 Dec 2026, pick A): a My account button i
     wrap.addEventListener("focusout", function (e) { if (!m.hidden && e.relatedTarget && !wrap.contains(e.relatedTarget)) show(false); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", add); else add();
+  // Wheel, coloured by branch: the key row holds one plain line, so the row keeps its height (brand.css HDR-13DEC)
+  function branchNote() {
+    var keys = document.getElementById("wh-keys");
+    if (!keys) return false;
+    if (!document.getElementById("ff-branch-note")) {
+      var n = document.createElement("p"); n.id = "ff-branch-note";
+      n.textContent = "Each colour is a family branch. The branch names at the top are the key.";
+      keys.appendChild(n);
+    }
+    return true;
+  }
+  if (!branchNote()) { var tries = 0, t = setInterval(function () { if (branchNote() || ++tries > 40) clearInterval(t); }, 250); }
 })();
 /* /HDR-13DEC */
 """
