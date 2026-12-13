@@ -3,7 +3,7 @@
  "keySolid": "A move shown by records",
  "keyDashed": "A move not yet proven by records",
  "fine": "Each line joins the place a family left to the place they went; it shows the move, not the road they took. Press play to see every move in turn.",
- "landing": "How the family moved, on four maps: Across the ocean, To the Volga, New England to the prairie, and Norway and Sweden to the prairie.",
+ "landing": "How the family moved, on four maps: Across the ocean, To the Volga, New England to the prairie, and Norway and Sweden to the prairie. And Graveyards: where they rest.",
  "maps": [
   {
    "slug": "volga",

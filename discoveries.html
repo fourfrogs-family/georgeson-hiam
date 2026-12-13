@@ -193,6 +193,7 @@
   .chip { min-height:40px; padding:0 14px; border:1px solid var(--hair); border-radius:999px; background:#fff; font:600 13px Inter,sans-serif; color:var(--ink); cursor:pointer; white-space:nowrap; }
   .chip:hover { border-color:var(--ink); }
   .chip.on { background:var(--ink); border-color:var(--ink); color:#fff; }
+  a.chip { display:inline-flex; align-items:center; text-decoration:none; }   /* the Family trading cards link sits in the chart row */
   .chartnav { display:flex; justify-content:space-between; gap:10px; margin:-14px 0 26px; }
   .chartnav .btn { margin-top:0; }
   .panel { border:1px solid var(--hair); border-radius:16px; background:#fff; padding:16px 18px; }
@@ -963,12 +964,9 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
   <a class="site-home" href="index.html" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></a>
 </header>
 <div class="bar" id="disc-sub"><span class="dseg" id="switch" role="group" aria-label="Discoveries pages">
-  <a href="discoveries.html?view=migrations" data-view="migrations" class="site-tab">Migrations</a>
+  <a href="discoveries.html?view=migrations" data-view="migrations" class="site-tab">Migrations and maps</a>
   <a href="discoveries.html?view=stories" data-view="stories" class="site-tab">Bookshelf</a>
   <a href="discoveries.html?view=numbers" data-view="numbers" class="site-tab">Graphs and charts</a>
-  <a href="discoveries.html?view=subway" data-view="subway" class="site-tab">Subway map</a>
-  <a href="cards.html" class="site-tab">Trading cards</a>
-  <a href="graveyards.html" class="site-tab">Graveyards</a>
 </span></div>
 <script>
   /* On a phone Discoveries' own pages come straight after the five tabs, before the branch pills (owner, 3 Dec 2026, C4):
@@ -1025,27 +1023,15 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
         <circle cx="244" cy="62" r="5" fill="#7A3E5C"/><circle cx="60" cy="72" r="5" fill="#7A3E5C"/>
       </svg>
       <span class="eyebrow">Europe and the Volga to North America</span>
-      <h2>Migrations</h2>
-      <p>How the family moved, on four maps: Across the ocean, To the Volga, New England to the prairie, and Norway and Sweden to the prairie.</p>
-      <span class="go">Open Migrations &rarr;</span>
-    </a>
-    <a class="card" href="discoveries.html?view=subway" data-view="subway">
-      <svg viewBox="0 0 300 110" aria-hidden="true">
-        <path d="M14 26 H120 L150 54 H286" fill="none" stroke="#3B5B8C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M14 82 H120 L150 58 H286" fill="none" stroke="#2E5E4E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M14 54 H286" fill="none" stroke="#8C5A2B" stroke-width="6" stroke-linecap="round" opacity=".9"/>
-        <g fill="#fff" stroke="#2a1a2c" stroke-width="2.5"><circle cx="50" cy="26" r="6"/><circle cx="90" cy="82" r="6"/><circle cx="70" cy="54" r="6"/><rect x="142" y="44" width="16" height="24" rx="8"/><circle cx="210" cy="56" r="6"/><circle cx="276" cy="56" r="9"/></g>
-      </svg>
-      <span class="eyebrow">All aboard</span>
-      <h2>Subway map</h2>
-      <p>Every family line as a subway line through the towns where they lived, joining at the weddings and running together to one last stop: the next generation.</p>
-      <span class="go">Open the Subway map &rarr;</span>
+      <h2>Migrations and maps</h2>
+      <p>How the family moved, on four maps: Across the ocean, To the Volga, New England to the prairie, and Norway and Sweden to the prairie. And Graveyards: where they rest.</p>
+      <span class="go">Open Migrations and maps &rarr;</span>
     </a>
   </div>
 </main>
 
 <main id="view-migrations" hidden>
-  <h1 class="sronly">Migrations</h1>
+  <h1 class="sronly">Migrations and maps</h1>
   <div class="cards">
     <a class="card" href="across.html">
       <svg viewBox="0 0 300 110" aria-hidden="true">
@@ -1085,6 +1071,31 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
       <span class="go">Open the map &rarr;</span>
     </a>
     <!--HISTORIC-END-->
+    <!--GRAVEYARDS-CARD-->
+    <a class="card" href="graveyards.html">
+      <svg viewBox="0 0 300 110" aria-hidden="true">
+        <rect x="14" y="10" width="272" height="92" rx="10" fill="#EEF2F1"/>
+        <path d="M14 90 H286" stroke="#8a8f88" stroke-width="2"/>
+        <g fill="#E6DFD0" stroke="#4a4250" stroke-width="2.5"><path d="M70 90 V52 a18 18 0 0 1 36 0 V90 Z"/><path d="M132 90 V44 a22 22 0 0 1 44 0 V90 Z"/><path d="M204 90 V58 a16 16 0 0 1 32 0 V90 Z"/></g>
+        <path d="M154 54 V74 M146 61 H162" stroke="#4a4250" stroke-width="2.5" stroke-linecap="round"/>
+      </svg>
+      <span class="eyebrow">Where they rest</span>
+      <h2>Graveyards</h2>
+      <p>The cemeteries where the family is buried, as far as the records show, on one map.</p>
+      <span class="go">Open the map &rarr;</span>
+    </a>
+    <a class="card" href="discoveries.html?view=subway" data-view="subway">
+      <svg viewBox="0 0 300 110" aria-hidden="true">
+        <path d="M14 26 H120 L150 54 H286" fill="none" stroke="#3B5B8C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M14 82 H120 L150 58 H286" fill="none" stroke="#2E5E4E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M14 54 H286" fill="none" stroke="#8C5A2B" stroke-width="6" stroke-linecap="round" opacity=".9"/>
+        <g fill="#fff" stroke="#2a1a2c" stroke-width="2.5"><circle cx="50" cy="26" r="6"/><circle cx="90" cy="82" r="6"/><circle cx="70" cy="54" r="6"/><rect x="142" y="44" width="16" height="24" rx="8"/><circle cx="210" cy="56" r="6"/><circle cx="276" cy="56" r="9"/></g>
+      </svg>
+      <span class="eyebrow">All aboard</span>
+      <h2>Subway map</h2>
+      <p>Every family line as a subway line through the towns where they lived, joining at the weddings and running together to one last stop: the next generation.</p>
+      <span class="go">Open the Subway map &rarr;</span>
+    </a>
   </div>
 </main>
 
@@ -2275,14 +2286,18 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
   /* One chart at a time, chosen from a row of names, so the page does not have to be scrolled. */
   /* "Who was alive when" and "Names" were cut on 3 Dec (owner): the Wheel's "Could have met" and "Name river" tell the same. */
   var CHARTS = [['age', 'At your age', function (P) { return ageSection(P); }],
-    ['cards', 'Branch trading cards', function () { return tradingCards(); }], ['miles', 'Miles travelled', function () { return milesSection(); }],
+    ['miles', 'Miles travelled', function () { return milesSection(); }],
     ['river', 'Name river', function (P) { return nameRiver(P); }],
     ['seasons', 'Birthdays and weddings', function () { return seasons(); }], ['countries', 'Countries', function (P) { return countryBar(P); }]];
+  /* Family trading cards (the binder, cards.html) replace the Branch trading cards chart (Halley, 13 Dec 2026).
+     It opens as a chip in the chart row, second as before; an old ?chart=cards link goes to the binder. */
+  var CARDS_PAGE = 'cards.html', CARDS_LINK = '<a class="chip" href="' + CARDS_PAGE + '">Family trading cards</a>';
   function showChart(keepPlace) {
+    if (state.chart === 'cards') { location.replace(CARDS_PAGE); return; }
     toggleAlive(false); if (typeof toggleMiles === 'function') toggleMiles(false);
     var P = pick(), i = 0; CHARTS.forEach(function (c, k) { if (c[0] === state.chart) i = k; });
     state.chart = CHARTS[i][0];
-    document.getElementById('num-chooser').innerHTML = CHARTS.map(function (c) { return '<button type="button" class="chip' + (c[0] === state.chart ? ' on' : '') + '" data-chart="' + c[0] + '" aria-pressed="' + (c[0] === state.chart) + '">' + c[1] + '</button>'; }).join('');
+    document.getElementById('num-chooser').innerHTML = CHARTS.map(function (c) { return '<button type="button" class="chip' + (c[0] === state.chart ? ' on' : '') + '" data-chart="' + c[0] + '" aria-pressed="' + (c[0] === state.chart) + '">' + c[1] + '</button>'; }).join('').replace(/(<\/button>)/, '$1' + CARDS_LINK);
     var html = CHARTS[i][2](P) || '<section class="rec"><h2>' + CHARTS[i][1] + '</h2><div class="empty">Not enough dated ancestors' + selIn() + ' to draw this yet.</div></section>';
     var prev = CHARTS[(i + CHARTS.length - 1) % CHARTS.length], next = CHARTS[(i + 1) % CHARTS.length];
     document.getElementById('num-body').innerHTML = html;
@@ -2728,7 +2743,7 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
   }
 
   /* ---- pills, views, history ---- */
-  var VIEWS = { migrations: ['Migrations', function () {}], numbers: ['Graphs and charts', renderNumbers], stories: ['Bookshelf', renderStories], crossings: ['Crossings', renderCrossings], subway: ['Subway map', renderSubway] };
+  var VIEWS = { migrations: ['Migrations and maps', function () {}], numbers: ['Graphs and charts', renderNumbers], stories: ['Bookshelf', renderStories], crossings: ['Crossings', renderCrossings], subway: ['Subway map', renderSubway] };
   // LIVE-HIDE: pages still being tried out on staging are left off the live copy at fourfrogs.family (owner, 3 December 2026).
   // Remove a page's name from this list when it is ready to show there. Any other address (a local test copy) shows everything. Since 5 Dec 2026 there is no separate staging site.
   (function () {
