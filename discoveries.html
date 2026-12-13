@@ -2944,7 +2944,7 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
     if (state.paper !== null && state.paper !== undefined) { var w = L.indexOf((window.DISCOVERY_PAPERS || [])[state.paper]); if (w >= 0) papers.i = w; state.paper = null; }
     papers.i = (papers.i + L.length) % L.length;
     var x = L[papers.i], head = 'The ' + x.mast + ', ' + x.date;
-    var scan = !!x.img; document.getElementById('pp-hl').hidden = scan; document.getElementById('pp-txb').hidden = scan;
+    var scan = !!x.img; document.getElementById('pp-hl').hidden = scan; document.getElementById('pp-txb').hidden = scan && !x.tx;
     if (scan) { renderScan(L, x, st, tx); return; }
     document.getElementById('pp-say').textContent = L.length + ' clipping' + (L.length === 1 ? '' : 's') + ', ' + L[0].y + ' to ' + L[L.length - 1].y;
     st.innerHTML = '<article class="clip" style="--z:' + papers.z + '" aria-label="' + esc('Newspaper clipping: ' + x.head + '. ' + head) + '"><p class="mast">' + esc(head) + '</p>' +
@@ -2965,7 +2965,7 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
       '<p class="pp-tag">' + bs.map(function (b) { return '<span class="dot" style="background:' + col(b) + '"></span>'; }).join('') + '<b>' + esc(x.head) + '</b></p>' +
       (x.cap ? '<p class="pp-note">' + esc(x.cap) + '</p>' : '') + (who.length ? '<p class="pp-who">In this clipping: ' + who.join(', ') + '</p>' : '') +
       (x.cite ? '<p class="pp-note src">' + esc(x.cite) + '</p>' : '');
-    tx.hidden = true;
+    tx.innerHTML = x.tx ? '<h2>Transcript</h2><p>' + esc(x.tx) + '</p>' + (x.cite ? '<p class="src">' + esc(x.cite) + '</p>' : '') : ''; tx.hidden = !(x.tx && papers.tx);
     document.getElementById('pp-n').textContent = (papers.i + 1) + ' of ' + L.length;
     document.getElementById('pp-out').disabled = papers.z <= 0.8; document.getElementById('pp-in').disabled = papers.z >= 1.6;
   }
