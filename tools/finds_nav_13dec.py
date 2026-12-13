@@ -152,12 +152,15 @@ if not IS_EXAMPLE:
             t = one(t, "  } else show();\n})();\n</script>", "  } else show();\n  ppLand(); window.addEventListener('load', ppLand);\n})();\n</script>", 'start-up show()')
 
 # both kinds of clipping (typeset example or real scan), in all three archives
+if 'FINDS-13DEC scan' in t and 'scan && !x.tx' not in t:
+    t = t.replace("document.getElementById('pp-txb').hidden = scan;", "document.getElementById('pp-txb').hidden = scan && !x.tx;")
+    t = t.replace("    tx.hidden = true;\n    document.getElementById('pp-n').textContent = (papers.i + 1)", "    tx.innerHTML = x.tx ? '<h2>Transcript</h2><p>' + esc(x.tx) + '</p>' + (x.cite ? '<p class=\"src\">' + esc(x.cite) + '</p>' : '') : ''; tx.hidden = !(x.tx && papers.tx);\n    document.getElementById('pp-n').textContent = (papers.i + 1)")
 if 'FINDS-13DEC scan' not in t:
     t = one(t, "  function paperList() { return (window.DISCOVERY_PAPERS || []).filter(function (x) { return has(x.b); }); }",
             "  function paperList() { return (window.DISCOVERY_PAPERS || []).filter(function (x) { var bs = x.bs || (x.b ? [x.b] : []); return bs.length ? bs.some(has) : (isAll() && !(window.FFShare && FFShare.on)); }); }   // FINDS-13DEC scan: a clipping with no branch shows only when everything is shown", 'paperList')
     old_render = "    var x = L[papers.i], head = 'The ' + x.mast + ', ' + x.date;\n"
     t = one(t, old_render, old_render +
-            "    var scan = !!x.img; document.getElementById('pp-hl').hidden = scan; document.getElementById('pp-txb').hidden = scan;\n"
+            "    var scan = !!x.img; document.getElementById('pp-hl').hidden = scan; document.getElementById('pp-txb').hidden = scan && !x.tx;\n"
             "    if (scan) { renderScan(L, x, st, tx); return; }\n", 'renderPapers head')
     t = one(t, "  function turnPaper(d) {",
             "  function renderScan(L, x, st, tx) {   // FINDS-13DEC: a real clipping from the family's own papers\n"
@@ -169,7 +172,7 @@ if 'FINDS-13DEC scan' not in t:
             "      '<p class=\"pp-tag\">' + bs.map(function (b) { return '<span class=\"dot\" style=\"background:' + col(b) + '\"></span>'; }).join('') + '<b>' + esc(x.head) + '</b></p>' +\n"
             "      (x.cap ? '<p class=\"pp-note\">' + esc(x.cap) + '</p>' : '') + (who.length ? '<p class=\"pp-who\">In this clipping: ' + who.join(', ') + '</p>' : '') +\n"
             "      (x.cite ? '<p class=\"pp-note src\">' + esc(x.cite) + '</p>' : '');\n"
-            "    tx.hidden = true;\n"
+            "    tx.innerHTML = x.tx ? '<h2>Transcript</h2><p>' + esc(x.tx) + '</p>' + (x.cite ? '<p class=\"src\">' + esc(x.cite) + '</p>' : '') : ''; tx.hidden = !(x.tx && papers.tx);\n"
             "    document.getElementById('pp-n').textContent = (papers.i + 1) + ' of ' + L.length;\n"
             "    document.getElementById('pp-out').disabled = papers.z <= 0.8; document.getElementById('pp-in').disabled = papers.z >= 1.6;\n"
             "  }\n"
@@ -221,12 +224,21 @@ if not IS_EXAMPLE:
         cite = s.get('sx') or ''
         items.append({'f': f, 'y': y, 'bs': bs, 'img': img_dir + f, 'head': s.get('title') or s.get('hh') or 'Newspaper clipping',
                       'cap': s.get('caption') or '', 'cite': cite, 'who': [[p[0], p[1] if len(p) > 1 else ''] for p in pp]})
+    xp = os.path.join(ROOT, 'tools', 'papers_extra.json')
+    if os.path.exists(xp):   # sheet rows marked Public that the Wheel doesn't carry yet
+        for e in json.load(open(xp, encoding='utf-8'))['items']:
+            if not os.path.exists(os.path.join(ROOT, img_dir.lstrip('./'), e['f'])):
+                raise SystemExit('finds_nav: papers_extra picture missing: ' + e['f'])
+            items.append({'f': e['f'], 'y': e.get('y'), 'bs': e.get('bs', []), 'img': img_dir + e['f'], 'head': e['head'],
+                          'cap': e.get('cap', ''), 'cite': e.get('cite', ''), 'tx': e.get('tx', ''), 'who': e.get('who', [])})
     seen, out = set(), []
     for it in sorted(items, key=lambda z: (z['y'] is None, z['y'] or 0, z['head'])):
         if it['f'] in seen:
             continue
         seen.add(it['f'])
         it.pop('f')
+        if not it.get('tx'):
+            it.pop('tx', None)
         out.append(it)
     js = ('/* Newspapers (Finds), built by tools/finds_nav_13dec.py from this archive\'s own clippings: Wheel sources of kind\n'
           '   Obituary or Newspaper with a picture on the site, nothing about a private person. Do not edit by hand. */\n'
