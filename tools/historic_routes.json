@@ -1,0 +1,630 @@
+{
+ "_about": "Historic migration maps (Halley 13 Dec 2026 06:45Z picked all six offered). Moves copied from the master sheet's Migrations tab (Move ID = sheet row; coordinates, years and Map_Status from the sheet; Hold-Exclude rows left out). dashed = Map_Status Include-Dashed. line = what visitors read: short, plain, reads on its own. pids = people on the Wheel (checked: died, not private).",
+ "keySolid": "A move shown by records",
+ "keyDashed": "A move not yet proven by records",
+ "fine": "Each line joins the place a family left to the place they went; it shows the move, not the road they took. Press play to see every move in turn.",
+ "landing": "How the family moved, on four maps: Across the ocean, To the Volga, New England to the prairie, and Norway and Sweden to the prairie.",
+ "maps": [
+  {
+   "slug": "volga",
+   "title": "To the Volga",
+   "sub": "German farmers to Russia's Volga colonies, 1766 to 1767",
+   "kicker": "The Palatinate and Hesse to the Volga",
+   "blurb": "Three German families who answered Catherine the Great's call and settled the new colonies of Moor and Grimm on the Volga.",
+   "history": "In 1763, Empress Catherine the Great invited farmers from abroad to settle Russia's empty lands, promising land, freedom of religion and no military service. Between 1764 and 1767, thousands of German families made the journey, most by ship from Lübeck to Kronstadt and Oranienbaum, near St. Petersburg, and then on to the Volga. They founded about a hundred villages near Saratov. Moor and Grimm were two of them.",
+   "moves": [
+    {
+     "id": "M44",
+     "group": "hiam",
+     "who": "Michael & Anna Barbara Wunder",
+     "from": "The Palatinate, Germany",
+     "flat": 49.41,
+     "flon": 8.69,
+     "to": "Moor colony on the Volga, Russia",
+     "tlat": 50.97,
+     "tlon": 45.698,
+     "y0": 1766,
+     "y1": 1766,
+     "dashed": true,
+     "line": "Michael and Anna Barbara Wunder came from the Electoral Palatinate (their village isn't known, so the pin marks the region) and reached the new colony of Moor on 1 July 1766. The 1767 census lists him as Michael Bender. Their link to Henry Wunder comes from a family tree."
+    },
+    {
+     "id": "M29",
+     "group": "hiam",
+     "who": "Johann Nickel & Anna Catharina Zimmermann",
+     "from": "Mutterschied, Simmern parish, Germany",
+     "flat": 49.98,
+     "flon": 7.56,
+     "to": "Moor colony on the Volga, Russia",
+     "tlat": 50.97,
+     "tlon": 45.698,
+     "y0": 1766,
+     "y1": 1767,
+     "dashed": true,
+     "line": "Johann Nickel and Anna Catharina Zimmermann, from Simmern parish in the Hunsrück, are family number 12 on Moor's 1767 list of first settlers. His brother Georg Henrich was family number 1, the colony's mayor. Their link to our family is probable."
+    },
+    {
+     "id": "M30",
+     "group": "hiam",
+     "who": "Jost & Anna Erdmann and children",
+     "from": "Darmstadt, Germany",
+     "flat": 49.872,
+     "flon": 8.651,
+     "to": "Grimm colony on the Volga, Russia",
+     "tlat": 51.08,
+     "tlon": 45.38,
+     "y0": 1766,
+     "y1": 1767,
+     "dashed": true,
+     "line": "Jost and Anna Erdmann and their four children, from the district of Darmstadt, sailed from Lübeck and landed at Oranienbaum, near St. Petersburg, on 22 July 1766. In 1767 they were household 1 in the colony of Grimm. Their son Johann Daniel, 11, is probably our Daniel Erdmann."
+    }
+   ]
+  },
+  {
+   "slug": "new-england",
+   "title": "New England to the prairie",
+   "sub": "Connecticut and Massachusetts to Vermont, Iowa, Wisconsin and the Black Hills, 1763 to 1914",
+   "kicker": "Connecticut to Iowa and Wisconsin",
+   "blurb": "Hoisingtons, Sawyers and Dains moving north into Vermont and then west, and a family that went to the Black Hills for gold.",
+   "history": "After the Revolution, many New England families moved north into Vermont, which grew from a few hundred settlers in the 1760s to about 85,000 people by 1791. In the 1800s their children and grandchildren kept moving west, across New York to new farmland in Wisconsin and Iowa. In the 1870s, gold in the Black Hills of Dakota Territory drew thousands of miners onto land that an 1868 treaty had recognised as Sioux land.",
+   "moves": [
+    {
+     "id": "M02",
+     "group": "georgeson",
+     "who": "The Hoisingtons",
+     "pids": [
+      "P080",
+      "P076"
+     ],
+     "from": "Farmington, Connecticut",
+     "flat": 41.72,
+     "flon": -72.832,
+     "to": "Woodstock, Vermont",
+     "tlat": 43.624,
+     "tlon": -72.518,
+     "y0": 1763,
+     "y1": 1772,
+     "dashed": false,
+     "line": "The Hoisingtons left Farmington, Connecticut, for Windsor, Vermont, in 1763, and moved on to Woodstock in 1772."
+    },
+    {
+     "id": "DAIL-M07",
+     "group": "georgeson",
+     "who": "Zachariah & Elizabeth Dains",
+     "pids": [
+      "P072"
+     ],
+     "from": "Windham, Connecticut",
+     "flat": 41.7,
+     "flon": -72.157,
+     "to": "Bethel, Vermont",
+     "tlat": 43.833,
+     "tlon": -72.633,
+     "y0": 1770,
+     "y1": 1790,
+     "dashed": true,
+     "line": "Zachariah and Elizabeth Dains had their last child in Windham, Connecticut, in 1770. By the 1790 census they were in Bethel, Vermont, a household of ten."
+    },
+    {
+     "id": "M03",
+     "group": "georgeson",
+     "who": "The Sawyers",
+     "pids": [
+      "P078"
+     ],
+     "from": "Lancaster, Massachusetts",
+     "flat": 42.456,
+     "flon": -71.673,
+     "to": "Fitchburg, Massachusetts",
+     "tlat": 42.583,
+     "tlon": -71.802,
+     "y0": 1770,
+     "y1": 1770,
+     "dashed": true,
+     "line": "The Sawyers moved from Lancaster to Fitchburg, Massachusetts, about 1770."
+    },
+    {
+     "id": "DAIL-M08",
+     "group": "georgeson",
+     "who": "James Luddington Dean",
+     "pids": [
+      "P070"
+     ],
+     "from": "Windham, Connecticut",
+     "flat": 41.7,
+     "flon": -72.157,
+     "to": "Bethel, Vermont",
+     "tlat": 43.833,
+     "tlon": -72.633,
+     "y0": 1783,
+     "y1": 1810,
+     "dashed": true,
+     "line": "James Luddington Dean moved to Vermont right after his Revolutionary War discharge on 31 December 1783, his 1832 pension declaration says. He was in Bethel by 1810."
+    },
+    {
+     "id": "M04",
+     "group": "georgeson",
+     "who": "Luke Sawyer's family",
+     "pids": [
+      "P078",
+      "P075"
+     ],
+     "from": "Fitchburg, Massachusetts",
+     "flat": 42.583,
+     "flon": -71.802,
+     "to": "Sherburne (now Killington), Vermont",
+     "tlat": 43.678,
+     "tlon": -72.78,
+     "y0": 1805,
+     "y1": 1815,
+     "dashed": true,
+     "line": "Luke Sawyer's family moved from Fitchburg to Sherburne, Vermont, now Killington. His daughter Mary married Isaac Hoisington Jr. in 1815."
+    },
+    {
+     "id": "M05",
+     "group": "georgeson",
+     "who": "Addison & Eleuthera Dain",
+     "pids": [
+      "P050"
+     ],
+     "from": "Brookfield, Vermont",
+     "flat": 44.04,
+     "flon": -72.6,
+     "to": "Centerville, New York",
+     "tlat": 42.477,
+     "tlon": -78.269,
+     "y0": 1832,
+     "y1": 1840,
+     "dashed": false,
+     "line": "Addison and Eleuthera Dain left Brookfield, Vermont, and were in Centerville, New York, by 1840."
+    },
+    {
+     "id": "DAIL-M09",
+     "group": "georgeson",
+     "who": "Mary (Sawyer) Hoisington's family",
+     "pids": [
+      "P075",
+      "P074"
+     ],
+     "from": "Sherburne, Vermont",
+     "flat": 43.678,
+     "flon": -72.78,
+     "to": "Delaware County, Iowa",
+     "tlat": 42.47,
+     "tlon": -91.37,
+     "y0": 1840,
+     "y1": 1856,
+     "dashed": true,
+     "line": "Some time after 1840, Mary and Isaac Hoisington's family moved west to Delaware County, Iowa, where the 1856 state census finds them."
+    },
+    {
+     "id": "M06",
+     "group": "georgeson",
+     "who": "Addison & Eleuthera Dain",
+     "pids": [
+      "P050"
+     ],
+     "from": "Centerville, New York",
+     "flat": 42.477,
+     "flon": -78.269,
+     "to": "Town of St. Lawrence, Wisconsin",
+     "tlat": 44.452,
+     "tlon": -89.032,
+     "y0": 1850,
+     "y1": 1855,
+     "dashed": false,
+     "line": "Addison and Eleuthera Dain went on to Wisconsin, to the Town of St. Lawrence in Waupaca County, where they had a land patent by 1855."
+    },
+    {
+     "id": "M08",
+     "group": "georgeson",
+     "who": "Isaac Earl & Margaret Hoisington",
+     "pids": [
+      "P052",
+      "P053"
+     ],
+     "from": "Charles City area, Iowa",
+     "flat": 43.066,
+     "flon": -92.672,
+     "to": "Rockerville, Black Hills",
+     "tlat": 43.957,
+     "tlon": -103.356,
+     "y0": 1877,
+     "y1": 1880,
+     "dashed": false,
+     "line": "In the Black Hills gold rush, Isaac Earl Hoisington took his family from Iowa to Rockerville, in Dakota Territory, between 1877 and 1880."
+    },
+    {
+     "id": "M09",
+     "group": "georgeson",
+     "who": "Mary Catherine Hoisington",
+     "pids": [
+      "P031"
+     ],
+     "from": "Charles City area, Iowa",
+     "flat": 43.066,
+     "flon": -92.672,
+     "to": "Town of St. Lawrence, Wisconsin",
+     "tlat": 44.452,
+     "tlon": -89.032,
+     "y0": 1870,
+     "y1": 1878,
+     "dashed": false,
+     "line": "Mary Catherine Hoisington left Iowa for the Town of St. Lawrence, Wisconsin, and married James A. Dain in 1878."
+    },
+    {
+     "id": "DAIL-M14",
+     "group": "georgeson",
+     "who": "Margaret (Ferguson) Hoisington",
+     "pids": [
+      "P053"
+     ],
+     "from": "Rockerville, Black Hills",
+     "flat": 43.957,
+     "flon": -103.356,
+     "to": "Richland Center, Wisconsin",
+     "tlat": 43.335,
+     "tlon": -90.386,
+     "y0": 1893,
+     "y1": 1914,
+     "dashed": true,
+     "line": "Widowed, Margaret Hoisington was still in the Black Hills in 1893. She died at Richland Center, Wisconsin, near her son George, in 1914."
+    }
+   ]
+  },
+  {
+   "slug": "scandinavia",
+   "title": "Norway and Sweden to the prairie",
+   "sub": "Hallingdal, Sogn, Nordfjord and Värmland to Wisconsin, Dakota and Alberta, 1847 to 1934",
+   "kicker": "Norway and Sweden to the prairie",
+   "blurb": "The Lees, Hoiums and Moldrems from Norway and the Bergs and Aronsons from Sweden, and how their children kept moving west.",
+   "history": "Norwegians began settling in Wisconsin in the late 1830s, and it stayed the heart of Norwegian America until the 1860s. Later many moved on to Minnesota and the Dakotas, where land was still open. Swedes came in large numbers from the late 1860s, and again in the 1880s.",
+   "moves": [
+    {
+     "id": "M20",
+     "group": "hiam",
+     "who": "Jørgen & Randi Lie's family",
+     "pids": [
+      "P064",
+      "P065",
+      "P060",
+      "P037"
+     ],
+     "from": "Gol, Hallingdal, Norway",
+     "flat": 60.701,
+     "flon": 8.941,
+     "to": "Primrose Township, Wisconsin",
+     "tlat": 42.88,
+     "tlon": -89.65,
+     "y0": 1847,
+     "y1": 1847,
+     "dashed": true,
+     "line": "Jørgen and Randi Lie's family, including their son Tore and their daughter Liv (later Elizabeth Hiam), left Gol in Hallingdal. An 1847 arrival index lists Randi and Liv. They settled in Primrose Township, Dane County, Wisconsin."
+    },
+    {
+     "id": "M21",
+     "group": "hiam",
+     "who": "The Lee family",
+     "pids": [
+      "P060",
+      "P061"
+     ],
+     "from": "Primrose Township, Wisconsin",
+     "flat": 42.88,
+     "flon": -89.65,
+     "to": "Freeman Township, Wisconsin",
+     "tlat": 43.35,
+     "tlon": -91.09,
+     "y0": 1850,
+     "y1": 1855,
+     "dashed": false,
+     "line": "The Lees were in Primrose in the 1850 census and in Freeman Township, Crawford County, by 1860."
+    },
+    {
+     "id": "M16",
+     "group": "hiam",
+     "who": "Christian Hoium",
+     "pids": [
+      "P036"
+     ],
+     "from": "Luster, Sogn, Norway",
+     "flat": 61.43,
+     "flon": 7.35,
+     "to": "Freeman Township, Wisconsin",
+     "tlat": 43.35,
+     "tlon": -91.09,
+     "y0": 1850,
+     "y1": 1858,
+     "dashed": false,
+     "line": "Christian Hoium left Luster in Sogn and had land in Freeman Township, Wisconsin, by 1858."
+    },
+    {
+     "id": "HIAM-M03",
+     "group": "hiam",
+     "who": "Erick Hoyum",
+     "from": "Luster, Sogn, Norway",
+     "flat": 61.43,
+     "flon": 7.35,
+     "to": "Town of Sterling, Wisconsin",
+     "tlat": 43.43,
+     "tlon": -91.07,
+     "y0": 1850,
+     "y1": 1860,
+     "dashed": true,
+     "line": "Erick Hoyum, Christian Hoium's brother, also left Luster in the 1850s. He settled in the Town of Sterling, Vernon County, and died there in 1892."
+    },
+    {
+     "id": "M24",
+     "group": "hiam",
+     "who": "Jon, Lucie, Ida & Agnes Moldrem",
+     "pids": [
+      "P062",
+      "P063",
+      "P039"
+     ],
+     "from": "Selje, Nordfjord, Norway",
+     "flat": 62.042,
+     "flon": 5.35,
+     "to": "Freeman Township, Wisconsin",
+     "tlat": 43.35,
+     "tlon": -91.09,
+     "y0": 1875,
+     "y1": 1876,
+     "dashed": true,
+     "line": "Jon and Lucie Moldrem and their daughters Ida and Agnes left Selje in Nordfjord. Agnes was five. Jon was buried in Wisconsin in June 1876."
+    },
+    {
+     "id": "M22",
+     "group": "hiam",
+     "who": "Tore & Birgit Lee's family",
+     "pids": [
+      "P060",
+      "P061",
+      "P038"
+     ],
+     "from": "Freeman Township, Wisconsin",
+     "flat": 43.35,
+     "flon": -91.09,
+     "to": "Richland County, Dakota Territory",
+     "tlat": 46.4,
+     "tlon": -96.8,
+     "y0": 1870,
+     "y1": 1880,
+     "dashed": false,
+     "line": "Tore and Birgit Lee took their family west to Richland County, Dakota Territory, by June 1880."
+    },
+    {
+     "id": "BERG-M01",
+     "group": "berg",
+     "who": "John Berg (Johan Jansson)",
+     "from": "Holmedal, Värmland, Sweden",
+     "flat": 59.4,
+     "flon": 11.85,
+     "to": "Bartlett Township, near Doyon, North Dakota",
+     "tlat": 48.053,
+     "tlon": -98.537,
+     "y0": 1882,
+     "y1": 1882,
+     "dashed": true,
+     "line": "John Berg, probably Carl Berg's older brother Johan, came from Holmedal in Värmland in 1882 and farmed in Bartlett Township, near Doyon, North Dakota."
+    },
+    {
+     "id": "M23",
+     "group": "hiam",
+     "who": "Tore & Birgit Lee",
+     "pids": [
+      "P060",
+      "P061"
+     ],
+     "from": "Richland County, Dakota Territory",
+     "flat": 46.4,
+     "flon": -96.8,
+     "to": "Freeman Township, Wisconsin",
+     "tlat": 43.35,
+     "tlon": -91.09,
+     "y0": 1880,
+     "y1": 1892,
+     "dashed": true,
+     "line": "Tore and Birgit Lee were back in Freeman Township, Wisconsin, by 1892."
+    },
+    {
+     "id": "M25",
+     "group": "hiam",
+     "who": "Thomas Lee & Agnes Moldrem",
+     "pids": [
+      "P038",
+      "P039"
+     ],
+     "from": "Freeman Township, Wisconsin",
+     "flat": 43.35,
+     "flon": -91.09,
+     "to": "La Crosse, Wisconsin",
+     "tlat": 43.801,
+     "tlon": -91.24,
+     "y0": 1892,
+     "y1": 1892,
+     "dashed": false,
+     "line": "Thomas Lee and Agnes Moldrem married in La Crosse, Wisconsin, in 1892."
+    },
+    {
+     "id": "M31",
+     "group": "berg",
+     "who": "Carl Justin Berg",
+     "pids": [
+      "P024"
+     ],
+     "from": "Holmedal, Värmland, Sweden",
+     "flat": 59.4,
+     "flon": 11.85,
+     "to": "Bartlett Township, near Doyon, North Dakota",
+     "tlat": 48.053,
+     "tlon": -98.537,
+     "y0": 1893,
+     "y1": 1893,
+     "dashed": true,
+     "line": "Carl Justin Berg came from Holmedal to Bartlett Township in 1893, the 1900 and 1930 censuses say. The 1910 census says 1886."
+    },
+    {
+     "id": "M32",
+     "group": "berg",
+     "who": "Anna Maria Aronson",
+     "pids": [
+      "P025"
+     ],
+     "from": "Holmedal, Värmland, Sweden",
+     "flat": 59.4,
+     "flon": 11.85,
+     "to": "Bartlett Township, near Doyon, North Dakota",
+     "tlat": 48.053,
+     "tlon": -98.537,
+     "y0": 1893,
+     "y1": 1893,
+     "dashed": false,
+     "line": "Anna Maria Aronson also came from Holmedal in 1893. She married Carl Berg in Bartlett Township about 1895."
+    },
+    {
+     "id": "BERG-M02",
+     "group": "berg",
+     "who": "Fred Aronson",
+     "from": "Holmedal, Värmland, Sweden",
+     "flat": 59.4,
+     "flon": 11.85,
+     "to": "Bartlett Township, near Doyon, North Dakota",
+     "tlat": 48.053,
+     "tlon": -98.537,
+     "y0": 1896,
+     "y1": 1896,
+     "dashed": false,
+     "line": "Anna Maria Aronson's younger brother Fred followed in 1896 and farmed beside her in Bartlett Township all his life."
+    },
+    {
+     "id": "M33",
+     "group": "berg",
+     "who": "Anna Brita Eriksdotter",
+     "pids": [
+      "P045"
+     ],
+     "from": "Holmedal, Värmland, Sweden",
+     "flat": 59.4,
+     "flon": 11.85,
+     "to": "Bartlett Township, near Doyon, North Dakota",
+     "tlat": 48.053,
+     "tlon": -98.537,
+     "y0": 1896,
+     "y1": 1896,
+     "dashed": true,
+     "line": "Anna Maria and Fred Aronson's mother, Anna Brita Eriksdotter, probably came in 1896 too, if she is the \"Bertha Thompson\" of later records."
+    },
+    {
+     "id": "M26",
+     "group": "hiam",
+     "who": "Thomas & Agnes Lee",
+     "pids": [
+      "P038",
+      "P039"
+     ],
+     "from": "La Crosse, Wisconsin",
+     "flat": 43.801,
+     "flon": -91.24,
+     "to": "Arendahl Township, Minnesota",
+     "tlat": 43.75,
+     "tlon": -91.88,
+     "y0": 1904,
+     "y1": 1905,
+     "dashed": false,
+     "line": "Thomas and Agnes Lee moved from La Crosse to Arendahl Township, Fillmore County, Minnesota, by 1905."
+    },
+    {
+     "id": "M17",
+     "group": "hiam",
+     "who": "George C. Hiam",
+     "pids": [
+      "P021"
+     ],
+     "from": "Freeman Township, Wisconsin",
+     "flat": 43.35,
+     "flon": -91.09,
+     "to": "Englevale, North Dakota",
+     "tlat": 46.393,
+     "tlon": -97.913,
+     "y0": 1890,
+     "y1": 1909,
+     "dashed": false,
+     "line": "George Hiam, born in Freeman Township, Wisconsin, went west to Ransom County, North Dakota, and married Thea Lee there in 1909."
+    },
+    {
+     "id": "M27",
+     "group": "hiam",
+     "who": "Thea Lee",
+     "pids": [
+      "P022"
+     ],
+     "from": "Arendahl Township, Minnesota",
+     "flat": 43.75,
+     "flon": -91.88,
+     "to": "Englevale, North Dakota",
+     "tlat": 46.393,
+     "tlon": -97.913,
+     "y0": 1909,
+     "y1": 1909,
+     "dashed": false,
+     "line": "Thea Lee, Thomas and Agnes's daughter, married George Hiam in North Dakota in 1909 and made her home near Englevale."
+    },
+    {
+     "id": "M18",
+     "group": "hiam",
+     "who": "George C. Hiam",
+     "pids": [
+      "P021"
+     ],
+     "from": "Englevale, North Dakota",
+     "flat": 46.393,
+     "flon": -97.913,
+     "to": "Eureka district, Alberta",
+     "tlat": 49.7,
+     "tlon": -112.8,
+     "y0": 1920,
+     "y1": 1926,
+     "dashed": true,
+     "line": "By 1926 George Hiam was in Alberta, in the Eureka district near Lethbridge, the 1926 and 1931 censuses show."
+    },
+    {
+     "id": "M28",
+     "group": "hiam",
+     "who": "Lucie (Moldrem) Kendall",
+     "pids": [
+      "P063"
+     ],
+     "from": "La Crosse, Wisconsin",
+     "flat": 43.801,
+     "flon": -91.24,
+     "to": "Minneapolis, Minnesota",
+     "tlat": 44.978,
+     "tlon": -93.265,
+     "y0": 1900,
+     "y1": 1931,
+     "dashed": true,
+     "line": "A Lucy Kendall who died in Minneapolis in 1931 is probably Lucie, Jon Moldrem's widow."
+    },
+    {
+     "id": "HIAM-M02",
+     "group": "hiam",
+     "who": "George C. Hiam",
+     "pids": [
+      "P021"
+     ],
+     "from": "Eureka district, Alberta",
+     "flat": 49.7,
+     "flon": -112.8,
+     "to": "Grassy Lake, Alberta",
+     "tlat": 49.826,
+     "tlon": -111.7,
+     "y0": 1931,
+     "y1": 1934,
+     "dashed": true,
+     "line": "By 1934 George Hiam's home was Grassy Lake, Alberta. He died at Medicine Hat that August."
+    }
+   ]
+  }
+ ]
+}
