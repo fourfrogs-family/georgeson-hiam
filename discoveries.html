@@ -1545,6 +1545,7 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
   function spSkip(t, s, f, p) {   // a match that is not this person: "Mrs. Clitus Georgeson" is his wife; "the third of June" is a month
     var before = t.slice(Math.max(0, s - 6), s), after = t.slice(s + f.length, s + f.length + 3);
     if (p.s !== 'F' && /Mrs\.?\s$/.test(before)) return true;
+    if (/^,?\sJr\b/.test(t.slice(s + f.length, s + f.length + 5))) return true;   // "Thomas Sawyer Jr." is the son
     return SP_MONTHS.test(f) && (/((\bof|\d)\s|['"\u2018\u201C])$/.test(before) || /^\s\d/.test(after));
   }
   function spText(x) {   // the story text, with the first mention of each person linked to their Wheel card

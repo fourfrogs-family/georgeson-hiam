@@ -82,6 +82,7 @@ JS = r'''  /*STORY-PEOPLE-JS: names link to the Wheel, "People in this story", "
   function spSkip(t, s, f, p) {   // a match that is not this person: "Mrs. Clitus Georgeson" is his wife; "the third of June" is a month
     var before = t.slice(Math.max(0, s - 6), s), after = t.slice(s + f.length, s + f.length + 3);
     if (p.s !== 'F' && /Mrs\.?\s$/.test(before)) return true;
+    if (/^,?\sJr\b/.test(t.slice(s + f.length, s + f.length + 5))) return true;   // "Thomas Sawyer Jr." is the son
     return SP_MONTHS.test(f) && (/((\bof|\d)\s|['"\u2018\u201C])$/.test(before) || /^\s\d/.test(after));
   }
   function spText(x) {   // the story text, with the first mention of each person linked to their Wheel card
@@ -188,8 +189,30 @@ def patch_data(s, ctx):
     return s[:m.start()] + body + s[m.end():]
 
 
+def out_of_life(s):
+    """Story people whose lifespan does not reach the story's year (06, 13 Dec 2026: a 1846 story named a
+    Konrad who died in 1798). Listed for a person to look at; a story may rightly name someone long dead."""
+    def get(name):
+        m = re.search(r'window\.' + name + r'=(\[.*?\]);\n', s, re.S)
+        return json.loads(m.group(1)) if m else []
+    people = {p['id']: p for p in get('DISCOVERY_PEOPLE')}
+    out = []
+    for x in get('DISCOVERY_STORIES'):
+        y = x.get('y')
+        for pid in x.get('who') or []:
+            p = people.get(pid)
+            if not p or not isinstance(y, int):
+                continue
+            b = (p.get('b') or {}).get('y'); d = (p.get('d') or {}).get('y')
+            if (b and b > y) or (d and d < y):
+                out.append('%s (%s): %s %s, %s-%s' % (x.get('t'), y, pid, p.get('n'), b or '?', d or ''))
+    return out
+
+
 def main():
     check = '--check' in sys.argv
+    for w in out_of_life(open(DATA, encoding='utf-8').read()):
+        print('look at (story year outside this life): ' + w)
     ctx = load_ctx()
     jobs = [(PAGE, patch_page), (BUILD, patch_build), (DATA, lambda s: patch_data(s, ctx))]
     stale = []
