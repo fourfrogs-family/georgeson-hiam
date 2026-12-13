@@ -761,10 +761,20 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       const r = relOf(ahn); if (r === null) return null;
       const need = Math.floor(Math.log2(r)) + 1, g = document.getElementById('gen-select');
       const top = g ? Math.max(...[...g.options].map((o) => +o.value)) : 9;
-      return need <= top ? need : null;
+      if (need <= top) return need;
+      return ANCESTORS[ahn] ? top + 1 : null;   // past the deepest Depth: wheelShowMore re-centres instead
     }
     function wheelShowMore(ahn) {
       const need = wheelMoreRings(ahn), g = document.getElementById('gen-select'); if (!need || !g) return;
+      const top = Math.max(...[...g.options].map((o) => +o.value));
+      if (need > top) {   // further back than any Depth: centre on the person four generations below, so they sit on ring 5
+        const down = Math.min(4, Math.floor(Math.log2(ahn)));
+        let root = ahn >> down; while (root > 1 && !ANCESTORS[root]) root >>= 1;
+        centreWheelOn(root, false);
+        g.value = String(top); g.dispatchEvent(new Event('change', { bubbles: true }));
+        selectAncestor(ahn, true);
+        return;
+      }
       g.value = String(need); g.dispatchEvent(new Event('change', { bubbles: true }));
       selectAncestor(ahn, true);
     }
