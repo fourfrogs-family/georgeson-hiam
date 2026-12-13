@@ -1,0 +1,254 @@
+{
+ "_about": "Family graveyards map (Halley 12 Dec 2026, 10:04 pm PT: 'We can have a family graveyard map for sure ... but it doesn't belong in migrations'). One row per person. place = a Wheel PLACES id only (already placed from evidence; never a geocoder). pin = 'town' when the pin marks the town, parish or township, not the graveyard itself. text = what visitors read: short and plain. Burials on hold or not yet known are left out. Only people the Wheel shows as died and not private; the tool checks. 'at' = [lat, lon, name] copied from the master sheet's Places tab for places the Wheel doesn't list (13 Dec 2026).",
+ "title": "Family graveyards",
+ "sub": "Where the family is buried, as far as we know",
+ "intro": "Each pin marks a graveyard, or the town or parish where family members are buried. Where the pin marks the town, the card says so.",
+ "rows": [
+  {
+   "pid": "P007",
+   "place": "COON_RAPIDS",
+   "text": "Morningside Memorial Gardens, Coon Rapids, Minnesota"
+  },
+  {
+   "pid": "P014",
+   "place": "COON_RAPIDS",
+   "text": "Morningside Memorial Gardens, Coon Rapids, Minnesota. He and Emily share a bronze marker."
+  },
+  {
+   "pid": "P015",
+   "place": "COON_RAPIDS",
+   "text": "Morningside Memorial Gardens, Coon Rapids, Minnesota"
+  },
+  {
+   "pid": "P008",
+   "place": "ST_LAWRENCE_WI",
+   "pin": "town",
+   "text": "Park Cemetery, Town of St. Lawrence, Wisconsin"
+  },
+  {
+   "pid": "P009",
+   "place": "ST_LAWRENCE_WI",
+   "pin": "town",
+   "text": "Park Cemetery, Town of St. Lawrence, Wisconsin, beside Clitus"
+  },
+  {
+   "pid": "P010",
+   "place": "BUENA_VISTA_WI",
+   "pin": "town",
+   "text": "Named on the Rosenow family stone, St. Paul's Lutheran Cemetery, Town of Buena Vista, Wisconsin"
+  },
+  {
+   "pid": "P011",
+   "place": "BUENA_VISTA_WI",
+   "pin": "town",
+   "text": "St. Paul's Lutheran Cemetery, Town of Buena Vista, Wisconsin"
+  },
+  {
+   "pid": "P019",
+   "place": "BUENA_VISTA_WI",
+   "pin": "town",
+   "text": "On the Rosenow family stone, marked \"Mother\", St. Paul's Lutheran Cemetery, Town of Buena Vista, Wisconsin"
+  },
+  {
+   "pid": "P012",
+   "place": "OAKWOOD_LISBON",
+   "text": "Oakwood Cemetery, Lisbon, North Dakota"
+  },
+  {
+   "pid": "P022",
+   "place": "OAKWOOD_LISBON",
+   "text": "Oakwood Cemetery, Lisbon, North Dakota"
+  },
+  {
+   "pid": "P013",
+   "place": "SPANAWAY",
+   "text": "Fir Lane Memorial Park, Spanaway, Washington"
+  },
+  {
+   "pid": "P138",
+   "place": "WAUPACA",
+   "pin": "town",
+   "text": "Lakeside Cemetery, Waupaca, Wisconsin"
+  },
+  {
+   "pid": "P139",
+   "place": "WAUPACA",
+   "pin": "town",
+   "text": "Lakeside Cemetery, Waupaca, Wisconsin"
+  },
+  {
+   "pid": "P140",
+   "place": "WAUPACA",
+   "pin": "town",
+   "text": "Lakeside Cemetery, Waupaca, Wisconsin, in his son Fred's lot"
+  },
+  {
+   "pid": "P141",
+   "place": "WAUPACA",
+   "pin": "town",
+   "text": "Lakeside Cemetery, Waupaca, Wisconsin, beside Lars"
+  },
+  {
+   "pid": "P142",
+   "place": "WAUPACA",
+   "pin": "town",
+   "text": "Waupaca, Wisconsin, on a gravestone with Gjertrud"
+  },
+  {
+   "pid": "P143",
+   "place": "WAUPACA",
+   "pin": "town",
+   "text": "Waupaca, Wisconsin, on a gravestone with Johan"
+  },
+  {
+   "pid": "P021",
+   "place": "HILLSIDE_CEM_MH",
+   "text": "Hillside Cemetery, Medicine Hat, Alberta"
+  },
+  {
+   "pid": "P023",
+   "place": "DICK_CEM",
+   "text": "Dick Cemetery, near Englevale, North Dakota"
+  },
+  {
+   "pid": "P127",
+   "place": "DICK_CEM",
+   "text": "Dick Cemetery, near Englevale, North Dakota"
+  },
+  {
+   "pid": "P024",
+   "place": "GAR_CEM_DL",
+   "text": "G.A.R. Cemetery, Devils Lake, North Dakota"
+  },
+  {
+   "pid": "P025",
+   "place": "GAR_CEM_DL",
+   "text": "G.A.R. Cemetery, Devils Lake, North Dakota"
+  },
+  {
+   "pid": "P026",
+   "place": "DOYON",
+   "pin": "town",
+   "text": "Doyon, North Dakota"
+  },
+  {
+   "pid": "P027",
+   "place": "DOYON",
+   "pin": "town",
+   "text": "Doyon, North Dakota"
+  },
+  {
+   "pid": "P033",
+   "place": "FREDERSDORF_UM",
+   "pin": "town",
+   "text": "Fredersdorf, Brandenburg, Germany"
+  },
+  {
+   "pid": "P038",
+   "place": "ARENDAHL",
+   "pin": "town",
+   "text": "Arendahl Lutheran Cemetery, Fillmore County, Minnesota",
+   "at": [
+    43.75,
+    -91.88,
+    "Arendahl Township (Peterson), Minnesota"
+   ]
+  },
+  {
+   "pid": "P039",
+   "place": "ARENDAHL",
+   "pin": "town",
+   "text": "Arendahl Lutheran Cemetery, Fillmore County, Minnesota",
+   "at": [
+    43.75,
+    -91.88,
+    "Arendahl Township (Peterson), Minnesota"
+   ]
+  },
+  {
+   "pid": "P048",
+   "place": "OSAKIS",
+   "pin": "town",
+   "text": "Near Osakis, Minnesota",
+   "at": [
+    45.867,
+    -95.152,
+    "Osakis, Minnesota"
+   ]
+  },
+  {
+   "pid": "P154",
+   "place": "BREGNINGE_LOL",
+   "pin": "town",
+   "text": "Bregninge churchyard, Lolland, Denmark"
+  },
+  {
+   "pid": "P060",
+   "place": "STERLING_VERNON",
+   "pin": "town",
+   "text": "Sterling Lutheran Cemetery, Town of Sterling, Wisconsin"
+  },
+  {
+   "pid": "P061",
+   "place": "STERLING_VERNON",
+   "pin": "town",
+   "text": "The Lutheran cemetery, Town of Sterling, Wisconsin"
+  },
+  {
+   "pid": "P062",
+   "place": "MT_STERLING",
+   "pin": "town",
+   "text": "Mount Sterling, Wisconsin",
+   "at": [
+    43.315,
+    -90.927,
+    "Mount Sterling, Wisconsin"
+   ]
+  },
+  {
+   "pid": "P063",
+   "place": "MINNEAPOLIS",
+   "pin": "town",
+   "text": "Minneapolis, Minnesota"
+  },
+  {
+   "pid": "P126",
+   "place": "LAKETOWN",
+   "text": "The Moravian cemetery at Zoar Moravian Church, Laketown Township, Minnesota"
+  },
+  {
+   "pid": "P901",
+   "place": "GLENCOE",
+   "pin": "town",
+   "text": "Glencoe, Minnesota"
+  },
+  {
+   "pid": "P902",
+   "place": "LONG_PRAIRIE",
+   "pin": "town",
+   "text": "Long Prairie, Minnesota"
+  },
+  {
+   "pid": "P148",
+   "place": "KARLEBY_FALSTER",
+   "pin": "town",
+   "text": "Karleby churchyard, Falster, Denmark"
+  },
+  {
+   "pid": "P202",
+   "place": "LUSTER",
+   "pin": "town",
+   "text": "Nes church, Luster, Norway"
+  },
+  {
+   "pid": "P036",
+   "place": "FREEMAN_WI",
+   "pin": "town",
+   "text": "On his own farm in Freeman Township, Wisconsin. Where the graveyard is now isn't known.",
+   "link": [
+    "Help solve it",
+    "mysteries.html#hoium-graveyard"
+   ]
+  }
+ ]
+}
