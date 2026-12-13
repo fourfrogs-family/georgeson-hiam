@@ -80,8 +80,9 @@ def discoveries(s, p):
 
 def index(s, p):
     # the What's new counts and log are about the whole archive
-    s = once(s, '<p class="wn-upd">', '<p class="wn-upd ffs-whole">', p, 'index wn-upd')
-    s = once(s, '<div class="wn-tally">', '<div class="wn-tally ffs-whole">', p, 'index wn-tally')
+    for old in ('<p class="wn-upd">', '<div class="wn-tally">'):   # not on every home page
+        if old in s:
+            s = once(s, old, old.replace('">', ' ffs-whole">'), p, 'index ' + old)
     s = once(s, '<div class="wn-log">', '<div class="wn-log ffs-whole">', p, 'index wn-log')
     # the keeper's link maker ("Share just some branches"), under the add-to-the-archive row
     s = once(s, '<div class="proof-foot"', '<div data-ffs-picker></div>\n  <div class="proof-foot"', p, 'index picker')
