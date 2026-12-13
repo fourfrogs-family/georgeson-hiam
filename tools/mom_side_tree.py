@@ -249,6 +249,10 @@ def main():
     # Ancestry user names and "the ... families" are left as they are.
     s = re.sub(r'shared by (?!a family member|the )([A-Z][\w.\'-]*(?: \([\w.\'-]+\))?(?: [A-Z][\w.\'-]*)+)',
                'shared by a family member', s)
+    # Usernames on Ancestry and similar sites (lower-case or with digits, e.g. "shared on Ancestry by abc12"):
+    # same rule, whatever the case (06 F-mt-a, 13 Dec 2026).
+    s = re.sub(r'shared (on [A-Z][\w.]* )?by (?!a family member\b|the )([a-z][\w.-]*\d[\w.-]*|[a-z][a-z0-9_.-]*[0-9_][\w.-]*|[a-z0-9_.-]+(?=[)\s,.;"]))',
+               lambda m: 'shared ' + (m.group(1) or '') + 'by a family member', s)
 
     # Profile pictures (tools/profile_photos.py, georgeson PR 70): the block comes over from wheel.html.
     # Keep only picks for people on this page, and context pictures for places this page still uses,
