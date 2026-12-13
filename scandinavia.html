@@ -998,8 +998,8 @@ window.HISTORIC = {"box":[-115.3,14.35,40.38,64.542],"moves":[{"id":"M20","group
   var D = window.HISTORIC, L = window.DISCOVERY_LAND, CFG = window.ACROSS_CFG;
   function ll(lat, lng) { return [(lng - L.lng0) * L.k, L.lat1 - lat]; }
   // A move is a straight line (the move, not the road), cut into short stretches so the engine can tell land from sea
-  // along it (v1.5.0). Overland before 1850 the family walks (our walkers, with the moving dot at their feet; founder,
-  // 13 Dec 2026); at sea, and overland from 1850 when the way is not recorded, the plain moving dot.
+  // along it (v1.5.0). How they travelled is not recorded, so it is the plain moving dot on land and at sea; walkers only
+  // where walking is documented (Research Desk, 13 Dec 2026: the Volga colonists went mostly by water).
   var N = 24;
   var J = D.moves.map(function (m) {
     var a = ll(m.flat, m.flon), b = ll(m.tlat, m.tlon), pts = [];
@@ -1007,7 +1007,7 @@ window.HISTORIC = {"box":[-115.3,14.35,40.38,64.542],"moves":[{"id":"M20","group
     return { id: 'mv-' + m.id.toLowerCase(), group: m.group, title: m.who, y0: m.y0, y1: m.y1,
       when: m.y0 === m.y1 ? String(m.y0) : m.y0 + ' to ' + m.y1, from: m.from, to: m.to,
       text: m.line, facts: [], people: m.people, pids: m.people.map(function (p) { return p.pid; }),
-      theory: m.dashed, pts: pts, ways: { land: m.y0 < 1850 ? 'foot' : 'mark', sea: 'mark' }, art: null,
+      theory: m.dashed, pts: pts, ways: { land: m.way || 'mark', sea: 'mark' }, art: null,
       guess: pts.slice(1).map(function () { return m.dashed; }) };
   });
   var b = D.box, a = ll(b[3], b[0]), z = ll(b[2], b[1]);
