@@ -161,17 +161,30 @@ def wheel(s, p):
 
 
 STORYMAP_HOOK = r'''<script id="branch-share-storymap">
-/* Share just these branches (branch-share.js): the Map of moves and Timeline keep only the shared branches. */
+/* Share just these branches (branch-share.js): the overview's crossings and trunks keep only the shared branches.
+   (BRANCH_META, ALL_MIGRATIONS and FAMILY_LORE are cut where they are defined: the page starts before this runs.) */
 (function () {
   if (!window.FFShare || !FFShare.on) return;
-  FFShare.drop(BRANCH_META);
-  FFShare.only(ALL_MIGRATIONS, (m) => m.branch);
-  FFShare.only(FAMILY_LORE);
   FFShare.only(OV_WAVES);
   FFShare.drop(OV_TRUNK);
 })();
 </script>
 '''
+
+
+# Whichever of BRANCH_META and state is declared second fixes the start branch (the order differs by archive).
+SM_STATE = "try { if (!BRANCH_META[state.branch]) state.branch = FFShare.keys.find((b) => BRANCH_META[b]) || state.branch; } catch (e) {}"
+
+
+def sm_cut(s, p, decl, close, call):
+    i = s.find(decl)
+    if i < 0 or s.count(decl) != 1:
+        sys.exit(f'{p}: {decl.strip()} not found once')
+    j = s.find(close, i)
+    if j < 0:
+        sys.exit(f'{p}: end of {decl.strip()} not found')
+    j += len(close)
+    return s[:j] + f"    if (window.FFShare && FFShare.on) {call}   // branch-share.js: before the page starts\n" + s[j:]
 
 
 def storymap(s, p):
@@ -190,6 +203,10 @@ def storymap(s, p):
     s = once(s, "all.title = state.view === 'timeline' ? 'Show all four branches on the Timeline' : 'Show all four branches on one map';",
              "all.title = (state.view === 'timeline' ? 'Show all four branches on the Timeline' : 'Show all four branches on one map').replace('all four', " + share + " ? 'all the shared' : 'all four');",
              p, 'storymap all title')
+    s = sm_cut(s, p, '\n    const BRANCH_META = {', '\n    };\n', '{ FFShare.drop(BRANCH_META); ' + SM_STATE + ' }')
+    s = sm_cut(s, p, '\n    const ALL_MIGRATIONS = [', '\n    ];\n', 'FFShare.only(ALL_MIGRATIONS, (m) => m.branch);')
+    s = sm_cut(s, p, '\n    const FAMILY_LORE = [', ';\n', 'FFShare.only(FAMILY_LORE);')
+    s = sm_cut(s, p, '\n    const state = {', '\n    };\n', '{ ' + SM_STATE + ' }')
     return resub(s, r"(\n    const OV_WAVES = .*?\n  </script>\n)", lambda m: m.group(1) + STORYMAP_HOOK, p, 'storymap hook place', re.S)
 
 
