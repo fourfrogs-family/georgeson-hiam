@@ -930,7 +930,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   <a class="site-home" href="index.html" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></a>
 </header>
 <div class="bar" id="disc-sub"><span class="dseg" id="switch" role="group" aria-label="Discoveries pages">
-  <a href="across.html" class="site-tab">Across the ocean</a>
+  <a href="discoveries.html?view=migrations" data-view="migrations" class="site-tab">Migrations</a>
   <a href="discoveries.html?view=stories" data-view="stories" class="site-tab">Bookshelf</a>
   <a href="discoveries.html?view=numbers" data-view="numbers" class="site-tab">Numbers</a>
   <a href="discoveries.html?view=subway" data-view="subway" class="site-tab">Subway map</a>
@@ -979,6 +979,39 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       <p>Every family story as a book on a shelf, oldest first. Pull one down: a pewter platter in a will, a first waltz at 88, a team of mules.</p>
       <span class="go">Open the Bookshelf &rarr;</span>
     </a>
+    <a class="card" href="discoveries.html?view=migrations" data-view="migrations">
+      <svg viewBox="0 0 300 110" aria-hidden="true">
+        <rect x="14" y="10" width="272" height="92" rx="10" fill="#EEF2F1"/>
+        <path d="M14 30 Q50 22 70 40 Q84 60 66 80 Q50 96 14 98 Z" fill="#E6DFD0"/>
+        <path d="M286 18 Q244 20 232 40 Q222 58 240 74 Q258 92 286 94 Z" fill="#E6DFD0"/>
+        <path d="M238 46 C200 30 120 34 64 62" fill="none" stroke="#2E5E4E" stroke-width="3" stroke-linecap="round"/>
+        <path d="M244 62 C200 54 130 58 60 72" fill="none" stroke="#7A3E5C" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+        <circle cx="238" cy="46" r="5" fill="#2E5E4E"/><circle cx="64" cy="62" r="5" fill="#2E5E4E"/>
+        <circle cx="244" cy="62" r="5" fill="#7A3E5C"/><circle cx="60" cy="72" r="5" fill="#7A3E5C"/>
+      </svg>
+      <span class="eyebrow">Leaving home</span>
+      <h2>Migrations</h2>
+      <p>How the family moved, on a map: Across the ocean.</p>
+      <span class="go">Open Migrations &rarr;</span>
+    </a>
+    <a class="card" href="discoveries.html?view=subway" data-view="subway">
+      <svg viewBox="0 0 300 110" aria-hidden="true">
+        <path d="M14 26 H120 L150 54 H286" fill="none" stroke="#3B5B8C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M14 82 H120 L150 58 H286" fill="none" stroke="#2E5E4E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M14 54 H286" fill="none" stroke="#8C5A2B" stroke-width="6" stroke-linecap="round" opacity=".9"/>
+        <g fill="#fff" stroke="#2a1a2c" stroke-width="2.5"><circle cx="50" cy="26" r="6"/><circle cx="90" cy="82" r="6"/><circle cx="70" cy="54" r="6"/><rect x="142" y="44" width="16" height="24" rx="8"/><circle cx="210" cy="56" r="6"/><circle cx="276" cy="56" r="9"/></g>
+      </svg>
+      <span class="eyebrow">All aboard</span>
+      <h2>Subway map</h2>
+      <p>Every family line as a subway line through the towns where they lived, joining at the weddings and running together to one last stop: the next generation.</p>
+      <span class="go">Open the Subway map &rarr;</span>
+    </a>
+  </div>
+</main>
+
+<main id="view-migrations" hidden>
+  <h1 class="sronly">Migrations</h1>
+  <div class="cards">
     <a class="card" href="across.html">
       <svg viewBox="0 0 300 110" aria-hidden="true">
         <rect x="14" y="10" width="272" height="92" rx="10" fill="#EEF2F1"/>
@@ -993,18 +1026,6 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       <h2>Across the ocean</h2>
       <p>Every ocean crossing we know of, from 1615 to 1925: who went, how old they were, and the ship and ports where a record or a strong theory gives them. Each family has its own boat.</p>
       <span class="go">Open the map &rarr;</span>
-    </a>
-    <a class="card" href="discoveries.html?view=subway" data-view="subway">
-      <svg viewBox="0 0 300 110" aria-hidden="true">
-        <path d="M14 26 H120 L150 54 H286" fill="none" stroke="#3B5B8C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M14 82 H120 L150 58 H286" fill="none" stroke="#2E5E4E" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M14 54 H286" fill="none" stroke="#8C5A2B" stroke-width="6" stroke-linecap="round" opacity=".9"/>
-        <g fill="#fff" stroke="#2a1a2c" stroke-width="2.5"><circle cx="50" cy="26" r="6"/><circle cx="90" cy="82" r="6"/><circle cx="70" cy="54" r="6"/><rect x="142" y="44" width="16" height="24" rx="8"/><circle cx="210" cy="56" r="6"/><circle cx="276" cy="56" r="9"/></g>
-      </svg>
-      <span class="eyebrow">All aboard</span>
-      <h2>Subway map</h2>
-      <p>Every family line as a subway line through the towns where they lived, joining at the weddings and running together to one last stop: the next generation.</p>
-      <span class="go">Open the Subway map &rarr;</span>
     </a>
   </div>
 </main>
@@ -2630,7 +2651,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   }
 
   /* ---- pills, views, history ---- */
-  var VIEWS = { numbers: ['By the numbers', renderNumbers], stories: ['Bookshelf', renderStories], crossings: ['Crossings', renderCrossings], subway: ['Subway map', renderSubway] };
+  var VIEWS = { migrations: ['Migrations', function () {}], numbers: ['By the numbers', renderNumbers], stories: ['Bookshelf', renderStories], crossings: ['Crossings', renderCrossings], subway: ['Subway map', renderSubway] };
   // LIVE-HIDE: pages still being tried out on staging are left off the live copy at fourfrogs.family (owner, 3 December 2026).
   // Remove a page's name from this list when it is ready to show there. Any other address (a local test copy) shows everything. Since 5 Dec 2026 there is no separate staging site.
   (function () {
