@@ -752,6 +752,15 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       }
       return d;
     }
+    // Depth reaches every generation on file (owner, 13 Dec 2026: "only 9 generations, though it goes further").
+    // Up to WHEEL_CLASSIC the wheel splits each wedge in two; deeper, it uses the compact layout (buildCompactSlots).
+    const WHEEL_CLASSIC = 9;
+    const WHEEL_DEEPEST = Math.max(WHEEL_CLASSIC, ...Object.keys(ANCESTORS).map((k) => getGen(+k)));
+    { const g = document.getElementById('gen-select');
+      if (g) for (let v = WHEEL_CLASSIC + 1; v <= WHEEL_DEEPEST; v++) {
+        const o = document.createElement('option'); o.value = String(v);
+        o.textContent = v === WHEEL_DEEPEST ? `All ${v} generations` : `${v} Generations`; g.appendChild(o);
+      } }
     function shownGen() {
       if (state.depthPickedFor === state.rootAhn) return state.maxGen;
       // a re-centred fan stops one ring past the last recorded generation (never fewer than three rings)
@@ -763,13 +772,13 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     function wheelMoreRings(ahn) {
       const r = relOf(ahn); if (r === null) return null;
       const need = Math.floor(Math.log2(r)) + 1, g = document.getElementById('gen-select');
-      const top = g ? Math.max(...[...g.options].map((o) => +o.value)) : 9;
+      const top = WHEEL_CLASSIC;   // further back than that, re-centre: the deep Depth settings are for the overview
       if (need <= top) return need;
       return ANCESTORS[ahn] ? top + 1 : null;   // past the deepest Depth: wheelShowMore re-centres instead
     }
     function wheelShowMore(ahn) {
       const need = wheelMoreRings(ahn), g = document.getElementById('gen-select'); if (!need || !g) return;
-      const top = Math.max(...[...g.options].map((o) => +o.value));
+      const top = WHEEL_CLASSIC;
       if (need > top) {   // further back than any Depth: centre on the person four generations below, so they sit on ring 5
         const down = Math.min(4, Math.floor(Math.log2(ahn)));
         let root = ahn >> down; while (root > 1 && !ANCESTORS[root]) root >>= 1;
@@ -1269,11 +1278,41 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       if (maxGen === 5) return [0, 56, 126, 212, 316, 445];
       if (maxGen === 6) return [0, 50, 110, 178, 256, 350, 455];
       if (maxGen === 8) return [0, 38, 80, 126, 178, 236, 300, 374, 460];
-      if (maxGen >= 9) return [0, 34, 70, 110, 154, 202, 254, 312, 380, 460];
+      if (maxGen === 9) return [0, 34, 70, 110, 154, 202, 254, 312, 380, 460];
+      if (maxGen >= 10) { const r = [0, 30]; for (let g = 2; g <= maxGen; g++) r.push(Math.round(30 + 430 * (g - 1) / (maxGen - 1))); return r; }
       return [0, 44, 94, 150, 214, 286, 368, 460];
     }
 
+    // Past 9 generations an even split leaves the oldest wedges thinner than a hair (generation 18 would get
+    // 1/131072 of the fan). The deep view gives each person room by how many known ancestors stand behind them,
+    // and draws an empty wedge only beside a known parent or in the first three rings.
+    function buildCompactSlots() {
+      const n = shownGen(), radii = getRingRadii(n), isArch = state.geometry === '210';
+      const fanSpan = isArch ? (210 * Math.PI / 180) : (2 * Math.PI);
+      const fanStart = isArch ? (-105 * Math.PI / 180) : (state.rotation * Math.PI / 180);
+      const EMPTY = 0.35, memo = {}, slots = [];
+      const kids = (rel) => {
+        const g = getGen(rel); if (g >= n || !ANCESTORS[absOf(rel)]) return [];
+        const k = [rel * 2, rel * 2 + 1];
+        return g < 3 || k.some((x) => ANCESTORS[absOf(x)]) ? k : [];
+      };
+      const weight = (rel) => memo[rel] !== undefined ? memo[rel]
+        : (memo[rel] = ANCESTORS[absOf(rel)] ? (kids(rel).reduce((t, k) => t + weight(k), 0) || 1) : EMPTY);
+      const place = (rel, a0, a1) => {
+        const ahn = absOf(rel), gen = getGen(rel), person = ANCESTORS[ahn] || null;
+        slots.push({ ahn, gen, startAngle: a0, endAngle: a1, midAngle: (a0 + a1) / 2, innerR: radii[gen - 1], outerR: radii[gen],
+          person, branch: getBranchForSlot(ahn), hasDeeper: Boolean(gen === n && person && (ANCESTORS[ahn * 2] || ANCESTORS[ahn * 2 + 1])) });
+        const k = kids(rel); if (!k.length) return;
+        // parents and grandparents keep half of an even split, so a branch with few known names stays readable
+        const tot = k.reduce((t, x) => t + weight(x), 0), even = gen <= 2 ? 0.5 : 0; let a = a0;
+        k.forEach((x) => { const b = a + (a1 - a0) * (even / k.length + (1 - even) * weight(x) / tot); place(x, a, b); a = b; });
+      };
+      place(1, fanStart, fanStart + fanSpan);
+      return slots;
+    }
+
     function buildSlots() {
+      if (shownGen() > WHEEL_CLASSIC) return buildCompactSlots();
       const radii = getRingRadii(shownGen());
       const isArch = state.geometry === '210';
       const fanSpan = isArch ? (210 * Math.PI / 180) : (2 * Math.PI);
@@ -1312,6 +1351,10 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
 
     function renderChart() {
       { const gs = document.getElementById('gen-select'); if (gs) gs.value = String(shownGen()); }
+      { const h = document.getElementById('chart-hint'); let dn = document.getElementById('wheel-deep-note');
+        if (h && !dn) { dn = document.createElement('span'); dn.id = 'wheel-deep-note'; dn.style.cssText = 'flex-basis:100%;text-align:right'; h.after(dn); Object.assign(h.parentElement.style, { flexWrap: 'wrap', justifyContent: 'flex-end', maxWidth: '440px' }); }
+        if (dn) { const deep = shownGen() > WHEEL_CLASSIC; dn.hidden = !deep;
+          dn.textContent = deep ? `${shownGen() === WHEEL_DEEPEST ? "All " : ""}${shownGen()} generations: lines with more ancestors known get more room. Zoom in to read names.` : ''; } }
       const slots = buildSlots();
       const arcGen = d3.arc()
         .innerRadius(d => d.innerR)
@@ -2889,14 +2932,32 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#2a1a2c' : '#FFFFFF';
     }
     // the key: what each colour means, with how many ancestors are in it
+    // who a colouring lights up: the picked colours, or everyone not in the quiet band
+    function lensLitTest(l) {
+      const quiet = l.quiet !== undefined ? l.quiet : l.bands.length - 1;
+      const sel = state.lensSel && state.lensSel.size ? state.lensSel : null;
+      return (p) => sel ? sel.has(l.band(p)) : l.litBands ? l.litBands.includes(l.band(p)) : l.band(p) !== quiet;
+    }
+    // Owner, 13 Dec 2026: the key said 40 born in England while only a few were lit. A count is now the people on the wheel as
+    // drawn; anyone lit further back along the same lines is counted on the "more in older generations" button.
     function lensCounts() {
       const l = lensOf(); if (!l) return;
-      const counts = l.bands.map(() => 0);
-      LENS_PEOPLE().forEach((p) => { counts[l.band(p)]++; });
+      const counts = l.bands.map(() => 0), all = l.bands.map(() => 0), deep = shownGen(), lit = lensLitTest(l);
+      let beyond = 0, need = 0;
+      LENS_PEOPLE().forEach((p) => {
+        const ring = lensRing(p); if (ring === null) return;
+        const i = l.band(p); all[i]++;
+        if (ring <= deep) counts[i]++; else if (lit(p)) { beyond++; need = Math.max(need, ring); }
+      });
       const sel = state.lensSel || new Set();
-      document.querySelectorAll('#wh-lens-row [data-band]').forEach((el) => { const i = +el.dataset.band, n = counts[i]; el.querySelector('b').textContent = n; el.style.display = n || l.year ? 'inline-flex' : 'none';
+      document.querySelectorAll('#wh-lens-row [data-band]').forEach((el) => { const i = +el.dataset.band, n = counts[i]; el.querySelector('b').textContent = n; el.style.display = all[i] || l.year ? 'inline-flex' : 'none';
+        if (el.dataset.t === undefined) el.dataset.t = el.title || '';
+        el.title = el.dataset.t + (all[i] > n ? `${el.dataset.t ? ' \u00b7 ' : ''}${n} on the wheel now, ${all[i] - n} more in older generations` : '');
         el.classList.toggle('on', sel.has(i)); el.classList.toggle('off', sel.size > 0 && !sel.has(i)); });
+      a11yMoreButton(beyond, Math.min(need, WHEEL_DEEPEST));
     }
+    { const inner = renderChart;   // depth, centre and year changes all redraw: keep the key's counts in step
+      renderChart = function () { const out = inner.apply(this, arguments); if (state.lens) lensCounts(); return out; }; }
     let lensTimer = null, lensRaf = 0;
     function lensStop() { if (lensTimer) { clearInterval(lensTimer); lensTimer = null; } const b = document.getElementById('lens-play'); if (b) b.textContent = '▶'; }
     function lensSetYear(y) {
@@ -2939,18 +3000,18 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       // a year colouring fans out a ring at a time: just far enough to show most of who is lit, not the whole tree
       const rings = lit.map(lensRing).sort((x, y) => x - y);
       const need = l.litBands ? rings[Math.min(rings.length - 1, Math.floor(rings.length * 0.6))] : rings[rings.length - 1], g = document.getElementById('gen-select'); if (!g) return;
-      const vals = [...g.options].map((o) => +o.value), pick = vals.find((v) => v >= need) || Math.max(...vals);
+      const vals = [...g.options].map((o) => +o.value).filter((v) => v <= WHEEL_CLASSIC), pick = vals.find((v) => v >= need) || Math.max(...vals);
       // a11y B2 (Halley, 3 December 2026): on a phone the wheel doesn't open itself past 4 generations, so names stay
       // 12 px. The key then says how many more are lit further back, with a button that opens the wheel out.
       const to = a11yPhone() ? Math.min(pick, 4) : pick;
       if (to > +g.value) { lensAuto = true; g.value = String(to); g.dispatchEvent(new Event('change', { bubbles: true })); lensAuto = false; }
-      if (to < pick) a11yMoreButton(lit.filter((p) => lensRing(p) > shownGen()).length, pick);
+      lensCounts();   // the "more in older generations" button
     }
     function a11yMoreButton(n, depth) {
       // after the key row is redrawn (lensKey runs right after this), so the button isn't wiped
       setTimeout(() => {
         document.querySelectorAll('#wh-lens-row .a11y-more').forEach((x) => x.remove());
-        const row = document.getElementById('wh-lens-row'), g = document.getElementById('gen-select'); if (!row || !n || !g) return;
+        const row = document.getElementById('wh-lens-row'), g = document.getElementById('gen-select'); if (!row || !n || !g || row.style.display === 'none') return;
         const b = document.createElement('button'); b.type = 'button'; b.className = 'a11y-more';
         b.style.cssText = 'flex:none;min-height:36px;padding:0 14px;border:1px solid #2a1a2c;border-radius:999px;background:#fff;font:600 13px/1 Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;white-space:nowrap';
         b.textContent = n + (n === 1 ? ' more in an older generation' : ' more in older generations') + ' \u00b7 Show';
