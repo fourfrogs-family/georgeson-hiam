@@ -4975,13 +4975,51 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
         ovFit(OV.fitWhat || 'all');
       }
       const b = document.getElementById('ov-play'); b.textContent = '❚❚'; b.setAttribute('aria-label', 'Pause');
-      // Once nobody on the map is still in Europe, the map glides in to North America (only from the "Whole map" framing).
-      const over = (!OV.fitWhat || OV.fitWhat === 'all') ? ovEuropeOver() : null;
-      if (k === 0 && OV.states) ovFit('all');
-      const closeIn = () => { if (over !== null && !OV.states && OV.years[k] >= over) ovFitStates(); };
-      ovDraw(OV.years[k]); closeIn();
-      const step = () => { OV.timer = setTimeout(() => { k++; if (k >= OV.years.length) { ovStop(); return; } ovDraw(OV.years[k]); closeIn(); step(); }, Math.round(OV.ms / (state.playSpeed || 1))); };
+      // The camera follows the activity (founder, 13 Dec 2026): see ovFollow. Play always starts by putting the camera where
+      // the first year's activity is, so a replay, a slider drag or a speed change never leaves it on the wrong side of the ocean.
+      OV.cam = null;
+      let fly = ovFollow(OV.years[k]);
+      ovDraw(OV.years[k]);
+      const step = () => { OV.timer = setTimeout(() => { k++; if (k >= OV.years.length) { ovStop(); return; } fly = ovFollow(OV.years[k]); ovDraw(OV.years[k]); step(); }, ovDelay(OV.years[k], fly)); };
       step();
+    }
+    // Years in which a family arrives on the far side of the ocean: Play lingers on them, even on Fast, so a crossing can be followed.
+    function ovCrossYears() {
+      const east = (lng) => lng > -30, ys = [];
+      if (OV.mode === 'everyone') {
+        const l = ovList();
+        Object.keys(ROUTES).forEach((key) => { if (!l.includes(key.split('|')[0])) return;
+          ROUTES[key].forEach((st) => { const a = ALL_ERAS[st.f], b = ALL_ERAS[st.g]; if (a && b && east(a.lng) && !east(b.lng)) ys.push(st.y); }); });
+      } else ovSelChains().forEach((c) => { if (!c.groups.some((g) => east(g.lng))) return; const am = c.groups.filter((g) => !east(g.lng)); if (am.length) ys.push(Math.min(...am.map((g) => g.y))); });
+      return ys;
+    }
+    // How long one Play step stays on screen: the speed setting, but never shorter than a camera flight, and at least 1.6 s on a crossing.
+    function ovDelay(year, fly) {
+      return Math.max(Math.round(OV.ms / (state.playSpeed || 1)), fly ? fly + 350 : 0, ovCrossYears().includes(year) ? 1600 : 0);
+    }
+    // Camera rule for "Whole map" (founder, 13 Dec 2026): while every family on the map is still in Europe, frame Europe; from the
+    // first arrival across the ocean, the whole map; once nobody is left in Europe, North America (ovFitStates). Returns the length
+    // of the camera flight in ms (0 when the camera stays put). A zoom the visitor picked ("Ohio & Kentucky", "Europe") is left alone.
+    function ovFollow(year) {
+      if (OV.fitWhat && OV.fitWhat !== 'all') return 0;
+      const over = ovEuropeOver();
+      if (over === null) return 0;
+      const ys = ovCrossYears(), start = ys.length ? Math.min(...ys) : null;
+      const want = year >= over ? 'states' : (start !== null && year < start ? 'europe' : 'all');
+      if (want === OV.cam) return 0;
+      OV.cam = want;
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (want === 'states') { ovFitStates(); return still ? 0 : 1800; }
+      const east = (lng) => lng > -30, pts = [];
+      if (OV.mode === 'everyone') ovStops().forEach((e) => { if (want === 'all' || east(e.lng)) pts.push([e.lat, e.lng]); });
+      else ovSelChains().forEach((c) => c.route.forEach((st) => { const e = ALL_ERAS[st.g]; if (e && (want === 'all' || east(e.lng))) pts.push([e.lat, e.lng]); }));
+      if (!pts.length) return 0;
+      const wide = OV.mode === 'journeys' && !OV.phone;
+      const pad = Object.assign(OV.phone ? { paddingTopLeft: [14, 34], paddingBottomRight: [22, 84] } : { paddingTopLeft: [30, 40], paddingBottomRight: [wide ? 150 : 30, 90] }, want === 'europe' ? { maxZoom: 6 } : {});
+      OV.states = false;
+      if (still) { map.fitBounds(L.latLngBounds(pts), pad); return 0; }
+      map.flyToBounds(L.latLngBounds(pts), Object.assign({ duration: 1.6 }, pad));
+      return 1600;
     }
     // The speed buttons on this bar and on a branch map's bar share one setting, so a choice carries across.
     function ovSpeedPaint() {
@@ -5082,7 +5120,7 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
         <div class="bg-parchmentDark/70 border border-hairline rounded-xl p-4">
           <div style="font:600 11px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#4a4250">${OV.min}–${OV.max}</div>
           <h2 style="margin:4px 0 8px;font:700 24px/1.2 'Playfair Display',Georgia,serif;color:#2a1a2c;display:flex;align-items:center;gap:8px">${all ? 'All four branches' : (lk.length ? lk.map(ovLineLabel).join(' + ') : ovList().map(ovName).join(' + '))} <button type="button" id="ov-info" aria-label="More about these journeys" aria-expanded="false" title="${escAttr(note)}" style="width:20px;height:20px;flex:none;border:1px solid #B9B2A3;border-radius:999px;background:transparent;color:#4a4250;font:italic 600 12px Georgia,serif;line-height:1;cursor:pointer;padding:0">i</button></h2>
-          <p style="margin:0;font:400 14.5px/1.6 Inter,system-ui,sans-serif;color:#2a1a2c">${all ? OV_LINE : (lk.length ? (lk.length === 1 ? 'The journeys of this family line, oldest first.' : 'The journeys of these family lines, oldest first.') : 'The ocean crossings in these branches, oldest first. Switch all four branches on for the whole story.')}</p>
+          <p style="margin:0;font:400 14.5px/1.6 Inter,system-ui,sans-serif;color:#2a1a2c">${all ? OV_LINE : (lk.length ? (lk.length === 1 ? 'The journeys of this family line, oldest first.' : 'The journeys of these family lines, oldest first.') : 'The ocean crossings in these branches, oldest first. <button type="button" data-ov-allon style="padding:0;border:0;background:none;color:#2a1a2c;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer">Switch all four branches on</button> for the whole story.')}</p>
           <p id="ov-info-text" hidden style="margin:8px 0 0;font:400 12.5px/1.5 Inter,system-ui,sans-serif;color:#4a4250">${all ? `<span style="display:block;margin:0 0 8px;font-size:14.5px;line-height:1.6;color:#2a1a2c">${OV_SUMMARY}</span>` : ''}${note}</p>
           ${every ? `<div id="ov-count" style="margin-top:10px;font:600 12.5px Inter,system-ui,sans-serif;color:#2a1a2c"></div>` : ''}
         </div>
@@ -5141,12 +5179,14 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
       document.getElementById('ov-info').addEventListener('click', (ev) => { const t = document.getElementById('ov-info-text'); t.hidden = !t.hidden; ev.currentTarget.setAttribute('aria-expanded', String(!t.hidden)); });
       panel.querySelectorAll('[data-ov-branch]').forEach((b) => b.addEventListener('click', () => ovOpenBranch(b.dataset.ovBranch)));
       panel.querySelectorAll('[data-ov-mode]').forEach((b) => b.addEventListener('click', () => ovSetMode(b.dataset.ovMode)));
+      // Text that names an action is the action (founder, 13 Dec 2026)
+      panel.querySelectorAll('[data-ov-allon]').forEach((b) => b.addEventListener('click', () => { ovShow(Object.keys(BRANCH_META)); const t = document.getElementById('all-branches-tab'); if (t) t.focus(); }));
       panel.querySelectorAll('[data-ov-zoom]').forEach((b) => b.addEventListener('click', () => ovFit(b.dataset.ovZoom)));
       panel.querySelectorAll('[data-ov-wave]').forEach((b) => b.addEventListener('click', () => ovShowWave(Number(b.dataset.ovWave))));
       ovWaveMarks();
     }
     function ovFit(what) {
-      let pts; OV.fitWhat = what; OV.states = false;
+      let pts; OV.fitWhat = what; OV.states = false; OV.cam = what === 'all' ? 'all' : null;
       if (OV.mode === 'everyone') {
         const all = ovStops();
         const pick = what === 'midwest' ? all.filter((e) => e.lng > -105 && e.lng < -82 && e.lat > 38 && e.lat < 50)
@@ -5205,7 +5245,7 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
       document.getElementById('ov-play').addEventListener('click', ovPlay);
       document.querySelectorAll('#ov-speed .speed-btn').forEach((btn) => btn.addEventListener('click', () => { state.playSpeed = parseFloat(btn.dataset.speed) || 1; ovSpeedPaint(); }));
       ovSpeedPaint();
-      document.getElementById('ov-slider').addEventListener('input', (ev) => { ovStop(); OV.fresh = false; ovWaveClear(); ovDraw(Number(ev.target.value)); });
+      document.getElementById('ov-slider').addEventListener('input', (ev) => { ovStop(); OV.fresh = false; ovWaveClear(); ovFollow(Number(ev.target.value)); ovDraw(Number(ev.target.value)); });   // the camera follows the year here too
 
       paintBranchTabs(); paintHeaderBadge();
       OV.fresh = true;
