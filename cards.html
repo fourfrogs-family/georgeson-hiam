@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Family trading cards: Family Ancestry Archive: Georgeson, Rosenow, Hiam &amp; Berg</title>
+<meta name="robots" content="noindex" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Family trading cards: Family Ancestry Archive: Georgeson, Rosenow, Hiam &amp; Berg" />
+<meta property="og:description" content="An interactive family wheel and migration StoryMap for the Georgeson, Rosenow, Hiam and Berg families." />
+<meta property="og:url" content="https://fourfrogs.family/georgeson-hiam/cards.html" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+<style>
+  :root { --ink:#1E2421; --muted:#545E58; --hair:#E2DDD3; --parch:#FAF8F4; --parch2:#F2EEE6; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--parch); color:var(--ink); font-family:Inter,system-ui,sans-serif; }
+  a { color:inherit; }
+  header.top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:10px 24px; border-bottom:1px solid var(--hair); background:var(--parch); }
+  .home { display:inline-flex; align-items:center; gap:4px; padding:6px 10px; border:1px solid var(--hair); border-radius:8px; background:#fff; font:600 12px Inter,sans-serif; text-decoration:none; }
+  .badge { font:600 10px/1 Inter,sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#fff; background:var(--ink); padding:5px 8px; border-radius:4px; }
+  nav.site-nav { display:inline-flex; align-items:center; gap:4px; padding:4px; height:38px; border:1px solid var(--hair); border-radius:999px; background:var(--parch2); }
+  nav.site-nav .site-tab { width:86px; height:28px; display:inline-flex; align-items:center; justify-content:center; border-radius:999px; font:500 12px Inter,sans-serif; color:var(--muted); text-decoration:none; }
+  nav.site-nav .site-tab:hover { color:var(--ink); }
+  nav.site-nav .site-tab.is-current { color:#fff; background:var(--ink); }
+  .bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; padding:10px 24px 12px; border-bottom:1px solid var(--hair); background:var(--parch); }
+  .lab { font:600 10px/1 Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#6B736E; margin-right:2px; }
+  /* Same start as every other page: Home, the branch pills, the section switch in the top right corner. */
+  header.top { padding-top:9px; padding-bottom:9px; }
+  header.top .lead { display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; min-width:0; }
+  #pills { display:inline-flex; flex-wrap:wrap; align-items:center; gap:6px; }
+  .pill { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; border:1px solid var(--hair); background:#fff; font:600 12px/16px Inter,sans-serif; color:var(--ink); cursor:pointer; }
+  .pill .dot { width:8px; height:8px; border-radius:999px; background:var(--c); }
+  .pill.on { background:color-mix(in srgb, var(--c) 12%, white); border-color:var(--c); box-shadow:inset 0 0 0 1px var(--c); }
+  .pill.all.on { background:var(--ink); border-color:var(--ink); color:#fff; box-shadow:none; }
+  main { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(320px,1fr); gap:24px; padding:22px 24px 40px; max-width:1320px; margin:0 auto; }
+  @media (max-width:900px){ main { grid-template-columns:1fr; padding:16px 16px 40px; } }
+  @media (max-width:640px){ .pl-long { display:none; } .pill { padding:5px 8px; font-size:11px; gap:4px; flex:1 0 auto; justify-content:center; white-space:nowrap; } .bar { gap:8px; } #pills { display:flex; flex-wrap:nowrap; gap:6px; overflow-x:auto; scrollbar-width:none; max-width:100%; margin-left:0 !important; } #pills::-webkit-scrollbar { display:none; } nav.site-nav { max-width:100%; } nav.site-nav a { padding-left:12px !important; padding-right:12px !important; width:auto !important; flex:1; } }
+  @media (max-width:640px){ header.top { padding-left:16px; padding-right:16px; } }
+</style>
+<style id="site-home-css">
+/* One round button at the far right of every header: Home on every page, Discoveries on the home page.
+   Same size and same spot everywhere, so the section switch never moves from page to page. Branch pills start at the left edge.
+   On a phone: the switch and this button are the first row, the pills the second. (Owner's decision, 2 Dec 2026.) */
+.site-home { box-sizing:border-box; flex:none; width:38px; height:38px; display:inline-flex; align-items:center; justify-content:center; border-radius:999px; border:1px solid #DDD6C8; background:#fff; color:#1E2421; text-decoration:none; }
+.site-home:hover, .site-home:focus-visible { border-color:#1E2421; outline:none; }
+.site-home svg { width:18px; height:18px; display:block; }
+@media (max-width: 899px) { nav.site-nav { flex:1 1 auto; min-width:0; max-width:none !important; } nav.site-nav > .site-tab { flex:1 1 auto; width:auto !important; min-width:0; padding:0 !important; font-size:12.5px; } nav.site-nav { gap:2px; } }
+header.top { padding-top:9px !important; padding-bottom:9px !important; min-height:57px; } header.top nav.site-nav { margin-left:auto; } header.top .site-home { margin-left:-4px; }
+@media (max-width: 899px) { header.top { padding-left:16px !important; padding-right:16px !important; } header.top nav.site-nav { order:-2; margin-left:0; } header.top .site-home { order:-1; } header.top > div:first-child { flex:0 0 100%; } header.top .lead > #pills { flex:1 1 auto; } }
+</style>
+<style id="site-home-left-css">
+/* Home sits at the top left, as a word, on every page; Discoveries is a tab in the switch. (Owner's decision, 2 Dec 2026, late.) */
+.site-home { width:auto !important; padding:0 14px 0 11px; gap:7px; font:600 13px/1 Inter,system-ui,sans-serif; }
+.site-home::after { content:'Home'; }
+.site-home.is-here { background:#1E2421; border-color:#1E2421; color:#fff; cursor:default; }
+@media (min-width: 900px) {
+  nav.site-nav { right:24px !important; }
+  .site-home { position:absolute !important; top:9px; left:24px; right:auto !important; margin-left:0 !important; z-index:45; }
+  body > header, .sitebar { padding-left:128px !important; }
+  body > header:has(> .site-nav-spacer) { padding-right:494px !important; }
+  header > div:has(> #branch-pills) { padding-right:470px !important; }
+}
+@media (max-width: 899px) {
+  /* On a phone Home comes first on every page, with the switch after it, so neither moves from page to page. */
+  .site-home { order:-3 !important; margin-left:0 !important; }
+  nav.site-nav { order:-2 !important; margin-left:0 !important; }
+  :is(header, header div, .sitebar):has(> .site-home) { column-gap:8px !important; }
+  nav.site-nav > .site-tab { font-size:11.5px !important; letter-spacing:-.01em; }
+}
+@media (max-width: 520px) { .site-home { padding:0 !important; width:38px !important; } .site-home::after { content:none; } }
+/* The Wheel's and the StoryMap's headers are the same height, so everything under them (the search box) starts at the same spot. */
+@media (min-width: 1152px) { body > header.shrink-0 { min-height:58px; } }
+@media (max-width: 1151px) { body > header.shrink-0 { min-height:98px; } }
+/* Narrow computer windows (900 to 1199 px): on the Calendar and Discoveries the switch keeps the top row, at the same spot as on
+   the Wheel and StoryMap, and the branch pills take the row under it, instead of the switch dropping to a second row. */
+@media (min-width: 900px) and (max-width: 1151px) { header.top > .lead { order:3; flex:0 0 100%; } header.top > nav.site-nav { order:2; margin-left:auto; } }
+/* The home page's bar is one row: there, at the same widths, the pills move to the row under the bar and the switch sits at the right. */
+@media (min-width: 900px) and (max-width: 1151px) { .sitebar > .fam { display:none !important; } .sitebar > nav.site-nav { margin-left:auto; flex:none; } .fam-phone { display:flex !important; justify-content:flex-start; flex-wrap:wrap; gap:6px; padding:10px 24px 0 128px; } }
+</style>
+<style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
+<script>try{if(localStorage.getItem("ff-bigger-text")==="1")document.documentElement.classList.add("ff-big")}catch(e){}</script>
+<link rel="stylesheet" href="brand.css" />
+<script src="brand.js" defer></script>
+<script src="/assets/engine/v1.0.0/ff-footer.js" data-variant="archive" defer></script>
+<style>button:has(> .pl-long){gap:0!important}html{overflow-x:clip}#dossier-content{overflow-x:hidden}@media (max-width:400px){div:has(> nav.site-nav){max-width:100%;min-width:0}nav.site-nav{max-width:100%!important;min-width:0!important;flex:1 1 0!important;box-sizing:border-box}nav.site-nav .site-tab{flex:1 1 auto!important;min-width:0!important;padding-left:3px!important;padding-right:3px!important;font-size:11.5px!important;text-align:center;justify-content:center}#branch-pills button,#branch-pills a,.branch-tab,#all-branches-tab,.fam a,#pills .pill,.pill{flex:1 1 0!important;min-width:0!important;padding-left:4px!important;padding-right:4px!important;font-size:10.5px!important;gap:3px!important;justify-content:center}}</style><style id="hdr-one-row">
+  /* one header row from 1152 px (Halley, 4 Dec 2026): "All" for "All branches", slimmer pills */
+  @media (min-width: 1152px) and (max-width: 1279px) {
+    :is(.sitebar > .fam, #pills, #branch-pills, [aria-label="Grandparent Branches"]) .pl-long { display: none !important; }
+    html :is(.sitebar > .fam a, #pills .pill, #branch-pills > button, .branch-tab, #all-branches-tab) { padding-left: 10px !important; padding-right: 10px !important; }
+  }
+</style>
+<style id="focus-room-css">
+  /* Focus rings never cut off (owner's pick A, 4 Dec 2026). Nothing on screen moves. */
+  /* Header pill rows: on a phone and tablet they always fit (the pills share the width), so they need no clipping. */
+  @media (max-width: 899px) {
+    html body :is(.sitebar > .fam, .fam.fam-phone, #pills, #branch-pills, [aria-label="Grandparent Branches"]) { overflow: visible !important; }
+  }
+  /* Wheel Colour by key: still scrolls on a phone, so it gets room top and bottom (and at the ends on a computer). */
+  html body #wh-lens-row { padding: 6px !important; margin: -6px !important; scroll-padding-inline: 8px; }
+  #ov-panel { scroll-padding-block: 10px; }
+  /* Controls that fill a clipped frame: the ring sits just inside the edge. */
+  html body :is(#zoom-in, #zoom-out, .leaflet-container, .leaflet-control-zoom a, .leaflet-control-attribution a):focus-visible { outline-offset: -4px !important; }
+</style>
+<style id="cards-css">
+  /* Family trading cards (trial, 4 Dec 2026, trading cards chat; design pass 2: Halley picked look A, the modern ball card, in a navy vinyl ring binder). A ring binder of sleeve pages, one page
+     per branch deck, the branch's card first. The cards look like real trading cards: a white card-stock border, the
+     photo to the edge of a coloured frame, a name plate, a "position" in the corner; the back is grey card stock printed
+     in the branch colour, with a stat box. Tapping a card opens it big; "Turn it over" shows the back. Built for the
+     least confident visitor: big words, one way out (top left), everything visible. */
+  main#cd { display:block; max-width:1100px; margin:0 auto; padding:10px 12px 32px; }
+  .cd-head { display:flex; align-items:center; gap:12px; min-height:44px; margin:0 4px 12px; }
+  .cd-head h1 { margin:0; font:700 26px/1.15 'Playfair Display',Georgia,serif; }
+  .cd-back { flex:none; display:inline-flex; align-items:center; min-height:44px; padding:0 14px; border:1.5px solid #BDB5A6; border-radius:12px;
+    background:#fff; color:var(--ink); font:600 15px Inter,sans-serif; text-decoration:none; cursor:pointer; touch-action:manipulation; }
+
+  /* ---- the binder: a padded vinyl cover, a spine with three metal rings, and sleeve pages ---- */
+  .binder { position:relative; padding:14px 10px 14px 34px; border-radius:16px; background:#24303F;
+    box-shadow:inset 0 0 0 2px #1A232F, inset 0 0 0 5px #2E3C4E, 0 6px 18px rgba(0,0,0,.25); }
+  .binder::before { /* stitching round the cover */ content:''; position:absolute; inset:7px; border:1.5px dashed rgba(255,255,255,.18); border-radius:11px; pointer-events:none; }
+  .rings { position:absolute; left:6px; top:0; bottom:0; width:30px; pointer-events:none; z-index:3; }
+  .rings i { position:absolute; left:0; width:30px; height:22px; border-radius:11px; border:5px solid #C9CED4;
+    border-right-color:#8E959C; border-bottom-color:#A7AEB5; box-shadow:0 1px 2px rgba(0,0,0,.5); }
+  .rings i:nth-child(1) { top:12%; } .rings i:nth-child(2) { top:calc(50% - 11px); } .rings i:nth-child(3) { bottom:12%; }
+  .page { position:relative; margin:0 0 12px; padding:10px 8px 10px 16px; border-radius:4px 10px 10px 4px; background:#F3F1EC;
+    box-shadow:0 1px 0 #D9D4C9, 0 2px 0 #E8E4DB, 0 3px 0 #D2CCC0, 0 5px 8px rgba(0,0,0,.25); }
+  .page:last-child { margin-bottom:0; }
+  .page::before { /* punched holes down the left edge */ content:''; position:absolute; left:4px; top:10px; bottom:10px; width:8px;
+    background:radial-gradient(circle at 4px 4px, #24303F 0 3.6px, transparent 4px) 0 50% / 8px 33% repeat-y; }
+  .sleeves { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:0; border:2px solid #CFCAC0; border-radius:3px; background:#CFCAC0; }
+  .sleeve { position:relative; padding:7px 6px 6px; background:rgba(255,255,255,.55); box-shadow:inset 0 0 0 1px #CFCAC0; }
+  .sleeve::before { /* the open top edge of the pocket */ content:''; position:absolute; left:3px; right:3px; top:3px; height:2px; border-radius:2px; background:rgba(0,0,0,.12); }
+  .sleeve::after { /* the shine of clear plastic over the card */ content:''; position:absolute; inset:6px; border-radius:6px; pointer-events:none; z-index:2;
+    background:linear-gradient(118deg, rgba(255,255,255,.55) 0 9%, rgba(255,255,255,0) 9% 62%, rgba(255,255,255,.28) 62% 66%, rgba(255,255,255,0) 66%); }
+  @media (min-width:640px) { main#cd { padding:14px 24px 36px; } .binder { padding:22px 24px 22px 62px; } .rings { left:14px; width:40px; } .rings i { width:42px; height:26px; border-radius:13px; border-width:6px; }
+    .page { padding:16px 16px 16px 30px; } .page::before { left:9px; width:12px; background-size:12px 33%; background-image:radial-gradient(circle at 6px 6px, #24303F 0 5.5px, transparent 6px); }
+    .sleeves { grid-template-columns:repeat(3, minmax(0,1fr)); } .sleeve { padding:10px 9px 9px; } }
+  @media (min-width:900px) { .cd-head h1 { font-size:32px; } }
+
+  /* ---- a trading card (the small one in its sleeve, and the big one) ---- */
+  .tc { position:relative; display:flex; flex-direction:column; aspect-ratio:5 / 7; padding:6px; border-radius:7px; background:#FFFFFF;
+    box-shadow:0 1px 2px rgba(0,0,0,.25); color:#1E2421; text-align:left; overflow:hidden; }
+  .tc .win { position:relative; flex:1 1 auto; min-height:0; border-radius:4px; overflow:hidden; background:var(--c); box-shadow:0 0 0 3px var(--c); }
+  .tc .win img { width:100%; height:100%; object-fit:cover; object-position:50% 22%; display:block; }
+  .tc .win svg { width:100%; height:100%; display:block; }
+  .tc .plate { position:relative; margin:6px -6px -6px; padding:6px 8px 7px; background:var(--c); color:#fff; clip-path:polygon(0 18%, 100% 0, 100% 100%, 0 100%); padding-top:10px; }
+  .tc.gold .plate, .tc.gold .pos, .tc.gold .cd-no { color:#1E2421; }
+  .tc .cd-nm { display:block; font:800 15px/1.15 Inter,sans-serif; text-wrap:balance; }
+  .tc .cd-yr { display:block; margin-top:2px; font:600 13px/1.2 Inter,sans-serif; opacity:.95; }
+  .tc .pos { position:absolute; top:10px; right:10px; z-index:1; max-width:70%; padding:2px 7px; border-radius:999px; background:var(--c); color:#fff;
+    font:700 13px/1.3 Inter,sans-serif; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; box-shadow:0 0 0 2px #fff; }
+  .tc .cd-no { position:absolute; left:10px; top:10px; z-index:1; min-width:30px; height:30px; padding:0 5px; border-radius:999px; background:#fff; color:#1E2421;
+    display:flex; align-items:center; justify-content:center; font:800 13px/1 Inter,sans-serif; font-variant-numeric:tabular-nums; box-shadow:0 0 0 2.5px var(--c); }
+  .tc.branch .win { display:flex; align-items:center; justify-content:center; }
+  .tc.surprise { --c:#8A6A1E; }
+  .tc.surprise .win { background:#E9CD7B; }
+  .mini { display:block; width:100%; padding:0; border:0; background:none; cursor:pointer; touch-action:manipulation; font:inherit; text-decoration:none; color:inherit; }
+  .mini:focus-visible, .cd-back:focus-visible, .big a:focus-visible, .cd-btn:focus-visible, .side:focus-visible { outline:3px solid #2F6FD0; outline-offset:2px; }
+  @media (max-width:639px) { .mini .pos { display:none; } }   /* the corner word shows on the opened card; a sleeve is too narrow */
+  .mini.add .tc { background:#F7F5EF; box-shadow:inset 0 0 0 2px #A39C8E; justify-content:center; text-align:center; padding:12px; }
+  .mini.add .cd-nm { font:800 15px/1.2 Inter,sans-serif; } .mini.add .cd-yr { margin-top:6px; font:500 14px/1.3 Inter,sans-serif; color:#3C4540; }
+
+  /* the big card */
+  #cd-open { position:fixed; inset:0; z-index:4000; display:none; background:#24303F; overflow:hidden; }
+  #cd-open.on { display:block; }
+  #cd-open .cd-top { position:absolute; top:0; left:0; right:0; display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:calc(10px + env(safe-area-inset-top)) 16px 8px; }
+  .stage { position:absolute; left:0; right:0; top:var(--top, 64px); height:var(--sh, 420px); display:flex; justify-content:center; perspective:1400px; }
+  .big { position:relative; width:var(--cw, 260px); height:var(--ch, 380px); transform-style:preserve-3d; transition:transform .5s ease; }
+  .big.over { transform:rotateY(180deg); }
+  .face { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+  .face.back { transform:rotateY(180deg); }
+  .face.front .tc { height:100%; aspect-ratio:auto; padding:10px; border-radius:14px; box-shadow:0 12px 30px rgba(0,0,0,.4); }
+  .face.front .tc .win { box-shadow:0 0 0 4px var(--c); }
+  .face.front .tc .cd-nm { font-size:22px; } .face.front .tc .cd-yr { font-size:16px; }
+  .face.front .tc .pos { top:16px; right:16px; font-size:15px; padding:3px 10px; }
+  .face.front .tc .cd-no { top:16px; left:16px; min-width:40px; height:40px; font-size:15px; }
+  .face.front .tc .plate { margin:8px -10px 0; padding:14px 14px 9px; }
+  .face.front .tc .fun { margin:0 -10px -10px; padding:9px 14px 12px; background:#fff; font:500 16px/1.4 Inter,sans-serif; color:#1E2421; text-wrap:pretty; }
+  .face.front .tc .fun.on-c { background:var(--c); color:#fff; padding-top:2px; }
+  .face.front .tc.gold .fun.on-c { color:#1E2421; }
+  .face.front a.pic { display:block; width:100%; height:100%; }
+  .face.front .photo-link { position:absolute; left:8px; bottom:8px; z-index:1; padding:4px 10px; border-radius:999px; background:rgba(255,255,255,.94); color:#1E2421;
+    font:700 13px/1.3 Inter,sans-serif; text-decoration:none; box-shadow:0 1px 3px rgba(0,0,0,.3); }
+  .face.front .drawn { position:absolute; left:8px; bottom:8px; z-index:1; padding:4px 10px; border-radius:999px; background:rgba(255,255,255,.94); color:#3C4540; font:600 13px/1.3 Inter,sans-serif; }
+  /* the back: grey card stock printed in the branch colour, as real card backs are */
+  .cb { height:100%; display:flex; flex-direction:column; padding:10px; border-radius:14px; background:#D8D2C4; color:#1E2421; box-shadow:0 12px 30px rgba(0,0,0,.4); overflow:hidden; }
+  .cb .hdr { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:8px 8px 0 0; background:var(--c); color:#fff; }
+  .cb.gold .hdr { color:#1E2421; }
+  .cb .hdr .cd-n { flex:none; min-width:36px; height:36px; border-radius:999px; background:#fff; color:#1E2421; display:flex; align-items:center; justify-content:center; font:800 15px/1 Inter,sans-serif; }
+  .cb .hdr h3 { margin:0; font:800 17px/1.15 Inter,sans-serif; text-transform:uppercase; letter-spacing:.01em; }
+  .cb .hdr h3 a { color:inherit; text-decoration:underline; text-underline-offset:3px; }
+  .cb .hdr .cd-y { display:block; font:600 14px/1.3 Inter,sans-serif; text-transform:none; letter-spacing:0; }
+  .cb .scroll { flex:1 1 auto; min-height:0; overflow-y:auto; padding:10px 10px 12px; border:2px solid var(--c); border-top:0; border-radius:0 0 8px 8px; background:#E9E4D8; overscroll-behavior:contain; }
+  /* 06 F-54a: a shadow at the foot shows there is more story below; the box takes keyboard focus so arrow keys scroll it */
+  .cb .scroll { background:linear-gradient(rgba(233,228,216,0), #E9E4D8 70%) bottom / 100% 28px no-repeat local, radial-gradient(farthest-side at 50% 100%, rgba(30,36,33,.22), transparent) bottom / 100% 12px no-repeat scroll, #E9E4D8; }
+  .cb .scroll:focus-visible { outline:3px solid #1E2421; outline-offset:-3px; }
+  .cb table { width:100%; margin:0 0 10px; border-collapse:collapse; background:#F6F3EC; }
+  .cb th, .cb td { padding:5px 8px; border:1.5px solid var(--c); text-align:left; vertical-align:top; }
+  .cb th { width:42%; font:800 13px/1.3 Inter,sans-serif; text-transform:uppercase; letter-spacing:.03em; color:#1E2421; background:color-mix(in srgb, var(--c) 16%, #F6F3EC); }
+  .cb td { font:600 15px/1.35 Inter,sans-serif; }
+  .cb p.story { margin:0 0 10px; font:400 16px/1.5 Inter,sans-serif; }
+  .cb p.story a { color:inherit; font-weight:700; text-decoration:underline; text-underline-offset:2px; }
+  .cb .src { margin:0; font:500 14px/1.4 Inter,sans-serif; color:#3C4540; }
+  .under { position:absolute; left:0; right:0; top:calc(var(--top, 64px) + var(--sh, 420px) + 12px); display:flex; justify-content:center; }
+  .cd-btn { min-width:180px; min-height:48px; padding:0 20px; border:0; border-radius:12px; background:#FBF7EE; color:#1E2421; font:700 17px Inter,sans-serif; cursor:pointer; touch-action:manipulation; }
+  .side { position:absolute; top:calc(var(--top, 64px) + var(--sh, 420px) / 2 - 36px); width:40px; height:72px; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:2px; border:0; border-radius:12px; background:#FBF7EE; color:#1E2421; cursor:pointer; font:700 13px/1 Inter,sans-serif; touch-action:manipulation; }
+  .side b { font:700 26px/1 Inter,sans-serif; }
+  .side.prev { left:max(8px, env(safe-area-inset-left)); } .side.next { right:max(8px, env(safe-area-inset-right)); }
+  .side[aria-disabled="true"] { opacity:.35; cursor:default; }
+  #cd-open .cd-back { background:#FBF7EE; border-color:#FBF7EE; }
+
+  @media (prefers-reduced-motion: reduce) { .big { transition:none; } }
+</style>
+<style id="disc-sub-place-css">
+/* Crossings / Bookshelf / Numbers sit directly under the five-tab switch, lined up with its right edge,
+   so they read as Discoveries' own pages (owner, 3 Dec 2026). Kept apart from disc-sub-css, which
+   tools/home/discoveries_header.py writes. */
+#disc-sub { justify-content:flex-end; padding:6px 24px 8px; border-bottom:1px solid var(--hair); }
+@media (max-width: 899px) { #disc-sub { padding:6px 16px 8px; }
+  header.top > #disc-sub { order:-1; flex:0 0 100%; padding:0; border:0; justify-content:flex-start; background:none; }
+  header.top > #disc-sub .dseg { width:100%; } header.top > #disc-sub .dseg .site-tab { flex:1 1 0; justify-content:center; padding:7px 6px; }
+  header.top > #disc-sub ~ .lead { flex:0 0 100%; } }
+</style>
+<style id="disc-sub-css">
+.dseg { display:inline-flex; padding:3px; border:1px solid var(--hair); border-radius:999px; background:var(--parch2); }
+.dseg .site-tab { display:inline-flex; align-items:center; padding:7px 14px; border-radius:999px; font:600 12px Inter,sans-serif; color:var(--muted); text-decoration:none; white-space:nowrap; }
+.dseg .site-tab:hover { color:var(--ink); }
+.dseg .site-tab.is-current { background:var(--ink); color:#fff; }
+</style>
+<style id="dseg-fit">@media (max-width:899px){#disc-sub{min-width:0;max-width:100%}#disc-sub .dseg{max-width:100%;box-sizing:border-box;overflow-x:auto;scrollbar-width:thin;padding-right:28px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}}</style>
+</head>
+<body>
+<!-- The same header as every other page: branch pills, the five-tab section switch, Home at the top left.
+     The three Discoveries pages sit in the row under it (owner's decision, 3 Dec 2026). -->
+<header class="top">
+  <div class="lead"><span id="pills" role="group" aria-label="Branches"></span></div>
+  <nav class="site-nav" aria-label="Sections">
+    <a href="wheel.html" class="site-tab"><span class="ff-lg">Family tree</span><span class="ff-sm">Tree</span></a>
+    <a href="storymap.html" class="site-tab"><span class="ff-lg">Map of moves</span><span class="ff-sm">Map</span></a>
+    <a href="storymap.html?view=timeline" class="site-tab">Timeline</a>
+    <a href="calendar.html" class="site-tab">Calendar</a>
+    <a href="discoveries.html" class="site-tab is-current">Discoveries</a>
+  </nav>
+  <a class="site-home" href="index.html" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></a>
+</header>
+<div class="bar" id="disc-sub"><span class="dseg" id="switch" role="group" aria-label="Discoveries pages">
+  <a href="across.html" class="site-tab">Across the ocean</a>
+  <a href="discoveries.html?view=stories" class="site-tab">Bookshelf</a>
+  <a href="discoveries.html?view=numbers" class="site-tab">Graphs and charts</a>
+  <a href="cards.html" class="site-tab is-current" aria-current="page">Trading cards</a>
+</span></div>
+<script>
+  /* On a phone Discoveries' own pages come straight after the five tabs, before the branch pills (owner, 3 Dec 2026, C4):
+     the row moves into the header there, and back under it on a computer. */
+  (function () {
+    var sub = document.getElementById('disc-sub'), head = document.querySelector('header.top'), lead = head && head.querySelector('.lead');
+    if (!sub || !head || !lead) return;
+    function place() { if (window.innerWidth < 900) { if (sub.parentNode !== head) head.insertBefore(sub, lead); } else if (sub.parentNode === head) head.insertAdjacentElement('afterend', sub); }
+    place(); window.addEventListener('resize', place);
+  })();
+  </script>
+<main id="cd">
+  <div class="cd-head"><a class="cd-back" href="discoveries.html">&lsaquo; Back</a><h1>Family trading cards</h1></div>
+  <div class="binder"><div class="rings" aria-hidden="true"><i></i><i></i><i></i></div><div id="cd-binder"></div></div>
+</main>
+<div id="cd-open" role="dialog" aria-modal="true" aria-label="Trading card">
+  <div class="cd-top"><button type="button" class="cd-back" id="cd-close">&lsaquo; Back to the binder</button><span class="ff-sr-only" id="cd-cnt" aria-live="polite"></span></div>
+  <div class="stage" id="cd-stage"><div class="big" id="cd-big"></div></div>
+  <button type="button" class="side prev" id="cd-prev" aria-label="Previous card"><b aria-hidden="true">&lsaquo;</b>Prev</button>
+  <button type="button" class="side next" id="cd-next" aria-label="Next card"><b aria-hidden="true">&rsaquo;</b>Next</button>
+  <div class="under"><button type="button" class="cd-btn" id="cd-flip" aria-pressed="false">Turn it over</button></div>
+</div>
+<script>
+(function () {
+  /* Written by tools/cards/build_cards.py from the Wheel's own data and tools/cards/cards_text.py. Do not edit by hand. */
+  /*CARDS-START*/var BR = {"georgeson": ["Georgeson", "#3B5B8C"], "rosenow": ["Rosenow", "#7A3E5C"], "hiam": ["Hiam", "#2E5E4E"], "berg": ["Berg", "#8C5A2B"]};
+var CARD_DECKS = [{"k": "georgeson", "label": "Georgeson", "c": "#3B5B8C", "line": "Georgeson • Dailey • Dain • Hoisington", "fun": "From Danish islands and Vermont hill towns to the farms around Waupaca.", "stats": [["On the Wheel", "69 ancestors"], ["Earliest born", "Christopher Boreman, 1581"], ["Farthest traveller", "Kirsten “Kate” Rasmussen, 5,615 miles"], ["Family stories", "38"]], "oldest": "P095", "cards": ["johan", "kate", "edward", "joab"], "add": null}, {"k": "rosenow", "label": "Rosenow", "c": "#7A3E5C", "line": "Rosenow • Müller • Raimann", "fun": "From Prussia and Bohemia to Chicago and central Wisconsin.", "stats": [["On the Wheel", "18 ancestors"], ["Earliest born", "Michael Friedrich Rosenow, 1787"], ["Farthest traveller", "Wilhelmine Rajman, 4,517 miles"], ["Family stories", "9"]], "oldest": "P054", "cards": ["jenny", "jan", "frantisek", "ernst"], "add": null}, {"k": "hiam", "label": "Hiam", "c": "#2E5E4E", "line": "Hiam • Lee • Moldrem • Wunder", "fun": "From Norway’s fjords and the Volga to the Dakota prairie.", "stats": [["On the Wheel", "53 ancestors"], ["Earliest born", "Johannes Pedersen Høyum, about 1702"], ["Farthest traveller", "Tore Jørgensen Lie (Lee), 3,976 miles"], ["Family stories", "11"]], "oldest": "P208", "cards": ["george", "henry", "tom"], "add": null}, {"k": "berg", "label": "Berg", "c": "#8C5A2B", "line": "Berg • Aronson • Zbytovsky • Jung", "fun": "From Moravia and Germany to Minnesota farm country.", "stats": [["On the Wheel", "26 ancestors"], ["Earliest born", "Maria Persdotter, 1821"], ["Farthest traveller", "Joseph Zbytovsky, 4,692 miles"], ["Family stories", "6"]], "oldest": "P124", "cards": ["antonia", "john-z", "frank-z", "julius"], "add": null}];
+var CARDS = {"johan": {"id": "johan", "b": "georgeson", "pid": "P142", "name": "Johan Frederik Georgsen", "years": "1814–1903", "photo": null, "py": "", "art": "notes", "role": "Dancer", "fun": "Danced the first waltz at his own 60th anniversary. He was 88.", "back": "Johan married [[P143|Gjertrud Hansdatter]] at Sønder Alslev on Falster in 1842. In the spring of 1863 they sailed for America with most of their children, by way of Quebec, Detroit and a year in Racine, then bought a farm four miles north of Waupaca. In May 1902 Waupaca kept their 60th wedding anniversary at the Danes Home Hall, and Johan led off the first waltz.", "stats": [["Born", "Radsted, Lolland"], ["Sailed", "Spring 1863"], ["First waltz", "Age 88, May 1902"], ["Farthest from home", "4,173 miles (Waupaca (Waupaca Co., Wisconsin))"]], "src": "From the Wheel and the StoryMap’s family stories."}, "kate": {"id": "kate", "b": "georgeson", "pid": "P141", "name": "Kirsten “Kate” Rasmussen", "years": "1856–1950", "photo": null, "py": "", "art": "ship", "role": "Emigrant", "fun": "Signed up to emigrate at sixteen, and lived to 94.", "back": "Kirsten was sixteen when she registered to leave Denmark in April 1873, giving Nysted as her last home. She married [[P140|Lars Georgsen]], and in the 1910 census she was the mother of eleven children, all of them living. She kept her 90th birthday in Pasadena, California, and was brought home to Waupaca’s Lakeside Cemetery.", "stats": [["Known as", "Kate"], ["Left Denmark", "Age 16, 1873"], ["Children", "11 living in 1910"], ["Lived to", "94"], ["Farthest from home", "5,615 miles (Pasadena (Los Angeles Co., California))"]], "src": "From the StoryMap’s family stories."}, "edward": {"id": "edward", "b": "georgeson", "pid": "P028", "name": "Edward Dailey", "years": "c. 1828–1931", "photo": null, "py": "", "art": "paper", "role": "Old-timer", "fun": "The newspapers said he was 108. The census takers weren’t so sure.", "back": "The papers said Edward came from Ireland to Milwaukee in 1840 and worked for some years on a farm near Wisconsin Rapids. In 1862 he married in St. John’s Cathedral in Milwaukee. When he died in 1931 the headline read “Waupaca Farmer Dies, Age of 108”. The censuses point to about 101 or 102, and his gravestone says 1823.", "stats": [["Born", "Ireland"], ["Married", "St. John’s Cathedral, 1862"], ["Age in the paper", "108"], ["Age by the census", "About 101"], ["Farthest from home", "113 miles (Town of St. Lawrence (Ogdensburg) (Waupaca Co., Wisconsin))"]], "src": "From the StoryMap’s family stories."}, "joab": {"id": "joab", "b": "georgeson", "pid": "P080", "name": "Col. Joab Hoisington", "years": "1736–1777", "photo": null, "py": "", "art": "barn", "role": "Ranger", "fun": "Built a forty-foot barn that stood for a hundred years.", "back": "Joab was born in Farmington, Connecticut, in 1736, and at 21 he marched to relieve Fort William Henry in the French and Indian War. He founded Woodstock, Vermont, and near his log cabin he put up a sawmill and a “forty foot barn”, said to be the first framed building in town. It stood until 1877. He commanded Rangers in the Revolution, and after he died in 1777 his widow [[P081|Mary]] and their son [[P076|Isaac]] built the first framed house on Woodstock’s Common.", "stats": [["Marched", "Fort William Henry, 1757"], ["Founded", "Woodstock, Vermont"], ["Barn", "Forty feet, stood to 1877"], ["Farthest from home", "168 miles (Newbury (Orange Co., Vermont))"]], "src": "From the Wheel and the StoryMap’s family stories."}, "jenny": {"id": "jenny", "b": "rosenow", "pid": "P011", "name": "Johanna “Jenny” Raymann", "years": "1909–1997", "photo": "img-bfzztauhx7.jpg", "py": "", "art": "", "role": "Bride", "fun": "Got married on her nineteenth birthday.", "back": "Jenny was born in Weißwasser, Germany, on 30 June 1909, the daughter of [[P020|Wilhelmine Rajman]]. In Chicago on 30 June 1928, her 19th birthday, she married the machinist [[P010|Walter Rosenow]]. They later made their home in central Wisconsin.", "stats": [["Known as", "Jenny"], ["Born", "Weißwasser, 30 June 1909"], ["Wedding", "30 June 1928, her birthday"], ["Farthest from home", "4,485 miles (Chicago (Cook Co., Illinois))"]], "src": "From the Wheel and the StoryMap’s family stories."}, "jan": {"id": "jan", "b": "rosenow", "pid": "P034", "name": "Jan Antonín Raimann", "years": "b. 1846", "photo": "img-59br4jfipe.jpg", "py": "", "art": "", "role": "Father", "fun": "Signed his daughter’s last school report card.", "back": "Jan was baptized in Radnice, Bohemia, in 1846, a son of the tinsmith [[P056|František Raimann]]. He married [[P035|Marie Bolehovská]] there in 1869. In 1899 he signed the report card that closed his daughter [[P020|Wilhelmine]]’s eighth and last year at the Radnice girls’ school, made out to “Rajmanová Vilema”. His portrait and Marie’s are named on the backs.", "stats": [["Baptized", "Radnice, 1846"], ["Married", "Radnice, 1869"], ["Signed", "A report card, 1899"]], "src": "From the Wheel and the StoryMap’s family stories."}, "frantisek": {"id": "frantisek", "b": "rosenow", "pid": "P056", "name": "František Raimann", "years": "1813–1872", "photo": null, "py": "", "art": "pan", "role": "Tinsmith", "fun": "Walked into Radnice as a travelling tinsmith, and stayed.", "back": "František was born in Police nad Metují, about 125 miles from Radnice. He probably came as a journeyman tinsmith, as young craftsmen often travelled, and in January 1841 he married Marie Plechatá in Radnice. They had seven known children. The priest who baptized their son in 1852 wrote down both parents’ birth dates, a gift to anyone tracing the family.", "stats": [["Trade", "Master tinsmith"], ["Married", "26 January 1841"], ["Children", "7 known"], ["Farthest from home", "125 miles (Radnice, Rokycany district))"]], "src": "From the Wheel and the StoryMap’s family stories."}, "ernst": {"id": "ernst", "b": "rosenow", "pid": "P018", "name": "Ernst Rosenow", "years": "1863–1931", "photo": null, "py": "", "art": "ship", "role": "Late starter", "fun": "Crossed to America at 61.", "back": "Ernst’s father [[P032|Friedrich Wilhelm]] sailed for America in 1867, leaving young Ernst behind in Prussia. Ernst made the crossing himself at last, landing in New York on 18 May 1925 aboard the George Washington. Two years later in Chicago he declared his intention to become an American.", "stats": [["Born", "Fredersdorf, Uckermark"], ["Ship", "George Washington, 1925"], ["Age at landing", "61"], ["Farthest from home", "4,397 miles (Chicago (Cook Co., Illinois))"]], "src": "From the StoryMap’s family stories."}, "george": {"id": "george", "b": "hiam", "pid": "P021", "name": "George C. Hiam", "years": "c. 1863–1934", "photo": null, "py": "", "art": "mules", "role": "Mule buyer", "fun": "Made the Fargo paper for buying a team of mules.", "back": "George was born in Freeman Township, Wisconsin, above the Mississippi. Out on the North Dakota prairie, the Fairview column of The Fargo Forum noted on 19 March 1907 that George Hiam had bought a team of mules. Later he went north to Canada, and the 1926 census finds him farming in Eureka municipality, Alberta.", "stats": [["In the paper", "Fargo Forum, 19 March 1907"], ["Farmed in", "North Dakota and Alberta"], ["Farthest from home", "1,034 miles (Hillside Cemetery (Hillside Cemetery, Alberta))"]], "src": "From the StoryMap’s family stories."}, "henry": {"id": "henry", "b": "hiam", "pid": "P023", "name": "Henry Wunder", "years": "1870–1960", "photo": null, "py": "", "art": "ship", "role": "Traveller", "fun": "Set out with four children and arrived with five.", "back": "Henry was a Volga German. In 1909 he and Marie left Hussenbach in Russia with four children and one more on the way, and landed at Quebec that August. [[P013|Katherine]] was born on the journey, before the family reached North Dakota, where Henry farmed.", "stats": [["From", "Hussenbach, Russia"], ["Landed", "Quebec, August 1909"], ["Children", "4 set out, 5 arrived"], ["Farthest from home", "647 miles (Valley City (Barnes Co., North Dakota))"]], "src": "From the Wheel and the StoryMap’s family stories."}, "tom": {"id": "tom", "b": "hiam", "pid": "P038", "name": "Thomas Edward Lee", "years": "1870–1941", "photo": null, "py": "", "art": "wheat", "role": "Homesteader", "fun": "Tried Dakota Territory as a boy, then came home to Wisconsin.", "back": "In 1880 young Tom and his parents, [[P060|Tore]] and [[P061|Birgit Lee]], were homesteading in Richland County, Dakota Territory. It didn’t last, and the family went back to Wisconsin. In La Crosse in 1892 Tom married [[P039|Agnes Moldrem]], who worked in an overall factory, and the Hallingdal and Nordfjord lines became one.", "stats": [["Detour", "Dakota Territory, 1880"], ["Married", "La Crosse, 1892"], ["Work", "Day laborer, farmer"], ["Farthest from home", "83 miles (Rochester (Olmsted Co., Minnesota))"]], "src": "From the Wheel and the StoryMap’s family stories."}, "antonia": {"id": "antonia", "b": "berg", "pid": "P126", "name": "Antonia Doležalová", "years": "1824–1914", "photo": null, "py": "", "art": "church", "role": "Pioneer", "fun": "Her obituary called her one of the county’s pioneer settlers.", "back": "Antonia was born in Věcov, Moravia, and came to Minnesota in 1875 with her husband and five children. After thirty years as a widow among her daughters’ families, she was buried from the Zoar Moravian Church in 1914, aged 90. Her obituary got her sailing date wrong: the Hamburg passenger list says 21 July, so the paper was probably working from memory.", "stats": [["Born", "Věcov, Moravia"], ["Sailed", "Hamburg, July 1875"], ["Lived to", "90"], ["Farthest from home", "4,673 miles (Waconia (Carver Co., Minnesota))"]], "src": "From the Wheel and the StoryMap’s family stories."}, "john-z": {"id": "john-z", "b": "berg", "pid": "P046", "name": "John Zbytovsky", "years": "1857–1928", "photo": null, "py": "", "art": "ztag", "role": "Father", "fun": "One of his sons kept the family name as a single letter: Z.", "back": "John was born in Jimramov, Moravia, came to America in 1875 and married [[P047|Mary Mareš]] in St. Paul. He farmed at Beroun, Minnesota, the home his son William gave when he came back from France in 1919. Their youngest son married in Spokane in 1936 as James Z. Marsh, taking his mother’s maiden name as it sounds in English and keeping Zbytovsky as the Z.", "stats": [["Born", "Jimramov, Moravia"], ["Farm", "Beroun, Minnesota"], ["Name kept as", "Z"], ["Farthest from home", "4,646 miles (St. Paul (Ramsey Co., Minnesota))"]], "src": "From the Wheel and the StoryMap’s family stories."}, "frank-z": {"id": "frank-z", "b": "berg", "pid": "P026", "name": "Frank Zbytovsky", "years": "1888–1970", "photo": null, "py": "", "art": "mailbox", "role": "Farmer", "fun": "Registered for the “Old Man’s Draft” at 53.", "back": "Frank was born in McLeod County, Minnesota, on 2 July 1888, a son of [[P046|John Zbytovsky]]. In 1942, farming near Doyon, North Dakota, he had to register in the “Old Man’s Draft”, which took the names of men too old to fight. For the person who would always know his address, he named the Doyon postmaster.", "stats": [["Born", "2 July 1888"], ["Registered", "1942, age 53"], ["Always knew his address", "The Doyon postmaster"], ["Farthest from home", "314 miles (Devils Lake (Ramsey Co., North Dakota))"]], "src": "From the StoryMap’s family stories."}, "julius": {"id": "julius", "b": "berg", "pid": "P048", "name": "Julius Jung", "years": "1857–1945", "photo": null, "py": "", "art": "house", "role": "Big family", "fun": "Twelve children on forty acres, and all twelve living.", "back": "Julius came to America in 1882 and married in McLeod County two years later. On their 40-acre farm in Belle River Township, Minnesota, he and Maria raised twelve children, and in 1910 all twelve were living. Their daughter Minnie grew up there and married [[P026|Frank Zbytovsky]].", "stats": [["Came over", "1882"], ["Farm", "40 acres, Belle River Township"], ["Children", "12, all living in 1910"], ["Farthest from home", "86 miles (Belle River Twp. (Osakis) (Douglas Co., Minnesota))"]], "src": "From the Wheel and the StoryMap’s family stories."}};/*CARDS-END*/
+  var state = { sel:new Set(), list:[], i:0, seen:[], from:null };
+  function $(id) { return document.getElementById(id); }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+  function links(t) { return esc(t).replace(/\[\[(P\d+)\|([^\]]+)\]\]/g, function (m, pid, nm) { return '<a href="wheel.html?person=' + pid + '">' + nm + '</a>'; }); }
+  // Dark lettering on a light branch colour, where white would fall below 4.5:1 (13 Dec 2026: works for every archive's colours)
+  function gold(k) { var h = BR[k][1].slice(1), L = [0, 2, 4].map(function (i) { var v = parseInt(h.substr(i, 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 1.05 / (0.2126 * L[0] + 0.7152 * L[1] + 0.0722 * L[2] + 0.05) < 4.5; }
+
+  // ---- drawn stand-ins: plain line drawings, honest about being drawings ----
+  var ART = {
+    pitcher: '<circle cx="100" cy="92" r="34" fill="#fff" stroke="C" stroke-width="5"/><path d="M78 70c10 14 10 30 0 44M122 70c-10 14-10 30 0 44" fill="none" stroke="C" stroke-width="3" stroke-dasharray="4 5"/><path d="M40 170 150 120" stroke="#8A6A3B" stroke-width="12" stroke-linecap="round"/><path d="M28 205h144" stroke="C" stroke-width="4" stroke-linecap="round" opacity=".5"/>',
+    drum: '<ellipse cx="100" cy="86" rx="52" ry="16" fill="#fff" stroke="C" stroke-width="5"/><path d="M48 86v64c0 9 23 16 52 16s52-7 52-16V86" fill="none" stroke="C" stroke-width="5"/><path d="M48 96l26 58 26-60 26 60 26-58" fill="none" stroke="C" stroke-width="3"/><path d="M70 60 128 22M130 60 72 22" stroke="#8A6A3B" stroke-width="6" stroke-linecap="round"/>',
+    cap: '<path d="M100 50 176 82 100 114 24 82z" fill="#fff" stroke="C" stroke-width="5" stroke-linejoin="round"/><path d="M58 98v34c0 12 84 12 84 0V98" fill="none" stroke="C" stroke-width="5"/><path d="M168 86v46" stroke="C" stroke-width="4"/><circle cx="168" cy="138" r="7" fill="C"/><path d="M40 180h120" stroke="C" stroke-width="4" stroke-linecap="round" opacity=".5"/>',
+    pine: '<path d="M100 26v150" stroke="#8A6A3B" stroke-width="7" stroke-linecap="round"/><path d="M100 40 70 70h60zM100 62 62 98h76zM100 88 56 128h88z" fill="#fff" stroke="C" stroke-width="5" stroke-linejoin="round"/><path d="M20 182c40-14 120-14 160 0" fill="none" stroke="#C9A54B" stroke-width="6" stroke-linecap="round"/>',
+    mountain: '<path d="M14 182 82 62l26 40 18-24 60 104z" fill="#fff" stroke="C" stroke-width="5" stroke-linejoin="round"/><path d="M68 86l14 10 12-8" fill="none" stroke="C" stroke-width="4" stroke-linejoin="round"/><path d="M142 34v20" stroke="#8A6A3B" stroke-width="4"/><rect x="132" y="54" width="20" height="26" rx="4" fill="#F2D27A" stroke="#8A6A3B" stroke-width="4"/><circle cx="60" cy="30" r="3" fill="C"/><circle cx="170" cy="22" r="2.5" fill="C"/><circle cx="30" cy="48" r="2" fill="C"/>',
+    truck: '<path d="M24 140V92h88v48z" fill="#fff" stroke="C" stroke-width="5" stroke-linejoin="round"/><path d="M112 108h30l20 20v12h-50z" fill="#fff" stroke="C" stroke-width="5" stroke-linejoin="round"/><path d="M126 112h14l10 12h-24z" fill="#F4EFE3" stroke="C" stroke-width="3"/><circle cx="52" cy="146" r="14" fill="#fff" stroke="#8A6A3B" stroke-width="6"/><circle cx="140" cy="146" r="14" fill="#fff" stroke="#8A6A3B" stroke-width="6"/><path d="M20 182h160" stroke="C" stroke-width="4" stroke-linecap="round" opacity=".5"/>',
+    spoon: '<ellipse cx="82" cy="62" rx="20" ry="28" fill="#fff" stroke="#8A6A3B" stroke-width="6"/><path d="M82 90v86" stroke="#8A6A3B" stroke-width="8" stroke-linecap="round"/><path d="M132 50v50" stroke="C" stroke-width="4"/><ellipse cx="124" cy="102" rx="10" ry="7" fill="C"/><path d="M132 50l22 8v44" fill="none" stroke="C" stroke-width="4"/><ellipse cx="146" cy="104" rx="10" ry="7" fill="C"/><path d="M30 182h140" stroke="C" stroke-width="4" stroke-linecap="round" opacity=".5"/>',
+    fork: '<path d="M88 30v70c0 18 24 18 24 0V30" fill="none" stroke="#8A8172" stroke-width="7" stroke-linecap="round"/><path d="M100 116v66" stroke="#8A8172" stroke-width="8" stroke-linecap="round"/><path d="M140 52v46" stroke="C" stroke-width="4"/><ellipse cx="132" cy="100" rx="10" ry="7" fill="C"/><path d="M140 52l20 6" stroke="C" stroke-width="4"/><path d="M52 72v40" stroke="C" stroke-width="4"/><ellipse cx="44" cy="114" rx="10" ry="7" fill="C"/>',
+    ship: '<path d="M30 132h140l-18 34H48z" fill="#fff" stroke="C" stroke-width="5" stroke-linejoin="round"/><path d="M76 132V40M126 132V50" stroke="#8A6A3B" stroke-width="5"/><path d="M80 46c26 10 30 44 0 74zM130 56c22 10 24 38 0 64z" fill="#fff" stroke="C" stroke-width="4" stroke-linejoin="round"/><path d="M16 182c20-10 34 10 56 0s34 10 56 0 34 10 56 0" fill="none" stroke="C" stroke-width="4" stroke-linecap="round" opacity=".5"/>',
+    notes: '<path d="M70 150V60l80-18v90" fill="none" stroke="C" stroke-width="6" stroke-linejoin="round"/><path d="M70 74l80-18" stroke="C" stroke-width="10"/><ellipse cx="56" cy="152" rx="18" ry="13" fill="C"/><ellipse cx="136" cy="134" rx="18" ry="13" fill="C"/><path d="M30 182h140" stroke="#8A6A3B" stroke-width="4" stroke-linecap="round" opacity=".5"/>',
+    barn: '<path d="M36 176V94l26-34h76l26 34v82z" fill="#fff" stroke="C" stroke-width="5" stroke-linejoin="round"/><path d="M78 176v-56h44v56M78 120l44 56M122 120l-44 56" fill="none" stroke="C" stroke-width="4"/><rect x="90" y="76" width="20" height="18" fill="#F4EFE3" stroke="#8A6A3B" stroke-width="3"/><path d="M20 182h160" stroke="#8A6A3B" stroke-width="4" stroke-linecap="round" opacity=".5"/>',
+    mules: '<path d="M64 168V106a36 36 0 0 1 72 0v62" fill="none" stroke="#8A6A3B" stroke-width="16" stroke-linecap="round"/><circle cx="64" cy="140" r="3.5" fill="#F4EFE3"/><circle cx="136" cy="140" r="3.5" fill="#F4EFE3"/><circle cx="72" cy="100" r="3.5" fill="#F4EFE3"/><circle cx="128" cy="100" r="3.5" fill="#F4EFE3"/><path d="M30 186h140" stroke="C" stroke-width="4" stroke-linecap="round" opacity=".5"/>',
+    pan: '<path d="M38 96h92l-8 58H46z" fill="#fff" stroke="#8A8172" stroke-width="5" stroke-linejoin="round"/><path d="M130 108h34" stroke="#8A8172" stroke-width="8" stroke-linecap="round"/><path d="M48 112h72" stroke="#8A8172" stroke-width="2" opacity=".6"/><path d="M118 34 76 64" stroke="#8A6A3B" stroke-width="7" stroke-linecap="round"/><rect x="104" y="20" width="34" height="16" rx="3" transform="rotate(-35 121 28)" fill="C"/><path d="M24 182h152" stroke="C" stroke-width="4" stroke-linecap="round" opacity=".5"/>',
+    paper: '<path d="M38 40h112v128H50a12 12 0 0 1-12-12z" fill="#fff" stroke="C" stroke-width="5" stroke-linejoin="round"/><path d="M150 64h14v92a12 12 0 0 1-12 12" fill="none" stroke="C" stroke-width="5"/><path d="M52 60h84" stroke="C" stroke-width="8"/><path d="M52 82h36M52 94h36M52 106h36M52 118h36M98 82h38M98 94h38M98 106h38M52 138h84M52 150h84" stroke="#8A8172" stroke-width="3"/>',
+    mailbox: '<path d="M100 120v62" stroke="#8A6A3B" stroke-width="10" stroke-linecap="round"/><path d="M44 124V82a30 30 0 0 1 30-30h52a30 30 0 0 1 30 30v42z" fill="#fff" stroke="C" stroke-width="5" stroke-linejoin="round"/><path d="M74 52a30 30 0 0 1 30 30v42" fill="none" stroke="C" stroke-width="4"/><path d="M146 92V56h22v14h-22" fill="C" stroke="C" stroke-width="3"/><path d="M40 184h120" stroke="C" stroke-width="4" stroke-linecap="round" opacity=".5"/>',
+    church: '<path d="M60 176V98l40-30 40 30v78z" fill="#fff" stroke="C" stroke-width="5" stroke-linejoin="round"/><path d="M84 76V46l16-16 16 16v30" fill="#fff" stroke="C" stroke-width="5" stroke-linejoin="round"/><path d="M100 10v22M92 18h16" stroke="#8A6A3B" stroke-width="4" stroke-linecap="round"/><path d="M90 176v-30a10 10 0 0 1 20 0v30" fill="#F4EFE3" stroke="C" stroke-width="4"/><path d="M24 182h152" stroke="#8A6A3B" stroke-width="4" stroke-linecap="round" opacity=".5"/>',
+    wheat: '<path d="M100 182V64M100 150 72 70M100 150l28-80" stroke="#8A6A3B" stroke-width="4" stroke-linecap="round" fill="none"/><g fill="#F2D27A" stroke="C" stroke-width="3"><ellipse cx="100" cy="50" rx="7" ry="13"/><ellipse cx="100" cy="76" rx="7" ry="13"/><ellipse cx="70" cy="56" rx="7" ry="13" transform="rotate(-20 70 56)"/><ellipse cx="78" cy="82" rx="7" ry="13" transform="rotate(-20 78 82)"/><ellipse cx="130" cy="56" rx="7" ry="13" transform="rotate(20 130 56)"/><ellipse cx="122" cy="82" rx="7" ry="13" transform="rotate(20 122 82)"/></g><path d="M80 150h40" stroke="C" stroke-width="6" stroke-linecap="round"/>',
+    house: '<path d="M40 176V102l60-50 60 50v74z" fill="#fff" stroke="C" stroke-width="5" stroke-linejoin="round"/><path d="M128 74V44h16v42" fill="#fff" stroke="C" stroke-width="5" stroke-linejoin="round"/><rect x="88" y="134" width="24" height="42" fill="#F4EFE3" stroke="#8A6A3B" stroke-width="4"/><rect x="56" y="114" width="22" height="20" fill="#F4EFE3" stroke="C" stroke-width="3"/><rect x="122" y="114" width="22" height="20" fill="#F4EFE3" stroke="C" stroke-width="3"/><path d="M20 182h160" stroke="#8A6A3B" stroke-width="4" stroke-linecap="round" opacity=".5"/>',
+    ztag: '<path d="M46 60h86l30 40-30 40H46z" fill="#fff" stroke="C" stroke-width="5" stroke-linejoin="round"/><circle cx="140" cy="100" r="6" fill="#F4EFE3" stroke="C" stroke-width="3"/><path d="M68 78h44l-44 44h44" fill="none" stroke="#8A6A3B" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><path d="M146 100c14 0 20 18 10 34" fill="none" stroke="#8A8172" stroke-width="3"/>'
+  };
+  function art(key, c) { return '<svg viewBox="0 0 200 200" style="background:#F4EFE3" role="img" aria-label="A drawing, not a photo"><rect width="200" height="200" fill="#F4EFE3"/>' + (ART[key] || '').replace(/"C"/g, '"' + c + '"') + '</svg>'; }
+  function emblem(d) {
+    var t = gold(d.k) ? '#1E2421' : '#fff';
+    return '<svg viewBox="0 0 200 200" role="img" aria-label="' + esc(d.label) + ' deck"><circle cx="100" cy="100" r="70" fill="none" stroke="' + t + '" stroke-width="4" opacity=".8"/>' +
+      '<circle cx="100" cy="100" r="60" fill="none" stroke="' + t + '" stroke-width="1.5" opacity=".6"/>' +
+      '<text x="100" y="94" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="13" letter-spacing="2" fill="' + t + '">THE</text>' +
+      '<text x="100" y="120" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-weight="700" font-size="' + (d.label.length > 6 ? 24 : 30) + '" fill="' + t + '">' + esc(d.label) + '</text>' +
+      '<text x="100" y="140" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="13" letter-spacing="2" fill="' + t + '">DECK</text></svg>';
+  }
+  var SURPRISE = '<svg viewBox="0 0 200 200" aria-hidden="true"><rect x="52" y="34" width="96" height="132" rx="10" fill="#F6E3A8" stroke="#8A6A1E" stroke-width="4" transform="rotate(-8 100 100)"/><rect x="52" y="34" width="96" height="132" rx="10" fill="#FFFFFF" stroke="#8A6A1E" stroke-width="4" transform="rotate(6 100 100)"/><text x="100" y="128" text-anchor="middle" font-family="Playfair Display,Georgia,serif" font-weight="700" font-size="84" fill="#5C4510">?</text></svg>';
+
+  // ---- which cards are showing, in binder order ----
+  function decksOn() { return CARD_DECKS.filter(function (d) { return !state.sel.size || state.sel.has(d.k); }); }
+  function order() { var l = []; decksOn().forEach(function (d) { l.push('deck:' + d.k); d.cards.forEach(function (id) { l.push(id); }); }); return l; }
+  function deckOf(id) { var k = id.indexOf('deck:') === 0 ? id.slice(5) : CARDS[id].b; return CARD_DECKS.filter(function (d) { return d.k === k; })[0]; }
+  function numOf(id) { var d = deckOf(id); return id.indexOf('deck:') === 0 ? 1 : d.cards.indexOf(id) + 2; }
+
+  // one card face: the same drawing in the sleeve and opened big
+  function front(id, big) {
+    var d = deckOf(id), g = gold(d.k) ? ' gold' : '', n = numOf(id), win, pos, nm, yr, fun = '';
+    if (id.indexOf('deck:') === 0) {
+      win = '<span class="win">' + emblem(d) + '</span>'; pos = d.label; nm = 'The ' + d.label + ' deck'; yr = big ? d.line : (d.cards.length + ' family cards');
+      if (big) fun = '<div class="fun on-c">' + esc(d.fun) + '</div>';
+      return '<span class="tc branch' + g + '" style="--c:' + d.c + '">' + win + '<span class="cd-no">' + n + '</span><span class="plate"><span class="cd-nm">' + esc(nm) + '</span><span class="cd-yr">' + esc(yr) + '</span></span>' + fun + '</span>';
+    }
+    var c = CARDS[id], viewer = c.pid ? 'wheel.html?person=' + c.pid + '&amp;doc=' + encodeURIComponent((c.photo || '').split('/').pop()) + '&amp;from=cards' : '';
+    var pic = c.photo ? '<img src="' + esc(c.photo) + '" alt="' + (big ? esc(c.name) : '') + '"' + (big ? '' : ' loading="lazy"') + '>' : art(c.art, d.c);
+    if (big && c.photo && viewer) win = '<span class="win"><a class="pic" href="' + viewer + '" tabindex="-1" aria-hidden="true">' + pic + '</a><a class="photo-link" href="' + viewer + '">Photo' + (c.py ? ', ' + esc(c.py) : '') + ' &rsaquo;</a></span>';
+    else win = '<span class="win">' + pic + (big && !c.photo ? '<span class="drawn">A drawing: no photo yet</span>' : '') + '</span>';
+    if (big) fun = '<div class="fun">' + esc(c.fun) + '</div>';
+    return '<span class="tc' + g + '" style="--c:' + d.c + '">' + win + '<span class="cd-no">' + n + '</span>' + (c.role ? '<span class="pos">' + esc(c.role) + '</span>' : '') +
+      '<span class="plate"><span class="cd-nm">' + esc(c.name) + '</span><span class="cd-yr">' + esc(c.years) + '</span></span>' + fun + '</span>';
+  }
+
+  // ---- the binder: one sleeve page per deck ----
+  function renderBinder() {
+    var h = '';
+    decksOn().forEach(function (d, di) {
+      h += '<section class="page" aria-label="' + esc(d.label) + ' deck"><h2 class="ff-sr-only">' + esc(d.label) + ' deck, ' + (d.cards.length + 1) + ' cards</h2><div class="sleeves">';
+      if (di === 0) h += '<div class="sleeve"><button type="button" class="mini" data-surprise="1"><span class="tc surprise"><span class="win">' + SURPRISE + '</span><span class="plate"><span class="cd-nm">Pull a surprise card</span><span class="cd-yr">From the decks showing</span></span></span></button></div>';
+      h += '<div class="sleeve"><button type="button" class="mini" data-id="deck:' + d.k + '">' + front('deck:' + d.k, false) + '</button></div>';
+      d.cards.forEach(function (id) { h += '<div class="sleeve"><button type="button" class="mini" data-id="' + esc(id) + '">' + front(id, false) + '</button></div>'; });
+      if (d.add) h += '<div class="sleeve"><a class="mini add" href="share.html"><span class="tc"><span class="cd-nm">' + esc(d.add) + '</span><span class="cd-yr">Send a story or photo for the next card</span></span></a></div>';
+      h += '</div></section>';
+    });
+    $('cd-binder').innerHTML = h;
+    $('cd-binder').querySelectorAll('button.mini').forEach(function (b) { b.addEventListener('click', function () {
+      state.from = b; if (b.dataset.surprise) surprise(); else open(b.dataset.id);
+    }); });
+  }
+
+  // ---- one card opened: front, and the printed back ----
+  function faces(id) {
+    var d = deckOf(id), g = gold(d.k) ? ' gold' : '', n = numOf(id), rows, title, yrs, story = '', src;
+    if (id.indexOf('deck:') === 0) { rows = d.stats; title = 'The ' + esc(d.label) + ' deck'; yrs = esc(d.line); src = 'Counted from the Wheel and the StoryMap.'; }
+    else { var c = CARDS[id]; rows = c.stats; title = c.pid ? '<a href="wheel.html?person=' + c.pid + '">' + esc(c.name) + '</a>' : esc(c.name); yrs = esc(c.years); story = '<p class="story">' + links(c.back) + '</p>'; src = c.src; }
+    return '<div class="face front">' + front(id, true) + '</div>' +
+      '<div class="face back"><div class="cb' + g + '" style="--c:' + d.c + '"><div class="hdr"><span class="cd-n">' + n + '</span><h3>' + title + '<span class="cd-y">' + yrs + '</span></h3></div>' +
+      '<div class="scroll" tabindex="0" role="region" aria-label="Facts and story"><table><tbody>' + rows.map(function (r) { return '<tr><th scope="row">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</tbody></table>' + story + '<p class="src">' + esc(src) + '</p></div></div></div>';
+  }
+  function show() {
+    var list = state.list, id = list[state.i], d = deckOf(id), big = $('cd-big');
+    big.style.transition = 'none'; big.classList.remove('over'); void big.offsetWidth; big.style.transition = '';   // a new card arrives face up, without a spin
+    $('cd-flip').textContent = 'Turn it over'; $('cd-flip').setAttribute('aria-pressed', 'false');
+    big.innerHTML = faces(id);
+    big.querySelector('.face.back').setAttribute('aria-hidden', 'true'); big.querySelector('.face.back').setAttribute('inert', '');
+    $('cd-cnt').textContent = 'Card ' + (state.i + 1) + ' of ' + list.length;
+    $('cd-open').setAttribute('aria-label', id.indexOf('deck:') === 0 ? 'The ' + d.label + ' deck' : CARDS[id].name);
+    $('cd-prev').setAttribute('aria-disabled', String(state.i === 0));
+    $('cd-next').setAttribute('aria-disabled', String(state.i === list.length - 1));
+    try { history.replaceState(null, '', location.pathname + '?card=' + encodeURIComponent(id.replace('deck:', 'deck-'))); } catch (e) {}
+  }
+  function flip() {
+    var big = $('cd-big'), over = !big.classList.contains('over'), f = big.querySelector('.face.front'), b = big.querySelector('.face.back');
+    big.classList.toggle('over', over);
+    [[f, !over], [b, over]].forEach(function (x) { if (x[1]) { x[0].removeAttribute('aria-hidden'); x[0].removeAttribute('inert'); } else { x[0].setAttribute('aria-hidden', 'true'); x[0].setAttribute('inert', ''); } });
+    $('cd-flip').textContent = over ? 'Turn it back' : 'Turn it over'; $('cd-flip').setAttribute('aria-pressed', String(over));
+  }
+  function fit() {
+    var o = $('cd-open'), W = o.clientWidth, H = o.clientHeight;
+    var top = $('cd-close').getBoundingClientRect().bottom - o.getBoundingClientRect().top + 12;
+    var under = 48 + 24 + 12;
+    var sh = Math.max(260, H - top - under);
+    var tall = W < 640 ? 1.62 : 1.45;   // close to a real card's 5 x 7; a phone card is a little taller so the fun line fits
+    var cw = Math.min(420, W - 2 * (40 + 14), Math.floor(sh / tall));
+    var ch = Math.round(cw * tall);
+    o.style.setProperty('--top', top + 'px'); o.style.setProperty('--sh', ch + 'px');
+    o.style.setProperty('--cw', cw + 'px'); o.style.setProperty('--ch', ch + 'px');
+  }
+  function open(id) {
+    state.list = order(); state.i = Math.max(0, state.list.indexOf(id));
+    $('cd-open').classList.add('on'); document.documentElement.style.overflow = 'hidden';
+    fit(); show(); $('cd-close').focus();
+  }
+  function close() {
+    $('cd-open').classList.remove('on'); document.documentElement.style.overflow = '';
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    var f = state.from; state.from = null;
+    if (!f || !document.body.contains(f)) f = $('cd-binder').querySelector('[data-id="' + (state.list[state.i] || '') + '"]');
+    if (f) f.focus();
+  }
+  function step(n) { var j = state.i + n; if (j < 0 || j >= state.list.length) return; state.i = j; show(); }
+  // "Pull a surprise card": only people's cards from the decks showing, none repeated until all have been pulled.
+  function surprise() {
+    var pool = order().filter(function (id) { return id.indexOf('deck:') !== 0; });
+    var fresh = pool.filter(function (id) { return state.seen.indexOf(id) === -1; });
+    if (!fresh.length) { state.seen = []; fresh = pool; }
+    var id = fresh[Math.floor(Math.random() * fresh.length)]; state.seen.push(id); open(id);
+  }
+  $('cd-close').addEventListener('click', close);
+  $('cd-flip').addEventListener('click', flip);
+  $('cd-prev').addEventListener('click', function () { step(-1); });
+  $('cd-next').addEventListener('click', function () { step(1); });
+  $('cd-open').addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { e.preventDefault(); close(); }
+    else if (e.key === 'ArrowLeft') step(-1); else if (e.key === 'ArrowRight') step(1);
+    else if (e.key === 'Tab') {   // keep the keyboard inside the opened card
+      var f = Array.prototype.filter.call($('cd-open').querySelectorAll('button, a[href], [tabindex="0"]'), function (x) { return !x.closest('[inert]'); });
+      var a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    }
+  });
+  // swipe left or right on the card steps through the deck
+  (function () { var x0 = null, y0 = null; var st = $('cd-stage');
+    st.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive:true });
+    st.addEventListener('touchend', function (e) { if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+      if (Math.abs(dx) > 60 && Math.abs(dx) > 1.5 * Math.abs(dy)) step(dx < 0 ? 1 : -1); }, { passive:true }); })();
+  var fitT; addEventListener('resize', function () { clearTimeout(fitT); fitT = setTimeout(function () { if ($('cd-open').classList.contains('on')) fit(); }, 100); });
+  new MutationObserver(function () { if ($('cd-open').classList.contains('on')) setTimeout(fit, 30); }).observe(document.documentElement, { attributes:true, attributeFilter:['class'] });
+
+  // ---- branch pills: the same look and behaviour as the Calendar's ----
+  function renderPills() {
+    var all = !state.sel.size;
+    var h = '<button class="pill all ' + (all ? 'on' : '') + '" data-b="" aria-pressed="' + all + '"><span>All<span class="pl-long">&nbsp;branches</span></span></button> ';
+    Object.keys(BR).forEach(function (k) { var on = all || state.sel.has(k); h += '<button class="pill ' + (on ? 'on' : '') + '" style="--c:' + BR[k][1] + '" data-b="' + k + '" aria-pressed="' + on + '"><span class="dot"></span>' + BR[k][0] + '</button> '; });
+    var box = $('pills'); if (!box) return; box.innerHTML = h;
+    box.querySelectorAll('.pill').forEach(function (b) { b.addEventListener('click', function () {
+      var k = b.dataset.b;
+      if (!k) state.sel = new Set();
+      else if (!state.sel.size) state.sel = new Set([k]);
+      else { if (state.sel.has(k)) state.sel.delete(k); else state.sel.add(k); if (state.sel.size === Object.keys(BR).length) state.sel = new Set(); }
+      renderPills(); renderBinder();
+    }); });
+  }
+  var q = new URLSearchParams(location.search), br = (q.get('branch') || '').toLowerCase();
+  if (BR[br]) state.sel = new Set([br]);
+  renderPills(); renderBinder();
+  var want = (q.get('card') || '').replace('deck-', 'deck:');
+  if (want && (CARDS[want] || want.indexOf('deck:') === 0) && order().indexOf(want) !== -1) open(want);
+})();
+</script>
+</body>
+</html>
