@@ -76,3 +76,25 @@ from a share link, and a Ref. "Add their children" on the receipt sends the next
 Living "Yes" or "Not sure" and under 18 "Yes" or "Not sure" stay private: add them to the People tab with
 Share publicly = No. A living adult is shown only with their own OK or their assisted consent recorded by
 the keeper. Under-18s are never public.
+
+## Site feedback (the "Tell us" button, soft launch)
+
+Every page on fourfrogs.family and in each family archive shows a "Tell us" button (bottom right) while
+friends and family try the sites. It is one file on the brand site, `/assets/feedback/ff-feedback.js`,
+with one switch at the top (`ON = false` turns it off everywhere). It sends `kind: "feedback"` to this
+script, the one in this repo, for every site, including Clint's archive and the example archive. The
+script writes one row to a "Feedback" tab (created on the first note) and emails a notice. The name and
+contact are optional. The row also has the page address, its title, the window and screen size, the
+Bigger text / Less motion settings and the kind of browser (for example "Safari on iPhone"); the visitor
+sees that list before they send. Feedback has its own limit (100 a day), so it never uses up the day for
+photos, dates or new relatives.
+
+Visitors can add up to 3 screenshots or photos. The page redraws each one as a JPEG no longer than 1600 px,
+which drops camera details and GPS location, and the script saves them in a "Feedback pictures" folder
+inside the submissions folder (private to the script owner), with links in the row's "Pictures" column and
+in the email. A picture over 5 MB or that isn't a real JPEG/PNG is skipped; the note is still saved.
+
+This needs version 6 of `Code.gs` (version 5 had no pictures): paste it in, then Deploy > Manage
+deployments > edit > Version: New version (the address stays the same). Until then the button opens the
+visitor's email with the note written out, addressed to ribbit@fourfrogs.family, and asks them to attach
+any pictures there.
