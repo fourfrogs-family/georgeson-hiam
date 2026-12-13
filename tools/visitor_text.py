@@ -65,6 +65,9 @@ BANNED = [
     r'records check in (?:[A-Z][a-z]+ )?\d{4}', r'Records? to get:', r'\bnot yet added\b', r'left unconnected',
     r'(?:Heritage|Health|Family) note from', r'no record has been seen yet', r'^Unproven: ', r'\bin the file\b',
     r'the records themselves have not been seen',
+    # Every card must read on its own (Halley, 12 Dec 2026, 10:10 pm PT): no pointing back to another card's source
+    r'(?:^|[.!?:]\s+)The same (?:account|source|story|record|letter|note|memoir|report|writer|book|interview|obituary)\b',
+    r'\b(?:as|see|mentioned) above\b', r'\bthe (?:previous|last) (?:card|story|stop|trip)\b', r'\bas (?:told|said) (?:before|earlier)\b',
 ]
 
 HERE = os.path.dirname(os.path.abspath(__file__))
