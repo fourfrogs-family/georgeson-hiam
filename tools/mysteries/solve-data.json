@@ -202,7 +202,7 @@
    "who": "Wisconsin State Vital Records Office",
    "kind": "post",
    "costShort": "$20",
-   "cost": "$20 for the first copy.",
+   "cost": "$20, which includes one copy if they find the record. Extra copies are $3.",
    "holds": "Wisconsin death records, including deaths in 1958.",
    "why": "Wisconsin death certificates of that time ask for the person's father and mother.",
    "post": {
@@ -227,15 +227,15 @@
       "value": "Fredrikson"
      }
     ],
-    "payee": "STATE OF WIS. VITAL RECORDS",
+    "payee": "Wis. Vital Records",
     "amount": "$20.00",
     "address": "State Vital Records Office\nPO Box 309\nMadison, WI 53701-0309"
    },
    "next": "They post the copy to you. The fee isn't refunded if they can't find the record.",
    "sources": [
     {
-     "t": "Wisconsin's vital records page",
-     "url": "https://www.dhs.wisconsin.gov/vitalrecords/record.htm"
+     "t": "Wisconsin's death certificate page",
+     "url": "https://www.dhs.wisconsin.gov/vitalrecords/death.htm"
     },
     {
      "t": "the death certificate application",
