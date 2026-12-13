@@ -461,6 +461,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
   /* Controls that fill a clipped frame: the ring sits just inside the edge. */
   html body :is(#zoom-in, #zoom-out, .leaflet-container, .leaflet-control-zoom a, .leaflet-control-attribution a):focus-visible { outline-offset: -4px !important; }
 </style>
+<script src="/assets/engine/v1.5.0/place-names.js"></script>
 </head>
 <body class="h-screen flex flex-col overflow-hidden">
 
@@ -1239,6 +1240,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
     // ---- Modern place wording, applied once so every view reads the same ----
     function modernizeText(str) {
       if (typeof str !== 'string' || !str) return str;
+      if (window.FFPlace) return FFPlace.full(str);   // shared place rule (engine place-names.js)
       return str
         .replace(/\bTwp\b\.?/gi, 'Township')
         .replace(/\bTp\b\.?/gi, 'Township')
@@ -1263,7 +1265,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
       Object.values(BRANCH_META).forEach((meta) => {
         (meta.history || []).forEach((h) => {
           h.place = modernizeText(h.place);
-          h.title = modernizeText(h.title);
+          h.title = window.FFPlace ? FFPlace.spell(h.title) : modernizeText(h.title);
         });
       });
     })();

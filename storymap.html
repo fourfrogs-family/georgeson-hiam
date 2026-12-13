@@ -631,6 +631,7 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
 /* Not under Bigger text (html.ff-big): there the Timeline scrolls inside #timeline-scroll, so it must keep its own scroll (06 F-44b) */
 @media (max-width:1023px){html:not(.ff-big) body #view-timeline,html:not(.ff-big) body #timeline-scroll{overflow:clip!important}html:not(.ff-big) body:has(#view-timeline:not(.hidden)){overflow:clip!important}}
 </style>
+<script src="/assets/engine/v1.5.0/place-names.js"></script>
 </head>
 <body class="h-screen flex flex-col overflow-hidden">
 
@@ -1416,6 +1417,7 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
     // ---- Modern place wording, applied once so every view reads the same ----
     function modernizeText(str) {
       if (typeof str !== 'string' || !str) return str;
+      if (window.FFPlace) return FFPlace.full(str);   // shared place rule (engine place-names.js)
       return str
         .replace(/\bTwp\b\.?/gi, 'Township')
         .replace(/\bTp\b\.?/gi, 'Township')
@@ -1440,7 +1442,7 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
       Object.values(BRANCH_META).forEach((meta) => {
         (meta.history || []).forEach((h) => {
           h.place = modernizeText(h.place);
-          h.title = modernizeText(h.title);
+          h.title = window.FFPlace ? FFPlace.spell(h.title) : modernizeText(h.title);
         });
       });
     })();

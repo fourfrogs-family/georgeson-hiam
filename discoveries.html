@@ -960,6 +960,7 @@ main#view-numbers .mi-tw td { padding:7px 10px; border-top:1px solid var(--hair)
 main#view-numbers .mi-tw .n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
 main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; border-radius:999px; margin-right:7px; }
 </style>
+<script src="/assets/engine/v1.5.0/place-names.js"></script>
 </head>
 <body>
 <!-- The same header as every other page: branch pills, the five-tab section switch, Home at the top left.
@@ -1198,6 +1199,7 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
 
 <script src="calendar-data.js"></script>
 <script src="discoveries-data.js?v=593d20d8"></script>
+<script>if (window.FFPlace) FFPlace.tidyData();</script>
 <script>
 (function () {
   'use strict';
