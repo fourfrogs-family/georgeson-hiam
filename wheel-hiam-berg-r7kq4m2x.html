@@ -1129,7 +1129,17 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       const full = open ? w + cardW : w;
       return { w: Math.max(240, full - cardW), h, cx: open ? w / 2 : full / 2 };
     }
+    // HDR-13DEC: if the space for the wheel changes height after it is drawn (the shared footer and header finish
+    // loading after the wheel), fit again at once, so the wheel settles where it will stay instead of jumping later.
+    let wheelBoxH = 0;
+    function watchWheelHeight() {
+      const c = document.getElementById('chart-container');
+      if (!c || !window.ResizeObserver || c.dataset.ffWatch) return;
+      c.dataset.ffWatch = '1'; wheelBoxH = c.clientHeight;
+      new ResizeObserver(() => { if (c.clientHeight !== wheelBoxH) { wheelBoxH = c.clientHeight; fitChartToViewport(false); } }).observe(c);
+    }
     function fitChartToViewport(animate = true) {
+      watchWheelHeight();
       const box = wheelFitBox();
       const w = box.w;
       const h = box.h;
