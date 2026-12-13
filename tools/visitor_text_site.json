@@ -1,0 +1,103 @@
+{
+ "_about": "Halley's archive: wording for tools/visitor_text.py. 'rules' are [regex, replacement] applied after the shared rules ({SC} = one JSON-string character). Full wording stays in the master sheet.",
+ "rules": [
+  [
+   "\\s*\\(Iola was a guess\\)",
+   ""
+  ],
+  [
+   "\\s*The tree's next generation, {SC}+? is held and not added\\.?",
+   ""
+  ],
+  [
+   " may be him \\(held\\)",
+   " may be him"
+  ],
+  [
+   "No record we've seen names",
+   "No known record names"
+  ],
+  [
+   "family letters that may confirm it are still pending",
+   "family letters may confirm it"
+  ],
+  [
+   "^(?:Tree-only|Tree-only/Unproven \\(parents not researched\\)|Probable|Parents unproven|Unproven \\(parents not yet identified\\))$",
+   ""
+  ],
+  [
+   "^Unproven \\(parents not yet identified; (.+)\\)$",
+   "{CAP1}"
+  ],
+  [
+   "^Unproven \\(parents tree-only\\)$",
+   "Parents from family trees only."
+  ],
+  [
+   "^Unproven \\(his parents are tree-only potentials\\)$",
+   "His parents come from family trees only."
+  ],
+  [
+   "^Unproven \\(her parents are tree-only potentials\\)$",
+   "Her parents come from family trees only."
+  ],
+  [
+   "^Unproven \\(one online tree\\)$",
+   "From one online tree."
+  ],
+  [
+   "^Unproven death year \\(trees only\\)$",
+   "Death year from family trees only."
+  ],
+  [
+   "^Probable \\(strong\\)$",
+   "A strong match."
+  ],
+  [
+   "^Probable \\(([^()]+)\\)$",
+   "{CAP1}"
+  ],
+  [
+   "^Probable: (.+)$",
+   "{CAP1}"
+  ],
+  [
+   ";\\s*parents unknown(?= \\(|$)",
+   ""
+  ],
+  [
+   "^Tree-only/Unproven \\((?:his|her) parents not (?:yet )?researched\\)$",
+   ""
+  ],
+  [
+   "^Tree-only/Unproven: (?:his|her) parents are not yet identified$",
+   ""
+  ],
+  [
+   "^Tree-only/Unproven: (?:his|her) parents are not yet identified \\((.+)\\)$",
+   "{CAP1}"
+  ],
+  [
+   "^(?:Tree-only/)?Unproven \\((.+)\\)$",
+   "{CAP1}"
+  ],
+  [
+   "\\bare tree-only\\b",
+   "come from family trees only"
+  ],
+  [
+   ";\\s*needs (?:his|her|their|a|the) [^;)\\\"]+",
+   ""
+  ]
+ ],
+ "banned": [
+  "\\(held\\)",
+  "is held and not added",
+  "was a guess\\)",
+  "^Tree-only",
+  "^Probable$",
+  "tree-only potentials",
+  "^Unproven \\("
+ ],
+ "skip_files": []
+}
