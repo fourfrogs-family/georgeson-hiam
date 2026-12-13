@@ -118,6 +118,14 @@ WHEEL_HOOK = r'''<script id="branch-share-wheel">
     const g = [2 * p.ahn, 2 * p.ahn + 1].map((a) => ANCESTORS[a]).filter((q) => q && !q.private).map((q) => q.given || q.name);
     Object.assign(p, { private: false, living: true, name: n.name, given: n.given, surname: n.surname || '', sex: n.sex || p.sex, images: [], src: [], notes: '', proofNote: '',
       rel: g.length ? g.join(' and ') + ((n.sex || p.sex) === 'F' ? "'s daughter" : (n.sex || p.sex) === 'M' ? "'s son" : "'s child") : p.rel }); });
+  // brothers and sisters the keeper chose to name (first names only, as the keeper gave them)
+  const KIDS = __KIDS__;
+  const ahnOf = (pid) => { const q = Object.values(ANCESTORS).find((x) => x.pid === pid); return q ? q.ahn : 0; };
+  KIDS.forEach((g) => {
+    const list = g.children.map((c) => (c.pid ? { n: (NAMED[c.pid] || {}).name || '', a: ahnOf(c.pid) || undefined, pid: c.pid } : { n: c.n, y: '' })).filter((c) => c.n);
+    g.parents.map(ahnOf).filter(Boolean).forEach((a) => { FAMILY[a] = Object.assign({}, FAMILY[a], { k: list.map((c) => ({ n: c.n, y: '', a: c.a })) }); });
+    list.filter((c) => c.a).forEach((c) => { FAMILY[c.a] = Object.assign({}, FAMILY[c.a], { s: list.filter((o) => o !== c).map((o) => ({ n: o.n, y: '', a: o.a })) }); });
+  });
   const h = ANCESTORS[home];
   if (h && h.private) {
     const g = [2 * home, 2 * home + 1].map((a) => ANCESTORS[a]).filter((p) => p && !p.private).map((p) => p.given || p.name);
@@ -167,7 +175,17 @@ def wheel(s, p):
 
 
 def wheel_hook():
-    return WHEEL_HOOK.replace('__NAMES__', json.dumps(share_names(), ensure_ascii=False, sort_keys=True))
+    return (WHEEL_HOOK.replace('__NAMES__', json.dumps(share_names(), ensure_ascii=False, sort_keys=True))
+            .replace('__KIDS__', json.dumps(share_kids(), ensure_ascii=False)))
+
+
+def share_kids():
+    """Brothers and sisters to name on share links: [{parents: [pid, pid], children: [{pid} or {n: first name}]}]."""
+    f = ROOT / 'tools' / 'branch_share_names.json'
+    if not f.exists():
+        return []
+    return [{'parents': g['parents'], 'children': [{'pid': c['pid']} if 'pid' in c else {'n': c['n']} for c in g['children']]}
+            for g in json.loads(f.read_text(encoding='utf-8')).get('families', [])]
 
 
 def share_names():
