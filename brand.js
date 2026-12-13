@@ -170,7 +170,11 @@
     m.innerHTML = '<h2>My account</h2><ul><li><a href="/sandbox-preview/">Tester sign-in</a></li></ul>' +
       '<div class="ff-acct-sep" role="presentation"></div><ul aria-label="Account sections">' + rows + "</ul>";
     wrap.appendChild(b); wrap.appendChild(m);
-    nav.insertAdjacentElement("afterend", wrap);
+    // a computer: inside the dark menu bar, at its right end; a phone: after the menu, beside Bigger text (brand.css)
+    var wide = window.matchMedia("(min-width: 900px)");
+    function place() { if (wide.matches) { if (wrap.parentElement !== nav) nav.appendChild(wrap); } else if (wrap.parentElement === nav || !wrap.parentElement) nav.insertAdjacentElement("afterend", wrap); }
+    place();
+    if (wide.addEventListener) wide.addEventListener("change", place); else if (wide.addListener) wide.addListener(place);
     // the archive home page: its phone row of branch links goes above Home, where every other page has its branch names
     var famP = document.querySelector(".fam-phone"), bar = document.querySelector(".sitebar");
     if (famP && bar && famP.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_PRECEDING) bar.insertAdjacentElement("beforebegin", famP);
