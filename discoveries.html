@@ -932,6 +932,7 @@ main#view-numbers .tc-top small { opacity:1; }
 main#view-numbers .tc-top em { font-size:15px; letter-spacing:.06em; padding:5px 10px; }
 @media (max-width:640px) { main#view-numbers .tc-row { font-size:15px; } main#view-numbers .tc-row b { font-size:16px; } main#view-numbers .months { gap:2px; padding:10px 6px 0; } main#view-numbers .mlabs { gap:2px; padding:5px 6px 10px; } }
 main#view-numbers .seg b em { line-height:34px; }
+main#view-numbers .tc-row span { font-size:15px; } /* card row labels, desktop too (C7 13 Dec) */
 /* N-7: branch names in ink with the branch colour underneath; on phones the name sits above its bar */
 main#view-numbers .side button { color:var(--ink); text-decoration-color:var(--c); text-decoration-thickness:3px; }
 @media (max-width:640px) { main#view-numbers .side { grid-template-columns:minmax(0,1fr); gap:4px; } }
@@ -963,7 +964,7 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
 <div class="bar" id="disc-sub"><span class="dseg" id="switch" role="group" aria-label="Discoveries pages">
   <a href="across.html" class="site-tab">Across the ocean</a>
   <a href="discoveries.html?view=stories" data-view="stories" class="site-tab">Bookshelf</a>
-  <a href="discoveries.html?view=numbers" data-view="numbers" class="site-tab">Numbers</a>
+  <a href="discoveries.html?view=numbers" data-view="numbers" class="site-tab">Graphs and charts</a>
   <a href="discoveries.html?view=subway" data-view="subway" class="site-tab">Subway map</a>
 </span></div>
 <script>
@@ -991,9 +992,9 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
         <text x="208" y="70" font-family="Playfair Display, Georgia, serif" font-weight="700" font-size="40" fill="#2a1a2c">No. 1</text>
       </svg>
       <span class="eyebrow">Family records</span>
-      <h2>By the numbers</h2>
+      <h2>Graphs and charts</h2>
       <p>Charts to play with: who was alive in any year, what they were doing at your age, the four branches as trading cards, names, birthdays and countries.</p>
-      <span class="go">Open By the numbers &rarr;</span>
+      <span class="go">Open Graphs and charts &rarr;</span>
     </a>
     <a class="card" href="discoveries.html?view=stories" data-view="stories">
       <svg viewBox="0 0 300 110" aria-hidden="true">
@@ -1090,7 +1091,7 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
 </main>
 
 <main id="view-numbers" hidden>
-  <h1 class="sronly">By the numbers</h1>
+  <h1 class="sronly">Graphs and charts</h1>
   <div class="chooserrow"><button type="button" class="charrow" id="num-prev" aria-label="Previous chart">&lsaquo;</button><div class="chooser" id="num-chooser" role="group" aria-label="Choose a chart"></div><button type="button" class="charrow" id="num-next" aria-label="Next chart">&rsaquo;</button></div>
   <div id="num-body"></div>
   <div class="foot">
@@ -2679,7 +2680,7 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
   }
 
   /* ---- pills, views, history ---- */
-  var VIEWS = { numbers: ['By the numbers', renderNumbers], stories: ['Bookshelf', renderStories], crossings: ['Crossings', renderCrossings], subway: ['Subway map', renderSubway] };
+  var VIEWS = { numbers: ['Graphs and charts', renderNumbers], stories: ['Bookshelf', renderStories], crossings: ['Crossings', renderCrossings], subway: ['Subway map', renderSubway] };
   // LIVE-HIDE: pages still being tried out on staging are left off the live copy at fourfrogs.family (owner, 3 December 2026).
   // Remove a page's name from this list when it is ready to show there. Any other address (a local test copy) shows everything. Since 5 Dec 2026 there is no separate staging site.
   (function () {
