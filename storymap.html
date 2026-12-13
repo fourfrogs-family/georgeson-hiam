@@ -626,7 +626,8 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
 <style id="tl-key-css">/* The dashed-edge key follows you down the Timeline (founder, 13 Dec 2026) */
 .tl-key{position:sticky;top:0;z-index:6;margin:0 -8px 12px;padding:8px;background:rgb(250,249,246);box-shadow:0 6px 8px -8px rgba(53,31,56,.35)}
 /* Phones and small tablets scroll the whole page, so the boxes around the Timeline must not catch the sticky key (06 F-44a) */
-@media (max-width:1023px){html body #view-timeline,html body #timeline-scroll{overflow:clip!important}html body:has(#view-timeline:not(.hidden)){overflow:clip!important}}
+/* Not under Bigger text (html.ff-big): there the Timeline scrolls inside #timeline-scroll, so it must keep its own scroll (06 F-44b) */
+@media (max-width:1023px){html:not(.ff-big) body #view-timeline,html:not(.ff-big) body #timeline-scroll{overflow:clip!important}html:not(.ff-big) body:has(#view-timeline:not(.hidden)){overflow:clip!important}}
 </style>
 </head>
 <body class="h-screen flex flex-col overflow-hidden">
