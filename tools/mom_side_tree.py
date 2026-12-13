@@ -190,13 +190,20 @@ def main():
     # The centre is Tom and Margaret's family (3), never Halley (1).
     s = replace_once(s, "rootAhn: 1,            // the person at the centre of the wheel (1 = the whole family)",
                      "rootAhn: 3,            // share page: the centre is Tom and Margaret's family (mom's side only)")
-    s = replace_once(s, "state.rootAhn = ahn && ahn >= 1 ? ahn : 1;",
-                     "state.rootAhn = ahn && ahn >= 3 && underMom(ahn) ? ahn : 3;")
-    s = replace_once(s, "      if (state.rootAhn !== 1 && relOf(ahn) === null) {\n        state.rootAhn = 1;",
-                     "      if (state.rootAhn !== 3 && relOf(ahn) === null) {\n        state.rootAhn = 3;")
-    s = replace_once(s, "    function centreWheelOn(ahn, openCard = true, keepSeveral = false) {",
-                     "    function underMom(a) { while (a > 3) a = Math.floor(a / 2); return a === 3; }\n"
-                     "    function centreWheelOn(ahn, openCard = true, keepSeveral = false) {")
+    # wheel.html has had a movable home since the branch-share work (13 Dec, PR 45): WHEEL_HOME and underHome().
+    # Pinning the home to 3 keeps every re-centre (centreWheelOn, a person not on the wheel, Home) on mom's side.
+    s, n = re.subn(r'    let WHEEL_HOME = 1;[^\n]*', "    let WHEEL_HOME = 3;   // share page: the wheel's home is Tom and Margaret's family", s, count=1)
+    if n != 1:
+        sys.exit('WHEEL_HOME not found')
+
+    # This page is already one branch pair and takes no suggestions: no branch-share link maker or hook,
+    # no "+ Add a child / + Add a relative" (the page stays read-only, as it was built for 19 Dec).
+    for pat, what in ((r'<script src="/assets/engine/v[0-9.]+/branch-share\.js"[^>]*></script>\n?', 'branch-share tag'),
+                      (r'<script id="branch-share-wheel">.*?</script>\n?', 'branch-share hook'),
+                      (r'<script src="/assets/engine/v[0-9.]+/add-relative\.js"[^>]*></script>\n?', 'add-relative tag')):
+        s, n = re.subn(pat, '', s, count=1, flags=re.S)
+        if n > 1:
+            sys.exit(f'{what}: more than one')
 
     # Family lines row: only the Hiam and Berg lines.
     s = replace_once(s, '<script src="family-lines-data.js?v=671c07ca"></script>',
@@ -204,16 +211,16 @@ def main():
                      '<script>(function(){var D=window.FF_LINES_DATA;if(D&&D.branches)'
                      'D.branches=D.branches.filter(function(b){return b.key==="hiam"||b.key==="berg";});})();</script>')
 
-    # Hub card and family links: the centre is "Their family", Halley's stub never shows.
-    s = replace_once(s, "if (!targetAhn) return '';", "if (!targetAhn || +targetAhn === 1) return '';")
+    # Hub card, family links, root banner and wedge label: wheel.html already names the home "Their family" /
+    # "Family" and hides anything above it (WHEEL_HOME, underHome), so only the wording below changes here.
     s = replace_once(s, 'Living Individual Masked', 'Living family')
     s = replace_once(s, 'Personal details, dates, and records for Generations 1–2 and living individuals are hidden by default for privacy.',
                      "Tom and Margaret's children and grandchildren are living, so their names and details are kept off this shared page.")
-    s = replace_once(s, "if (state.rootAhn === 1) { el.classList.add('hidden'); return; }",
-                     "if (state.rootAhn === 1 || state.rootAhn === 3) { el.classList.add('hidden'); return; }")
     # List view (shared tree-list.js starts at 1): start it at the centre instead.
-    s = replace_once(s, '<script src="/assets/engine/v1.0.0/tree-list.js"></script>',
-                     '<script src="/assets/engine/v1.0.0/tree-list.js"></script>\n'
+    m = re.findall(r'<script src="/assets/engine/v[0-9.]+/tree-list\.js"></script>', s)
+    if len(m) != 1:
+        sys.exit(f'expected one tree-list.js tag (found {len(m)})')
+    s = replace_once(s, m[0], m[0] + '\n'
                      '<script id="share-list-root">document.addEventListener("DOMContentLoaded",function(){'
                      'var sec=document.getElementById("tree-list");if(!sec)return;var top=sec.querySelector(":scope > ul > li");'
                      'var mid=top&&top.querySelector(":scope > ul > li");if(mid){top.replaceWith(mid);'
@@ -235,10 +242,6 @@ def main():
     s = replace_once(s, '<div id="branch-pills"',
                      '<h1 class="share-title" style="margin:0;font:700 18px/1.2 \'Playfair Display\',Georgia,serif;color:#2a1a2c">'
                      'The Hiam and Berg family</h1>\n      <div id="branch-pills"')
-    s = replace_once(s, "const displayName = targetP.private ? 'Private' : targetP.name;",
-                     "const displayName = targetP.private ? (+targetAhn === 3 ? 'Their family' : 'Private') : targetP.name;")
-    s = replace_once(s, ".text(p.private ? 'Private' : '');",
-                     ".text(p.private ? (+p.ahn === 3 ? 'Family' : 'Private') : '');")
 
     # Sharer credits: a person named as having shared an item ("shared by First (Maiden) Last, 2026")
     # becomes "a family member" by rule, so no living relative's name is needed here or in the page
@@ -246,6 +249,24 @@ def main():
     # Ancestry user names and "the ... families" are left as they are.
     s = re.sub(r'shared by (?!a family member|the )([A-Z][\w.\'-]*(?: \([\w.\'-]+\))?(?: [A-Z][\w.\'-]*)+)',
                'shared by a family member', s)
+    # Usernames on Ancestry and similar sites (lower-case or with digits, e.g. "shared on Ancestry by abc12"):
+    # same rule, whatever the case (06 F-mt-a, 13 Dec 2026).
+    s = re.sub(r'shared (on [A-Z][\w.]* )?by (?!a family member\b|the )([a-z][\w.-]*\d[\w.-]*|[a-z][a-z0-9_.-]*[0-9_][\w.-]*|[a-z0-9_.-]+(?=[)\s,.;"]))',
+               lambda m: 'shared ' + (m.group(1) or '') + 'by a family member', s)
+
+    # Profile pictures (tools/profile_photos.py, georgeson PR 70): the block comes over from wheel.html.
+    # Keep only picks for people on this page, and context pictures for places this page still uses,
+    # so no one from Dad's side is named in the page source.
+    m = re.search(r'(    const FF_PROFILE = )(\{.*?\})(;\n)', s)
+    if m:
+        on_page = set(re.findall(r'"pid": "(P\d+)"', s[:m.start()] + s[m.end():]))
+        picks = {k: v for k, v in json.loads(m.group(2)).items() if k in on_page}
+        s = s[:m.start(2)] + json.dumps(picks, ensure_ascii=False, sort_keys=True) + s[m.end(2):]
+    m = re.search(r'(    const FF_CONTEXT = )(\[.*?\])(;\n)', s)
+    if m:
+        rest = s[:m.start()] + s[m.end():]
+        ctx = [c for c in json.loads(m.group(2)) if any(f'"{pl}"' in rest for pl in c.get('places', []))]
+        s = s[:m.start(2)] + json.dumps(ctx, ensure_ascii=False) + s[m.end(2):]
 
     s = s.replace('<!-- TOP EDITORIAL HEADER & CONTROLS -->',
                   '<!-- SHARE PAGE built by tools/mom_side_tree.py from wheel.html. Do not edit by hand. -->\n'
