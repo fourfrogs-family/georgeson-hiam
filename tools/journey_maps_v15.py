@@ -47,7 +47,20 @@ for path in sorted(ROOT.glob('*.html')):
     # map detail data, just before the engine
     s = re.sub(r'(<script src="/assets/engine/(v[0-9.]+)/journeys\.js"></script>)',
                lambda m: m.group(1) if 'map-detail.js' in s else '<script src="/assets/engine/%s/map-detail.js"></script>\n%s' % (m.group(2), m.group(1)), s, count=1)
+    # an empty engine file from a cache (Cloudflare served 0-byte journeys.js on 13 Dec 2026) is asked for once more,
+    # past the cache; same for journeys.css (C7 agreed)
+    GUARD = ('<script>/* engine guard (13 Dec 2026): a 0-byte cached copy is fetched once more past the cache */'
+             '(function(){var v=(document.querySelector(\'script[src*="/journeys.js"]\')||{}).src||"";'
+             'if(!window.JM&&v){var s=document.createElement("script");s.src=v.split("?")[0]+"?r="+Date.now();document.body.appendChild(s);}'
+             'var m=document.querySelector(".jmap"),c=document.querySelector(\'link[href*="/journeys.css"]\');'
+             'if(m&&c&&!getComputedStyle(m).getPropertyValue("--purple")){var l=document.createElement("link");l.rel="stylesheet";l.href=c.href.split("?")[0]+"?r="+Date.now();document.head.appendChild(l);}})();</script>')
+    if 'engine guard (13 Dec 2026)' not in s:
+        s = re.sub(r'(<script src="/assets/engine/v[0-9.]+/journeys\.js"></script>)', lambda m: m.group(1) + '\n' + GUARD, s, count=1)
     if path.name == 'across.html':
+        # a record with no linked people (e.g. names not yet public on the Wheel) follows its branch: shown when a line
+        # in its branch is picked (06/C7, 13 Dec 2026: To the Volga showed nothing with any lines picked)
+        s = sub1(s, "  function lines() { (window.JM_DATA.journeys || []).forEach(function (j) { j.groups = !window.FFLines || FFLines.keep(j.pids, j.group) ? [j.group] : []; }); }",
+                 "  function lines() { (window.JM_DATA.journeys || []).forEach(function (j) { var a = window.FFLines ? FFLines.active() : []; j.groups = !a.length || (j.pids && j.pids.length ? FFLines.keep(j.pids, j.group) : a.some(function (k) { return k.split('|')[0] === j.group; })) ? [j.group] : []; }); }", 'across lines')
         s = sub1(s, "    var modes = c.path.slice(1).map(function (_, k) { return k < i ? land : k < j ? sea : land; });\n",
                  "    // v1.5.0: the engine reads each stretch against the land shape: land is by `land`, sea by `sea` (13 Dec 2026)\n", 'across modes')
         s = sub1(s, "      eyebrow: c.from.split(', ').pop() + ' to ' + c.to.split(', ').pop(), from: c.from,",

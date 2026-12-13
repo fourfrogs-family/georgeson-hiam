@@ -1034,7 +1034,7 @@ window.HISTORIC = {"box":[-105.856,-69.173,39.2,46.952],"moves":[{"id":"M02","gr
       var u = new URL(location.href); if (sel.length) u.searchParams.set('branch', sel.join(',')); else u.searchParams.delete('branch'); history.replaceState(null, '', u);
     }); });
   }
-  function lines() { (window.JM_DATA.journeys || []).forEach(function (j) { j.groups = !window.FFLines || FFLines.keep(j.pids, j.group) ? [j.group] : []; }); }
+  function lines() { (window.JM_DATA.journeys || []).forEach(function (j) { var a = window.FFLines ? FFLines.active() : []; j.groups = !a.length || (j.pids && j.pids.length ? FFLines.keep(j.pids, j.group) : a.some(function (k) { return k.split('|')[0] === j.group; })) ? [j.group] : []; }); }
   function apply(jm) { lines(); jm.filter(sel.length ? sel.slice() : Object.keys(G));
     var st = document.getElementById('fstatus'), none = !!(st && window.FFLines && FFLines.active().length && /^Showing 0 /.test(st.textContent));
     if (none) st.textContent = 'No moves on the lines picked';   // 06 I-59a
@@ -1059,5 +1059,6 @@ window.HISTORIC = {"box":[-105.856,-69.173,39.2,46.952],"moves":[{"id":"M02","gr
 </script>
 <script src="/assets/engine/v1.5.0/map-detail.js"></script>
 <script src="/assets/engine/v1.5.0/journeys.js"></script>
+<script>/* engine guard (13 Dec 2026): a 0-byte cached copy is fetched once more past the cache */(function(){var v=(document.querySelector('script[src*="/journeys.js"]')||{}).src||"";if(!window.JM&&v){var s=document.createElement("script");s.src=v.split("?")[0]+"?r="+Date.now();document.body.appendChild(s);}var m=document.querySelector(".jmap"),c=document.querySelector('link[href*="/journeys.css"]');if(m&&c&&!getComputedStyle(m).getPropertyValue("--purple")){var l=document.createElement("link");l.rel="stylesheet";l.href=c.href.split("?")[0]+"?r="+Date.now();document.head.appendChild(l);}})();</script>
 </body>
 </html>
