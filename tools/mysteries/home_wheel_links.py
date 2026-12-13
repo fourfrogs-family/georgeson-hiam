@@ -43,10 +43,10 @@ js = '({%s})' % ','.join("%s:'%s'" % kv for kv in m.items())
 LINK = ("${%s[p.pid] ? `<a class=\"ff-myst-link\" href=\"mysteries.html?from=${p.pid}#${%s[p.pid]}\" style=\"display:inline-flex;align-items:center;min-height:44px;"
         "font:600 15px Inter,system-ui,sans-serif;color:#2a1a2c;text-decoration:underline;text-underline-offset:.3em\">Investigate in Family Mysteries</a>` : ''}") % (js, js)
 p = os.path.join(repo, 'wheel.html'); s = open(p, encoding='utf-8').read()
-anchor = '<span class="font-semibold text-ink">Research Note (${escapeHtml(p.uncertainty)}):</span> ${escapeHtml(p.proofNote)}\n'
-assert s.count(anchor) == 1, 'research note anchor not found once'
 s = re.sub(r'\n[ \t]*\$\{\(\{[^}]*\}\)\[p\.pid\] \? `<a class="ff-myst-link".*?: \'\'\}', '', s)
-i = s.index(anchor) + len(anchor)
+am = list(re.finditer(r'<span class="font-semibold text-ink">Research Note \(\$\{escapeHtml\(p\.uncertainty\)\}\):</span> \$\{\w+\(p\.proofNote\)\}\n', s))
+assert len(am) == 1, 'research note anchor not found once'
+i = am[0].end()
 s = s[:i] + '              ' + LINK + '\n' + s[i:]
 open(p, 'w', encoding='utf-8').write(s)
 print('home + wheel links:', n, 'questions;', js)
