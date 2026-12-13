@@ -60,8 +60,17 @@ BUILDER = r'''/* Historic migration map: one journey per move, from the page's o
   // along it (v1.5.0). How they travelled is not recorded, so it is the plain moving dot on land and at sea; walkers only
   // where walking is documented (Research Desk, 13 Dec 2026: the Volga colonists went mostly by water).
   var N = 24;
+  // A map may give the usual route of its time (m.route, m.modes from the map's "typical" block, sourced by the Research
+  // Desk): then the vehicle changes by leg along it and the card says "Usually" (13 Dec 2026, To the Volga).
   var J = D.moves.map(function (m) {
     var a = ll(m.flat, m.flon), b = ll(m.tlat, m.tlon), pts = [];
+    if (m.route) {
+      pts = m.route.map(function (q) { return ll(q[0], q[1]); });
+      return { id: 'mv-' + m.id.toLowerCase(), group: m.group, title: m.who, y0: m.y0, y1: m.y1,
+        when: m.y0 === m.y1 ? String(m.y0) : m.y0 + ' to ' + m.y1, from: m.from, to: m.to,
+        text: m.line, facts: m.how ? [['How', m.how]] : [], people: m.people, pids: m.people.map(function (p) { return p.pid; }),
+        theory: true, pts: pts, modes: m.modes, art: m.y0 < 1800 ? { sail: m.y0 < 1700 ? 'w14' : 'w15' } : null, guess: m.modes.map(function () { return true; }) };
+    }
     for (var k = 0; k <= N; k++) pts.push([a[0] + (b[0] - a[0]) * k / N, a[1] + (b[1] - a[1]) * k / N]);
     return { id: 'mv-' + m.id.toLowerCase(), group: m.group, title: m.who, y0: m.y0, y1: m.y1,
       when: m.y0 === m.y1 ? String(m.y0) : m.y0 + ' to ' + m.y1, from: m.from, to: m.to,
@@ -78,8 +87,8 @@ BUILDER = r'''/* Historic migration map: one journey per move, from the page's o
 
 
 def box(moves):
-    lats = [v for m in moves for v in (m['flat'], m['tlat'])]
-    lons = [v for m in moves for v in (m['flon'], m['tlon'])]
+    lats = [v for m in moves for v in (m['flat'], m['tlat'])] + [q[0] for m in moves for q in m.get('route', [])]
+    lons = [v for m in moves for v in (m['flon'], m['tlon'])] + [q[1] for m in moves for q in m.get('route', [])]
     pad = 2.5
     return [max(-118, min(lons) - pad), min(52, max(lons) + pad), min(lats) - pad, max(lats) + pad]
 
@@ -166,6 +175,18 @@ def main():
             mm = {k: m[k] for k in ('id', 'group', 'who', 'from', 'flat', 'flon', 'to', 'tlat', 'tlon', 'y0', 'y1', 'dashed', 'line')}
             mm['who'] = re.sub(r'\s*\(P\d+\)', '', mm['who'])
             mm['people'] = ppl
+            if m.get('way'):
+                mm['way'] = m['way']
+            ty = mp.get('typical')
+            if ty and m.get('typical', True):
+                # the usual route of the time: home, then each leg's points, then the move's own end; one mode per stretch
+                route, modes = [[m['flat'], m['flon']]], []
+                for leg in ty['via']:
+                    pts = leg.get('pts') or ([leg['to']] if leg.get('to') else [[m['tlat'], m['tlon']]])
+                    for q in pts:
+                        route.append(q)
+                        modes.append(leg['mode'])
+                mm['route'], mm['modes'], mm['how'] = route, modes, ty['how']
             moves.append(mm)
         moves.sort(key=lambda m: (m['y0'], m['y1']))
         outs[mp['slug'] + '.html'] = page(tpl, cfg, mp, moves, groups)
