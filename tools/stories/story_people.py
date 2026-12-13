@@ -72,11 +72,17 @@ JS = r'''  /*STORY-PEOPLE-JS: names link to the Wheel, "People in this story", "
     var w = plain.split(' '), last = w[w.length - 1];
     out.push(plain);
     if (nick) out.push(nick[1] + ' ' + last);
-    if (w.length > 2) { out.push(w[0] + ' ' + last); out.push(w[w.length - 2] + ' ' + last); }
+    if (w.length > 2) { out.push(w[0] + ' ' + last); out.push(w[w.length - 2] + ' ' + last); out.push(w.slice(0, -1).join(' ')); }
     // single names last ("Lucy", "Bud", "Lizzie"): used only when no one else in the story shares them
     if (nick) out.push(nick[1]);
     w.slice(0, -1).forEach(function (g) { if (/^[A-Z\u00C0-\u024F][a-z\u00C0-\u024F]{2,}$/.test(g)) out.push(g); });
     return out.filter(function (f, k) { return out.indexOf(f) === k; });
+  }
+  var SP_MONTHS = /^(January|February|March|April|May|June|July|August|September|October|November|December)$/;
+  function spSkip(t, s, f, p) {   // a match that is not this person: "Mrs. Clitus Georgeson" is his wife; "the third of June" is a month
+    var before = t.slice(Math.max(0, s - 6), s), after = t.slice(s + f.length, s + f.length + 3);
+    if (p.s !== 'F' && /Mrs\.?\s$/.test(before)) return true;
+    return SP_MONTHS.test(f) && (/((\bof|\d)\s|['"\u2018\u201C])$/.test(before) || /^\s\d/.test(after));
   }
   function spText(x) {   // the story text, with the first mention of each person linked to their Wheel card
     var t = String(x.d || ''), ids = (x.who || []).filter(function (id) { return SP_BY[id]; }), forms = [], owner = {};
@@ -85,7 +91,8 @@ JS = r'''  /*STORY-PEOPLE-JS: names link to the Wheel, "People in this story", "
     var hits = [], done = {};
     forms.forEach(function (f) {
       var id = owner[f]; if (done[id]) return;
-      var re = new RegExp('(^|[^A-Za-zÀ-ɏ])(' + f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![A-Za-zÀ-ɏ])'), m = re.exec(t);
+      var re = new RegExp('(^|[^A-Za-zÀ-ɏ])(' + f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![A-Za-zÀ-ɏ])', 'g'), m;
+      while ((m = re.exec(t)) && spSkip(t, m.index + m[1].length, f, SP_BY[id])) {}
       if (!m) return;
       var s = m.index + m[1].length, e = s + m[2].length;
       if (hits.some(function (h) { return s < h[1] && e > h[0]; })) return;
