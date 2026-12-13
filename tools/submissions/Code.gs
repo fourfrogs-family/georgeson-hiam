@@ -4,7 +4,9 @@
  * a notice by email. It also receives dates from add-date.html (no file),
  * which go to a "Dates" tab of the same sheet, and new relatives from the Wheel's
  * "+ Add a child / + Add a relative" card (kind "person", version 4), which go to a
- * "New people" tab. Nothing here publishes anything.
+ * "New people" tab, and site feedback from the "Tell us" button on every page (kind "feedback",
+ * version 5; /assets/feedback/ff-feedback.js on fourfrogs.family), which goes to a "Feedback" tab.
+ * Nothing here publishes anything.
  *
  * One-time setup (see tools/submissions/README.md):
  *   1. Run setup() once and approve the permissions.
@@ -36,6 +38,9 @@ var PERSON_HEADERS = ['Received', 'Status', 'My notes', 'Sent by', 'Email or pho
   'Added from (card)', 'Relationship', 'Their parent / through', 'Other parent', 'Family tie',
   'Name', 'Other names', 'Born', 'Living', 'Died', 'Under 18', 'How they know', 'Their note',
   'Credit me by name', 'Shared link', 'Ref', 'Linked to ref'];
+var FEEDBACK_HEADERS = ['Received', 'Status', 'My notes', 'Sent by', 'Email or phone', 'What they said',
+  'Page', 'Page title', 'Screen', 'Settings', 'Browser'];
+var FEEDBACK_LIMIT = 100;          // feedback notes per day, counted apart so they never use up the photo/date/person day
 var RELATIONS = ['child', 'grandchild', 'parent', 'grandparent', 'sibling', 'partner', 'other'];
 var EVENTS = ['Born', 'Baptized', 'Married', 'Died', 'Buried', 'Something else'];
 
@@ -74,13 +79,14 @@ function setup() {
 }
 
 function doGet() {
-  return reply_({ ok: true, service: 'family-site-submissions', version: 4 });
+  return reply_({ ok: true, service: 'family-site-submissions', version: 5 });
 }
 
 function doPost(e) {
   try {
     var d = JSON.parse(e.postData.contents);
     if (clean_(d.website, 200)) return reply_({ ok: true });      // bot trap: pretend it worked
+    if (d.kind === 'feedback') return saveFeedback_(d);           // the name is optional here
     var name = clean_(d.name, 120);
     if (!name) return reply_({ ok: false, error: 'name' });
 
@@ -211,6 +217,46 @@ function savePerson_(d, name) {
   return reply_({ ok: true });
 }
 
+/** A note from the "Tell us" button: name and contact optional, one row in the "Feedback" tab. */
+function saveFeedback_(d) {
+  var note = clean_(d.note, 4000);
+  if (!note) return reply_({ ok: false, error: 'note' });
+  var props = PropertiesService.getScriptProperties();
+  var now = new Date();
+  var tz = Session.getScriptTimeZone();
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    var key = 'FB_' + Utilities.formatDate(now, tz, 'yyyy-MM-dd');
+    var n = Number(props.getProperty(key) || 0);
+    if (n >= FEEDBACK_LIMIT) return reply_({ ok: false, error: 'busy' });
+    props.setProperty(key, String(n + 1));
+  } finally {
+    lock.releaseLock();
+  }
+  var ss = SpreadsheetApp.openById(props.getProperty('SHEET_ID'));
+  var sh = ss.getSheetByName('Feedback');
+  if (!sh) {
+    sh = ss.insertSheet('Feedback');
+    sh.getRange(1, 1, 1, FEEDBACK_HEADERS.length).setValues([FEEDBACK_HEADERS]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+    sh.getRange('B2:B').setDataValidation(SpreadsheetApp.newDataValidation()
+      .requireValueInList(['New', 'Fixed', 'Working on it', 'Not changing', 'Question asked'], true).build());
+  }
+  var name = clean_(d.name, 120);
+  var row = [now, 'New', '', name || '(no name)', clean_(d.contact, 200), note,
+    clean_(d.page, 500), clean_(d.title, 200), clean_(d.screen, 80), clean_(d.settings, 120), clean_(d.browser, 60)];
+  sh.appendRow(row.map(safe_));
+  try {
+    MailApp.sendEmail(Session.getEffectiveUser().getEmail(),
+      'Site feedback' + (name ? ' from ' + name : '') + ': ' + note.replace(/\s+/g, ' ').slice(0, 60),
+      note + '\n\nFrom: ' + row[3] + (row[4] ? '\nEmail or phone: ' + row[4] : '') +
+      '\nPage: ' + row[6] + '\nScreen: ' + row[8] + '\nSettings: ' + row[9] + '\nBrowser: ' + row[10] +
+      '\n\nIt is in the Feedback tab of the review sheet. Nothing has been published.');
+  } catch (mailErr) {}
+  return reply_({ ok: true });
+}
+
 function underDailyLimit_(props, now, tz) {
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -269,7 +315,7 @@ function clearOldCounters() {
   var props = PropertiesService.getScriptProperties();
   var today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
   Object.keys(props.getProperties()).forEach(function (k) {
-    if ((k.indexOf('S_') === 0 || k.indexOf('COUNT_') === 0) && k.indexOf(today) < 0) props.deleteProperty(k);
+    if ((k.indexOf('S_') === 0 || k.indexOf('COUNT_') === 0 || k.indexOf('FB_') === 0) && k.indexOf(today) < 0) props.deleteProperty(k);
   });
 }
 
