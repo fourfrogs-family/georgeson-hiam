@@ -247,6 +247,9 @@ function saveFeedback_(d) {
     sh.getRange('B2:B').setDataValidation(SpreadsheetApp.newDataValidation()
       .requireValueInList(['New', 'Fixed', 'Working on it', 'Not changing', 'Question asked'], true).build());
   }
+  if (sh.getRange(1, FEEDBACK_HEADERS.length).getValue() === '') {   // a Feedback tab made by version 5
+    sh.getRange(1, FEEDBACK_HEADERS.length).setValue(FEEDBACK_HEADERS[FEEDBACK_HEADERS.length - 1]).setFontWeight('bold');
+  }
   var name = clean_(d.name, 120);
   var links = savePictures_(d.files, props, now, tz, name);
   var row = [now, 'New', '', name || '(no name)', clean_(d.contact, 200), note,
@@ -267,9 +270,12 @@ function saveFeedback_(d) {
 /** Up to FEEDBACK_PICS JPEG/PNG pictures from a feedback note, saved privately; returns their links. */
 function savePictures_(files, props, now, tz, name) {
   if (!Array.isArray(files) || !files.length) return [];
-  var parent = DriveApp.getFolderById(props.getProperty('FOLDER_ID'));
-  var found = parent.getFoldersByName('Feedback pictures');
-  var folder = found.hasNext() ? found.next() : parent.createFolder('Feedback pictures');
+  var folder;
+  try {
+    var parent = DriveApp.getFolderById(props.getProperty('FOLDER_ID'));
+    var found = parent.getFoldersByName('Feedback pictures');
+    folder = found.hasNext() ? found.next() : parent.createFolder('Feedback pictures');
+  } catch (folderErr) { console.error(folderErr); return []; }   // the note is still saved (06 L-fbp-c)
   var stamp = Utilities.formatDate(now, tz, 'yyyy-MM-dd HHmmss');
   var who = (name || 'no name').replace(/[\\\/:*?"<>|]/g, '_');
   var links = [];
