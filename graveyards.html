@@ -983,6 +983,7 @@ window.ACROSS_CFG.box = window.GRAVEYARDS.box;
   var D = window.GRAVEYARDS, L = window.DISCOVERY_LAND, CFG = window.ACROSS_CFG;
   function ll(lat, lng) { return [(lng - L.lng0) * L.k, L.lat1 - lat]; }
   var SURE = { 'Working Theory': 'From a family tree', 'Probable': 'Probable' };
+  var seen = {}; D.stops.forEach(function (s) { seen[s.place] = (seen[s.place] || 0) + 1; });
   var J = D.stops.map(function (s) {
     var n = s.people.length, facts = s.people.map(function (p) {
       var t = p.text + (SURE[p.sure] ? ' (' + SURE[p.sure].toLowerCase() + ')' : '');
@@ -991,7 +992,7 @@ window.ACROSS_CFG.box = window.GRAVEYARDS.box;
     s.people.forEach(function (p) { if (p.link) facts.push([p.n, p.link[0], p.link[1]]); });
     return { id: s.id, group: s.group, title: s.place, y0: s.y0, y1: s.y1,
       when: !s.y0 ? '' : s.y0 === s.y1 ? String(s.y0) : s.y0 + ' to ' + s.y1,
-      eyebrow: s.town ? 'Pin at the town, not the graveyard' : 'Pin at the graveyard', from: n === 1 ? 'One burial' : n + ' burials', to: '',
+      eyebrow: s.town ? 'Pin at the town, not the graveyard' : 'Pin at the graveyard', from: (seen[s.place] > 1 && CFG.groups[s.group] ? CFG.groups[s.group][0] + ' branch, ' : '') + (n === 1 ? 'one burial' : n + ' burials').replace(/^o/, seen[s.place] > 1 ? 'o' : 'O'), to: '',
       text: '', facts: facts, people: s.people.map(function (p) { return { n: p.n, href: 'wheel.html?person=' + p.pid }; }),
       pids: s.people.map(function (p) { return p.pid; }), theory: false, pts: [ll(s.lat, s.lon)], modes: [], art: null, guess: [] };
   });
