@@ -15,7 +15,7 @@ Rules kept here, not in the data:
 """
 import sys, os, re, json, html
 
-TAG = '20261213m2'
+TAG = '20261213p3'
 
 
 def e(t):
@@ -143,15 +143,22 @@ def question_html(q, BR, asks, demo):
         asklinks = '<div class="my-asklinks">%s</div>' % ''.join(
             '<a class="btn" href="#ask-%s">Ask for the record: %s</a>' % (e(i), e(asks[i]['short'])) for i in q['asks'])
     links = ''.join('<a href="%s">%s</a>' % (e(l['href']), e(l['t'])) for l in q['links'])
+    photo = ''
+    if q.get('photo'):  # photo_mysteries.py: a photo with people who aren't named
+        ph = q['photo']
+        photo = ('<figure class="my-photo"><a href="%s" target="_blank" rel="noopener"><img src="%s" alt="%s" loading="lazy" /></a>'
+                 '<figcaption><a href="%s" target="_blank" rel="noopener">Open the whole photo<span class="my-sr"> (opens in a new tab)</span></a></figcaption></figure>'
+                 % (e(ph['src']), e(ph['src']), e(ph['alt']), e(ph['src'])))
+    treemeta = e(q['tree']) if q.get('photo') else 'On the tree as: ' + e(q['tree'])
     return ('''
     <li data-b="%s"><details class="my" id="%s" style="--c:%s">
       <summary>
         <h2 class="q">%s</h2>
-        <span class="meta"><span><b>%s</b></span><span>%s</span><span>On the tree as: %s</span></span>
+        <span class="meta"><span><b>%s</b></span><span>%s</span><span>%s</span></span>
         <span class="tog"><span class="o">Open</span><span class="c">Close</span></span>
       </summary>
       <div class="my-body">
-        <div class="my-cols">
+        %s<div class="my-cols">
           <div>
             <h3>What the records say</h3>
             <ul class="src">%s</ul>
@@ -169,8 +176,8 @@ def question_html(q, BR, asks, demo):
         <p class="links">%s</p>
       </div>
     </details></li>
-''' % (q['b'], q['id'], c, e(q['q']), e(q.get('status', 'Open question')), e(BR[q['b']][0] + ' branch'), e(q['tree']),
-       recs, e(q['suggests']), e(q['missing']), where, clue, ans, asklinks, links))
+''' % (q['b'], q['id'], c, e(q['q']), e(q.get('status', 'Open question')), e(BR[q['b']][0] + ' branch'), treemeta,
+       photo, recs, e(q['suggests']), e(q['missing']), where, clue, ans, asklinks, links))
 
 
 ME = '''
