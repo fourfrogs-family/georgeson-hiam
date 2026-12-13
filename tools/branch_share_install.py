@@ -13,7 +13,7 @@ Idempotent: a page that already has a hook is left as it is. Stops if a page has
 """
 import json, pathlib, re, sys
 
-ENGINE = '/assets/engine/v1.5.0/branch-share.js'
+ENGINE = '/assets/engine/v1.5.1/branch-share.js'
 ROOT = pathlib.Path('.')
 CHECK = '--check' in sys.argv
 SKIP = re.compile(r'(-trial|^wheel-.+-[a-z0-9]{8}\.html$)')   # trial pages, and the one-off share pages
