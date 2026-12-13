@@ -34,6 +34,7 @@ if 'id="myst-home-css"' not in s:
     s = s.replace('</head>', CSS + '</head>', 1)
 s = re.sub(r'\n    <section id="myst" aria-labelledby="myst-h">.*?</section>\n', '\n', s, flags=re.S)
 i = s.index('  </main>'); s = s[:i] + SEC.lstrip('\n') + '\n' + s[i:]
+s = re.sub(r'\n{3,}(    <section id="myst")', r'\n\n\1', s)
 open(p, 'w', encoding='utf-8').write(s)
 # Wheel
 m = {}
