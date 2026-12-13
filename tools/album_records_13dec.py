@@ -132,7 +132,7 @@ NOT_RECORD_TYPES = {'Newspaper', 'Obituary'}   # those live in the Newspapers ta
 def scrub(s):
     s = s or ''
     s = re.sub(r'\bby member [^,;()]+', 'by an Ancestry member', s)   # "by member J. Oesterle, 2013"
-    s = re.sub(r'\b((?:shared|uploaded)(?: on| to)?(?: Ancestry)? by) (?=[\w.]*\d|[A-Z]{3,}[a-z])[\w.]+', r'\1 an Ancestry member', s)
+    s = re.sub(r'\b((?:shared|uploaded)(?: on| to)?(?: Ancestry)? by) (?=[\w.]*\d|[A-Z]{3,}[a-z]|[A-Z][a-z]+[A-Z])[\w.]+', r'\1 an Ancestry member', s)   # jj14bend12, JONESYofUC, JorgenLevesen
     s = re.sub(r'\bshared by (?!a family member|an Ancestry member|the )([A-Z][\w.\'-]*(?: \([\w.\'-]+\))?(?: [A-Z][\w.\'-]*)+)', 'shared by a family member', s)
     s = re.sub(r'Ancestry member upload \(([A-Za-z]+[A-Z][a-z]+\w*), (\d{4})\)', r'Ancestry member upload (\2)', s)
     s = re.sub(r'Ancestry member upload by [\w.]+', 'Ancestry member upload', s)
@@ -142,6 +142,21 @@ def scrub(s):
     s = re.sub(r'\s*[^.]*(?:pixels unchanged|living relative|not on this page)[^.]*\.', '', s)
     s = re.sub(r'print scan [\w-]+', 'print scan', s)
     return s.strip()
+
+
+PID_RE = re.compile(r'\s*\((?:[a-z ]+ of )?P\d{3,}\)|\bP\d{3,}\b')
+RELATIVE_RE = re.compile(r'\b(?:Grandma|Grandpa|Granny|Grandmother|Grandfather|Great-grand\w*|Papa|Mama|Nana|Gran)\s+[A-Z]')
+WRITER_RE = re.compile(r'\b(?:wrote it down|written down by|told by|typed by|transcribed by|compiled by|interviewed by)\b', re.I)
+
+
+def visitor_text(t, y, is_caption):
+    """Visitor-text rule (12-13 Dec 2026): no internal IDs, never describe people relative to the viewer, and no names
+    of the (possibly living) people who wrote down a recent family account. A caption that breaks a rule is left off;
+    the title, scan, source and people still show."""
+    t = PID_RE.sub('', t or '').strip()
+    if is_caption and (RELATIVE_RE.search(t) or ((y or 9999) > OPEN_YEAR and WRITER_RE.search(t))):
+        return ''
+    return t
 
 
 def year_of(*vals):
@@ -227,7 +242,7 @@ for f, it in sorted(items.items(), key=lambda kv: (kv[1]['y'] is None, kv[1]['y'
     for p in shown:
         if OK[p]['br'] not in bs:
             bs.append(OK[p]['br'])
-    o = {'f': IMG_DIR + f, 'th': IMG_DIR + 'thumbs/' + re.sub(r'\.[^.]+$', '', f) + '.jpg', 't': it['t'], 'c': scrub(it['c']),
+    o = {'f': IMG_DIR + f, 'th': IMG_DIR + 'thumbs/' + re.sub(r'\.[^.]+$', '', f) + '.jpg', 't': visitor_text(it['t'], it['y'], False), 'c': visitor_text(scrub(it['c']), it['y'], True),
          'sx': scrub(it['sx']), 'y': it['y'], 'yl': it['yl'], 'pl': it['pl'], 'bs': bs,
          'pp': [[OK[p]['n'], p, OK[p]['br']] for p in shown]}
     if it['sect'] == 'album':
@@ -242,10 +257,12 @@ for f, it in sorted(items.items(), key=lambda kv: (kv[1]['y'] is None, kv[1]['y'
 
 # no usernames or sharer names may get through
 for o in album + records:
+    if PID_RE.search(o['t'] + ' ' + o['c'] + ' ' + o['sx']) or RELATIVE_RE.search(o['c']):
+        raise SystemExit('album_records: internal ID or viewer-relative words left in: ' + o['t'])
     if re.search(r'\bmember (?!upload|photo\b)(?!,)[A-Za-z]', o['sx']):
         raise SystemExit('album_records: source line still names a member: ' + o['sx'])
     for w in re.findall(r'\b(?:by|member)\s+([\w.]+)', o['sx']):
-        if re.search(r'\d', w) or re.match(r'[A-Z]{3,}[a-z]', w):
+        if re.search(r'\d', w) or re.match(r'[A-Z]{3,}[a-z]|[A-Z][a-z]+[A-Z]', w):
             raise SystemExit('album_records: source line still names an account: ' + o['sx'])
 
 # ---------------- previews ----------------
