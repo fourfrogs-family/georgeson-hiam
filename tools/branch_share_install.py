@@ -230,7 +230,13 @@ def storymap(s, p):
     return resub(s, r"(\n    const OV_WAVES = .*?\n  </script>\n)", lambda m: m.group(1) + STORYMAP_HOOK, p, 'storymap hook place', re.S)
 
 
-HOOKS = {'calendar.html': calendar, 'places.html': places, 'across.html': across, 'discoveries.html': discoveries,
+def cards(s, p):
+    # trading cards: the decks, cards and branch pills of the shared branches only
+    return once(s, '/*CARDS-END*/', '/*CARDS-END*/\n  if (window.FFShare && FFShare.on) { FFShare.drop(BR); FFShare.drop(CARDS, (c) => c.b); '
+                'FFShare.only(CARD_DECKS, (d) => d.k); }   // branch-share.js', p, 'cards cut')
+
+
+HOOKS = {'calendar.html': calendar, 'cards.html': cards, 'places.html': places, 'across.html': across, 'discoveries.html': discoveries,
          'index.html': index, 'wheel.html': wheel, 'storymap.html': storymap}
 
 
