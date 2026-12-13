@@ -2,7 +2,9 @@
  * Family site submissions: receives a photo or document from share.html,
  * saves it in a private Drive folder, logs it in a review sheet and sends
  * a notice by email. It also receives dates from add-date.html (no file),
- * which go to a "Dates" tab of the same sheet. Nothing here publishes anything.
+ * which go to a "Dates" tab of the same sheet, and new relatives from the Wheel's
+ * "+ Add a child / + Add a relative" card (kind "person", version 4), which go to a
+ * "New people" tab. Nothing here publishes anything.
  *
  * One-time setup (see tools/submissions/README.md):
  *   1. Run setup() once and approve the permissions.
@@ -30,6 +32,11 @@ var HEADERS = ['Received', 'Status', 'My notes', 'Sent by', 'Email or phone',
 var DATE_HEADERS = ['Received', 'Status', 'My notes', 'Sent by', 'Email or phone',
   'What happened', 'Who', 'Day', 'Month', 'Year', 'A guess', 'Where',
   'How they know', 'Person still living'];
+var PERSON_HEADERS = ['Received', 'Status', 'My notes', 'Sent by', 'Email or phone',
+  'Added from (card)', 'Relationship', 'Their parent / through', 'Other parent', 'Family tie',
+  'Name', 'Other names', 'Born', 'Living', 'Died', 'Under 18', 'How they know', 'Their note',
+  'Credit me by name', 'Shared link', 'Ref', 'Linked to ref'];
+var RELATIONS = ['child', 'grandchild', 'parent', 'grandparent', 'sibling', 'partner', 'other'];
 var EVENTS = ['Born', 'Baptized', 'Married', 'Died', 'Buried', 'Something else'];
 
 /** Run once by hand. Safe to run again: it reuses what already exists. */
@@ -67,7 +74,7 @@ function setup() {
 }
 
 function doGet() {
-  return reply_({ ok: true, service: 'family-site-submissions', version: 3 });
+  return reply_({ ok: true, service: 'family-site-submissions', version: 4 });
 }
 
 function doPost(e) {
@@ -78,6 +85,7 @@ function doPost(e) {
     if (!name) return reply_({ ok: false, error: 'name' });
 
     if (d.kind === 'date') return saveDate_(d, name);
+    if (d.kind === 'person') return savePerson_(d, name);
 
     var fileName = clean_(d.fileName, 150).replace(/[\\\/:*?"<>|]/g, '_');
     var ext = (fileName.match(/\.([A-Za-z0-9]+)$/) || [])[1];
@@ -156,6 +164,49 @@ function saveDate_(d, name) {
       '\nDay / month / year: ' + [day, month, year].join(' / ') + (row[10] ? ' (a guess)' : '') +
       '\nWhere: ' + row[11] + '\nHow they know: ' + row[12] + '\nPerson still living: ' + (row[13] || 'not ticked') +
       '\nEmail or phone: ' + row[4] + '\n\nNothing has been published. Mark it in the Dates tab of the review sheet.');
+  } catch (mailErr) {}
+  return reply_({ ok: true });
+}
+
+/** A relative sent from a person's Wheel card: no file, one row in the "New people" tab.
+ *  Living or "not sure" counts as living, and under 18 or "not sure" as a child: the keeper keeps them private. */
+function savePerson_(d, name) {
+  var rel = pick_(d.relation, RELATIONS);
+  var who = clean_(d.personName, 120);
+  if (!rel || !who) return reply_({ ok: false, error: 'person' });
+  var props = PropertiesService.getScriptProperties();
+  var now = new Date();
+  var tzp = Session.getScriptTimeZone();
+  if (!underSenderLimit_(props, now, tzp, senderKey_(name, d.contact))) return reply_({ ok: false, error: 'sender' });
+  if (!underDailyLimit_(props, now, tzp)) return reply_({ ok: false, error: 'busy' });
+
+  var ss = SpreadsheetApp.openById(props.getProperty('SHEET_ID'));
+  var sh = ss.getSheetByName('New people');
+  if (!sh) {
+    sh = ss.insertSheet('New people');
+    sh.getRange(1, 1, 1, PERSON_HEADERS.length).setValues([PERSON_HEADERS]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+    sh.getRange('B2:B').setDataValidation(SpreadsheetApp.newDataValidation()
+      .requireValueInList(['New', 'Accepted', 'Declined', 'Question asked'], true).build());
+  }
+  var relWord = rel === 'other' && clean_(d.relationOther, 120) ? 'other: ' + clean_(d.relationOther, 120) : rel;
+  var living = pick_(d.living, ['Yes', 'No', 'Not sure']) || 'Not sure';
+  var u18 = living === 'No' ? 'No' : (pick_(d.under18, ['Yes', 'No', 'Not sure']) || 'Not sure');
+  var from = clean_(d.fromName, 120) + (clean_(d.fromPid, 12) ? ' ' + clean_(d.fromPid, 12) : '');
+  var row = [now, 'New', '', name, clean_(d.contact, 200), from, relWord,
+    clean_(d.via, 120), clean_(d.otherParent, 120), clean_(d.tie, 40),
+    who, clean_(d.otherNames, 120), clean_(d.born, 40), living, clean_(d.died, 40), u18,
+    clean_(d.how, 60), clean_(d.note, 2000), d.credit === true ? 'Yes' : 'No',
+    clean_(d.share, 120), clean_(d.ref, 12), clean_(d.linkedRef, 12)];
+  sh.appendRow(row.map(safe_));
+  try {
+    MailApp.sendEmail(Session.getEffectiveUser().getEmail(),
+      'Family site: ' + name + ' added a relative',
+      'Sent by: ' + name + '\nAdding: ' + relWord + ' of ' + from + '\nName: ' + who +
+      (row[7] ? '\nTheir parent / through: ' + row[7] : '') + (row[8] ? '\nOther parent: ' + row[8] : '') +
+      '\nBorn: ' + row[12] + '\nLiving: ' + living + (row[14] ? '\nDied: ' + row[14] : '') + '\nUnder 18: ' + u18 +
+      '\nEmail or phone: ' + row[4] +
+      '\n\nNothing has been published. Living people and under-18s stay private. Mark it in the New people tab of the review sheet.');
   } catch (mailErr) {}
   return reply_({ ok: true });
 }
