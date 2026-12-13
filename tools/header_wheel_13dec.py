@@ -17,7 +17,7 @@ What it does:
 import pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-TAG = "20261213hdr"
+TAG = "20261213acct"
 CHECK = "--check" in sys.argv
 problems = []
 
@@ -220,8 +220,18 @@ html body :is(#search-input, #tl-search-input, #pl-q) { font: 400 15px/1.2 Inter
   html:has(script[src*="family-lines.js"]) body main:has(> #chart-container):not(:has(> #wh-toggle-row)) { padding-top: 90px; }
 }
 /* My account is added by brand.js a moment after the page draws: its room beside the menu is kept from the start */
-@media (min-width: 900px) { html body :is(header, .sitebar):not(:has(.ff-acct-w)) nav.site-nav { margin-right: 60px !important; } }
-@media (min-width: 1100px) { html body :is(header, .sitebar):not(:has(.ff-acct-w)) nav.site-nav { margin-right: 127px !important; } }
+@media (min-width: 900px) { html body :is(header, .sitebar) nav.site-nav:not(:has(.ff-acct-w)) { padding-right: 44px !important; } }
+/* On a computer, My account is a person icon at the right end of the dark menu bar (Halley, 13 Dec 3:08 pm PT: as its own
+   button it dropped to a row of its own on some screens). It takes 44 px, so it never wraps. Phones keep their row. */
+@media (min-width: 900px) {
+  html body nav.site-nav > .ff-acct-w { display: flex; align-items: center; order: 99; }
+  html body nav.site-nav .ff-acct { width: 44px; padding: 0; border: 0; background: transparent; color: var(--ff-cream, #f6f1e7); }
+  html body nav.site-nav .ff-acct:hover { background: rgba(255,255,255,.14); }
+  html body nav.site-nav .ff-acct[aria-expanded="true"] { background: var(--ff-lime, #d4e157); color: #2a1a2c; }
+  html body nav.site-nav .ff-acct svg { width: 20px; height: 20px; }
+  html body nav.site-nav .ff-acct .w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  html body nav.site-nav .ff-acct-menu { text-align: left; color: #2a1a2c; }
+}
 @media (max-width: 899px) { html body :is(header, .sitebar):not(:has(.ff-acct-w)) .ff-textsize { margin-right: 52px !important; } }
 /* The Wheel's colour key is always one row of the same height, with arrows at both ends, as on a phone (Halley, 13 Dec
    2:26 pm PT: Star signs pushed the Wheel down, Branch pulled it up). Before, the key wrapped on a computer (pick 2A,
@@ -266,7 +276,11 @@ JS_BLOCK = r"""/* HDR-13DEC (Halley, 13 Dec 2026, pick A): a My account button i
     m.innerHTML = '<h2>My account</h2><ul><li><a href="/sandbox-preview/">Tester sign-in</a></li></ul>' +
       '<div class="ff-acct-sep" role="presentation"></div><ul aria-label="Account sections">' + rows + "</ul>";
     wrap.appendChild(b); wrap.appendChild(m);
-    nav.insertAdjacentElement("afterend", wrap);
+    // a computer: inside the dark menu bar, at its right end; a phone: after the menu, beside Bigger text (brand.css)
+    var wide = window.matchMedia("(min-width: 900px)");
+    function place() { if (wide.matches) { if (wrap.parentElement !== nav) nav.appendChild(wrap); } else if (wrap.parentElement === nav || !wrap.parentElement) nav.insertAdjacentElement("afterend", wrap); }
+    place();
+    if (wide.addEventListener) wide.addEventListener("change", place); else if (wide.addListener) wide.addListener(place);
     // the archive home page: its phone row of branch links goes above Home, where every other page has its branch names
     var famP = document.querySelector(".fam-phone"), bar = document.querySelector(".sitebar");
     if (famP && bar && famP.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_PRECEDING) bar.insertAdjacentElement("beforebegin", famP);
