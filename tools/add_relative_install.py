@@ -15,7 +15,7 @@ grandchild's parents is not known. Nothing publishes by itself: it is a suggesti
 """
 import html, json, pathlib, re, sys
 
-VERSION = 'v1.5.0'
+VERSION = 'v1.5.1'
 root = pathlib.Path(__file__).resolve().parent.parent
 check = '--check' in sys.argv
 cfg = json.loads((root / 'tools' / 'add_relative_site.json').read_text(encoding='utf-8'))
