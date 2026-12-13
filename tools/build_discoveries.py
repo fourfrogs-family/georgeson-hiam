@@ -558,7 +558,7 @@ STORY_FACTS = {
     "The Old Man's Draft": (53, 'was Frank Zbytovsky\'s age when he had to register for the 1942 \u201cOld Man\u2019s Draft\u201d.', '', False),
     'Ninety on Roosevelt Avenue': (90, 'candles for Kate Georgson in 1946, in the house her son-in-law built.', '', False),
     'Sworn to, 46 years later': (46, 'years late: in 1941 Louie Georgson swore to his sister Cassie\'s 1895 birth, because she had no birth certificate.', '', False),
-    'A wife and an office': (75, "was Nelson Neal's age when he married the widowed Margaret Hoisington, 62, on Christmas Eve 1896.", '', False),
+    'A wife and an office': (75, "was Nelson Neal's age, by the paper's count, when he married the widowed Margaret Hoisington on Christmas Eve 1896.", '', False),
     'Eleven children, nine living': (9, "of Margaret Hoisington's eleven children were living in 1900.", '', False),
     'Kept so quiet': (15, 'was Ella Hoisington\'s age when she married Joseph Bobier in 1884, in a wedding "kept so quiet" the paper heard of it late.', 'about', False),
     'First prize for cut flowers': (7, 'months after Isaac died, Margaret Hoisington took first prize for her cut flowers at the 1888 county fair.', '', False),
