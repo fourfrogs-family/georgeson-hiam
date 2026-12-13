@@ -645,6 +645,17 @@
 .openbook .pfoot { margin-top:auto; padding-top:16px; font:500 12.5px/1.4 Inter,sans-serif; color:var(--muted); }
 .openbook .page .pfoot.k { font:600 11px/1.4 Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--c, #4a4250); }
 .openbook .pic .pfoot { text-align:center; }
+/*STORY-PEOPLE-CSS*/
+.openbook .page p a.who { color:inherit; text-decoration:underline; text-decoration-color:var(--c, #4a4250); text-decoration-thickness:1.5px; text-underline-offset:2px; }
+.openbook .whois, .openbook .backthen { margin:12px 0 0; padding-top:10px; border-top:1px solid rgba(42,26,44,.14); }
+.openbook .whois h4, .openbook .backthen h4 { margin:0 0 4px; font:600 11px/1.4 Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#4a4250; }
+.openbook .whois ul { list-style:none; margin:0; padding:0; }
+.openbook .whois li { margin:0 0 3px; font:400 14px/1.45 Inter,sans-serif; }
+.openbook .whois li a { font-weight:600; }
+.openbook .whois li span { color:#4a4250; }
+.openbook .backthen p { margin:0 0 4px; font-size:15px; line-height:1.5; }
+.openbook .backthen .src { font:400 13px/1.45 Inter,sans-serif; color:#4a4250; }
+/*STORY-PEOPLE-CSS-END*/
 @media (max-width:640px) { .openbook .page, .openbook .pic:not(.blank) { min-height:0; } .openbook .pfoot { margin-top:12px; padding-top:0; } }
 /* "Put it back on the shelf" stays whole and still while a page turns: it sits above the turning sheet and does not fade. */
 .openbook .bar2 { position:relative; z-index:5; }
@@ -1490,6 +1501,80 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
       else { el.classList.remove('closedbk'); el.style.clipPath = ''; }
     })(t0);
   }
+  /*STORY-PEOPLE-JS: names link to the Wheel, "People in this story", "Back then" (tools/stories/story_people.py) */
+  var SP_BY = {}, SP_PAR = {};
+  PEOPLE.forEach(function (p) { SP_BY[p.id] = p; });
+  PEOPLE.forEach(function (p) { (p.ev || []).forEach(function (e) { if (e[1] === 'child' && SP_BY[e[4]]) (SP_PAR[e[4]] = SP_PAR[e[4]] || []).push(p.id); }); });
+  function spOf(p, kind) { var o = []; (p.ev || []).forEach(function (e) { if (e[1] === kind && SP_BY[e[4]] && o.indexOf(e[4]) < 0) o.push(e[4]); }); return o; }
+  function spYears(p) {
+    var b = p.b && p.b.y, d = p.d && p.d.y, ab = function (q) { return q && q.q === 'c' ? 'about ' : ''; };
+    if (b && d) return ab(p.b) + b + '–' + ab(p.d) + d;
+    if (b) return 'born ' + ab(p.b) + b;
+    if (d) return 'died ' + ab(p.d) + d;
+    return '';
+  }
+  function spLink(id) { var p = SP_BY[id]; return '<a href="wheel.html?person=' + esc(id) + '">' + esc(p.n) + '</a>'; }
+  function spWord(p, f, m, n) { return p.s === 'F' ? f : p.s === 'M' ? m : n; }
+  function spAnd(ids) { return ids.map(spLink).join(' and '); }
+  function spTie(p, ids) {   // one neutral tie: to someone else in the story if possible, else parents, else spouse
+    var wed = spOf(p, 'wed'), kids = spOf(p, 'child'), par = SP_PAR[p.id] || [];
+    var others = ids.filter(function (q) { return q !== p.id; });
+    var inPar = par.filter(function (q) { return others.indexOf(q) >= 0; });
+    if (inPar.length) return spWord(p, 'daughter', 'son', 'child') + ' of ' + spAnd(inPar);
+    for (var k = 0; k < others.length; k++) {
+      if (wed.indexOf(others[k]) >= 0) return spWord(p, 'wife', 'husband', 'spouse') + ' of ' + spLink(others[k]);
+      if (kids.indexOf(others[k]) >= 0) return spWord(p, 'mother', 'father', 'parent') + ' of ' + spLink(others[k]);
+    }
+    if (par.length) return spWord(p, 'daughter', 'son', 'child') + ' of ' + spAnd(par.slice(0, 2));
+    if (wed.length) return spWord(p, 'wife', 'husband', 'spouse') + ' of ' + spLink(wed[0]);
+    if (kids.length) return spWord(p, 'mother', 'father', 'parent') + ' of ' + spLink(kids[0]);
+    return '';
+  }
+  function spForms(p) {   // ways the story text may write this person's name, longest first
+    var n = String(p.n), out = [n], nick = n.match(/["(]([^")]+)[")]/), plain = n.replace(/\s*["(][^")]+[")]\s*/g, ' ').replace(/\s+/g, ' ').trim();
+    var w = plain.split(' '), last = w[w.length - 1];
+    out.push(plain);
+    if (nick) out.push(nick[1] + ' ' + last);
+    if (w.length > 2) { out.push(w[0] + ' ' + last); out.push(w[w.length - 2] + ' ' + last); }
+    // single names last ("Lucy", "Bud", "Lizzie"): used only when no one else in the story shares them
+    if (nick) out.push(nick[1]);
+    w.slice(0, -1).forEach(function (g) { if (/^[A-Z\u00C0-\u024F][a-z\u00C0-\u024F]{2,}$/.test(g)) out.push(g); });
+    return out.filter(function (f, k) { return out.indexOf(f) === k; });
+  }
+  function spText(x) {   // the story text, with the first mention of each person linked to their Wheel card
+    var t = String(x.d || ''), ids = (x.who || []).filter(function (id) { return SP_BY[id]; }), forms = [], owner = {};
+    ids.forEach(function (id) { spForms(SP_BY[id]).forEach(function (f) { if (owner[f] && owner[f] !== id) owner[f] = '-'; else owner[f] = id; forms.push(f); }); });
+    forms = forms.filter(function (f, k) { return owner[f] !== '-' && forms.indexOf(f) === k; }).sort(function (a, b) { return b.length - a.length; });
+    var hits = [], done = {};
+    forms.forEach(function (f) {
+      var id = owner[f]; if (done[id]) return;
+      var re = new RegExp('(^|[^A-Za-zÀ-ɏ])(' + f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![A-Za-zÀ-ɏ])'), m = re.exec(t);
+      if (!m) return;
+      var s = m.index + m[1].length, e = s + m[2].length;
+      if (hits.some(function (h) { return s < h[1] && e > h[0]; })) return;
+      hits.push([s, e, id]); done[id] = 1;
+    });
+    hits.sort(function (a, b) { return a[0] - b[0]; });
+    var html = '', at = 0;
+    hits.forEach(function (h) { html += esc(t.slice(at, h[0])) + '<a class="who" href="wheel.html?person=' + esc(h[2]) + '">' + esc(t.slice(h[0], h[1])) + '</a>'; at = h[1]; });
+    return html + esc(t.slice(at));
+  }
+  function spWho(x) {
+    var ids = (x.who || []).filter(function (id) { return SP_BY[id]; });
+    if (!ids.length) return '';
+    return '<div class="whois"><h4>People in this story</h4><ul>' + ids.map(function (id) {
+      var p = SP_BY[id], y = spYears(p), t = spTie(p, ids), bits = [y, t].filter(Boolean).join(', ');
+      return '<li>' + spLink(id) + (bits ? ' <span>(' + bits + ')</span>' : '') + '</li>';
+    }).join('') + '</ul></div>';
+  }
+  function spBack(x) {
+    if (!x.ctx) return '';
+    var src = (x.src || []).filter(function (s) { return s && s[0]; });
+    return '<div class="backthen"><h4>Back then</h4><p>' + esc(x.ctx) + '</p>' + (src.length ? '<p class="src">Source: ' + src.map(function (s) {
+      return s[1] ? '<a href="' + esc(s[1]) + '" target="_blank" rel="noopener">' + esc(s[0]) + '</a>' : esc(s[0]);
+    }).join('; ') + '</p>' : '') + '</div>';
+  }
+  /*STORY-PEOPLE-JS-END*/
   function openBook(i, quiet) {
     var same = shelf.open === i;
     closeBook(false);
@@ -1505,7 +1590,7 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
     el.innerHTML = '<div class="cover" aria-hidden="true"><div class="cv-front"><div class="cv-frame"><i class="cv-orn">&#10086;</i><span class="cv-t">' + esc(x.t) + '</span><i class="cv-rule"></i><small>' + esc(x.y) + ' &middot; ' + esc(BRNAME[x.b]) + '</small></div></div><div class="cv-back"></div></div>' +
       '<div class="flyleaf" aria-hidden="true"></div>' +
       '<div class="page"><h3 tabindex="-1">' + esc(x.t) + '</h3>' +
-      (x.pl ? '<div class="where">' + PIN + '<span>' + esc(x.pl) + '</span></div>' : '') + '<p>' + esc(x.d) + '</p><div class="pfoot k">' + esc(x.y) + ' &middot; ' + esc(BRNAME[x.b]) + ' branch</div></div>' +
+      (x.pl ? '<div class="where">' + PIN + '<span>' + esc(x.pl) + '</span></div>' : '') + '<p>' + spText(x) + '</p>' + spWho(x) + spBack(x) + '<div class="pfoot k">' + esc(x.y) + ' &middot; ' + esc(BRNAME[x.b]) + ' branch</div></div>' +
       (x.f ? '<div class="pic">' + x.f.map(function (f, n) { return '<button type="button" class="open" data-view-pic="' + n + '" aria-label="' + esc('Open in the viewer: ' + f.t) + '"><img alt="' + esc(f.t) + '" src="' + src(f.f) + '"></button>'; }).join('') +
         '<div class="pfoot">' + x.f.map(function (f) { return esc([f.t, f.k, f.kd].filter(Boolean).join(' \u00B7 ')); }).join('<br>') + '</div></div>'
         // A story with no picture still opens as two pages: the right-hand page shows the year and asks for a picture.
