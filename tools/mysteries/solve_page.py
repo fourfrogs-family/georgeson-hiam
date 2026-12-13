@@ -15,7 +15,7 @@ Rules kept here, not in the data:
 """
 import sys, os, re, json, html
 
-TAG = '20261213m'
+TAG = '20261213m2'
 
 
 def e(t):
@@ -31,11 +31,11 @@ KIND = {'email': 'By email', 'form': 'Online form', 'post': 'By post', 'search':
 def cbox(uid, label, value, tpl=False, area=False):
     """A labelled box with a Copy button. tpl: the value holds [Your name] etc., filled in by mysteries.js."""
     if area:
-        v = '<textarea class="val" id="%s" readonly rows="10"%s>%s</textarea>' % (uid, ' data-tpl="%s"' % e(value) if tpl else '', e(value))
+        v = '<textarea class="val" id="%s" readonly rows="10" aria-labelledby="%s-l"%s>%s</textarea>' % (uid, uid, ' data-tpl="%s"' % e(value) if tpl else '', e(value))
     else:
         v = '<p class="val" id="%s"%s>%s</p>' % (uid, ' data-tpl="%s"' % e(value) if tpl else '', e(value))
-    return ('<div class="cbox"><span class="lab2">%s</span>%s<button type="button" class="cp" aria-controls="%s">Copy<span class="my-sr"> %s</span></button></div>'
-            % (e(label), v, uid, e(label.lower())))
+    return ('<div class="cbox"><span class="lab2" id="%s-l">%s</span>%s<button type="button" class="cp" aria-controls="%s">Copy<span class="my-sr"> %s</span></button></div>'
+            % (uid, e(label), v, uid, e(label.lower())))
 
 
 def fields_html(aid, fields, n0=0):
@@ -173,6 +173,18 @@ def question_html(q, BR, asks, demo):
        recs, e(q['suggests']), e(q['missing']), where, clue, ans, asklinks, links))
 
 
+ME = '''
+    <div class="me">
+      <h3>Your details, for the letters</h3>
+      <p>Type them once and they go into every letter below. They stay on this page and are never sent or saved.</p>
+      <div class="me-grid">
+        <label for="me-name">Your name<input id="me-name" type="text" autocomplete="name" /></label>
+        <label for="me-email">Your email<input id="me-email" type="email" autocomplete="email" /></label>
+        <label for="me-addr">Your postal address<input id="me-addr" type="text" autocomplete="street-address" /></label>
+      </div>
+    </div>'''
+
+
 def build(repo):
     data = json.load(open(os.path.join(repo, 'tools', 'mysteries', 'solve-data.json'), encoding='utf-8'))
     cal = open(os.path.join(repo, 'calendar.html'), encoding='utf-8').read()
@@ -208,20 +220,11 @@ def build(repo):
         askpart = ('''
   <section class="my-ask" id="ask" aria-labelledby="ask-h">
     <h2 id="ask-h">Who to ask for records</h2>
-    <p>%s</p>
-    <div class="me">
-      <h3>Your details, for the letters</h3>
-      <p>Type them once and they go into every letter below. They stay on this page and are never sent or saved.</p>
-      <div class="me-grid">
-        <label for="me-name">Your name<input id="me-name" type="text" autocomplete="name" /></label>
-        <label for="me-email">Your email<input id="me-email" type="email" autocomplete="email" /></label>
-        <label for="me-addr">Your postal address<input id="me-addr" type="text" autocomplete="street-address" /></label>
-      </div>
-    </div>
+    <p>%s</p>%s
     <ul class="ask-list">%s
     </ul>
     <p class="my-sr" id="ask-live" aria-live="polite"></p>
-  </section>''' % (e(data['askIntro']), ''.join('\n' + ask_html(a, demo, qnames.get(a['id'], [])) for a in data['asks'])))
+  </section>''' % (e(data['askIntro']), ME if '[Your' in json.dumps(data['asks']) else '', ''.join('\n' + ask_html(a, demo, qnames.get(a['id'], [])) for a in data['asks'])))
     jump = '<p class="my-jump"><a href="#my-list">Open questions</a>%s</p>' % ('<a href="#ask">Who to ask for records</a>' if asks else '')
     body = '''
 <div class="bar fl-bar" id="my-bar"></div>
