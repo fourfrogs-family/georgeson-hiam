@@ -4948,6 +4948,7 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
       const ctx = (ovLabels.c || (ovLabels.c = document.createElement('canvas'))).getContext('2d');
       ctx.font = '600 15px Inter, system-ui, sans-serif';
       const big = document.documentElement.classList.contains('ff-big') ? 1.2 : 1;
+      const LH = Math.round(34 * big);   // one label's height plus a 3 px gap, so stacked labels never touch (founder, 13 Dec 2026)
       (OV.heads || []).map((h) => ({ h, p: map.latLngToContainerPoint([h.lat, h.lng]) })).sort((a, b) => a.p.y - b.p.y).forEach(({ h, p }) => {
         const text = `${h.c.label || ovName(h.c.b)} \u00b7 ${ovShort(h.e.loc)}`;
         const w = Math.ceil(ctx.measureText(text).width * big) + 21;   // 9 px padding and 1.5 px border each side
@@ -4955,7 +4956,7 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
         if (x + w > size.x - M) x = p.x - 11 - w;                    // no room: left of the dot
         if (x < M) x = Math.max(M, Math.min(size.x - M - w, p.x - w / 2));   // no room either side: as close to the dot as fits
         let dy = p.y - 30 < M ? 12 : -30;                            // near the top edge: below the dot
-        for (let guard = 0; guard < 12 && placed.some((q) => x < q.x2 + 8 && x + w > q.x - 8 && Math.abs(q.y - (p.y + dy)) < 22); guard++) dy += 23;
+        for (let guard = 0; guard < 12 && placed.some((q) => x < q.x2 + 8 && x + w > q.x - 8 && Math.abs(q.y - (p.y + dy)) < LH); guard++) dy += LH;
         placed.push({ x, x2: x + w, y: p.y + dy });
         const html = `<span style="display:inline-block;transform:translate(${Math.round(x - p.x)}px,${dy}px);white-space:nowrap;font:600 15px Inter,system-ui,sans-serif;color:${readableOn(h.c.col || (h.c.col || BRANCH_META[h.c.b].color))};background:${(h.c.col || BRANCH_META[h.c.b].color)};padding:4px 9px;border:1.5px solid #fff;border-radius:999px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)">${escAttr(h.c.label || ovName(h.c.b))} &middot; ${escAttr(ovShort(h.e.loc))}</span>`;
         L.marker([h.lat, h.lng], { icon: L.divIcon({ className: '', html, iconSize: [0, 0] }), zIndexOffset: 600 }).on('click', () => ovOpenBranch(h.c.b)).on('keypress', (e) => { const k = e.originalEvent && e.originalEvent.key; if (k === 'Enter' || k === ' ') ovOpenBranch(h.c.b); }).addTo(OV.labels);   // a11y B6: Enter opens the branch from the marker itself
@@ -5000,6 +5001,14 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
     // Camera rule for "Whole map" (founder, 13 Dec 2026): while every family on the map is still in Europe, frame Europe; from the
     // first arrival across the ocean, the whole map; once nobody is left in Europe, North America (ovFitStates). Returns the length
     // of the camera flight in ms (0 when the camera stays put). A zoom the visitor picked ("Ohio & Kentucky", "Europe") is left alone.
+    // Room for the zoom buttons (founder, 13 Dec 2026: "washington move hidden behind +/-"): every fit keeps the moves to the right
+    // of the + / - box, measured from the page, so no line or dot sits under it.
+    function ovPad(wide) {
+      const tl = OV.phone ? [14, 34] : [30, 40], br = OV.phone ? [22, 84] : [wide ? 150 : 30, 90];
+      const z = map.zoomControl && map.zoomControl.getContainer();
+      if (z && z.offsetWidth) { const m = map.getContainer().getBoundingClientRect(), r = z.getBoundingClientRect(); tl[0] = Math.max(tl[0], Math.round(r.right - m.left) + 14); }
+      return { paddingTopLeft: tl, paddingBottomRight: br };
+    }
     function ovFollow(year) {
       if (OV.fitWhat && OV.fitWhat !== 'all') return 0;
       const over = ovEuropeOver();
@@ -5015,7 +5024,7 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
       else ovSelChains().forEach((c) => c.route.forEach((st) => { const e = ALL_ERAS[st.g]; if (e && (want === 'all' || east(e.lng))) pts.push([e.lat, e.lng]); }));
       if (!pts.length) return 0;
       const wide = OV.mode === 'journeys' && !OV.phone;
-      const pad = Object.assign(OV.phone ? { paddingTopLeft: [14, 34], paddingBottomRight: [22, 84] } : { paddingTopLeft: [30, 40], paddingBottomRight: [wide ? 150 : 30, 90] }, want === 'europe' ? { maxZoom: 6 } : {});
+      const pad = Object.assign(ovPad(wide), want === 'europe' ? { maxZoom: 6 } : {});
       OV.states = false;
       if (still) { map.fitBounds(L.latLngBounds(pts), pad); return 0; }
       map.flyToBounds(L.latLngBounds(pts), Object.assign({ duration: 1.6 }, pad));
@@ -5052,7 +5061,7 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
       ovSelChains().forEach((c) => c.hops.forEach((h) => (h.sea || []).forEach((q) => { if (q[1] > -76 && q[1] < -69.5) pts.push([q[0], q[1]]); })));
       if (!pts.length) return;
       const wide = OV.mode === 'journeys' && !OV.phone;
-      const pad = OV.phone ? { paddingTopLeft: [14, 34], paddingBottomRight: [22, 84] } : { paddingTopLeft: [30, 40], paddingBottomRight: [wide ? 150 : 30, 90] };
+      const pad = ovPad(wide);
       const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (still) map.fitBounds(L.latLngBounds(pts), pad); else map.flyToBounds(L.latLngBounds(pts), Object.assign({ duration: 1.8 }, pad));
       OV.states = true;
@@ -5195,7 +5204,7 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
       } else { pts = []; ovSelChains().forEach((c) => c.route.forEach((st) => pts.push([ALL_ERAS[st.g].lat, ALL_ERAS[st.g].lng]))); }
       const wide = OV.mode === 'journeys' && !OV.phone;   // journey labels need room to the right of the last dot
       if (!pts.length) return;
-      map.fitBounds(L.latLngBounds(pts), OV.phone ? { paddingTopLeft: [14, 34], paddingBottomRight: [22, 84] } : { paddingTopLeft: [30, 40], paddingBottomRight: [wide ? 150 : 30, 90] });
+      map.fitBounds(L.latLngBounds(pts), ovPad(wide));
     }
     function ovSetMode(m) {
       if (m !== 'journeys' && m !== 'everyone' || m === OV.mode) return;
