@@ -57,7 +57,6 @@ PERSON_ADD = {
     },
 }
 LIVING_NAMED_OK = {'P006'}
-LIVING_CREDIT_HIDE = ('Rebecca (Hiam) Wojciak',)   # Grandpa Tom: public on the archive since 29 Nov 2026 (Halley)
 
 
 def sub_json(s, name, fn):
@@ -134,6 +133,15 @@ def main():
     s = sub_json(s, 'ANCESTORS', trim_src)
     A = json.loads(re.search(r'const ANCESTORS = (\{.*?\});\n', s, re.S).group(1))
     s = sub_json(s, 'SRC', lambda S: {k: v for k, v in S.items() if k in used})
+
+    # Thumbnail focus hints only for pictures on this page.
+    m = re.search(r'(const IMG_FOCUS = \[)(.*?)(\n    \];)', s, re.S)
+    if not m:
+        sys.exit('IMG_FOCUS not found')
+    pics = set(re.findall(r'"(?:url|f)": "([^"]+)"', s))
+    kept_focus = [ln for ln in re.findall(r"\n\s*\['[^']*', '[^']*'\],?", m.group(2))
+                  if any(re.search(r"\['([^']*)'", ln).group(1) in u for u in pics)]
+    s = s[:m.start(2)] + ''.join(ln.rstrip(',') + ',' for ln in kept_focus).rstrip(',') + s[m.end(2):]
 
     # No picture that the site holds back (_config.yml exclude) may be referenced.
     held = set(re.findall(r'^\s*-\s*(?:web/)?(img-[\w.-]+)', (ROOT / '_config.yml').read_text(), re.M))
@@ -228,12 +236,12 @@ def main():
     s = replace_once(s, ".text(p.private ? 'Private' : '');",
                      ".text(p.private ? (+p.ahn === 3 ? 'Family' : 'Private') : '');")
 
-    # Living relatives credited as sharers stay unnamed here (sheet "Share publicly?" = No; Halley's
-    # 12 Dec 2026 share-form rule: credit is opt-in).
-    for living_name in LIVING_CREDIT_HIDE:
-        s = s.replace('shared by ' + living_name, 'shared by a family member')
-    if any(n in s for n in LIVING_CREDIT_HIDE):
-        sys.exit('a living relative is still named')
+    # Sharer credits: a person named as having shared an item ("shared by First (Maiden) Last, 2026")
+    # becomes "a family member" by rule, so no living relative's name is needed here or in the page
+    # (sheet "Share publicly?"; Halley's 12 Dec 2026 share-form rule: credit is opt-in).
+    # Ancestry user names and "the ... families" are left as they are.
+    s = re.sub(r'shared by (?!a family member|the )([A-Z][\w.\'-]*(?: \([\w.\'-]+\))?(?: [A-Z][\w.\'-]*)+)',
+               'shared by a family member', s)
 
     s = s.replace('<!-- TOP EDITORIAL HEADER & CONTROLS -->',
                   '<!-- SHARE PAGE built by tools/mom_side_tree.py from wheel.html. Do not edit by hand. -->\n'
