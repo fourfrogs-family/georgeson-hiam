@@ -347,7 +347,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
 <style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
 <link rel="stylesheet" href="brand.css?v=20261212fam2" />
 <script src="brand.js?v=20261212fam2" defer></script>
-<script src="/assets/engine/v1.0.0/ff-footer.js" data-variant="archive" defer></script>
+<script src="/assets/engine/v1.0.1/ff-footer.js" data-variant="archive" defer></script>
 <style id="pills-1024-css">
   /* 900-1199 px: pills on the second row, level with the Calendar's (owner, 3 Dec 2026) */
   @media (min-width:900px) and (max-width:1151px) {
@@ -622,6 +622,10 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
   html body:not(#ff-r4):not(.ff-r4) #line-filters.ov-grouped .line-pill:last-child { margin-right: 0; }
 </style>
 <style id="mf-maps-fit-css">/* phone + Bigger text: the map-style switch fits its row (06 I-55c) */@media (max-width:1023px){#mf-tools .mf-maps{max-width:100%;min-width:0;box-sizing:border-box}#mf-tools .mf-maps .basemap-btn{flex:1 1 0;min-width:0;padding-left:6px;padding-right:6px;text-align:center;white-space:nowrap}}</style>
+
+<style id="tl-key-css">/* The dashed-edge key follows you down the Timeline (founder, 13 Dec 2026) */
+.tl-key{position:sticky;top:0;z-index:6;margin:0 -8px 12px;padding:8px;background:rgb(250,249,246);box-shadow:0 6px 8px -8px rgba(53,31,56,.35)}
+</style>
 </head>
 <body class="h-screen flex flex-col overflow-hidden">
 
@@ -4006,7 +4010,7 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
       }
 
       if (state.tlLayout === 'compact') {
-        container.innerHTML = `${filtered.some((i) => i.dashed) ? `<p class="text-sm text-inkMuted mb-3"><span style="display:inline-block;width:22px;height:12px;border:2px dashed #4a4250;border-radius:4px;vertical-align:-1px;margin-right:6px"></span>A dashed edge: the move rests on a family tree or a best guess, not on a record.</p>` : ''}<div class="space-y-2.5">${filtered.map((it) => `
+        container.innerHTML = `${filtered.some((i) => i.dashed) ? `<p class="tl-key text-sm text-inkMuted mb-3"><span style="display:inline-block;width:22px;height:12px;border:2px dashed #4a4250;border-radius:4px;vertical-align:-1px;margin-right:6px"></span>A dashed edge: the move rests on a family tree or a best guess, not on a record.</p>` : ''}<div class="space-y-2.5">${filtered.map((it) => `
           <div data-year="${it.year}" class="rounded-xl border p-3.5 flex flex-wrap sm:flex-nowrap items-start justify-between gap-3 ${it.isHist ? 'bg-[#FDF6E9] border-[#B47B2B]/40' : it.isDoc ? 'bg-white border-ink/50 border-l-4' : 'bg-white border-hairline'}" style="${it.dashed ? `border:2px dashed ${it.col}` : ''}">
             <div class="flex items-start gap-3">
               <span class="font-serif text-base font-bold px-2.5 py-0.5 rounded-lg shrink-0 ${it.isDoc ? 'bg-ink text-white' : ''}" style="${it.isDoc ? '' : `color:${readableOn(it.isHist ? '#94621F' : it.col)};background:${it.isHist ? '#94621F' : it.col}`}">${it.year}</span>
@@ -4023,7 +4027,7 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
         return;
       }
 
-      container.innerHTML = `${filtered.some((i) => i.dashed) ? `<p class="text-sm text-inkMuted mb-3"><span style="display:inline-block;width:22px;height:12px;border:2px dashed #4a4250;border-radius:4px;vertical-align:-1px;margin-right:6px"></span>A dashed edge: the move rests on a family tree or a best guess, not on a record.</p>` : ''}
+      container.innerHTML = `${filtered.some((i) => i.dashed) ? `<p class="tl-key text-sm text-inkMuted mb-3"><span style="display:inline-block;width:22px;height:12px;border:2px dashed #4a4250;border-radius:4px;vertical-align:-1px;margin-right:6px"></span>A dashed edge: the move rests on a family tree or a best guess, not on a record.</p>` : ''}
         <div class="timeline-spine"></div>
         <div class="space-y-6 relative">
           ${filtered.map((it, idx) => `
