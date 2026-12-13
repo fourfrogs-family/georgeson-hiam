@@ -625,11 +625,24 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
 </style>
 <style id="mf-maps-fit-css">/* phone + Bigger text: the map-style switch fits its row (06 I-55c) */@media (max-width:1023px){#mf-tools .mf-maps{max-width:100%;min-width:0;box-sizing:border-box}#mf-tools .mf-maps .basemap-btn{flex:1 1 0;min-width:0;padding-left:6px;padding-right:6px;text-align:center;white-space:nowrap}}</style>
 
-<style id="tl-key-css">/* The dashed-edge key follows you down the Timeline (founder, 13 Dec 2026) */
-.tl-key{position:sticky;top:0;z-index:6;margin:0 -8px 12px;padding:8px;background:rgb(250,249,246);box-shadow:0 6px 8px -8px rgba(53,31,56,.35)}
-/* Phones and small tablets scroll the whole page, so the boxes around the Timeline must not catch the sticky key (06 F-44a) */
-/* Not under Bigger text (html.ff-big): there the Timeline scrolls inside #timeline-scroll, so it must keep its own scroll (06 F-44b) */
-@media (max-width:1023px){html:not(.ff-big) body #view-timeline,html:not(.ff-big) body #timeline-scroll{overflow:clip!important}html:not(.ff-big) body:has(#view-timeline:not(.hidden)){overflow:clip!important}}
+<style id="tl-key-css">/* TLKEY-13DEC: the Key button in the Timeline controls row (Halley, 13 Dec 2026) */
+#tl-key-w{position:relative;display:inline-flex;flex:none}
+#tl-key-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;border:1px solid #e4dccf;background:#fff;border-radius:999px;padding:4px 16px;font:600 14px Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;touch-action:manipulation}
+#tl-key-btn[aria-expanded="true"]{background:#351f38;border-color:#351f38;color:#fff}
+#tl-key-btn:focus-visible,#tl-key-close:focus-visible{outline:3px solid #B47B2B;outline-offset:2px}
+#tl-key-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:40;width:340px;max-width:calc(100vw - 16px);background:#fff;border:1px solid #e4dccf;border-radius:12px;box-shadow:0 12px 32px rgba(42,26,44,.18);padding:12px 14px;overflow-y:auto;overscroll-behavior:contain;font:400 14px/1.4 Inter,system-ui,sans-serif;color:#2a1a2c;text-align:left}
+#tl-key-pop[hidden]{display:none}
+#tl-key-pop h2{margin:0 0 8px;font:600 14px/1.2 Inter,system-ui,sans-serif;display:flex;justify-content:space-between;align-items:center}
+#tl-key-close{border:0;background:none;font:600 13px Inter,system-ui,sans-serif;color:#4a4250;min-height:44px;padding:0 6px;cursor:pointer;border-radius:6px}
+#tl-key-pop ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#tl-key-pop li{display:flex;gap:10px;align-items:flex-start}
+#tl-key-pop .sw{flex:none;width:26px;height:16px;border-radius:4px;margin-top:2px;box-sizing:border-box}
+#tl-key-pop .sw-dash{border:2px dashed #4a4250}
+#tl-key-pop .sw-hist{background:#FDF6E9;border:1px solid rgba(180,123,43,.4)}
+#tl-key-pop .sw-lore{background:#EEF5F3;border:1px solid #9CC1BA}
+#tl-key-pop .sw-doc{background:#fff;border:1px solid rgba(42,26,44,.5);border-left-width:4px}
+#tl-key-pop .sw-loc{width:auto;height:auto;font:600 12px Inter,system-ui,sans-serif;color:#2a1a2c;margin-top:1px}
+@media (max-width:700px){#tl-key-w{margin-left:8px}}
 </style>
 </head>
 <body class="h-screen flex flex-col overflow-hidden">
@@ -919,6 +932,20 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
           <button type="button" data-layout="waterfall" class="tl-layout-btn px-2.5 py-1 rounded-md text-xs font-medium text-inkMuted hover:text-ink transition">Waterfall</button>
         </div>
         </div>
+        <span id="tl-key-w"><!-- TLKEY-13DEC -->
+          <button type="button" id="tl-key-btn" aria-expanded="false" aria-controls="tl-key-pop">Key</button>
+          <div id="tl-key-pop" role="dialog" aria-labelledby="tl-key-h" hidden>
+            <h2><span id="tl-key-h">What the Timeline shows</span><button type="button" id="tl-key-close">Close</button></h2>
+            <ul>
+              <li><span class="sw sw-dash" aria-hidden="true"></span><span><b>Dashed edge:</b> the move rests on a family tree or a best guess, not on a record.</span></li>
+              <li><span class="sw sw-hist" aria-hidden="true"></span><span><b>Historical context:</b> what was happening in the world at the time.</span></li>
+              <li><span class="sw sw-lore" aria-hidden="true"></span><span><b>Family lore:</b> a story handed down in the family, not proven by a record.</span></li>
+              <li><span class="sw sw-doc" aria-hidden="true"></span><span><b>Photos &amp; documents:</b> a photo or record you can open.</span></li>
+              <li><span class="sw sw-loc" aria-hidden="true">Map &rarr;</span><span><b>Locate on Map:</b> shows the place on the map.</span></li>
+            </ul>
+            <p style="margin:8px 0 0;font-size:13px;color:#4a4250">The switches above turn each kind on or off.</p>
+          </div>
+        </span>
       </div>
     </div>
 
@@ -4019,7 +4046,7 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
       }
 
       if (state.tlLayout === 'compact') {
-        container.innerHTML = `${filtered.some((i) => i.dashed) ? `<p class="tl-key text-sm text-inkMuted mb-3"><span style="display:inline-block;width:22px;height:12px;border:2px dashed #4a4250;border-radius:4px;vertical-align:-1px;margin-right:6px"></span>A dashed edge: the move rests on a family tree or a best guess, not on a record.</p>` : ''}<div class="space-y-2.5">${filtered.map((it) => `
+        container.innerHTML = `<div class="space-y-2.5">${filtered.map((it) => `
           <div data-year="${it.year}" class="rounded-xl border p-3.5 flex flex-wrap sm:flex-nowrap items-start justify-between gap-3 ${it.isHist ? 'bg-[#FDF6E9] border-[#B47B2B]/40' : it.isDoc ? 'bg-white border-ink/50 border-l-4' : 'bg-white border-hairline'}" style="${it.dashed ? `border:2px dashed ${it.col}` : ''}">
             <div class="flex items-start gap-3">
               <span class="font-serif text-base font-bold px-2.5 py-0.5 rounded-lg shrink-0 ${it.isDoc ? 'bg-ink text-white' : ''}" style="${it.isDoc ? '' : `color:${readableOn(it.isHist ? '#94621F' : it.col)};background:${it.isHist ? '#94621F' : it.col}`}">${it.year}</span>
@@ -4036,7 +4063,7 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
         return;
       }
 
-      container.innerHTML = `${filtered.some((i) => i.dashed) ? `<p class="tl-key text-sm text-inkMuted mb-3"><span style="display:inline-block;width:22px;height:12px;border:2px dashed #4a4250;border-radius:4px;vertical-align:-1px;margin-right:6px"></span>A dashed edge: the move rests on a family tree or a best guess, not on a record.</p>` : ''}
+      container.innerHTML = `
         <div class="timeline-spine"></div>
         <div class="space-y-6 relative">
           ${filtered.map((it, idx) => `
@@ -6018,6 +6045,16 @@ window.addEventListener('load', () => setTimeout(() => {
   }
   if (document.readyState === 'complete') setTimeout(build, 700); else window.addEventListener('load', () => setTimeout(build, 700));
 })();
+</script>
+<script id="tl-key-js">/* TLKEY-13DEC: open/close the Timeline key (Esc, Close, or a click outside) */
+(function(){var b=document.getElementById('tl-key-btn'),p=document.getElementById('tl-key-pop'),c=document.getElementById('tl-key-close');if(!b||!p)return;
+function fit(){p.style.left='';p.style.right='';p.style.width='';p.style.maxHeight='';var r=p.getBoundingClientRect(),z=r.width/p.offsetWidth||1;
+p.style.width=Math.min(340,(innerWidth-16)/z)+'px';r=p.getBoundingClientRect();
+p.style.maxHeight=Math.max(160,(innerHeight-r.top-64)/z)+'px';if(r.left<8){var w=document.getElementById('tl-key-w').getBoundingClientRect();p.style.right='auto';p.style.left=((Math.max(8,Math.min(w.left,innerWidth-8-r.width))-w.left)/z)+'px'}}
+function set(o,f){p.hidden=!o;b.setAttribute('aria-expanded',String(o));if(o){fit();c.focus()}else if(f){b.focus()}}
+b.addEventListener('click',function(e){e.stopPropagation();set(p.hidden)});c.addEventListener('click',function(){set(false,true)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!p.hidden)set(false,true)});
+document.addEventListener('click',function(e){if(!p.hidden&&!document.getElementById('tl-key-w').contains(e.target))set(false)});})();
 </script>
 </body>
 </html>
