@@ -914,6 +914,38 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
 </style>
 <script src="family-lines-data.js?v=671c07ca"></script><script src="/assets/engine/v1.0.0/family-lines.js"></script>
 <style id="fl-host-css">#fl-host{display:flex;padding:8px 16px;border-bottom:1px solid var(--hair,#e4dccf)}#fl-host>#ff-lines{flex:1 1 0;min-width:0}</style>
+<style id="numbers-fix-13dec">
+/* 06 Numbers QA, 13 Dec 2026: same in all three archives */
+main#view-numbers svg.river { height:auto; aspect-ratio:1000 / 240; }
+main#view-numbers .river-ticks { position:relative; height:24px; margin-top:4px; font:500 15px/1 Inter,sans-serif; color:#4a4250; }
+main#view-numbers .river-ticks span { position:absolute; top:4px; transform:translateX(-50%); white-space:nowrap; }
+main#view-numbers .river-ticks span.first { transform:none; } main#view-numbers .river-ticks span.last { transform:translateX(-100%); }
+@media (max-width:640px) { main#view-numbers svg.river { height:220px; aspect-ratio:auto; } main#view-numbers .river-ticks span.odd { display:none; } }
+/* N-4: a card that loses a round is set back with a dashed edge, not faded text */
+main#view-numbers .tcard.lost { opacity:1; border-style:dashed; box-shadow:none; background:#FAF8F4; }
+/* N-6: no label under 15 px */
+main#view-numbers .months .col b, main#view-numbers .mlabs, main#view-numbers .tc-top small, main#view-numbers .seg b em, main#view-numbers .seglist,
+main#view-numbers .side, main#view-numbers .side small, main#view-numbers .agek { font-size:15px; }
+main#view-numbers .chip, main#view-numbers .how, main#view-numbers .age-box span, main#view-numbers .nm small, main#view-numbers .foot p,
+main#view-numbers .alive-who, main#view-numbers .btn, main#view-numbers .legend span, main#view-numbers .season p, main#view-numbers .next { font-size:15px; }
+main#view-numbers .tc-top small { opacity:1; }
+main#view-numbers .tc-top em { font-size:15px; letter-spacing:.06em; padding:5px 10px; }
+@media (max-width:640px) { main#view-numbers .tc-row { font-size:15px; } main#view-numbers .tc-row b { font-size:16px; } main#view-numbers .months { gap:2px; padding:10px 6px 0; } main#view-numbers .mlabs { gap:2px; padding:5px 6px 10px; } }
+main#view-numbers .seg b em { line-height:34px; }
+main#view-numbers .tc-row span { font-size:15px; } /* card row labels, desktop too (C7 13 Dec) */
+/* N-7: branch names in ink with the branch colour underneath; on phones the name sits above its bar */
+main#view-numbers .side button { color:var(--ink); text-decoration-color:var(--c); text-decoration-thickness:3px; }
+@media (max-width:640px) { main#view-numbers .side { grid-template-columns:minmax(0,1fr); gap:4px; } }
+/* N-8: every move as a table */
+main#view-numbers .mi-list { margin-top:14px; }
+main#view-numbers .mi-list summary { min-height:44px; display:flex; align-items:center; font:600 15px Inter,sans-serif; cursor:pointer; }
+main#view-numbers .mi-tw { max-height:420px; overflow:auto; border:1px solid var(--hair); border-radius:10px; }
+main#view-numbers .mi-tw table { width:100%; border-collapse:collapse; font:400 15px/1.35 Inter,sans-serif; }
+main#view-numbers .mi-tw th { position:sticky; top:0; background:var(--parch2); text-align:left; font-weight:600; padding:8px 10px; }
+main#view-numbers .mi-tw td { padding:7px 10px; border-top:1px solid var(--hair); vertical-align:top; }
+main#view-numbers .mi-tw .n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; border-radius:999px; margin-right:7px; }
+</style>
 </head>
 <body>
 <!-- The same header as every other page: branch pills, the five-tab section switch, Home at the top left.
@@ -932,7 +964,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
 <div class="bar" id="disc-sub"><span class="dseg" id="switch" role="group" aria-label="Discoveries pages">
   <a href="across.html" class="site-tab">Across the ocean</a>
   <a href="discoveries.html?view=stories" data-view="stories" class="site-tab">Bookshelf</a>
-  <a href="discoveries.html?view=numbers" data-view="numbers" class="site-tab">Numbers</a>
+  <a href="discoveries.html?view=numbers" data-view="numbers" class="site-tab">Graphs and charts</a>
   <a href="discoveries.html?view=subway" data-view="subway" class="site-tab">Subway map</a>
   <a href="cards.html" class="site-tab">Trading cards</a>
 </span></div>
@@ -961,9 +993,9 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
         <text x="208" y="70" font-family="Playfair Display, Georgia, serif" font-weight="700" font-size="40" fill="#2a1a2c">No. 1</text>
       </svg>
       <span class="eyebrow">Family records</span>
-      <h2>By the numbers</h2>
+      <h2>Graphs and charts</h2>
       <p>Charts to play with: who was alive in any year, what they were doing at your age, the four branches as trading cards, names, birthdays and countries.</p>
-      <span class="go">Open By the numbers &rarr;</span>
+      <span class="go">Open Graphs and charts &rarr;</span>
     </a>
     <a class="card" href="discoveries.html?view=stories" data-view="stories">
       <svg viewBox="0 0 300 110" aria-hidden="true">
@@ -1060,7 +1092,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
 </main>
 
 <main id="view-numbers" hidden>
-  <h1 class="sronly">By the numbers</h1>
+  <h1 class="sronly">Graphs and charts</h1>
   <div class="chooserrow"><button type="button" class="charrow" id="num-prev" aria-label="Previous chart">&lsaquo;</button><div class="chooser" id="num-chooser" role="group" aria-label="Choose a chart"></div><button type="button" class="charrow" id="num-next" aria-label="Next chart">&rsaquo;</button></div>
   <div id="num-body"></div>
   <div class="foot">
@@ -2268,14 +2300,16 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   }
   function drawAgeChart() {
     var svg = document.getElementById('age-chart'); if (!svg) return;
-    var W = 1000, H = 150, base = H - 24, per = {}, h = '', mx = {};
+    // Drawn at the chart's real width, so its labels are real 15 px text and phones get a tall chart (06 N-2, N-3, 13 Dec 2026)
+    var phone = window.innerWidth <= 640, W = Math.round(svg.getBoundingClientRect().width) || 1000, H = phone ? 220 : 150, base = H - 28, per = {}, h = '', mx = {};
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); ageS.W = W;
     ageS.E.forEach(function (e) { mx[e.a] = (mx[e.a] || 0) + 1; });
-    var r = Math.min(5, (base - 4) / (Math.max.apply(null, Object.keys(mx).map(function (k) { return mx[k]; }).concat([1])) * 2.15));
+    var r = Math.min(phone ? 6 : 5, Math.max(1.6, (W - 20) / 100 * 0.55), (base - 4) / (Math.max.apply(null, Object.keys(mx).map(function (k) { return mx[k]; }).concat([1])) * 2.15));
     var order = SEL(); ageS.E.slice().sort(function (a, b) { return order.indexOf(a.p.br) - order.indexOf(b.p.br); }).forEach(function (e) {
       if (e.a > 100) return; var n = per[e.a] = (per[e.a] || 0) + 1, cy = base - (n - 0.5) * (r * 2.15);
       h += '<circle cx="' + (e.a / 100 * (W - 20) + 10).toFixed(1) + '" cy="' + Math.max(r, cy).toFixed(1) + '" r="' + r + '" fill="' + col(e.p.br) + '" opacity=".85"/>';
     });
-    var ticks = ''; for (var t = 0; t <= 100; t += 10) { var x = t / 100 * (W - 20) + 10; ticks += '<line x1="' + x + '" x2="' + x + '" y1="4" y2="' + base + '" stroke="#EEE9DF"/><text x="' + x + '" y="' + (H - 6) + '" text-anchor="middle" font-size="13" fill="#4a4250" font-family="Inter,sans-serif">' + t + '</text>'; }
+    var ticks = ''; for (var t = 0; t <= 100; t += (W < 700 ? 20 : 10)) { var x = t / 100 * (W - 20) + 10; ticks += '<line x1="' + x + '" x2="' + x + '" y1="4" y2="' + base + '" stroke="#EEE9DF"/><text x="' + x + '" y="' + (H - 7) + '" text-anchor="' + (t === 0 ? 'start' : t === 100 ? 'end' : 'middle') + '" font-size="15" fill="#4a4250" font-family="Inter,sans-serif">' + t + '</text>'; }
     svg.innerHTML = ticks + h + '<rect id="age-cur" y="0" width="12" height="' + base + '" rx="6" fill="#2a1a2c" opacity=".14"/>';
   }
   function setAge(a, fromSlider) {
@@ -2289,7 +2323,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       rows = near === null ? '' : '<div class="row"><span class="nm">The nearest age with something on record is <button type="button" class="linkbtn" data-age-go="' + near + '">' + near + '</button>.</span></div>';
     }
     document.getElementById('age-rows').innerHTML = rows; document.getElementById('age-rows').hidden = !rows;
-    var cur = document.getElementById('age-cur'); if (cur) cur.setAttribute('x', (a / 100 * 980 + 10 - 6).toFixed(1));
+    var cur = document.getElementById('age-cur'); if (cur) cur.setAttribute('x', (a / 100 * ((ageS.W || 1000) - 20) + 10 - 6).toFixed(1));
     if (!fromSlider) document.getElementById('age-range').value = a;
     var inp = document.getElementById('age-in'); if (inp && document.activeElement !== inp) inp.value = a;
   }
@@ -2298,7 +2332,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     drawAgeChart(); setAge(ageS.a);
     rg.addEventListener('input', function () { setAge(rg.value, true); });
     var inp = document.getElementById('age-in'); inp.addEventListener('input', function () { if (inp.value !== '') setAge(inp.value); });
-    var svg = document.getElementById('age-chart'), drag = function (e) { var b = svg.getBoundingClientRect(); setAge(((e.clientX - b.left) / b.width * 1000 - 10) / 980 * 100); };
+    var svg = document.getElementById('age-chart'), drag = function (e) { var b = svg.getBoundingClientRect(); var W = ageS.W || 1000; setAge(((e.clientX - b.left) / b.width * W - 10) / (W - 20) * 100); };
     svg.addEventListener('pointerdown', function (e) { svg.setPointerCapture(e.pointerId); drag(e); svg.onpointermove = drag; });
     svg.addEventListener('pointerup', function () { svg.onpointermove = null; }); svg.addEventListener('pointercancel', function () { svg.onpointermove = null; });
   }
@@ -2327,7 +2361,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     var h = '<section class="rec"><h2>Branch trading cards</h2><p class="how">' + (shown.length > 1 ? 'Each side of the family is a card. Tap a category and the card that wins it lifts.' : 'Switch on another branch at the top to play this card against it.') + '</p>';
     h += '<div class="tcards">' + shown.map(function (b) {
       var P = PEOPLE.filter(function (p) { return p.br === b[0]; });
-      return '<div class="tcard' + (win[b[0]] ? ' won' : '') + (cat && shown.length > 1 && !win[b[0]] ? ' lost' : '') + '" style="--c:' + col(b[0]) + '"><div class="tc-top"><span>' + b[1] + '</span><small>' + P.length + ' ancestors</small>' + (win[b[0]] ? '<em>Wins</em>' : '') + '</div>' +
+      return '<div class="tcard' + (win[b[0]] ? ' won' : '') + (cat && shown.length > 1 && !win[b[0]] ? ' lost' : '') + '" style="--c:' + col(b[0]) + '"><div class="tc-top" style="color:' + inkOn(col(b[0])) + '"><span>' + b[1] + '</span><small>' + P.length + ' ancestors</small>' + (win[b[0]] ? '<em>Wins</em>' : '') + '</div>' +
         CARDCATS.map(function (c, k) { var v = vals[b[0]][k]; return '<button type="button" class="tc-row' + (cat === c ? ' on' : '') + '" data-card="' + c[0] + '"><span>' + c[1] + '</span><b>' + (v ? esc(v[1]) : '&ndash;') + '</b></button>'; }).join('') + '</div>';
     }).join('') + '</div>';
     if (cat && shown.length > 1) {
@@ -2344,27 +2378,35 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   function milesSection() {
     var M = (window.DISCOVERY_MOVES || []).filter(function (m) { return has(m[0]); });
     if (M.length < 3) return '';
-    mil.M = M; mil.y0 = Math.floor(M[0][1] / 10) * 10; mil.y1 = Math.max(2000, M[M.length - 1][1]);
+    mil.M = M; mil.y0 = Math.floor(M[0][1] / 10) * 10; mil.y1 = Math.max(mil.y0 + 10, M[M.length - 1][1]);   // ends at the last move, not at 2000 (06 N-5)
     if (mil.y === null || mil.branch !== state.branch) mil.y = mil.y1; mil.branch = state.branch;
     mil.max = 0; SEL().forEach(function (b) { var t = 0; M.forEach(function (m) { if (m[0] === b) t += m[2]; }); mil.max = Math.max(mil.max, t); });
     return '<section class="rec"><h2>Miles travelled</h2><p class="how">Every move on the StoryMap, added up as the years go by: across the ocean, out to the prairie, into the cities. Measured as the crow flies, so the real journeys were longer.</p>' +
       '<div class="panel"><div class="alive-top"><span class="big" id="mi-n">0</span><span class="lab">miles travelled by <b id="mi-y"></b><br><span id="mi-c"></span></span></div>' +
       '<p class="alive-who" id="mi-who"></p><svg id="mi-chart" viewBox="0 0 1000 230" role="img" aria-label="Miles travelled by each branch over the years"></svg>' +
       '<div class="alive-ctl"><button type="button" class="btn" id="mi-play" aria-pressed="false">Play</button><input type="range" id="mi-range" min="' + mil.y0 + '" max="' + mil.y1 + '" step="1" value="' + mil.y + '" aria-label="Year"></div>' +
-      '<div class="legend mi-key">' + SEL().map(function (b) { var t = 0; M.forEach(function (m) { if (m[0] === b) t += m[2]; }); return '<span><i style="background:' + col(b) + '"></i>' + BRNAME[b] + ' <b>' + t.toLocaleString('en-US') + '</b></span>'; }).join('') + '</div></div></section>';
+      '<div class="legend mi-key">' + SEL().map(function (b) { var t = 0; M.forEach(function (m) { if (m[0] === b) t += m[2]; }); return '<span><i style="background:' + col(b) + '"></i>' + BRNAME[b] + ' <b>' + t.toLocaleString('en-US') + '</b></span>'; }).join('') + '</div>' +
+      // Every move as a table too (06 N-8; Bible ch 07 F6): the chart's list twin
+      '<details class="mi-list"><summary>See every move (' + M.length + ')</summary><div class="mi-tw"><table><thead><tr><th scope="col">Year</th><th scope="col">Who</th><th scope="col">From</th><th scope="col">To</th><th scope="col" class="n">Miles</th></tr></thead><tbody>' +
+      M.map(function (m) { return '<tr><td>' + m[1] + '</td><td><i style="background:' + col(m[0]) + '"></i>' + esc(m[5]) + '</td><td>' + esc(m[3]) + '</td><td>' + esc(m[4]) + '</td><td class="n">' + m[2].toLocaleString('en-US') + '</td></tr>'; }).join('') +
+      '</tbody></table></div></details></div></section>';
   }
-  function miX(y) { return (y - mil.y0) / (mil.y1 - mil.y0) * 980 + 10; }
-  function miY(v) { return 200 - v / (mil.max || 1) * 186; }
+  function miX(y) { return (y - mil.y0) / (mil.y1 - mil.y0) * ((mil.W || 1000) - 40) + 20; }
+  function miY(v) { var base = mil.base || 200; return base - v / (mil.max || 1) * (base - 14); }
   function drawMiles() {
     var svg = document.getElementById('mi-chart'); if (!svg) return;
-    var h = ''; for (var c = Math.ceil(mil.y0 / 50) * 50; c <= mil.y1; c += 50) h += '<line x1="' + miX(c) + '" x2="' + miX(c) + '" y1="8" y2="200" stroke="#EEE9DF"/><text x="' + miX(c) + '" y="222" text-anchor="middle" font-size="13" fill="#4a4250" font-family="Inter,sans-serif">' + c + '</text>';
+    // Drawn at the chart's real width, tall on phones, so it is the hero and its labels are real 15 px text (06 N-2, N-3)
+    var phone = window.innerWidth <= 640; mil.W = Math.round(svg.getBoundingClientRect().width) || 1000; mil.H = phone ? 280 : 230; mil.base = mil.H - 30;
+    svg.setAttribute('viewBox', '0 0 ' + mil.W + ' ' + mil.H);
+    var every = mil.W < 700 && mil.y1 - mil.y0 > 250 ? 100 : 50;
+    var h = ''; for (var c = Math.ceil(mil.y0 / every) * every; c <= mil.y1; c += every) { var tx = miX(c); h += '<line x1="' + tx + '" x2="' + tx + '" y1="8" y2="' + mil.base + '" stroke="#EEE9DF"/><text x="' + tx + '" y="' + (mil.H - 8) + '" text-anchor="' + (tx > mil.W - 24 ? 'end' : tx < 24 ? 'start' : 'middle') + '" font-size="15" fill="#4a4250" font-family="Inter,sans-serif">' + c + '</text>'; }
     SEL().forEach(function (b) {
       var t = 0, d = 'M' + miX(mil.y0) + ' ' + miY(0);
       mil.M.forEach(function (m) { if (m[0] !== b) return; d += 'L' + miX(m[1]).toFixed(1) + ' ' + miY(t).toFixed(1); t += m[2]; d += 'L' + miX(m[1]).toFixed(1) + ' ' + miY(t).toFixed(1); });
       d += 'L' + miX(mil.y1) + ' ' + miY(t).toFixed(1);
       h += '<path d="' + d + '" fill="none" stroke="' + col(b) + '" stroke-width="3.5" stroke-linejoin="round"/>';
     });
-    svg.innerHTML = h + '<rect id="mi-mask" x="0" y="0" width="1000" height="202" fill="#fff" opacity=".78"/><line id="mi-cur" y1="0" y2="200" stroke="#2a1a2c" stroke-width="3"/>';
+    svg.innerHTML = h + '<rect id="mi-mask" x="0" y="0" width="' + mil.W + '" height="' + (mil.base + 2) + '" fill="#fff" opacity=".78"/><line id="mi-cur" y1="0" y2="' + mil.base + '" stroke="#2a1a2c" stroke-width="3"/>';
   }
   function setMiles(y, fromSlider) {
     y = Math.max(mil.y0, Math.min(mil.y1, Math.round(y))); mil.y = y;
@@ -2375,7 +2417,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     var last = done[done.length - 1], big = done.slice().sort(function (a, b) { return b[2] - a[2]; })[0];
     document.getElementById('mi-who').innerHTML = last ? 'Latest: ' + esc(last[5]) + ', ' + esc(last[3]) + ' to ' + esc(last[4]) + ' (' + last[1] + ', ' + last[2].toLocaleString('en-US') + ' miles).' + (big && big !== last ? ' Longest so far: ' + esc(big[5]) + ', ' + big[2].toLocaleString('en-US') + ' miles.' : '') : 'Nobody has moved yet.';
     var X = miX(y), cur = document.getElementById('mi-cur'), mask = document.getElementById('mi-mask');
-    if (cur) { cur.setAttribute('x1', X); cur.setAttribute('x2', X); mask.setAttribute('x', X + 2); mask.setAttribute('width', Math.max(0, 1000 - X)); }
+    if (cur) { cur.setAttribute('x1', X); cur.setAttribute('x2', X); mask.setAttribute('x', X + 2); mask.setAttribute('width', Math.max(0, (mil.W || 1000) - X)); }
     if (!fromSlider) document.getElementById('mi-range').value = y;
   }
   function milesTick(now) {
@@ -2395,7 +2437,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     drawMiles(); setMiles(mil.y);
     r.addEventListener('input', function () { toggleMiles(false); setMiles(+r.value, true); });
     document.getElementById('mi-play').addEventListener('click', function () { toggleMiles(); });
-    var svg = document.getElementById('mi-chart'), drag = function (e) { var b = svg.getBoundingClientRect(); toggleMiles(false); setMiles(mil.y0 + ((e.clientX - b.left) / b.width * 1000 - 10) / 980 * (mil.y1 - mil.y0)); };
+    var svg = document.getElementById('mi-chart'), drag = function (e) { var b = svg.getBoundingClientRect(); toggleMiles(false); var W = mil.W || 1000; setMiles(mil.y0 + ((e.clientX - b.left) / b.width * W - 20) / (W - 40) * (mil.y1 - mil.y0)); };
     svg.addEventListener('pointerdown', function (e) { svg.setPointerCapture(e.pointerId); drag(e); svg.onpointermove = drag; });
     svg.addEventListener('pointerup', function () { svg.onpointermove = null; }); svg.addEventListener('pointercancel', function () { svg.onpointermove = null; });
   }
@@ -2421,11 +2463,11 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       paths += '<path d="' + curve(hi, false) + curve(lo, true) + 'Z" fill="' + RIVERC[ni % 8] + '" opacity="' + (pick && pick !== n ? '.15' : '.85') + '" data-river="' + esc(n) + '" style="cursor:pointer"><title>' + esc(n) + '</title></path>';
       acc = hi;
     });
-    var ticks = bins.map(function (b, i) { return '<text x="' + X(i) + '" y="252" text-anchor="' + (i === 0 ? 'start' : i === bins.length - 1 ? 'end' : 'middle') + '" font-size="13" fill="#4a4250" font-family="Inter,sans-serif">' + b + 's</text>'; }).join('');
+    var ticks = '<div class="river-ticks" aria-hidden="true">' + bins.map(function (b, i) { return '<span class="' + (i === 0 ? 'first' : i === bins.length - 1 ? 'last' : (bins.length > 6 && i % 2 ? 'odd' : '')) + '" style="left:' + (X(i) / 10).toFixed(2) + '%">' + b + 's</span>'; }).join('') + '</div>';
     var list = pick ? W.filter(function (p) { return p.f === pick; }).sort(function (a, b) { return a.b.y - b.b.y; }) : [];
     return '<section class="rec"><h2>Name river</h2><p class="how">The ' + top.length + ' first names used most' + selIn() + ', flowing through time. Each band is as wide as the number of ancestors born with that name. Tap a name to follow it.</p><div class="panel">' +
       '<div class="river-key">' + top.map(function (n, ni) { return '<button type="button" class="chip' + (pick === n ? ' on' : '') + '" data-river="' + esc(n) + '"><i style="background:' + RIVERC[ni % 8] + '"></i>' + esc(n) + ' <b>' + cnt[n] + '</b></button>'; }).join('') + '</div>' +
-      '<svg viewBox="0 0 1000 260" class="river" role="img" aria-label="First names over time">' + paths + ticks + '</svg>' +
+      '<svg viewBox="0 0 1000 240" preserveAspectRatio="none" class="river" role="img" aria-label="First names over time">' + paths + '</svg>' + ticks +
       (list.length ? '<p class="next">' + esc(pick) + ' &middot; ' + list.length + ' ancestors</p><div class="rows">' + list.map(function (p) { return '<div class="row" style="--c:' + col(p.br) + '"><i></i><span class="nm">' + link(p) + '<small>Born ' + esc(p.b.t) + '</small></span></div>'; }).join('') + '</div>' : '') + '</div></section>';
   }
 
@@ -2599,10 +2641,14 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   /* Short names for the key; the Wheel's full name stays in the tooltip. */
   var CSHORT = { 'Czech Republic/Bohemia/Moravia': 'Czech lands' };
   function cname(n) { return CSHORT[n] || n; }
+  // Dark lettering on a light colour, where white would fall below 4.5:1 (06 N-7)
+  function inkOn(hex) { hex = String(hex || '#000'); var v0 = /^var\((--[^)]+)\)$/.exec(hex); if (v0) hex = getComputedStyle(document.documentElement).getPropertyValue(v0[1]).trim() || '#000';
+    var h = hex.replace('#', ''), L = [0, 2, 4].map(function (i) { var v = parseInt(h.substr(i, 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 1.05 / (0.2126 * L[0] + 0.7152 * L[1] + 0.0722 * L[2] + 0.05) < 4.5 ? '#1E2421' : '#fff'; }
   function oneCountryBar(P, colours, withText) {
     var c = countryCounts(P), L = Object.keys(c).sort(function (a, b) { return c[b] - c[a] || a.localeCompare(b); }), tot = L.reduce(function (t, n) { return t + c[n]; }, 0);
     if (!tot) return '<div class="empty">No countries recorded yet.</div>';
-    return '<div class="seg">' + L.map(function (n) { var pc = c[n] / tot * 100; return '<b data-w="' + pc.toFixed(2) + '%" style="background:' + colours[n] + '" title="' + esc(n + ': ' + c[n] + ' (' + Math.round(pc) + '%)') + '">' + (withText && pc >= 9 ? '<em>' + Math.round(pc) + '%</em>' : '') + '</b>'; }).join('') + '</div>';
+    return '<div class="seg">' + L.map(function (n) { var pc = c[n] / tot * 100; return '<b data-w="' + pc.toFixed(2) + '%" style="background:' + colours[n] + '" title="' + esc(n + ': ' + c[n] + ' (' + Math.round(pc) + '%)') + '">' + (withText && pc >= (window.innerWidth <= 400 ? 16 : 10) ? '<em style="color:' + inkOn(colours[n]) + '">' + Math.round(pc) + '%</em>' : '') + '</b>'; }).join('') + '</div>';
   }
   function countryBar(P) {
     var colours = countryColours(), c = countryCounts(P), L = Object.keys(c).sort(function (a, b) { return c[b] - c[a] || a.localeCompare(b); }), tot = L.reduce(function (t, n) { return t + c[n]; }, 0), none = P.length - tot, sel = SEL();
@@ -2623,15 +2669,19 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   function renderFact() {   // the fun-fact card on the Discoveries front page
     if (state.factFor !== state.branch || !factList.length) { factList = (function (all) { return shuffled(all.filter(function (f) { return !f.fin; })).concat(all.filter(function (f) { return f.fin; })); })(facts(pick()));   /* the 3, 2, 1, 0 ending stays last (Numbers audit, 7 Dec 2026) */ state.fact = 0; state.factFor = state.branch; } showFact();   // one shuffle per open (and per branch), so coming back to this page mid-visit never repeats a fact
   }
+  // Age and Miles are drawn at their real width, so they are drawn again when the window changes size
+  var numResize = null; window.addEventListener('resize', function () { clearTimeout(numResize); numResize = setTimeout(function () {
+    if (document.getElementById('age-chart') && ageS.E) { drawAgeChart(); setAge(ageS.a); }
+    if (document.getElementById('mi-chart') && mil.M) { drawMiles(); setMiles(mil.y); } }, 150); });
   function renderNumbers() {
     var P = pick();
     showChart(false);
     var noB = P.length - P.filter(function (p) { return p.b; }).length;
-    document.getElementById('num-missing').innerHTML = '<b>What is not counted.</b> Living people are left out, and ' + noB + ' of these ' + P.length + ' ancestors have no birth year yet, so they cannot appear in charts that need one.';
+    document.getElementById('num-missing').innerHTML = '<b>What is not counted.</b> Living people are left out' + (noB ? ', and ' + noB + ' of these ' + P.length + ' ancestors have no birth year yet, so they cannot appear in charts that need one.' : '.');   // no '0 of these' (06 N-11)
   }
 
   /* ---- pills, views, history ---- */
-  var VIEWS = { numbers: ['By the numbers', renderNumbers], stories: ['Bookshelf', renderStories], crossings: ['Crossings', renderCrossings], subway: ['Subway map', renderSubway] };
+  var VIEWS = { numbers: ['Graphs and charts', renderNumbers], stories: ['Bookshelf', renderStories], crossings: ['Crossings', renderCrossings], subway: ['Subway map', renderSubway] };
   // LIVE-HIDE: pages still being tried out on staging are left off the live copy at fourfrogs.family (owner, 3 December 2026).
   // Remove a page's name from this list when it is ready to show there. Any other address (a local test copy) shows everything. Since 5 Dec 2026 there is no separate staging site.
   (function () {
