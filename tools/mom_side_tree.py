@@ -101,7 +101,11 @@ def main():
             add = PERSON_ADD.get(p.get('pid'))
             if add:
                 for k, v in add.items():
-                    p[k] = (v + p.get(k, [])) if isinstance(v, list) else v
+                    if isinstance(v, list):   # wheel.html may already carry it (added there 13 Dec 2026)
+                        have = {x.get('url') for x in p.get(k, [])}
+                        p[k] = [x for x in v if x.get('url') not in have] + p.get(k, [])
+                    else:
+                        p[k] = v
         return keep
 
     s = sub_json(s, 'ANCESTORS', people)

@@ -21,7 +21,8 @@
   <link rel="stylesheet" href="fonts/fonts.css" />
 
   <!-- Tailwind (compiled, self-hosted) -->
-  <script src="pictures-web.js?v=6b0915ec"></script><script src="pictures.js?v=025cdd3f"></script>
+  <script src="/assets/engine/v1.1.0/branch-share.js" data-branches="georgeson:Georgeson,rosenow:Rosenow,hiam:Hiam,berg:Berg"></script>
+<script src="pictures-web.js?v=6b0915ec"></script><script src="pictures.js?v=025cdd3f"></script>
 <link rel="stylesheet" href="vendor/tailwind-storymap.css" />
   
 
@@ -347,7 +348,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
 <style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
 <link rel="stylesheet" href="brand.css?v=20261212fam2" />
 <script src="brand.js?v=20261212fam2" defer></script>
-<script src="/assets/engine/v1.0.0/ff-footer.js" data-variant="archive" defer></script>
+<script src="/assets/engine/v1.1.0/ff-footer.js" data-variant="archive" defer></script>
 <style id="pills-1024-css">
   /* 900-1199 px: pills on the second row, level with the Calendar's (owner, 3 Dec 2026) */
   @media (min-width:900px) and (max-width:1151px) {
@@ -2283,7 +2284,7 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
       const all = document.getElementById('all-branches-tab');
       if (!all) return;
       all.classList.remove('hidden');
-      all.title = state.view === 'timeline' ? 'Show all four branches on the Timeline' : 'Show all four branches on one map';
+      all.title = (state.view === 'timeline' ? 'Show all four branches on the Timeline' : 'Show all four branches on one map').replace('all four', (window.FFShare && FFShare.on) ? 'all the shared' : 'all four');
       const on = state.view === 'timeline' ? state.tlBranches.size === Object.keys(BRANCH_META).length : (!!state.overview && ovIsAll());
       all.style.backgroundColor = on ? '#351f38' : '#FFFFFF';   // brand purple, like every page
       all.style.borderColor = on ? '#351f38' : '#e4dccf';
@@ -3890,7 +3891,7 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
       const short = (b) => BRANCH_META[b].name.split(' ')[0];
       const meta = BRANCH_META[state.branch];
       document.getElementById('tl-eyebrow').textContent = many
-        ? (branches.length === Object.keys(BRANCH_META).length ? 'All four branches' : `${branches.length} branches together`)
+        ? (branches.length === Object.keys(BRANCH_META).length && !(window.FFShare && FFShare.on) ? 'All four branches' : `${branches.length} branches together`)
         : `${meta.name} • ${meta.years}`;
       document.getElementById('tl-heading').textContent = many
         ? `${branches.map(short).join(' + ')} Timeline`
@@ -4568,14 +4569,14 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
     setCompactMapLock(true);
 
     // Deep links: ?branch=hiam&view=timeline so a cousin can be sent straight to their own line.
-    const SHAREABLE_BRANCHES = ['berg', 'georgeson', 'rosenow', 'hiam'];
+    const SHAREABLE_BRANCHES = ['berg', 'georgeson', 'rosenow', 'hiam'].filter((b) => !window.FFShare || FFShare.has(b));
     const urlParams = new URLSearchParams(window.location.search);
     let saved = null;
     try { saved = JSON.parse(sessionStorage.getItem('familySiteStoryMap') || 'null'); } catch (e) { saved = null; }
     const urlBranches = (urlParams.get('branches') || '').split(',').filter((b) => SHAREABLE_BRANCHES.includes(b));
     const urlBranch = SHAREABLE_BRANCHES.includes(urlParams.get('branch')) ? urlParams.get('branch') : (urlBranches.length >= 2 ? urlBranches[0] : null);
     if (urlBranch || !saved || !SHAREABLE_BRANCHES.includes(saved.branch)) saved = null;   // a branch in the link wins
-    const startBranch = urlBranch || (saved ? saved.branch : 'georgeson');
+    const startBranch = urlBranch || (saved ? saved.branch : (window.FFShare && FFShare.on ? FFShare.keys[0] : 'georgeson'));
     state.branchExplicit = Boolean(urlBranch) || Boolean(saved && saved.explicit);
     function saveSession() {
       try {
@@ -5081,9 +5082,9 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
         ${every ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><span style="font:500 12px Inter,system-ui,sans-serif;color:#4a4250">Zoom to</span>${chip('midwest', 'Midwest')}${chip('europe', 'Europe')}${chip('all', 'Whole map')}</div>` : ''}
         <div class="bg-parchmentDark/70 border border-hairline rounded-xl p-4">
           <div style="font:600 11px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#4a4250">${OV.min}–${OV.max}</div>
-          <h2 style="margin:4px 0 8px;font:700 24px/1.2 'Playfair Display',Georgia,serif;color:#2a1a2c;display:flex;align-items:center;gap:8px">${all ? 'All four branches' : (lk.length ? lk.map(ovLineLabel).join(' + ') : ovList().map(ovName).join(' + '))} <button type="button" id="ov-info" aria-label="More about these journeys" aria-expanded="false" title="${escAttr(note)}" style="width:20px;height:20px;flex:none;border:1px solid #B9B2A3;border-radius:999px;background:transparent;color:#4a4250;font:italic 600 12px Georgia,serif;line-height:1;cursor:pointer;padding:0">i</button></h2>
-          <p style="margin:0;font:400 14.5px/1.6 Inter,system-ui,sans-serif;color:#2a1a2c">${all ? OV_LINE : (lk.length ? (lk.length === 1 ? 'The journeys of this family line, oldest first.' : 'The journeys of these family lines, oldest first.') : 'The ocean crossings in these branches, oldest first. Switch all four branches on for the whole story.')}</p>
-          <p id="ov-info-text" hidden style="margin:8px 0 0;font:400 12.5px/1.5 Inter,system-ui,sans-serif;color:#4a4250">${all ? `<span style="display:block;margin:0 0 8px;font-size:14.5px;line-height:1.6;color:#2a1a2c">${OV_SUMMARY}</span>` : ''}${note}</p>
+          <h2 style="margin:4px 0 8px;font:700 24px/1.2 'Playfair Display',Georgia,serif;color:#2a1a2c;display:flex;align-items:center;gap:8px">${all && !(window.FFShare && FFShare.on) ? 'All four branches' : (lk.length ? lk.map(ovLineLabel).join(' + ') : ovList().map(ovName).join(' + '))} <button type="button" id="ov-info" aria-label="More about these journeys" aria-expanded="false" title="${escAttr(note)}" style="width:20px;height:20px;flex:none;border:1px solid #B9B2A3;border-radius:999px;background:transparent;color:#4a4250;font:italic 600 12px Georgia,serif;line-height:1;cursor:pointer;padding:0">i</button></h2>
+          <p style="margin:0;font:400 14.5px/1.6 Inter,system-ui,sans-serif;color:#2a1a2c">${all && !(window.FFShare && FFShare.on) ? OV_LINE : (lk.length ? (lk.length === 1 ? 'The journeys of this family line, oldest first.' : 'The journeys of these family lines, oldest first.') : 'The ocean crossings in these branches, oldest first.' + ((window.FFShare && FFShare.on) ? '' : ' Switch all four branches on for the whole story.'))}</p>
+          <p id="ov-info-text" hidden style="margin:8px 0 0;font:400 12.5px/1.5 Inter,system-ui,sans-serif;color:#4a4250">${all && !(window.FFShare && FFShare.on) ? `<span style="display:block;margin:0 0 8px;font-size:14.5px;line-height:1.6;color:#2a1a2c">${OV_SUMMARY}</span>` : ''}${note}</p>
           ${every ? `<div id="ov-count" style="margin-top:10px;font:600 12.5px Inter,system-ui,sans-serif;color:#2a1a2c"></div>` : ''}
         </div>
         ${rows ? `<div style="padding:4px 2px 0;font:600 11px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#4a4250">${waves.length === 1 ? 'One wave' : waves.length + ' waves'}, oldest first &middot; tap one to see it</div>${rows}
@@ -5240,6 +5241,17 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
       if ((new URLSearchParams(location.search).get('branch') || '').toLowerCase() === 'all') setTimeout(() => { if (state.view === 'storymap') ovEnter(new URLSearchParams(location.search).get('show')); }, 900);
     } catch (e) {}
   </script>
+<script id="branch-share-storymap">
+/* Share just these branches (branch-share.js): the Map of moves and Timeline keep only the shared branches. */
+(function () {
+  if (!window.FFShare || !FFShare.on) return;
+  FFShare.drop(BRANCH_META);
+  FFShare.only(ALL_MIGRATIONS, (m) => m.branch);
+  FFShare.only(FAMILY_LORE);
+  FFShare.only(OV_WAVES);
+  FFShare.drop(OV_TRUNK);
+})();
+</script>
 <script id="viewer-taps-js">
 /* A tap near the sides of a picture is Previous / Next, never zoom (tools/viewer_taps.py). */
 (function () {
