@@ -280,6 +280,17 @@ if not IS_EXAMPLE:
     wr('papers-data.js', js)
     print('clippings:', len(out), 'years', [o['y'] for o in out])
 
+# ---------- 4b: plain labels under Finds (Council review 13 Dec 2026, via the coordinator): the page is called Finds
+# wherever the menu says Finds, and the charts card no longer says "Family records" (the Records view is for census
+# pages and other documents). Browsing needs no person picked first.
+d = rd(D)
+d2 = d.replace('<span class="eyebrow">Family records</span>', '<span class="eyebrow">Family statistics</span>')
+d2 = d2.replace(': Family Discoveries\' : \'Family Discoveries\'', ': Finds\' : \'Finds\'')
+d2 = re.sub(r'(<title>|<meta property="og:title" content=")(?:Family Discoveries|Discoveries)', r'\1Finds', d2)
+d2 = d2.replace('<h1 class="sronly">Discoveries</h1>', '<h1 class="sronly">Finds</h1>')
+if d2 != d:
+    wr(D, d2)
+
 # ---------- 6: Big journeys on the Map of moves ----------
 d = rd(D)
 mig = re.search(r'<main id="view-migrations"[^>]*>(.*?)</main>', d, re.S)
