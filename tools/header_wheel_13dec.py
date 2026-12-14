@@ -16,6 +16,11 @@ What it does:
 """
 import pathlib, re, sys
 
+# Version tags: pages carry each local file's fingerprint (tools/version_tags.py), so this tool and that one agree.
+import importlib.util as _ilu, os as _os
+_vts = _ilu.spec_from_file_location('ff_version_tags', _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'version_tags.py'))
+_vtm = _ilu.module_from_spec(_vts); _vts.loader.exec_module(_vtm); stamp = _vtm.stamp
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TAG = "20261214y"
 CHECK = "--check" in sys.argv
@@ -447,11 +452,10 @@ block(ROOT / "brand.js", JS_BLOCK, "/* HDR-13DEC", "/* /HDR-13DEC */")
 for page in sorted(ROOT.glob("*.html")):
     wheel_page(page)
     s = page.read_text(encoding="utf-8")
-    t = re.sub(r'(href="brand\.css\?v=)[A-Za-z0-9]+', r"\g<1>" + TAG, s)
-    t = re.sub(r'(src="brand\.js\?v=)[A-Za-z0-9]+', r"\g<1>" + TAG, t)
+    t = stamp(s, str(ROOT))   # brand.css / brand.js carry their fingerprints (tools/version_tags.py), not a hand-set tag
     if t != s:
         if CHECK:
-            problems.append(f"{page.name}: brand tag not {TAG}")
+            problems.append(f"{page.name}: version tags out of date")
         else:
             page.write_text(t, encoding="utf-8")
 

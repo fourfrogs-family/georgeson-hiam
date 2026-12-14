@@ -21,6 +21,11 @@ What it does (idempotent; a second run changes nothing):
 """
 import json, os, re, sys, html as H
 
+# Version tags: pages carry each local file's fingerprint (tools/version_tags.py), so this tool and that one agree.
+import importlib.util as _ilu, os as _os
+_vts = _ilu.spec_from_file_location('ff_version_tags', _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'version_tags.py'))
+_vtm = _ilu.module_from_spec(_vts); _vts.loader.exec_module(_vtm); stamp = _vtm.stamp
+
 ROOT = os.getcwd()
 CHECK = '--check' in sys.argv
 SRC_REPO = None
@@ -36,6 +41,7 @@ def rd(p):
 
 
 def wr(p, t):
+    if p.endswith('.html'): t = stamp(t, ROOT)
     full = os.path.join(ROOT, p)
     old = open(full, encoding='utf-8').read() if os.path.exists(full) else None
     if old == t:
