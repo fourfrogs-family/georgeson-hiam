@@ -17,7 +17,7 @@ What it does:
 import pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-TAG = "20261214x"
+TAG = "20261214y"
 CHECK = "--check" in sys.argv
 problems = []
 
@@ -283,6 +283,9 @@ html body #wh-bar :is(#wh-lens-row, #wh-country-row.is-shown, .ff-keyrow) { heig
 html body #wh-bar .ff-keyrow:has(> #wh-lens-row[style*="none"]) { display: none !important; }
 html body #ff-branch-note { display: none; align-items: center; min-height: 46px; margin: 0; font: 400 14px/1.3 Inter, system-ui, sans-serif; color: #4a4250; }
 html body #wh-keys:has(#wh-lens-row[style*="none"]):not(:has(#wh-country-row.is-shown)) #ff-branch-note { display: flex; }
+html body #ff-branch-note { flex-wrap: wrap; gap: 4px 14px; }
+html body #ff-branch-note .ff-key-i { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+html body #ff-branch-note .ff-key-i i { width: 10px; height: 10px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px rgba(42,26,44,.25); }
 /* /HDR-13DEC */
 """
 
@@ -338,7 +341,14 @@ JS_BLOCK = r"""/* HDR-13DEC (Halley, 13 Dec 2026, pick A): a My account button i
     if (!keys) return false;
     if (!document.getElementById("ff-branch-note")) {
       var n = document.createElement("p"); n.id = "ff-branch-note";
-      n.textContent = "Each colour is a family branch. The branch names at the top are the key.";
+      // the colour key itself (the branch names that used to sit at the top are gone, Halley 14 Dec): one row, same height
+      var D = window.FF_LINES_DATA, B = D && D.branches ? D.branches.filter(function (b) { return b && b.name && b.color; }) : [];
+      var O = window.FFShare && FFShare.known && FFShare.known.length ? FFShare.known : [];   // the archive's own family order
+      B.sort(function (x, y) { var i = O.indexOf(x.key), j = O.indexOf(y.key); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
+      if (B.length) {
+        n.setAttribute("aria-label", "Colour key");
+        B.forEach(function (b) { var s = document.createElement("span"); s.className = "ff-key-i"; var d = document.createElement("i"); d.style.background = b.color; d.setAttribute("aria-hidden", "true"); s.appendChild(d); s.appendChild(document.createTextNode(b.name)); n.appendChild(s); });
+      } else n.textContent = "Each colour is a family branch.";
       keys.appendChild(n);
     }
     return true;
