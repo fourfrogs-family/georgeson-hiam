@@ -10,13 +10,13 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <script src="/assets/feedback/ff-feedback.js" defer></script>
-<title>Family Discoveries</title>
+<title>Finds</title>
 <meta name="robots" content="noindex" />
 <link rel="icon" href="favicon.ico" sizes="48x48" />
 <link rel="icon" href="favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Family Discoveries" />
+<meta property="og:title" content="Finds" />
 <meta property="og:description" content="An interactive family wheel and migration StoryMap for the Georgeson, Rosenow, Hiam and Berg families." />
 <meta property="og:url" content="https://fourfrogs.family/georgeson-hiam/discoveries.html" />
 <meta property="og:image" content="https://fourfrogs.family/georgeson-hiam/site-preview.png" />
@@ -1079,7 +1079,7 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
   </script>
   
 <main id="view-cards">
-  <h1 class="sronly">Discoveries</h1>
+  <h1 class="sronly">Finds</h1>
   <!-- Fun facts live here and on the home page only (owner's decision); the Numbers page is charts alone. -->
   <div class="factcard" id="num-fact" hidden></div>
   <div class="cards">
@@ -1106,7 +1106,7 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
         <rect x="156" y="52" width="34" height="50" rx="5" fill="#8C5A2B" opacity=".7"/>
         <text x="208" y="70" font-family="Playfair Display, Georgia, serif" font-weight="700" font-size="40" fill="#2a1a2c">No. 1</text>
       </svg>
-      <span class="eyebrow">Family records</span>
+      <span class="eyebrow">Family statistics</span>
       <h2>Graphs and charts</h2>
       <p>Charts to play with: who was alive in any year, what they were doing at your age, the four branches as trading cards, names, birthdays and countries.</p>
       <span class="go">Open Graphs and charts &rarr;</span>
@@ -3093,7 +3093,7 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
     Array.prototype.forEach.call(document.querySelectorAll('#switch .site-tab'), function (a) { var on = a.getAttribute('data-view') === state.view; a.classList.toggle('is-current', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     renderPills();
     if (!VIEWS[state.view]) renderFact();
-    document.title = inside ? VIEWS[state.view][0] + ': Family Discoveries' : 'Family Discoveries';
+    document.title = inside ? VIEWS[state.view][0] + ': Finds' : 'Finds';
     if (inside) {
       VIEWS[state.view][1]();
     }
