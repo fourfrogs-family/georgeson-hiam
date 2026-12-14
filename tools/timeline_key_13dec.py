@@ -41,7 +41,7 @@ NEW_CSS = """<style id="tl-key-css">/* TLKEY-13DEC: the Key button in the Timeli
 #tl-key-pop .sw-lore{background:#EEF5F3;border:1px solid #9CC1BA}
 #tl-key-pop .sw-doc{background:#fff;border:1px solid rgba(42,26,44,.5);border-left-width:4px}
 #tl-key-pop .sw-loc{width:auto;height:auto;font:600 12px Inter,system-ui,sans-serif;color:#2a1a2c;margin-top:1px}
-@media (max-width:700px){#tl-key-w{margin-left:8px}}
+@media (max-width:700px){#tl-key-w{margin-left:8px}#tl-key-pop{position:fixed;left:8px;right:8px;top:auto;bottom:64px;width:auto;max-width:none;max-height:65vh}}   /* a phone: a sheet above the site bar, never under it (06 L-tk-a); the script moves it to <body> there */
 </style>"""
 
 BUTTON = """
@@ -50,9 +50,9 @@ BUTTON = """
           <div id="tl-key-pop" role="dialog" aria-labelledby="tl-key-h" hidden>
             <h2><span id="tl-key-h">What the Timeline shows</span><button type="button" id="tl-key-close">Close</button></h2>
             <ul>
-              <li><span class="sw sw-dash" aria-hidden="true"></span><span><b>Dashed edge:</b> the move rests on a family tree or a best guess, not on a record.</span></li>
+              <li><span class="sw sw-dash" aria-hidden="true"></span><span><b>Dashed edge:</b> from a family tree.</span></li>
               <li><span class="sw sw-hist" aria-hidden="true"></span><span><b>Historical context:</b> what was happening in the world at the time.</span></li>
-              <li><span class="sw sw-lore" aria-hidden="true"></span><span><b>Family lore:</b> a story handed down in the family, not proven by a record.</span></li>
+              <li><span class="sw sw-lore" aria-hidden="true"></span><span><b>Family lore:</b> a story handed down in the family.</span></li>
               <li><span class="sw sw-doc" aria-hidden="true"></span><span><b>Photos &amp; documents:</b> a photo or record you can open.</span></li>
               <li><span class="sw sw-loc" aria-hidden="true">Map &rarr;</span><span><b>Locate on Map:</b> shows the place on the map.</span></li>
             </ul>
@@ -67,13 +67,14 @@ ANCHOR = """          <button type="button" data-layout="waterfall" class="tl-la
 
 SCRIPT = """<script id="tl-key-js">/* TLKEY-13DEC: open/close the Timeline key (Esc, Close, or a click outside) */
 (function(){var b=document.getElementById('tl-key-btn'),p=document.getElementById('tl-key-pop'),c=document.getElementById('tl-key-close');if(!b||!p)return;
-function fit(){p.style.left='';p.style.right='';p.style.width='';p.style.maxHeight='';var r=p.getBoundingClientRect(),z=r.width/p.offsetWidth||1;
+function fit(){p.style.left='';p.style.right='';p.style.width='';p.style.maxHeight='';if(matchMedia('(max-width:700px)').matches)return;var r=p.getBoundingClientRect(),z=r.width/p.offsetWidth||1;
 p.style.width=Math.min(340,(innerWidth-16)/z)+'px';r=p.getBoundingClientRect();
 p.style.maxHeight=Math.max(160,(innerHeight-r.top-64)/z)+'px';if(r.left<8){var w=document.getElementById('tl-key-w').getBoundingClientRect();p.style.right='auto';p.style.left=((Math.max(8,Math.min(w.left,innerWidth-8-r.width))-w.left)/z)+'px'}}
-function set(o,f){p.hidden=!o;b.setAttribute('aria-expanded',String(o));if(o){fit();c.focus()}else if(f){b.focus()}}
+function home(){var w=document.getElementById('tl-key-w'),narrow=matchMedia('(max-width:700px)').matches;if(narrow&&p.parentElement!==document.body)document.body.appendChild(p);else if(!narrow&&p.parentElement!==w)w.appendChild(p)}
+function set(o,f){if(o)home();p.hidden=!o;b.setAttribute('aria-expanded',String(o));if(o){fit();c.focus()}else if(f){b.focus()}}
 b.addEventListener('click',function(e){e.stopPropagation();set(p.hidden)});c.addEventListener('click',function(){set(false,true)});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!p.hidden)set(false,true)});
-document.addEventListener('click',function(e){if(!p.hidden&&!document.getElementById('tl-key-w').contains(e.target))set(false)});})();
+document.addEventListener('click',function(e){if(!p.hidden&&!document.getElementById('tl-key-w').contains(e.target)&&!p.contains(e.target))set(false)});})();
 </script>"""
 
 

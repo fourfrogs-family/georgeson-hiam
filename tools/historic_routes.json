@@ -1,7 +1,7 @@
 {
  "_about": "Historic migration maps (Halley 13 Dec 2026 06:45Z picked all six offered). Moves copied from the master sheet's Migrations tab (Move ID = sheet row; coordinates, years and Map_Status from the sheet; Hold-Exclude rows left out). dashed = Map_Status Include-Dashed. line = what visitors read: short, plain, reads on its own. pids = people on the Wheel (checked: died, not private).",
  "keySolid": "A move shown by records",
- "keyDashed": "A move not yet proven by records",
+ "keyDashed": "A likely move",
  "fine": "Each line joins the place a family left to the place they went; it shows the move, not the road they took. Press play to see every move in turn.",
  "landing": "How the family moved, on four maps: Across the ocean, To the Volga, New England to the prairie, and Norway and Sweden to the prairie. And Graveyards: where they rest.",
  "maps": [
