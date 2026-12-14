@@ -1339,7 +1339,7 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
 </div>
 
 <script src="calendar-data.js"></script>
-<script src="discoveries-data.js?v=71a255a0"></script>
+<script src="discoveries-data.js?v=71a255a0"></script><script src="charts-14dec.js?v=e441a300"></script>
 <script src="papers-data.js?v=20261213f"></script>
 <script>if (window.FFPlace) FFPlace.tidyData();</script>
 <script>
@@ -2601,7 +2601,19 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
   /* Family trading cards (the binder, cards.html) replace the Branch trading cards chart (Halley, 13 Dec 2026).
      It opens as a chip in the chart row, second as before; an old ?chart=cards link goes to the binder. */
   var CARDS_PAGE = 'cards.html', CARDS_LINK = '<a class="chip" href="' + CARDS_PAGE + '">Family trading cards</a>';
+  /* CHARTS-14DEC: the six new views live in charts-14dec.js (tools/charts_14dec.py). */
+  function chartsNew() {
+    var was = state.chart; toggleAlive(false); if (typeof toggleMiles === 'function') toggleMiles(false);
+    document.getElementById('view-numbers').classList.add('ffc-on');
+    state.chart = FFCharts.render(document.getElementById('num-body'), { view: state.chart, P: pick(), all: PEOPLE,
+      E: (window.FAMILY_EVENTS || []).filter(function (e) { return has(e.b); }), col: col, link: link, where: selWhere(),
+      cards: typeof CARDS_PAGE !== 'undefined' ? CARDS_PAGE : '',
+      countries: function () { return countryBar(pick()); }, after: function (el) { runCounts(el); grow(el); },
+      set: function (v) { state.chart = v; history.replaceState(null, '', url()); } });
+    if (state.chart !== was) history.replaceState(null, '', url());   // an old ?chart= link shows the new view's address
+  }
   function showChart(keepPlace) {
+    if (window.FFCharts && !(state.chart === 'cards' && typeof CARDS_PAGE !== 'undefined')) return chartsNew();   // CHARTS-14DEC
     if (state.chart === 'cards') { location.replace(CARDS_PAGE); return; }
     toggleAlive(false); if (typeof toggleMiles === 'function') toggleMiles(false);
     var P = pick(), i = 0; CHARTS.forEach(function (c, k) { if (c[0] === state.chart) i = k; });
