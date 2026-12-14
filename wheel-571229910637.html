@@ -3069,6 +3069,12 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       { key: 'work', sparse: true, group: 'who', hidden: true, label: 'Occupation', note: 'What each ancestor did for a living, where a record says.',
         bands: [['Farming', '#6E8B3D'], ['Trade or craft', '#B0742A'], ['Other work', '#5E7A9A'], ['Not recorded', LENS_BLANK]],
         band: (p) => { const o = p.occupation || ''; return !o ? 3 : /farm|bonde|husmand|cottager|gaard|indsidder|inderste/i.test(o) ? 0 : /smith|maker|carpenter|mason|tailor|weaver|miller|mechanic|machinist|cooper|joiner/i.test(o) ? 1 : 2; } },
+      /*RECENT-LENS-START*/
+      // Recent findings (Halley, 14 Dec 2026; tools/recent_findings_14dec.py). Stars mark the same groups, so it never relies on colour alone.
+      { key: 'recent', group: 'know', litBands: [0, 1], label: 'Recent findings', note: 'Ancestors with a new record, picture, family story or fact in the last 30 days. A star marks each one.',
+        bands: [['New in the last 7 days', '#1F4E6B'], ['New 8 to 30 days ago', '#8DB4CB'], ['Nothing new lately', '#ECE7DD']],
+        band: (p) => ffRecentBand(p) },
+      /*RECENT-LENS-END*/
       { key: 'stories', sparse: true, group: 'know', label: 'Family stories', note: 'How many family stories each ancestor appears in.',
         bands: [['In 3 or more stories', '#7A5606'], ['In 2 stories', '#B8860B'], ['In 1 story', '#E0C272'], ['No story yet', '#E9E4DA']],
         band: (p) => { const n = (STORY_PEOPLE[p.pid] || []).length; return n >= 3 ? 0 : n === 2 ? 1 : n === 1 ? 2 : 3; } },
@@ -3666,5 +3672,72 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
 </script>
 <script src="/assets/engine/v1.7.1/tree-list.js"></script>
 <script src="/assets/engine/v1.7.1/add-relative.js" defer data-endpoint="https://script.google.com/macros/s/AKfycbzDlXqThzezWuamqEwSOAYbhrREH3vVXHhKZVXS94koBXA9gXI2IUbfJ9EDW2KPUxn5/exec" data-keeper="Halley" data-email="ribbit@fourfrogs.family"></script>
+<script id="recent-findings-14dec">
+/* Recent findings (Halley, 14 Dec 2026): tools/recent_findings_14dec.py writes RECENT_FINDINGS from this
+   archive's own history. Only people who are public on this page are in it. */
+const RECENT_FINDINGS = /*RECENT-START*/{"P004":[["2026-12-07",1,0,0,0,0],["2026-12-05",1,0,0,0,0]],"P005":[["2026-12-07",3,0,0,0,0],["2026-12-05",3,0,0,1,0]],"P006":[["2026-12-02",0,1,0,0,0]],"P007":[["2026-12-12",0,1,0,0,0],["2026-12-03",14,0,0,0,0]],"P008":[["2026-12-12",0,0,1,0,0]],"P009":[["2026-12-12",0,0,1,0,0]],"P010":[["2026-12-03",0,0,1,0,0]],"P011":[["2026-12-05",1,0,0,0,0],["2026-12-03",0,0,1,0,0]],"P013":[["2026-12-03",0,0,1,0,0]],"P016":[["2026-12-12",0,0,1,0,0]],"P017":[["2026-12-12",0,0,1,0,0]],"P018":[["2026-12-03",0,0,1,0,0]],"P020":[["2026-12-03",0,0,1,0,0]],"P023":[["2026-12-03",0,0,1,0,0]],"P032":[["2026-12-03",0,0,1,0,0]],"P051":[["2026-12-05",1,0,0,0,0],["2026-12-03",0,0,1,0,0]],"P052":[["2026-12-12",0,0,4,0,0],["2026-12-06",12,0,0,0,0],["2026-12-03",0,0,1,0,0]],"P053":[["2026-12-12",0,0,6,0,0],["2026-12-06",17,0,0,0,0],["2026-12-03",0,0,1,0,0]],"P063":[["2026-12-03",0,0,1,0,0]],"P070":[["2026-12-03",0,0,1,0,0]],"P076":[["2026-12-05",2,0,0,0,0]],"P077":[["2026-12-05",2,0,0,0,0]],"P080":[["2026-12-03",0,0,1,0,0]],"P091":[["2026-12-13",0,0,1,0,0],["2026-12-03",0,0,1,0,0]],"P140":[["2026-12-03",0,0,1,0,0]],"P141":[["2026-12-03",0,0,1,0,0]],"P142":[["2026-12-03",0,0,1,0,0]],"P616":[["2026-12-05",1,0,0,0,0]],"P617":[["2026-12-05",1,0,0,0,0]]}/*RECENT-END*/;
+function ffRecentAge(p) {
+  const r = p && !p.private && RECENT_FINDINGS[p.pid]; if (!r || !r.length) return null;
+  const t = new Date(), today = Date.UTC(t.getFullYear(), t.getMonth(), t.getDate());
+  const d = r[0][0].split('-').map(Number), n = Math.round((today - Date.UTC(d[0], d[1] - 1, d[2])) / 864e5);
+  return n < 0 ? 0 : n;
+}
+function ffRecentBand(p) { const n = ffRecentAge(p); return n === null || n > 30 ? 2 : n <= 7 ? 0 : 1; }
+(function () {
+  if (typeof renderChart !== 'function' || typeof WHEEL_LENSES === 'undefined') return;
+  const STAR = 'M0,-6 L1.6,-1.6 L6,0 L1.6,1.6 L0,6 L-1.6,1.6 L-6,0 L-1.6,-1.6 Z';
+  const css = document.createElement('style');
+  css.textContent = '.ff-recent-mark{pointer-events:none}' +
+    '#wh-lens-row .lens-chip.ff-rc > span{display:inline-flex;align-items:center;justify-content:center}' +
+    '#wh-lens-row .lens-chip.ff-rc > span svg{width:14px;height:14px}';
+  document.head.appendChild(css);
+  const svgStar = (fill, stroke) => `<svg viewBox="-7 -7 14 14" aria-hidden="true"><path d="${STAR}" fill="${fill}" stroke="${stroke}" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
+  // The star on each wedge: filled for the last 7 days, an outline for 8 to 30 days. It must never cover a name
+  // (06 F-rf-a): try the wedge's four corners, then just outside the rim on the outermost ring; if every spot
+  // touches text, the wedge gets a dark outline instead (solid gold = 7 days, dotted dark = 8 to 30 days).
+  function marks() {
+    document.querySelectorAll('.ff-recent-mark').forEach((x) => x.remove());
+    d3.selectAll('path.wedge-path.ff-recent-edge').classed('ff-recent-edge', false).attr('stroke', function () { return this.dataset.ffStroke || null; })
+      .attr('stroke-width', function () { return this.dataset.ffStrokeW || null; }).attr('stroke-dasharray', function () { return this.dataset.ffDash || null; });
+    if (state.lens !== 'recent' || !window.d3) return;
+    const sel = state.lensSel && state.lensSel.size ? state.lensSel : null, deep = typeof shownGen === 'function' ? shownGen() : 99;
+    const texts = [...document.querySelectorAll('#chart-container svg text')].map((t) => t.getBoundingClientRect()).filter((r) => r.width && r.height);
+    const hits = (r) => texts.some((t) => r.left < t.right + 1 && r.right > t.left - 1 && r.top < t.bottom + 1 && r.bottom > t.top - 1);
+    d3.selectAll('path.wedge-path').each(function (d) {
+      const p = d && d.person; if (!p || p.private) return;
+      const b = ffRecentBand(p); if (b > 1 || (sel && !sel.has(b))) return;
+      const span = d.endAngle - d.startAngle, spots = [];
+      [d.outerR - 8, d.innerR + 8].forEach((r) => { if (r <= d.innerR + 4 || r >= d.outerR - 4) return; const da = Math.min(span / 2, 8 / r);
+        spots.push([r, d.startAngle + da], [r, d.endAngle - da]); });
+      if (d.gen >= deep) spots.push([d.outerR + 8, d.startAngle + Math.min(span / 2, 8 / (d.outerR + 8))], [d.outerR + 8, d.midAngle]);
+      const g = d3.select(this.parentNode).append('g').attr('class', 'ff-recent-mark');
+      g.append('path').attr('d', STAR).attr('stroke-width', b === 0 ? 1 : 1.6).attr('stroke-linejoin', 'round');
+      let ok = false;
+      for (const [r, a] of spots) {
+        const out = r > d.outerR;
+        g.attr('transform', `translate(${r * Math.sin(a)},${-r * Math.cos(a)})`);
+        g.select('path').attr('fill', b === 0 ? (out ? '#1F4E6B' : '#fff') : 'none').attr('stroke', b === 0 ? (out ? '#1F4E6B' : '#fff') : (out ? '#1F4E6B' : '#1F2A33'));
+        if (!hits(g.node().getBoundingClientRect())) { ok = true; break; }
+      }
+      if (ok) return;
+      g.remove();
+      const w = this; if (!w.classList.contains('ff-recent-edge')) { w.dataset.ffStroke = w.getAttribute('stroke') || ''; w.dataset.ffStrokeW = w.getAttribute('stroke-width') || ''; w.dataset.ffDash = w.getAttribute('stroke-dasharray') || ''; }
+      d3.select(w).classed('ff-recent-edge', true).raise().attr('stroke', b === 0 ? '#E0A93E' : '#1F2A33').attr('stroke-width', b === 0 ? 2.4 : 1.6).attr('stroke-dasharray', b === 0 ? null : '1.5,2.5');
+    });
+  }
+  { const inner = renderChart; renderChart = function () { const out = inner.apply(this, arguments); marks(); return out; }; }
+  { const inner = lensKey; lensKey = function () { const out = inner.apply(this, arguments);
+      if (state.lens === 'recent') document.querySelectorAll('#wh-lens-row .lens-chip').forEach((c) => {
+        const b = +c.dataset.band; if (b > 1) return; c.classList.add('ff-rc');
+        c.firstElementChild.innerHTML = b === 0 ? svgStar('#fff', '#fff') : svgStar('none', '#1F2A33');
+        c.title = (b === 0 ? 'Star, or a solid outline where a name fills the wedge. ' : 'Outline star, or a dotted dark outline where a name fills the wedge. ') + (c.title || ''); });
+      return out; }; }
+  // wheel.html?colour=recent opens with Recent findings on
+  try { if (new URLSearchParams(location.search).get('colour') === 'recent' && typeof setColour === 'function') {
+    const go = () => setColour('recent');
+    if (document.readyState === 'complete') setTimeout(go, 0); else addEventListener('load', () => setTimeout(go, 0));
+  } } catch (e) {}
+})();
+</script>
 </body>
 </html>

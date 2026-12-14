@@ -20,7 +20,8 @@ Config: tools/secret_share.json (kept out of the served site by _config.yml):
   python3 tools/secret_share.py pages             rebuild the secret pages from their source pages
                                                   (re-run after wheel.html or the share page changes)
   python3 tools/secret_share.py --check [LIVING_NAMES.txt]
-                                                  fail if any other file names the folder or pages, a page
+                                                  fail if a page is out of date with its source, any other
+                                                  file names the folder or pages, a page
                                                   lacks noindex/no-referrer, a data file names a private or
                                                   absent person, or (with the private list) a living name.
 ITEMS.json: [{"pids": [...], "title", "year", "caption", "citation", "type", "f", "pp", "hh", "hk"}, ...]
@@ -96,29 +97,38 @@ def cmd_data(items_path):
         print(f"{pg['data']}: {len(src)} items for {len(by)} people")
 
 
+def build(c, pg):
+    """The secret page as `pages` would write it now, from its source page."""
+    s = read(pg['from'])
+    ref = '' if '<meta name="referrer" content="no-referrer"' in s else '\n  <meta name="referrer" content="no-referrer" />'
+    s, n = re.subn(r'<meta name="robots" content="[^"]*" />',
+                   '<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />' + ref, s, count=1)
+    if n != 1:
+        sys.exit('robots meta not found')
+    # the data file goes in just before the script that declares ANCESTORS
+    i = s.index('const ANCESTORS = ')
+    j = s.rindex('<script>', 0, i)
+    s = s[:j] + f'<script src="{c["folder"]}/{pg["data"]}"></script>\n  ' + s[j:]
+    s = once(s, '    // Source images: the copy on the site', MERGE + '    // Source images: the copy on the site')
+    s = once(s, '    // ff-profile-photos:start', URLS + '    // ff-profile-photos:start')
+    return s.replace('<html', MARK.format(src=pg['from']) + '\n<html', 1)
+
+
 def cmd_pages():
     c = cfg()
     for pg in c['pages']:
-        s = read(pg['from'])
-        s, n = re.subn(r'<meta name="robots" content="[^"]*" />',
-                       '<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />\n'
-                       '  <meta name="referrer" content="no-referrer" />', s, count=1)
-        if n != 1:
-            sys.exit('robots meta not found')
-        # the data file goes in just before the script that declares ANCESTORS
-        i = s.index('const ANCESTORS = ')
-        j = s.rindex('<script>', 0, i)
-        s = s[:j] + f'<script src="{c["folder"]}/{pg["data"]}"></script>\n  ' + s[j:]
-        s = once(s, '    // Source images: the copy on the site', MERGE + '    // Source images: the copy on the site')
-        s = once(s, '    // ff-profile-photos:start', URLS + '    // ff-profile-photos:start')
-        s = s.replace('<html', MARK.format(src=pg['from']) + '\n<html', 1)
-        write(pg['page'], s)
+        write(pg['page'], build(c, pg))
         print(f"{pg['page']} <- {pg['from']}")
 
 
 def cmd_check(living_path=None):
     c = cfg()
     bad = []
+    # drift (06 C-sc-c): each page must equal a fresh build from its source page, so a change to
+    # wheel.html (or the share page) that lands after this one is caught until `pages` is re-run
+    for pg in c['pages']:
+        if os.path.exists(os.path.join(ROOT, pg['page'])) and read(pg['page']) != build(c, pg):
+            bad.append(f"{pg['page']} is out of date with {pg['from']}: run `python3 tools/secret_share.py pages`")
     keys = [c['folder']] + [p['page'][:-5] for p in c['pages']] + [p['data'][:-3] for p in c['pages']]
     allowed = {os.path.join(ROOT, p['page']) for p in c['pages']} | {CFG}
     for dp, dns, fns in os.walk(ROOT):
