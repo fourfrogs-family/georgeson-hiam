@@ -804,8 +804,8 @@
      "t": "Gives her birthplace as Canada."
     },
     {
-     "b": "Her own papers, 1962",
-     "t": "She gave her birthplace as Quebec, Canada."
+     "b": "Her marriage record, 1962",
+     "t": "Gives her birth as 4 August 1909 in Quebec, Canada."
     }
    ],
    "suggests": "She was probably born during the crossing, nine days before the ship reached Quebec, and Quebec was written down as her birthplace because that was where the family landed.",
@@ -869,7 +869,7 @@
      "t": "Gives the year he came to the United States as 1923."
     },
     {
-     "b": "Family memory",
+     "b": "Family story",
      "t": "He came at 19, which would be between July 1922 and July 1923."
     },
     {
@@ -951,7 +951,7 @@
    "missing": "Her passenger list.",
    "where": [
     "Passenger lists for New York, 1925, starting with the Resolute in October.",
-    "Her naturalization papers, if she was naturalized after 1932."
+    "Her naturalization papers, if she became a citizen."
    ],
    "clue": {
     "legend": "Which record was made closest to the time she came?",
@@ -970,7 +970,7 @@
      }
     ],
     "say": {
-     "y": "Right. The census was only five years later, and she probably answered it herself. It says 1925.",
+     "y": "Right. The census was only five years later. It says 1925.",
      "n": "The obituary was written more than 70 years later. The 1930 census is much closer.",
      "u": "The 1930 census, five years later, says 1925. The obituary, written in 1997, says 1926."
     }
@@ -1010,20 +1010,24 @@
     },
     {
      "b": "A Waupaca newspaper, 1902",
-     "t": "The anniversary story gives the wedding as 5 May."
+     "t": "The anniversary story gives the wedding as 5 May 1842, and says the party was held \"last Monday, May 5\"."
+    },
+    {
+     "b": "Milwaukee Sentinel, 6 May 1902",
+     "t": "A dispatch dated 6 May says the couple celebrate their diamond wedding \"to-day\"."
     },
     {
      "b": "Oshkosh paper, 7 May 1902",
      "t": "Says the diamond wedding was celebrated on Tuesday, which was 6 May 1902."
     }
    ],
-   "suggests": "We show 6 May 1842, from the church book. The newspaper's 5 May was written sixty years later.",
+   "suggests": "We show 6 May 1842, from the church book. The 1902 papers also disagree about the party: one says Monday 5 May, two say 6 May. The party was probably on 6 May, the anniversary itself.",
    "missing": "Nothing important: the church book is the original record.",
    "where": [
     "The Danish National Archives (Rigsarkivet): Sønder Alslev church book, 1842, free online."
    ],
    "clue": {
-    "legend": "Which record was written on the wedding day itself?",
+    "legend": "Which record was made at the time of the wedding?",
     "opts": [
      {
       "k": "y",
@@ -1031,7 +1035,7 @@
      },
      {
       "k": "n",
-      "t": "The 1902 newspaper"
+      "t": "A 1902 newspaper"
      },
      {
       "k": "u",
@@ -1039,8 +1043,8 @@
      }
     ],
     "say": {
-     "y": "Right. The parish clerk wrote 6 May 1842 at the time. The anniversary story came sixty years later.",
-     "n": "The newspaper was written sixty years later. The church book was written at the time.",
+     "y": "Right. The parish clerk wrote 6 May 1842 at the time. The anniversary stories came sixty years later.",
+     "n": "The newspapers were written sixty years later. The church book was written at the time.",
      "u": "The church book was written at the time and says 6 May."
     }
    },
@@ -1085,7 +1089,7 @@
    "suggests": "We show 22 January, from her baptism record.",
    "missing": "The original parish register entry.",
    "where": [
-    "The Moravian Land Archives in Brno, whose parish registers are free online (the parish that kept Rožnecké Paseky)."
+    "The Moravian Land Archives in Brno, whose parish registers are free online (Jimramov parish, which kept Rožnecké Paseky)."
    ],
    "clue": {
     "legend": "Which record comes from the parish book?",
@@ -1105,7 +1109,7 @@
     ],
     "say": {
      "y": "Right. The certificate was copied from the parish book. It says 22 January.",
-     "n": "The obituary was written 90 years later, from memory.",
+     "n": "The obituary was written 90 years later.",
      "u": "The baptism certificate, copied from the parish book, says 22 January."
     }
    },
@@ -1141,9 +1145,13 @@
     {
      "b": "Grand Forks Herald, 5 September 1952",
      "t": "An Associated Press story about cosmic-ray balloons sent up that summer. Only three of the last eleven had come back. One, sent up on 21 August, was returned by Clifford Hiam of Lisbon. Finders were promised $10 for instruments sent back unharmed."
+    },
+    {
+     "b": "Mandan Pioneer, 4 September 1952",
+     "t": "Printed the same Associated Press story on page 5."
     }
    ],
-   "suggests": "He found it somewhere near Lisbon in late August 1952 and sent the instruments back. The story doesn't say where, or whether he got the $10.",
+   "suggests": "He found it near Lisbon between 21 August and early September 1952 and sent the instruments back. The story doesn't say where, or whether he got the $10.",
    "missing": "Where he found it, what it looked like, and whether he got the reward.",
    "where": [
     "The Ransom County Gazette (Lisbon), late August and September 1952.",
@@ -1201,7 +1209,7 @@
      "t": "Lists Peggy Hiam among the blue-ribbon winners in handicrafts at the Kitsap County Fair. It doesn't say what she made."
     }
    ],
-   "suggests": "This is probably our Peggy, Margaret Ann Berg Hiam: she went by Peggy, and the family was living near Bremerton then.",
+   "suggests": "This is probably our Peggy, Margaret Ann Berg Hiam, who went by Peggy.",
    "missing": "What she made, and whether the ribbon or the piece still exists.",
    "where": [
     "Family members: someone may still have the ribbon or the piece.",
