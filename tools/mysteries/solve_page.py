@@ -28,7 +28,7 @@ import importlib.util as _ilu, os as _os
 _vts = _ilu.spec_from_file_location('ff_version_tags', _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'version_tags.py'))
 _vtm = _ilu.module_from_spec(_vts); _vts.loader.exec_module(_vtm); stamp = _vtm.stamp
 
-TAG = '20261214m7'
+TAG = '20261214m8'
 
 
 def e(t):
