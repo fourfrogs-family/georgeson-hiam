@@ -3121,8 +3121,19 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         if (b.classList.contains('ff-more-nav')) g.closest('.whb-box').nextElementSibling.after(b);
         else { row.prepend(b);   // first in the row: at the end it would sit past the fade on a phone, out of sight
         row.scrollLeft = 0; }
+        ffMoreFit();
       }, 0);
     }
+    // SLIM-14DEC: if the button would make the Depth row wrap, it sits at the end of the Family lines row instead
+    function ffMoreFit() {
+      const b = document.querySelector('.a11y-more.ff-more-nav'), g = document.getElementById('gen-select'), nav = g && g.closest('.whb-box');
+      if (!b || !nav || !nav.nextElementSibling) return;
+      if (b.previousElementSibling !== nav.nextElementSibling) nav.nextElementSibling.after(b);
+      b.classList.remove('ff-more-row');
+      const fl = document.getElementById('ff-lines');
+      if (fl && b.getBoundingClientRect().top > (document.querySelector('#wh-bar .lens-pick') || nav).getBoundingClientRect().top + 4) { fl.appendChild(b); b.classList.add('ff-more-row'); }
+    }
+    window.addEventListener('resize', () => ffMoreFit());
     function lensKey() {
       let row = document.getElementById('wh-lens-row');
       if (!row) { row = document.createElement('div'); row.id = 'wh-lens-row'; row.className = 'tlb-row'; (document.getElementById('wh-keys') || document.getElementById('wh-bar')).appendChild(row); }

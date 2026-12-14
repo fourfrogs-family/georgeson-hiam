@@ -566,6 +566,8 @@ html body:not(#ff-x):not(#ff-y) #tl-bar .inline-flex.p-0\.5 { padding: 0 !import
 html body:not(#ff-x):not(#ff-y) #wh-bar #wh-row2 { margin-top: 4px !important; padding-top: 4px !important; }
 /* the "X more in older generations" button sits after the Depth arrows; the navigator itself keeps its size */
 html body:not(#ff-x):not(#ff-y) .lens-pick .a11y-more.ff-more-nav { margin-left: 8px !important; }
+html body:not(#ff-x):not(#ff-y) #ff-lines > .a11y-more.ff-more-row { flex: none !important; margin-left: 8px !important; }
+html body:not(#ff-x):not(#ff-y) #ff-lines:has(> .ff-more-row) > #fl-chips { flex: 1 1 0 !important; min-width: 0 !important; }
 html body:not(#ff-x):not(#ff-y) .a11y-more { min-height: 44px !important; }
 /* the Timeline */
 html body:not(#ff-x):not(#ff-y) #timeline-scroll { padding-top: 8px !important; }
@@ -618,4 +620,11 @@ html body:not(#ff-x):not(#ff-y) .tl-toggle { min-height: 44px !important; }
 html body:not(#ff-x):not(#ff-y) :is(a.otd-all, #fact-next) { min-height: 44px !important; display: inline-flex !important; align-items: center; justify-content: center; }
 html body:not(#ff-x):not(#ff-y) .fl-more { min-width: 44px !important; }
 html body:not(#ff-x):not(#ff-y) .mf-btn { min-height: 44px !important; }
+/* the 44 px arrows take their extra width from inside the name boxes, so both navigators fit one row as before;
+   a long lens name wraps to two lines rather than being cut */
+@media (min-width: 701px) {
+  html body:not(#ff-x):not(#ff-y) #wh-bar .lens-pick > #lens-btn { width: 306px !important; padding-left: 28px !important; padding-right: 6px !important; gap: 6px !important; }
+  html body:not(#ff-x):not(#ff-y) #wh-bar #lens-btn > span { white-space: normal !important; line-height: 1.15 !important; display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; text-overflow: clip !important; }
+  html body:not(#ff-x):not(#ff-y) #wh-bar .lens-pick > .whb-box { width: 192px !important; padding-left: 28px !important; padding-right: 6px !important; min-width: 0 !important; flex: 0 0 auto !important; }
+}
 /* /SLIM-14DEC */

@@ -41,6 +41,8 @@ CSS = f"""/* SLIM-14DEC (Halley, 14 Dec 2026: "slim what can be slimmed while st
 {S} #wh-bar #wh-row2 {{ margin-top: 4px !important; padding-top: 4px !important; }}
 /* the "X more in older generations" button sits after the Depth arrows; the navigator itself keeps its size */
 {S} .lens-pick .a11y-more.ff-more-nav {{ margin-left: 8px !important; }}
+{S} #ff-lines > .a11y-more.ff-more-row {{ flex: none !important; margin-left: 8px !important; }}
+{S} #ff-lines:has(> .ff-more-row) > #fl-chips {{ flex: 1 1 0 !important; min-width: 0 !important; }}
 {S} .a11y-more {{ min-height: 44px !important; }}
 /* the Timeline */
 {S} #timeline-scroll {{ padding-top: 8px !important; }}
@@ -93,6 +95,13 @@ CSS = f"""/* SLIM-14DEC (Halley, 14 Dec 2026: "slim what can be slimmed while st
 {S} :is(a.otd-all, #fact-next) {{ min-height: 44px !important; display: inline-flex !important; align-items: center; justify-content: center; }}
 {S} .fl-more {{ min-width: 44px !important; }}
 {S} .mf-btn {{ min-height: 44px !important; }}
+/* the 44 px arrows take their extra width from inside the name boxes, so both navigators fit one row as before;
+   a long lens name wraps to two lines rather than being cut */
+@media (min-width: 701px) {{
+  {S} #wh-bar .lens-pick > #lens-btn {{ width: 306px !important; padding-left: 28px !important; padding-right: 6px !important; gap: 6px !important; }}
+  {S} #wh-bar #lens-btn > span {{ white-space: normal !important; line-height: 1.15 !important; display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; text-overflow: clip !important; }}
+  {S} #wh-bar .lens-pick > .whb-box {{ width: 192px !important; padding-left: 28px !important; padding-right: 6px !important; min-width: 0 !important; flex: 0 0 auto !important; }}
+}}
 {END}"""
 
 WHEEL = [
@@ -111,6 +120,19 @@ WHEEL = [
      "        if (b.classList.contains('ff-more-nav')) g.closest('.whb-box').nextElementSibling.after(b);\n"
      "        else { row.prepend(b);   // first in the row: at the end it would sit past the fade on a phone, out of sight\n"
      "        row.scrollLeft = 0; }\n"),
+    ("        row.scrollLeft = 0; }\n      }, 0);\n    }\n    function lensKey() {\n",
+     "        row.scrollLeft = 0; }\n        ffMoreFit();\n      }, 0);\n    }\n"
+     "    // SLIM-14DEC: if the button would make the Depth row wrap, it sits at the end of the Family lines row instead\n"
+     "    function ffMoreFit() {\n"
+     "      const b = document.querySelector('.a11y-more.ff-more-nav'), g = document.getElementById('gen-select'), nav = g && g.closest('.whb-box');\n"
+     "      if (!b || !nav || !nav.nextElementSibling) return;\n"
+     "      if (b.previousElementSibling !== nav.nextElementSibling) nav.nextElementSibling.after(b);\n"
+     "      b.classList.remove('ff-more-row');\n"
+     "      const fl = document.getElementById('ff-lines');\n"
+     "      if (fl && b.getBoundingClientRect().top > (document.querySelector('#wh-bar .lens-pick') || nav).getBoundingClientRect().top + 4) { fl.appendChild(b); b.classList.add('ff-more-row'); }\n"
+     "    }\n"
+     "    window.addEventListener('resize', () => ffMoreFit());\n"
+     "    function lensKey() {\n"),
 ]
 
 def apply_css(check):
