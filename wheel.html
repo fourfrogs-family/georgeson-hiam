@@ -255,8 +255,8 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
 </style>
 <script>try{if(localStorage.getItem("ff-bigger-text")==="1")document.documentElement.classList.add("ff-big")}catch(e){}</script>
 <style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
-<link rel="stylesheet" href="brand.css?v=20261214c" />
-<script src="brand.js?v=20261214c" defer></script>
+<link rel="stylesheet" href="brand.css?v=20261214s" />
+<script src="brand.js?v=20261214s" defer></script>
 <script src="/assets/engine/v1.5.1/ff-footer.js" data-variant="archive" defer></script>
 <style id="pills-1024-css">
   /* 900-1199 px: pills on the second row, level with the Calendar's (owner, 3 Dec 2026) */
@@ -3189,15 +3189,20 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     function a11yMoreButton(n, depth) {
       // after the key row is redrawn (lensKey runs right after this), so the button isn't wiped
       setTimeout(() => {
-        document.querySelectorAll('#wh-lens-row .a11y-more').forEach((x) => x.remove());
+        document.querySelectorAll('.a11y-more').forEach((x) => x.remove());
         const row = document.getElementById('wh-lens-row'), g = document.getElementById('gen-select'); if (!row || !n || !g || row.style.display === 'none') return;
         const b = document.createElement('button'); b.type = 'button'; b.className = 'a11y-more';
-        b.style.cssText = 'flex:none;min-height:36px;padding:0 14px;border:1px solid #2a1a2c;border-radius:999px;background:#fff;font:600 13px/1 Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;white-space:nowrap';
-        b.textContent = n + (n === 1 ? ' more in an older generation' : ' more in older generations') + ' \u00b7 Show';
+        b.style.cssText = 'flex:none;min-height:44px;padding:0 14px;border:1px solid #2a1a2c;border-radius:999px;background:#fff;font:600 13px/1 Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;white-space:nowrap';
+        const full = n + (n === 1 ? ' more in an older generation' : ' more in older generations');
+        // SLIM-14DEC (Halley, 14 Dec 5:45 pm PT): on a computer it sits up by the Depth arrows as "6 older · Show"
+        const nav = a11yPhone() ? null : g.closest('.whb-box'), after = nav && nav.nextElementSibling;
+        b.textContent = after ? `${n} older \u00b7 Show` : full + ' \u00b7 Show';
+        if (after) { b.classList.add('ff-more-nav'); b.title = full; b.setAttribute('aria-label', full + '. Show them'); }
         b.addEventListener('click', () => { b.remove(); g.value = String(depth); g.dispatchEvent(new Event('change', { bubbles: true })); });
         g.addEventListener('change', () => b.remove(), { once: true });   // gone once the depth changes another way
-        row.prepend(b);   // first in the row: at the end it would sit past the fade on a phone, out of sight
-        row.scrollLeft = 0;
+        if (b.classList.contains('ff-more-nav')) g.closest('.whb-box').nextElementSibling.after(b);
+        else { row.prepend(b);   // first in the row: at the end it would sit past the fade on a phone, out of sight
+        row.scrollLeft = 0; }
       }, 0);
     }
     function lensKey() {
