@@ -17,7 +17,7 @@ What it does:
 import pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-TAG = "20261214w"
+TAG = "20261214y"
 CHECK = "--check" in sys.argv
 problems = []
 

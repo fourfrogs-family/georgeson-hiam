@@ -197,6 +197,8 @@ def question_html(q, BR, asks, demo):
         ph = dict(q['photo'])
         ph['alt'], guess = neutral_photo(ph['alt'])
         ev.insert(0, {'f': ph['src'], 't': ph['alt'], 'k': 'Photo', 'kd': '', 'c': '', 'sx': '', 'pp': []})
+        if FACES.get(ph['src']):  # JOURNEY-14DEC: numbered faces (tools/mysteries/photo-faces.json)
+            ev[0]['faces'] = FACES[ph['src']]
         photo = ('<figure class="my-photo"><button type="button" class="ph-open" data-ev="0"><img src="%s" alt="%s" loading="lazy" /></button>'
                  '<figcaption><button type="button" class="linkish ph-open" data-ev="0">%s See the whole photo</button></figcaption></figure>'
                  % (e(ph['src']), e(ph['alt']), ICON['see']))
@@ -341,9 +343,15 @@ def build(repo):
     return head + body
 
 
+FACES = {}
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     repo = args[0]
+    fp = os.path.join(repo, 'tools', 'mysteries', 'photo-faces.json')
+    if os.path.exists(fp):
+        FACES.update({k: v for k, v in json.load(open(fp, encoding='utf-8')).items() if not k.startswith('_')})
     out = build(repo)
     # Family Wheel naming (Halley's card 14 Dec): a link that opens the Wheel never says "family tree".
     out = re.sub(r'(<a [^>]*href="wheel\.html[^"]*"[^>]*>[^<]*?) on the family tree', r'\1 on the Family Wheel', out)
