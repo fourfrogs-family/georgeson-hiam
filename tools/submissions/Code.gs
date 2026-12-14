@@ -13,6 +13,14 @@
  * (FF-XXXX-XXXX) that the page shows only after this script has saved the row. Two new columns, "Reference" and
  * "Reply to sender": a keeper sets Status and may write a short reply; the visitor can look up ONLY the state and that
  * reply with their reference (doGet ?receipt=), never what anyone wrote, their name or contact. Run upgradeV8() once.
+ * Version 9 (14 Dec 2026, Halley: "if someone in the family already asked for records, it should be noted"): kind
+ * "record-request" logs that a visitor has written to an office for a record (Family Mysteries, "Who to ask for
+ * records") in a "Record requests" tab. doGet ?requests=<archive path> answers ONLY which offices have an open request
+ * (never who asked, their contact or when), so the page can say "Someone recently requested this! Stay tuned!".
+ * A daily check (checkRecordRequests, set up by upgradeV9) emails the requester once, 30 days after the last update,
+ * if they left an email for it (a transactional note Halley asked for, 14 Dec); after 60 days with no update the row
+ * turns to "Available again" and the office shows as free to ask. A keeper who hears news types the date in
+ * "Last update" (and sets Status). Run upgradeV9() once.
  * Version 6: a feedback note can carry up to 3 pictures (screenshots or photos), saved in a
  * "Feedback pictures" folder inside the submissions folder and linked from the row.
  * Nothing here publishes anything.
@@ -58,6 +66,13 @@ var FEEDBACK_AUDIO_BYTES = 6 * 1024 * 1024;   // one voice note of up to 3 minut
 var FEEDBACK_PICS = 3;             // pictures per note
 var FEEDBACK_PIC_BYTES = 5 * 1024 * 1024;   // per picture; the page sends JPEGs of about 0.2-1 MB
 var FEEDBACK_LIMIT = 100;          // feedback notes per day, counted apart so they never use up the photo/date/person day
+var REQUEST_HEADERS = ['Received', 'Status', 'My notes', 'Archive', 'Office', 'Office name', 'For question',
+  'Sent by', 'Email for a reminder', 'Last update', 'Reminded', 'Reference'];
+var REQUEST_STATUS = ['Requested', 'Update received', 'Record arrived', 'No record found', 'Available again'];
+var REQUEST_OPEN = ['Requested', 'Update received'];   // these keep the "Someone recently requested this" note on the page
+var REQUEST_LIMIT = 50;            // record-request notes per day, counted apart
+var REQUEST_LOOKUPS = 5000;        // ?requests= look-ups per day, all visitors together
+var REQUEST_REMIND_DAYS = 30, REQUEST_REOPEN_DAYS = 60;
 var RELATIONS = ['child', 'grandchild', 'parent', 'grandparent', 'sibling', 'partner', 'other'];
 var EVENTS = ['Born', 'Baptized', 'Married', 'Died', 'Buried', 'Something else'];
 
@@ -98,7 +113,9 @@ function setup() {
 function doGet(e) {
   var r = e && e.parameter && e.parameter.receipt;
   if (r) return lookupReceipt_(String(r));
-  return reply_({ ok: true, service: 'family-site-submissions', version: 8 });
+  var q = e && e.parameter && e.parameter.requests;
+  if (q) return openRequests_(String(q));
+  return reply_({ ok: true, service: 'family-site-submissions', version: 9 });
 }
 
 /** A new reference: FF- and 8 characters from 30 that can't be mixed up (no 0/O, 1/I/L, U). */
@@ -142,6 +159,7 @@ function doPost(e) {
     var d = JSON.parse(e.postData.contents);
     if (clean_(d.website, 200)) return reply_({ ok: true });      // bot trap: pretend it worked
     if (d.kind === 'feedback') return saveFeedback_(d);           // the name is optional here
+    if (d.kind === 'record-request') return saveRequest_(d);      // so is this one
     var name = clean_(d.name, 120);
     if (!name) return reply_({ ok: false, error: 'name' });
 
@@ -322,6 +340,118 @@ function saveFeedback_(d) {
       '\n\nIt is in the Feedback tab of the review sheet. Nothing has been published.');
   } catch (mailErr) {}
   return reply_({ ok: true, receipt: receipt });
+}
+
+/* ---- Version 9: record requests ---- */
+function requestSheet_(ss) {
+  var sh = ss.getSheetByName('Record requests');
+  if (!sh) {
+    sh = ss.insertSheet('Record requests');
+    sh.getRange(1, 1, 1, REQUEST_HEADERS.length).setValues([REQUEST_HEADERS]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+    sh.getRange('B2:B').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(REQUEST_STATUS, true).build());
+  }
+  return sh;
+}
+// Only these archives log record requests (the example archive's offices are made up). Add a new family archive here.
+var REQUEST_ARCHIVES = ['/georgeson-hiam/', '/harris-ledford-archive/'];
+function cleanArchive_(v) { v = clean_(v, 80); return /^\/[a-z0-9\-\/]{0,78}$/.test(v) && REQUEST_ARCHIVES.indexOf(v) >= 0 ? v : ''; }
+
+/** "I've sent my request": one row per visitor who says they wrote to an office. */
+function saveRequest_(d) {
+  var archive = cleanArchive_(d.archive), office = clean_(d.office, 60);
+  if (!archive || !/^ask-[a-z0-9\-]{1,50}$/.test(office)) return reply_({ ok: false, error: 'office' });
+  var contact = clean_(d.contact, 200);
+  if (contact && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) return reply_({ ok: false, error: 'email' });
+  var props = PropertiesService.getScriptProperties(), now = new Date(), tz = Session.getScriptTimeZone();
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var key = 'RQ_' + Utilities.formatDate(now, tz, 'yyyy-MM-dd'), n = Number(props.getProperty(key) || 0);
+    if (n >= REQUEST_LIMIT) return reply_({ ok: false, error: 'busy' });
+    props.setProperty(key, String(n + 1));
+  } finally { lock.releaseLock(); }
+  var ss = SpreadsheetApp.openById(props.getProperty('SHEET_ID')), sh = requestSheet_(ss);
+  var name = clean_(d.name, 120), officeName = clean_(d.officeName, 200), receipt = newReceipt_();
+  var row = [now, 'Requested', '', archive, office, officeName, clean_(d.question, 80), name || '(no name)', contact, now, '', receipt];
+  sh.appendRow(row.map(safe_));
+  try { CacheService.getScriptCache().remove('rqo_' + archive); } catch (e) {}
+  try {
+    MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Record requested: ' + (officeName || office),
+      (name || 'Someone') + ' says they have asked ' + (officeName || office) + ' for a record' +
+      (row[6] ? ' (question: ' + row[6] + ')' : '') + ' on ' + archive + '.\n' +
+      (contact ? 'They would like a reminder in ' + REQUEST_REMIND_DAYS + ' days: ' + contact + '\n' : '') +
+      '\nIt is in the Record requests tab of the review sheet. When news comes, type the date in "Last update" and set Status.');
+  } catch (mailErr) {}
+  return reply_({ ok: true, receipt: receipt });
+}
+
+/** The page's only view of the tab: which offices on this archive have an open request. Nothing about who or when. */
+function openRequests_(archive) {
+  archive = cleanArchive_(archive); if (!archive) return reply_({ ok: true, open: [] });
+  // The same answer is kept for 5 minutes, so page loads in a row don't use up the day's lookups.
+  var cache = CacheService.getScriptCache(), hit = cache.get('rqo_' + archive);
+  if (hit) return reply_({ ok: true, open: JSON.parse(hit) });
+  var props = PropertiesService.getScriptProperties(), tz = Session.getScriptTimeZone();
+  var key = 'RQL_' + Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd'), n = Number(props.getProperty(key) || 0);
+  if (n >= REQUEST_LOOKUPS) return reply_({ ok: false, error: 'busy' });
+  props.setProperty(key, String(n + 1));
+  var sh = SpreadsheetApp.openById(props.getProperty('SHEET_ID')).getSheetByName('Record requests');
+  if (!sh || sh.getLastRow() < 2) return reply_({ ok: true, open: [] });
+  var rows = sh.getRange(2, 1, sh.getLastRow() - 1, REQUEST_HEADERS.length).getValues(), now = Date.now(), out = {};
+  rows.forEach(function (r) {
+    if (r[3] !== archive || REQUEST_OPEN.indexOf(String(r[1])) < 0) return;
+    var last = r[9] instanceof Date ? r[9] : r[0] instanceof Date ? r[0] : null;
+    if (last && now - last.getTime() < REQUEST_REOPEN_DAYS * 864e5) out[String(r[4])] = 1;
+  });
+  cache.put('rqo_' + archive, JSON.stringify(Object.keys(out)), 300);
+  return reply_({ ok: true, open: Object.keys(out) });
+}
+
+/** Daily (trigger from upgradeV9): one reminder at 30 days without an update, and "Available again" at 60. */
+function checkRecordRequests() {
+  var props = PropertiesService.getScriptProperties();
+  var sh = SpreadsheetApp.openById(props.getProperty('SHEET_ID')).getSheetByName('Record requests');
+  if (!sh || sh.getLastRow() < 2) return;
+  var rows = sh.getRange(2, 1, sh.getLastRow() - 1, REQUEST_HEADERS.length).getValues(), now = new Date();
+  rows.forEach(function (r, i) {
+    if (REQUEST_OPEN.indexOf(String(r[1])) < 0) return;
+    var row = i + 2, last = r[9] instanceof Date ? r[9] : r[0] instanceof Date ? r[0] : null; if (!last) return;
+    var days = (now.getTime() - last.getTime()) / 864e5;
+    if (days >= REQUEST_REOPEN_DAYS) {
+      sh.getRange(row, 2).setValue('Available again');
+      sh.getRange(row, 3).setValue(String(r[2] ? r[2] + '\n' : '') + 'No update in ' + REQUEST_REOPEN_DAYS + ' days, so the page shows this record as free to ask for again.');
+      return;
+    }
+    var to = String(r[8]).toLowerCase();
+    if (days >= REQUEST_REMIND_DAYS && !r[10] && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
+      // One reminder per address per 30 days, and no visitor-typed words in it (only our own text and a link built from
+      // the checked archive path and office id), so the note can't be used to send someone else's message.
+      var mk = 'RQM_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, to)).slice(0, 24);
+      var lastMail = Number(props.getProperty(mk) || 0);
+      if (lastMail && now.getTime() - lastMail < REQUEST_REMIND_DAYS * 864e5) { sh.getRange(row, 11).setValue('Skipped: reminded recently'); return; }
+      var link = /^\/[a-z0-9\-\/]{0,78}$/.test(String(r[3])) && /^ask-[a-z0-9\-]{1,50}$/.test(String(r[4])) ? 'https://fourfrogs.family' + r[3] + 'mysteries.html#' + r[4] : 'https://fourfrogs.family/';
+      try {
+        MailApp.sendEmail(to, 'Any news on the record you asked for?',
+          'Hello,\n\n' +
+          'About a month ago you told the family archive that you had asked an office for a record:\n' + link + '\n\n' +
+          'Has anything come? If it has, or if they wrote back, please reply to this email and say what they sent. ' +
+          'If nothing has come yet, that is fine too. If there is no news in another month, the record will show as ' +
+          'free to ask for again, so someone else can try.\n\nThank you for helping with the family mysteries.\n\n' +
+          'You are getting this one note because you asked for a reminder. There will be no more.',
+          { replyTo: Session.getEffectiveUser().getEmail(), name: 'Family archive' });
+        sh.getRange(row, 11).setValue(now); props.setProperty(mk, String(now.getTime()));
+      } catch (mailErr) {}
+    }
+  });
+}
+
+/** Run once after pasting version 9: makes the Record requests tab and the daily check (one trigger, not two). */
+function upgradeV9() {
+  var ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID'));
+  requestSheet_(ss);
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'checkRecordRequests') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('checkRecordRequests').timeBased().everyDays(1).atHour(9).create();
+  Logger.log('Record requests tab and daily check ready: ' + ss.getUrl());
 }
 
 /** Up to FEEDBACK_PICS JPEG/PNG pictures from a feedback note, saved privately; returns their links. */
