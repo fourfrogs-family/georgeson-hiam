@@ -63,8 +63,18 @@
     if (!none.dataset.t) none.dataset.t = none.textContent;
     none.textContent = findP ? 'No open questions about ' + (PEOPLE[findP] || 'this person') + '.' : findQ ? 'No questions match \u201c' + findQ + '\u201d. Try a first name, a surname or a town.'
       : window.FFLines && FFLines.active().length ? 'No open questions about the family lines picked.' : none.dataset.t;
+    /* An empty branch or line choice (often one saved from an earlier visit) offers the way back to everything. */
+    if (!shown && !finding && (sel.size || (window.FFLines && FFLines.active().length))) { var ba = document.createElement('button'); ba.type = 'button'; ba.className = 'btn my-none-all'; ba.textContent = 'Show all branches'; none.appendChild(document.createTextNode(' ')); none.appendChild(ba); }
     var qn = $('#my-q-n'); if (qn) qn.textContent = finding ? (shown === 1 ? '1 question found.' : shown + ' questions found.') : '';
   }
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('.my-none-all')) return;
+    sel = new Set(); allLines(); pills(); filter();
+    if (typeof deckOn !== 'undefined' && deckOn) { dpos = 0; deckShow(false); }
+    var f = $('#my-list > li:not([hidden]) summary'); if (f) f.focus();
+  });
+  /* Back to every family: the site-wide Explore choice when the page has it, else the older family-lines row. */
+  function allLines() { if (window.FFExplore && FFExplore.everyone) FFExplore.everyone(); else if (window.FFLines) FFLines.sync([]); }
   function pills() {
     var box = $('#pills'); if (!box) return;
     var all = !sel.size;
@@ -205,7 +215,7 @@
   });
   function openQuestion(id, focus) {
     var d = document.getElementById(id); if (!d || !d.classList.contains('my')) return false;
-    var li = d.parentElement; if (li.hidden) { sel = new Set(); if (window.FFLines) FFLines.sync([]); pills(); filter(); }
+    var li = d.parentElement; if (li.hidden) { sel = new Set(); allLines(); pills(); filter(); }
     quiet = true; d.open = true; quiet = false;
     $$('details.my[open]').forEach(function (o) { if (o !== d) o.open = false; });
     saveState(id);

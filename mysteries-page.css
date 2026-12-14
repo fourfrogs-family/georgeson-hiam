@@ -384,3 +384,4 @@ body.my-cards #my-list > li.dk-on > details.my:not([open]) > summary.has-thumb .
 .rq-st:empty { display: none; }
 .rq-st { margin: 8px 0 0; font-weight: 600; }
 @media (max-width: 360px) { .dk-b svg { display: none; } .dk-b { padding: 0 8px; font-size: 15px; } .dk-acts { gap: 6px; } }
+.my-none .my-none-all { min-height: 44px; margin-left: 4px; }
