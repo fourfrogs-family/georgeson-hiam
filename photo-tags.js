@@ -117,7 +117,10 @@
   function placeBtn() {   // on the photo's own top-right corner (inside what can be seen of it when zoomed)
     if (btn.hidden) return;
     var top = BOX.offsetTop + Math.max(IMG.offsetTop - BOX.scrollTop, 0), right = BOX.offsetLeft + Math.min(IMG.offsetLeft + IMG.offsetWidth - BOX.scrollLeft, BOX.clientWidth);
-    btn.style.right = 'auto'; btn.style.top = (top + 8) + 'px'; btn.style.left = Math.max(BOX.offsetLeft + 8, right - btn.offsetWidth - 8) + 'px';
+    btn.style.right = 'auto';
+    // when the photo leaves room above it (phones), Tag sits just above its corner so it never covers a face; otherwise in the corner
+    var room = IMG.offsetTop - BOX.scrollTop - btn.offsetHeight - 12;
+    btn.style.top = (room >= 0 ? top - btn.offsetHeight - 6 : top + 8) + 'px'; btn.style.left = Math.max(BOX.offsetLeft + 8, right - btn.offsetWidth - 8) + 'px';
   }
   BOX.addEventListener('scroll', function () { placeBtn(); }, { passive: true });
 
