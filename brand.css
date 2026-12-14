@@ -531,6 +531,10 @@ html body .ff-acct, html body nav.site-nav .ff-acct { flex-direction: column; ga
 html body .ff-acct .w, html body nav.site-nav .ff-acct .w { position: static !important; width: auto !important; height: auto !important; overflow: visible !important;
   clip: auto !important; white-space: nowrap; font: 600 13px/1 Inter, system-ui, sans-serif; }
 html body .ff-acct svg, html body nav.site-nav .ff-acct svg { width: 18px; height: 18px; }
+/* room for the word without moving where the header wraps (06 L-cf-d): 2 px sides on Account, 2 px less on each tab */
+html body .ff-acct, html body nav.site-nav .ff-acct { padding: 0 2px !important; }
+html body nav.site-nav > .site-tab { padding: 0 4px !important; }
+@media (min-width: 900px) { html body nav.site-nav > .ff-acct-w { margin-right: 8px; } }   /* clear of the bar's rounded end */
 @media (min-width: 900px) { html body :is(header, .sitebar) nav.site-nav:not(:has(.ff-acct-w)) { padding-right: 72px !important; } }
 @media (max-width: 899px) { html body :is(header, .sitebar):not(:has(.ff-acct-w)) .ff-textsize { margin-right: 80px !important; } }
 /* /COUNCIL-14DEC */
