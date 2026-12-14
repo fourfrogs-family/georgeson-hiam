@@ -1,7 +1,12 @@
 /* Family Mysteries: shared page behaviour for every archive (13 Dec 2026).
    The same file ships in each archive; tools/mysteries/solve_page.py writes the page around it.
    Branch pills, family lines, Solve a clue, example answers that arrive one at a time (example archive only),
-   and "Ask for the record": step-by-step help to write to a record office. Nothing is ever sent or saved by this page. */
+   and "Ask for the record": step-by-step help to write to a record office.
+   14 Dec 2026 (Halley): one question open at a time, clearly marked; the address bar keeps the open question and
+   branch, so Back (from the share form or anywhere) returns to it. Records and photos open in the site's picture
+   viewer, with only this question's evidence. Share what you know / This doesn't look right open small forms right
+   there; they send to the archive's review list (the site's submissions script, kind "feedback"). Nothing a visitor
+   sends changes the tree: a keeper checks it first. Names in a photo are guesses, sent with who suggested them. */
 (function () {
   var CFG = window.FF_MYST || {};
   var BR = CFG.BR || {};
@@ -121,21 +126,416 @@
   // Each question's "Ask for this record" link opens that office's steps.
   function openAsk(id) { var d = document.getElementById(id); if (!d || d.tagName !== 'DETAILS') return false; d.open = true; d.scrollIntoView({ block: 'start' }); var sm = $('summary', d); requestAnimationFrame(function () { sm.focus({ preventScroll: true }); }); return true; }
 
-  /* ---- Links straight to a question or an office ---- */
+  /* ---- Where the visitor is: the open question and the branch live in the address bar ---- */
+  var params = new URLSearchParams(location.search);
+  function saveState(openId) {
+    try {
+      var u = new URL(location.href), sp = u.searchParams;
+      if (openId) sp.set('open', openId); else sp.delete('open');
+      if (sel.size) sp.set('branch', Array.from(sel).join(',')); else sp.delete('branch');
+      u.hash = '';
+      history.replaceState(history.state, '', u.pathname + (sp.toString() ? '?' + sp.toString() : ''));
+    } catch (e) {}
+  }
+  // ?branch= can hold several branches (it is how Back brings them back).
+  if (params.get('branch')) { var bs = params.get('branch').toLowerCase().split(',').filter(function (k) { return BR[k]; }); if (bs.length) { sel = new Set(bs); pills(); filter(); } }
+  $('#pills') && $('#pills').addEventListener('click', function () { setTimeout(function () { var o = $('details.my[open]'); saveState(o ? o.id : ''); }, 0); });
+
+  // The site header sticks, and on phones only its lower part stays (it sticks at a negative top).
+  function headH() {
+    var h = $('header.top'); if (!h) return 0; var cs = getComputedStyle(h);
+    if (cs.position !== 'sticky' && cs.position !== 'fixed') return 0;
+    return Math.max(0, h.offsetHeight + (parseFloat(cs.top) || 0));
+  }
+  function reduce() { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+  function bringIntoView(el, now) {
+    var top = el.getBoundingClientRect().top + window.pageYOffset - headH() - 8;
+    window.scrollTo({ top: Math.max(0, top), behavior: now || reduce() ? 'auto' : 'smooth' });
+  }
+  // One question open at a time, so the eye has one place to go.
+  var quiet = false;
+  $$('details.my').forEach(function (d) {
+    d.addEventListener('toggle', function () {
+      if (d.open) {
+        $$('details.my[open]').forEach(function (o) { if (o !== d) o.open = false; });
+        if (!quiet) { saveState(d.id); bringIntoView(d); }
+      } else {
+        closeSlot(d);
+        if (!quiet && !$('details.my[open]')) saveState('');
+      }
+    });
+  });
+  function openQuestion(id, focus) {
+    var d = document.getElementById(id); if (!d || !d.classList.contains('my')) return false;
+    var li = d.parentElement; if (li.hidden) { sel = new Set(); pills(); filter(); }
+    quiet = true; d.open = true; quiet = false;
+    $$('details.my[open]').forEach(function (o) { if (o !== d) o.open = false; });
+    saveState(id);
+    var go = function () { bringIntoView(d, true); if (focus) $('summary', d).focus({ preventScroll: true }); };
+    requestAnimationFrame(go); if (document.readyState !== 'complete') window.addEventListener('load', function () { requestAnimationFrame(go); }, { once: true });
+    return true;
+  }
+
+  /* ---- The picture viewer: the same one as the Bookshelf and Photo album (count, arrows, zoom, Source, People,
+     Esc, arrow keys, Back on phones). It shows only this question's evidence. ---- */
+  var V = { list: [], pos: 0, back: null, open: null };
+  var vEl = document.createElement('div');
+  vEl.id = 'viewer'; vEl.hidden = true; vEl.setAttribute('role', 'dialog'); vEl.setAttribute('aria-modal', 'true'); vEl.setAttribute('aria-labelledby', 'v-title');
+  vEl.innerHTML = '<div class="vbox"><div class="vtop"><div class="vhead"><div id="v-meta"></div><h3 id="v-title"></h3></div><span id="v-count"></span>' +
+    '<button type="button" id="v-close" aria-label="Close"><span class="x" aria-hidden="true">&times;</span><span class="bk"><span aria-hidden="true">&larr;</span>&nbsp;Back</span></button></div>' +
+    '<div class="zoom-box"><img id="v-img" alt=""><button type="button" class="varrow" id="v-prev" aria-label="Previous picture">&lsaquo;</button><button type="button" class="varrow" id="v-next" aria-label="Next picture">&rsaquo;</button></div>' +
+    '<div class="vbar"><p id="v-caption"></p>' +
+    '<button type="button" class="zoom-btn" id="v-src-btn" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.5"/></svg><span> Source</span></button>' +
+    '<button type="button" class="zoom-btn" id="v-ppl-btn" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-7 8-7s8 2.600 8 7"/></svg><span> People</span></button>' +
+    '<button type="button" class="zoom-btn" id="v-wrong-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2.500 4L17 12H5"/></svg><span> Something wrong here?</span></button>' +
+    '<button type="button" class="zoom-btn" id="v-zoom-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.300-4.300M11 8v6M8 11h6"/></svg><span> Zoom in</span></button></div>' +
+    '<div id="v-tx" class="tx-panel" hidden></div></div>';
+  document.body.appendChild(vEl);
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function setZoom(on) {
+    var img = $('#v-img'), box = img.parentNode;
+    img.classList.toggle('is-zoomed', on);
+    box.style.alignItems = on ? 'flex-start' : ''; box.style.justifyContent = on ? 'flex-start' : '';
+    if (!on) { box.scrollTop = 0; box.scrollLeft = 0; }
+    $('#v-zoom-btn').lastChild.textContent = on ? ' Fit to window' : ' Zoom in';
+  }
+  function toggleZoom(ev) {
+    var img = $('#v-img'), on = !img.classList.contains('is-zoomed'), fx = .5, fy = .5;
+    if (on && ev && ev.target === img) { var r = img.getBoundingClientRect(); fx = (ev.clientX - r.left) / r.width; fy = (ev.clientY - r.top) / r.height; }
+    setZoom(on);
+    if (on) requestAnimationFrame(function () { var box = img.parentNode; box.scrollLeft = img.offsetWidth * fx - box.clientWidth / 2; box.scrollTop = img.offsetHeight * fy - box.clientHeight / 2; });
+  }
+  function showPanel(k) {
+    var d = V.list[V.pos], panel = $('#v-tx'), h = '';
+    V.open = V.open === k ? null : k;
+    if (V.open === 'src') h = '<h4>Where this comes from</h4><p class="plain">' + esc(d.sx) + '</p>';
+    if (V.open === 'ppl') h = '<h4>People in this record</h4><p class="people">' + (d.pp || []).map(function (q) { return q[1] ? '<a href="wheel.html?person=' + esc(q[1]) + '">' + esc(q[0]) + '</a>' : '<span>' + esc(q[0]) + '</span>'; }).join('') + '</p>';
+    panel.hidden = !V.open; panel.innerHTML = h; panel.scrollTop = 0;
+    ['src', 'ppl'].forEach(function (j) { $('#v-' + j + '-btn').setAttribute('aria-expanded', String(V.open === j)); });
+  }
+  function showInViewer() {
+    var d = V.list[V.pos], n = V.list.length;
+    $('#v-meta').textContent = (d.k || '') + (d.kd ? ' • ' + d.kd : '');
+    $('#v-title').textContent = d.t;
+    setZoom(false);
+    $('#v-img').src = d.f; $('#v-img').alt = d.t;
+    $('#v-caption').textContent = d.c || '';
+    $('#v-count').textContent = n > 1 ? (V.pos + 1) + ' / ' + n : '';
+    $('#v-prev').hidden = $('#v-next').hidden = n < 2;
+    $('#v-src-btn').hidden = !d.sx;
+    $('#v-ppl-btn').hidden = !(d.pp && d.pp.length);
+    $('#v-ppl-btn').lastChild.textContent = ' People ' + ((d.pp && d.pp.length) || '');
+    V.open = null; $('#v-tx').hidden = true;
+    ['src', 'ppl'].forEach(function (j) { $('#v-' + j + '-btn').setAttribute('aria-expanded', 'false'); });
+  }
+  function openViewer(list, pos, colour, from) {
+    V.list = list; V.pos = pos || 0; V.back = from || null;
+    vEl.style.setProperty('--c', colour || '');
+    showInViewer(); vEl.hidden = false; document.body.style.overflow = 'hidden'; document.body.classList.add('my-viewing'); $('#v-close').focus();
+  }
+  function closeViewer() { vEl.hidden = true; document.body.style.overflow = ''; document.body.classList.remove('my-viewing'); if (V.back && V.back.isConnected) V.back.focus(); }
+  function stepViewer(by) { var n = V.list.length; if (n < 2) return; V.pos = (V.pos + by + n) % n; showInViewer(); }
+  $('#v-close').addEventListener('click', closeViewer);
+  $('#v-prev').addEventListener('click', function () { stepViewer(-1); });
+  $('#v-next').addEventListener('click', function () { stepViewer(1); });
+  $('#v-img').addEventListener('click', toggleZoom);
+  $('#v-zoom-btn').addEventListener('click', function () { toggleZoom(); });
+  $('#v-src-btn').addEventListener('click', function () { showPanel('src'); });
+  $('#v-ppl-btn').addEventListener('click', function () { showPanel('ppl'); });
+  vEl.addEventListener('click', function (e) { if (e.target === vEl) closeViewer(); });
+  // Council TR-02: report the exact record or photo being looked at. The form opens on its question with the item named.
+  $('#v-wrong-btn').addEventListener('click', function () {
+    var item = V.list[V.pos], d = V.back && V.back.closest('details.my'); closeViewer(); if (!d) return;
+    var b = $('.act[data-act="wrong"]', d); if (b.getAttribute('aria-expanded') === 'true') closeSlot(d);
+    openSlot(d, b, item);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (vEl.hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeViewer(); return; }
+    if (e.key === 'Tab') {   // keep focus inside the viewer
+      var f = $$('button:not([hidden]), a[href]', vEl).filter(function (x) { return x.offsetParent !== null; });
+      if (!f.length) return; var i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+    }
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'ArrowRight') stepViewer(1); else if (e.key === 'ArrowLeft') stepViewer(-1);
+  });
+  function qdata(d) { if (!d._data) { try { d._data = JSON.parse($('.my-data', d).textContent); } catch (e) { d._data = { ev: [], form: {} }; } } return d._data; }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-ev]'); if (!b) return;
+    var d = b.closest('details.my'); if (!d) return;
+    var data = qdata(d); if (!data.ev.length) return;
+    openViewer(data.ev, +b.getAttribute('data-ev'), d.style.getPropertyValue('--c'), b);
+  });
+
+  /* ---- The helpers under "Still missing": one thing opens at a time, right there ---- */
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbzDlXqThzezWuamqEwSOAYbhrREH3vVXHhKZVXS94koBXA9gXI2IUbfJ9EDW2KPUxn5/exec';
+  var EMAIL = 'ribbit@fourfrogs.family';
+  var ready = null, canVoice = false;
+  function probe() {
+    if (ready !== null) return; ready = false;
+    try { fetch(ENDPOINT, { method: 'GET' }).then(function (r) { return r.json(); }).then(function (j) {
+      ready = !!(j && j.ok && +j.version >= 6); canVoice = !!(j && j.ok && +j.version >= 7);
+      $$('.mf').forEach(syncMode);
+    }).catch(function () { ready = false; $$('.mf').forEach(syncMode); }); } catch (e) { ready = false; }
+  }
+  function syncMode(f) {
+    var go = $('.mf-go', f), how = $('.mf-how', f), rec = $('.mf-voice', f);
+    if (go && !go.disabled) go.textContent = ready ? 'Send to the keepers' : 'Send by email';
+    if (how) how.textContent = ready ? '' : 'This opens your own email with your note filled in. Or write to ' + EMAIL + '.';
+    if (rec) rec.hidden = !(canVoice && window.MediaRecorder && navigator.mediaDevices);
+  }
+  function closeSlot(d) {
+    var slot = $('.my-slot', d); if (!slot) return;
+    var ask = $('details.ask', slot);
+    if (ask && ask._once) { ask.removeEventListener('toggle', ask._once); ask._once = null; }
+    if (ask) { var home = document.getElementById(ask.id + '-home'); if (home) { home.appendChild(ask); var me = $('.me', slot); var mh = document.getElementById('me-home'); if (me && mh) mh.appendChild(me); } ask.open = false; }
+    stopVoice(slot);
+    slot.innerHTML = ''; slot.removeAttribute('data-on');
+    $$('.act', d).forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+  }
+  // Each office keeps a place in the "Who to ask" list to go back to; "Your details" too.
+  $$('.ask-list > li').forEach(function (li) { var a = $('details.ask', li); if (a) li.id = a.id + '-home'; });
+  var meBox = $('.me'); if (meBox) { var mh = document.createElement('div'); mh.id = 'me-home'; meBox.parentNode.insertBefore(mh, meBox); mh.appendChild(meBox); }
+
+  var WHO = ['Family', 'A family friend', 'Someone who knew them', 'A researcher', 'A record office or library', 'Just visiting'];
+  var HOW = ['I remember it', 'A family story', 'I have a record or photo', 'I read it somewhere'];
+  var WRONG = ['Wrong person', 'Wrong date or place', 'Wrong photo or record', 'I remember it differently', 'Something else'];
+  function chips(name, list, multi, legend) {
+    return '<fieldset class="mf-chips"><legend>' + legend + '</legend><div>' + list.map(function (t) {
+      return '<button type="button" class="chip" aria-pressed="false" data-g="' + name + '"' + (multi ? ' data-multi="1"' : '') + '>' + esc(t) + '</button>'; }).join('') + '</div></fieldset>';
+  }
+  var nForm = 0;
+  function formHtml(kind, d, item) {
+    var data = qdata(d), F = data.form || {}, id = 'mf' + (++nForm), h = '';
+    if (kind === 'share') {
+      h += '<h3 class="mf-h" tabindex="-1">Your answer</h3>';
+      if (F.photo) h += tagHtml(id, data.ev[0]);
+      (F.fields || []).forEach(function (fl, i) { h += '<label class="mf-l">' + esc(fl.label) + '<input type="text" name="x' + i + '" data-label="' + esc(fl.label) + '" autocomplete="off" /></label>'; });
+      h += '<label class="mf-l">' + (F.photo ? 'Anything else you know about it, like when or where it was taken' : 'What you know') +
+        '<textarea name="note" rows="3"></textarea></label>';
+      h += chips('how', HOW, false, 'How do you know? <span class="opt">(optional)</span>');
+    } else {
+      h += '<h3 class="mf-h" tabindex="-1">What doesn\'t look right?</h3>';
+      if (item) h += '<p class="mf-about">About: <b>' + esc(item.t) + '</b></p>';
+      h += chips('what', WRONG, true, 'Tap any that fit <span class="opt">(optional)</span>');
+      h += '<label class="mf-l">Tell the keepers what you\'d change, and how you know, if you can<textarea name="note" rows="3"></textarea></label>';
+    }
+    h += '<div class="mf-voice" hidden><button type="button" class="btn mf-rec">Record your voice instead</button><span class="mf-rec-st" role="status"></span><audio controls hidden></audio><button type="button" class="btn mf-rec-x" hidden>Remove the recording</button></div>';
+    h += chips('who', WHO, false, 'I am… <span class="opt">(optional)</span>');
+    h += '<div class="mf-me"><label class="mf-l">Your name <span class="opt">(optional)</span><input type="text" name="name" autocomplete="name" /></label>' +
+      '<label class="mf-l">Email or phone, if you\'d like to hear back <span class="opt">(optional)</span><input type="text" name="contact" autocomplete="email" /></label></div>';
+    h += '<input type="text" name="website" tabindex="-1" autocomplete="off" class="my-sr" aria-hidden="true" />';
+    h += '<p class="mf-err" role="alert" hidden></p>';
+    h += '<div class="mf-row"><button type="submit" class="btn main mf-go">Send to the keepers</button><button type="button" class="btn mf-cancel">Close</button></div><p class="mf-how"></p>';
+    h += '<p class="mf-note">Only the people who look after this archive see what you send. Nothing on the tree changes until one of them checks it.' +
+      (kind === 'share' ? ' Have a photo, a document or a bigger change? <a href="share.html?kind=' + (F.photo ? 'photo' : 'memory') + (F.person ? '&amp;person=' + esc(F.person) : '') + '">Use the full sharing form</a>.' : '') + '</p>';
+    return '<form class="mf" data-kind="' + kind + '" id="' + id + '" novalidate>' + h + '</form>';
+  }
+  function openSlot(d, btn, item) {
+    var slot = $('.my-slot', d), act = btn.getAttribute('data-act'), key = act + (btn.getAttribute('data-ask') || '');
+    if (slot.getAttribute('data-on') === key) { closeSlot(d); btn.focus(); return; }
+    closeSlot(d);
+    slot.setAttribute('data-on', key); btn.setAttribute('aria-expanded', 'true');
+    if (act === 'ask') {
+      var ask = document.getElementById(btn.getAttribute('data-ask')); if (!ask) return;
+      if (meBox && ask.querySelector('[data-tpl]')) slot.appendChild(meBox);
+      slot.appendChild(ask); ask.open = true; $('summary', ask).focus();
+      ask._once = function () { if (!ask.open && slot.contains(ask)) { closeSlot(d); btn.focus(); } };
+      ask.addEventListener('toggle', ask._once);
+      return;
+    }
+    slot.innerHTML = formHtml(act, d, item);
+    var f = $('form', slot); f._item = item || null; wireForm(f, d); probe(); syncMode(f); restoreDraft(f, d);
+    $('.mf-h', f).focus();
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.my-acts .act'); if (!b) return;
+    openSlot(b.closest('details.my'), b);
+  });
+
+  /* Unsent words are kept for this visit (this browser tab only), so leaving for the full form or a record and coming
+     Back doesn't lose them. They are removed once sent. */
+  function draftKey(f, d) { return 'ff-myst-draft:' + location.pathname + ':' + d.id + ':' + f.getAttribute('data-kind'); }
+  function saveDraft(f) {
+    var d = f.closest('details.my'); if (!d) return;
+    var v = { fields: {}, chips: $$('.chip[aria-pressed="true"]', f).map(function (c) { return c.getAttribute('data-g') + '|' + c.textContent; }), tags: f._tags || [] };
+    $$('input[name], textarea[name]', f).forEach(function (i) { if (i.name !== 'website' && i.value) v.fields[i.name] = i.value; });
+    try { sessionStorage.setItem(draftKey(f, d), JSON.stringify(v)); } catch (e) {}
+  }
+  function clearDraft(f, d) { try { sessionStorage.removeItem(draftKey(f, d)); } catch (e) {} }
+  function restoreDraft(f, d) {
+    var v; try { v = JSON.parse(sessionStorage.getItem(draftKey(f, d)) || 'null'); } catch (e) {} if (!v) return;
+    Object.keys(v.fields || {}).forEach(function (k) { var i = f.elements[k]; if (i && 'value' in i) i.value = v.fields[k]; });
+    (v.chips || []).forEach(function (k) { $$('.chip', f).forEach(function (c) { if (c.getAttribute('data-g') + '|' + c.textContent === k) c.setAttribute('aria-pressed', 'true'); }); });
+    if (f._tags && v.tags && v.tags.length) { Array.prototype.push.apply(f._tags, v.tags); if (f._drawTags) f._drawTags(); }
+  }
+  function wireForm(f, d) {
+    $$('.chip', f).forEach(function (c) { c.addEventListener('click', function () {
+      if (!c.hasAttribute('data-multi')) $$('.chip[data-g="' + c.getAttribute('data-g') + '"]', f).forEach(function (x) { if (x !== c) x.setAttribute('aria-pressed', 'false'); });
+      c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true'));
+    }); });
+    $('.mf-cancel', f).addEventListener('click', function () { var b = $('.act[aria-expanded="true"]', d); closeSlot(d); if (b) b.focus(); });
+    if ($('.tg', f)) wireTags(f);
+    f.addEventListener('input', function () { saveDraft(f); });
+    f.addEventListener('change', function () { saveDraft(f); });
+    f.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.chip')) setTimeout(function () { saveDraft(f); }, 0); });
+    wireVoice(f);
+    f.addEventListener('submit', function (e) { e.preventDefault(); send(f, d); });
+  }
+  function picked(f, g) { return $$('.chip[data-g="' + g + '"][aria-pressed="true"]', f).map(function (c) { return c.textContent; }); }
+  function compose(f, d) {
+    var data = qdata(d), kind = f.getAttribute('data-kind'), lines = [];
+    lines.push('Family Mysteries: ' + (kind === 'share' ? 'Share what you know' : 'This doesn\'t look right') + (CFG.demo ? ' (example archive)' : ''));
+    lines.push('Question: ' + $('.q', d).textContent);
+    if (f._item) lines.push('About this record or photo: ' + f._item.t + ' (' + f._item.f + ')');
+    var what = picked(f, 'what'); if (what.length) lines.push('What looks wrong: ' + what.join(', '));
+    $$('input[data-label]', f).forEach(function (i) { if (i.value.trim()) lines.push(i.getAttribute('data-label') + ': ' + i.value.trim()); });
+    var tags = f._tags || [];
+    if (tags.length) {
+      lines.push('Names for people in the photo (guesses until a keeper checks them):');
+      tags.forEach(function (t, i) { lines.push('  ' + (i + 1) + '. ' + t.name + (t.id ? ' (on the tree, ' + t.id + ')' : ' (typed in, not picked from the tree)') + (t.unsure ? ', NOT SURE' : '') +
+        (t.x != null ? ', marked ' + Math.round(t.x) + '% across and ' + Math.round(t.y) + '% down' : (t.where ? ', ' + t.where : ', no spot marked'))); });
+    }
+    var note = f.elements['note'].value.trim(); if (note) lines.push((kind === 'share' ? 'What they know: ' : 'What they\'d change: ') + note);
+    var how = picked(f, 'how'); if (how.length) lines.push('How they know: ' + how[0]);
+    var who = picked(f, 'who'); if (who.length) lines.push('They are: ' + who[0]);
+    if (f._voice) lines.push('A voice recording is attached.');
+    return lines.join('\n');
+  }
+  function hasContent(f) { return !!(f.elements['note'].value.trim() || (f._tags && f._tags.length) || f._voice || picked(f, 'what').length || $$('input[data-label]', f).some(function (i) { return i.value.trim(); })); }
+  function send(f, d) {
+    var err = $('.mf-err', f); err.hidden = true;
+    if (!hasContent(f)) { err.textContent = $('.tg', f) ? 'Name someone in the photo, or write a few words first.' : 'Write a few words first, or tap what looks wrong.'; err.hidden = false; f.elements['note'].focus(); return; }
+    var note = compose(f, d), name = f.elements['name'].value.trim(), contact = f.elements['contact'].value.trim();
+    var page = location.href.split('#')[0];
+    if (!ready) {
+      location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('Family Mysteries: ' + $('.q', d).textContent) + '&body=' +
+        encodeURIComponent(note + '\n\n' + (name ? 'From: ' + name + '\n' : '') + (contact ? 'Reach me at: ' + contact + '\n' : '') + 'Page: ' + page);
+      return;
+    }
+    var go = $('.mf-go', f); go.disabled = true; go.textContent = 'Sending…';
+    var body = { kind: 'feedback', note: note, name: name, contact: contact, website: f.elements['website'].value, page: page, title: document.title,
+      screen: window.innerWidth + 'x' + window.innerHeight, settings: '', browser: (navigator.userAgent.match(/(Firefox|Edg|Chrome|Safari)\/[\d]+/) || [''])[0] };
+    if (f._voice) body.audio = f._voice;
+    fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok) throw new Error('server');
+        clearDraft(f, d);
+        var slot = f.parentNode;
+        slot.innerHTML = '<div class="mf-done" role="status" tabindex="-1"><p><b>Thank you' + (name ? ', ' + esc(name) : '') + '. It\'s on its way to the keepers.</b></p>' +
+          '<p>' + ((f._tags || []).length ? 'Your names stay guesses until a keeper checks them. ' : '') + 'Nothing on the tree changes until one of them has looked at it.' +
+          (contact ? ' They can let you know what happens.' : '') + '</p><p><button type="button" class="btn mf-cancel">Close</button></p></div>';
+        $('.mf-cancel', slot).addEventListener('click', function () { var b = $('.act[aria-expanded="true"]', d); closeSlot(d); if (b) b.focus(); });
+        $('.mf-done', slot).focus();
+      })
+      .catch(function () {
+        go.disabled = false; go.textContent = 'Try again';
+        err.innerHTML = 'That didn\'t send. Try again, or <a href="mailto:' + EMAIL + '?subject=' + encodeURIComponent('Family Mysteries') + '&body=' + encodeURIComponent(note) + '">send it by email</a>.';
+        err.hidden = false;
+      });
+  }
+
+  /* ---- Naming people in a photo: tap a face, start typing, pick from the family tree (or keep what you typed).
+     Like tagging a friend, except every name stays a guess until a keeper checks it. ---- */
+  function tagHtml(id, ph) {
+    return '<div class="tg"><p class="tg-how">Tap a face, then type a name. You can also add a name without tapping.</p>' +
+      '<div class="tg-pic"><img src="' + esc(ph.f) + '" alt="' + esc(ph.t) + '" /><div class="tg-dots"></div></div>' +
+      '<div class="tg-add"><label class="mf-l" for="' + id + '-who">Who is it?</label><div class="tg-row"><div class="tg-combo">' +
+      '<input id="' + id + '-who" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="' + id + '-list" autocomplete="off" />' +
+      '<ul class="tg-list" id="' + id + '-list" role="listbox" hidden></ul></div><button type="button" class="btn tg-ok">Add name</button></div>' +
+      '<label class="mf-l tg-wl">If you didn\'t tap: where are they? <span class="opt">(optional)</span><select class="tg-where"><option value="">Not saying</option>' +
+      ['Front, left', 'Front, middle', 'Front, right', 'Back, left', 'Back, middle', 'Back, right', 'On their own'].map(function (w) { return '<option>' + w + '</option>'; }).join('') + '</select></label>' +
+      '<p class="tg-spot" aria-live="polite"></p></div><ol class="tg-names" aria-label="Names you\'ve added"></ol><p class="my-sr tg-live" aria-live="polite"></p></div>';
+  }
+  function norm(t) { return String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/["“”]/g, ''); }
+  function wireTags(f) {
+    var tg = $('.tg', f), pic = $('.tg-pic', tg), dots = $('.tg-dots', tg), inp = $('input[role=combobox]', tg), list = $('.tg-list', tg), okb = $('.tg-ok', tg), spot = $('.tg-spot', tg), names = $('.tg-names', tg), live = $('.tg-live', tg);
+    var P = CFG.P || [], cur = null, hit = [], act = -1;
+    f._tags = [];
+    function drawDots() {
+      dots.innerHTML = f._tags.map(function (t, i) { return t.x == null ? '' : '<span class="tg-dot" style="left:' + t.x + '%;top:' + t.y + '%">' + (i + 1) + '</span>'; }).join('') +
+        (cur ? '<span class="tg-dot new" style="left:' + cur.x + '%;top:' + cur.y + '%">' + (f._tags.length + 1) + '</span>' : '');
+      names.innerHTML = f._tags.map(function (t, i) { return '<li><span class="tg-n">' + (i + 1) + '</span><span class="tg-t">' + esc(t.name) + (t.yrs ? ' <span class="tg-y">' + esc(t.yrs) + '</span>' : '') +
+        '<span class="tg-g">' + (t.unsure ? 'Your guess, not sure' : t.id ? 'Your guess' : 'Your guess, typed in') + (t.x == null && t.where ? ' \u00b7 ' + esc(t.where) : '') + '</span></span><button type="button" class="btn tg-x" data-i="' + i + '">Remove<span class="my-sr"> ' + esc(t.name) + '</span></button></li>'; }).join('');
+    }
+    f._drawTags = drawDots;
+    pic.addEventListener('click', function (e) {
+      var r = pic.getBoundingClientRect();
+      cur = { x: Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100)), y: Math.max(0, Math.min(100, (e.clientY - r.top) / r.height * 100)) };
+      spot.textContent = 'Spot ' + (f._tags.length + 1) + ' marked. Now type their name.'; drawDots(); inp.focus();
+    });
+    function show() {
+      var q = norm(inp.value.trim()); act = -1;
+      hit = q.length < 2 ? [] : P.filter(function (p) { return norm(p[1]).split(/\s+/).some(function (w) { return w.indexOf(q) === 0; }) || norm(p[1]).indexOf(q) >= 0; }).slice(0, 6);
+      list.innerHTML = hit.map(function (p, i) { return '<li role="option" id="' + inp.id + '-o' + i + '" aria-selected="false" data-i="' + i + '">' + esc(p[1]) + (p[2] ? ' <span class="tg-y">' + esc(p[2]) + '</span>' : '') + '</li>'; }).join('') +
+        (q.length >= 2 ? '<li role="option" id="' + inp.id + '-o' + hit.length + '" aria-selected="false" data-i="-1" class="tg-typed">Use “' + esc(inp.value.trim()) + '” (not on the tree)</li>' +
+          '<li role="option" id="' + inp.id + '-o' + (hit.length + 1) + '" aria-selected="false" data-i="-2" class="tg-typed">“' + esc(inp.value.trim()) + '”, but I\'m not sure</li>' : '');
+      list.hidden = q.length < 2; inp.setAttribute('aria-expanded', String(!list.hidden)); inp.removeAttribute('aria-activedescendant');
+      live.textContent = q.length < 2 ? '' : (hit.length ? hit.length + (hit.length === 1 ? ' person' : ' people') + ' on the tree match. Use the arrow keys to choose.' : 'No one on the tree matches. Press Enter to use what you typed.');
+    }
+    function mark(i) { var o = $$('li', list); o.forEach(function (x, j) { x.setAttribute('aria-selected', String(j === i)); }); act = i; if (o[i]) { inp.setAttribute('aria-activedescendant', o[i].id); o[i].scrollIntoView({ block: 'nearest' }); } }
+    var wsel = $('.tg-where', tg);
+    function add(p, unsure) {
+      var t = p ? { id: p[0], name: p[1], yrs: p[2] } : { id: '', name: inp.value.trim(), yrs: '' };
+      if (unsure) t.unsure = true;
+      if (!cur && wsel.value) t.where = wsel.value; wsel.value = '';
+      if (!t.name) { inp.focus(); return; }
+      t.x = cur ? cur.x : null; t.y = cur ? cur.y : null; f._tags.push(t); cur = null; hit = []; act = -1;
+      inp.value = ''; list.hidden = true; inp.setAttribute('aria-expanded', 'false'); spot.textContent = '';
+      drawDots(); saveDraft(f); live.textContent = t.name + ' added as name ' + f._tags.length + '. It stays a guess until a keeper checks it.'; inp.focus();
+    }
+    inp.addEventListener('input', show);
+    inp.addEventListener('keydown', function (e) {
+      var n = $$('li', list).length;
+      if (e.key === 'ArrowDown' && n) { e.preventDefault(); mark((act + 1) % n); }
+      else if (e.key === 'ArrowUp' && n) { e.preventDefault(); mark((act - 1 + n) % n); }
+      else if (e.key === 'Enter') { e.preventDefault(); if (act >= 0 && act < hit.length) add(hit[act]); else add(null, act === hit.length + 1); }
+      else if (e.key === 'Escape') { list.hidden = true; inp.setAttribute('aria-expanded', 'false'); }
+    });
+    list.addEventListener('mousedown', function (e) { e.preventDefault(); });
+    list.addEventListener('click', function (e) { var li = e.target.closest('li'); if (!li) return; var i = +li.getAttribute('data-i'); add(i >= 0 ? hit[i] : null, i === -2); });
+    okb.addEventListener('click', function () { if (!inp.value.trim()) { inp.focus(); return; } if (act >= 0 && act < hit.length) add(hit[act]); else if (hit.length === 1 && norm(hit[0][1]) === norm(inp.value.trim())) add(hit[0]); else add(null); });
+    names.addEventListener('click', function (e) { var b = e.target.closest('.tg-x'); if (!b) return; var t = f._tags.splice(+b.getAttribute('data-i'), 1)[0]; drawDots(); saveDraft(f); live.textContent = t.name + ' removed.'; inp.focus(); });
+  }
+
+  /* ---- A voice note instead of typing. Shown only once the submissions script can keep recordings. ---- */
+  function stopVoice(scope) { $$('.mf', scope).forEach(function (f) { if (f._rec && f._rec.state === 'recording') { f._rec.stop(); } }); }
+  function wireVoice(f) {
+    var box = $('.mf-voice', f); if (!box) return;
+    var b = $('.mf-rec', box), st = $('.mf-rec-st', box), au = $('audio', box), x = $('.mf-rec-x', box), timer = null;
+    b.addEventListener('click', function () {
+      if (f._rec && f._rec.state === 'recording') { f._rec.stop(); return; }
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        var chunks = [], rec = new MediaRecorder(stream); f._rec = rec;
+        rec.ondataavailable = function (e) { if (e.data.size) chunks.push(e.data); };
+        rec.onstop = function () {
+          clearTimeout(timer); stream.getTracks().forEach(function (t) { t.stop(); });
+          var blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' });
+          au.src = URL.createObjectURL(blob); au.hidden = false; x.hidden = false; b.textContent = 'Record again'; st.textContent = 'Recorded. Play it to check it.';
+          var rd = new FileReader(); rd.onload = function () { var s = String(rd.result); f._voice = { type: (blob.type || 'audio/webm').split(';')[0], data: s.slice(s.indexOf(',') + 1) }; }; rd.readAsDataURL(blob);
+        };
+        rec.start(); b.textContent = 'Stop recording'; st.textContent = 'Recording… up to 3 minutes.';
+        timer = setTimeout(function () { if (rec.state === 'recording') rec.stop(); }, 180000);
+      }).catch(function () { st.textContent = 'Your browser didn\'t let us use the microphone. You can type instead.'; });
+    });
+    x.addEventListener('click', function () { f._voice = null; au.hidden = true; au.removeAttribute('src'); x.hidden = true; b.textContent = 'Record your voice instead'; st.textContent = 'Recording removed.'; b.focus(); });
+  }
+
+  /* ---- Links straight to a question or an office (old #links still work) ---- */
   function openHash() {
     var id = decodeURIComponent(location.hash.slice(1)); if (!id) return;
     if (id.indexOf('ask-') === 0) { openAsk(id); return; }
-    var d = document.getElementById(id); if (!d || d.tagName !== 'DETAILS') return;
-    var li = d.parentElement; if (li.hidden) { sel = new Set(); pills(); filter(); }
-    d.open = true; d.scrollIntoView({ block: 'start' });
-    var sm = $('summary', d); var f = function () { sm.focus({ preventScroll: true }); };
-    requestAnimationFrame(f); if (document.readyState !== 'complete') window.addEventListener('load', function () { requestAnimationFrame(f); }, { once: true });
+    openQuestion(id, true);
   }
-  var from = new URLSearchParams(location.search).get('from');
+  var from = params.get('from');
+  var startId = params.get('open') || decodeURIComponent(location.hash.slice(1));
   if (from && /^P\d{3}$/i.test(from)) {
-    var d0 = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    var d0 = startId && document.getElementById(startId);
     var links = d0 && $('.links', d0);
     if (links) { var a = document.createElement('a'); a.href = 'wheel.html?person=' + from.toUpperCase(); a.textContent = 'Back to the family tree'; links.insertBefore(a, links.firstChild); }
   }
-  openHash(); window.addEventListener('hashchange', openHash);
+  if (params.get('open')) openQuestion(params.get('open'), true); else openHash();
+  window.addEventListener('hashchange', openHash);
 })();
