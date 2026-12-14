@@ -538,3 +538,10 @@ html body nav.site-nav > .site-tab { padding: 0 4px !important; }
 @media (min-width: 900px) { html body :is(header, .sitebar) nav.site-nav:not(:has(.ff-acct-w)) { padding-right: 72px !important; } }
 @media (max-width: 899px) { html body :is(header, .sitebar):not(:has(.ff-acct-w)) .ff-textsize { margin-right: 80px !important; } }
 /* /COUNCIL-14DEC */
+/* VIEWER-BIG-14DEC: with Bigger text (html zoom 1.25) a vh/dvh height comes out 25% too tall, so the Finds and Mysteries
+   picture viewers ran past the screen: Close above the top, Source/People/Zoom below the bottom (06 F-vw-a, 14 Dec 2026).
+   Divide those heights by the zoom, and let the box scroll if it is still too tall. */
+html.ff-big #viewer .vbox { max-height: calc(92vh / 1.25); overflow: auto; }
+html.ff-big #viewer .tx-panel { max-height: calc(34vh / 1.25); }
+@media (max-width: 640px) { html.ff-big #viewer .vbox { height: calc(100dvh / 1.25); max-height: calc(100dvh / 1.25); } }
+/* /VIEWER-BIG-14DEC */
