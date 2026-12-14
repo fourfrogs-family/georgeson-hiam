@@ -133,9 +133,10 @@ def patch_data(s, c):
     if unknown:
         sys.exit('story_sources.json names stories that are not on the shelf: ' + '; '.join(unknown))
     for x in stories:
-        x.pop('so', None)
         if so.get(x['t']):
-            x['so'] = so[x['t']]
+            x['so'] = so[x['t']]   # set in place, so the order of keys stays put (story_people.py also rewrites this list)
+        else:
+            x.pop('so', None)
     body = 'window.DISCOVERY_STORIES=' + json.dumps(stories, ensure_ascii=False, separators=(',', ':')) + ';\n'
     return s[:m.start()] + body + s[m.end():]
 
