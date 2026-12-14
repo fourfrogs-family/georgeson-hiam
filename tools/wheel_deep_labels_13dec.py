@@ -85,20 +85,32 @@ HELPER = r"""    // DEEPLBL-13DEC (Halley, 13 Dec 2026): at every Depth, every n
     // birth surname (a woman's maiden name before her middle name: "Peggy Berg"); first + birth surname; the known-by
     // name alone; the first name alone. A known-by name comes only from the record: a nickname in quotes in the name,
     // or a one-word other name listed first (e.g. otherNames "Peggy; ...").
+    const FF_TITLE = /^(?:Col|Capt|Lt|Gen|Maj|Dr|Rev|Sgt|Pvt|Prvt|Cpl|Mr|Mrs|Ms|Hon|Sen|Sr|Jr)\.?$/;
+    const FF_NICK = { Margaret: ['Peggy', 'Peg', 'Maggie', 'Meg', 'Madge', 'Daisy'], Elizabeth: ['Betsy', 'Betty', 'Beth', 'Bess', 'Bessie', 'Liz', 'Lizzie', 'Eliza', 'Libby'],
+      Mary: ['Polly', 'Molly', 'Mamie', 'Mae'], Catherine: ['Kate', 'Kitty', 'Katie', 'Cathy'], Katherine: ['Kate', 'Kitty', 'Katie', 'Kathy'],
+      Mehitabel: ['Mabel', 'Hitty'], William: ['Bill', 'Billy', 'Will', 'Willie'], Robert: ['Bob', 'Bobby', 'Rob', 'Bert'], Richard: ['Dick', 'Rick'],
+      Henry: ['Hank', 'Harry'], John: ['Jack', 'Johnny'], James: ['Jim', 'Jimmy', 'Jamie'], Charles: ['Charlie', 'Chuck'], Edward: ['Ed', 'Ted', 'Ned', 'Eddie'],
+      Leonard: ['Len', 'Lenny'], Walter: ['Walt'], Thomas: ['Tom', 'Tommy'], Joseph: ['Joe', 'Joey'], Dorothy: ['Dot', 'Dolly', 'Dottie'],
+      Sarah: ['Sally', 'Sadie'], Susan: ['Sue', 'Susie'], Frances: ['Fanny', 'Fran'], Martha: ['Patsy', 'Mattie'], Abigail: ['Abby', 'Nabby'],
+      Wilhelmina: ['Minnie', 'Mina'], Johanna: ['Jenny', 'Hanna'], Kirsten: ['Kate'], Benjamin: ['Ben'], Samuel: ['Sam'], Theodore: ['Ted', 'Teddy'],
+      Frederick: ['Fred', 'Freddie'], Albert: ['Al', 'Bert'], Alfred: ['Alf', 'Fred'], Rebecca: ['Becky'], Patricia: ['Pat', 'Patty'], Barbara: ['Barb'],
+      Helen: ['Nell', 'Nellie'], Eleanor: ['Nell', 'Nellie', 'Ellie'], Ellen: ['Nell', 'Nellie'], Isabella: ['Bella'], Virginia: ['Ginny'], Lucinda: ['Lucy', 'Cindy'] };
     function ffNameChoices(p) {
       if (!p) return [];
       if (p.private) return ['Private'];
       const raw = String(p.name || '').replace(/\s+/g, ' ').trim(), q = raw.match(/["\u201C]([^"\u201D]+)["\u201D]/);
       let known = q ? q[1].trim() : '';
+      // an other name counts as "known as" only when it is a usual short form of the first name (Margaret: Peggy), never
+      // a spelling, a translation or a surname (06 F-bp-b, 14 Dec)
       if (!known && p.otherNames) {
-        const o = String(p.otherNames).split(';')[0].trim(), first0 = String(p.given || '').split(' ')[0];
-        if (/^[A-Z][a-z\u00C0-\u017F]+$/.test(o) && o !== first0) known = o;
+        const first0 = String(p.given || '').split(' ')[0], nicks = FF_NICK[first0] || [];
+        String(p.otherNames).split(/[;,]/).map((x) => x.trim()).some((o) => (nicks.includes(o) ? (known = o, true) : false));
       }
-      const words = raw.replace(/["\u201C][^"\u201D]+["\u201D]/, ' ').replace(/\([^)]*\)/g, ' ').split(' ').filter(Boolean);
+      const words = raw.replace(/["\u201C][^"\u201D]+["\u201D]/, ' ').replace(/\([^)]*\)/g, ' ').split(' ').filter((w) => w && !FF_TITLE.test(w));
       const first = words[0] || '', sur = String(p.surname || '').trim();
       const si = sur ? words.lastIndexOf(sur.split(' ')[0]) : -1;
       const last = si > 0 ? words.slice(si).join(' ') : (sur || (words.length > 1 ? words[words.length - 1] : ''));
-      const out = [raw, words.join(' ')];
+      const out = [raw.split(' ').filter((w) => !FF_TITLE.test(w)).join(' '), words.join(' ')];
       if (known && last) out.push(known + ' ' + last);
       if (first && last) out.push(first + ' ' + last);
       if (known) out.push(known);
@@ -164,6 +176,11 @@ def main():
         if t.count(TANG_OLD) != 1:
             sys.exit('wheel_deep_labels_13dec: the inner-ring name fit was not found once in wheel.html')
         t = t.replace(TANG_OLD, TANG_NEW, 1)
+    for old, new in (('const useTangential = d.gen <= 3 || (d.gen === 4 && shownGen() === 5);', 'const useTangential = d.gen <= 3 || (!ffOneSizeNames && d.gen === 4 && shownGen() === 5);   // DEEPLBL-13DEC: ring 4 like every outer ring'), ("          while (measure() > room && fitPx > 7.8) {\n            fitPx -= 0.3;\n            nameText.attr('font-size', `${fitPx}px`);\n          }", "          while (!ffOneSizeNames && measure() > room && fitPx > 7.8) {   // DEEPLBL-13DEC: one size per ring\n            fitPx -= 0.3;\n            nameText.attr('font-size', `${fitPx}px`);\n          }")):
+        if new not in t:
+            if t.count(old) != 1:
+                sys.exit('wheel_deep_labels_13dec: a ring-4 or inner-ring line was not found once in wheel.html')
+            t = t.replace(old, new, 1)
     if t == s:
         print('wheel_deep_labels_13dec: all applied')
         return 0

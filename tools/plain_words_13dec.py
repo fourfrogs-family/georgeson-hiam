@@ -85,6 +85,9 @@ RULES = [
 SITE_RULES = {
     'harris-ledford-archive': [
         (r"Granny Mildred's side\. ", "The family of Mildred Gibson (1936 to 2009). "),
+        (r"\bPapa Carl\b", "Carl Ledford"),
+        (r"\bGrandma Margaret\b", "Margaret Eva Lunsford"),
+        (r"\bGranny Mildred\b", "Mildred Gibson"),
     ],
     'georgeson-hiam': [
         (r"\bGrandma Peggy\b", "Margaret Ann Berg, known as Peggy,"),
