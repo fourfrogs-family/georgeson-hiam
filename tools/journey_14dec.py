@@ -91,6 +91,8 @@ JS = r'''
     if (qid) jyBtn.href = 'mysteries.html?open=' + encodeURIComponent(qid) + '&from=finds';
   }
   showInViewer = (function (orig) { return function () { orig.apply(this, arguments); jySync(); }; })(showInViewer);
+  openViewer = (function (orig) { return function () { orig.apply(this, arguments); jySync(); }; })(openViewer);   // 06 L-jr-a: photo= in the address as soon as a picture opens
+  document.getElementById('v-close').addEventListener('click', jySync);   // the close button holds the unwrapped closeViewer
   setZoom = (function (orig) { return function (on) { orig.apply(this, arguments); if (!document.getElementById('viewer').hidden) jySync(); }; })(setZoom);
   closeViewer = (function (orig) { return function () { orig.apply(this, arguments); jySync(); }; })(closeViewer);
   setTimeout(function () {   // after the page has drawn itself: a ?photo= link opens that photo
