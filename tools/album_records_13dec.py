@@ -357,7 +357,7 @@ CARDS = """<a class="card" href="discoveries.html?view=album" data-view="album">
         <g transform="rotate(5 190 56)"><rect x="150" y="12" width="78" height="88" rx="3" fill="#fff" stroke="#e4dccf"/><rect x="157" y="19" width="64" height="62" fill="#b9c6bd"/><circle cx="189" cy="43" r="11" fill="#2E5E4E" opacity=".55"/><path d="M168 81c4-14 14-20 21-20s17 6 21 20z" fill="#2E5E4E" opacity=".55"/></g>
       </svg>
       <span class="eyebrow">Faces of the family</span>
-      <h2>Photo album</h2>
+      <h2>Family photo album</h2>
       <p>Family photographs, with the names of the people in them.</p>
       <span class="go">Open the photo album &rarr;</span>
     </a>
@@ -368,8 +368,8 @@ CARDS = """<a class="card" href="discoveries.html?view=album" data-view="album">
         <rect x="80" y="16" width="70" height="6" rx="2" fill="#2a1a2c" opacity=".7"/></g>
       </svg>
       <span class="eyebrow">Original documents</span>
-      <h2>Records</h2>
-      <p>Census sheets, certificates and other papers behind the family tree.</p>
+      <h2>Family records</h2>
+      <p>Census pages and other documents.</p>
       <span class="go">Open the records &rarr;</span>
     </a>
     """
@@ -454,12 +454,15 @@ JS = r"""
 
 START, END = '<!-- ALBUM-RECORDS-13DEC -->', '<!-- /ALBUM-RECORDS-13DEC -->'
 
+# tabs and cards: an older run's copies are replaced, so a label change reaches every archive
+t = re.sub(r'  <a href="discoveries\.html\?view=(?:album|records)" data-view="(?:album|records)" class="site-tab">.*?</a>\n', '', t)
+t = re.sub(r'<a class="card" href="discoveries\.html\?view=(?:album|records)" data-view="(?:album|records)">.*?</a>\s*', '', t, flags=re.S)
 # tabs
 if 'data-view="album" class="site-tab"' not in t:
     t = one(t, '  <a href="discoveries.html?view=papers" data-view="papers" class="site-tab">Newspapers</a>\n',
             '  <a href="discoveries.html?view=papers" data-view="papers" class="site-tab">Newspapers</a>\n'
-            '  <a href="discoveries.html?view=album" data-view="album" class="site-tab"><span class="ff-lg">Photo album</span><span class="ff-sm">Photos</span></a>\n'
-            '  <a href="discoveries.html?view=records" data-view="records" class="site-tab">Records</a>\n', 'Newspapers tab')
+            '  <a href="discoveries.html?view=album" data-view="album" class="site-tab"><span class="ff-lg">Family photo album</span><span class="ff-sm">Photos</span></a>\n'
+            '  <a href="discoveries.html?view=records" data-view="records" class="site-tab"><span class="ff-lg">Family records</span><span class="ff-sm">Records</span></a>\n', 'Newspapers tab')
 # CSS
 if 'id="album-records-css"' in t:
     t = re.sub(r'<style id="album-records-css">.*?</style>', lambda _: CSS, t, count=1, flags=re.S)
@@ -491,8 +494,9 @@ if START in t:
     t = re.sub(r'  /\* ' + re.escape(START) + r' \*/.*?  /\* ' + re.escape(END) + r' \*/\n', lambda _: blk, t, count=1, flags=re.S)
 else:
     t = one(t, '  /* ---- pills, views, history ---- */\n', blk + '\n  /* ---- pills, views, history ---- */\n', 'pills marker')
-if "album: ['Photo album', renderAlbum]" not in t:
-    t = one(t, "papers: ['Newspapers', renderPapers], ", "papers: ['Newspapers', renderPapers], album: ['Photo album', renderAlbum], records: ['Records', renderRecords], ", 'VIEWS papers')
+t = re.sub(r"album: \['[^']*', renderAlbum\], records: \['[^']*', renderRecords\], ", '', t)
+if "renderAlbum], records:" not in t:
+    t = one(t, "papers: ['Newspapers', renderPapers], ", "papers: ['Newspapers', renderPapers], album: ['Family photo album', renderAlbum], records: ['Family records', renderRecords], ", 'VIEWS papers')
 if 'arUrl(q);' not in t:
     t = one(t, "if (state.draft) q.push('draft=1'); return 'discoveries.html'", "if (state.draft) q.push('draft=1'); arUrl(q); return 'discoveries.html'", 'url()')
 if 'arRead(q);' not in t:
