@@ -58,6 +58,12 @@ CSS = f"""/* SLIM-14DEC (Halley, 14 Dec 2026: "slim what can be slimmed while st
 {S} main#view-cards {{ padding-top: 12px !important; }}
 {S} #num-fact.factcard {{ padding: 8px 16px !important; margin: 0 0 14px !important; }}
 {S} #view-cards .cards > a.card {{ padding: 18px !important; }}
+/* the Bookshelf: a wider case, so the shelves are fewer and the opening view ends on a whole shelf (Halley, 6:13 pm PT) */
+{S} main#view-stories {{ padding-top: 8px !important; }}
+{S} #view-stories .crown {{ padding-top: 4px !important; padding-bottom: 4px !important; }}
+@media (min-width: 1100px) {{
+  {S} main#view-stories {{ width: auto !important; max-width: min(1400px, calc(100% - 48px)) !important; margin-left: auto !important; margin-right: auto !important; }}
+}}
 /* Places */
 {S} main#pl {{ padding-top: 12px !important; }}
 {S} main#pl > h1 {{ font-size: 32px !important; line-height: 1.1 !important; margin-bottom: 2px !important; }}
@@ -66,6 +72,12 @@ CSS = f"""/* SLIM-14DEC (Halley, 14 Dec 2026: "slim what can be slimmed while st
 /* Calendar */
 {S} main#calmain {{ padding-top: 10px !important; }}
 @media (min-width: 900px) {{ {S} #calmain #grid .day {{ height: 60px !important; min-height: 60px !important; aspect-ratio: auto !important; }} }}
+/* the "fixed" rule (Halley, 14 Dec 6:14 pm PT): the month buttons keep one width and the grid always keeps six weeks of
+   room, so Previous, Today, Next and everything under the grid stay put from month to month */
+@media (min-width: 641px) {{ {S} .monthhead :is(#prev, #next) {{ min-width: 132px !important; justify-content: center; }} }}
+@media (max-width: 640px) {{ {S} .monthhead :is(#prev, #next) {{ min-width: 118px !important; justify-content: center; }} }}
+{S} #calmain #grid {{ grid-template-rows: auto repeat(6, minmax(50px, auto)) !important; }}
+@media (min-width: 900px) {{ {S} #calmain #grid {{ grid-template-rows: auto repeat(6, 60px) !important; }} }}
 {S} #calmain #day-list article.ev {{ padding: 10px 14px !important; margin-bottom: 8px !important; }}
 /* Trading cards and journey pages: the title row */
 {S} main#cd {{ padding-top: 8px !important; }}
@@ -117,6 +129,48 @@ def apply_wheel(check):
         out += report(p, s, t, check)
     return out
 
+DISC = [
+    ("    var h = Math.max(phone ? 140 : 150, Math.min(phone ? 192 : 200, 60 + Math.round(n * 7.2)));\n",
+     "    var top = phone ? 192 : (shelf.hmax || 200);   // SLIM-14DEC: the tallest book follows the shelf height that fits the screen\n"
+     "    var h = Math.max(Math.min(phone ? 140 : 150, top - 50), Math.min(top, 60 + Math.round(n * 7.2)));\n"),
+    ("      return '<div class=\"shelfrow\">' + (state.draft",
+     "      return '<div class=\"shelfrow\"' + (shelf.hmax ? ' style=\"height:' + (shelf.hmax + 16) + 'px\"' : '') + '>' + (state.draft"),
+    ("    shelf.width = box.clientWidth;\n",
+     "    shelf.width = box.clientWidth; shelf.vh = window.innerHeight;\n"
+     "    if (shelfFit()) return;\n"),
+    ("    if (state.view === 'stories' && document.getElementById('st-list').clientWidth !== shelf.width) packShelves();\n",
+     "    if (state.view === 'stories' && (document.getElementById('st-list').clientWidth !== shelf.width || window.innerHeight !== shelf.vh)) packShelves();\n"),
+    ("  function closeBook(refocus) {\n",
+     "  /* SLIM-14DEC (Halley, 14 Dec 6:13 pm PT: the Bookshelf opened with a bit of the last shelf cut off): on a computer the\n"
+     "     shelves take a height that makes the first screen end on a whole shelf, taller or shorter (books 150 to 260 px). */\n"
+     "  function shelfFit() {\n"
+     "    if (shelf.fitting || window.innerWidth <= 640 || document.documentElement.classList.contains('ff-big')) return false;\n"
+     "    var rows = document.querySelectorAll('#st-list .shelfrow'); if (rows.length < 2) return false;\n"
+     "    var cur = shelf.hmax || 200, rowH = rows[0].offsetHeight, over = rowH - cur;\n"
+     "    var top = rows[0].getBoundingClientRect().top + window.scrollY, avail = window.innerHeight - top - 2;\n"
+     "    if (rows.length * rowH <= avail) return false;\n"
+     "    var k = Math.floor(avail / rowH), left = avail - k * rowH; if (k >= 1 && (left <= 6 || left >= rowH - 6)) return false;   // already ends on a shelf\n"
+     "    var down = Math.floor(avail / (k + 1) - over), up = k >= 1 ? Math.floor(avail / k - over) : 0;\n"
+     "    var want = down >= 150 ? down : (up && up <= 260 ? up : cur);\n"
+     "    if (Math.abs(want - cur) < 4) return false;\n"
+     "    shelf.hmax = want; shelf.fitting = true; try { packShelves(); } finally { shelf.fitting = false; }\n"
+     "    return true;\n"
+     "  }\n"
+     "  window.addEventListener('load', function () { setTimeout(function () { var v = document.getElementById('view-stories'); if (v && !v.hidden) packShelves(); }, 250); });   // after the header and fonts settle\n"
+     "  function closeBook(refocus) {\n"),
+]
+
+def apply_disc(check):
+    out = []
+    p = ROOT / "discoveries.html"
+    if not p.exists(): return out
+    s = p.read_text(); t = s
+    for old, new in DISC:
+        if new in t: continue
+        if t.count(old) != 1: out.append(f"{p.name}: anchor not found once: {old[:60]!r}"); return out
+        t = t.replace(old, new)
+    return out + report(p, s, t, check)
+
 def report(p, s, t, check):
     if s == t: return []
     if check: return [f"{p.name}: SLIM-14DEC not applied"]
@@ -124,6 +178,6 @@ def report(p, s, t, check):
 
 if __name__ == "__main__":
     check = "--check" in sys.argv
-    probs = apply_css(check) + apply_wheel(check)
+    probs = apply_css(check) + apply_wheel(check) + apply_disc(check)
     for x in probs: print(x)
     sys.exit(1 if probs else 0)
