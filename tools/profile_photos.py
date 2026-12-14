@@ -46,7 +46,7 @@ JS = r'''    const FF_PROFILE = __PICKS__;
       if (!p || p.private) return null;
       const pick = FF_PROFILE[p.pid];
       if (pick && pick.none) return null;
-      if (pick && pick.crop && pick.whole === false) return { idx: -1, url: IMG_DIR + encodeURIComponent(pick.crop), alt: pick.alt || '', crop: true, solo: true, img: { title: pick.alt || '' } };
+      if (pick && pick.crop && FF_NO_WHOLE.includes(pick.src)) return { idx: -1, url: IMG_DIR + encodeURIComponent(pick.crop), alt: pick.alt || '', crop: true, solo: true, img: { title: pick.alt || '' } };
       if (pick) {
         const idx = imgs.findIndex((im) => ffFile(im.url) === pick.src);
         if (idx >= 0) return { idx, url: pick.crop ? IMG_DIR + encodeURIComponent(pick.crop) : imgs[idx].url, alt: pick.alt || imgs[idx].title, crop: !!pick.crop, img: imgs[idx] };
@@ -185,7 +185,7 @@ def main():
                 if os.path.basename(str(im.get('url') or im.get('f') or '').split('?')[0]) == pk['src']]
         known = set(cut_from.get(pk['src'], ())) | {q[1] for im in recs for q in (im.get('pp') or []) if len(q) > 1}
         text = ' '.join(str(im.get(k) or '') for im in recs for k in ('title', 'caption'))
-        ok = pk.get('whole') is not False and all(shown(q) for q in known) and not UNNAMED.search(text)
+        ok = not any(data['picks'][q].get('whole') is False for q in cut_from.get(pk['src'], ()) if q in data['picks']) and all(shown(q) for q in known) and not UNNAMED.search(text)
         want = None if ok else False
         if pk.get('whole') is not want and not (want is None and 'whole' not in pk):
             if want is None: pk.pop('whole', None)

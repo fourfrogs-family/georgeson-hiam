@@ -270,3 +270,19 @@
   }
 })();
 /* /HDR-13DEC */
+/* COUNCIL-14DEC: the open My account menu always ends on screen. Its height is set from where it actually opens
+   (headers differ by page and Bigger text zooms the page), and it scrolls inside itself (Council 13 Dec, item 3). */
+(function () {
+  function fit() {
+    var m = document.getElementById("ff-acct-menu");
+    if (!m || m.hidden) return;
+    m.style.maxHeight = "";
+    var z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+    var r = m.getBoundingClientRect();
+    var room = (window.innerHeight - r.top - 8) / z;
+    if (r.bottom > window.innerHeight - 8) m.style.maxHeight = Math.max(120, Math.floor(room)) + "px";
+  }
+  document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".ff-acct")) setTimeout(fit, 0); });
+  window.addEventListener("resize", fit);
+})();
+/* /COUNCIL-14DEC */
