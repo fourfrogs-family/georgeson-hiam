@@ -15,13 +15,13 @@
       "copy": ["mv-m22", "mv-m23"]
     },
     {
-      "id": "story-kate-california", "title": "Kate's California years", "sub": "Waupaca to Pasadena · 1930s to 1950", "href": "wheel.html?person=P141",
+      "id": "story-kate-california", "title": "Kate's California years", "sub": "Waupaca to Pasadena · 1930 to 1950", "href": "wheel.html?person=P141",
       "groups": { "georgeson": ["Georgeson", "#3B5B8C"] },
       "legs": [
-        { "id": "story-kate-1", "group": "georgeson", "title": "Kirsten (Kate) Georgson", "when": "between 1930 and 1935", "y0": 1930, "y1": 1935,
+        { "id": "story-kate-1", "group": "georgeson", "title": "Kirsten (Kate) Georgson", "when": "about August 1930", "y0": 1930, "y1": 1930,
           "from": "Waupaca, Wisconsin", "to": "Pasadena, California",
           "text": "Widowed, Kate left Waupaca for Pasadena with her daughters Minnie, Etta and Cassie, and settled next door to her daughter Victoria's family.",
-          "facts": [["From the records", "The 1930 census finds Kate with Minnie, Etta and Cassie in Waupaca. The 1940 census finds them in Pasadena, in the same house they had lived in in 1935. She was still there for her 90th birthday in June 1946 and in the 1950 census."],
+          "facts": [["From the records", "The 1930 census finds Kate with Minnie, Etta and Cassie in Waupaca. That August they went to Pasadena when her daughter Anna fell ill, and stayed: the 1940 census finds them at 93 N. Roosevelt Avenue. She was still there for her 90th birthday in June 1946 and in the 1950 census."],
                     ["Afterwards", "She was buried in Lakeside Cemetery, Waupaca, in 1950."]],
           "people": [["Kirsten \"Kate\" Rasmussen", "P141"]],
           "pts": [[44.358, -89.086], [34.148, -118.144]], "guess": [true], "theory": false }
@@ -33,7 +33,7 @@
       "copy": ["BERG-M01", "M31", "M32", "M34", "ZBYT-M01"],
       "patch": {
         "M31": { "facts~": [["in the 1880s", "in the 1890s"]], "facts+": [["Year", "The 1900 and 1930 censuses say he came in 1893; the 1910 census says 1886."]] },
-        "M32": { "text": "Anna Maria Aronson also came from Holmedal in 1893. She married Carl Berg about 1895, when both were living in Bartlett Township, near Doyon." },
+        "M32": { "text": "Anna Maria Aronson also came from Holmedal in 1893. She married Carl Berg about 1894, when both were living in Bartlett Township, near Doyon." },
         "M34": { "group": "zbytovsky" },
         "ZBYT-M01": { "group": "zbytovsky" }
       },
