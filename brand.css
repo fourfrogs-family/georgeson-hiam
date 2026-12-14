@@ -629,3 +629,10 @@ html body:not(#ff-x):not(#ff-y) .mf-btn { min-height: 44px !important; }
   html body:not(#ff-x):not(#ff-y) #wh-bar .lens-pick > .whb-box { width: 192px !important; padding-left: 28px !important; padding-right: 6px !important; min-width: 0 !important; flex: 0 0 auto !important; }
 }
 /* /SLIM-14DEC */
+/* VIEWER-BIG-14DEC: with Bigger text (html zoom 1.25) a vh/dvh height comes out 25% too tall, so the Finds and Mysteries
+   picture viewers ran past the screen: Close above the top, Source/People/Zoom below the bottom (06 F-vw-a, 14 Dec 2026).
+   Divide those heights by the zoom, and let the box scroll if it is still too tall. */
+html.ff-big #viewer .vbox { max-height: calc(92vh / 1.25); overflow: auto; }
+html.ff-big #viewer .tx-panel { max-height: calc(34vh / 1.25); }
+@media (max-width: 640px) { html.ff-big #viewer .vbox { height: calc(100dvh / 1.25); max-height: calc(100dvh / 1.25); } }
+/* /VIEWER-BIG-14DEC */
