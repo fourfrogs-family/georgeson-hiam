@@ -247,7 +247,7 @@
       "patch": {
         "M34": {
           "from": "Jimramovské Paseky, Moravia",
-          "text": "Joseph and Antonia Zbytovsky sailed from Hamburg on 21 July 1875 with their five children, Josephine, Joseph, John, Anna and Francis, bound for Minnesota's Czech farming belt.",
+          "text": "Joseph and Antonia Zbytovsky sailed from Hamburg on 21 July 1875 with their five children, Josephine, Joseph, John, Anna and Francis, and settled among Minnesota's Czech farmers.",
           "facts": [
             [
               "From the records",
@@ -279,7 +279,7 @@
     {
       "id": "story-wunder-1909",
       "title": "The Wunders' 1909 journey",
-      "sub": "Hussenbach to North Dakota · 1909",
+      "sub": "The Volga to North Dakota · 1909",
       "href": "across.html",
       "groups": {
         "hiam": [
@@ -292,14 +292,15 @@
       ],
       "patch": {
         "M39": {
-          "text": "Henry and Marie Wunder left Hussenbach on the Volga and crossed on the Lake Michigan. Their daughter Katherine was born on 4 August 1909, on the way.",
+          "text": "Henry and Marie Wunder left New Hussenbach, a German village on the Volga, and crossed on the Lake Michigan. Their daughter Katherine was born on 4 August 1909, probably on board.",
           "facts+": [
             [
               "Katherine",
               "Henry's 1916 papers say she was born at Quebec, but the same papers have the family landing there on 13 August, nine days later. She was probably born on board."
             ]
           ],
-          "guessAll": true
+          "guessAll": true,
+          "from": "New Hussenbach, Russia"
         }
       },
       "legs": [
@@ -384,6 +385,10 @@
             [
               "Year",
               "The 1930 census says he came in 1923; his 1981 obituary says 1921."
+            ],
+            [
+              "Married",
+              "30 June 1928, in Chicago. Walter's obituary says 30 June 1930, but the 1930 census already shows them married."
             ]
           ]
         },
