@@ -202,5 +202,69 @@
     return true;
   }
   if (!branchNote()) { var tries = 0, t = setInterval(function () { if (branchNote() || ++tries > 40) clearInterval(t); }, 250); }
+  // Counts as one compact row of number + icon (Halley, 13 Dec 4:13 pm PT: "57 ancestors / 68 photos and documents
+  // is taking up way too much room ... maybe 57 and then a person icon"; 4:14 pm: all pages, the Timeline too).
+  // The page's own code keeps writing words ("57 ancestors"); this turns them into icons, and the words stay as the
+  // control's accessible name, so screen readers still hear "57 ancestors".
+  var IC = {
+    person: '<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 8a7 7 0 0 1 14 0"/>',
+    photo: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    doc: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
+    place: '<path d="M12 21s-6-6.2-6-11a6 6 0 0 1 12 0c0 4.8-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>',
+    event: '<path d="M6 21V4M6 4h11l-2 4 2 4H6"/>'
+  };
+  var KIND = { ancestor: "person", ancestors: "person", people: "person", person: "person", photo: "photo", photos: "photo",
+    document: "doc", documents: "doc", record: "doc", records: "doc", place: "place", places: "place",
+    milestone: "event", milestones: "event" };
+  function svg(k) { return '<svg class="ff-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + IC[k] + "</svg>"; }
+  function iconise(el) {
+    if (!el || el.dataset.ffBusy) return;
+    var raw = el.textContent.replace(/\s+/g, " ").trim();
+    var re = /(\d[\d,]*)\s+(ancestors?|people|person|photos?|documents?|records?|places?|milestones?)\b/gi, m, out = "";
+    while ((m = re.exec(raw))) out += '<span class="ff-cnt">' + m[1] + svg(KIND[m[2].toLowerCase()]) + "</span>";
+    if (!out) return;
+    el.dataset.ffBusy = "1";
+    el.setAttribute("aria-label", raw.replace(/\s*[→›]\s*$/, ""));
+    if (!el.title) el.title = raw;
+    el.innerHTML = out; el.classList.add("ff-counts");
+    delete el.dataset.ffBusy;
+  }
+  var COUNT_IDS = ["line-people-btn", "line-docs-btn", "tl-docs-badge", "tl-count-badge"];
+  function watchCounts() {
+    var found = false;
+    COUNT_IDS.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el || el.dataset.ffWatch) return;
+      found = true; el.dataset.ffWatch = "1"; iconise(el);
+      new MutationObserver(function () { if (!el.querySelector(".ff-cnt") || /[a-z]{3}/i.test(el.textContent)) iconise(el); })
+        .observe(el, { childList: true, characterData: true, subtree: true });
+    });
+    var row = document.getElementById("line-people-btn");
+    if (row && row.parentElement) row.parentElement.classList.add("ff-count-row");
+    return found;
+  }
+  if (!watchCounts()) { var ct = 0, cti = setInterval(function () { if (watchCounts() || ++ct > 40) clearInterval(cti); }, 250); }
+  // Map of moves, all branches: the overview writes its own count buttons (.ov-count) and rewrites them as the map changes
+  function ovCounts() {
+    // and a place count after them, which opens Places on the map (Halley: "XX places icon")
+    document.querySelectorAll(".ov-counts").forEach(function (row) {
+      if (row.querySelector(".ff-place") || typeof window.ovStops !== "function") return;
+      var n = 0;
+      try { var seen = {}; window.ovStops().forEach(function (e) { if (e && e.loc && !seen[e.loc]) { seen[e.loc] = 1; n++; } }); } catch (err) { return; }
+      var go = document.getElementById("mf-places");
+      if (!n || !go) return;
+      var b = document.createElement("button"); b.type = "button"; b.className = "ov-count ff-place";
+      b.title = "Show the places on the map"; b.textContent = n + (n === 1 ? " place" : " places");
+      b.addEventListener("click", function () { var g = document.getElementById("mf-places"); if (g) g.click(); });
+      row.appendChild(b);
+    });
+    document.querySelectorAll(".ov-count").forEach(function (el) { if (!el.querySelector(".ff-cnt") || /[a-z]{3}/i.test(el.textContent)) iconise(el); });
+  }
+  if (document.getElementById("line-filters") || document.querySelector(".ov-count")) {
+    var ovT = 0;
+    new MutationObserver(function () { if (!ovT) ovT = setTimeout(function () { ovT = 0; ovCounts(); }, 30); })
+      .observe(document.body, { childList: true, subtree: true, characterData: true });
+    ovCounts();
+  }
 })();
 /* /HDR-13DEC */

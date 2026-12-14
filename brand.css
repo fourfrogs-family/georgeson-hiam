@@ -492,6 +492,16 @@ html body .sortlab { font-size: 13px !important; }
   html body .jmap > .j-ctx[open] { width: min(560px, calc(100vw - 48px)); background: #fff; border: 1px solid #e4dccf; border-radius: 12px;
     box-shadow: 0 12px 32px rgba(42,26,44,.18); padding: 0 14px 12px; max-height: 60vh; overflow: auto; }
 }
+/* Counts as number + icon in one compact row (Halley, 13 Dec 4:13 pm PT); brand.js HDR-13DEC writes the icons */
+html body:not(#ff-x):not(#ff-y) :is(.ff-count-row, .ov-counts) { display: flex !important; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+html body:not(#ff-x):not(#ff-y) :is(#line-people-btn, #line-docs-btn, #tl-docs-badge, #tl-count-badge, .ov-count).ff-counts {
+  display: inline-flex !important; align-items: center; gap: 12px; min-height: 44px; min-width: 44px; margin: 0 !important;
+  padding: 0 10px !important; border: 1px solid #e4dccf !important; border-radius: 999px !important; background: #fff !important;
+  color: #2a1a2c !important; font: 600 15px/1 Inter, system-ui, sans-serif !important; text-decoration: none !important; white-space: nowrap; }
+html body:not(#ff-x):not(#ff-y) #tl-count-badge.ff-counts { border-color: transparent !important; background: transparent !important; padding: 0 4px !important; }
+html body:not(#ff-x):not(#ff-y) :is(#line-people-btn, #line-docs-btn, #tl-docs-badge, .ov-count).ff-counts:hover { border-color: #2a1a2c !important; }
+html body .ff-cnt { display: inline-flex; align-items: center; gap: 4px; }
+html body .ff-ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 /* The Wheel's colour key is always one row of the same height, with arrows at both ends, as on a phone (Halley, 13 Dec
    2:26 pm PT: Star signs pushed the Wheel down, Branch pulled it up). Before, the key wrapped on a computer (pick 2A,
    4 Dec), so its height changed with each colouring. Coloured by branch, the row holds a one-line note instead. */
