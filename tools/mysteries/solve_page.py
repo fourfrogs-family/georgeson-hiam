@@ -23,6 +23,11 @@ Rules kept here, not in the data:
 """
 import sys, os, re, json, html
 
+# Version tags: pages carry each local file's fingerprint (tools/version_tags.py), so this tool and that one agree.
+import importlib.util as _ilu, os as _os
+_vts = _ilu.spec_from_file_location('ff_version_tags', _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'version_tags.py'))
+_vtm = _ilu.module_from_spec(_vts); _vts.loader.exec_module(_vtm); stamp = _vtm.stamp
+
 TAG = '20261214m7'
 
 
@@ -284,7 +289,7 @@ def build(repo):
     nav = re.search(r'<nav class="site-nav".*?</nav>', head, re.S).group(0)
     nav2 = re.sub(r'<span class="site-tab is-current" aria-current="page">Calendar</span>', '<a href="calendar.html" class="site-tab">Calendar</a>', nav)
     # Mysteries sits under Finds (same rule as tools/finds_nav_13dec.py), so the build and that tool agree.
-    nav2 = nav2.replace('<a href="discoveries.html" class="site-tab">Finds</a>', '<a href="discoveries.html" class="site-tab is-current" aria-current="page">Finds</a>')
+    nav2 = re.sub(r'<a href="discoveries\.html" class="site-tab">', '<a href="discoveries.html" class="site-tab is-current" aria-current="page">', nav2)
     head = head.replace(nav, nav2)
     # Keep only the shared header rules of the calendar's first style block, and drop its calendar-only blocks.
     m1 = re.search(r'(</title>.*?<style>\n)(.*?)(</style>)', head, re.S)
@@ -366,6 +371,7 @@ def main():
     out = re.sub(r'(<a [^>]*href="wheel\.html[^"]*"[^>]*>[^<]*?) on the family tree', r'\1 on the Family Wheel', out)
     path = os.path.join(repo, 'mysteries.html')
     old = open(path, encoding='utf-8').read() if os.path.exists(path) else ''
+    out = stamp(out, repo)
     if '--check' in sys.argv:
         print('up to date' if old == out else 'mysteries.html would change')
         sys.exit(0 if old == out else 1)

@@ -353,7 +353,9 @@ function requestSheet_(ss) {
   }
   return sh;
 }
-function cleanArchive_(v) { v = clean_(v, 80); return /^\/[a-z0-9\-\/]{0,78}$/.test(v) ? v : ''; }
+// Only these archives log record requests (the example archive's offices are made up). Add a new family archive here.
+var REQUEST_ARCHIVES = ['/georgeson-hiam/', '/harris-ledford-archive/'];
+function cleanArchive_(v) { v = clean_(v, 80); return /^\/[a-z0-9\-\/]{0,78}$/.test(v) && REQUEST_ARCHIVES.indexOf(v) >= 0 ? v : ''; }
 
 /** "I've sent my request": one row per visitor who says they wrote to an office. */
 function saveRequest_(d) {

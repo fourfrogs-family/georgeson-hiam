@@ -25,7 +25,13 @@ const layers = cfg.stories.map((s) => {
     const src = byId[id]; if (!src) { problems.push(s.id + ': no journey ' + id); return; }
     const j = JSON.parse(JSON.stringify(src)), p = (s.patch || {})[id] || {};
     j.id = s.id + ':' + id;
-    if (p.text) j.text = p.text;
+    ['text', 'title', 'from', 'to', 'when', 'theory'].forEach((k) => { if (k in p) j[k] = p[k]; });
+    if (p.facts) j.facts = p.facts;
+    if (p.people) j.people = p.people.map(([n, pid]) => ({ n, href: 'wheel.html?person=' + person(pid) }));
+    // a stretch the records don't give is drawn dotted: every stretch that ends west of this longitude
+    if (p.start) j.pts = [p.start].concat(j.pts.slice(1));   // a corrected first pin (same number of stretches)
+    if (p.guessAll) j.guess = j.guess.map(() => true);   // the whole route is inferred
+    if (typeof p.guessWestOf === 'number') j.guess = j.guess.map((g, i) => g || j.pts[i + 1][1] < p.guessWestOf);
     if (p.group) { j.group = p.group; j.groups = [p.group]; }
     (p['facts~'] || []).forEach(([a, b]) => { let hit = false; j.facts = (j.facts || []).map(([k, v]) => { if (v.includes(a)) hit = true; return [k, v.split(a).join(b)]; }); if (!hit) problems.push(s.id + ': facts~ ' + id + ' found no "' + a + '"'); });
     if (p['facts+']) j.facts = (j.facts || []).concat(p['facts+']);
@@ -51,8 +57,9 @@ const DATA = '/* Curated Big journeys: written by tools/map_stories_14dec.js fro
   '  D.layers = S.concat(D.layers.filter(function (l) { return !/^story-/.test(l.id); })); })();\n';
 const dataPath = path.join(ROOT, 'map-stories-data.js');
 const smPath = path.join(ROOT, 'storymap.html'), sm = fs.readFileSync(smPath, 'utf8');
-const TAG = '<script src="map-stories-data.js"></script>';
-let out = sm;
+// the tag carries the data's fingerprint, the same one tools/version_tags.py writes (C7 L-ms-cache)
+const TAG = '<script src="map-stories-data.js?v=' + require('crypto').createHash('sha1').update(DATA).digest('hex').slice(0, 8) + '"></script>';
+let out = sm.replace(/<script src="map-stories-data\.js[^"]*"><\/script>/, TAG);
 if (!out.includes(TAG)) {
   const m = out.match(/<script src="map-layers-data\.js[^"]*"><\/script>\n?/); if (!m) { console.error('storymap.html: map-layers-data.js tag not found'); process.exit(1); }
   out = out.replace(m[0], m[0].replace(/\n?$/, '\n') + TAG + '\n');

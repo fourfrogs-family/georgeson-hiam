@@ -5,7 +5,8 @@ The same file lives in mustermann-vandersample, georgeson-hiam and harris-ledfor
 Run it from an archive's root:  python3 -I tools/finds_nav_13dec.py [--source ../mustermann-vandersample] [--check]
 
 What it does (idempotent; a second run changes nothing):
-  1. Every page: the menu tab "Discoveries" reads "Finds". The page and its address stay discoveries.html
+  1. Every page: the menu tab reads "Discoveries" ("Discover" on a phone; Halley 14 Dec 2026 undid the 13 Dec "Finds").
+     The page and its address stay discoveries.html
      (site map destination S5 keeps its name and route).
   2. Every page: links to discoveries.html?view=migrations go to storymap.html#journeys.
   3. Journey pages (across, volga, highway, graveyards ...): the Map of moves tab is current, the Discoveries
@@ -19,6 +20,11 @@ What it does (idempotent; a second run changes nothing):
      Graveyards. storymap.html#journeys opens it.
 """
 import json, os, re, sys, html as H
+
+# Version tags: pages carry each local file's fingerprint (tools/version_tags.py), so this tool and that one agree.
+import importlib.util as _ilu, os as _os
+_vts = _ilu.spec_from_file_location('ff_version_tags', _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'version_tags.py'))
+_vtm = _ilu.module_from_spec(_vts); _vts.loader.exec_module(_vtm); stamp = _vtm.stamp
 
 ROOT = os.getcwd()
 CHECK = '--check' in sys.argv
@@ -35,6 +41,7 @@ def rd(p):
 
 
 def wr(p, t):
+    if p.endswith('.html'): t = stamp(t, ROOT)
     full = os.path.join(ROOT, p)
     old = open(full, encoding='utf-8').read() if os.path.exists(full) else None
     if old == t:
@@ -52,14 +59,16 @@ def one(t, old, new, what):
 
 
 # ---------- 1-3: every page ----------
-NAV_RE = re.compile(r'(<a href="discoveries\.html" class="site-tab[^"]*"[^>]*>)Discoveries(</a>)')
+# Menu name (Halley 14 Dec 2026 12:23 pm PT, for Clint: back to "Discoveries"; "Discover" where the tab is short).
+TAB = '<span class="ff-lg">Discoveries</span><span class="ff-sm">Discover</span>'
+NAV_RE = re.compile(r'(<a href="discoveries\.html" class="site-tab[^"]*"[^>]*>)(?:Discoveries|Finds)(</a>)')
 SUB_RE = re.compile(r'<div class="bar" id="disc-sub">.*?</span></div>\n?', re.S)
 pages = sorted(f for f in os.listdir(ROOT) if f.endswith('.html'))
 journey_pages = []
 for f in pages:
     t = rd(f)
     o = t
-    t = NAV_RE.sub(r'\1Finds\2', t)
+    t = NAV_RE.sub(lambda m: m.group(1) + TAB + m.group(2), t)
     is_journey = f != 'discoveries.html' and (re.search(r'href="discoveries\.html\?view=migrations" class="site-tab is-current"', t)
                                               or 'class="jback" href="discoveries.html?view=migrations"' in t
                                               or 'class="jback" href="storymap.html#journeys"' in t
@@ -67,7 +76,7 @@ for f in pages:
     if is_journey:
         journey_pages.append(f)
         t = SUB_RE.sub('', t, count=1)
-        t = re.sub(r'<a href="discoveries\.html" class="site-tab is-current"(?: aria-current="page")?>Finds</a>', '<a href="discoveries.html" class="site-tab">Finds</a>', t)
+        t = re.sub(r'<a href="discoveries\.html" class="site-tab is-current"(?: aria-current="page")?>', '<a href="discoveries.html" class="site-tab">', t)
         t = re.sub(r'<a href="storymap\.html" class="site-tab">(<span class="ff-lg">Map of moves</span>)',
                    r'<a href="storymap.html" class="site-tab is-current" aria-current="page">\1', t, count=1)
         t = re.sub(r'(<a class="jback" href=")discoveries\.html(?:\?view=migrations)?(">)', r'\1storymap.html#journeys\2', t)
@@ -287,9 +296,12 @@ if not IS_EXAMPLE:
 # pages and other documents). Browsing needs no person picked first.
 d = rd(D)
 d2 = d.replace('<span class="eyebrow">Family records</span>', '<span class="eyebrow">Family statistics</span>')
-d2 = d2.replace(': Family Discoveries\' : \'Family Discoveries\'', ': Finds\' : \'Finds\'')
-d2 = re.sub(r'(<title>|<meta property="og:title" content=")(?:Family Discoveries|Discoveries)', r'\1Finds', d2)
-d2 = d2.replace('<h1 class="sronly">Discoveries</h1>', '<h1 class="sronly">Finds</h1>')
+for old in ("': Family Discoveries' : 'Family Discoveries'", "': Finds' : 'Finds'"):
+    d2 = d2.replace(old, "': Discoveries' : 'Discoveries'")
+d2 = re.sub(r'(<title>|<meta property="og:title" content=")(?:Family Discoveries|Finds)(?=[<":])', r'\1Discoveries', d2)
+d2 = d2.replace('<h1 class="sronly">Finds</h1>', '<h1 class="sronly">Discoveries</h1>')
+d2 = d2.replace('aria-label="Finds collection"', 'aria-label="Discoveries collection"')
+d2 = d2.replace("'Finds for “'", "'Discoveries for “'")
 if d2 != d:
     wr(D, d2)
 
@@ -325,14 +337,14 @@ MY_CARD = ('<a class="card" href="mysteries.html" data-finds="mysteries">\n'
            '    </a>')
 if os.path.exists(os.path.join(ROOT, 'mysteries.html')):
     d = rd(D)
-    d2 = d.replace('aria-label="Discoveries pages"', 'aria-label="Finds pages"')
+    d2 = d.replace('aria-label="Finds pages"', 'aria-label="Discoveries pages"')
     d2 = re.sub(r'<a class="card" href="mysteries\.html" data-finds="mysteries">.*?</a>', lambda _: MY_CARD, d2, count=1, flags=re.S)
     if 'data-finds="mysteries"' not in d2:
         d2 = one(d2, '<a class="card" href="storymap.html#journeys">', MY_CARD + '\n    <a class="card" href="storymap.html#journeys">', 'Big journeys card')
     if d2 != d:
         wr(D, d2)
     m = rd('mysteries.html')
-    m2 = m.replace('<a href="discoveries.html" class="site-tab">Finds</a>', '<a href="discoveries.html" class="site-tab is-current" aria-current="page">Finds</a>')
+    m2 = m.replace('<a href="discoveries.html" class="site-tab">' + TAB, '<a href="discoveries.html" class="site-tab is-current" aria-current="page">' + TAB)
     if m2 != m:
         wr('mysteries.html', m2)
 
@@ -374,7 +386,9 @@ if os.path.exists(os.path.join(ROOT, S2)) and J:
     tag = re.search(r'map-layers-data\.js\?v=([0-9a-z]+)', s)
     tag = tag.group(1) if tag else '0'
     # curated Big journeys (tools/map_stories_14dec.js, Council map review pass 4) load between the data and the engine
-    stories = '<script src="map-stories-data.js"></script>\n' if os.path.exists(os.path.join(ROOT, 'map-stories-data.js')) else ''
+    # the curated stories keep the tag map_stories_14dec.js wrote (with its ?v= hash of the data)
+    sm_tag = re.search(r'<script src="map-stories-data\.js[^"]*"></script>', s)
+    stories = (sm_tag.group(0) if sm_tag else '<script src="map-stories-data.js"></script>') + '\n' if os.path.exists(os.path.join(ROOT, 'map-stories-data.js')) else ''
     blk = (BJ_START + '\n<script src="map-layers-data.js?v=' + tag + '"></script>\n' + stories +
            '<script src="/assets/engine/' + ev + '/map-layers.js"></script>\n'
            '<script>if (window.FFMapLayers) FFMapLayers.attach({ map: map, sets: [basemaps, americasBasemaps, europeBasemaps] });</script>\n' + BJ_END)

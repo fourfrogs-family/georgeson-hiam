@@ -628,7 +628,7 @@
     if (l1) {
       var a1 = document.createElement('a'); a1.className = 'mf-back';
       a1.href = from === 'home' ? 'index.html' : 'discoveries.html' + (ph1 && /^(\.\/)?([\w\-]+\/)?[\w.\-]+\.(jpe?g|png|webp)$/i.test(ph1) ? '?photo=' + encodeURIComponent(ph1.replace(/^\.\//, '')) : '');
-      a1.textContent = from === 'home' ? 'Back to Home' : 'Back to the photo in Finds'; l1.insertBefore(a1, l1.firstChild);
+      a1.textContent = from === 'home' ? 'Back to Home' : 'Back to the photo in Discoveries'; l1.insertBefore(a1, l1.firstChild);
     }
   } else if (from && /^P\d{3}$/i.test(from)) {
     var d0 = startId && document.getElementById(startId);

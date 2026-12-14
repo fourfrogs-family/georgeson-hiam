@@ -10,12 +10,12 @@
   <link rel="icon" href="favicon.ico" sizes="48x48" />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-  <link rel="stylesheet" href="fonts/fonts.css" />
-<script src="pictures-web.js?v=6b0915ec"></script><script src="pictures.js?v=025cdd3f"></script>
-<link rel="stylesheet" href="vendor/tailwind-wheel.css" />
-  <script src="vendor/d3.v7.min.js"></script>
-  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
-  <script src="vendor/leaflet/leaflet.js"></script>
+  <link rel="stylesheet" href="fonts/fonts.css?v=a0522903" />
+<script src="pictures-web.js?v=d9854e72"></script><script src="pictures.js?v=025cdd3f"></script>
+<link rel="stylesheet" href="vendor/tailwind-wheel.css?v=60a20a85" />
+  <script src="vendor/d3.v7.min.js?v=7d28c4f5"></script>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=ec929f11" />
+  <script src="vendor/leaflet/leaflet.js?v=5a640ff8"></script>
   <style>
     html, body {
       background-color: #f8f5ee;
@@ -246,8 +246,8 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
 </style>
 <script>try{if(localStorage.getItem("ff-bigger-text")==="1")document.documentElement.classList.add("ff-big")}catch(e){}</script>
 <style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
-<link rel="stylesheet" href="brand.css?v=20261214y" />
-<script src="brand.js?v=20261214y" defer></script>
+<link rel="stylesheet" href="brand.css?v=1ea0ee4b" />
+<script src="brand.js?v=8648f729" defer></script>
 <script src="/assets/engine/v1.7.1/ff-footer.js" data-variant="archive" defer></script>
 <style id="pills-1024-css">
   /* 900-1199 px: pills on the second row, level with the Calendar's (owner, 3 Dec 2026) */
@@ -332,7 +332,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     #chart-container { padding-bottom: 112px; }
   }
 </style>
-<script src="family-lines-data.js?v=671c07ca"></script><script>(function(){var D=window.FF_LINES_DATA;if(D&&D.branches)D.branches=D.branches.filter(function(b){return b.key==="hiam"||b.key==="berg";}).sort(function(x,y){return (x.key==="hiam"?0:1)-(y.key==="hiam"?0:1);});})();</script><script src="/assets/engine/v1.7.1/family-lines.js"></script>
+<script src="family-lines-data.js?v=1f3013b6"></script><script>(function(){var D=window.FF_LINES_DATA;if(D&&D.branches)D.branches=D.branches.filter(function(b){return b.key==="hiam"||b.key==="berg";}).sort(function(x,y){return (x.key==="hiam"?0:1)-(y.key==="hiam"?0:1);});})();</script><script src="/assets/engine/v1.7.1/family-lines.js"></script>
 <script src="/assets/engine/v1.7.1/place-names.js"></script>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden bg-parchment text-ink">
@@ -1377,12 +1377,14 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       out.push(first);
       return [...new Set(out.map((x) => x.trim()).filter(Boolean))];
     }
-    // Every name reads left to right, or bottom to top where it stands nearly upright: a name never runs downhill
-    // steeper than 60 degrees, and never tips more than 30 degrees past upright (Halley, 14 Dec 12:33 am UTC: "Some
-    // names are still showing upside down"). a = the wedge's middle, in radians clockwise from the top of the screen.
+    // Every name reads left to right, or bottom to top where it stands nearly upright: a name never tips more than
+    // 10 degrees past upright (Halley, 14 Dec 12:12 pm PT: "some names are still flipping upside down"; the old 30-degree
+    // allowance turned names in the upper-left of the fan upside down). a = the wedge's middle, in radians clockwise
+    // from the top of the screen. The text's own turn is a (along the ring) or a - 90 (across it, outwards); each rule
+    // keeps that turn between -100 and +80 degrees, flipping the name round when it would fall outside.
     function ffDeg(a) { let x = ((a * 180 / Math.PI) % 360 + 360) % 360; return x > 180 ? x - 360 : x; }
-    function ffArcFlip(a) { const x = ffDeg(a); return !(x > -120 && x <= 60); }     // text along the ring: run it the other way
-    function ffRadialIn(a) { const x = ffDeg(a); return !(x > -30 && x <= 150); }    // text across the ring: run it inwards
+    function ffArcFlip(a) { const x = ffDeg(a); return !(x > -100 && x <= 80); }     // text along the ring: run it the other way
+    function ffRadialIn(a) { const x = ffDeg(a); return !(x > -10 && x <= 170); }    // text across the ring: run it inwards
     function ffDeepName(labelG, d, p, rMid, textColor, hasDot) {
       const choices = ffNameChoices(p), px = ffDeepPx();
       if (!choices.length) return;

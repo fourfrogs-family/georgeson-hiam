@@ -41,3 +41,5 @@ an `?unsub=` link from a weekly update still works.
   **Last update** and set **Status** (Update received keeps the note up; Record arrived / No record found take it
   down). With no update for 60 days, the daily check sets "Available again" and the page shows the office as free.
 - The example archive (Mustermann) never logs requests: its offices are made up.
+- Only the archives named in `REQUEST_ARCHIVES` (Georgeson-Hiam and Harris-Ledford) are accepted. A new family archive is
+  added to that list.
