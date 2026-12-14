@@ -16,7 +16,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 F = ROOT / 'discoveries.html'
 CSS_A, CSS_B = '/*OPENBOOK-FLOW-CSS*/', '/*/OPENBOOK-FLOW-CSS*/'
 JS_A, JS_B = '  /*OPENBOOK-FLOW-JS*/', '  /*/OPENBOOK-FLOW-JS*/'
-HOOK_AT = "stage.appendChild(out);   // F6: the way out sits below the book, outside the page (owner, 3 Dec)"
+HOOK_AT = "stage.hidden = false; document.body.classList.add('reading');"
+OLD_HOOK_AT = "stage.appendChild(out);   // F6: the way out sits below the book, outside the page (owner, 3 Dec)"
 HOOK = "\n    bookFlow(el);   // a long story runs on to the right-hand page (tools/stories/openbook_flow.py)"
 JS_AT = '  /*STORY-PEOPLE-JS:'
 
@@ -26,7 +27,7 @@ CSS = CSS_A + r"""
 .openbook.measuring .page .pfoot { margin-top:16px; }
 .openbook .pic.flowed { display:flex; flex-direction:column; min-height:100%; }
 .openbook .pic.flowed .spill { text-align:left; }
-.openbook .pic .spill > :first-child { margin-top:0; }
+.openbook .pic .spill > :first-child { margin-top:0; border-top:0; padding-top:0; }
 .openbook .pic .spill p { font:400 16px/1.6 Georgia,'Times New Roman',serif; color:#2B241B; text-align:left; }
 .openbook .pic .spill > p.cont { margin:0; }
 .openbook .pic .spill .backthen p { margin:0 0 4px; font-size:15px; line-height:1.5; }
@@ -107,7 +108,7 @@ def cut(s, a, b):
 
 
 def build(s):
-    s = cut(cut(s, CSS_A, CSS_B), JS_A, JS_B).replace(HOOK_AT + HOOK, HOOK_AT)
+    s = cut(cut(s, CSS_A, CSS_B), JS_A, JS_B).replace(HOOK_AT + HOOK, HOOK_AT).replace(OLD_HOOK_AT + HOOK, OLD_HOOK_AT)
     head = s.index('</head>'); st = s.rindex('</style>', 0, head)
     s = s[:st] + CSS + s[st:]
     if s.count(HOOK_AT) != 1: sys.exit('hook point not found once in discoveries.html')
