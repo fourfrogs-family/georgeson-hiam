@@ -22,7 +22,7 @@
        "t": "1910 census: Elmer and Bessie \"Yorkson\" with Cletus and Harry",
        "k": "Census",
        "kd": "1910",
-       "c": "In April Elmer and Bessie were renting a farm in the Town of Waupaca with four-year-old Cletus and two-year-old Harry. The census-taker wrote their surname as \"Yorkson,\" the sound of Georgsen in Danish.",
+       "c": "In April Elmer and Bessie were renting a farm in the Town of Waupaca with four-year-old Cletus and two-year-old Harry. The census-taker wrote their surname as \"Yorkson\", a spelling the wider family also used for a time.",
        "sx": "1910 U.S. census, Waupaca Town, Waupaca Co., Wisconsin, ED 95, sheet 2B, dwelling 29, enumerated 18 April 1910 by Ernest W. Smith.",
        "pp": [
         [
@@ -45,7 +45,7 @@
        "k": "Census",
        "kd": "1920",
        "c": "Elmer Georgeson owned a mortgaged farm in Helvetia, where he and Bessie were raising Clitus, Harry and Arnold.",
-       "sx": "1920 U.S. census, Helvetia Township, Waupaca Co., Wisconsin, ED 180, sheet ?B, enumerated January",
+       "sx": "1920 U.S. census, Helvetia Township, Waupaca Co., Wisconsin, ED 180, sheet [1?]B (number covered by a blot on this copy), enumerated 3 January 1920",
        "pp": [
         [
          "Elmer Henry Georgeson",
@@ -254,7 +254,7 @@
        "t": "North Dakota death certificate, Henry Wunder",
        "k": "Death record",
        "kd": "1960",
-       "c": "Henry died at Sheyenne Memorial Hospital in Valley City on 10 July 1960, aged 89. The certificate names his mother as a Helwig.",
+       "c": "Henry died at Sheyenne Memorial Hospital in Valley City on 10 July 1960, aged 89. The certificate names his mother as a Helweg.",
        "sx": "ND State Death Certificates, state file 119",
        "pp": [
         [
@@ -711,7 +711,7 @@
      "url": "https://dhs.wisconsin.gov/forms/f0/f05280.pdf"
     }
    ],
-   "checked": "14 December 2026"
+   "checked": "13 December 2026"
   },
   {
    "id": "mnhs-form",
