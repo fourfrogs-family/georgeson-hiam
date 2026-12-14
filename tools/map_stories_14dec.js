@@ -29,6 +29,7 @@ const layers = cfg.stories.map((s) => {
     if (p.facts) j.facts = p.facts;
     if (p.people) j.people = p.people.map(([n, pid]) => ({ n, href: 'wheel.html?person=' + person(pid) }));
     // a stretch the records don't give is drawn dotted: every stretch that ends west of this longitude
+    if (p.start) j.pts = [p.start].concat(j.pts.slice(1));   // a corrected first pin (same number of stretches)
     if (p.guessAll) j.guess = j.guess.map(() => true);   // the whole route is inferred
     if (typeof p.guessWestOf === 'number') j.guess = j.guess.map((g, i) => g || j.pts[i + 1][1] < p.guessWestOf);
     if (p.group) { j.group = p.group; j.groups = [p.group]; }

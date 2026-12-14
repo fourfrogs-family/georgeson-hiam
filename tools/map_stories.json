@@ -300,7 +300,11 @@
             ]
           ],
           "guessAll": true,
-          "from": "New Hussenbach, Russia"
+          "from": "New Hussenbach, Russia",
+          "start": [
+            50.9347,
+            46.7517
+          ]
         }
       },
       "legs": [
