@@ -58,7 +58,8 @@ SITE = json.loads(rd(arg('--site', 'tools/home_album_site.json')))
 
 def stories():
     js = "global.window={};eval(require('fs').readFileSync(process.argv[1],'utf8'));" \
-         "process.stdout.write(JSON.stringify((window.DISCOVERY_STORIES||[]).map(s=>({t:s.t}))))"
+         "var P=new Set((window.DISCOVERY_PEOPLE||[]).map(p=>p.id));" \
+         "process.stdout.write(JSON.stringify((window.DISCOVERY_STORIES||[]).map(s=>({t:s.t,n:(s.d||'').length,who:(s.who||[]).filter(w=>P.has(w)).length}))))"
     p = os.path.join(ROOT, 'discoveries-data.js')
     if not os.path.exists(p):
         return []
@@ -73,6 +74,16 @@ def book(title):
         if s['t'] == title:
             return f'discoveries.html?view=stories&book={i}'
     raise SystemExit(f'story not on the Bookshelf any more: {title!r} (update tools/home_album_site.json)')
+
+
+def says_more(title, card):
+    """A story link only when the Bookshelf page gives more than the album card already does (Halley, 14 Dec 2026:
+    no link that takes you to a poorer copy or a story with a dead end): longer than the card's own words, and
+    naming at least one person you can open on the Wheel."""
+    for s in STORIES:
+        if s['t'] == title:
+            return s['n'] > len(card or '') and s['who'] > 0
+    return False
 
 
 def exists(p):
@@ -128,12 +139,13 @@ def paper(fname):
     global PAPERS
     if PAPERS is None:
         js = ("global.window={};eval(require('fs').readFileSync(process.argv[1],'utf8'));"
-              "process.stdout.write(JSON.stringify((window.DISCOVERY_PAPERS||[]).map(x=>x.img||'')))")
+              "process.stdout.write(JSON.stringify((window.DISCOVERY_PAPERS||[]).map(x=>[x.img||'',(x.bs||(x.b?[x.b]:[]))[0]||''])))")
         p = os.path.join(ROOT, 'papers-data.js')
         PAPERS = json.loads(subprocess.run(['node', '-e', js, p], capture_output=True, text=True, check=True).stdout) if os.path.exists(p) else []
-    for i, img in enumerate(PAPERS):
+    for i, (img, b) in enumerate(PAPERS):
         if os.path.basename(img) == fname:
-            return f'discoveries.html?view=papers&paper={i}'
+            # the clipping's own family goes in the link, so it opens on that clipping whoever was being explored
+            return f'discoveries.html?view=papers&paper={i}' + (f'&branch={b}' if b else '')
     raise SystemExit(f'clipping not in the Newspapers any more: {fname}')
 
 
@@ -156,7 +168,8 @@ def actions(s, pics):
     if s.get('map'):
         small.append((s['map']['href'], s['map'].get('label', 'Follow the journey')))
     if s.get('story'):
-        st = book(s['story'])
+        st = book(s['story'])   # stops the build if the story has left the Bookshelf
+    if s.get('story') and says_more(s['story'], s.get('text')):
         if st not in [h for h, _ in small]:
             small.append((st, 'Read the story'))
     main = (s['ask']['href'], s['ask']['label']) if s.get('ask') else (small.pop(0) if small else None)
