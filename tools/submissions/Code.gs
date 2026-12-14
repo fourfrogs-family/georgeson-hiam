@@ -372,6 +372,7 @@ function saveRequest_(d) {
   var name = clean_(d.name, 120), officeName = clean_(d.officeName, 200), receipt = newReceipt_();
   var row = [now, 'Requested', '', archive, office, officeName, clean_(d.question, 80), name || '(no name)', contact, now, '', receipt];
   sh.appendRow(row.map(safe_));
+  try { CacheService.getScriptCache().remove('rqo_' + archive); } catch (e) {}
   try {
     MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Record requested: ' + (officeName || office),
       (name || 'Someone') + ' says they have asked ' + (officeName || office) + ' for a record' +
@@ -385,6 +386,9 @@ function saveRequest_(d) {
 /** The page's only view of the tab: which offices on this archive have an open request. Nothing about who or when. */
 function openRequests_(archive) {
   archive = cleanArchive_(archive); if (!archive) return reply_({ ok: true, open: [] });
+  // The same answer is kept for 5 minutes, so page loads in a row don't use up the day's lookups.
+  var cache = CacheService.getScriptCache(), hit = cache.get('rqo_' + archive);
+  if (hit) return reply_({ ok: true, open: JSON.parse(hit) });
   var props = PropertiesService.getScriptProperties(), tz = Session.getScriptTimeZone();
   var key = 'RQL_' + Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd'), n = Number(props.getProperty(key) || 0);
   if (n >= REQUEST_LOOKUPS) return reply_({ ok: false, error: 'busy' });
@@ -397,6 +401,7 @@ function openRequests_(archive) {
     var last = r[9] instanceof Date ? r[9] : r[0] instanceof Date ? r[0] : null;
     if (last && now - last.getTime() < REQUEST_REOPEN_DAYS * 864e5) out[String(r[4])] = 1;
   });
+  cache.put('rqo_' + archive, JSON.stringify(Object.keys(out)), 300);
   return reply_({ ok: true, open: Object.keys(out) });
 }
 
@@ -415,17 +420,24 @@ function checkRecordRequests() {
       sh.getRange(row, 3).setValue(String(r[2] ? r[2] + '\n' : '') + 'No update in ' + REQUEST_REOPEN_DAYS + ' days, so the page shows this record as free to ask for again.');
       return;
     }
-    if (days >= REQUEST_REMIND_DAYS && !r[10] && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(r[8]))) {
+    var to = String(r[8]).toLowerCase();
+    if (days >= REQUEST_REMIND_DAYS && !r[10] && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
+      // One reminder per address per 30 days, and no visitor-typed words in it (only our own text and a link built from
+      // the checked archive path and office id), so the note can't be used to send someone else's message.
+      var mk = 'RQM_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, to)).slice(0, 24);
+      var lastMail = Number(props.getProperty(mk) || 0);
+      if (lastMail && now.getTime() - lastMail < REQUEST_REMIND_DAYS * 864e5) { sh.getRange(row, 11).setValue('Skipped: reminded recently'); return; }
+      var link = /^\/[a-z0-9\-\/]{0,78}$/.test(String(r[3])) && /^ask-[a-z0-9\-]{1,50}$/.test(String(r[4])) ? 'https://fourfrogs.family' + r[3] + 'mysteries.html#' + r[4] : 'https://fourfrogs.family/';
       try {
-        MailApp.sendEmail(String(r[8]), 'Any news on the record you asked for?',
-          'Hello' + (r[7] && r[7] !== '(no name)' ? ' ' + r[7] : '') + ',\n\n' +
-          'About a month ago you told the family archive that you had asked ' + (r[5] || 'an office') + ' for a record.\n\n' +
+        MailApp.sendEmail(to, 'Any news on the record you asked for?',
+          'Hello,\n\n' +
+          'About a month ago you told the family archive that you had asked an office for a record:\n' + link + '\n\n' +
           'Has anything come? If it has, or if they wrote back, please reply to this email and say what they sent. ' +
           'If nothing has come yet, that is fine too. If there is no news in another month, the record will show as ' +
           'free to ask for again, so someone else can try.\n\nThank you for helping with the family mysteries.\n\n' +
           'You are getting this one note because you asked for a reminder. There will be no more.',
           { replyTo: Session.getEffectiveUser().getEmail(), name: 'Family archive' });
-        sh.getRange(row, 11).setValue(now);
+        sh.getRange(row, 11).setValue(now); props.setProperty(mk, String(now.getTime()));
       } catch (mailErr) {}
     }
   });

@@ -34,6 +34,9 @@ an `?unsub=` link from a weekly update still works.
 - **The person who asked:** "I've sent my request" under the steps; name and email are optional. With an email they
   get ONE reminder 30 days after the last update ("Any news on the record you asked for?"), from your address,
   replies come to you. Halley asked for this note on 14 Dec; it is transactional (only to someone who asked for it).
+  The reminder holds no words a visitor typed (it opens "Hello," and links to the office on the Mysteries page), and
+  one address gets at most one reminder in 30 days, however many requests carry it; the others show
+  "Skipped: reminded recently" in the Reminded column.
 - **Keepers:** an email for each new request, and a "Record requests" tab. When news comes, type the date in
   **Last update** and set **Status** (Update received keeps the note up; Record arrived / No record found take it
   down). With no update for 60 days, the daily check sets "Available again" and the page shows the office as free.

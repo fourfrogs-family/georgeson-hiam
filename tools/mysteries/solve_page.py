@@ -23,7 +23,7 @@ Rules kept here, not in the data:
 """
 import sys, os, re, json, html
 
-TAG = '20261214m6'
+TAG = '20261214m7'
 
 
 def e(t):

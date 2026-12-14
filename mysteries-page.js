@@ -649,6 +649,7 @@
     dkEnd.hidden = !end || !deck.length; dkCount.hidden = end || !deck.length; dkActs.hidden = end || !deck.length;
     if (end) { if (focus && deck.length) dkEnd.focus(); return; }
     var li = deck[dpos]; li.classList.add('dk-on');
+    dkActs.classList.toggle('dk-stick', !!$('details.my[open]', li));
     $('.dk-n', dkCount).textContent = 'Question ' + (dpos + 1) + ' of ' + deck.length;
     $('.dk-prev', dkActs).disabled = dpos === 0;
     if (focus) { var sm = $('summary', li); if (sm) sm.focus({ preventScroll: true }); }
@@ -729,7 +730,7 @@
   listEl.addEventListener('pointerup', swEnd); listEl.addEventListener('pointercancel', function (e) { if (sw && sw.drag) { sw.li.style.transform = ''; sw.li.removeAttribute('data-dk-lean'); } sw = null; });
   listEl.addEventListener('click', function (e) { if (eatClick) { e.preventDefault(); e.stopPropagation(); eatClick = false; } }, true);
   // A card that is opened by hand stays the current card; filters keep the place where they can.
-  $$('details.my').forEach(function (d) { d.addEventListener('toggle', function () { if (deckOn && d.open) { deck = deckIds(); var i = deck.indexOf(d.parentElement); if (i >= 0 && i !== dpos) { dpos = i; deckShow(false); } } }); });
+  $$('details.my').forEach(function (d) { d.addEventListener('toggle', function () { if (deckOn) dkActs.classList.toggle('dk-stick', !!$('details.my[open]', deck[dpos] || document)); if (deckOn && d.open) { deck = deckIds(); var i = deck.indexOf(d.parentElement); if (i >= 0 && i !== dpos) { dpos = i; deckShow(false); } } }); });
 
 
   /* ---- Record requests (14 Dec, Halley: "if someone in the family already asked for records, it should be noted").
