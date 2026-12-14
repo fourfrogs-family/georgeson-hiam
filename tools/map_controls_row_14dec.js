@@ -1,0 +1,83 @@
+#!/usr/bin/env node
+/* Map controls off the map (Halley, 14 Dec 2026: "i want everything on the left of the map off of it"). Same file in all
+   three archives; safe to rerun. Run after tools/map_pass2_14dec.py, map_generations_14dec.js and map_key_strip_14dec.js.
+
+     node tools/map_controls_row_14dec.js           # apply
+     node tools/map_controls_row_14dec.js --check   # exit 1 if storymap.html is out of date
+
+   Zoom (− +), Fit, Map style and Depth leave the map's top-left corner and sit together at the right-hand end of the
+   toolbar row above the map, beside Show on map, Places and Map key. The page's own controls are moved, not copied,
+   so everything they do stays the same: Leaflet's zoom buttons, Fit (the hidden Reset), the Map style menu (now
+   dropping down under its button) and Depth with its note. Every target is 44 px. The group keeps the same place on
+   every view ("fixed" rule); on a narrow screen it takes its own line above the map. Nothing is left on the map but
+   the family's places and paths, the attribution and the map's own popups. */
+const fs = require('fs'), path = require('path');
+const ROOT = path.resolve(__dirname, '..');
+const CHECK = process.argv.includes('--check');
+const TAG = 'map-controls-row-14dec';
+
+const STYLE = `<style id="${TAG}">
+  /* zoom, Fit, Map style and Depth in the toolbar row, not on the map (tools/map_controls_row_14dec.js) */
+  html body #mf-tools > .mc-row { display: flex; align-items: center; gap: 8px; margin-left: auto; flex: none; order: 50; }
+  html body #mf-tools > .mc-row .leaflet-control-zoom { display: flex; margin: 0 !important; border: 1px solid #C9C2B4 !important; border-radius: 10px !important; overflow: hidden; box-shadow: none !important; background: #fff; }
+  html body #mf-tools > .mc-row .leaflet-control-zoom a { width: 44px !important; height: 42px !important; line-height: 42px !important; font-size: 22px !important; border: 0 !important; border-radius: 0 !important; color: #2a1a2c; background: #fff; text-decoration: none !important; }
+  html body #mf-tools > .mc-row .leaflet-control-zoom a + a { border-left: 1px solid #e4dccf !important; }
+  html body #mf-tools > .mc-row .leaflet-control-zoom a.leaflet-disabled { color: #b5adb8; }
+  html body #mf-tools > .mc-row .leaflet-control-zoom a:focus-visible { outline: 3px solid #b79fba !important; outline-offset: -3px !important; }
+  html body #mf-tools > .mc-row .ffs-ctl { flex-direction: row !important; align-items: center !important; gap: 8px !important; margin: 0 !important; float: none !important; clear: none !important; }
+  html body #mf-tools > .mc-row .ffs-ctl > button, html body #mf-tools > .mc-row .ffs-ctl .ffs-depth { box-shadow: none !important; white-space: nowrap; }
+  html body #mf-tools > .mc-row .ffs-ctl.ffs-tight .ffs-depth { position: static !important; }
+  html body #mf-tools:has(> .mc-row) { flex-wrap: wrap !important; min-width: 0 !important; row-gap: 8px; }
+  html body #mf-bar:has(#ffs-gen-note:not(:empty)) { position: relative; z-index: 1100; }
+  /* Depth's note (how many places aren't tied to a person) hangs just under the Depth box while a depth is picked */
+  html body #mf-tools > .mc-row .ffs-ctl { position: relative !important; }
+  html body #mf-tools > .mc-row .ffs-gen-note { position: absolute !important; top: calc(100% + 6px) !important; right: 0 !important; left: auto !important; width: max-content !important; max-width: 240px; z-index: 1100;
+    padding: 5px 10px !important; background: #fff !important; border: 1px solid #e4dccf !important; border-radius: 10px !important; box-shadow: 0 4px 12px rgba(42,26,44,.14) !important; font-size: 12.5px !important; line-height: 1.35 !important; color: #2a1a2c !important; }
+  html body #mf-tools > .mc-row .ffs-gen-note:empty { display: none; }
+  html body #mf-tools > .mc-row .ffs-menu { top: calc(100% + 6px) !important; z-index: 1200 !important; }
+  html body .leaflet-container.ffs-map-raised { z-index: 0 !important; }   /* the menu now drops from the bar, which already sits above the map */
+  html body #mf-bar:has(.ffs-menu:not([hidden])) { position: relative; z-index: 1100; }
+  @media (max-width: 1279px) { html body #mf-tools > .mc-row { flex: 1 0 100%; margin-left: 0; flex-wrap: wrap; row-gap: 8px; } }
+  @media (max-width: 1599px) { html.ff-big body #mf-tools > .mc-row { flex: 1 0 100%; margin-left: 0; flex-wrap: wrap; row-gap: 8px; } }   /* Bigger text: the controls take their own line, so the Map key strip keeps room and nothing moves when it opens */
+  @media (max-width: 600px) { html body #mf-tools > .mc-row .ffs-ctl { flex-wrap: wrap !important; row-gap: 8px !important; } html body #mf-tools > .mc-row #ffs-fit span, html body #mf-tools > .mc-row #ffs-style .ffs-name { display: none; } html body #mf-tools > .mc-row .ffs-depth > span:first-child { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } html body #mf-tools > .mc-row, html body #mf-tools > .mc-row .ffs-ctl { column-gap: 4px !important; } html body #mf-tools > .mc-row { flex-wrap: nowrap !important; align-items: flex-start; } html body #mf-tools > .mc-row .ffs-ctl { flex: 1 1 0 !important; min-width: 0 !important; } html body #mf-tools > .mc-row .ffs-depth { padding-left: 6px; padding-right: 2px; } html body #mf-tools > .mc-row #ffs-style { min-width: 44px; padding-left: 0; padding-right: 0; justify-content: center; } }
+</style>
+`;
+const SCRIPT = `<script id="${TAG}-js">
+/* Map controls off the map (tools/map_controls_row_14dec.js): move the page's own zoom, Fit, Map style and Depth into the toolbar row */
+(function () {
+  function place() {
+    const tools = document.getElementById('mf-tools'), ctl = document.querySelector('#map .ffs-ctl, #mf-tools .ffs-ctl');
+    const zoom = (typeof map !== 'undefined' && map.zoomControl && map.zoomControl.getContainer()) || document.querySelector('#map .leaflet-control-zoom');
+    if (!tools || !ctl || !zoom || !document.getElementById('ffs-gen')) return setTimeout(place, 150);
+    let row = tools.querySelector(':scope > .mc-row');
+    if (!row) { row = document.createElement('div'); row.className = 'mc-row'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Map controls'); tools.appendChild(row); }
+    if (zoom.parentElement !== row) row.appendChild(zoom);
+    if (ctl.parentElement !== row) row.appendChild(ctl);
+    ctl.classList.remove('ffs-tight');
+    // the Map style menu drops down under its own button (pass 2 placed it beside the button on the map)
+    const sb = document.getElementById('ffs-style'), menu = document.getElementById('ffs-menu');
+    if (sb && menu && !sb.dataset.mcRow) {
+      sb.dataset.mcRow = '1';
+      const under = () => { menu.style.setProperty('left', sb.offsetLeft + 'px', 'important'); menu.style.setProperty('top', 'calc(100% + 6px)', 'important'); };
+      sb.addEventListener('click', () => setTimeout(under, 0));
+      new MutationObserver(() => { if (!menu.hidden) under(); }).observe(menu, { attributes: true, attributeFilter: ['hidden', 'style'] });
+    }
+    try { map.invalidateSize(); } catch (e) {}
+  }
+  if (document.readyState === 'complete') setTimeout(place, 1500); else window.addEventListener('load', () => setTimeout(place, 1500));
+})();
+</script>
+`;
+function put(out, tag, kind, text) {
+  const open = `<${kind} id="${tag}">`, start = out.indexOf(open);
+  if (start < 0) { const i = out.lastIndexOf('</body>'); return out.slice(0, i) + text + out.slice(i); }
+  const end = out.indexOf(`</${kind}>\n`, start) + `</${kind}>\n`.length;
+  return out.slice(0, start) + text + out.slice(end);
+}
+const file = path.join(ROOT, 'storymap.html');
+const sm = fs.readFileSync(file, 'utf8');
+let out = put(sm, TAG, 'style', STYLE);
+out = put(out, TAG + '-js', 'script', SCRIPT);
+if (CHECK) { if (out !== sm) { console.error('storymap.html is out of date: run node tools/map_controls_row_14dec.js'); process.exit(1); } console.log('ok'); process.exit(0); }
+if (out !== sm) fs.writeFileSync(file, out);
+console.log('storymap.html: map controls row ' + (out === sm ? '(no change)' : 'written'));
