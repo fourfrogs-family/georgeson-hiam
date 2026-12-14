@@ -23,7 +23,12 @@ Rules kept here, not in the data:
 """
 import sys, os, re, json, html
 
-TAG = '20261214m3'
+# Version tags: pages carry each local file's fingerprint (tools/version_tags.py), so this tool and that one agree.
+import importlib.util as _ilu, os as _os
+_vts = _ilu.spec_from_file_location('ff_version_tags', _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'version_tags.py'))
+_vtm = _ilu.module_from_spec(_vts); _vts.loader.exec_module(_vtm); stamp = _vtm.stamp
+
+TAG = '20261214m8'
 
 
 def e(t):
@@ -284,7 +289,7 @@ def build(repo):
     nav = re.search(r'<nav class="site-nav".*?</nav>', head, re.S).group(0)
     nav2 = re.sub(r'<span class="site-tab is-current" aria-current="page">Calendar</span>', '<a href="calendar.html" class="site-tab">Calendar</a>', nav)
     # Mysteries sits under Finds (same rule as tools/finds_nav_13dec.py), so the build and that tool agree.
-    nav2 = nav2.replace('<a href="discoveries.html" class="site-tab">Finds</a>', '<a href="discoveries.html" class="site-tab is-current" aria-current="page">Finds</a>')
+    nav2 = re.sub(r'<a href="discoveries\.html" class="site-tab">', '<a href="discoveries.html" class="site-tab is-current" aria-current="page">', nav2)
     head = head.replace(nav, nav2)
     # Keep only the shared header rules of the calendar's first style block, and drop its calendar-only blocks.
     m1 = re.search(r'(</title>.*?<style>\n)(.*?)(</style>)', head, re.S)
@@ -328,10 +333,19 @@ def build(repo):
     <h1>Family Mysteries</h1>
     <div class="bar fl-bar" id="my-bar"></div>
     %s
+    <div class="my-view" role="group" aria-label="How to look through the questions"><button type="button" data-view="cards" aria-pressed="true">One at a time</button><button type="button" data-view="list" aria-pressed="false">List</button></div>
   </div>
 
+  <div class="my-find" role="search"><label for="my-q">Search</label><input type="search" id="my-q" placeholder="A name, a place or a word" autocomplete="off" enterkeyhint="search" /><p class="my-person" id="my-person" hidden>Questions about <b></b> <button type="button" class="btn" id="my-person-x">Show all questions</button></p></div>
+  <p class="dk-count" id="dk-count" hidden><span class="dk-n" aria-live="polite"></span><span class="dk-tip">Swipe left to skip, right if you can help.</span></p>
   <ul class="my-list" id="my-list">%s
   </ul>
+  <div class="dk-end" id="dk-end" hidden tabindex="-1"><p>That's every question here. Thank you for looking.</p><div class="dk-row"><button type="button" class="btn" data-dk="again">Start again</button><button type="button" class="btn" data-dk="list">See them all as a list</button></div></div>
+  <div class="dk-acts" id="dk-acts" hidden role="group" aria-label="Questions, one at a time">
+    <button type="button" class="dk-b dk-prev" data-dk="prev"><span aria-hidden="true">&lsaquo;</span><span class="dk-w"> Back</span></button>
+    <button type="button" class="dk-b dk-skip" data-dk="skip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg> Skip</button>
+    <button type="button" class="dk-b dk-help" data-dk="help"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg> I can help</button>
+  </div>
   <p class="my-none" id="my-none" hidden>No open questions in this branch.</p>%s
   <p class="my-foot">%s</p>
 </main>
@@ -357,6 +371,7 @@ def main():
     out = re.sub(r'(<a [^>]*href="wheel\.html[^"]*"[^>]*>[^<]*?) on the family tree', r'\1 on the Family Wheel', out)
     path = os.path.join(repo, 'mysteries.html')
     old = open(path, encoding='utf-8').read() if os.path.exists(path) else ''
+    out = stamp(out, repo)
     if '--check' in sys.argv:
         print('up to date' if old == out else 'mysteries.html would change')
         sys.exit(0 if old == out else 1)

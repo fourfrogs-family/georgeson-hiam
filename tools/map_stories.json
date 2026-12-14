@@ -2,56 +2,410 @@
   "_note": "Curated Big journeys for the Map of moves (Council map review pass 4, 14 Dec 2026). Built from existing evidence only: journeys are copied by id from map-layers-data.js, new legs come from the Wheel's records. Run: node tools/map_stories_14dec.js",
   "stories": [
     {
-      "id": "story-denmark-waupaca", "title": "Denmark to Waupaca", "sub": "Three crossings, one Wisconsin home · 1863 to 1873", "href": "across.html",
-      "groups": { "georgeson": ["Georgeson", "#3B5B8C"] },
-      "copy": ["GEO-M01", "GEO-M04", "GEO-M06"],
+      "id": "story-denmark-waupaca",
+      "title": "Denmark to Waupaca",
+      "sub": "Three crossings, one Wisconsin home · 1863 to 1873",
+      "href": "across.html",
+      "groups": {
+        "georgeson": [
+          "Georgeson",
+          "#3B5B8C"
+        ]
+      },
+      "copy": [
+        "GEO-M01",
+        "GEO-M04",
+        "GEO-M06"
+      ],
       "patch": {
-        "GEO-M06": { "text": "Sailed at age 16 from Lolland, bound for Wisconsin." }
+        "GEO-M06": {
+          "text": "Sailed at age 16 from Lolland, bound for Wisconsin."
+        }
       }
     },
     {
-      "id": "story-dakota-and-back", "title": "To Dakota and back", "sub": "Tore and Birgit Lee · 1870s to 1892", "href": "scandinavia.html",
-      "groups": { "hiam": ["Hiam", "#2E5E4E"] },
-      "copy": ["mv-m22", "mv-m23"]
-    },
-    {
-      "id": "story-kate-california", "title": "Kate's California years", "sub": "Waupaca to Pasadena · 1930 to 1950", "href": "wheel.html?person=P141",
-      "groups": { "georgeson": ["Georgeson", "#3B5B8C"] },
-      "legs": [
-        { "id": "story-kate-1", "group": "georgeson", "title": "Kirsten (Kate) Georgson", "when": "about August 1930", "y0": 1930, "y1": 1930,
-          "from": "Waupaca, Wisconsin", "to": "Pasadena, California",
-          "text": "Widowed, Kate left Waupaca for Pasadena with her daughters Minnie, Etta and Cassie, and settled next door to her daughter Victoria's family.",
-          "facts": [["From the records", "The 1930 census finds Kate with Minnie, Etta and Cassie in Waupaca. That August they went to Pasadena when her daughter Anna fell ill, and stayed: the 1940 census finds them at 93 N. Roosevelt Avenue. She was still there for her 90th birthday in June 1946 and in the 1950 census."],
-                    ["Afterwards", "She was buried in Lakeside Cemetery, Waupaca, in 1950."]],
-          "people": [["Kirsten \"Kate\" Rasmussen", "P141"]],
-          "pts": [[44.358, -89.086], [34.148, -118.144]], "guess": [true], "theory": false }
+      "id": "story-dakota-and-back",
+      "title": "To Dakota and back",
+      "sub": "Tore and Birgit Lee · 1870s to 1892",
+      "href": "scandinavia.html",
+      "groups": {
+        "hiam": [
+          "Hiam",
+          "#2E5E4E"
+        ]
+      },
+      "copy": [
+        "mv-m22",
+        "mv-m23"
       ]
     },
     {
-      "id": "story-doyon", "title": "Two families meet in Doyon", "sub": "Berg and Aronson, Zbytovsky and Jung · 1875 to 1937", "href": "across.html",
-      "groups": { "berg": ["Berg and Aronson", "#8C5A2B"], "zbytovsky": ["Zbytovsky and Jung", "#7A3E5C"] },
-      "copy": ["BERG-M01", "M31", "M32", "M34", "ZBYT-M01"],
-      "patch": {
-        "M31": { "facts~": [["in the 1880s", "in the 1890s"]], "facts+": [["Year", "The 1900 and 1930 censuses say he came in 1893; the 1910 census says 1886."]] },
-        "M32": { "text": "Anna Maria Aronson also came from Holmedal in 1893. She married Carl Berg about 1894, when both were living in Bartlett Township, near Doyon." },
-        "M34": { "group": "zbytovsky" },
-        "ZBYT-M01": { "group": "zbytovsky" }
+      "id": "story-kate-california",
+      "title": "Kate's California years",
+      "sub": "Waupaca to Pasadena · 1930 to 1950",
+      "href": "wheel.html?person=P141",
+      "groups": {
+        "georgeson": [
+          "Georgeson",
+          "#3B5B8C"
+        ]
       },
       "legs": [
-        { "id": "story-doyon-frank", "group": "zbytovsky", "title": "Frank Zbytovsky", "when": "between 1900 and 1912", "y0": 1900, "y1": 1912,
-          "from": "Mission Creek Township, Minnesota", "to": "Doyon, North Dakota",
-          "text": "Joseph and Antonia's grandson Frank grew up in Pine County, Minnesota, and was in Ramsey County, North Dakota, by the time he married Minnie Jung there in August 1912.",
-          "facts": [["From the records", "The 1900 census finds him in his father John's household at Mission Creek. He married Minnie Jung in Ramsey County on 26 August 1912, and the 1920 census finds them near Doyon."]],
-          "people": [["Frank Anton Zbytovsky", "P026"]],
-          "pts": [[46.05, -92.9], [48.053, -98.537]], "guess": [true], "theory": false },
-        { "id": "story-doyon-minnie", "group": "zbytovsky", "title": "Minnie Jung", "when": "between 1900 and 1912", "y0": 1900, "y1": 1912,
-          "from": "Belle River Township, Minnesota", "to": "Doyon, North Dakota",
-          "text": "Minnie Jung, probably Johann and Maria Jung's granddaughter, left her parents' farm near Osakis and married Frank Zbytovsky in Ramsey County in 1912. Their daughter Emily, born near Doyon in 1919, married Elmo Berg, Carl and Anna Maria's son, in 1937.",
-          "facts": [["From the records", "The 1900 census finds her in Julius and Maria Jung's household in Belle River Township. The 1920, 1930 and 1940 censuses find the Zbytovskys on their Bartlett Township farm."],
-                    ["What it shows", "The two families' paths met at one place. It does not mean they travelled together."]],
-          "people": [["Wilhelmina \"Minnie\" Jung", "P027"], ["Emily Rosella Zbytovsky", "P015"], ["Elmo Melford Berg", "P014"]],
-          "pts": [[45.9, -95.2], [48.053, -98.537]], "guess": [true], "theory": false }
+        {
+          "id": "story-kate-1",
+          "group": "georgeson",
+          "title": "Kirsten (Kate) Georgson",
+          "when": "about August 1930",
+          "y0": 1930,
+          "y1": 1930,
+          "from": "Waupaca, Wisconsin",
+          "to": "Pasadena, California",
+          "text": "Widowed, Kate left Waupaca for Pasadena with her daughters Minnie, Etta and Cassie, and settled next door to her daughter Victoria's family.",
+          "facts": [
+            [
+              "From the records",
+              "The 1930 census finds Kate with Minnie, Etta and Cassie in Waupaca. That August they went to Pasadena when her daughter Anna fell ill, and stayed: the 1940 census finds them at 93 N. Roosevelt Avenue. She was still there for her 90th birthday in June 1946 and in the 1950 census."
+            ],
+            [
+              "Afterwards",
+              "She was buried in Lakeside Cemetery, Waupaca, in 1950."
+            ]
+          ],
+          "people": [
+            [
+              "Kirsten \"Kate\" Rasmussen",
+              "P141"
+            ]
+          ],
+          "pts": [
+            [
+              44.358,
+              -89.086
+            ],
+            [
+              34.148,
+              -118.144
+            ]
+          ],
+          "guess": [
+            true
+          ],
+          "theory": false
+        }
       ]
+    },
+    {
+      "id": "story-doyon",
+      "title": "Two families meet in Doyon",
+      "sub": "Berg and Aronson, Zbytovsky and Jung · 1875 to 1937",
+      "href": "across.html",
+      "groups": {
+        "berg": [
+          "Berg and Aronson",
+          "#8C5A2B"
+        ],
+        "zbytovsky": [
+          "Zbytovsky and Jung",
+          "#7A3E5C"
+        ]
+      },
+      "copy": [
+        "BERG-M01",
+        "M31",
+        "M32",
+        "M34",
+        "ZBYT-M01"
+      ],
+      "patch": {
+        "M31": {
+          "facts~": [
+            [
+              "in the 1880s",
+              "in the 1890s"
+            ]
+          ],
+          "facts+": [
+            [
+              "Year",
+              "The 1900 and 1930 censuses say he came in 1893; the 1910 census says 1886."
+            ]
+          ]
+        },
+        "M32": {
+          "text": "Anna Maria Aronson also came from Holmedal in 1893. She married Carl Berg about 1894, when both were living in Bartlett Township, near Doyon."
+        },
+        "M34": {
+          "group": "zbytovsky"
+        },
+        "ZBYT-M01": {
+          "group": "zbytovsky"
+        }
+      },
+      "legs": [
+        {
+          "id": "story-doyon-frank",
+          "group": "zbytovsky",
+          "title": "Frank Zbytovsky",
+          "when": "between 1900 and 1912",
+          "y0": 1900,
+          "y1": 1912,
+          "from": "Mission Creek Township, Minnesota",
+          "to": "Doyon, North Dakota",
+          "text": "Joseph and Antonia's grandson Frank grew up in Pine County, Minnesota, and was in Ramsey County, North Dakota, by the time he married Minnie Jung there in August 1912.",
+          "facts": [
+            [
+              "From the records",
+              "The 1900 census finds him in his father John's household at Mission Creek. He married Minnie Jung in Ramsey County on 26 August 1912, and the 1920 census finds them near Doyon."
+            ]
+          ],
+          "people": [
+            [
+              "Frank Anton Zbytovsky",
+              "P026"
+            ]
+          ],
+          "pts": [
+            [
+              46.05,
+              -92.9
+            ],
+            [
+              48.053,
+              -98.537
+            ]
+          ],
+          "guess": [
+            true
+          ],
+          "theory": false
+        },
+        {
+          "id": "story-doyon-minnie",
+          "group": "zbytovsky",
+          "title": "Minnie Jung",
+          "when": "between 1900 and 1912",
+          "y0": 1900,
+          "y1": 1912,
+          "from": "Belle River Township, Minnesota",
+          "to": "Doyon, North Dakota",
+          "text": "Minnie Jung, probably Johann and Maria Jung's granddaughter, left her parents' farm near Osakis and married Frank Zbytovsky in Ramsey County in 1912. Their daughter Emily, born near Doyon in 1919, married Elmo Berg, Carl and Anna Maria's son, in 1937.",
+          "facts": [
+            [
+              "From the records",
+              "The 1900 census finds her in Julius and Maria Jung's household in Belle River Township. The 1920, 1930 and 1940 censuses find the Zbytovskys on their Bartlett Township farm."
+            ],
+            [
+              "What it shows",
+              "The two families' paths met at one place. It does not mean they travelled together."
+            ]
+          ],
+          "people": [
+            [
+              "Wilhelmina \"Minnie\" Jung",
+              "P027"
+            ],
+            [
+              "Emily Rosella Zbytovsky",
+              "P015"
+            ],
+            [
+              "Elmo Melford Berg",
+              "P014"
+            ]
+          ],
+          "pts": [
+            [
+              45.9,
+              -95.2
+            ],
+            [
+              48.053,
+              -98.537
+            ]
+          ],
+          "guess": [
+            true
+          ],
+          "theory": false
+        }
+      ]
+    },
+    {
+      "id": "story-moravia-minnesota",
+      "title": "Moravia to Minnesota",
+      "sub": "The Zbytovsky household · 1875",
+      "href": "across.html",
+      "groups": {
+        "berg": [
+          "Berg",
+          "#8C5A2B"
+        ]
+      },
+      "copy": [
+        "M34"
+      ],
+      "patch": {
+        "M34": {
+          "from": "Jimramovské Paseky, Moravia",
+          "text": "Joseph and Antonia Zbytovsky sailed from Hamburg on 21 July 1875 with their five children, Josephine, Joseph, John, Anna and Francis, and settled among Minnesota's Czech farmers.",
+          "facts": [
+            [
+              "From the records",
+              "Their passport is dated 15 June 1875. The Hamburg passenger list has them sailing on the Suevia on 21 July 1875, from Ober Pasek in Moravia: Jimramovské Paseky, near Jimramov."
+            ],
+            [
+              "Ports",
+              "The Suevia was bound for New York, but no arrival record has been found yet, so the crossing is drawn dotted."
+            ]
+          ],
+          "people": [
+            [
+              "Joseph Zbytovsky",
+              "P125"
+            ],
+            [
+              "Antonia Doležalová",
+              "P126"
+            ],
+            [
+              "John Zbytovsky",
+              "P046"
+            ]
+          ],
+          "guessWestOf": -10
+        }
+      }
+    },
+    {
+      "id": "story-wunder-1909",
+      "title": "The Wunders' 1909 journey",
+      "sub": "The Volga to North Dakota · 1909",
+      "href": "across.html",
+      "groups": {
+        "hiam": [
+          "Hiam",
+          "#2E5E4E"
+        ]
+      },
+      "copy": [
+        "M39"
+      ],
+      "patch": {
+        "M39": {
+          "text": "Henry and Marie Wunder left New Hussenbach, a German village on the Volga, and crossed on the Lake Michigan. Their daughter Katherine was born on 4 August 1909, probably on board.",
+          "facts+": [
+            [
+              "Katherine",
+              "Henry's 1916 papers say she was born at Quebec, but the same papers have the family landing there on 13 August, nine days later. She was probably born on board."
+            ]
+          ],
+          "guessAll": true,
+          "from": "New Hussenbach, Russia",
+          "start": [
+            50.9347,
+            46.7517
+          ]
+        }
+      },
+      "legs": [
+        {
+          "id": "story-wunder-nd",
+          "group": "hiam",
+          "title": "Henry & Marie Wunder family",
+          "when": "between 1909 and 1920",
+          "y0": 1909,
+          "y1": 1920,
+          "from": "Quebec City, Quebec",
+          "to": "Island Park Township, North Dakota",
+          "text": "From Quebec the family went west, entering the United States at Sault Ste. Marie, and settled on the prairie of Ransom County, North Dakota.",
+          "facts": [
+            [
+              "From the records",
+              "They entered the United States at Sault Ste. Marie on 14 August 1909. Henry declared his intention to become a citizen at Lisbon in 1914, and the 1920 census finds the family in Island Park Township."
+            ]
+          ],
+          "people": [
+            [
+              "Henry Wunder",
+              "P023"
+            ],
+            [
+              "Mary (Marie) Elizabeth Schiffner",
+              "P127"
+            ],
+            [
+              "Katherine Wunder",
+              "P013"
+            ]
+          ],
+          "pts": [
+            [
+              46.81,
+              -71.21
+            ],
+            [
+              46.495,
+              -84.345
+            ],
+            [
+              46.41,
+              -97.72
+            ]
+          ],
+          "guess": [
+            false,
+            true
+          ],
+          "modes": [
+            "train",
+            "train"
+          ],
+          "theory": false
+        }
+      ]
+    },
+    {
+      "id": "story-berlin-chicago",
+      "title": "Berlin to Chicago",
+      "sub": "Rosenow and Dörfert · 1923 to 1925",
+      "href": "across.html",
+      "groups": {
+        "rosenow": [
+          "Rosenow",
+          "#7A3E5C"
+        ]
+      },
+      "copy": [
+        "ROS-M01",
+        "M13",
+        "RAI-M02",
+        "M15",
+        "ROS-M03"
+      ],
+      "patch": {
+        "M13": {
+          "text": "Walter came to America in 1923. By 1930 he was a machinist in Chicago, married to Jenny Raymann.",
+          "facts+": [
+            [
+              "Year",
+              "The 1930 census says he came in 1923; his 1981 obituary says 1921."
+            ],
+            [
+              "Married",
+              "30 June 1928, in Chicago. Walter's obituary says 30 June 1930, but the 1930 census already shows them married."
+            ]
+          ]
+        },
+        "M15": {
+          "text": "Jenny came to Chicago in 1925, the year her mother Wilhelmine arrived; whether they travelled together is not known. She married Walter Rosenow in Chicago on 30 June 1928.",
+          "facts+": [
+            [
+              "Year",
+              "The 1930 census says she came in 1925; her 1997 obituary says 1926."
+            ]
+          ]
+        }
+      }
     }
   ]
 }
