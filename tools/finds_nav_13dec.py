@@ -402,7 +402,7 @@ if os.path.exists(os.path.join(ROOT, S2)):
                      r"      map\.fitBounds\(L\.latLngBounds\(PH\.slice\(0, TOP\)\.map\(\(p\) => \[p\.lat, p\.lng\]\)\), \{ padding: \[34, 34\] \}\);\n")
     NEW = ("      // Places opens on every place, the same wide view as the journeys (Halley, 13 Dec 2026; was the five busiest, 4 Dec)\n"
            "      map.fitBounds(L.latLngBounds(PH.map((p) => [p.lat, p.lng])), { padding: [34, 34], maxZoom: 7 });\n")
-    if NEW not in s:
+    if NEW not in s and 'scoped().map((j) => [PH[j].lat, PH[j].lng])' not in s:   # map_pass2_14dec.py fits the places in view
         s, n = OLD.subn(lambda _: NEW, s)
         if n != 1:
             raise SystemExit('finds_nav: Places opening line not found')
