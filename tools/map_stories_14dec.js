@@ -25,7 +25,12 @@ const layers = cfg.stories.map((s) => {
     const src = byId[id]; if (!src) { problems.push(s.id + ': no journey ' + id); return; }
     const j = JSON.parse(JSON.stringify(src)), p = (s.patch || {})[id] || {};
     j.id = s.id + ':' + id;
-    if (p.text) j.text = p.text;
+    ['text', 'title', 'from', 'to', 'when', 'theory'].forEach((k) => { if (k in p) j[k] = p[k]; });
+    if (p.facts) j.facts = p.facts;
+    if (p.people) j.people = p.people.map(([n, pid]) => ({ n, href: 'wheel.html?person=' + person(pid) }));
+    // a stretch the records don't give is drawn dotted: every stretch that ends west of this longitude
+    if (p.guessAll) j.guess = j.guess.map(() => true);   // the whole route is inferred
+    if (typeof p.guessWestOf === 'number') j.guess = j.guess.map((g, i) => g || j.pts[i + 1][1] < p.guessWestOf);
     if (p.group) { j.group = p.group; j.groups = [p.group]; }
     (p['facts~'] || []).forEach(([a, b]) => { let hit = false; j.facts = (j.facts || []).map(([k, v]) => { if (v.includes(a)) hit = true; return [k, v.split(a).join(b)]; }); if (!hit) problems.push(s.id + ': facts~ ' + id + ' found no "' + a + '"'); });
     if (p['facts+']) j.facts = (j.facts || []).concat(p['facts+']);
