@@ -89,6 +89,18 @@ HP = os.path.join(ROOT, 'tools', 'album_records_hold.json')
 HOLD = json.load(open(HP, encoding='utf-8')).get('hold', {}) if os.path.exists(HP) else {}
 HIDDEN |= set(HOLD)
 
+# Galleries show whole photographs only (Halley 14 Dec 2026, 12:56 am PT; Design Bible 04 §7a F10). A crop of a photo, such
+# as a profile picture cut from a family snapshot, is for the Wheel card only. It never stands in for an original that is
+# hidden (for example because living people are in it): then neither shows. Crops are found two ways: every crop file
+# tools/profile_photos.py makes, and any picture whose title, caption or source says it was cropped from another.
+CROP_RE = re.compile(r'\bcropped\b|\bcrop (?:of|from)\b|\bdetail (?:of|from)\b|\bcut (?:out )?from\b|\benlarged from\b', re.I)
+CROPS = {}
+_pp = os.path.join(ROOT, 'tools', 'profile_photos.json')
+if os.path.exists(_pp):
+    for _v in (json.load(open(_pp, encoding='utf-8')).get('picks') or {}).values():
+        if isinstance(_v, dict) and _v.get('crop'):
+            CROPS[_v['crop']] = 'profile picture crop'
+
 # names of people who may be living (the 110-year rule of tools/build_discoveries.py): on the Wheel but not shown,
 # and relatives listed on cards with no death year and a birth year after OPEN_YEAR or none at all
 OPEN_YEAR = 1915
@@ -178,7 +190,7 @@ def on_site(f):
     return os.path.exists(os.path.join(ROOT, DISK, f))
 
 
-items, dropped = {}, {'private or living person': 0, 'nobody we may show': 0, 'names someone living': 0, 'not on the site': 0}
+items, dropped = {}, {'private or living person': 0, 'nobody we may show': 0, 'names someone living': 0, 'not on the site': 0, 'a crop, not the whole photo': 0}
 
 
 def add(f, kind_word, typ, title, caption, cite, ylab, place, pids):
@@ -240,6 +252,10 @@ for f, it in sorted(items.items(), key=lambda kv: (kv[1]['y'] is None, kv[1]['y'
         dropped['nobody we may show'] += 1
         continue
     text = ' '.join((it['t'], it['c'], it['sx']))
+    if it['sect'] == 'album' and (f in CROPS or CROP_RE.search(text)):
+        CROPS.setdefault(f, 'says it was cropped')
+        dropped['a crop, not the whole photo'] += 1
+        continue
     if names_living(text, it['y']):
         dropped['names someone living'] += 1
         continue
@@ -300,6 +316,9 @@ data = ('/* Family photo album + Family records (Finds), built by tools/album_re
         'window.FF_RECORDS = [\n' + ',\n'.join('  ' + json.dumps(o, ensure_ascii=False) for o in records) + '\n];\n'
         'window.FF_RECORD_KINDS = ' + json.dumps(KIND_LIST, ensure_ascii=False) + ';\n')
 wr('album-records-data.js', data)
+# the crops found, for the Home album and the other galleries (tools/home_album_14dec.py reads it)
+wr('tools/photo-crops.json', json.dumps({'about': 'Crops of photos, kept out of every gallery (Design Bible 04 §7a F10). Built by tools/album_records_13dec.py.',
+                                          'crops': dict(sorted(CROPS.items()))}, indent=1, ensure_ascii=False) + '\n')
 VER = hashlib.sha1(data.encode('utf-8')).hexdigest()[:8]
 
 # ---------------- page ----------------
