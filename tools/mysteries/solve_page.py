@@ -23,7 +23,7 @@ Rules kept here, not in the data:
 """
 import sys, os, re, json, html
 
-TAG = '20261214m3'
+TAG = '20261214m4'
 
 
 def e(t):
@@ -284,7 +284,7 @@ def build(repo):
     nav = re.search(r'<nav class="site-nav".*?</nav>', head, re.S).group(0)
     nav2 = re.sub(r'<span class="site-tab is-current" aria-current="page">Calendar</span>', '<a href="calendar.html" class="site-tab">Calendar</a>', nav)
     # Mysteries sits under Finds (same rule as tools/finds_nav_13dec.py), so the build and that tool agree.
-    nav2 = nav2.replace('<a href="discoveries.html" class="site-tab">Finds</a>', '<a href="discoveries.html" class="site-tab is-current" aria-current="page">Finds</a>')
+    nav2 = re.sub(r'<a href="discoveries\.html" class="site-tab">', '<a href="discoveries.html" class="site-tab is-current" aria-current="page">', nav2)
     head = head.replace(nav, nav2)
     # Keep only the shared header rules of the calendar's first style block, and drop its calendar-only blocks.
     m1 = re.search(r'(</title>.*?<style>\n)(.*?)(</style>)', head, re.S)

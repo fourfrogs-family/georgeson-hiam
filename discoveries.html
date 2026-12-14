@@ -10,13 +10,13 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <script src="/assets/feedback/ff-feedback.js" defer></script>
-<title>Finds</title>
+<title>Discoveries</title>
 <meta name="robots" content="noindex" />
 <link rel="icon" href="favicon.ico" sizes="48x48" />
 <link rel="icon" href="favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Finds" />
+<meta property="og:title" content="Discoveries" />
 <meta property="og:description" content="An interactive family wheel and migration StoryMap for the Georgeson, Rosenow, Hiam and Berg families." />
 <meta property="og:url" content="https://fourfrogs.family/georgeson-hiam/discoveries.html" />
 <meta property="og:image" content="https://fourfrogs.family/georgeson-hiam/site-preview.png" />
@@ -817,6 +817,12 @@
 .openbook .where > .ss-pop p { margin:0 0 6px; }
 .openbook .where > .ss-pop p:last-child { margin-bottom:0; }
 .openbook .where > .ss-pop a, .openbook .where > .ss-pop .ss-see { display:inline-block; margin-left:4px; padding:0; border:0; background:none; color:#2a1a2c; font:600 14px/1.45 Inter,sans-serif; text-decoration:underline; text-underline-offset:2px; cursor:pointer; }
+@media (max-width:640px) {   /* a phone: the button goes back into the place row, so long titles keep the full width (06 L-ss-e) */
+  .openbook .page > h3 { padding-right:0; }
+  .openbook .page > .where { position:relative; }
+  .openbook .where > .ss-btn { position:relative; top:auto; order:9; margin-left:auto; }
+  .openbook .where > .ss-pop { top:calc(100% + 8px); }
+}
 /*STORY-SOURCE-CSS-END*/
 @media (max-width:640px) { .openbook .page, .openbook .pic:not(.blank) { min-height:0; } .openbook .pfoot { margin-top:12px; padding-top:0; } }
 /* "Put it back on the shelf" stays whole and still while a page turns: it sits above the turning sheet and does not fade. */
@@ -1087,7 +1093,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   /* Controls that fill a clipped frame: the ring sits just inside the edge. */
   html body :is(#zoom-in, #zoom-out, .leaflet-container, .leaflet-control-zoom a, .leaflet-control-attribution a):focus-visible { outline-offset: -4px !important; }
 </style>
-<script src="family-lines-data.js?v=671c07ca"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.7.1/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js"></script><script src="/assets/engine/explore/v1.1.0/explore.js"></script><script src="/assets/engine/explore/v1.1.0/nav-shell.js" defer></script><!-- /EXPLORE-NAV-14DEC -->
+<script src="family-lines-data.js?v=671c07ca"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.7.1/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js"></script><script src="/assets/engine/explore/v1.1.1/explore.js"></script><script src="/assets/engine/explore/v1.1.1/nav-shell.js" defer></script><!-- /EXPLORE-NAV-14DEC -->
 <style id="fl-host-css">#fl-host{display:flex;padding:8px 16px;border-bottom:1px solid var(--hair,#e4dccf)}#fl-host>#ff-lines{flex:1 1 0;min-width:0}</style>
 <style id="numbers-fix-13dec">
 /* 06 Numbers QA, 13 Dec 2026: same in all three archives */
@@ -1248,11 +1254,11 @@ html.ff-big .fr-grid { grid-template-columns:repeat(auto-fill, minmax(200px, 1fr
     <a href="storymap.html" class="site-tab"><span class="ff-lg">Map of moves</span><span class="ff-sm">Map</span></a>
     <a href="storymap.html?view=timeline" class="site-tab">Timeline</a>
     <a href="calendar.html" class="site-tab">Calendar</a>
-    <a href="discoveries.html" class="site-tab is-current" aria-current="page">Finds</a>
+    <a href="discoveries.html" class="site-tab is-current" aria-current="page"><span class="ff-lg">Discoveries</span><span class="ff-sm">Discover</span></a>
   </nav>
   <a class="site-home" href="index.html" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></a>
 </header>
-<div class="bar" id="disc-sub"><span class="dseg" id="switch" role="group" aria-label="Finds collection">
+<div class="bar" id="disc-sub"><span class="dseg" id="switch" role="group" aria-label="Discoveries collection">
   <a href="discoveries.html" data-view="cards" class="site-tab">All<span class="ff-lg">&nbsp;finds</span></a>
   <a href="discoveries.html?view=album" data-view="album" class="site-tab"><span class="ff-lg">Photographs</span><span class="ff-sm">Photos</span></a>
   <a href="discoveries.html?view=records" data-view="records" class="site-tab">Records</a>
@@ -1272,7 +1278,7 @@ html.ff-big .fr-grid { grid-template-columns:repeat(auto-fill, minmax(200px, 1fr
   
 <main id="view-cards">
 <!-- FINDS-ROOM-14DEC: built by tools/finds_room_14dec.py (Council Finds review, 14 Dec 2026). Do not edit by hand. -->
-  <h1 class="sronly">Finds</h1>
+  <h1 class="sronly">Discoveries</h1>
   <div class="fr-top">
     <span class="fr-q" role="search"><label for="fr-q">Search the finds</label><span class="fr-wrap"><svg class="fr-mag" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input type="search" id="fr-q" autocomplete="off" placeholder="Name, place or year" aria-describedby="fr-scope"><button type="button" id="fr-qx" aria-label="Clear the search" hidden>&times;</button></span></span>
     <p class="fr-scope" id="fr-scope" aria-live="polite"></p>
@@ -3600,7 +3606,7 @@ html.ff-big .fr-grid { grid-template-columns:repeat(auto-fill, minmax(200px, 1fr
     if (q) {
       var words = q.split(/\s+/);
       fr.feat = null; fr.list = frMix(all.filter(function (o) { return words.every(function (w) { return o.s.indexOf(w) >= 0; }); }), null);
-      document.getElementById('fr-col-h').textContent = fr.list.length ? 'Finds for “' + fr.q.trim() + '”' : 'From the family collection';
+      document.getElementById('fr-col-h').textContent = fr.list.length ? 'Discoveries for “' + fr.q.trim() + '”' : 'From the family collection';
     } else {
       fr.feat = frFeature(all); fr.list = frMix(all, fr.feat);
       document.getElementById('fr-col-h').textContent = 'From the family collection';
@@ -3782,7 +3788,7 @@ html.ff-big .fr-grid { grid-template-columns:repeat(auto-fill, minmax(200px, 1fr
     Array.prototype.forEach.call(document.querySelectorAll('#switch .site-tab'), function (a) { var on = a.getAttribute('data-view') === state.view; a.classList.toggle('is-current', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     renderPills(); frTabs();
     if (!VIEWS[state.view]) renderRoom();   // FINDS-ROOM-14DEC: the room (its surprise drawer replaces the fun-fact counter)
-    document.title = inside ? VIEWS[state.view][0] + ': Finds' : 'Finds';
+    document.title = inside ? VIEWS[state.view][0] + ': Discoveries' : 'Discoveries';
     if (inside) {
       VIEWS[state.view][1]();
     }
