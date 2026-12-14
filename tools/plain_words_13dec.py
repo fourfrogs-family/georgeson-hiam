@@ -44,7 +44,7 @@ RULES = [
     (r"\s*A yellow note such as &ldquo;Place in our tree: probable&rdquo; means that one of the links between that person "
      r"and today's family is probable or unproven, not yet proven by a record\.", ""),
     # Archive home: the trust line about unproven links and living relatives
-    (r"<p[^>]*>(?:(?!</p>).)*?<span>Links between generations are unproven until records are checked\.(?:(?!</p>).)*?</p>", ""),
+    (r"<p(?:\s[^>]*)?>(?:(?!</p>).)*?<span>Links between generations are unproven until records are checked\.(?:(?!</p>).)*?</p>", ""),
     # Mysteries: photo questions
     (r" That is only a guess until someone knows a face\.", ""),
     # Timeline Key (tools/timeline_key_13dec.py writes the same words for new pages)
