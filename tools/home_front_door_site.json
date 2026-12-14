@@ -6,16 +6,55 @@
   "extras_link": "/pricing/",
   "review_line": "A keeper looks at everything before it goes on the site.",
   "feature": [
-    {"kind": "photo", "img": "img-89k98dgixm.jpg", "year": "1946", "title": "Kirsten's 90th birthday",
-     "caption": "Kirsten Georgson celebrates her 90th birthday in Pasadena with five of her daughters, 73 years after she sailed from Denmark at 16. Her daughters are not named.",
-     "people": [["Kirsten (Kate) Georgson", "P141"]], "story": "Ninety on Roosevelt Avenue", "wheel": ["Kirsten", "P141"],
-     "cleared": null,
-     "clearance_needed": "Shared on Ancestry by another member (JorgenLevesen, 2021): permission to show it on Home; caption wording; confirm no living person is pictured."},
-    {"kind": "story", "story": "Sixteen and leaving Nysted", "wheel": ["Kirsten", "P141"]}
+    {
+      "kind": "photo",
+      "img": "img-89k98dgixm.jpg",
+      "year": "1946",
+      "title": "Kirsten's 90th birthday",
+      "caption": "Kirsten Georgson celebrates her 90th birthday in Pasadena with five of her daughters, 73 years after she sailed from Denmark at 16. Her daughters are not named.",
+      "people": [
+        [
+          "Kirsten (Kate) Georgson",
+          "P141"
+        ]
+      ],
+      "story": "Ninety on Roosevelt Avenue",
+      "wheel": [
+        "Kirsten",
+        "P141"
+      ],
+      "cleared": {
+        "by": "Halley",
+        "date": "2026-12-13",
+        "basis": "Halley chose to keep this photo live (13 Dec 9:12 pm PT); picked as the Home photo 14 Dec. Caption names only Kirsten; her daughters stay unnamed."
+      }
+    },
+    {
+      "kind": "story",
+      "story": "Sixteen and leaving Nysted",
+      "wheel": [
+        "Kirsten",
+        "P141"
+      ]
+    }
   ],
   "recent": [
-    {"date": "2 Dec 2026", "title": "A new picture of Thomas Duane Hiam", "href": "wheel.html?person=P006", "icon": "photo"},
-    {"date": "2 Dec 2026", "title": "New family stories", "sub": "On the Bookshelf and the Map of moves", "href": "discoveries.html?view=stories", "icon": "story"}
+    {
+      "date": "2 Dec 2026",
+      "title": "A new picture of Thomas Duane Hiam",
+      "href": "wheel.html?person=P006",
+      "icon": "photo"
+    },
+    {
+      "date": "2 Dec 2026",
+      "title": "New family stories",
+      "sub": "On the Bookshelf and the Map of moves",
+      "href": "discoveries.html?view=stories",
+      "icon": "story"
+    }
   ],
-  "question": {"text": "Who else is in Kirsten's 90th birthday photo?", "href": "mysteries.html"}
+  "question": {
+    "text": "Who else is in Kirsten's 90th birthday photo?",
+    "href": "mysteries.html"
+  }
 }
