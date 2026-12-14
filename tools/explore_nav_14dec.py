@@ -34,7 +34,8 @@ def people():
 def title():
     s = (root / 'index.html').read_text(encoding='utf-8')
     m = re.search(r'<h1[^>]*>(.*?)</h1>', s, re.S)
-    t = html.unescape(re.sub(r'<[^>]+>', '', m.group(1))).strip() if m else 'Family Archive'
+    h = re.sub(r'<span class="fd-kicker">.*?</span>', '', m.group(1), flags=re.S) if m else ''  # Home's small kicker line is not the name
+    t = html.unescape(re.sub(r'<[^>]+>', '', h)).strip() or 'Family Archive'
     return t
 
 def put(path, new):
