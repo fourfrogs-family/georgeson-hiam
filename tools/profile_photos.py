@@ -8,6 +8,11 @@ Halley's standing rules, 13 Dec 2026 (all archives and customers):
 - Prefer the person's best picture, ideally as an adult. A childhood photo is used only when there is nothing else.
 - Never crop or edit the original. When only part of a photo is wanted, a separate crop file is made and the
   card links back to the full original (the lightbox opens the original, with its source).
+- The whole original is linked from a crop only when everyone known to be in it may be shown to the same audience
+  (Council 13 Dec): every person tagged in the photo (its "pp") and every person cropped from it is on the Wheel and
+  not private, and its caption does not say someone in it is unnamed, unidentified or "possibly" someone. Otherwise
+  the card shows the crop alone and the original is left out of the card's pictures ("whole": false in the page).
+  A pick can also say "whole": false by hand. Today's picks are all fine; this keeps future picks safe.
 - No portrait: the card shows a plain placeholder, never a document or someone else's photo. Further down the
   card, a context picture of a place in the person's life may appear, labelled as a picture of the place.
 
@@ -34,11 +39,14 @@ JS = r'''    const FF_PROFILE = __PICKS__;
     const FF_GROUP = __GROUPS__;
     const FF_CONTEXT = __CONTEXT__;
     const ffFile = (u) => { let s = String(u || '').split('?')[0].split('/').pop(); try { s = decodeURIComponent(s); } catch (e) {} return s; };
+    // Originals that show someone who may not be shown here: the crop is used, the whole photo never is.
+    const FF_NO_WHOLE = Object.keys(FF_PROFILE).filter((k) => FF_PROFILE[k].whole === false).map((k) => FF_PROFILE[k].src);
     // The card's picture: only this person, their best picture (ideally adult), never a group photo whole.
     function ffProfile(p, imgs) {
       if (!p || p.private) return null;
       const pick = FF_PROFILE[p.pid];
       if (pick && pick.none) return null;
+      if (pick && pick.crop && pick.whole === false) return { idx: -1, url: IMG_DIR + encodeURIComponent(pick.crop), alt: pick.alt || '', crop: true, solo: true, img: { title: pick.alt || '' } };
       if (pick) {
         const idx = imgs.findIndex((im) => ffFile(im.url) === pick.src);
         if (idx >= 0) return { idx, url: pick.crop ? IMG_DIR + encodeURIComponent(pick.crop) : imgs[idx].url, alt: pick.alt || imgs[idx].title, crop: !!pick.crop, img: imgs[idx] };
@@ -86,14 +94,23 @@ NEW_IDX = ("      const prof = ffProfile(p, imgs);  // profile_photos.py\n"
            "      const portraitIdx = prof ? prof.idx : -1;\n")
 
 OLD_BTN = re.compile(r"          \$\{portraitIdx >= 0 \? `\n            <button onclick=\"openLightbox\(\$\{ahn\}, \$\{portraitIdx\}\)\".*?</button>` : ''\}\n", re.S)
-NEW_BTN = r'''          ${prof ? `
+NEW_BTN_V1_HEAD = '''          ${prof ? `
+            <button onclick'''
+NEW_BTN = r'''          ${prof && prof.solo ? `
+            <div class="shrink-0 w-[84px] h-[104px] rounded-md overflow-hidden border border-hairline bg-[#ECE7DC]"><img src="${escapeHtml(prof.url)}" alt="${escapeHtml(prof.alt)}" onerror="this.parentNode.remove()" class="w-full h-full object-cover" style="object-position: 50% 20%;" /></div>` : prof ? `
             <button onclick="openLightbox(${ahn}, ${prof.idx})" title="${escapeHtml(prof.crop ? 'See the whole photo: ' + prof.img.title : prof.img.title)}" class="shrink-0 w-[84px] h-[104px] rounded-md overflow-hidden border border-hairline bg-[#ECE7DC] hover:border-ink transition-colors focus:outline-none">
               <img src="${escapeHtml(prof.url)}" alt="${escapeHtml(prof.alt)}" onerror="this.closest('button').remove()" class="w-full h-full object-cover" style="${prof.crop ? 'object-position: 50% 20%;' : `object-position: ${imgFocus(prof.url) === '50% 50%' ? '50% 12%' : imgFocus(prof.url)}; ${cropStyle(prof.img)}`}" ${!prof.crop && turnOf(prof.img) ? `data-turn="${turnOf(prof.img)}"` : ''} />
             </button>` : `
             <div class="ff-noportrait shrink-0 w-[84px] h-[104px] rounded-md border border-hairline bg-[#ECE7DC] flex items-center justify-center font-serif text-2xl text-muted" aria-hidden="true">${escapeHtml(((p.given || p.name || '').trim()[0] || '') + ((p.surname || '').trim()[0] || ''))}</div>`}
 '''
+ALL_OLD = "      const all = (p.images || []).concat((p.src || []).map(k => SRC[k]).filter(Boolean));\n"
+ALL_NEW = ("      const all = (p.images || []).concat((p.src || []).map(k => SRC[k]).filter(Boolean))\n"
+           "        .filter((im) => typeof FF_NO_WHOLE === 'undefined' || !FF_NO_WHOLE.includes(ffFile(im.url)));  // profile_photos.py\n")
 CTX_ANCHOR = "          ${familyHtml(ahn)}\n\n          <!-- Life Map -->\n"
 CTX_NEW = "          ${familyHtml(ahn)}\n          ${prof ? '' : ffContextHtml(p)}\n\n          <!-- Life Map -->\n"
+
+
+UNNAMED = re.compile(r"\b(not (yet )?(named|identified)|unnamed|unidentified|isn't named|aren't named|possibly)\b", re.I)
 
 
 def img_dir(page_src):
@@ -109,7 +126,7 @@ def opaque(repo, d):
 
 
 def install(src, data):
-    block = JS.replace('__PICKS__', json.dumps({k: {x: v[x] for x in ('src', 'crop', 'alt', 'none') if x in v} for k, v in data['picks'].items()}, ensure_ascii=False, sort_keys=True))
+    block = JS.replace('__PICKS__', json.dumps({k: {x: v[x] for x in ('src', 'crop', 'alt', 'none', 'whole') if x in v} for k, v in data['picks'].items()}, ensure_ascii=False, sort_keys=True))
     block = block.replace('__GROUPS__', json.dumps(sorted(data.get('groups', [])), ensure_ascii=False))
     block = block.replace('__CONTEXT__', json.dumps([{x: c[x] for x in ('f', 't', 'credit', 'source', 'places', 'from', 'to') if x in c} for c in data.get('context', [])], ensure_ascii=False))
     block = START + block + END
@@ -124,6 +141,14 @@ def install(src, data):
         src = src.replace(OLD_IDX, NEW_IDX, 1)
     elif NEW_IDX not in src:
         raise SystemExit('portrait choice not found')
+    if ALL_OLD in src:
+        src = src.replace(ALL_OLD, ALL_NEW, 1)
+    elif ALL_NEW not in src:
+        raise SystemExit('getImages list not found')
+    if NEW_BTN_V1_HEAD in src:   # first version linked every crop to its whole original
+        a = src.index(NEW_BTN_V1_HEAD); b = src.index("aria-hidden=\"true\">${escapeHtml(((p.given", a)
+        b = src.index('\n', b) + 1
+        src = src[:a] + NEW_BTN + src[b:]
     if 'ff-noportrait' not in src:
         src, n = OLD_BTN.subn(lambda m: NEW_BTN, src, count=1)
         if n != 1:
@@ -145,6 +170,29 @@ def main():
     d = img_dir(first).strip('./').strip('/')
     bad = []
     changed_json = False
+    people = {}
+    for nm in ('ANCESTORS', 'SRC'):
+        m = re.search(r'const ' + nm + r' = ', first)
+        people[nm] = json.JSONDecoder().raw_decode(first[m.end():])[0] if m else {}
+    by_pid = {v.get('pid'): v for v in people['ANCESTORS'].values()}
+    shown = lambda q: q in by_pid and not by_pid[q].get('private')
+    cut_from = {}
+    for pid, pk in data['picks'].items():
+        if pk.get('crop') or pk.get('box'): cut_from.setdefault(pk.get('src'), set()).add(pid)
+    for pid, pk in data['picks'].items():
+        if pk.get('none') or not (pk.get('crop') or pk.get('box')): continue
+        recs = [im for p in by_pid.values() for im in (p.get('images') or []) + [people['SRC'][k] for k in (p.get('src') or []) if k in people['SRC']]
+                if os.path.basename(str(im.get('url') or im.get('f') or '').split('?')[0]) == pk['src']]
+        known = set(cut_from.get(pk['src'], ())) | {q[1] for im in recs for q in (im.get('pp') or []) if len(q) > 1}
+        text = ' '.join(str(im.get(k) or '') for im in recs for k in ('title', 'caption'))
+        ok = pk.get('whole') is not False and all(shown(q) for q in known) and not UNNAMED.search(text)
+        want = None if ok else False
+        if pk.get('whole') is not want and not (want is None and 'whole' not in pk):
+            if want is None: pk.pop('whole', None)
+            else: pk['whole'] = False
+            changed_json = True
+            if not apply: bad.append('%s: whole-photo audience changed (run --apply)' % pid)
+        if not ok: print('%s: crop only, the whole photo is not linked (someone in it may not be shown)' % pid)
     for pid, pk in data['picks'].items():
         if pk.get('none'):
             continue
