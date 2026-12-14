@@ -129,6 +129,7 @@ ICONS = {
     'branch': '<path d="M5 20C9 15 12 13 19 4"/><path d="M9 15c-2-1-3-3-3-5M12 12c2 0 4-1 5-3M15 8c-1-2-1-3 0-5"/>',
     'album': '<rect x="3" y="5" width="14" height="14" rx="1"/><path d="M7 21h14V9"/><path d="M5 15l3.5-3.5L12 15l2-2 3 3"/>',
     'book': '<path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6v14"/>',
+    'calendar': '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h2M12 14h2M16 14h0M8 17h2M12 17h2"/>',
     'people': '<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c.5-4 3-6 6-6s5.5 2 6 6M14 14c3 0 5.5 2 6 6"/>',
 }
 THEME_ICON = {'A family moment': 'heart', 'A journey': 'road', 'Something discovered': 'glass', 'A family question': 'glass'}
@@ -229,6 +230,42 @@ def spread_html(s, left, pics):
             f'<p class="fa-text">{E(s["text"])}</p>{ask}{btn}</div>{tag}{links}</div></article>')
 
 
+def calendar_spread():
+    """The family calendar as the album's last page (Halley, 14 Dec 2026: "calendar should be a tab in the album"; it
+    replaces the "On this day" box under the album). Today's leaf, what happened on this day and the rest of this
+    month are filled in by the page's own On-this-day script and CAL_JS from calendar-data.js; without script the
+    page still opens the Calendar."""
+    return ('<article class="fa-spread fa-cal" id="fa-calendar" data-spread="calendar" aria-labelledby="fa-calendar-h">'
+            '<div class="fa-left"><a class="fa-leaf" id="otd-leaf" href="calendar.html" aria-label="Open the family calendar">'
+            '<span class="fa-leaf-mo" id="otd-mo"></span><span class="fa-leaf-dd" id="otd-dd"></span><span class="fa-leaf-wd" id="fa-cal-wd"></span></a>'
+            '<div class="fa-month" id="fa-cal-month" hidden><p class="fa-month-h" id="fa-cal-month-h">Later this month</p><ul id="fa-cal-list"></ul></div></div>'
+            '<div class="fa-spine" aria-hidden="true"></div>'
+            '<div class="fa-right"><div class="fa-card"><p class="fa-eyebrow">The family calendar</p><h2 id="fa-calendar-h">On this day</h2>'
+            '<div id="otd" class="fa-otd"><div class="lines" id="otd-list"></div></div>'
+            '<p class="fa-acts"><a class="fa-btn" id="fa-cal-go" href="calendar.html">Open the family calendar <span aria-hidden="true">→</span></a></p></div>'
+            '<ul class="fa-links"><li><a href="calendar.html">Birthdays and anniversaries, month by month</a></li></ul></div></article>')
+
+
+CAL_JS = '''<script id="fa-cal-js">addEventListener('DOMContentLoaded', function () {
+  /* The rest of this month on the album's calendar page (the On-this-day script fills today's leaf and lines). */
+  var E = window.FAMILY_EVENTS || [], MN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var WD = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var now = new Date(), m = now.getMonth() + 1, d = now.getDate(), q = m + '-' + d;
+  var esc = function (t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); };
+  var wd = document.getElementById('fa-cal-wd'); if (wd) wd.textContent = WD[now.getDay()];
+  var go = document.getElementById('fa-cal-go'); if (go) go.href = 'calendar.html?d=' + q;
+  var h = document.getElementById('fa-calendar-h'); if (h) h.textContent = 'On this day, ' + d + ' ' + MN[m - 1];
+  var later = E.filter(function (e) { return e.m === m && e.d > d; }).sort(function (a, b) { return a.d - b.d || (a.y || 0) - (b.y || 0); });
+  var seen = {}, rows = [];
+  later.forEach(function (e) { if (seen[e.d] || rows.length >= 5) return; seen[e.d] = 1;
+    var who = (e.p || []).map(function (p) { return p[0]; }).join(' & ');
+    var v = { Birth: 'born', Death: 'died', Marriage: 'married', Baptism: 'baptized', Burial: 'buried' }[e.e];
+    rows.push('<li><a href="calendar.html?d=' + m + '-' + e.d + '"><b>' + e.d + ' ' + MN[m - 1].slice(0, 3) + '</b> ' + esc(who) + '</a>'
+      + (v || e.y ? '<span class="fa-month-s">' + (v ? v : '') + (v && e.y ? ', ' : '') + (e.y || '') + '</span>' : '') + '</li>'); });
+  if (rows.length) { document.getElementById('fa-cal-list').innerHTML = rows.join(''); document.getElementById('fa-cal-month').hidden = false; }
+});</script>'''
+
+
 def album_html():
     spreads, tabs, dots, cover_pic = [], [], [], None
     for s in SITE.get('spreads', []):
@@ -244,6 +281,10 @@ def album_html():
         dots.append(f'<button type="button" class="fa-dot" data-to="{E(s["id"])}"{battr(s)} aria-label="{E(s["theme"])}: {E(s["title"])}"></button>')
         if cover_pic is None and pics:
             cover_pic = pics[0]
+    if spreads and exists('calendar.html') and exists('calendar-data.js'):
+        spreads.append(calendar_spread())
+        tabs.append(f'<li><button type="button" class="fa-th fa-ccal" data-to="calendar">{icon("calendar", 26)}<span>Calendar</span></button></li>')
+        dots.append('<button type="button" class="fa-dot" data-to="calendar" aria-label="Calendar: on this day"></button>')
     if not spreads:   # an archive with nothing it may show yet opens on the Family Wheel
         return ('<section class="fa-album fa-none" aria-label="Family album"><div class="fa-book"><div class="fa-pages"><article class="fa-spread fa-only-rec" '
                 'aria-labelledby="fa-w-h"><div class="fa-left"><div class="fa-rec fa-rec-w" aria-hidden="true">' + WHEEL_SVG + '</div></div><div class="fa-spine" aria-hidden="true"></div>'
@@ -463,6 +504,28 @@ CSS = '<style id="home-album-14dec-css">\n/* Home as the Living Family Album (Co
 .fa ul.fa-links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--fa-ink); text-underline-offset: 4px; }
 .fa :is(.fa-btn, ul.fa-links a, .fa-bar button, .fa-th, .fa-open, .fa-foot a, .fa-new-list a, .fa-three a):focus-visible { outline: 3px solid var(--fa-burg); outline-offset: 2px; }
 /* Coloured tabs on the right edge: each turns to its spread. */
+.fa-th.fa-ccal { background: var(--fa-burg); color: #fff; }
+.fa-cal .fa-left { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+.fa-leaf { display: flex; flex-direction: column; align-items: center; width: 170px; border-radius: 10px; overflow: hidden; background: #fffdf6; color: #2a1a12;
+  text-decoration: none; box-shadow: 0 3px 0 #d9c9a6, 0 8px 18px rgba(60, 30, 10, .18); transform: rotate(-2deg); }
+.fa-leaf-mo { align-self: stretch; text-align: center; background: var(--fa-burg); color: #fff; font: 600 14px/1 Inter, system-ui, sans-serif; letter-spacing: .2em; text-transform: uppercase; padding: 9px 0 8px; }
+.fa-leaf-dd { font: 700 72px/1 "Playfair Display", Georgia, serif; padding: 14px 0 2px; font-variant-numeric: lining-nums; }
+.fa-leaf-dd span { display: block; }
+.fa-leaf-wd { font: 600 1.15rem/1.2 Caveat, "Segoe Print", cursive; color: #6b5444; padding: 0 0 12px; }
+.fa-leaf:hover, .fa-leaf:focus-visible { box-shadow: 0 3px 0 #d9c9a6, 0 10px 22px rgba(60, 30, 10, .26); }
+.fa-leaf:focus-visible { outline: 3px solid var(--fa-burg); outline-offset: 3px; }
+.fa-month { width: min(100%, 300px); }
+.fa-month[hidden] { display: none; }
+.fa-month-h { font: 600 12px/1.3 Inter, system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #6b5444; margin: 0 0 6px; }
+.fa-month ul { list-style: none; margin: 0; padding: 0; }
+.fa-month li + li { margin-top: 2px; }
+.fa-month li a { display: inline-block; min-height: 24px; padding: 2px 0; }
+.fa-month a { color: #2a1a12; font: 400 .95rem/1.4 Inter, system-ui, sans-serif; text-decoration: underline; text-decoration-color: #b9a88c; text-underline-offset: .25em; }
+.fa-month b { font-weight: 600; margin-right: 4px; }
+.fa-month-s { color: #6b5444; font: 400 .85rem/1.4 Inter, system-ui, sans-serif; margin-left: 6px; }
+.fa #otd.fa-otd { display: block; max-width: none; margin: 4px 0 14px; padding: 0; border: 0; background: none; }
+.fa #otd.fa-otd .ln { display: block !important; margin: 0 0 8px !important; padding-left: 15px; font: 400 15px/1.45 Inter, system-ui, sans-serif; }
+.fa #otd.fa-otd .ln i { margin-left: -15px; }
 .fa-tabs { padding: 6px 0; }
 .fa-tabs[hidden] { display: none; }
 .fa-tabs ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; height: 100%; }
@@ -530,6 +593,10 @@ html.ff-calm .fa-ph, html.ff-calm .fa-rec, html.ff-calm .fa-th { transform: none
 .fa .fa-foot a[hidden] { display: none; }
 html body:has(.fa-album) .fam-phone { display: none !important; } /* the header's Exploring bar already chooses the family */
 @media (max-width: 899px) {
+  .fa-cal .fa-right { order: -1; }
+  .fa-cal .fa-left { flex-direction: row; flex-wrap: wrap; align-items: flex-start; gap: 14px; }
+  .fa-leaf { width: 104px; } .fa-leaf-dd { font-size: 46px; padding-top: 8px; } .fa-leaf-mo { font-size: 12px; padding: 6px 0 5px; } .fa-leaf-wd { font-size: 1rem; padding-bottom: 8px; }
+  .fa-month { flex: 1 1 160px; }
   .fa .fa-top { display: block; padding: 8px 0 6px; text-align: left; }
   .fa .fa-kicker { display: block; }
   .fa .fa-top h1 { font-size: 1.05rem; }
@@ -592,15 +659,15 @@ def build_index(page):
             break
     else:
         raise SystemExit('no FRONT-DOOR-14DEC or HOME-ALBUM-14DEC block in index.html: run on the front-door Home')
-    otd = re.search(r'<section id="otd".*?</section>', keep, re.S).group(0)
+    # "On this day" now lives on the album's Calendar page; the old box under the album is gone (Halley, 14 Dec 2026)
     intro = ''.join(re.findall(r'<p class="(?:lede|orient)">.*?</p>', keep, re.S)) if SITE.get('keep_intro') else ''
     foot_note = re.search(r'<footer>.*?</footer>', keep, re.S)
     body = (f'{START}\n<div class="wrap fa">\n  <main>\n'
             # Halley, 14 Dec 2026: no title band above the album ("remove this header"). The h1 stays for screen
             # readers, for branch-share.js to retitle on share links and for the site header's name; it is not shown.
             f'<header class="top fa-top{"" if intro else " fa-top-none"}"><h1 class="fa-sr">{E(SITE["family"])}</h1>{intro}</header>\n'
-            f'{album_html()}\n{three_html()}\n{otd}\n{recent_html()}\n{foot_html()}\n  </main>\n'
-            + (foot_note.group(0) + '\n' if foot_note else '') + f'</div>\n{CSS}\n{ALBUM_JS}\n{END}\n')
+            f'{album_html()}\n{three_html()}\n{recent_html()}\n{foot_html()}\n  </main>\n'
+            + (foot_note.group(0) + '\n' if foot_note else '') + f'</div>\n{CSS}\n{ALBUM_JS}\n{CAL_JS}\n{END}\n')
     out = page[:a] + body + page[b:]
     out = re.sub(r'<script src="discoveries-home\.js"></script>\s*<script>\s*/\* Fun fact of the day:.*?</script>\n', '', out, flags=re.S)
     out = out.replace("  document.getElementById('otd').hidden = false;\n})();",
