@@ -385,6 +385,8 @@ CSS = '<style id="home-album-14dec-css">\n/* Home as the Living Family Album (Co
 .fa { --fa-cream: #f1e7cf; --fa-paper: #fbf4e4; --fa-burg: #6e2438; --fa-burg2: #8a3148; --fa-ochre: #e3a73a; --fa-olive: #a9b96a; --fa-red: #a8412b; --fa-orange: #d8772f; --fa-ink: #2f2228; --fa-mut: #5e4f55; }
 .wrap.fa { max-width: 1180px; }
 .fa main { max-width: 1180px; margin: 0 auto; }
+.fa .fa-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.fa .fa-top.fa-top-none { padding: 0; margin: 0; border: 0; min-height: 0; }
 .fa .fa-top { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 12px; text-align: center; padding: 8px 0 8px; }
 .fa .fa-top h1 { font-family: "Playfair Display", Georgia, serif; font-size: clamp(1.25rem, 2.4vw, 1.6rem); line-height: 1.2; margin: 0; color: var(--fa-burg); }
 .fa .fa-kicker { display: inline; font: 600 12px/1.4 Inter, system-ui, sans-serif; letter-spacing: .18em; text-transform: uppercase; color: var(--fa-mut); margin-bottom: 2px; }
@@ -583,8 +585,9 @@ def build_index(page):
     intro = ''.join(re.findall(r'<p class="(?:lede|orient)">.*?</p>', keep, re.S)) if SITE.get('keep_intro') else ''
     foot_note = re.search(r'<footer>.*?</footer>', keep, re.S)
     body = (f'{START}\n<div class="wrap fa">\n  <main>\n'
-            f'<header class="top fa-top"><span class="fa-kicker">{E(SITE.get("kicker", "The living family album"))}</span>'
-            f'<h1>{E(SITE["family"])}</h1>{intro}</header>\n'
+            # Halley, 14 Dec 2026: no title band above the album ("remove this header"). The h1 stays for screen
+            # readers, for branch-share.js to retitle on share links and for the site header's name; it is not shown.
+            f'<header class="top fa-top{"" if intro else " fa-top-none"}"><h1 class="fa-sr">{E(SITE["family"])}</h1>{intro}</header>\n'
             f'{album_html()}\n{three_html()}\n{otd}\n{recent_html()}\n{foot_html()}\n  </main>\n'
             + (foot_note.group(0) + '\n' if foot_note else '') + f'</div>\n{CSS}\n{ALBUM_JS}\n{END}\n')
     out = page[:a] + body + page[b:]
