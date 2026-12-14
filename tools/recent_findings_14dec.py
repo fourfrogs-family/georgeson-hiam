@@ -136,27 +136,45 @@ function ffRecentBand(p) { const n = ffRecentAge(p); return n === null || n > 30
     '#wh-lens-row .lens-chip.ff-rc > span svg{width:14px;height:14px}';
   document.head.appendChild(css);
   const svgStar = (fill, stroke) => `<svg viewBox="-7 -7 14 14" aria-hidden="true"><path d="${STAR}" fill="${fill}" stroke="${stroke}" stroke-width="1.4" stroke-linejoin="round"/></svg>`;
-  // the star on each wedge: filled for the last 7 days, an outline for 8 to 30 days
+  // The star on each wedge: filled for the last 7 days, an outline for 8 to 30 days. It must never cover a name
+  // (06 F-rf-a): try the wedge's four corners, then just outside the rim on the outermost ring; if every spot
+  // touches text, the wedge gets a dark outline instead (solid gold = 7 days, dotted dark = 8 to 30 days).
   function marks() {
     document.querySelectorAll('.ff-recent-mark').forEach((x) => x.remove());
+    d3.selectAll('path.wedge-path.ff-recent-edge').classed('ff-recent-edge', false).attr('stroke', function () { return this.dataset.ffStroke || null; })
+      .attr('stroke-width', function () { return this.dataset.ffStrokeW || null; }).attr('stroke-dasharray', function () { return this.dataset.ffDash || null; });
     if (state.lens !== 'recent' || !window.d3) return;
-    const sel = state.lensSel && state.lensSel.size ? state.lensSel : null;
+    const sel = state.lensSel && state.lensSel.size ? state.lensSel : null, deep = typeof shownGen === 'function' ? shownGen() : 99;
+    const texts = [...document.querySelectorAll('#chart-container svg text')].map((t) => t.getBoundingClientRect()).filter((r) => r.width && r.height);
+    const hits = (r) => texts.some((t) => r.left < t.right + 1 && r.right > t.left - 1 && r.top < t.bottom + 1 && r.bottom > t.top - 1);
     d3.selectAll('path.wedge-path').each(function (d) {
       const p = d && d.person; if (!p || p.private) return;
       const b = ffRecentBand(p); if (b > 1 || (sel && !sel.has(b))) return;
-      // in the wedge's outer corner, clear of the name, which runs down the middle
-      const sz = d.gen >= 5 ? 0.7 : 1, r = d.outerR - 8 * sz, a = d.startAngle + Math.min((d.endAngle - d.startAngle) / 2, (8 * sz) / r);
-      const x = r * Math.sin(a), y = -r * Math.cos(a);
-      const g = d3.select(this.parentNode).append('g').attr('class', 'ff-recent-mark').attr('transform', `translate(${x},${y}) scale(${sz})`);
-      g.append('path').attr('d', STAR).attr('fill', b === 0 ? '#fff' : 'none').attr('stroke', b === 0 ? '#fff' : '#1F2A33')
-        .attr('stroke-width', b === 0 ? 0.8 : 1.6).attr('stroke-linejoin', 'round');
+      const span = d.endAngle - d.startAngle, spots = [];
+      [d.outerR - 8, d.innerR + 8].forEach((r) => { if (r <= d.innerR + 4 || r >= d.outerR - 4) return; const da = Math.min(span / 2, 8 / r);
+        spots.push([r, d.startAngle + da], [r, d.endAngle - da]); });
+      if (d.gen >= deep) spots.push([d.outerR + 8, d.startAngle + Math.min(span / 2, 8 / (d.outerR + 8))], [d.outerR + 8, d.midAngle]);
+      const g = d3.select(this.parentNode).append('g').attr('class', 'ff-recent-mark');
+      g.append('path').attr('d', STAR).attr('stroke-width', b === 0 ? 1 : 1.6).attr('stroke-linejoin', 'round');
+      let ok = false;
+      for (const [r, a] of spots) {
+        const out = r > d.outerR;
+        g.attr('transform', `translate(${r * Math.sin(a)},${-r * Math.cos(a)})`);
+        g.select('path').attr('fill', b === 0 ? (out ? '#1F4E6B' : '#fff') : 'none').attr('stroke', b === 0 ? (out ? '#1F4E6B' : '#fff') : (out ? '#1F4E6B' : '#1F2A33'));
+        if (!hits(g.node().getBoundingClientRect())) { ok = true; break; }
+      }
+      if (ok) return;
+      g.remove();
+      const w = this; if (!w.classList.contains('ff-recent-edge')) { w.dataset.ffStroke = w.getAttribute('stroke') || ''; w.dataset.ffStrokeW = w.getAttribute('stroke-width') || ''; w.dataset.ffDash = w.getAttribute('stroke-dasharray') || ''; }
+      d3.select(w).classed('ff-recent-edge', true).raise().attr('stroke', b === 0 ? '#E0A93E' : '#1F2A33').attr('stroke-width', b === 0 ? 2.4 : 1.6).attr('stroke-dasharray', b === 0 ? null : '1.5,2.5');
     });
   }
   { const inner = renderChart; renderChart = function () { const out = inner.apply(this, arguments); marks(); return out; }; }
   { const inner = lensKey; lensKey = function () { const out = inner.apply(this, arguments);
       if (state.lens === 'recent') document.querySelectorAll('#wh-lens-row .lens-chip').forEach((c) => {
         const b = +c.dataset.band; if (b > 1) return; c.classList.add('ff-rc');
-        c.firstElementChild.innerHTML = b === 0 ? svgStar('#fff', '#fff') : svgStar('none', '#1F2A33'); });
+        c.firstElementChild.innerHTML = b === 0 ? svgStar('#fff', '#fff') : svgStar('none', '#1F2A33');
+        c.title = (b === 0 ? 'Star, or a solid outline where a name fills the wedge. ' : 'Outline star, or a dotted dark outline where a name fills the wedge. ') + (c.title || ''); });
       return out; }; }
   // wheel.html?colour=recent opens with Recent findings on
   try { if (new URLSearchParams(location.search).get('colour') === 'recent' && typeof setColour === 'function') {
