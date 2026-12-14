@@ -62,14 +62,15 @@ for f in pages:
     t = NAV_RE.sub(r'\1Finds\2', t)
     is_journey = f != 'discoveries.html' and (re.search(r'href="discoveries\.html\?view=migrations" class="site-tab is-current"', t)
                                               or 'class="jback" href="discoveries.html?view=migrations"' in t
-                                              or 'class="jback" href="storymap.html#journeys"' in t)
+                                              or 'class="jback" href="storymap.html#journeys"' in t
+                                              or ('class="jback" href="discoveries.html"' in t and 'href="storymap.html" class="site-tab is-current"' in t))
     if is_journey:
         journey_pages.append(f)
         t = SUB_RE.sub('', t, count=1)
         t = re.sub(r'<a href="discoveries\.html" class="site-tab is-current"(?: aria-current="page")?>Finds</a>', '<a href="discoveries.html" class="site-tab">Finds</a>', t)
         t = re.sub(r'<a href="storymap\.html" class="site-tab">(<span class="ff-lg">Map of moves</span>)',
                    r'<a href="storymap.html" class="site-tab is-current" aria-current="page">\1', t, count=1)
-        t = re.sub(r'(<a class="jback" href=")discoveries\.html\?view=migrations(">)', r'\1storymap.html#journeys\2', t)
+        t = re.sub(r'(<a class="jback" href=")discoveries\.html(?:\?view=migrations)?(">)', r'\1storymap.html#journeys\2', t)
         t = t.replace('<a class="jback" href="storymap.html#journeys">&lsaquo; Back</a>', '<a class="jback" href="storymap.html#journeys">&lsaquo; Map of moves</a>')
     if f != 'discoveries.html':
         t = t.replace('discoveries.html?view=migrations', 'storymap.html#journeys')
@@ -243,6 +244,27 @@ if not IS_EXAMPLE:
                 raise SystemExit('finds_nav: papers_extra picture missing: ' + e['f'])
             items.append({'f': e['f'], 'y': e.get('y'), 'bs': e.get('bs', []), 'img': img_dir + e['f'], 'head': e['head'],
                           'cap': e.get('cap', ''), 'cite': e.get('cite', ''), 'tx': e.get('tx', ''), 'who': e.get('who', [])})
+
+    # Visitor text never shows sharers' member names (coordinator, 13 Dec 2026, under the visitor-text rule); the sheet keeps them.
+    SHARER = [(r'Shared on Ancestry by member [^;.]+?(?:, \d{4})?; saved to [^.]+\.', 'Shared by an Ancestry member.'),
+              (r'Shared on Ancestry by member [^;.]+?(?:, \d{4})?\.', 'Shared by an Ancestry member.'),
+              (r'; uploaded to Ancestry by [^.;]+', '; shared by an Ancestry member'),
+              (r'\s*\(image posted by [^)]+\)', ' (shared online)'),
+              (r'(shared on Find a Grave) by [^.,;]+', r'\1'),
+              (r"\s*\(date from Ancestry's index; to confirm\)", ''),   # process notes stay in the sheet
+              (r'\s*Date still needed\.', ''),
+              (r'[,\s]*"$', '')]   # a source line cut off at an opening quote
+    MONTHS = r'(January|February|March|April|May|June|July|August|September|October|November|December)'
+    def clean(it):
+        for k in ('cite', 'cap'):
+            v = it.get(k) or ''
+            for a, b in SHARER:
+                v = re.sub(a, b, v)
+            if k == 'cite' and it.get('y') and re.search(MONTHS + r'$', v):
+                v += ' ' + str(it['y'])   # a source line cut short after the month
+            it[k] = v
+        return it
+    items = [clean(i) for i in items]
     seen, out = set(), []
     for it in sorted(items, key=lambda z: (z['y'] is None, z['y'] or 0, z['head'])):
         if it['f'] in seen:

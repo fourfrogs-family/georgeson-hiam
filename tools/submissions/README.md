@@ -2,7 +2,12 @@
 
 `share.html` sends each photo or document to a Google Apps Script web app, which saves the file in a private Drive folder ("Family site submissions"), adds a row to the review sheet inside that folder, and emails a notice. Nothing is published by the script.
 
-`Code.gs` is the script. It lives in Halley's Google account at script.google.com; this copy is the reference.
+`Code.gs` is the script. Since 13 Dec 2026 the live one is the "Georgeson-Hiam site submissions" project in
+halley@fourfrogs.family (deployment `AKfycbzDlXq…Uxn5`, web app version 2 = Code.gs version 6), writing to a new
+"Family site submissions" folder and review sheet in that Drive (Halley's pick: "Move to the Four Frogs script").
+Submissions before 13 Dec stay in the older sheet in her other account (the 2 Dec script, `AKfycbzlXNE7…`).
+The live project also has subscribe / weekly-update functions (subsSheet_, subscribe_, sendWeeklyUpdate) that
+are not in this copy: when updating it, add the change to the live code rather than pasting this file over it.
 
 Setup, once:
 
