@@ -1,6 +1,7 @@
 """Family Mysteries page: one tool for every archive (13 Dec 2026).
 
     python3 -I tools/mysteries/solve_page.py <archive-dir> [--check]
+    then: python3 -I tools/plain_words_13dec.py <archive-dir>   (it trims guess wording in the photo questions)
 
 Reads tools/mysteries/solve-data.json in the archive and writes mysteries.html. The page starts from the
 archive's own calendar.html head and header, so the header, branch pills and settings match the other pages,
@@ -12,10 +13,17 @@ Rules kept here, not in the data:
 - "Ask for the record" never sends anything. The visitor copies the words, or opens their own email with the
   letter filled in, and sends it themselves. The example archive's offices are made up and use example.org.
 - Example answers that arrive one at a time appear only when the data says demo: true.
+- 14 Dec 2026 (Halley): each question opens with what is still missing and three helpers that keep the same place
+  and size on every question: Share what you know, This doesn't look right, and Ask for it (an office's steps,
+  opened right there). The records with a scan open in the site's picture viewer, with only this question's
+  evidence. Nothing opens a new tab except outside resources. What a visitor sends goes to the archive's review
+  list through the site's submissions script; nothing on the tree changes until a keeper checks it.
+- Row rule (handbook standards/summary-rows.md): facts under a title sit in fixed slots, in a fixed order.
+  Offices: cost, then how, then "For:". Questions: status, then branch, then how the tree has it.
 """
 import sys, os, re, json, html
 
-TAG = '20261213p3'
+TAG = '20261214m1'
 
 
 def e(t):
@@ -112,9 +120,9 @@ def ask_html(a, demo, qnames):
         src = '<p class="src-note">From %s, checked %s. Costs can change, so the office\'s own page has the final say.</p>' % (
             ' and '.join('<a href="%s" target="_blank" rel="noopener">%s</a>' % (e(s['url']), e(s['t'])) for s in a['sources']), e(a['checked']))
     forq = ', '.join(qnames)
-    return ('<li><details class="ask" id="%s"><summary><h3 class="who">%s</h3><span class="meta"><span><b>%s</b></span><span>%s</span>%s</span>'
+    return ('<li><details class="ask" id="%s"><summary><h3 class="who">%s</h3><span class="meta slots"><span class="s1"><b>%s</b></span><span class="s2">%s</span>%s</span>'
             '<span class="tog"><span class="o">Show the steps</span><span class="c">Close</span></span></summary><div class="ask-body">%s<ol class="steps">%s</ol>%s</div></details></li>'
-            % (aid, e(a['who']), e(a['costShort']), KIND[k], '<span>For: %s</span>' % e(forq) if forq else '', facts, ''.join(steps), src))
+            % (aid, e(a['who']), e(a['costShort']), KIND[k], '<span class="s3">For: %s</span>' % e(forq) if forq else '', facts, ''.join(steps), src))
 
 
 def answers_html(q):
@@ -126,9 +134,35 @@ def answers_html(q):
             '<p class="ans-status" role="status" tabindex="-1"></p><ul class="ans-list" hidden></ul>%s</div>' % (e(q.get('answersEnd', '')), tpls))
 
 
+def ev_item(o):
+    """One picture for the viewer: file, title, kind, year, caption, source, people."""
+    return {'f': o['f'], 't': o['t'], 'k': o.get('k', ''), 'kd': o.get('kd', ''), 'c': o.get('c', ''), 'sx': o.get('sx', ''), 'pp': o.get('pp', [])}
+
+
+ICON = {
+    'share': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 8v5M9.500 10.500h5"/></svg>',
+    'wrong': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2.500 4L17 12H5"/></svg>',
+    # A certificate sliding into an envelope
+    'ask': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12V3h10v9"/><path d="M9.500 6h5M9.500 8.500h3"/><path d="M3 11.500h18V21H3z"/><path d="M3 11.500l9 6 9-6"/></svg>',
+    'see': '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.300-4.300M11 8v6M8 11h6"/></svg>',
+}
+
+
 def question_html(q, BR, asks, demo):
     c = BR[q['b']][1]
-    recs = ''.join('<li><b>%s</b>%s</li>' % (e(r['b']), e(r['t'])) for r in q['records'])
+    ev, recs = [], []
+    for r in q['records']:
+        imgs = r.get('img') or []
+        if imgs:
+            i0 = len(ev)
+            ev.extend(ev_item(o) for o in imgs)
+            thumb = '<img src="%s" alt="" loading="lazy" />' % e(imgs[0]['f'])
+            more = ('<span class="rec-n">%d pages</span>' % len(imgs)) if len(imgs) > 1 and imgs[0]['t'].split(',')[0] == imgs[-1]['t'].split(',')[0] else (('<span class="rec-n">%d records</span>' % len(imgs)) if len(imgs) > 1 else '')
+            recs.append('<li><button type="button" class="rec" data-ev="%d"><span class="rec-img">%s%s</span><span class="rec-tx"><b>%s</b>%s'
+                        '<span class="rec-see">%s See %s</span></span></button></li>'
+                        % (i0, thumb, more, e(r['b']), e(r['t']), ICON['see'], 'them' if len(imgs) > 1 else 'it'))
+        else:
+            recs.append('<li><span class="rec"><span class="rec-tx"><b>%s</b>%s</span></span></li>' % (e(r['b']), e(r['t'])))
     where = ''.join('<li>%s</li>' % e(w) for w in q['where'])
     cl = q.get('clue')
     clue = ''
@@ -138,26 +172,40 @@ def question_html(q, BR, asks, demo):
         clue = ('<div class="clue"><h3>Solve a clue</h3><fieldset><legend>%s</legend><div class="opts">%s</div></fieldset><p class="said" aria-live="polite"%s></p></div>'
                 % (e(cl['legend']), opts, says))
     ans = answers_html(q) if demo and q.get('answers') else ''
-    asklinks = ''
-    if q.get('asks'):
-        asklinks = '<div class="my-asklinks">%s</div>' % ''.join(
-            '<a class="btn" href="#ask-%s">Ask for the record: %s</a>' % (e(i), e(asks[i]['short'])) for i in q['asks'])
-    links = ''.join('<a href="%s">%s</a>' % (e(l['href']), e(l['t'])) for l in q['links'])
     photo = ''
     if q.get('photo'):  # photo_mysteries.py: a photo with people who aren't named
         ph = q['photo']
-        photo = ('<figure class="my-photo"><a href="%s" target="_blank" rel="noopener"><img src="%s" alt="%s" loading="lazy" /></a>'
-                 '<figcaption><a href="%s" target="_blank" rel="noopener">Open the whole photo<span class="my-sr"> (opens in a new tab)</span></a></figcaption></figure>'
-                 % (e(ph['src']), e(ph['src']), e(ph['alt']), e(ph['src'])))
-    treemeta = e(q['tree']) if q.get('photo') else 'On the tree as: ' + e(q['tree'])
+        ev.insert(0, {'f': ph['src'], 't': ph['alt'], 'k': 'Photo', 'kd': '', 'c': '', 'sx': '', 'pp': []})
+        photo = ('<figure class="my-photo"><button type="button" class="ph-open" data-ev="0"><img src="%s" alt="%s" loading="lazy" /></button>'
+                 '<figcaption><button type="button" class="linkish ph-open" data-ev="0">%s See the whole photo</button></figcaption></figure>'
+                 % (e(ph['src']), e(ph['alt']), ICON['see']))
+    # Links to the tree. The old "share a memory" link is now the form on this page (which links to the full form).
+    links = [l for l in q['links'] if not l['href'].startswith('share.html')]
+    pids = [m.group(1) for m in (re.search(r'person=(P\d+)', l['href']) for l in q['links']) if m]
+    linkhtml = ''.join('<a href="%s">%s</a>' % (e(l['href']), e(l['t'])) for l in links)
+    hp = q.get('help') or {}
+    form = {'ask': hp.get('ask') or ('Can you help? ' + q['missing']), 'fields': hp.get('fields', []), 'photo': bool(q.get('photo')),
+            'person': pids[0] if pids else ''}
+    acts = ('<button type="button" class="act" data-act="share" aria-expanded="false">%s<span>Share what you know</span></button>'
+            '<button type="button" class="act" data-act="wrong" aria-expanded="false">%s<span>This doesn\'t look right</span></button>' % (ICON['share'], ICON['wrong']))
+    acts += ''.join('<button type="button" class="act act-ask" data-act="ask" data-ask="ask-%s" aria-expanded="false" title="Ask %s for the record">%s<span>Ask for it<span class="my-sr">: %s</span></span></button>'
+                    % (e(i), e(asks[i]['short']), ICON['ask'], e(asks[i]['short'])) for i in q.get('asks', []))
+    treemeta = ('<span class="ph-what">%s</span>' % e(q['photo']['alt'])) if q.get('photo') else 'On the tree as: ' + e(q['tree'])
+    thumb = ('<img class="q-thumb" src="%s" alt="" loading="lazy" />' % e(q['photo']['src'])) if q.get('photo') else ''
+    data = json.dumps({'ev': ev, 'form': form}, ensure_ascii=False).replace('</', '<\\/')
     return ('''
     <li data-b="%s"><details class="my" id="%s" style="--c:%s">
-      <summary>
-        <h2 class="q">%s</h2>
-        <span class="meta"><span><b>%s</b></span><span>%s</span><span>%s</span></span>
+      <summary%s>
+        %s<h2 class="q">%s</h2>
+        <span class="meta slots"><span class="s1"><b>%s</b></span><span class="s2">%s</span><span class="s3">%s</span></span>
         <span class="tog"><span class="o">Open</span><span class="c">Close</span></span>
       </summary>
       <div class="my-body">
+        <div class="my-band">
+          <p class="my-need"><span class="lab">Still missing</span>%s</p>
+          <div class="my-acts">%s</div>
+          <div class="my-slot"></div>
+        </div>
         %s<div class="my-cols">
           <div>
             <h3>What the records say</h3>
@@ -166,24 +214,23 @@ def question_html(q, BR, asks, demo):
           <div>
             <h3>What that suggests <span class="tag">(not proof)</span></h3>
             <p class="inf">%s</p>
-            <h3>Still missing</h3>
-            <p class="gap">%s</p>
             <h3>Where could this be answered?</h3>
             <ul class="next">%s</ul>
           </div>
         </div>
-        %s%s%s
+        %s%s
         <p class="links">%s</p>
+        <script type="application/json" class="my-data">%s</script>
       </div>
     </details></li>
-''' % (q['b'], q['id'], c, e(q['q']), e(q.get('status', 'Open question')), e(BR[q['b']][0] + ' branch'), treemeta,
-       photo, recs, e(q['suggests']), e(q['missing']), where, clue, ans, asklinks, links))
+''' % (q['b'], q['id'], c, ' class="has-thumb"' if thumb else '', thumb, e(q['q']), e(q.get('status', 'Open question')), e(BR[q['b']][0] + ' branch'), treemeta,
+       e(q['missing']), acts, photo, ''.join(recs), e(q['suggests']), where, clue, ans, linkhtml, data))
 
 
 ME = '''
     <div class="me">
       <h3>Your details, for the letters</h3>
-      <p>Type them once and they go into every letter below. They stay on this page and are never sent or saved.</p>
+      <p>Type them once and they go into the letters for you. They stay on this page and are never sent or saved.</p>
       <div class="me-grid">
         <label for="me-name">Your name<input id="me-name" type="text" autocomplete="name" /></label>
         <label for="me-email">Your email<input id="me-email" type="email" autocomplete="email" /></label>
@@ -232,13 +279,24 @@ def build(repo):
     </ul>
     <p class="my-sr" id="ask-live" aria-live="polite"></p>
   </section>''' % (e(data['askIntro']), ME if '[Your' in json.dumps(data['asks']) else '', ''.join('\n' + ask_html(a, demo, qnames.get(a['id'], [])) for a in data['asks'])))
-    jump = '<p class="my-jump"><a href="#my-list">Open questions</a>%s</p>' % ('<a href="#ask">Who to ask for records</a>' if asks else '')
+    jump = '<a class="my-jump" href="#ask">Who to ask for records</a>' if asks else ''
+    # People the visitor can pick when naming someone in a photo: only the archive's public list (DISCOVERY_PEOPLE),
+    # the same people the Finds pages show. Anyone else is typed in as a name.
+    people = []
+    dd = os.path.join(repo, 'discoveries-data.js')
+    if os.path.exists(dd):
+        src = open(dd, encoding='utf-8').read()
+        mm = re.search(r'window\.DISCOVERY_PEOPLE\s*=\s*', src)
+        if mm:
+            for pp in json.JSONDecoder().raw_decode(src, mm.end())[0]:
+                by, dy = (pp.get('b') or {}).get('y'), (pp.get('d') or {}).get('y')
+                people.append([pp['id'], pp['n'], ('%s\u2013%s' % (by or '', dy or '')) if (by or dy) else ''])
+    cfg = {'BR': BR, 'P': people, 'archive': data.get('archive') or '', 'demo': demo}
     body = '''
-<div class="bar fl-bar" id="my-bar"></div>
 <main class="my-wrap" id="main">
   <div class="my-head">
-    <h1>Family Mysteries <span class="dl">Open questions the family is still working on</span></h1>
-    <p>%s</p>
+    <h1>Family Mysteries</h1><span class="dl">Open questions the family is still working on</span>
+    <div class="bar fl-bar" id="my-bar"></div>
     %s
   </div>
 
@@ -247,11 +305,11 @@ def build(repo):
   <p class="my-none" id="my-none" hidden>No open questions in this branch.</p>%s
   <p class="my-foot">%s</p>
 </main>
-<script>window.FF_MYST = { BR: %s };</script>
+<script>window.FF_MYST = %s;</script>
 <script src="mysteries-page.js?v=%s"></script>
 </body>
 </html>
-''' % (data['intro'], jump, qs, askpart, e(data['foot']), json.dumps(BR, ensure_ascii=False), TAG)
+''' % (jump, qs, askpart, e(data['foot']), json.dumps(cfg, ensure_ascii=False).replace('</', '<\\/'), TAG)
     return head + body
 
 

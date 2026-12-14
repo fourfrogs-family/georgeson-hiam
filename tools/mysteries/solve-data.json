@@ -4,7 +4,7 @@
  "description": "Family Mysteries: open questions the Georgeson, Rosenow, Hiam and Berg families are still working on.",
  "intro": "Each question keeps what the records say apart from what they only suggest. Nothing here is settled until a record settles it. Know something that could help? <a href=\"share.html?kind=memory\">Share a memory</a> or <a href=\"share.html?kind=fix\">send a correction</a>.",
  "askIntro": "The offices that hold the records these questions need, with the cost and the words to send. You send it yourself; this page never sends anything for you.",
- "foot": "Your answers to the clues stay on this page. They aren't saved and change nothing on the family tree.",
+ "foot": "What you send goes to the people who look after this archive. Nothing on the family tree changes until one of them has checked it.",
  "questions": [
   {
    "id": "fredrikson-parents",
@@ -15,7 +15,79 @@
    "records": [
     {
      "b": "Censuses, 1910, 1920 and 1930",
-     "t": "Say both her parents were born in Denmark."
+     "t": "Say both her parents were born in Denmark.",
+     "img": [
+      {
+       "f": "img-22z4v7pjv7.jpg",
+       "t": "1910 census: Elmer and Bessie \"Yorkson\" with Cletus and Harry",
+       "k": "Census",
+       "kd": "1910",
+       "c": "In April Elmer and Bessie were renting a farm in the Town of Waupaca with four-year-old Cletus and two-year-old Harry. The census-taker wrote their surname as \"Yorkson,\" the sound of Georgsen in Danish.",
+       "sx": "1910 U.S. census, Waupaca Town, Waupaca Co., Wisconsin, ED 95, sheet 2B, dwelling 29, enumerated 18 April 1910 by Ernest W. Smith.",
+       "pp": [
+        [
+         "Elmer Henry Georgeson",
+         "P138"
+        ],
+        [
+         "Bessie C. Fredrikson",
+         "P139"
+        ],
+        [
+         "Clitus J. Georgeson",
+         "P008"
+        ]
+       ]
+      },
+      {
+       "f": "img-93dsen5wc7.jpg",
+       "t": "1920 census: Elmer Georgeson's household, Helvetia",
+       "k": "Census",
+       "kd": "1920",
+       "c": "Elmer Georgeson owned a mortgaged farm in Helvetia, where he and Bessie were raising Clitus, Harry and Arnold.",
+       "sx": "1920 U.S. census, Helvetia Township, Waupaca Co., Wisconsin, ED 180, sheet ?B, enumerated January",
+       "pp": [
+        [
+         "Elmer Henry Georgeson",
+         "P138"
+        ],
+        [
+         "Bessie C. Fredrikson",
+         "P139"
+        ],
+        [
+         "Clitus J. Georgeson",
+         "P008"
+        ]
+       ]
+      },
+      {
+       "f": "img-6kpga8y9t8.jpg",
+       "t": "1930 census: Clitus and Mary living in his parents' house",
+       "k": "Census",
+       "kd": "1930",
+       "c": "In April newlyweds Clitus and Mary Georgeson were living in a second household at his parents' Helvetia farm, where he worked as a farm laborer. Their ages at first marriage, 23 and 21, confirm a 1929 wedding.",
+       "sx": "1930 U.S. census, Helvetia Township, Waupaca Co., Wisconsin, ED 68-16, sheet 1A, enumerated 2 April 1930 by Walter W. Lange.",
+       "pp": [
+        [
+         "Elmer Henry Georgeson",
+         "P138"
+        ],
+        [
+         "Bessie C. Fredrikson",
+         "P139"
+        ],
+        [
+         "Clitus J. Georgeson",
+         "P008"
+        ],
+        [
+         "Mary E. Dailey",
+         "P009"
+        ]
+       ]
+      }
+     ]
     },
     {
      "b": "Family tree",
@@ -63,7 +135,16 @@
      "href": "wheel.html?person=P139",
      "t": "Bessie on the family tree"
     }
-   ]
+   ],
+   "help": {
+    "ask": "Do you know of a record that names Bessie's parents, or have you heard other names for them?",
+    "fields": [
+     {
+      "k": "name",
+      "label": "Names you've heard for her parents, if any"
+     }
+    ]
+   }
   },
   {
    "id": "jung-parents",
@@ -74,7 +155,27 @@
    "records": [
     {
      "b": "1900 census, Helen Township, McLeod County, Minnesota",
-     "t": "John and Mary Jung, an older German couple, who came to America in 1881."
+     "t": "John and Mary Jung, an older German couple, who came to America in 1881.",
+     "img": [
+      {
+       "f": "img-bepepn2znd.jpg",
+       "t": "1900 census, John and Mary Jung with granddaughter Katy",
+       "k": "Census",
+       "kd": "1900",
+       "c": "Johann and Maria Jung, probably Julius's parents, lived in Helen Township, McLeod County, with a twelve-year-old granddaughter, Katy.",
+       "sx": "1900 U.S. census, McLeod Co., Minnesota, Helen Twp., ED 88, sheet 6B",
+       "pp": [
+        [
+         "Johann Jung",
+         "P900"
+        ],
+        [
+         "Maria (Hendricks?) Jung",
+         "P901"
+        ]
+       ]
+      }
+     ]
     },
     {
      "b": "Julius's arrival",
@@ -129,7 +230,11 @@
      "href": "wheel.html?person=P901",
      "t": "Maria Jung"
     }
-   ]
+   ],
+   "help": {
+    "ask": "Do you know of a record that names Julius's parents?",
+    "fields": []
+   }
   },
   {
    "id": "wunder-father",
@@ -140,7 +245,23 @@
    "records": [
     {
      "b": "Death certificate, Valley City, North Dakota, 1960",
-     "t": "Gives his mother's maiden name as Helweg and his father as \"Unknown\". His son gave the details."
+     "t": "Gives his mother's maiden name as Helweg and his father as \"Unknown\". His son gave the details.",
+     "img": [
+      {
+       "f": "img-2jgbpw65q6.jpg",
+       "t": "North Dakota death certificate, Henry Wunder",
+       "k": "Death record",
+       "kd": "1960",
+       "c": "Henry died at Sheyenne Memorial Hospital in Valley City on 10 July 1960, aged 89. The certificate names his mother as a Helwig.",
+       "sx": "ND State Death Certificates, state file 119",
+       "pp": [
+        [
+         "Henry Wunder",
+         "P023"
+        ]
+       ]
+      }
+     ]
     },
     {
      "b": "Family tree",
@@ -148,7 +269,31 @@
     },
     {
      "b": "His own records",
-     "t": "He came from Hussenbach, a German village on the Volga in Russia, and arrived in 1909."
+     "t": "He came from Hussenbach, a German village on the Volga in Russia, and arrived in 1909.",
+     "img": [
+      {
+       "f": "img-g24qc8wpxg.jpg",
+       "t": "Naturalization papers, Henry Wunder",
+       "k": "Citizenship papers",
+       "kd": "1916",
+       "c": "Issued in 1916 by the Ransom County court in Lisbon, listing his wife Marie and their children. Seven years after landing at Quebec, he became an American citizen.",
+       "sx": "Naturalization records, Ransom Co. District Court, Lisbon, North Dakota",
+       "pp": [
+        [
+         "Henry Wunder",
+         "P023"
+        ],
+        [
+         "Mary (Marie) Elizabeth Schiffner",
+         "P127"
+        ],
+        [
+         "Katherine Wunder",
+         "P013"
+        ]
+       ]
+      }
+     ]
     }
    ],
    "suggests": "Johannes may be right, but even Henry's son didn't know his grandfather's name in 1960.",
@@ -192,7 +337,16 @@
      "href": "wheel.html?person=P101",
      "t": "Katherine Helwig"
     }
-   ]
+   ],
+   "help": {
+    "ask": "Do you know who Henry's father was, or of a record from Russia or his first years in America?",
+    "fields": [
+     {
+      "k": "name",
+      "label": "His father's name, if you've heard it"
+     }
+    ]
+   }
   },
   {
    "id": "hoium-graveyard",
@@ -203,11 +357,51 @@
    "records": [
     {
      "b": "Land record, Crawford County, Wisconsin, 1858",
-     "t": "Christian Hoium got land in Freeman Township, near Ferryville, on 1 June 1858."
+     "t": "Christian Hoium got land in Freeman Township, near Ferryville, on 1 June 1858.",
+     "img": [
+      {
+       "f": "img-kbev4tf4ap.jpg",
+       "t": "U.S. land patent no. 28814, 40 acres, NW¼ SE¼ section 14, T10N R6W",
+       "k": "Land record",
+       "kd": "1858",
+       "c": "The United States granted Christian Hoium 40 acres in section 14 of Freeman Township, Crawford County, Wisconsin: the family's first American land.",
+       "sx": "BLM General Land Office records, Mineral Point land office",
+       "pp": [
+        [
+         "Christian Christophersen Hoium",
+         "P036"
+        ]
+       ]
+      }
+     ]
     },
     {
      "b": "His death, 1893",
-     "t": "He died on 6 September 1893 in Freeman Township."
+     "t": "He died on 6 September 1893 in Freeman Township.",
+     "img": [
+      {
+       "f": "img-mqin8yjgpr.jpg",
+       "t": "Wisconsin death registration, Christian Christoferson",
+       "k": "Death record",
+       "kd": "1893",
+       "c": "The registration names Christian's parents, Christopher and Agatha Hayum, and ties the Wisconsin farmer back to Høyum in Norway.",
+       "sx": "Wisconsin Death Records, Crawford Co.",
+       "pp": [
+        [
+         "Christian Christophersen Hoium",
+         "P036"
+        ],
+        [
+         "Christopher Hansen (Leirmo, later Høyum)",
+         "P058"
+        ],
+        [
+         "Agathe Thorsdatter",
+         "P059"
+        ]
+       ]
+      }
+     ]
     },
     {
      "b": "Family research notes",
@@ -215,7 +409,31 @@
     },
     {
      "b": "His wife, Liv (Elizabeth)",
-     "t": "She was alive in September 1873, at a daughter's baptism. Her death and burial haven't been found."
+     "t": "She was alive in September 1873, at a daughter's baptism. Her death and burial haven't been found.",
+     "img": [
+      {
+       "f": "img-epcjrzzyjd.jpg",
+       "t": "Baptism of Christine, daughter of Christian and Liv Høium",
+       "k": "Baptism record",
+       "kd": "1873",
+       "c": "Little Christine Høium was baptized; her mother Liv died within about a year.",
+       "sx": "ELCA Church Records, baptisms 1873, no. 32",
+       "pp": [
+        [
+         "Christine Hiam (b. 1873)",
+         ""
+        ],
+        [
+         "Christian Christophersen Hoium",
+         "P036"
+        ],
+        [
+         "Liv \"Elizabeth\" Jørgensdatter",
+         "P037"
+        ]
+       ]
+      }
+     ]
     }
    ],
    "suggests": "The notes point to the Hoium farm in Freeman Township, in Crawford County, the same county as Prairie du Chien. Where the graves are now, and whether they are still marked, isn't known.",
@@ -257,7 +475,16 @@
      "href": "wheel.html?person=P037",
      "t": "Liv (Elizabeth)"
     }
-   ]
+   ],
+   "help": {
+    "ask": "Do you know where Christian is buried, or have you visited the farm?",
+    "fields": [
+     {
+      "k": "place",
+      "label": "Where they're buried, if you know"
+     }
+    ]
+   }
   },
   {
    "id": "photo-89k98dgixm",
