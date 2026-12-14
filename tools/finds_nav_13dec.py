@@ -300,7 +300,7 @@ FC = (FC_START + '.cards{gap:16px!important}.card{padding:18px!important}.card s
       '.card .eyebrow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
       '.card h2{margin:4px 0 6px!important;font-size:22px!important}'
       '.card p{margin:0 0 10px!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}'
-      '@media (min-width:1100px){.cards{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))!important}}' + FC_END)
+      '@media (min-width:1100px){.cards{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))!important}}' + FC_END)
 d = rd(D)
 if FC_START in d:
     d2 = re.sub(re.escape(FC_START) + '.*?' + re.escape(FC_END), lambda _: FC, d, flags=re.S)
@@ -308,6 +308,29 @@ else:
     d2 = one(d, '</head>', FC + '\n</head>', 'discoveries </head>')
 if d2 != d:
     wr(D, d2)
+
+# ---------- 4d: Family Mysteries has a seat in Finds (Halley 14 Dec 6:22 pm PT: "family mysteries needs a place on the
+# finds page"). A front card opens the existing mysteries.html, and that page now sits under Finds in the menu. ----------
+MY_CARD = ('<a class="card" href="mysteries.html" data-finds="mysteries">\n'
+           '      <svg viewBox="0 0 300 110" aria-hidden="true"><circle cx="128" cy="48" r="30" fill="none" stroke="#6B4E9B" stroke-width="9" opacity=".8"/>'
+           '<path d="M150 70l34 30" stroke="#6B4E9B" stroke-width="11" stroke-linecap="round" opacity=".8"/>'
+           '<text x="128" y="60" text-anchor="middle" font-family="Georgia,serif" font-size="34" font-weight="700" fill="#2A7F86">?</text></svg>\n'
+           '      <span class="eyebrow">Open questions</span>\n'
+           '      <h2>Family Mysteries</h2>\n'
+           '      <p>Questions the family is still working on, with what the records say and what they only suggest.</p>\n'
+           '      <span class="go">Open the Family Mysteries &rarr;</span>\n'
+           '    </a>')
+if os.path.exists(os.path.join(ROOT, 'mysteries.html')):
+    d = rd(D)
+    d2 = d.replace('aria-label="Discoveries pages"', 'aria-label="Finds pages"')
+    if 'data-finds="mysteries"' not in d2:
+        d2 = one(d2, '<a class="card" href="storymap.html#journeys">', MY_CARD + '\n    <a class="card" href="storymap.html#journeys">', 'Big journeys card')
+    if d2 != d:
+        wr(D, d2)
+    m = rd('mysteries.html')
+    m2 = m.replace('<a href="discoveries.html" class="site-tab">Finds</a>', '<a href="discoveries.html" class="site-tab is-current" aria-current="page">Finds</a>')
+    if m2 != m:
+        wr('mysteries.html', m2)
 
 # ---------- 6: Big journeys on the Map of moves ----------
 d = rd(D)
@@ -372,10 +395,11 @@ if os.path.exists(os.path.join(ROOT, S2)):
 ML_START, ML_END = '<style id="moves-layout-14dec">', '</style><!-- /moves-layout-14dec -->'
 X = 'html body:not(#ff-r4):not(.ff-r4) '
 ML = (ML_START +
-      X + '#mf-bar{padding:4px 24px!important}' +
+      '@media (min-width:601px){' + X + '#mf-bar{padding:10px 24px 4px!important}' + X + '#mf-tools > #ff-lines{margin-left:0!important}}' + '@media (max-width:600px){' + X + '#mf-bar{padding:4px 16px!important}' + X + '#mf-bar .mf-btn,' + X + '#legend-toggle-btn{padding:0 10px!important}}' +
       X + '#mf-bar .mf-maps{padding:0!important}' +
       X + '#mf-bar .mf-btn,' + X + '#mf-places,' + X + '#ffl-btn{min-height:44px!important}' +
       X + '.fl-more{width:44px!important}' +
+      X + '#mf-tools > #ff-lines{order:-1!important}' +
       X + '#mf-side-lines{padding:6px 12px 0!important}' +
       X + '#ov-panel{padding:6px 12px 12px!important}' +
       X + '.ov-count.ff-counts{gap:8px!important;padding:0 8px!important;font-size:14px!important}' +
