@@ -525,4 +525,12 @@ html body #wh-keys:has(#wh-lens-row[style*="none"]):not(:has(#wh-country-row.is-
    itself instead (Council review 13 Dec, Grandma First item 3). */
 html body .ff-acct-menu { max-height: calc(100vh - 96px); max-height: calc(100dvh - 96px); overflow-y: auto; overscroll-behavior: contain; }
 html.ff-big body .ff-acct-menu { max-height: calc((100vh - 120px) / 1.25); max-height: calc((100dvh - 120px) / 1.25); }
+/* The word "Account" shows under the person icon at every size (Halley, 14 Dec, card "Add the word Account"; Council
+   Grandma First item 1). Same spot as before; the button is a little wider so the word never cuts or wraps. */
+html body .ff-acct, html body nav.site-nav .ff-acct { flex-direction: column; gap: 1px; width: auto !important; min-width: 44px; padding: 0 8px !important; }
+html body .ff-acct .w, html body nav.site-nav .ff-acct .w { position: static !important; width: auto !important; height: auto !important; overflow: visible !important;
+  clip: auto !important; white-space: nowrap; font: 600 13px/1 Inter, system-ui, sans-serif; }
+html body .ff-acct svg, html body nav.site-nav .ff-acct svg { width: 18px; height: 18px; }
+@media (min-width: 900px) { html body :is(header, .sitebar) nav.site-nav:not(:has(.ff-acct-w)) { padding-right: 72px !important; } }
+@media (max-width: 899px) { html body :is(header, .sitebar):not(:has(.ff-acct-w)) .ff-textsize { margin-right: 80px !important; } }
 /* /COUNCIL-14DEC */
