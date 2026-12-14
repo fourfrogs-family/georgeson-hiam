@@ -295,3 +295,8 @@ details.clue[open] { padding-bottom: 12px; }
 .ph-guess { margin: 4px 0 0; font-size: 15px; }
 .mf-about { margin: 0; }
 .tg-wl select { display: block; width: 100%; max-width: 20rem; min-height: 44px; margin-top: 4px; padding: 0 10px; border: 1px solid #8A8190; border-radius: 8px; background: #fff; color: var(--ink); font: 400 16px Inter, system-ui, sans-serif; }
+/* 14 Dec 2026 QA follow-up: helper buttons first in the band so they sit at the same place on every question (L-my-b),
+   and the phone Read/Close toggle keeps one width open or closed (L-my-d). */
+.my-acts { margin-top: 0; }
+.my-band .my-need { margin-top: 10px; }
+@media (max-width: 640px) { .my .tog { min-width: 5.75rem; justify-content: center; } }
