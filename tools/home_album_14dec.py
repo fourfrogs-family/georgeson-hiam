@@ -182,7 +182,10 @@ def actions(s, pics):
 def pic_html(p, look, n):
     tilt = ('fa-tl', 'fa-tr', 'fa-t0')[n % 3]
     img = f'<img src="{E(p["img"])}" alt="{E(p.get("alt", ""))}" decoding="async">'
-    inner = f'<a href="{E(href(p.get("look") or look or p["img"]))}" class="fa-ph">{img}</a>'
+    to = p.get('look') or look or p['img']
+    if not p.get('look') and to.startswith('discoveries.html?photo='):
+        to = 'discoveries.html?photo=' + os.path.basename(p['img'])   # each picture opens its own record (06 F-hm-a)
+    inner = f'<a href="{E(href(to))}" class="fa-ph">{img}</a>'
     hand = f'<figcaption class="fa-hand">{E(p["hand"])}</figcaption>' if p.get('hand') else ''
     return f'<figure class="fa-pf fa-{E(p.get("size", "big"))} {tilt}">{inner}{hand}</figure>'
 
