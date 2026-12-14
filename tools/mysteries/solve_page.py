@@ -121,7 +121,7 @@ def ask_html(a, demo, qnames):
             ' and '.join('<a href="%s" target="_blank" rel="noopener">%s</a>' % (e(s['url']), e(s['t'])) for s in a['sources']), e(a['checked']))
     forq = ', '.join(qnames)
     return ('<li><details class="ask" id="%s"><summary><h3 class="who">%s</h3><span class="meta slots"><span class="s1"><b>%s</b></span><span class="s2">%s</span>%s</span>'
-            '<span class="tog"><span class="o">Show the steps</span><span class="c">Close</span></span></summary><div class="ask-body">%s<ol class="steps">%s</ol>%s</div></details></li>'
+            '<span class="tog"><span class="o">How to request</span><span class="c">Hide steps</span></span></summary><div class="ask-body">%s<ol class="steps">%s</ol>%s</div></details></li>'
             % (aid, e(a['who']), e(a['costShort']), KIND[k], '<span class="s3">For: %s</span>' % e(forq) if forq else '', facts, ''.join(steps), src))
 
 
@@ -148,10 +148,27 @@ ICON = {
 }
 
 
+SURE = {'Probable': 'Likely, not proven', 'Working theory': 'Working theory', 'Proven by records': 'Proven by records'}
+GENERIC_PHOTO = re.compile(r'probably family or close friends', re.I)
+
+
+def neutral_photo(alt):
+    """Council EV-07: a photo's description stays neutral; a suggested name is shown apart, as a suggestion."""
+    m = re.match(r'(.*?)[,;]\s*(?:(the\s+.*?)\s+)?(?:possibly|looks like|probably)\s+(.*?)(?:\s*\(identities not confirmed\))?\s*$', alt, re.I)
+    if not m:
+        return alt, ''
+    guess = re.sub(r'\s+in the portraits$', '', m.group(3))
+    if m.group(2):
+        guess = m.group(2)[0].upper() + m.group(2)[1:] + ': ' + guess
+    return m.group(1).strip(), guess
+
+
 def question_html(q, BR, asks, demo):
     c = BR[q['b']][1]
     ev, recs = [], []
     for r in q['records']:
+        if q.get('photo') and r['b'] == q['photo']['alt']:
+            r = dict(r, b=neutral_photo(r['b'])[0])
         imgs = r.get('img') or []
         if imgs:
             i0 = len(ev)
@@ -162,23 +179,28 @@ def question_html(q, BR, asks, demo):
                         '<span class="rec-see">%s See %s</span></span></button></li>'
                         % (i0, thumb, more, e(r['b']), e(r['t']), ICON['see'], 'them' if len(imgs) > 1 else 'it'))
         else:
-            recs.append('<li><span class="rec"><span class="rec-tx"><b>%s</b>%s</span></span></li>' % (e(r['b']), e(r['t'])))
+            recs.append('<li><span class="rec"><span class="rec-tx"><b>%s</b>%s<span class="rec-none">No copy here yet</span></span></span></li>' % (e(r['b']), e(r['t'])))
     where = ''.join('<li>%s</li>' % e(w) for w in q['where'])
     cl = q.get('clue')
     clue = ''
     if cl:
         opts = ''.join('<button type="button" aria-pressed="false" data-k="%s">%s</button>' % (e(o['k']), e(o['t'])) for o in cl['opts'])
         says = ''.join(' data-say-%s="%s"' % (k, e(v)) for k, v in cl['say'].items())
-        clue = ('<div class="clue"><h3>Solve a clue</h3><fieldset><legend>%s</legend><div class="opts">%s</div></fieldset><p class="said" aria-live="polite"%s></p></div>'
+        clue = ('<details class="clue"><summary><span class="clue-h">Explore the clue</span> <span class="clue-t">Practice only. Nothing is sent.</span></summary>'
+                '<fieldset><legend>%s</legend><div class="opts">%s</div></fieldset><p class="said" aria-live="polite"%s></p></details>'
                 % (e(cl['legend']), opts, says))
     ans = answers_html(q) if demo and q.get('answers') else ''
     photo = ''
+    guess = ''
     if q.get('photo'):  # photo_mysteries.py: a photo with people who aren't named
-        ph = q['photo']
+        ph = dict(q['photo'])
+        ph['alt'], guess = neutral_photo(ph['alt'])
         ev.insert(0, {'f': ph['src'], 't': ph['alt'], 'k': 'Photo', 'kd': '', 'c': '', 'sx': '', 'pp': []})
         photo = ('<figure class="my-photo"><button type="button" class="ph-open" data-ev="0"><img src="%s" alt="%s" loading="lazy" /></button>'
                  '<figcaption><button type="button" class="linkish ph-open" data-ev="0">%s See the whole photo</button></figcaption></figure>'
                  % (e(ph['src']), e(ph['alt']), ICON['see']))
+        if guess:
+            photo += '<p class="ph-guess"><b>Someone suggested:</b> %s. Not confirmed.</p>' % e(guess)
     # Links to the tree. The old "share a memory" link is now the form on this page (which links to the full form).
     links = [l for l in q['links'] if not l['href'].startswith('share.html')]
     pids = [m.group(1) for m in (re.search(r'person=(P\d+)', l['href']) for l in q['links']) if m]
@@ -188,21 +210,24 @@ def question_html(q, BR, asks, demo):
             'person': pids[0] if pids else ''}
     acts = ('<button type="button" class="act" data-act="share" aria-expanded="false">%s<span>Share what you know</span></button>'
             '<button type="button" class="act" data-act="wrong" aria-expanded="false">%s<span>This doesn\'t look right</span></button>' % (ICON['share'], ICON['wrong']))
-    acts += ''.join('<button type="button" class="act act-ask" data-act="ask" data-ask="ask-%s" aria-expanded="false" title="Ask %s for the record">%s<span>Ask for it<span class="my-sr">: %s</span></span></button>'
+    acts += ''.join('<button type="button" class="act act-ask" data-act="ask" data-ask="ask-%s" aria-expanded="false" title="Ask %s for the record">%s<span>Request record<span class="my-sr"> from %s</span></span></button>'
                     % (e(i), e(asks[i]['short']), ICON['ask'], e(asks[i]['short'])) for i in q.get('asks', []))
-    treemeta = ('<span class="ph-what">%s</span>' % e(q['photo']['alt'])) if q.get('photo') else 'On the tree as: ' + e(q['tree'])
+    need = hp.get('need') or ('Names for faces' if q.get('photo') else q['missing'])
+    treemeta = ('<span class="ph-what">%s</span>' % e(neutral_photo(q['photo']['alt'])[0])) if q.get('photo') else e(q.get('sure') or SURE.get(q['tree'], q['tree']))
     thumb = ('<img class="q-thumb" src="%s" alt="" loading="lazy" />' % e(q['photo']['src'])) if q.get('photo') else ''
+    sugg = '' if (q.get('photo') and GENERIC_PHOTO.search(q['suggests'] or '')) or not q.get('suggests') else (
+        '<h3>What that suggests <span class="tag">(not proof)</span></h3><p class="inf">%s</p>' % e(q['suggests']))
     data = json.dumps({'ev': ev, 'form': form}, ensure_ascii=False).replace('</', '<\\/')
     return ('''
     <li data-b="%s"><details class="my" id="%s" style="--c:%s">
       <summary%s>
         %s<h2 class="q">%s</h2>
         <span class="meta slots"><span class="s1"><b>%s</b></span><span class="s2">%s</span><span class="s3">%s</span></span>
-        <span class="tog"><span class="o">Open</span><span class="c">Close</span></span>
+        <span class="tog"><span class="o">Read question</span><span class="c">Close question</span></span>
       </summary>
       <div class="my-body">
         <div class="my-band">
-          <p class="my-need"><span class="lab">Still missing</span>%s</p>
+          <p class="my-need"><span class="lab">What we need</span>%s</p>
           <div class="my-acts">%s</div>
           <div class="my-slot"></div>
         </div>
@@ -212,9 +237,8 @@ def question_html(q, BR, asks, demo):
             <ul class="src">%s</ul>
           </div>
           <div>
-            <h3>What that suggests <span class="tag">(not proof)</span></h3>
-            <p class="inf">%s</p>
-            <h3>Where could this be answered?</h3>
+            %s
+            <h3>Records we're looking for</h3>
             <ul class="next">%s</ul>
           </div>
         </div>
@@ -223,8 +247,8 @@ def question_html(q, BR, asks, demo):
         <script type="application/json" class="my-data">%s</script>
       </div>
     </details></li>
-''' % (q['b'], q['id'], c, ' class="has-thumb"' if thumb else '', thumb, e(q['q']), e(q.get('status', 'Open question')), e(BR[q['b']][0] + ' branch'), treemeta,
-       e(q['missing']), acts, photo, ''.join(recs), e(q['suggests']), where, clue, ans, linkhtml, data))
+''' % (q['b'], q['id'], c, ' class="has-thumb"' if thumb else '', thumb, e(q['q']), e(BR[q['b']][0] + ' family'), e(need), treemeta,
+       e(form['ask']), acts, photo, ''.join(recs), sugg, where, clue, ans, linkhtml, data))
 
 
 ME = '''
@@ -295,7 +319,7 @@ def build(repo):
     body = '''
 <main class="my-wrap" id="main">
   <div class="my-head">
-    <h1>Family Mysteries</h1><span class="dl">Open questions the family is still working on</span>
+    <h1>Family Mysteries</h1>
     <div class="bar fl-bar" id="my-bar"></div>
     %s
   </div>

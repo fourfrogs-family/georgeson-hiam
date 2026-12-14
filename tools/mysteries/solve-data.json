@@ -143,7 +143,8 @@
       "k": "name",
       "label": "Names you've heard for her parents, if any"
      }
-    ]
+    ],
+    "need": "Her parents' names"
    }
   },
   {
@@ -233,7 +234,8 @@
    ],
    "help": {
     "ask": "Do you know of a record that names Julius's parents?",
-    "fields": []
+    "fields": [],
+    "need": "A record naming his parents"
    }
   },
   {
@@ -345,14 +347,15 @@
       "k": "name",
       "label": "His father's name, if you've heard it"
      }
-    ]
+    ],
+    "need": "His father's name"
    }
   },
   {
    "id": "hoium-graveyard",
-   "short": "Where Christian Hoium is buried",
+   "short": "Christian Hoium's burial place",
    "b": "hiam",
-   "q": "Where is Christian Hoium's graveyard?",
+   "q": "Where was Christian Hoium buried?",
    "tree": "Proven by records",
    "records": [
     {
@@ -483,8 +486,10 @@
       "k": "place",
       "label": "Where they're buried, if you know"
      }
-    ]
-   }
+    ],
+    "need": "Where he was buried"
+   },
+   "sure": "Not found yet"
   },
   {
    "id": "photo-89k98dgixm",
@@ -668,7 +673,7 @@
    "post": {
     "formUrl": "https://dhs.wisconsin.gov/forms/f0/f05280.pdf",
     "formLabel": "Open the form to print",
-    "formNote": "Print the state's \"Wisconsin Death Certificate Application\" (F-05280). Where it asks why you want it, tick E if you are her direct descendant; anyone else ticks F, \"I am requesting an uncertified copy\".",
+    "formNote": "Print the state's \"Wisconsin Death Certificate Application\" (F-05280). Where it asks why you want the copy, tick the reason that is true for you; the form explains each choice. If you aren't sure, ask for an uncertified copy. It shows the same names.",
     "fields": [
      {
       "label": "Name of the person who died",
@@ -680,7 +685,7 @@
      },
      {
       "label": "Place of death",
-      "value": "Waupaca County (she was buried at Lakeside Cemetery, Waupaca)"
+      "skip": "Where she died isn't confirmed. Leave this box blank unless you know it. She was buried at Lakeside Cemetery, Waupaca, but where someone was buried isn't always where they died."
      },
      {
       "label": "Maiden name",
