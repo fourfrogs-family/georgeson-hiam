@@ -293,7 +293,31 @@ JS = r'''  /* <!-- FINDS-ROOM-14DEC --> */
     return out;
   }
   /* a story with no picture shows its first words on a page, never an empty colour block (Design Bible 04 §7a F7) */
-  function frOpening(o) { var d = String(o.d || '').replace(/\s+/g, ' ').trim(); if (!d) return o.t; var f = d.split(/(?<=[.!?])\s/)[0]; return f.length > 140 ? f.slice(0, 137).replace(/\s+\S*$/, '') + '…' : f; }
+  /* the first sentence if it is short enough for the smallest tile; otherwise its opening up to a natural break (a comma, a dash),
+     else up to a whole word, then "…". Never long enough for the page's line limit to cut it (06 F-pf-a). */
+  var FR_OPEN_MAX = 72;
+  function frOpening(o) {
+    var d = String(o.d || '').replace(/\s+/g, ' ').trim(); if (!d) return o.t;
+    var f = d.split(/(?<=[.!?])\s/)[0]; if (f.length <= FR_OPEN_MAX) return f;
+    var head = f.slice(0, FR_OPEN_MAX + 1), cut = Math.max(head.lastIndexOf(', '), head.lastIndexOf('; '), head.lastIndexOf(' – '), head.lastIndexOf(' — '));
+    if (cut < 30) cut = head.lastIndexOf(' ');
+    return f.slice(0, cut).replace(/[\s,;:–—]+$/, '') + '…';
+  }
+  /* if a page's words still don't fit (the smallest tile with Bigger text), take words off the end until they do. Never a cut line. */
+  function frFitPages() {
+    var qs = document.querySelectorAll('#fr-grid .fr-th.page q');
+    for (var i = 0; i < qs.length; i++) {
+      var q = qs[i], full = q.getAttribute('data-full') || q.textContent;
+      q.setAttribute('data-full', full); q.textContent = full;
+      var words = full.replace(/…$/, '').split(' ');
+      while (q.scrollHeight > q.clientHeight + 1 && words.length > 3) { words.pop(); q.textContent = words.join(' ').replace(/[\s,;:–—]+$/, '') + '…'; }
+    }
+  }
+  /* refit when the tiles change size: a window resize, or Bigger text switched on or off */
+  var frFitT = 0; function frRefit() { clearTimeout(frFitT); frFitT = setTimeout(frFitPages, 120); }
+  window.addEventListener('resize', frRefit);
+  if (window.ResizeObserver) document.addEventListener('DOMContentLoaded', function () { var g = document.getElementById('fr-grid'); if (g) new ResizeObserver(frRefit).observe(g); });
+  if (window.MutationObserver) new MutationObserver(frRefit).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
   function frTile(o, feat) {
     var th = o.th ? '<span class="fr-th"><img src="' + esc(o.th) + '" alt="" loading="lazy" decoding="async"></span>'
       : o.kind === 'paper' ? '<span class="fr-th paper" aria-hidden="true"><small>' + esc(o.mast || 'Newspaper') + '</small>' + esc(o.t) + '</span>'
@@ -329,6 +353,7 @@ JS = r'''  /* <!-- FINDS-ROOM-14DEC --> */
     none.hidden = !!(fr.feat || fr.list.length);
     none.textContent = q ? 'Nothing found for “' + fr.q.trim() + '”. Try a first name, a last name, a town or a year.' : 'No finds' + selIn() + ' yet.';
     more.hidden = fr.list.length <= fr.shown;
+    frFitPages();
     if (!keep) { fr.sur = []; fr.si = -1; frSurprise(); }
   }
   function frFind(key) { var all = (fr.feat ? [fr.feat] : []).concat(fr.list); for (var j = 0; j < all.length; j++) if (all[j].key === key) return all[j]; var a = frItems(); for (j = 0; j < a.length; j++) if (a[j].key === key) return a[j]; return null; }
