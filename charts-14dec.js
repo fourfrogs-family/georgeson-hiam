@@ -71,7 +71,22 @@
   function inScope(id) { return C.P.some(function (p) { return p.id === id; }); }
 
   /* ---- 1. At your age ---- */
-  function moments() { var M = []; dated().forEach(function (p) { (p.ev || []).forEach(function (e) { M.push({ p: p, e: e, r: ageR(p, e) }); }); }); return M; }
+  /* One age per person per year (06 L-ch-d): an exact age wins; otherwise the ranges are joined. */
+  function oneAge(p, L) {
+    var by = {};
+    L.forEach(function (x) { (by[x.y] = by[x.y] || []).push(x); });
+    Object.keys(by).forEach(function (y) {
+      var g = by[y]; if (g.length < 2) return;
+      var ex = g.filter(function (x) { return x.r.lo === x.r.hi; })[0], r;
+      if (ex) r = ex.r;
+      else { var lo = Math.min.apply(null, g.map(function (x) { return x.r.lo; })), hi = Math.max.apply(null, g.map(function (x) { return x.r.hi; })), ab = g.some(function (x) { return /about/.test(x.r.t); });
+        r = ab ? { t: 'about ' + Math.round((lo + hi) / 2), lo: lo, hi: hi } : { t: hi - lo === 1 ? lo + ' or ' + hi : lo + ' to ' + hi, lo: lo, hi: hi }; }
+      g.forEach(function (x) { x.r = r; });
+    });
+    return L;
+  }
+  function personMoments(p) { return oneAge(p, (p.ev || []).map(function (e) { return { p: p, e: e, y: e[2], r: ageR(p, e) }; })); }
+  function moments() { var M = []; dated().forEach(function (p) { M = M.concat(personMoments(p)); }); return M; }
   function vAge() {
     var M = moments(), has = {};
     M.forEach(function (m) { for (var k = m.r.lo; k <= m.r.hi; k++) has[k] = (has[k] || 0) + 1; });
@@ -165,7 +180,7 @@
   /* ---- 4. Two lives become one story ---- */
   function life(p) {
     var L = [[p.b.y, 'Born' + (est(p.b) ? ' (year estimated)' : '')]];
-    (p.ev || []).forEach(function (e) { L.push([e[2], 'At ' + esc(ageR(p, e).t) + ': ' + what(p, e).replace(/^is in the/, 'in the'), e]); });
+    personMoments(p).forEach(function (m) { L.push([m.y, 'At ' + esc(m.r.t) + ': ' + what(p, m.e).replace(/^is in the/, 'in the'), m.e]); });
     if (p.d) L.push([p.d.y, 'Died, ' + (est(p.b) || est(p.d) ? 'about ' : '') + (p.d.y - p.b.y) + (est(p.d) ? ' (year estimated)' : '')]);
     return L;
   }
@@ -202,12 +217,13 @@
     var g = VAR.filter(function (v) { return v.indexOf(S.name) >= 0; })[0], rel = g ? g.filter(function (n) { return n !== S.name && c[n]; }) : [];
     var D = W.filter(function (p) { return p.b; }), dec = '';
     if (D.length) {
-      var d0 = Math.floor(Math.min.apply(null, D.map(function (p) { return p.b.y; })) / 10) * 10, d1 = Math.floor(Math.max.apply(null, D.map(function (p) { return p.b.y; })) / 10) * 10, cols = [];
-      for (var d = d0; d <= d1; d += 10) cols.push(d);
-      dec = '<div class="ffc-dec" aria-hidden="true">' + cols.map(function (d) { return '<div class="c">' + D.filter(function (p) { return Math.floor(p.b.y / 10) * 10 === d; }).map(function (p) { return '<i style="--c:' + C.col(p.br) + '" class="' + (est(p.b) ? 'est' : '') + '" title="' + esc(p.n) + '"></i>'; }).join('') + '</div>'; }).join('') + '</div>' +
-        '<div class="ffc-decl" aria-hidden="true">' + cols.map(function (d, i) { return '<span>' + (cols.length > 8 && i % 2 ? '' : d + 's') + '</span>'; }).join('') + '</div>';
+      var lo = Math.min.apply(null, D.map(function (p) { return p.b.y; })), hiY = Math.max.apply(null, D.map(function (p) { return p.b.y; })), st = hiY - lo > 280 ? 50 : hiY - lo > 140 ? 25 : 10;   // at most about 14 columns, so it fits a phone (06 F-ch-b)
+      var d0 = Math.floor(lo / st) * st, d1 = Math.floor(hiY / st) * st, cols = [];
+      for (var d = d0; d <= d1; d += st) cols.push(d);
+      dec = '<div class="ffc-dec" aria-hidden="true">' + cols.map(function (d) { return '<div class="c">' + D.filter(function (p) { return Math.floor(p.b.y / st) * st === d; }).map(function (p) { return '<i style="--c:' + C.col(p.br) + '" class="' + (est(p.b) ? 'est' : '') + '" title="' + esc(p.n) + '"></i>'; }).join('') + '</div>'; }).join('') + '</div>' +
+        '<div class="ffc-decl" aria-hidden="true">' + cols.map(function (d, i) { return '<span>' + (cols.length > 7 && i % 2 ? '' : d + (st === 10 ? 's' : '')) + '</span>'; }).join('') + '</div>';
     }
-    h += '</div><div><h3 class="ffc-h3">' + esc(S.name) + ' &middot; ' + W.length + '</h3><p class="ffc-how">Born by decade. Open circles are estimated birth years.' + (W.length > D.length ? ' ' + plural(W.length - D.length, 'has', 'have') + ' no birth year on record, so ' + (W.length - D.length === 1 ? 'isn&rsquo;t' : 'aren&rsquo;t') + ' placed.' : '') + '</p>' + dec +
+    h += '</div><div><h3 class="ffc-h3">' + esc(S.name) + ' &middot; ' + W.length + '</h3><p class="ffc-how">When they were born. Open circles are estimated birth years.' + (W.length > D.length ? ' ' + plural(W.length - D.length, 'has', 'have') + ' no birth year on record, so ' + (W.length - D.length === 1 ? 'isn&rsquo;t' : 'aren&rsquo;t') + ' placed.' : '') + '</p>' + dec +
       (rel.length ? '<p class="ffc-box">Also in the records: ' + rel.map(function (n) { return '<button type="button" class="ffc-btn" data-ffc-name="' + esc(n) + '">' + esc(n) + ' ' + c[n] + '</button>'; }).join(' ') + '<br><small>Shown beside ' + esc(S.name) + ', not merged. The records don&rsquo;t say these are the same name.</small></p>' : '') +
       '<ul class="ffc-ul">' + W.map(function (p) { return '<li>' + link(p) + ' <small>' + esc(yrs(p)) + '</small></li>'; }).join('') + '</ul></div></div>';
     return h;
@@ -246,7 +262,13 @@
     return h;
   }
 
-  var RENDER = { age: vAge, world: vWorld, year: vYear, two: vTwo, names: vNames, cal: vCal, countries: function () { return C.countries(); } };
+  var RENDER = { age: vAge, world: vWorld, year: vYear, two: vTwo, names: vNames, cal: vCal, countries: function () {
+    if (!S.tbl) return C.countries();
+    var c = {}, g = {}, none = 0; C.P.forEach(function (p) { if (!p.c) { none++; return; } c[p.c] = (c[p.c] || 0) + 1; if (p.cg) g[p.c] = (g[p.c] || 0) + 1; });
+    var L = Object.keys(c).sort(function (a, b) { return c[b] - c[a] || a.localeCompare(b); }), tot = L.reduce(function (t, n) { return t + c[n]; }, 0);
+    return '<h2 class="ffc-q">Countries</h2><p class="ffc-how">Among the ' + tot + ' relatives in ' + esc(C.where) + ' with a country on the Wheel.' + (none ? ' ' + plural(none, 'has', 'have') + ' none yet.' : '') + '</p>' +
+      table(['Country', 'People', 'Share', 'Placed from relatives'], L.map(function (n) { return [esc(n), c[n], Math.round(c[n] / tot * 100) + '%', g[n] || '']; }));
+  } };
   function controls() {
     var h = '';
     if (S.v === 'age') h = stepper('ffc-age', S.age === null ? 26 : S.age, 'Age', 0, 100) + '<span class="ffc-lab">years old</span>';
@@ -255,7 +277,8 @@
     if (S.v === 'names') h = '<span class="ffc-lab">Tap a name to follow it through the generations</span>';
     if (S.v === 'cal') h = '<div class="ffc-kinds" role="group" aria-label="Which days">' + [['B', 'Birthdays'], ['M', 'Weddings'], ['D', 'Deaths']].map(function (k) { return '<button type="button" class="chip' + (S.cal[k[0]] ? ' on' : '') + '" data-ffc-cal="' + k[0] + '" aria-pressed="' + !!S.cal[k[0]] + '">' + k[1] + '</button>'; }).join('') + '</div>';
     if (S.v === 'countries') h = '<span class="ffc-lab">As before, for now. Next: places named as they were at the time.</span>';
-    return h + '<span class="ffc-sp"></span>' + (S.v === 'countries' ? '' : '<button type="button" class="ffc-btn ffc-tbl" data-ffc-tbl="1" aria-pressed="' + S.tbl + '">Table</button>');
+    /* Table first in the markup and pinned to the row's top-right corner on every view and width (06 F-ch-a) */
+    return '<button type="button" class="ffc-btn ffc-tbl" data-ffc-tbl="1" aria-pressed="' + S.tbl + '">Table</button><div class="ffc-cl">' + h + '</div>';
   }
   function chooser() {
     var groups = [], h = '';
@@ -304,14 +327,17 @@
       '.ffc-choose::-webkit-scrollbar { display:none; }',
       '.ffc-choose .g { flex:none; display:flex; flex-direction:column; gap:4px; } .ffc-choose .g > span { font:600 12px Inter,sans-serif; color:var(--muted); }',
       '.ffc-choose .g > div { display:flex; gap:6px; }',
-      '.ffc-ctl { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; min-height:64px; padding:10px 0; border-bottom:1px solid var(--hair); margin-bottom:16px; }',
+      '.ffc-ctl { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:8px 12px; min-height:64px; padding:10px 0; border-bottom:1px solid var(--hair); margin-bottom:16px; }',
+      '.ffc-ctl > .ffc-tbl { grid-column:2; grid-row:1; } .ffc-cl { grid-column:1; grid-row:1; display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; min-width:0; min-height:44px; }',
+      '#num-body, .ffc-body { min-width:0; } .ffc-body { overflow-wrap:anywhere; }',
+      '.ffc-choose .chip { min-height:44px; }',
       '.ffc-sp { flex:1; } .ffc-lab { font:500 14px Inter,sans-serif; color:var(--muted); }',
       '.ffc-step { display:inline-flex; align-items:center; gap:6px; }',
       '.ffc-step button, .ffc-btn { min-width:44px; min-height:44px; border:1px solid var(--hair); border-radius:10px; background:#fff; font:700 18px Inter,sans-serif; color:var(--ink); cursor:pointer; }',
       '.ffc-btn { font:600 14px Inter,sans-serif; padding:0 14px; } .ffc-tbl[aria-pressed="true"] { background:var(--ink); color:#fff; border-color:var(--ink); }',
       '.ffc-step input, .ffc-pick select { font:600 16px Inter,sans-serif; color:var(--ink); background:#fff; border:1px solid var(--hair); border-radius:10px; min-height:44px; padding:0 10px; }',
       '.ffc-step input { width:84px; text-align:center; }',
-      '.ffc-pick { display:inline-flex; align-items:center; gap:8px; font:600 13px Inter,sans-serif; color:var(--muted); max-width:100%; } .ffc-pick select { max-width:min(320px, 72vw); }',
+      '.ffc-pick { display:inline-flex; align-items:center; gap:8px; flex:0 1 330px; min-width:0; font:600 13px Inter,sans-serif; color:var(--muted); } .ffc-pick select { width:100%; min-width:0; }',
       '.ffc-kinds { display:flex; gap:6px; flex-wrap:wrap; }',
       '.ffc-q { margin:0 0 4px; font:700 32px/1.12 "Playfair Display",Georgia,serif; } @media (max-width:640px){ .ffc-q { font-size:26px; } }',
       '.ffc-h3 { margin:0; font:700 24px/1.2 "Playfair Display",Georgia,serif; }',
@@ -325,7 +351,7 @@
       '.ffc-strip { display:grid; grid-template-columns:repeat(101, minmax(0,1fr)); gap:1px; height:14px; max-width:720px; margin:4px 0 2px; }',
       '.ffc-strip b { background:var(--hair); border-radius:2px; } .ffc-strip b.on { background:var(--muted); } .ffc-strip b.cur { background:var(--ink); outline:2px solid var(--ink); }',
       '.ffc-stripl { display:flex; justify-content:space-between; max-width:720px; margin:0 0 14px; font:400 12px Inter,sans-serif; color:var(--muted); }',
-      '.ffc-cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px,1fr)); gap:10px; }',
+      '.ffc-cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(250px,100%),1fr)); gap:10px; }',
       '.ffc-mo { border:1px solid var(--hair); border-left:6px solid var(--c); border-radius:12px; padding:12px 14px; background:#fff; }',
       '.ffc-mo .k { font:600 12px Inter,sans-serif; color:var(--muted); } .ffc-mo p { margin:4px 0 0; font:700 18px/1.3 "Playfair Display",Georgia,serif; }',
       '.ffc-mo small { display:block; margin-top:6px; font:400 13px Inter,sans-serif; color:var(--muted); }',
@@ -342,23 +368,23 @@
       '.ffc-track .yr { position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--ink); }',
       '.ffc-track .ov { position:absolute; top:0; bottom:0; border:2px solid var(--ink); border-radius:7px; background:rgba(202,217,66,.3); }',
       '.ffc-two { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px; }',
-      '@media (max-width:640px){ .ffc-ls { grid-template-columns:minmax(0,1fr); } .ffc-ls .ffc-track { margin-bottom:6px; } .ffc-two { grid-template-columns:1fr; } }',
+      '@media (max-width:640px){ .ffc-ls { grid-template-columns:minmax(0,1fr); } .ffc-ls .ffc-track { margin-bottom:6px; } .ffc-two { grid-template-columns:minmax(0,1fr); } .ffc-tl { grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr); } }',
       '.ffc-tl { display:grid; grid-template-columns:minmax(0,1fr) 60px minmax(0,1fr); gap:0 8px; }',
       '.ffc-tl .hd { font:700 18px/1.2 "Playfair Display",Georgia,serif; padding-bottom:8px; border-bottom:3px solid var(--c); } .ffc-tl .hd small { display:block; font:400 13px Inter,sans-serif; color:var(--muted); }',
       '.ffc-tl .r { text-align:right; }',
       '.ffc-tl .y { text-align:center; padding:8px 0; font:700 13px Inter,sans-serif; color:var(--muted); border-left:2px solid var(--hair); border-right:2px solid var(--hair); }',
       '.ffc-tl .e { padding:8px 0; border-top:1px dashed var(--hair); font:400 14px/1.45 Inter,sans-serif; }',
       '.ffc-tl .join { grid-column:1 / -1; margin:6px 0; padding:10px; border-radius:12px; background:rgba(202,217,66,.35); text-align:center; font:700 17px "Playfair Display",Georgia,serif; }',
-      '.ffc-nl { display:grid; grid-template-columns:minmax(90px,140px) minmax(0,1fr) 34px; gap:2px 10px; align-items:center; }',
-      '.ffc-nl button { min-height:40px; border:0; border-radius:8px; background:none; padding:0 8px; text-align:left; font:600 15px Inter,sans-serif; color:var(--ink); cursor:pointer; }',
+      '.ffc-nl { display:grid; grid-template-columns:minmax(0,140px) minmax(0,1fr) 34px; gap:2px 10px; align-items:center; }',
+      '.ffc-nl button { min-height:44px; min-width:0; overflow-wrap:anywhere; border:0; border-radius:8px; background:none; padding:0 8px; text-align:left; font:600 15px Inter,sans-serif; color:var(--ink); cursor:pointer; }',
       '.ffc-nl button[aria-pressed="true"] { background:var(--ink); color:#fff; }',
       '.ffc-nl .t { height:10px; border-radius:5px; background:var(--parch2); overflow:hidden; } .ffc-nl .t b { display:block; height:100%; border-radius:5px; background:var(--ink); }',
       '.ffc-nl .n { text-align:right; font:700 15px Inter,sans-serif; font-variant-numeric:tabular-nums; }',
       '.ffc-lnk { border:0; background:none; padding:0; font:inherit; color:inherit; text-decoration:underline; cursor:pointer; min-height:32px; }',
       '.ffc-dec { display:flex; gap:2px; align-items:flex-end; min-height:80px; margin:8px 0 2px; border-bottom:1px solid var(--hair); }',
-      '.ffc-dec .c { flex:1 0 20px; display:flex; flex-direction:column-reverse; align-items:center; gap:3px; }',
+      '.ffc-dec .c { flex:1 1 0; min-width:0; display:flex; flex-direction:column-reverse; align-items:center; gap:3px; }',
       '.ffc-dec i { width:14px; height:14px; border-radius:14px; background:var(--c); } .ffc-dec i.est { background:transparent; border:2px solid var(--c); }',
-      '.ffc-decl { display:flex; gap:2px; overflow:hidden; font:400 11px Inter,sans-serif; color:var(--muted); } .ffc-decl span { flex:1 0 20px; text-align:center; }',
+      '.ffc-decl { display:flex; gap:2px; overflow:visible; font:400 11px Inter,sans-serif; color:var(--muted); } .ffc-decl span { flex:1 1 0; min-width:0; text-align:center; white-space:nowrap; }',
       '.ffc-ul { padding-left:18px; font:400 15px/1.6 Inter,sans-serif; } .ffc-ul small { color:var(--muted); }',
       '.ffc-months { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:6px; max-width:760px; } @media (min-width:760px){ .ffc-months { grid-template-columns:repeat(12, minmax(0,1fr)); } }',
       '.ffc-months button { min-height:60px; border:1px solid var(--hair); border-radius:10px; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; font:600 13px Inter,sans-serif; color:var(--ink); background:color-mix(in srgb, var(--ink) var(--t), #fff); }',
