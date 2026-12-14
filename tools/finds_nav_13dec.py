@@ -300,7 +300,9 @@ FC = (FC_START + '.cards{gap:16px!important}.card{padding:18px!important}.card s
       '.card .eyebrow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
       '.card h2{margin:4px 0 6px!important;font-size:22px!important}'
       '.card p{margin:0 0 10px!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}'
-      '@media (min-width:1100px){.cards{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))!important}}' + FC_END)
+      '@media (min-width:1100px){.cards{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))!important}}'
+      # fixed rule: Family lines first in the bar, the same spot as on Map of moves, Timeline and Places
+      'html body #disc-sub > #ff-lines{order:-1!important;margin-left:0!important}' + FC_END)
 d = rd(D)
 if FC_START in d:
     d2 = re.sub(re.escape(FC_START) + '.*?' + re.escape(FC_END), lambda _: FC, d, flags=re.S)
