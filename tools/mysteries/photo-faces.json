@@ -1,0 +1,11 @@
+{
+ "_about": "Numbered faces for photo mysteries (Council evening review 13 Dec: an accessible numbered-person list, not tap-only). Key = image file; each face is its centre in % of the picture, with an optional plain position word for screen readers. Positions only, never names. Read by solve_page.py into the photo's first viewer item.",
+ "img-89k98dgixm.jpg": [
+  {"x": 22.0, "y": 11.0, "w": "standing, far left"},
+  {"x": 31.8, "y": 12.5, "w": "standing, in a white dress"},
+  {"x": 46.3, "y": 9.0, "w": "standing, middle back"},
+  {"x": 57.0, "y": 13.4, "w": "standing, right"},
+  {"x": 39.8, "y": 34.5, "w": "seated, left, with a corsage"},
+  {"x": 57.5, "y": 35.4, "w": "seated, right"}
+ ]
+}
