@@ -1025,7 +1025,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   /* Controls that fill a clipped frame: the ring sits just inside the edge. */
   html body :is(#zoom-in, #zoom-out, .leaflet-container, .leaflet-control-zoom a, .leaflet-control-attribution a):focus-visible { outline-offset: -4px !important; }
 </style>
-<script src="family-lines-data.js?v=671c07ca"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.7.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js"></script><script src="/assets/engine/explore/v1.0.0/explore.js"></script><script src="/assets/engine/explore/v1.0.0/nav-shell.js" defer></script><!-- /EXPLORE-NAV-14DEC -->
+<script src="family-lines-data.js?v=671c07ca"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.7.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js"></script><script src="/assets/engine/explore/v1.1.0/explore.js"></script><script src="/assets/engine/explore/v1.1.0/nav-shell.js" defer></script><!-- /EXPLORE-NAV-14DEC -->
 <style id="fl-host-css">#fl-host{display:flex;padding:8px 16px;border-bottom:1px solid var(--hair,#e4dccf)}#fl-host>#ff-lines{flex:1 1 0;min-width:0}</style>
 <style id="numbers-fix-13dec">
 /* 06 Numbers QA, 13 Dec 2026: same in all three archives */
@@ -1097,6 +1097,7 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
 </style>
 <script src="/assets/engine/v1.7.0/place-names.js"></script>
 <style id="finds-cards-14dec">.cards{gap:16px!important}.card{padding:18px!important}.card svg{height:80px!important;margin-bottom:10px!important}.card h2{margin:4px 0 6px!important;font-size:22px!important}.card p{flex:0 0 auto!important;margin:0 0 10px!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.card .go{margin-top:auto}@media (min-width:1200px){html:not(.ff-big) .cards{grid-template-columns:repeat(5,1fr)!important;width:min(1232px,calc(100vw - 48px));position:relative;left:50%;transform:translateX(-50%)}}html body #disc-sub > #ff-lines{order:-1!important;margin-left:0!important}</style><!-- /finds-cards-14dec -->
+<!-- PICTURE-FRAMES-14DEC --><script src="picture-frames-data.js"></script><script src="ff-pictures.js"></script><!-- /PICTURE-FRAMES-14DEC -->
 <style id="finds-room-14dec">
 /* Finds as a family discovery room (Council Finds review, 14 Dec 2026). tools/finds_room_14dec.py */
 #view-cards { max-width:1180px; margin:0 auto; padding:12px 24px 40px; }
@@ -1119,8 +1120,10 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
 .fr-it:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
 .fr-th { display:block; aspect-ratio:4/3; background:#efe8da; overflow:hidden; position:relative; }
 .fr-th img { width:100%; height:100%; object-fit:cover; display:block; }
-.fr-th.spine { display:flex; align-items:flex-end; padding:12px; box-sizing:border-box; background:var(--c, #4a4250); color:#fff; font:700 17px/1.2 'Playfair Display',Georgia,serif; }
-.fr-th.spine::before { content:''; position:absolute; left:10px; right:10px; top:12px; height:2px; background:rgba(255,255,255,.55); box-shadow:0 6px 0 rgba(255,255,255,.35); }
+/* a story with no picture: its first words on a page (Design Bible 04 §7a F7). The words size to the frame, so they never get cut. */
+.fr-th.page { display:flex; align-items:center; padding:10px 14px; box-sizing:border-box; background:#fbf7ee; border-top:5px solid var(--c, #4a4250); color:#3a2f3c; container-type:size; }
+.fr-th.page q { quotes:'“' '”'; font:italic 400 clamp(12px, 13cqh, 17px)/1.3 'Playfair Display',Georgia,serif; display:-webkit-box; -webkit-line-clamp:5; -webkit-box-orient:vertical; overflow:hidden; }
+.fr-feat .fr-th.page q { font-size:clamp(14px, 8cqh, 22px); -webkit-line-clamp:7; }
 .fr-th.paper { display:flex; flex-direction:column; justify-content:center; padding:10px 12px; box-sizing:border-box; background:#efe6d2; color:#2a1a2c; font:700 15px/1.15 'Playfair Display',Georgia,serif; text-align:center; }
 .fr-th.paper small { display:block; margin-bottom:6px; padding-bottom:4px; border-bottom:2px solid rgba(42,26,44,.6); font:600 10px/1.2 Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; }
 .fr-tx { display:flex; flex-direction:column; gap:3px; padding:8px 10px 10px; }
@@ -3311,7 +3314,9 @@ html.ff-big .fr-grid { grid-template-columns:repeat(auto-fill, minmax(200px, 1fr
   /* one featured find a day: a story with a picture, else a clipping with a picture, else a photograph */
   function frFeature(all) {
     var day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5);
-    var tiers = [all.filter(function (o) { return o.kind === 'story' && o.th; }), all.filter(function (o) { return o.kind === 'paper' && o.th; }), all.filter(function (o) { return o.kind === 'photo'; })];
+    /* the featured seat only goes to a picture sharp enough to fill it (Design Bible 04 §7a F6; ff-pictures.js) */
+    function big(o) { return !o.th || !window.FFPic || FFPic.big(o.th); }
+    var tiers = [all.filter(function (o) { return o.kind === 'story' && o.th && big(o); }), all.filter(function (o) { return o.kind === 'paper' && o.th && big(o); }), all.filter(function (o) { return o.kind === 'photo' && big(o); })];
     for (var t = 0; t < tiers.length; t++) if (tiers[t].length) return tiers[t][day % tiers[t].length];
     return all[0] || null;
   }
@@ -3327,10 +3332,36 @@ html.ff-big .fr-grid { grid-template-columns:repeat(auto-fill, minmax(200px, 1fr
     for (var r = 0; out.length < all.length - (feat ? 1 : 0); r++) ks.forEach(function (k) { if (by[k][r]) out.push(by[k][r]); });
     return out;
   }
+  /* a story with no picture shows its first words on a page, never an empty colour block (Design Bible 04 §7a F7) */
+  /* the first sentence if it is short enough for the smallest tile; otherwise its opening up to a natural break (a comma, a dash),
+     else up to a whole word, then "…". Never long enough for the page's line limit to cut it (06 F-pf-a). */
+  var FR_OPEN_MAX = 72;
+  function frOpening(o) {
+    var d = String(o.d || '').replace(/\s+/g, ' ').trim(); if (!d) return o.t;
+    var f = d.split(/(?<=[.!?])\s/)[0]; if (f.length <= FR_OPEN_MAX) return f;
+    var head = f.slice(0, FR_OPEN_MAX + 1), cut = Math.max(head.lastIndexOf(', '), head.lastIndexOf('; '), head.lastIndexOf(' – '), head.lastIndexOf(' — '));
+    if (cut < 30) cut = head.lastIndexOf(' ');
+    return f.slice(0, cut).replace(/[\s,;:–—]+$/, '') + '…';
+  }
+  /* if a page's words still don't fit (the smallest tile with Bigger text), take words off the end until they do. Never a cut line. */
+  function frFitPages() {
+    var qs = document.querySelectorAll('#fr-grid .fr-th.page q');
+    for (var i = 0; i < qs.length; i++) {
+      var q = qs[i], full = q.getAttribute('data-full') || q.textContent;
+      q.setAttribute('data-full', full); q.textContent = full;
+      var words = full.replace(/…$/, '').split(' ');
+      while (q.scrollHeight > q.clientHeight + 1 && words.length > 3) { words.pop(); q.textContent = words.join(' ').replace(/[\s,;:–—]+$/, '') + '…'; }
+    }
+  }
+  /* refit when the tiles change size: a window resize, or Bigger text switched on or off */
+  var frFitT = 0; function frRefit() { clearTimeout(frFitT); frFitT = setTimeout(frFitPages, 120); }
+  window.addEventListener('resize', frRefit);
+  if (window.ResizeObserver) document.addEventListener('DOMContentLoaded', function () { var g = document.getElementById('fr-grid'); if (g) new ResizeObserver(frRefit).observe(g); });
+  if (window.MutationObserver) new MutationObserver(frRefit).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
   function frTile(o, feat) {
     var th = o.th ? '<span class="fr-th"><img src="' + esc(o.th) + '" alt="" loading="lazy" decoding="async"></span>'
       : o.kind === 'paper' ? '<span class="fr-th paper" aria-hidden="true"><small>' + esc(o.mast || 'Newspaper') + '</small>' + esc(o.t) + '</span>'
-      : '<span class="fr-th spine" style="--c:' + col(o.b) + '" aria-hidden="true">' + esc(o.t) + '</span>';
+      : '<span class="fr-th page" style="--c:' + col(o.b) + '" aria-hidden="true"><q>' + esc(frOpening(o)) + '</q></span>';
     var yk = o.y ? String(o.kind === 'photo' || o.kind === 'record' ? (o.x.yl || o.y) : o.y) : '';
     return '<li' + (feat ? ' class="fr-feat"' : '') + '><button type="button" class="fr-it" data-fr="' + esc(o.key) + '">' + th +
       '<span class="fr-tx"><span class="fr-k"><i style="--c:' + col(o.b) + '" aria-hidden="true"></i><span>' + esc(o.k) + '</span>' + (yk ? '<span>' + esc(yk) + '</span>' : '') + '</span><span class="fr-t">' + (o.x.maybe ? 'Possibly: ' : '') + esc(o.t) + '</span>' +
@@ -3362,6 +3393,7 @@ html.ff-big .fr-grid { grid-template-columns:repeat(auto-fill, minmax(200px, 1fr
     none.hidden = !!(fr.feat || fr.list.length);
     none.textContent = q ? 'Nothing found for “' + fr.q.trim() + '”. Try a first name, a last name, a town or a year.' : 'No finds' + selIn() + ' yet.';
     more.hidden = fr.list.length <= fr.shown;
+    frFitPages();
     if (!keep) { fr.sur = []; fr.si = -1; frSurprise(); }
   }
   function frFind(key) { var all = (fr.feat ? [fr.feat] : []).concat(fr.list); for (var j = 0; j < all.length; j++) if (all[j].key === key) return all[j]; var a = frItems(); for (j = 0; j < a.length; j++) if (a[j].key === key) return a[j]; return null; }
@@ -3426,6 +3458,88 @@ html.ff-big .fr-grid { grid-template-columns:repeat(auto-fill, minmax(200px, 1fr
     if (e.target.closest('#fr-all')) { state.branch = 'all'; history.replaceState(null, '', url()); renderPills(); renderRoom(); document.getElementById('fr-q').focus(); }
   });
   /* <!-- /FINDS-ROOM-14DEC --> */
+  /* <!-- JOURNEY-14DEC --> */
+  /* ---- One photo journey (JOURNEY-14DEC, Council evening review 13 Dec): Finds viewer state in the address,
+     and "Help name the faces" for a photo that has a question. Built by tools/journey_14dec.py. ---- */
+  var JY_Q = {"img-89k98dgixm.jpg": "photo-89k98dgixm", "img-b5uuexs9tm.jpg": "photo-b5uuexs9tm", "img-b8yvksch4e.jpg": "photo-b8yvksch4e", "img-y86j3fn3d4.jpg": "photo-y86j3fn3d4"};
+  var JY_H = {"img-22z4v7pjv7.jpg": {"by": "Ernest W. Smith", "census": "1910 U.S. census", "checked": "Research Desk, 13 Dec 2026 (PT)", "dwelling": "29", "family": "29", "people": [{"age": "29", "born": "Wisconsin", "line": 89, "name": "Elmer Yorkson", "parents_born": "Denmark, Denmark", "pid": "P138", "rel": "Head", "sex": "M", "work": "Farmer, general farm"}, {"age": "28", "born": "Wisconsin", "extra": "Married 6 years; mother of 2 children, 2 living", "line": 90, "name": "Bessie Yorkson", "parents_born": "Denmark, Denmark", "pid": "P139", "rel": "Wife", "sex": "F", "work": "None"}, {"age": "4", "born": "Wisconsin", "line": 91, "name": "Cletus Yorkson", "parents_born": "Wisconsin, Wisconsin", "pid": "P008", "rel": "Son", "sex": "M", "work": "None"}, {"age": "2", "born": "Wisconsin", "line": 92, "name": "Harry Yorkson", "parents_born": "Wisconsin, Wisconsin", "rel": "Son", "sex": "M", "work": "None"}], "sheet": "2B", "surname_note": "The census-taker wrote the surname once, as Yorkson, then ditto marks.", "when": "18 April 1910", "where": "Town of Waupaca, Waupaca County, Wisconsin"}};
+  (function () { var st = document.createElement('style'); st.textContent = '#v-tx ol.jy-hh{margin:6px 0 10px;padding:0;list-style:none;display:grid;gap:6px}#v-tx ol.jy-hh li{display:grid;gap:1px;padding:6px 10px;border-left:3px solid var(--c,#4a4250);background:rgba(0,0,0,.04);border-radius:4px}#v-tx .jy-n{font-weight:700}#v-tx .jy-d{font-size:.92em}#v-tx .jy-oth{display:flex;flex-wrap:wrap;gap:6px}#v-tx .jy-oth .zoom-btn{min-height:44px}'; document.head.appendChild(st); })();
+  var jyBtn = null;
+  function jyParams(photo, zoom) {
+    var q = new URLSearchParams(location.search); q.delete('photo'); q.delete('zoom');
+    if (photo) { q.set('photo', photo); if (zoom) q.set('zoom', '1'); }
+    var s = q.toString(); return location.pathname + (s ? '?' + s : '') + location.hash;
+  }
+  function jyN(f) { return String(f || '').replace(/^\.\//, ''); }
+  function jyFind(f) {   // [list, index] of an album photo or record this visit may see
+    var hit = null, by = [], base = function (v) { return v.split('/').pop(); }; f = jyN(f);
+    [ALBUM, RECORDS].forEach(function (L) { if (!hit) L.forEach(function (x, k) { if (!hit && jyN(x.f) === f && arSeen(x)) hit = [L, k]; }); });
+    // a bare file name also opens a picture kept in a folder (images/img-1.jpg), when only one picture has that name
+    if (!hit && f.indexOf('/') < 0) [ALBUM, RECORDS].forEach(function (L) { L.forEach(function (x, k) { if (base(jyN(x.f)) === f && arSeen(x)) by.push([L, k]); }); });
+    return hit || (by.length === 1 ? by[0] : null);
+  }
+  function jyCur() { var d = viewer.list[viewer.pos]; return d && jyFind(d.f) ? jyN(d.f) : ''; }
+  function jyHH(f) { var h = JY_H[jyN(f)]; return h && (h.checked || state.draft) ? h : null; }
+  var jyHB = null;
+  function jyHousehold() {
+    var d = viewer.list[viewer.pos], h = jyHH(d.f), panel = document.getElementById('v-tx'); if (!h) return;
+    viewer.open = viewer.open === 'hh' ? null : 'hh';
+    ['read', 'src', 'ppl'].forEach(function (j) { document.getElementById('v-' + j + '-btn').setAttribute('aria-expanded', 'false'); });
+    jyHB.setAttribute('aria-expanded', String(viewer.open === 'hh'));
+    if (viewer.open !== 'hh') { panel.hidden = true; panel.innerHTML = ''; return; }
+    var pids = h.people.map(function (x) { return x.pid; }).filter(Boolean), others = [];
+    RECORDS.forEach(function (x) { if (x.f !== d.f && arSeen(x) && /census/i.test(x.k || '') && x.pp.some(function (q) { return pids.indexOf(q[1]) >= 0; })) others.push(x); });
+    others.sort(function (a, b) { return (a.y || 0) - (b.y || 0); });
+    panel.innerHTML = '<h4>At the same table</h4>' +
+      '<p class="plain">The ' + esc(h.census) + ' lists these people together' + (h.dwelling ? ' at dwelling ' + esc(h.dwelling) : '') + ', ' + esc(h.where) + ', on ' + esc(h.when) +
+      (h.by ? ', written by ' + esc(h.by) : '') + '. Each relationship is to the head of the household, as it was written.' + (h.surname_note ? ' ' + esc(h.surname_note) : '') + '</p>' +
+      '<ol class="jy-hh">' + h.people.map(function (x) {
+        return '<li><span class="jy-n">' + (x.pid ? '<a href="wheel.html?person=' + encodeURIComponent(x.pid) + '">' + esc(x.name) + '</a>' : esc(x.name)) + '</span>' +
+          '<span class="jy-r">' + esc(x.rel) + (x.age ? ' · age ' + esc(x.age) : '') + '</span>' +
+          '<span class="jy-d">Born in ' + esc(x.born) + (x.parents_born ? '; parents born in ' + esc(x.parents_born.split(', ')[0] === x.parents_born.split(', ')[1] ? x.parents_born.split(', ')[0] : x.parents_born.replace(', ', ' and ')) : '') +
+          (x.work && x.work !== 'None' ? '. ' + esc(x.work) : '') + (x.extra ? '. ' + esc(x.extra) : '') + '.</span></li>'; }).join('') + '</ol>' +
+      (others.length ? '<h4>Other censuses with them</h4><p class="jy-oth">' + others.map(function (x) { return '<button type="button" class="zoom-btn" data-jy-f="' + esc(x.f) + '">' + esc(x.yl || x.y || '') + '</button>'; }).join('') + '</p>' : '') +
+      (h.checked ? '' : '<p class="plain"><em>Draft: read from this page, not yet checked by a second reader.</em></p>');
+    panel.hidden = false; panel.scrollTop = 0;
+  }
+  document.getElementById('viewer').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-jy-f]'); if (!b) return;
+    var hit = jyFind(b.getAttribute('data-jy-f')); if (hit) arOpen(hit[0], hit[1], null);
+  });
+  function jySync() {
+    var open = !document.getElementById('viewer').hidden, f = open ? jyCur() : '';
+    var z = open && document.getElementById('v-img').classList.contains('is-zoomed');
+    try { history.replaceState(history.state, '', jyParams(f, z)); } catch (e) {}
+    if (!jyBtn) {
+      jyBtn = document.createElement('a'); jyBtn.id = 'v-name-btn'; jyBtn.className = 'zoom-btn'; jyBtn.style.textDecoration = 'none';
+      jyBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M17 8h5M19.5 5.5v5"/></svg><span> Help name the faces</span>';
+      var z0 = document.getElementById('v-zoom-btn'); z0.parentNode.insertBefore(jyBtn, z0);
+    }
+    if (!jyHB) {
+      jyHB = document.createElement('button'); jyHB.type = 'button'; jyHB.id = 'v-hh-btn'; jyHB.className = 'zoom-btn'; jyHB.setAttribute('aria-expanded', 'false');
+      jyHB.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h18M5 10v9M19 10v9"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="6" r="2"/></svg><span> At the same table</span>';
+      var p0 = document.getElementById('v-ppl-btn'); p0.parentNode.insertBefore(jyHB, p0.nextSibling);
+      jyHB.addEventListener('click', jyHousehold);
+      ['read', 'src', 'ppl'].forEach(function (j) { document.getElementById('v-' + j + '-btn').addEventListener('click', function () { jyHB.setAttribute('aria-expanded', 'false'); }); });
+    }
+    var d = viewer.list[viewer.pos], qid = d && JY_Q[jyN(d.f)];
+    jyHB.hidden = !(d && jyHH(d.f)); jyHB.setAttribute('aria-expanded', 'false');
+    jyBtn.hidden = !qid;
+    if (qid) jyBtn.href = 'mysteries.html?open=' + encodeURIComponent(qid) + '&from=finds';
+  }
+  showInViewer = (function (orig) { return function () { orig.apply(this, arguments); jySync(); }; })(showInViewer);
+  openViewer = (function (orig) { return function () { orig.apply(this, arguments); jySync(); }; })(openViewer);   // 06 L-jr-a: photo= in the address as soon as a picture opens
+  document.getElementById('v-close').addEventListener('click', jySync);   // the close button holds the unwrapped closeViewer
+  setZoom = (function (orig) { return function (on) { orig.apply(this, arguments); if (!document.getElementById('viewer').hidden) jySync(); }; })(setZoom);
+  closeViewer = (function (orig) { return function () { orig.apply(this, arguments); jySync(); }; })(closeViewer);
+  setTimeout(function () {   // after the page has drawn itself: a ?photo= link opens that photo
+    var q = new URLSearchParams(location.search), f = q.get('photo'); if (!f) return;
+    var hit = jyFind(f);
+    if (!hit) { try { history.replaceState(history.state, '', jyParams('', false)); } catch (e) {} return; }
+    arOpen(hit[0], hit[1], null);
+    if (q.get('zoom') === '1') setZoom(true);
+  }, 0);
+  /* <!-- /JOURNEY-14DEC --> */
 
   /* ---- pills, views, history ---- */
   var VIEWS = { numbers: ['Graphs and charts', renderNumbers], stories: ['Bookshelf', renderStories], papers: ['Newspapers', renderPapers], album: ['Family photo album', renderAlbum], records: ['Family records', renderRecords], crossings: ['Crossings', renderCrossings], subway: ['Subway map', renderSubway] };
