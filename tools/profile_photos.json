@@ -1,0 +1,149 @@
+{
+ "pages": [
+  "wheel.html"
+ ],
+ "picks": {
+  "P011": {
+   "src": "img-w3t355srkn.jpg",
+   "alt": "Jenny Rosenow",
+   "note": "Interim: clear solo photo. The old pick (1 of 3) shows part of a child at the edge and is blurry when cropped. Halley to choose in the picker."
+  },
+  "P014": {
+   "src": "img-fv2s72pi9v.jpg",
+   "box": [
+    0.48,
+    0,
+    0.95,
+    0.45
+   ],
+   "alt": "Elmo Berg",
+   "note": "Crop from couple photo (Elmo right). Small scan; a sharper scan would help.",
+   "crop": "img-6lttc0cen4.jpg"
+  },
+  "P015": {
+   "src": "img-fv2s72pi9v.jpg",
+   "box": [
+    0.05,
+    0,
+    0.5,
+    0.45
+   ],
+   "alt": "Emily Berg",
+   "note": "Was the berry-picking group (as a child of 8). Crop from couple photo (Emily left).",
+   "crop": "img-ck8hidpfla.jpg"
+  },
+  "P034": {
+   "src": "img-59br4jfipe.jpg",
+   "box": [
+    0.04,
+    0.28,
+    0.42,
+    0.7
+   ],
+   "alt": "Jan Rayman",
+   "note": "Left print of the pair photographed together.",
+   "crop": "img-2k8h8hriou.jpg"
+  },
+  "P035": {
+   "src": "img-59br4jfipe.jpg",
+   "box": [
+    0.47,
+    0.27,
+    0.88,
+    0.7
+   ],
+   "alt": "Marie Raymanová",
+   "note": "Right print of the pair.",
+   "crop": "img-fgzce2bxwq.jpg"
+  },
+  "P046": {
+   "src": "img-pi8i6ke4c4.jpg",
+   "box": [
+    0.5,
+    0.15,
+    0.7,
+    0.36
+   ],
+   "alt": "John Zbytovsky",
+   "note": "Crop from couple photo in the snow (John right).",
+   "crop": "img-hq9sod3ts4.jpg"
+  },
+  "P047": {
+   "src": "img-pi8i6ke4c4.jpg",
+   "box": [
+    0.2,
+    0.22,
+    0.4,
+    0.42
+   ],
+   "alt": "Mary Zbytovsky",
+   "note": "Crop from couple photo in the snow (Mary left).",
+   "crop": "img-pzqa5pay34.jpg"
+  },
+  "P048": {
+   "none": true,
+   "note": "Only photo is \"possibly Julius Jung\": an unconfirmed identity is not shown as his picture. It stays in his photos and is a Family Mystery."
+  },
+  "P140": {
+   "src": "img-pgcdxukk3z.jpg",
+   "box": [
+    0.53,
+    0.28,
+    1,
+    0.78
+   ],
+   "alt": "Lars Georgson",
+   "note": "Crop from the studio couple portrait (Lars right).",
+   "crop": "img-83g8vtnbx2.jpg"
+  },
+  "P141": {
+   "src": "img-pgcdxukk3z.jpg",
+   "box": [
+    0,
+    0.3,
+    0.44,
+    0.78
+   ],
+   "alt": "Kirsten (Kate) Georgson",
+   "note": "Crop from the studio couple portrait (Kate left); Pasadena solo is full-figure with a small face.",
+   "crop": "img-gmg7h8xc40.jpg"
+  }
+ },
+ "groups": [
+  "img-b5uuexs9tm.jpg",
+  "img-89k98dgixm.jpg",
+  "img-y86j3fn3d4.jpg",
+  "img-85sykqgs6v.jpg",
+  "img-pgcdxukk3z.jpg",
+  "img-59br4jfipe.jpg",
+  "img-pi8i6ke4c4.jpg",
+  "img-fv2s72pi9v.jpg",
+  "img-aisu3fzmzq.jpg"
+ ],
+ "context": [
+  {
+   "f": "img-cts4vcq7c5.jpg",
+   "t": "The porch of Sønder Alslev Church, Denmark, added in 1861, photographed in 2024.",
+   "credit": "Family photograph, 2024",
+   "places": [
+    "SONDER_ALSLEV"
+   ]
+  },
+  {
+   "f": "img-4nbs8gdxby.jpg",
+   "t": "Bregninge Church, Denmark, built about 1200, photographed in 2024.",
+   "credit": "Family photograph, 2024",
+   "places": [
+    "BREGNINGE_LOL"
+   ]
+  },
+  {
+   "f": "img-w9zu2uackm.jpg",
+   "t": "A village street near Jimramov, Czech Republic, photographed in 2022.",
+   "credit": "Family photograph, 2022",
+   "places": [
+    "JIMRAMOV"
+   ]
+  }
+ ]
+}
