@@ -174,6 +174,33 @@ def apply_disc(check):
         t = t.replace(old, new)
     return out + report(p, s, t, check)
 
+# Halley's cards, 14 Dec 2026 6:38 pm PT: the menu calls the Wheel by its own name ("Family Wheel", "Wheel" on a phone),
+# and birth, marriage and death use the "Tree of life" icons (a sprout, two joined branches, a falling leaf): no
+# religious sign by default.
+NAV = ('<span class="ff-lg">Family tree</span><span class="ff-sm">Tree</span>',
+       '<span class="ff-lg">Family Wheel</span><span class="ff-sm">Wheel</span>')
+ICONS = [
+    ("""  Birth: IC('<path d="M12 21c4 0 7-3 7-7 0-5-4-6-7-11-3 5-7 6-7 11 0 4 3 7 7 7z" transform="rotate(180 12 12)"/><path d="M12 3v3"/>'),""",
+     """  Birth: IC('<path d="M8 20h8M12 20v-7M12 13c0-3.5 2.5-6 6.5-6 0 3.8-2.6 6-6.5 6zM12 15c-.5-2.5-2.3-4-5-4 0 2.6 1.9 4 5 4z"/>'),   // Tree of life: a sprout"""),
+    ("""  Marriage: IC('<circle cx="9" cy="13" r="5.500"/><circle cx="15" cy="13" r="5.500"/>'),""",
+     """  Marriage: IC('<path d="M12 21v-6M12 15L7 9M12 15l5-6M7 9c-3 0-4-2-4-5 3 0 4.5 2 4 5zM17 9c3 0 4-2 4-5-3 0-4.5 2-4 5z"/>'),   // two branches joined"""),
+    ("""  Death: IC('<path d="M12 4v16M7 9h10"/>'),""",
+     """  Death: IC('<path d="M6 18c0-7 4-12 12-12 0 8-5 12-12 12zM6 18l6-6M4 21l2-3"/>'),   // a falling leaf"""),
+]
+
+def apply_names_icons(check):
+    out = []
+    for p in sorted(ROOT.glob("*.html")):
+        if "trial" in p.name: continue
+        s = p.read_text(); t = s.replace(NAV[0], NAV[1])
+        if p.name == "calendar.html":
+            for old, new in ICONS:
+                if new in t: continue
+                if t.count(old) != 1: out.append(f"{p.name}: icon anchor not found once: {old[:40]!r}"); break
+                t = t.replace(old, new)
+        out += report(p, s, t, check)
+    return out
+
 def report(p, s, t, check):
     if s == t: return []
     if check: return [f"{p.name}: SLIM-14DEC not applied"]
@@ -181,6 +208,6 @@ def report(p, s, t, check):
 
 if __name__ == "__main__":
     check = "--check" in sys.argv
-    probs = apply_css(check) + apply_wheel(check) + apply_disc(check)
+    probs = apply_css(check) + apply_wheel(check) + apply_disc(check) + apply_names_icons(check)
     for x in probs: print(x)
     sys.exit(1 if probs else 0)
