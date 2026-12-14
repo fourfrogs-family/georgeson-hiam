@@ -37,9 +37,11 @@ JS = r'''
   }
   function jyN(f) { return String(f || '').replace(/^\.\//, ''); }
   function jyFind(f) {   // [list, index] of an album photo or record this visit may see
-    var hit = null; f = jyN(f);
+    var hit = null, by = [], base = function (v) { return v.split('/').pop(); }; f = jyN(f);
     [ALBUM, RECORDS].forEach(function (L) { if (!hit) L.forEach(function (x, k) { if (!hit && jyN(x.f) === f && arSeen(x)) hit = [L, k]; }); });
-    return hit;
+    // a bare file name also opens a picture kept in a folder (images/img-1.jpg), when only one picture has that name
+    if (!hit && f.indexOf('/') < 0) [ALBUM, RECORDS].forEach(function (L) { L.forEach(function (x, k) { if (base(jyN(x.f)) === f && arSeen(x)) by.push([L, k]); }); });
+    return hit || (by.length === 1 ? by[0] : null);
   }
   function jyCur() { var d = viewer.list[viewer.pos]; return d && jyFind(d.f) ? jyN(d.f) : ''; }
   function jyHH(f) { var h = JY_H[jyN(f)]; return h && (h.checked || state.draft) ? h : null; }
@@ -91,6 +93,8 @@ JS = r'''
     if (qid) jyBtn.href = 'mysteries.html?open=' + encodeURIComponent(qid) + '&from=finds';
   }
   showInViewer = (function (orig) { return function () { orig.apply(this, arguments); jySync(); }; })(showInViewer);
+  openViewer = (function (orig) { return function () { orig.apply(this, arguments); jySync(); }; })(openViewer);   // 06 L-jr-a: photo= in the address as soon as a picture opens
+  document.getElementById('v-close').addEventListener('click', jySync);   // the close button holds the unwrapped closeViewer
   setZoom = (function (orig) { return function (on) { orig.apply(this, arguments); if (!document.getElementById('viewer').hidden) jySync(); }; })(setZoom);
   closeViewer = (function (orig) { return function () { orig.apply(this, arguments); jySync(); }; })(closeViewer);
   setTimeout(function () {   // after the page has drawn itself: a ?photo= link opens that photo
