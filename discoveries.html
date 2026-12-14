@@ -1923,6 +1923,8 @@ html.ff-big .fr-grid { grid-template-columns:repeat(auto-fill, minmax(200px, 1fr
     // Stepping to the next book, a resize, or "reduce motion" skips the flight and just shows the open book.
     var stage = document.getElementById('bookstage');
     if (!stage) { stage = document.createElement('div'); stage.id = 'bookstage'; document.body.appendChild(stage); }
+    // The open book is a dialog: the site header and the exploring bar step under it, so the top of the book is never hidden.
+    stage.setAttribute('role', 'dialog'); stage.setAttribute('aria-modal', 'true'); stage.setAttribute('aria-label', x.t);
     stage.innerHTML = '<button type="button" data-book-step="-1" aria-label="Previous book"' + (i > 0 ? '' : ' aria-disabled="true"') + ' class="turnpg tp-prev' + (i > 0 ? '' : ' off') + '"><span aria-hidden="true">&lsaquo;</span><small>Previous book</small></button>' +
       '<button type="button" data-book-step="1" aria-label="Next book"' + (i < shelf.list.length - 1 ? '' : ' aria-disabled="true"') + ' class="turnpg tp-next' + (i < shelf.list.length - 1 ? '' : ' off') + '"><span aria-hidden="true">&rsaquo;</span><small>Next book</small></button>';
     stage.insertBefore(el, stage.lastChild);
