@@ -1,5 +1,8 @@
 #!/usr/bin/env node
-/* Council map review pass 3 (14 Dec 2026): a Depth control on the Map of moves, the same pattern as the Wheel's.
+/* Council map review pass 3 (14 Dec 2026). The Depth control it first added to the Map of moves was REMOVED the same day
+   (Halley: generation depth "only makes sense on the wheel"); what stays is the two fixes at the end of this note and the
+   card place-link follow. The generation matching below is kept only as a record of how stops were tied (nothing of it
+   goes into the page).
    Same file in all three archives; safe to rerun.
 
      node tools/map_generations_14dec.js           # apply
@@ -81,125 +84,26 @@ eras.forEach((e) => {
 });
 
 const STYLE = `<style id="${TAG}">
-  /* Council map review pass 3 (tools/map_generations_14dec.js): Depth on the map, under Fit and Map style */
-  .ffs-ctl .ffs-depth { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px 0 12px; border: 1px solid #C9C2B4; border-radius: 10px; background: #fff; color: #2a1a2c; font: 600 14px Inter, system-ui, sans-serif; box-shadow: 0 1px 4px rgba(42,26,44,.18); }
-  .ffs-ctl .ffs-depth select { min-height: 40px; border: 0; background: transparent; color: #2a1a2c; font: 500 14px Inter, system-ui, sans-serif; cursor: pointer; padding: 0 2px; }
-  .ffs-ctl .ffs-depth:focus-within { outline: 3px solid #b79fba; outline-offset: 2px; }
-  .ffs-ctl .ffs-depth select:focus-visible { outline: none; }
-  .ffs-ctl .ffs-gen-note { max-width: 190px; margin: 0; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,.94); color: #2a1a2c; font: 400 13px/1.35 Inter, system-ui, sans-serif; box-shadow: 0 1px 4px rgba(42,26,44,.18); }
-  .ffs-ctl .ffs-gen-note:empty { display: none; }
-  /* a short map (laptop + Bigger text): Depth and its note move beside Fit instead of running off the map (06 F-m3-a) */
-  .ffs-ctl.ffs-tight .ffs-depth { position: absolute; top: 0; left: var(--ffs-col, 100px); white-space: nowrap; }
-  .ffs-ctl.ffs-tight .ffs-gen-note { position: absolute; top: 52px; left: var(--ffs-col, 100px); width: 170px; box-sizing: border-box; }
-  /* nav shell thread 14 Dec: in the stacked bar (up to 1023 px) the count chips row is as tall as its chips */
+  /* nav shell thread 14 Dec (tools/map_generations_14dec.js): in the stacked bar (up to 1023 px) the count chips row is as tall as its chips */
   @media (max-width: 1023px) { html body #mf-bar #line-filters { flex: 0 0 auto !important; } }
 </style>
 `;
 
 const SCRIPT = `<script id="${TAG}-js">
-/* Council map review pass 3 (tools/map_generations_14dec.js). Generation numbers only: 1 is the archive's reference person. */
+/* tools/map_generations_14dec.js. The map shows every generation of whatever the explore picker selects; the depth
+   control lives only on the Wheel (Halley 14 Dec: "i think it only makes sense on the wheel"). */
 (function () {
-  const GEN = ${JSON.stringify(GEN)};
-  if (typeof ALL_ERAS === 'undefined' || typeof ROUTES === 'undefined') return;
-  const eraGen = ALL_ERAS.map((e) => GEN[[e.branch, e.s, e.e, e.lat, e.lng].join('|')] || 0);   // 0 = not tied to one person
-  const ORIG = {}; Object.keys(ROUTES).forEach((k) => { ORIG[k] = ROUTES[k].map((s) => Object.assign({}, s)); });
-  const MAXG = Math.max(3, ...eraGen);
-  let depth = 0;   // 0 = all generations
-  const ok = (g) => !depth || !eraGen[g] || eraGen[g] <= depth;
-
-  // ROUTES are filtered in place, so every view drawn from them follows the same depth
-  function filterRoutes() {
-    Object.keys(ORIG).forEach((k) => {
-      const src = ORIG[k], keep = new Set();
-      src.forEach((s) => { if (ok(s.g)) { keep.add(s.g); if (s.f !== null && s.f !== undefined) keep.add(s.f); } });   // a kept move keeps the place it left
-      ROUTES[k] = src.filter((s) => keep.has(s.g)).map((s) => {
-        const t = Object.assign({}, s);
-        if (!ok(s.g) || (t.f !== null && t.f !== undefined && !keep.has(t.f))) t.f = null;
-        return t;
-      });
-    });
-  }
-  if (typeof ovStops === 'function') { const os = ovStops; window.ovStops = function () { const r = os.apply(this, arguments); return depth ? r.filter((e) => ok(ALL_ERAS.indexOf(e))) : r; }; }
   // nav shell thread 14 Dec: a branch tab pressed in the first second drew before the overview layer existed
   if (typeof ovDraw === 'function') { const od = ovDraw; window.ovDraw = function () { if (typeof OV === 'undefined' || !OV.layer || !OV.labels) return; return od.apply(this, arguments); }; }
-
-  function shownStops() {
-    try {
-      if (state.overview) {
-        if (OV.mode === 'everyone') return ovStops().map((e) => ALL_ERAS.indexOf(e));
-        const g = new Set(); ovSelChains().forEach((c) => c.route.forEach((st) => g.add(st.g))); return [...g];
-      }
-      return activeRoute().map((s) => s.g);
-    } catch (e) { return []; }
-  }
-  function note() {
-    const n = document.getElementById('ffs-gen-note'); if (!n) return;
-    if (!depth) { n.textContent = ''; return; }
-    // a stop tied to nobody that comes after a stop within the depth on the same line is that family's later home, so
-    // only the others are counted as open questions
-    const after = (i) => Object.keys(ORIG).some((k) => { const r = ORIG[k], at = r.findIndex((s) => s.g === i); return at > 0 && r.slice(0, at).some((s) => eraGen[s.g] && eraGen[s.g] <= depth); });
-    const g = shownStops(), loose = g.filter((i) => !eraGen[i] && !after(i)).length;
-    n.textContent = !g.length ? 'Nothing here within ' + depth + ' generations.'
-      : loose ? (loose === 1 ? '1 place not yet tied to a person always shows.' : loose + ' places not yet tied to a person always show.') : '';
-  }
-  function redraw() {
-    filterRoutes();
-    try { OV.chains = null; } catch (e) {}
-    try { multiCache.key = ''; } catch (e) {}
-    try {
-      if (state.overview) ovShow(ovList().slice(), OV.mode);
-      else setActiveLine(state.activeLine === 'MULTI' ? 'MULTI' : state.activeLine);
-    } catch (e) {}
-    note();
-  }
-  function save() {
-    try {
-      if (depth) sessionStorage.setItem('ff-wheel-depth', JSON.stringify({ root: 1, gen: depth }));
-      else { const d = JSON.parse(sessionStorage.getItem('ff-wheel-depth') || 'null'); if (d && d.root === 1) sessionStorage.removeItem('ff-wheel-depth'); }
-    } catch (e) {}
-  }
+  // the card's place link follows the card when a branch or line change refills it; wrapped after the card refill
   function build() {
-    const style = document.getElementById('ffs-style');
-    if (!style) return setTimeout(build, 150);
-    if (document.getElementById('ffs-gen')) return;
-    // wrapped last (after the card refill), so the place link reads the card's new stop
+    if (!document.getElementById('ffs-style')) return setTimeout(build, 150);
+    if (window.ffPlaceLinkWrapped) return; window.ffPlaceLinkWrapped = true;
     ['setActiveLine', 'buildBranchExperience'].forEach((f) => {
       const o = window[f]; if (typeof o !== 'function') return;
       window[f] = function () { const r = o.apply(this, arguments); try { if (window.ffPlaceLinkSync) window.ffPlaceLinkSync(); } catch (e) {} return r; };
     });
     try { if (window.ffPlaceLinkSync) window.ffPlaceLinkSync(); } catch (e) {}
-    const box = document.createElement('label'); box.className = 'ffs-depth'; box.htmlFor = 'ffs-gen';
-    let opts = '<option value="0">All generations</option>';
-    for (let g = 3; g <= MAXG; g++) opts += '<option value="' + g + '">' + g + ' Generations</option>';
-    box.innerHTML = '<span>Depth</span><select id="ffs-gen" aria-describedby="ffs-gen-note">' + opts + '</select>';
-    const p = document.createElement('p'); p.className = 'ffs-gen-note'; p.id = 'ffs-gen-note'; p.setAttribute('role', 'status');
-    const menu = document.getElementById('ffs-menu');
-    style.parentElement.insertBefore(box, menu && menu.parentElement === style.parentElement ? menu : null);
-    style.parentElement.insertBefore(p, menu && menu.parentElement === style.parentElement ? menu : null);
-    // keep the column inside the map: when it would run past the map's foot, Depth sits beside Fit and Map style
-    const ctl = box.parentElement;
-    const fit = () => {
-      ctl.classList.remove('ffs-tight');
-      const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1, m = map.getContainer().getBoundingClientRect();
-      let foot = Math.min(m.bottom, window.innerHeight);
-      [].forEach.call(document.querySelectorAll('#play-pause-btn, #ov-controls'), (e) => { const r = e.getBoundingClientRect(); if (r.height && r.top > m.top && r.top < foot) foot = r.top; });
-      const last = (p.textContent ? p : box).getBoundingClientRect();
-      if (last.bottom <= foot - 8) return;
-      const w = Math.max(...[].map.call(ctl.querySelectorAll(':scope > button'), (b) => b.getBoundingClientRect().width));
-      if (ctl.getBoundingClientRect().left + w + 8 + Math.max(box.getBoundingClientRect().width, p.textContent ? 170 * z : 0) > m.right - 8) return;   // no room beside: stay in the column
-      ctl.style.setProperty('--ffs-col', Math.round(w / z + 8) + 'px');
-      ctl.classList.add('ffs-tight');
-    };
-    window.addEventListener('resize', () => setTimeout(fit, 120));
-    new MutationObserver(() => setTimeout(fit, 60)).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
-    new MutationObserver(() => fit()).observe(p, { childList: true, characterData: true, subtree: true });
-    setTimeout(fit, 0);
-    const sel = box.querySelector('select');
-    try { const d = JSON.parse(sessionStorage.getItem('ff-wheel-depth') || 'null'); if (d && d.root === 1 && d.gen >= 3 && d.gen < MAXG) depth = d.gen; } catch (e) {}
-    sel.value = String(depth);
-    sel.addEventListener('change', () => { depth = Number(sel.value) || 0; save(); redraw(); });
-    if (depth) redraw();
-    ['click', 'change'].forEach((t) => document.addEventListener(t, (e) => { if (depth && !e.target.closest('.ffs-ctl')) setTimeout(note, 450); }));
   }
   if (document.readyState === 'complete') setTimeout(build, 1300); else window.addEventListener('load', () => setTimeout(build, 1300));
 })();
@@ -222,4 +126,4 @@ let out = put(src, TAG, 'style', STYLE);
 out = put(out, TAG + '-js', 'script', SCRIPT);
 if (CHECK) { if (out !== sm) { console.error('storymap.html is out of date: run node tools/map_generations_14dec.js'); process.exit(1); } console.log('ok'); process.exit(0); }
 if (out !== sm) fs.writeFileSync(file, out);
-console.log(`storymap.html: ${tied} of ${eras.length} stops tied to a generation; depth up to ${Math.max(3, ...Object.values(GEN))}${out === sm ? ' (no change)' : ''}`);
+console.log(`storymap.html: map pass 3 fixes ${out === sm ? '(no change)' : 'written'} (no Depth control on the map)`);
