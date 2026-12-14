@@ -1,91 +1,211 @@
 {
   "family": "The Georgeson, Rosenow, Hiam & Berg family",
-  "kicker": "Our family album",
+  "kicker": "The living family album",
   "keep_intro": false,
   "cover": true,
-  "extras_link": "/pricing/",
   "review_line": "A keeper looks at everything before it goes on the site.",
   "_clearing": "A picture shows only with a cleared {by, date}. People photographs: Halley (or the archive's keeper) clears. Documents and place pictures with no living person, already public in Finds: Claude (CTO) within delegation, listed for Halley on the comparison page.",
   "spreads": [
     {
-      "id": "kirsten-90", "theme": "A family moment", "year": "1946", "b": "georgeson",
+      "id": "kirsten-90",
+      "theme": "A family moment",
+      "year": "1946",
+      "b": "georgeson",
       "title": "Kirsten turns ninety",
-      "text": "At sixteen Kirsten left Denmark. Seventy-three years later she kept her 90th birthday in Pasadena, in the house on Roosevelt Avenue, with five of her daughters.",
-      "question": "Some of the faces still need names.",
-      "ask": {"label": "Help name the faces", "href": "mysteries.html?open=photo-89k98dgixm&from=home"},
+      "text": "At sixteen Kirsten left Denmark. Seventy-three years later she kept her 90th birthday in Pasadena with five of her daughters. We're still piecing together everyone's names.",
+      "ask": {
+        "label": "Can you help name the faces?",
+        "href": "mysteries.html?open=photo-89k98dgixm&from=home"
+      },
       "look": "discoveries.html?photo=img-89k98dgixm.jpg",
       "pics": [
-        {"img": "img-89k98dgixm.jpg", "size": "big", "hand": "Gr Gma's 90th · June 1946",
-         "alt": "Kirsten, seated in a flowered dress with a corsage, with five of her daughters around her on a porch.",
-         "cleared": {"by": "Halley", "date": "2026-12-13", "basis": "Halley chose to keep this photo live (13 Dec 9:12 pm PT) and picked it for Home (14 Dec). Only Kirsten is named."}}
+        {
+          "img": "img-89k98dgixm.jpg",
+          "size": "big",
+          "hand": "Gr Gma's 90th · June 1946",
+          "alt": "Kirsten, seated in a flowered dress with a corsage, with five of her daughters around her on a porch.",
+          "cleared": {
+            "by": "Halley",
+            "date": "2026-12-13",
+            "basis": "Halley chose to keep this photo live (13 Dec 9:12 pm PT) and picked it for Home (14 Dec). Only Kirsten is named."
+          }
+        }
       ],
-      "wheel": ["Kirsten", "P141"],
-      "map": {"href": "storymap.html?branch=georgeson&line=Georgeson", "label": "Follow her journey"},
-      "story": "Ninety on Roosevelt Avenue"
+      "wheel": [
+        "Kirsten",
+        "P141"
+      ],
+      "map": {
+        "href": "storymap.html?branch=georgeson&line=Georgeson",
+        "label": "Follow her journey"
+      },
+      "story": "Ninety on Roosevelt Avenue",
+      "tag": "Pasadena, 1946"
     },
     {
-      "id": "leaving-nysted", "theme": "A journey", "year": "1873", "b": "georgeson", "icon": "ship",
+      "id": "leaving-nysted",
+      "theme": "A journey",
+      "year": "1873",
+      "b": "georgeson",
+      "icon": "ship",
       "title": "Sixteen and leaving Nysted",
       "text": "In April 1873 Kirsten Rasmussen registered to emigrate. She was sixteen. She gave Nysted, a small harbour town on Lolland, as her last home.",
-      "look": "discoveries.html?photo=img-t2xqzffvk2.jpg",
+      "look": "story:Sixteen and leaving Nysted",
       "pics": [
-        {"img": "img-t2xqzffvk2.jpg", "size": "mid", "hand": "Nysted, on an old town map",
-         "alt": "An early 19th-century map of Nysted on a local-history sign.",
-         "cleared": {"by": "Claude (CTO), within delegation", "date": "2026-12-14", "basis": "A place picture with no people, already on the Bookshelf with this story."}}
+        {
+          "img": "img-t2xqzffvk2.jpg",
+          "size": "mid",
+          "hand": "Nysted, on an old town map",
+          "alt": "An early 19th-century map of Nysted on a local-history sign.",
+          "cleared": {
+            "by": "Claude (CTO), within delegation",
+            "date": "2026-12-14",
+            "basis": "A place picture with no people, already on the Bookshelf with this story."
+          }
+        }
       ],
-      "record": {"title": "Registered to emigrate", "fields": [["Name", "Kirsten Rasmussen"], ["When", "April 1873"], ["Age", "16"], ["Last home", "Nysted, Lolland, Denmark"]]},
-      "map": {"href": "storymap.html?branch=georgeson&line=Georgeson", "label": "Follow her journey"},
-      "wheel": ["Kirsten", "P141"],
+      "record": {
+        "title": "Registered to emigrate",
+        "fields": [
+          [
+            "Name",
+            "Kirsten Rasmussen"
+          ],
+          [
+            "When",
+            "April 1873"
+          ],
+          [
+            "Age",
+            "16"
+          ],
+          [
+            "Last home",
+            "Nysted, Lolland, Denmark"
+          ]
+        ]
+      },
+      "map": {
+        "href": "storymap.html?branch=georgeson&line=Georgeson",
+        "label": "Follow her journey"
+      },
+      "wheel": [
+        "Kirsten",
+        "P141"
+      ],
       "story": "Sixteen and leaving Nysted"
     },
     {
-      "id": "team-of-mules", "theme": "Something discovered", "year": "1907", "b": "hiam",
+      "id": "team-of-mules",
+      "theme": "Something discovered",
+      "year": "1907",
+      "b": "hiam",
       "title": "“George Hiam has bought a team of mules”",
       "text": "Out on the prairie, even a team of mules was news. On 19 March 1907 the Fairview neighbourhood column of The Fargo Forum noted that George Hiam had bought one.",
-      "look": "discoveries.html?photo=img-snzgb7883v.jpg",
+      "look": "paper:img-snzgb7883v.jpg",
       "look_label": "Read the clipping",
       "pics": [
-        {"img": "img-snzgb7883v.jpg", "size": "big", "hand": "The Fargo Forum, 19 March 1907",
-         "alt": "The Fairview neighbourhood news column from The Fargo Forum, 19 March 1907.",
-         "cleared": {"by": "Claude (CTO), within delegation", "date": "2026-12-14", "basis": "A 1907 newspaper item about a man who died in 1934; already public in Finds and on the Bookshelf."}}
+        {
+          "img": "img-snzgb7883v.jpg",
+          "size": "big",
+          "hand": "The Fargo Forum, 19 March 1907",
+          "alt": "The Fairview neighbourhood news column from The Fargo Forum, 19 March 1907.",
+          "cleared": {
+            "by": "Claude (CTO), within delegation",
+            "date": "2026-12-14",
+            "basis": "A 1907 newspaper item about a man who died in 1934; already public in Finds and on the Bookshelf."
+          }
+        }
       ],
-      "wheel": ["George", "P021"],
+      "wheel": [
+        "George",
+        "P021"
+      ],
       "story": "\"George Hiam has bought a team of mules\""
     },
     {
-      "id": "a-name-kept", "theme": "The Rosenow side", "year": "1883", "b": "rosenow",
+      "id": "a-name-kept",
+      "theme": "The Rosenow side",
+      "year": "1883",
+      "b": "rosenow",
       "title": "A name kept",
       "text": "Vilím Rajman did not live to see his second birthday. He died in 1883. Three years later his parents had a daughter and named her Wilhelmina, perhaps in his memory.",
       "look": "discoveries.html?photo=img-b5q96m4w4b.jpg",
       "look_label": "Look at the registers",
       "pics": [
-        {"img": "img-b5q96m4w4b.jpg", "size": "big", "hand": "Vilím, 1883",
-         "alt": "The 1883 entry for Vilím Rajmann in the Radnice register of deaths.",
-         "cleared": {"by": "Claude (CTO), within delegation", "date": "2026-12-14", "basis": "An 1883 parish register entry; already public in Finds and on the Bookshelf."}},
-        {"img": "img-4vkg96mb4k.jpg", "size": "big", "hand": "Wilhelmina, 1886",
-         "alt": "The 1886 baptism entry for Wilhelmina Rajman in the Radnice register.",
-         "cleared": {"by": "Claude (CTO), within delegation", "date": "2026-12-14", "basis": "An 1886 parish register entry; already public in Finds."}}
+        {
+          "img": "img-b5q96m4w4b.jpg",
+          "size": "big",
+          "hand": "Vilím, 1883",
+          "alt": "The 1883 entry for Vilím Rajmann in the Radnice register of deaths.",
+          "cleared": {
+            "by": "Claude (CTO), within delegation",
+            "date": "2026-12-14",
+            "basis": "An 1883 parish register entry; already public in Finds and on the Bookshelf."
+          }
+        },
+        {
+          "img": "img-4vkg96mb4k.jpg",
+          "size": "big",
+          "hand": "Wilhelmina, 1886",
+          "alt": "The 1886 baptism entry for Wilhelmina Rajman in the Radnice register.",
+          "cleared": {
+            "by": "Claude (CTO), within delegation",
+            "date": "2026-12-14",
+            "basis": "An 1886 parish register entry; already public in Finds."
+          }
+        }
       ],
-      "wheel": ["Wilhelmine", "P020"],
+      "wheel": [
+        "Wilhelmine",
+        "P020"
+      ],
       "story": "A name kept"
     },
     {
-      "id": "old-mans-draft", "theme": "The Berg side", "year": "1942", "b": "berg",
+      "id": "old-mans-draft",
+      "theme": "The Berg side",
+      "year": "1942",
+      "b": "berg",
       "title": "The Old Man's Draft",
       "text": "In 1942 Frank Zbytovsky was a 53-year-old farmer, and he still had to register for the draft. Asked for someone who would always know his address, he named the Doyon postmaster. Sensible.",
       "look": "discoveries.html?photo=img-844b2k7spy.jpg",
       "look_label": "Look at the card",
       "pics": [
-        {"img": "img-844b2k7spy.jpg", "size": "big", "hand": "Frank's draft card, 1942",
-         "alt": "Frank Anton Zbytovsky's 1942 draft registration card.",
-         "cleared": {"by": "Claude (CTO), within delegation", "date": "2026-12-14", "basis": "A 1942 draft card of a man aged 53 in 1942; already public in Finds and on the Bookshelf."}}
+        {
+          "img": "img-844b2k7spy.jpg",
+          "size": "big",
+          "hand": "Frank's draft card, 1942",
+          "alt": "Frank Anton Zbytovsky's 1942 draft registration card.",
+          "cleared": {
+            "by": "Claude (CTO), within delegation",
+            "date": "2026-12-14",
+            "basis": "A 1942 draft card of a man aged 53 in 1942; already public in Finds and on the Bookshelf."
+          }
+        }
       ],
-      "wheel": ["Frank", "P026"],
+      "wheel": [
+        "Frank",
+        "P026"
+      ],
       "story": "The Old Man's Draft"
     }
   ],
   "recent": [
-    {"date": "2 Dec 2026", "title": "A new picture of Thomas Duane Hiam", "href": "wheel.html?person=P006", "icon": "photo", "b": "hiam"},
-    {"date": "2 Dec 2026", "title": "New family stories", "sub": "On the Bookshelf and the Map of moves", "href": "discoveries.html?view=stories", "icon": "story"}
-  ]
+    {
+      "date": "2 Dec 2026",
+      "title": "A new picture of Thomas Duane Hiam",
+      "href": "wheel.html?person=P006",
+      "icon": "photo",
+      "b": "hiam"
+    },
+    {
+      "date": "2 Dec 2026",
+      "title": "New family stories",
+      "sub": "On the Bookshelf and the Map of moves",
+      "href": "discoveries.html?view=stories",
+      "icon": "story"
+    }
+  ],
+  "_pricing": "No pricing link on Home (Halley, 14 Dec 2026): the footer Prices link and the account page reach it."
 }

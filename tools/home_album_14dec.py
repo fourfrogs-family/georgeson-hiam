@@ -104,7 +104,15 @@ ICONS = {
     'doc': '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
     'person': '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/>',
     'ship': '<path d="M3 16h18l-3 5H6z"/><path d="M12 3v11M12 4l6 8h-6"/>',
+    'heart': '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+    'road': '<path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.5"/>',
+    'glass': '<circle cx="10" cy="10" r="6"/><path d="M14.5 14.5L21 21"/>',
+    'branch': '<path d="M5 20C9 15 12 13 19 4"/><path d="M9 15c-2-1-3-3-3-5M12 12c2 0 4-1 5-3M15 8c-1-2-1-3 0-5"/>',
+    'album': '<rect x="3" y="5" width="14" height="14" rx="1"/><path d="M7 21h14V9"/><path d="M5 15l3.5-3.5L12 15l2-2 3 3"/>',
+    'book': '<path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6v14"/>',
+    'people': '<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c.5-4 3-6 6-6s5.5 2 6 6M14 14c3 0 5.5 2 6 6"/>',
 }
+THEME_ICON = {'A family moment': 'heart', 'A journey': 'road', 'Something discovered': 'glass', 'A family question': 'glass'}
 
 
 def icon(k, size=20):
@@ -112,32 +120,56 @@ def icon(k, size=20):
             f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS.get(k, ICONS["doc"])}</svg>')
 
 
+PAPERS = None
+
+
+def paper(fname):
+    """The Newspapers view's number for a clipping, from papers-data.js."""
+    global PAPERS
+    if PAPERS is None:
+        js = ("global.window={};eval(require('fs').readFileSync(process.argv[1],'utf8'));"
+              "process.stdout.write(JSON.stringify((window.DISCOVERY_PAPERS||[]).map(x=>x.img||'')))")
+        p = os.path.join(ROOT, 'papers-data.js')
+        PAPERS = json.loads(subprocess.run(['node', '-e', js, p], capture_output=True, text=True, check=True).stdout) if os.path.exists(p) else []
+    for i, img in enumerate(PAPERS):
+        if os.path.basename(img) == fname:
+            return f'discoveries.html?view=newspapers&paper={i}'
+    raise SystemExit(f'clipping not in the Newspapers any more: {fname}')
+
+
+def href(h):
+    """Plain links, or "story:<title>" (its Bookshelf page) or "paper:<file>" (its Newspapers page)."""
+    if h.startswith('story:'):
+        return book(h[6:])
+    if h.startswith('paper:'):
+        return paper(h[6:])
+    return h
+
+
 def actions(s, pics):
-    """The spread's own actions: one main button, then small text links."""
-    main = None
+    """The spread's own actions: the question button inside the card, then small text links under it."""
     small = []
-    if s.get('ask'):
-        main = (s['ask']['href'], s['ask']['label'])
     if pics and s.get('look'):
-        small.append((s['look'], s.get('look_label', 'Look closely')))
+        small.append((href(s['look']), s.get('look_label', 'Look closely')))
     if s.get('wheel'):
         small.append((f'wheel.html?person={s["wheel"][1]}', f'Meet {s["wheel"][0]}'))
     if s.get('map'):
         small.append((s['map']['href'], s['map'].get('label', 'Follow the journey')))
     if s.get('story'):
-        small.append((book(s['story']), 'Read the story'))
-    if not main and small:   # no question: the first action becomes the button
-        main = small.pop(0)
-    out = f'<p class="fa-acts"><a class="fa-btn" href="{E(main[0])}">{E(main[1])}</a></p>' if main else ''
-    if small:
-        out += '<ul class="fa-small">' + ''.join(f'<li><a href="{E(h)}">{E(t)}</a></li>' for h, t in small) + '</ul>'
-    return out
+        st = book(s['story'])
+        if st not in [h for h, _ in small]:
+            small.append((st, 'Read the story'))
+    main = (s['ask']['href'], s['ask']['label']) if s.get('ask') else (small.pop(0) if small else None)
+    btn = (f'<p class="fa-acts"><a class="fa-btn" href="{E(main[0])}">{E(main[1])} <span aria-hidden="true">→</span></a></p>'
+           if main else '')
+    links = ('<ul class="fa-links">' + ''.join(f'<li><a href="{E(h)}">{E(t)}</a></li>' for h, t in small) + '</ul>') if small else ''
+    return btn, links
 
 
 def pic_html(p, look, n):
     tilt = ('fa-tl', 'fa-tr', 'fa-t0')[n % 3]
-    img = f'<img src="{E(p["img"])}" alt="{E(p.get("alt", ""))}" decoding="async"{" loading=\"lazy\"" if p.get("lazy") else ""}>'
-    inner = f'<a href="{E(p.get("look") or look or p["img"])}" class="fa-ph">{img}</a>'
+    img = f'<img src="{E(p["img"])}" alt="{E(p.get("alt", ""))}" decoding="async">'
+    inner = f'<a href="{E(href(p.get("look") or look or p["img"]))}" class="fa-ph">{img}</a>'
     hand = f'<figcaption class="fa-hand">{E(p["hand"])}</figcaption>' if p.get('hand') else ''
     return f'<figure class="fa-pf fa-{E(p.get("size", "big"))} {tilt}">{inner}{hand}</figure>'
 
@@ -164,52 +196,52 @@ def spread_html(s, left, pics):
     sid = E(s['id'])
     eyebrow = ' · '.join(E(x) for x in (s['theme'], s.get('year', '')) if x)
     ask = f'<p class="fa-q">{E(s["question"])}</p>' if s.get('question') else ''
+    tag = f'<p class="fa-tag" aria-hidden="true">{E(s["tag"])}</p>' if s.get('tag') else ''
+    btn, links = actions(s, pics)
     kind = 'fa-has-pic' if pics else 'fa-only-rec'
     return (f'<article class="fa-spread {kind}" id="fa-{sid}" data-spread="{sid}"{battr(s)} aria-labelledby="fa-{sid}-h">'
-            f'<div class="fa-left">{left}</div>'
-            f'<div class="fa-right"><p class="fa-eyebrow">{eyebrow}</p><h2 id="fa-{sid}-h">{E(s["title"])}</h2>'
-            f'<p class="fa-text">{E(s["text"])}</p>{ask}{actions(s, pics)}</div></article>')
-
-
-def mini_html(s, pics):
-    if pics:
-        return f'<span class="fa-mini"><img src="{E(thumb_of(pics[0]["img"]))}" alt="" loading="lazy" decoding="async"></span>'
-    return f'<span class="fa-mini fa-mini-rec">{icon(s.get("icon", "doc"), 22)}</span>'
+            f'<div class="fa-left">{left}</div><div class="fa-spine" aria-hidden="true"></div>'
+            f'<div class="fa-right"><div class="fa-card"><p class="fa-eyebrow">{eyebrow}</p><h2 id="fa-{sid}-h">{E(s["title"])}</h2>'
+            f'<p class="fa-text">{E(s["text"])}</p>{ask}{btn}</div>{tag}{links}</div></article>')
 
 
 def album_html():
-    spreads, thumbs, cover_pic = [], [], None
+    spreads, tabs, dots, cover_pic = [], [], [], None
     for s in SITE.get('spreads', []):
         parts = spread_parts(s)
         if not parts:
             continue
         left, pics = parts
+        n = len(spreads)
         spreads.append(spread_html(s, left, pics))
-        thumbs.append(f'<li{battr(s)}><button type="button" class="fa-th" data-to="{E(s["id"])}">{mini_html(s, pics)}'
-                      f'<span class="fa-th-l">{E(s["theme"])}</span></button></li>')
+        ic = s.get('tab_icon') or THEME_ICON.get(s['theme'], 'branch')
+        tabs.append(f'<li{battr(s)}><button type="button" class="fa-th fa-c{n % 5}" data-to="{E(s["id"])}">{icon(ic, 26)}'
+                    f'<span>{E(s["theme"])}</span></button></li>')
+        dots.append(f'<button type="button" class="fa-dot" data-to="{E(s["id"])}"{battr(s)} aria-label="{E(s["theme"])}: {E(s["title"])}"></button>')
         if cover_pic is None and pics:
             cover_pic = pics[0]
     if not spreads:   # an archive with nothing it may show yet opens on the Family Wheel
-        return ('<section class="fa-album fa-none" aria-label="Family album"><div class="fa-book"><article class="fa-spread fa-only-rec" '
-                'aria-labelledby="fa-w-h"><div class="fa-left"><div class="fa-rec fa-rec-w" aria-hidden="true">' + WHEEL_SVG + '</div></div>'
-                '<div class="fa-right"><p class="fa-eyebrow">Start here</p><h2 id="fa-w-h">Meet the family</h2>'
+        return ('<section class="fa-album fa-none" aria-label="Family album"><div class="fa-book"><div class="fa-pages"><article class="fa-spread fa-only-rec" '
+                'aria-labelledby="fa-w-h"><div class="fa-left"><div class="fa-rec fa-rec-w" aria-hidden="true">' + WHEEL_SVG + '</div></div><div class="fa-spine" aria-hidden="true"></div>'
+                '<div class="fa-right"><div class="fa-card"><p class="fa-eyebrow">Start here</p><h2 id="fa-w-h">Meet the family</h2>'
                 f'<p class="fa-text">{E(SITE.get("wheel_line", "Everyone we know of, on one fan chart. Tap a name to open their page."))}</p>'
-                '<p class="fa-acts"><a class="fa-btn" href="wheel.html">Open the Family Wheel</a></p></div></article></div></section>')
+                '<p class="fa-acts"><a class="fa-btn" href="wheel.html">Open the Family Wheel</a></p></div></div></article></div></div></section>')
     cover = ''
     if SITE.get('cover', True):
         cp = (f'<span class="fa-cover-pic"><img src="{E(thumb_of(cover_pic["img"]))}" alt="" decoding="async"></span>'
               if cover_pic else '')
-        cover = (f'<div class="fa-cover" hidden><div class="fa-cover-in">{cp}<p class="fa-cover-k">Family album</p>'
+        cover = (f'<div class="fa-cover" hidden><div class="fa-cover-in">{cp}<p class="fa-cover-k">The living family album</p>'
                  f'<p class="fa-cover-t">{E(SITE["family"])}</p>'
                  '<button type="button" class="fa-open">Open the album</button></div></div>')
-    bar = ('<div class="fa-bar" hidden><button type="button" class="fa-prev" aria-label="Previous page"><span aria-hidden="true">‹</span><span class="fa-w" aria-hidden="true"> Previous</span></button>'
-           '<span class="fa-pos" aria-hidden="true"></span>'
-           '<button type="button" class="fa-next" aria-label="Next page"><span class="fa-w" aria-hidden="true">Next </span><span aria-hidden="true">›</span></button></div>') if len(spreads) > 1 else ''
-    nav = (f'<nav class="fa-thumbs" aria-label="Pages in this album" hidden><ul>{"".join(thumbs)}</ul></nav>'
-           if len(spreads) > 1 else '')
+    many = len(spreads) > 1
+    nav = (f'<nav class="fa-tabs" aria-label="Turn to" hidden><ul>{"".join(tabs)}</ul></nav>' if many else '')
+    bar = ('<div class="fa-bar" hidden><button type="button" class="fa-prev" aria-label="Previous page"><span aria-hidden="true">‹</span></button>'
+           f'<span class="fa-dots">{"".join(dots)}</span>'
+           '<button type="button" class="fa-next" aria-label="Next page"><span aria-hidden="true">›</span></button>'
+           '<span class="fa-flip" aria-hidden="true">Flip through more family moments</span></div>') if many else ''
     return (f'<section class="fa-album" aria-label="Family album" aria-roledescription="album">{cover}'
-            f'<div class="fa-book">{"".join(spreads)}{bar}</div>{nav}'
-            '<p class="fa-live" aria-live="polite"></p></section>' + ALBUM_JS)
+            f'<div class="fa-book"><div class="fa-pages">{"".join(spreads)}</div>{nav}</div>{bar}'
+            '<p class="fa-live" aria-live="polite"></p></section>')
 
 
 WHEEL_SVG = ('<svg viewBox="0 0 300 150"><g transform="translate(150,146)">'
@@ -219,13 +251,13 @@ WHEEL_SVG = ('<svg viewBox="0 0 300 150"><g transform="translate(150,146)">'
              '<path d="M99,-99 A140,140 0 0 1 140,0 L100,0 A100,100 0 0 0 71,-71 Z" fill="#8C5A2B" opacity=".55"/>'
              '<path d="M-56,0 A56,56 0 0 1 56,0 Z" fill="#EAE4D8"/></g></svg>')
 
-# One spread at a time. On a share link branch-share.js hides other branches' spreads and thumbnails; the album pages
+# One spread at a time. On a share link branch-share.js hides other branches' spreads, tabs and dots; the album pages
 # through only the ones the visitor can see. Without JS every spread shows, one under another.
 ALBUM_JS = '''<script id="fa-album-js">(function () {
   var al = document.querySelector('.fa-album'); if (!al || al.classList.contains('fa-none')) return;
   var KEY = 'ff-album:' + location.pathname, SEEN = 'ff-album-cover:' + location.pathname;
-  var all = [].slice.call(al.querySelectorAll('.fa-spread')), bar = al.querySelector('.fa-bar'), nav = al.querySelector('.fa-thumbs');
-  var pos = al.querySelector('.fa-pos'), live = al.querySelector('.fa-live'), cover = al.querySelector('.fa-cover');
+  var all = [].slice.call(al.querySelectorAll('.fa-spread')), bar = al.querySelector('.fa-bar'), nav = al.querySelector('.fa-tabs');
+  var live = al.querySelector('.fa-live'), cover = al.querySelector('.fa-cover');
   var ok = all.filter(function (s) { return getComputedStyle(s).display !== 'none'; });
   if (!ok.length) return;
   al.classList.add('fa-js');
@@ -238,15 +270,14 @@ ALBUM_JS = '''<script id="fa-album-js">(function () {
     at = i;
     all.forEach(function (s) { s.classList.toggle('fa-on', s === ok[at]); s.classList.remove('fa-fwd', 'fa-back'); });
     if (turn) { void ok[at].offsetWidth; ok[at].classList.add(turn); }
-    if (pos) pos.textContent = (at + 1) + ' of ' + ok.length;
     if (bar) { bar.querySelector('.fa-prev').disabled = at === 0; bar.querySelector('.fa-next').disabled = at === ok.length - 1; }
-    if (nav) [].forEach.call(nav.querySelectorAll('.fa-th'), function (b) {
+    [].forEach.call(al.querySelectorAll('.fa-th, .fa-dot'), function (b) {
       if (b.getAttribute('data-to') === ok[at].getAttribute('data-spread')) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
     });
     put(KEY, ok[at].getAttribute('data-spread'), sessionStorage);
     if (how) live.textContent = 'Page ' + (at + 1) + ' of ' + ok.length + ': ' + ok[at].querySelector('h2').textContent;
   }
-  // Every page of the album is as tall as the tallest, so Previous and Next never move (the "fixed" rule).
+  // Every page of the album is as tall as the tallest, so the tabs and Previous / Next never move (the "fixed" rule).
   function even() {
     var wide = innerWidth >= 900, m = 0;
     ok.forEach(function (s) { s.style.minHeight = ''; });
@@ -264,13 +295,11 @@ ALBUM_JS = '''<script id="fa-album-js">(function () {
     bar.querySelector('.fa-next').addEventListener('click', function () { show(at + 1, 1); });
     bar.querySelector('.fa-prev').addEventListener('click', function () { show(at - 1, 1); });
   }
-  if (nav && ok.length > 1) {
-    nav.hidden = false;
-    nav.addEventListener('click', function (e) {
-      var b = e.target.closest('.fa-th'); if (!b) return;
-      ok.forEach(function (s, i) { if (s.getAttribute('data-spread') === b.getAttribute('data-to')) show(i, 1); });
-    });
-  }
+  if (nav && ok.length > 1) nav.hidden = false;
+  al.addEventListener('click', function (e) {
+    var b = e.target.closest('.fa-th, .fa-dot'); if (!b) return;
+    ok.forEach(function (s, i) { if (s.getAttribute('data-spread') === b.getAttribute('data-to')) show(i, 1); });
+  });
   al.querySelector('.fa-book').addEventListener('keydown', function (e) {
     if (e.altKey || e.ctrlKey || e.metaKey || /input|textarea|select/i.test(e.target.tagName)) return;
     if (e.key === 'ArrowRight' && at < ok.length - 1) { show(at + 1, 1); e.preventDefault(); }
@@ -293,11 +322,16 @@ ALBUM_JS = '''<script id="fa-album-js">(function () {
 })();</script>'''
 
 
-def more_html():
-    links = [('wheel.html', 'The people', 'Family Wheel'), ('storymap.html', 'Their journeys', 'Map of moves'),
-             ('storymap.html?view=timeline', 'Through the years', 'Timeline'), ('discoveries.html', 'The collection', 'Finds')]
-    return ('<nav class="fa-more" aria-label="More of the family"><ul>'
-            + ''.join(f'<li><a href="{h}"><b>{a}</b> <span>{b}</span></a></li>' for h, a, b in links) + '</ul></nav>')
+def three_html():
+    """The quiet three-item row under the album."""
+    items = [('wheel.html', 'people', 'Explore the family', 'People, places and generations', ''),
+             ('share.html', 'book', 'Share a memory', 'Add your photos and stories',
+              ' <a class="fa-3x" href="add-date.html">or add a date</a>'),
+             ('mysteries.html', 'glass', 'Help solve a mystery', 'Name faces and fill in the gaps', '')]
+    lis = ''.join(f'<li><span class="fa-3i">{icon(ic, 34)}</span><span><a href="{h}">{t} <span aria-hidden="true">→</span></a>'
+                  f'<small>{d}{x}</small></span></li>' for h, ic, t, d, x in items)
+    return (f'<nav class="fa-three" aria-label="More ways in"><ul>{lis}</ul>'
+            f'<p class="fa-review">{E(SITE["review_line"])}</p></nav>')
 
 
 def recent_html():
@@ -306,7 +340,7 @@ def recent_html():
         thumb = (f'<span class="fa-nthumb"><img src="{E(thumb_of(it["img"]))}" alt="" decoding="async" loading="lazy"></span>'
                  if cleared(it) else f'<span class="fa-nthumb fa-ico">{icon(it.get("icon", "doc"))}</span>')
         sub = ' · '.join(x for x in (E(it.get('date', '')), E(it.get('sub', ''))) if x)
-        items.append(f'<li{battr(it)}><a href="{E(it["href"])}">{thumb}<span class="fa-nt"><b>{E(it["title"])}</b>'
+        items.append(f'<li{battr(it)}><a href="{E(href(it["href"]))}">{thumb}<span class="fa-nt"><b>{E(it["title"])}</b>'
                      f'<small>{sub}</small></span></a></li>')
     if not items:
         return ''
@@ -314,177 +348,193 @@ def recent_html():
             f'<ul class="fa-new-list">{"".join(items)}</ul></section>')
 
 
-def add_html(btns):
-    return (f'<p id="add-row" class="fa-add"><span>Have something to add?</span> <span class="add-btns">{btns}</span> '
-            f'<small>{E(SITE["review_line"])}</small></p>')
-
-
 def foot_html():
     links = ['<a href="share-branches.html">Share just some branches</a>']
     if SITE.get('cover', True):
         links.append('<a href="#" class="fa-view-cover" hidden>View album cover</a>')
-    if SITE.get('extras_link'):
+    if SITE.get('extras_link'):   # off since 14 Dec (Halley: pricing lives in the footer and the account page)
         links.append(f'<a href="{E(SITE["extras_link"])}">Get extras for your Wheel</a>')
     return f'<p class="fa-foot">{" ".join(links)}</p>'
 
 
-CSS = r'''<style id="home-album-14dec-css">
-/* Home as a Living Family Album (Council + Halley, 14 Dec 2026). One design for every archive; only the data differs. */
-@font-face { font-family: "Caveat"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/caveat-latin-ext-600-normal.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-@font-face { font-family: "Caveat"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/caveat-latin-600-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+FONT_FACES = ''.join(
+    f'@font-face {{ font-family: "{fam}"; font-style: normal; font-weight: {w}; font-display: swap; src: url("fonts/{f}-{sub}-{w}-normal.woff2") format("woff2"); unicode-range: {rng}; }}\n'
+    for fam, f, w in (('Caveat', 'caveat', 600), ('Courier Prime', 'courier-prime', 400))
+    for sub, rng in (('latin-ext', 'U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF'),
+                     ('latin', 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD')))
+
+CSS = '<style id="home-album-14dec-css">\n/* Home as the Living Family Album (Council + Halley, 14 Dec 2026). One design for every archive; only the data differs.\n   Palette: warm cream, burgundy, ochre, olive and orange (matches the 70s-warm Four Frogs brand direction). */\n' + FONT_FACES + r'''
+.fa { --fa-cream: #f1e7cf; --fa-paper: #fbf4e4; --fa-burg: #6e2438; --fa-burg2: #8a3148; --fa-ochre: #e3a73a; --fa-olive: #a9b96a; --fa-red: #a8412b; --fa-orange: #d8772f; --fa-ink: #2f2228; --fa-mut: #5e4f55; }
+.wrap.fa { max-width: 1180px; }
 .fa main { max-width: 1180px; margin: 0 auto; }
-.fa .fa-top { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 10px; padding: 10px 0 8px; }
-.fa .fa-top h1 { font-family: "Playfair Display", Georgia, serif; font-size: clamp(1.15rem, 2.2vw, 1.4rem); line-height: 1.25; margin: 0; }
-.fa .fa-kicker { font: 600 12px/1.4 Inter, system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--muted, #5b5463); }
-.fa .fa-top .lede, .fa .fa-top .orient { flex-basis: 100%; margin: 2px 0 0; max-width: none; text-align: left; font-size: .9rem; line-height: 1.45; }
-.fa .fa-h { font-family: "Playfair Display", Georgia, serif; font-size: 1.15rem; margin: 0 0 8px; }
-.fa-album { position: relative; margin: 0 0 12px; }
-/* The book: a cloth cover edge, two paper pages and a soft spine. */
-.fa-book { position: relative; background: #4a2b38; border-radius: 12px; padding: 12px; box-shadow: 0 12px 30px rgba(42, 30, 36, .28), inset 0 0 0 1px rgba(255, 255, 255, .06); }
-.fa-spread { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); min-height: 400px; border-radius: 4px; overflow: hidden; background: #f6efe0; color: #2a2230; }
+.fa .fa-top { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 12px; text-align: center; padding: 8px 0 8px; }
+.fa .fa-top h1 { font-family: "Playfair Display", Georgia, serif; font-size: clamp(1.25rem, 2.4vw, 1.6rem); line-height: 1.2; margin: 0; color: var(--fa-burg); }
+.fa .fa-kicker { display: inline; font: 600 12px/1.4 Inter, system-ui, sans-serif; letter-spacing: .18em; text-transform: uppercase; color: var(--fa-mut); margin-bottom: 2px; }
+.fa .fa-top .lede, .fa .fa-top .orient { flex-basis: 100%; margin: 4px auto 0; max-width: 72ch; font-size: .9rem; line-height: 1.45; }
+.fa .fa-h { font-family: "Playfair Display", Georgia, serif; font-size: 1.15rem; margin: 0 0 8px; color: var(--fa-burg); }
+.fa-album { position: relative; margin: 0 0 10px; }
+/* The book: a burgundy leather cover, cream pages, a ring spine, coloured tabs on the right edge. */
+.fa-book { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; background: linear-gradient(160deg, #7a2a40, #5c1d2f); border-radius: 14px; padding: 12px 0 12px 12px;
+  box-shadow: 0 14px 32px rgba(60, 24, 34, .32), inset 0 0 0 2px rgba(255, 255, 255, .05); }
+.fa-pages { min-width: 0; }
+.fa-spread { display: grid; grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1fr); min-height: 400px; border-radius: 6px; overflow: hidden; background: var(--fa-cream); color: var(--fa-ink);
+  box-shadow: 3px 0 0 #efe2c4, 6px 0 0 #e6d6b3; }
 .fa-spread + .fa-spread { margin-top: 12px; }
 .fa-js .fa-spread { display: none; margin-top: 0; }
 .fa-js .fa-spread.fa-on { display: grid; }
-.fa-left { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; align-items: flex-start; gap: 14px 18px; padding: 20px 30px 20px 20px; min-width: 0;
-  background: linear-gradient(90deg, #f3ead7 0, #f6efe0 86%, #ece2cb 96%, #d3c4a5 100%); }
-.fa-right { display: flex; flex-direction: column; justify-content: center; padding: 24px 32px 24px 36px; min-width: 0;
-  background: linear-gradient(90deg, #d3c4a5 0, #ece2cb 3%, #f6efe0 12%, #f3ead7 100%); }
-/* Photographs with photo corners, a slight tilt and a handwritten caption. */
+.fa-left { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; align-items: flex-start; gap: 12px 16px; padding: 18px 20px; min-width: 0;
+  background: linear-gradient(90deg, #f1e5ca 0, var(--fa-cream) 30%, var(--fa-cream) 88%, #e3d2ad 100%); }
+.fa-spine { background: linear-gradient(90deg, #e3d2ad, #cdb98f 45%, #e3d2ad);
+  background-image: radial-gradient(ellipse 11px 4px at 50% 50%, #f3d98f 0 35%, #b0863a 45%, #6e5221 62%, transparent 66%), linear-gradient(90deg, #e3d2ad, #c9b48a 50%, #e3d2ad);
+  background-size: 30px 20px, 100% 100%; background-repeat: repeat-y, no-repeat; }
+.fa-right { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 18px 26px 16px 20px; min-width: 0;
+  background: linear-gradient(90deg, #e3d2ad 0, var(--fa-cream) 10%, var(--fa-cream) 80%, #f1e5ca 100%); }
+/* Photographs with black photo corners, a slight tilt and a handwritten caption. */
 .fa-pf { margin: 0; max-width: 100%; display: flex; flex-direction: column; align-items: center; }
-.fa-ph { position: relative; display: block; background: #fffdf8; padding: 7px; box-shadow: 0 2px 6px rgba(0, 0, 0, .22); }
+.fa-ph { position: relative; display: block; background: #fffdf6; padding: 8px; box-shadow: 0 3px 8px rgba(40, 20, 20, .25); }
 .fa-ph img { display: block; max-width: 100%; height: auto; }
 .fa-ph::before { content: ""; position: absolute; inset: -3px; pointer-events: none;
-  background: linear-gradient(135deg, #3b2b2b 50%, transparent 50%) top left / 20px 20px no-repeat,
-              linear-gradient(225deg, #3b2b2b 50%, transparent 50%) top right / 20px 20px no-repeat,
-              linear-gradient(45deg, #3b2b2b 50%, transparent 50%) bottom left / 20px 20px no-repeat,
-              linear-gradient(315deg, #3b2b2b 50%, transparent 50%) bottom right / 20px 20px no-repeat; opacity: .85; }
-.fa-ph:focus-visible { outline: 3px solid #3a1f3d; outline-offset: 4px; }
+  background: linear-gradient(135deg, #2c2424 50%, transparent 50%) top left / 22px 22px no-repeat,
+              linear-gradient(225deg, #2c2424 50%, transparent 50%) top right / 22px 22px no-repeat,
+              linear-gradient(45deg, #2c2424 50%, transparent 50%) bottom left / 22px 22px no-repeat,
+              linear-gradient(315deg, #2c2424 50%, transparent 50%) bottom right / 22px 22px no-repeat; opacity: .88; }
+.fa-ph:focus-visible { outline: 3px solid var(--fa-burg); outline-offset: 4px; }
 .fa-big { flex: 1 1 100%; }
-.fa-big .fa-ph img { max-height: min(330px, 40vh); }
+.fa-big .fa-ph img { max-height: min(300px, 36vh); }
 .fa-mid { flex: 0 1 46%; }
 .fa-mid .fa-ph img { max-height: 210px; }
 .fa-pf.fa-small { flex: 0 1 38%; }
 .fa-pf.fa-small .fa-ph img { max-height: 150px; }
 .fa-tl .fa-ph { transform: rotate(-1.2deg); } .fa-tr .fa-ph { transform: rotate(1deg); }
-.fa-hand { font-family: "Caveat", "Segoe Print", "Bradley Hand", cursive; font-weight: 600; font-size: 1.4rem; line-height: 1.15; color: #3b2f45; margin: 8px 4px 0; text-align: center; }
-/* A typed record card, for spreads with no picture and alongside a document. */
-.fa-rec { flex: 1 1 100%; max-width: 440px; background: #fffdf8; border: 1px solid #dccfb3; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); padding: 14px 18px 12px; transform: rotate(.4deg); }
+.fa-hand { font-family: "Caveat", "Segoe Print", "Bradley Hand", cursive; font-weight: 600; font-size: 1.45rem; line-height: 1.15; color: #3b2a30; margin: 8px 4px 0; text-align: center; }
+/* A typed record card: for spreads with no picture, and beside a document. */
+.fa-rec { flex: 1 1 100%; max-width: 440px; background: var(--fa-paper); border: 1px solid #dccba6; box-shadow: 0 2px 5px rgba(40, 20, 20, .14); padding: 14px 18px 12px; transform: rotate(.4deg); }
 .fa-only-rec .fa-rec { transform: rotate(-.6deg); padding: 20px 24px 16px; }
-.fa-rec-t { font: 700 1.05rem/1.3 "Playfair Display", Georgia, serif; margin: 0 0 6px; }
+.fa-rec-t { font: 700 1.05rem/1.3 "Playfair Display", Georgia, serif; margin: 0 0 6px; color: var(--fa-burg); }
 .fa-rec dl { margin: 0; }
-.fa-rec dl div { display: grid; grid-template-columns: minmax(6.5em, 38%) minmax(0, 1fr); gap: 10px; padding: 5px 0; border-bottom: 1px dashed #d9cdb4; }
-.fa-rec dt { color: #5b5463; font-size: .9rem; }
-.fa-rec dd { margin: 0; font-family: "Playfair Display", Georgia, serif; font-size: 1.05rem; overflow-wrap: anywhere; }
-.fa-rec-s { margin: 8px 0 0; font-size: .85rem; color: #5b5463; }
+.fa-rec dl div { display: grid; grid-template-columns: minmax(6.5em, 36%) minmax(0, 1fr); gap: 10px; padding: 5px 0; border-bottom: 1px dashed #d6c39c; }
+.fa-rec dt { color: var(--fa-mut); font-size: .9rem; }
+.fa-rec dd { margin: 0; font-family: "Courier Prime", "Courier New", monospace; font-size: 1.02rem; overflow-wrap: anywhere; }
+.fa-rec-s { margin: 8px 0 0; font-size: .85rem; color: var(--fa-mut); }
 .fa-rec-w { text-align: center; } .fa-rec-w svg { width: 100%; max-width: 340px; height: auto; }
-.fa-eyebrow { font: 600 12px/1.4 Inter, system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #5b5463; margin: 0 0 6px; }
-.fa-right h2 { font-family: "Playfair Display", Georgia, serif; font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.1; margin: 0 0 10px; outline: none; }
-.fa-text { margin: 0 0 10px; font-size: 1.05rem; line-height: 1.55; }
+/* The story: a typed card taped to the page. */
+.fa-card { position: relative; background: var(--fa-paper); border: 1px solid #e0cfab; box-shadow: 0 3px 10px rgba(40, 20, 20, .14); padding: 22px 24px 20px; max-width: 34rem; width: 100%; }
+.fa-card::before { content: ""; position: absolute; top: -11px; left: 22px; width: 74px; height: 22px; background: rgba(226, 210, 170, .78); transform: rotate(-4deg); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+.fa-eyebrow { font: 600 12px/1.4 Inter, system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--fa-mut); margin: 0 0 4px; }
+.fa-card h2 { font-family: "Caveat", "Segoe Print", cursive; font-weight: 600; font-size: clamp(2rem, 3vw, 2.5rem); line-height: 1.02; color: var(--fa-burg); margin: 0 0 8px; padding-bottom: 8px; border-bottom: 1.5px solid #c9b48a; outline: none; }
+.fa-text { margin: 0 0 12px; font-family: "Courier Prime", "Courier New", monospace; font-size: 1.02rem; line-height: 1.5; }
 .fa-q { margin: 0 0 10px; font-weight: 600; }
-.fa-acts { margin: 4px 0 4px; }
-.fa .fa-btn { display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; border-radius: 999px; background: #3a1f3d; color: #fff; font-weight: 600; text-decoration: none; }
-.fa .fa-btn:hover { background: #52304f; }
-.fa ul.fa-small { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; column-gap: 18px; }
-.fa ul.fa-small a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: #2a2230; text-underline-offset: 4px; }
-.fa :is(.fa-btn, ul.fa-small a, .fa-more a, .fa-bar button, .fa-th, .fa-open, .fa-foot a, .fa-new-list a):focus-visible { outline: 3px solid #3a1f3d; outline-offset: 2px; }
-/* Page controls inside the book, under the pages. */
-.fa-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 2px 0; }
+.fa-acts { margin: 4px 0 0; }
+.fa .fa-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 10px; background: var(--fa-red); color: #fff; font: 600 1.05rem/1.2 "Playfair Display", Georgia, serif; text-decoration: none; box-shadow: 0 2px 0 #7d3021; }
+.fa .fa-btn:hover { background: #8e3826; }
+.fa-tag { margin: -14px 8px 0 auto; position: relative; font-family: "Caveat", cursive; font-weight: 600; font-size: 1.35rem; color: #3b2a30; background: var(--fa-paper); padding: 4px 14px; border: 1px solid #e0cfab; box-shadow: 0 2px 4px rgba(40, 20, 20, .12); transform: rotate(-5deg); }
+.fa ul.fa-links { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; column-gap: 18px; }
+.fa ul.fa-links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--fa-ink); text-underline-offset: 4px; }
+.fa :is(.fa-btn, ul.fa-links a, .fa-bar button, .fa-th, .fa-open, .fa-foot a, .fa-new-list a, .fa-three a):focus-visible { outline: 3px solid var(--fa-burg); outline-offset: 2px; }
+/* Coloured tabs on the right edge: each turns to its spread. */
+.fa-tabs { padding: 6px 0; }
+.fa-tabs[hidden] { display: none; }
+.fa-tabs ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; height: 100%; }
+.fa-tabs li { flex: 1 1 0; display: flex; }
+.fa-th { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 112px; min-height: 58px; padding: 6px 10px 6px 14px; margin-left: -4px;
+  border: 0; border-radius: 0 14px 14px 0; cursor: pointer; font: 700 .95rem/1.15 "Playfair Display", Georgia, serif; text-align: center; box-shadow: 2px 2px 4px rgba(0, 0, 0, .2); transition: transform .15s; }
+.fa-th.fa-c0 { background: var(--fa-ochre); color: #3a2410; } .fa-th.fa-c1 { background: var(--fa-olive); color: #23260b; }
+.fa-th.fa-c2 { background: var(--fa-red); color: #fff; } .fa-th.fa-c3 { background: var(--fa-orange); color: #2e1608; } .fa-th.fa-c4 { background: #c9a27a; color: #2e1a0c; }
+.fa-th[aria-current="true"] { transform: translateX(6px); box-shadow: 4px 3px 6px rgba(0, 0, 0, .3), inset 4px 0 0 rgba(255, 255, 255, .55); }
+/* Under the book: round Previous / Next, a dot for each spread, and a handwritten nudge. */
+.fa-bar { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 12px 0 2px; }
 .fa-bar[hidden] { display: none; }
-.fa-bar button { min-height: 46px; min-width: 120px; padding: 0 18px; border-radius: 999px; border: 1.5px solid #f6efe0; background: transparent; color: #fff; font: 600 15px/1 Inter, system-ui, sans-serif; cursor: pointer; }
-.fa-bar .fa-next { background: #f6efe0; color: #3a1f3d; }
-.fa-bar button:disabled { opacity: .45; cursor: default; }
-.fa-bar :focus-visible { outline-color: #fff !important; }
-.fa-bar button, .fa-pos { white-space: nowrap; }
-.fa-pos { color: #f6efe0; font: italic 500 1.05rem/1 "Playfair Display", Georgia, serif; }
-/* Thumbnails of the spreads. */
-.fa-thumbs { margin: 10px 0 0; }
-.fa-thumbs[hidden] { display: none; }
-.fa-thumbs ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-.fa-th { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 96px; padding: 6px 8px 4px; border: 2px solid transparent; border-radius: 10px; background: none; cursor: pointer; color: #2a2230; font: 600 13px/1.2 Inter, system-ui, sans-serif; }
-.fa-th[aria-current="true"] { border-color: #3a1f3d; background: #f3ead7; }
-.fa-mini { width: 84px; height: 54px; border-radius: 4px; overflow: hidden; background: #f3ead7; border: 1px solid #d9cdb4; display: flex; align-items: center; justify-content: center; color: #3a1f3d; }
-.fa-mini img { width: 100%; height: 100%; object-fit: cover; }
+.fa-bar button.fa-prev, .fa-bar button.fa-next { width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid #b79c6a; background: #f1e4c4; color: var(--fa-burg); font: 700 26px/1 Georgia, serif; cursor: pointer; box-shadow: 0 2px 3px rgba(0, 0, 0, .12); }
+.fa-bar button:disabled { opacity: .4; cursor: default; }
+.fa-dots { display: inline-flex; gap: 0; }
+.fa-dot { width: 28px; height: 44px; border: 0; background: none; cursor: pointer; position: relative; }
+.fa-dot::after { content: ""; position: absolute; left: 50%; top: 50%; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: #d6c49c; }
+.fa-dot[aria-current="true"]::after { background: var(--fa-burg); }
+.fa-dot:focus-visible { outline: 3px solid var(--fa-burg); outline-offset: -6px; border-radius: 8px; }
+.fa-flip { font-family: "Caveat", cursive; font-weight: 600; font-size: 1.3rem; color: var(--fa-mut); margin-left: 8px; }
 .fa-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
 /* The cover: first visit, or View album cover. */
-.fa-cover { background: #4a2b38; border-radius: 12px; min-height: 430px; padding: 28px; display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 30px rgba(42, 30, 36, .28);
-  background-image: repeating-linear-gradient(45deg, rgba(255, 255, 255, .025) 0 2px, transparent 2px 5px); }
+.fa-cover { background: linear-gradient(160deg, #7a2a40, #5c1d2f); border-radius: 14px; min-height: 424px; padding: 28px; display: flex; align-items: center; justify-content: center; box-shadow: 0 14px 32px rgba(60, 24, 34, .32);
+  background-image: repeating-linear-gradient(45deg, rgba(255, 255, 255, .025) 0 2px, transparent 2px 5px), linear-gradient(160deg, #7a2a40, #5c1d2f); }
 .fa-cover[hidden] { display: none; }
-.fa-covered .fa-book, .fa-covered .fa-thumbs { display: none; }
-.fa-cover-in { text-align: center; border: 2px solid rgba(232, 210, 160, .55); border-radius: 8px; padding: 26px 34px; max-width: 560px; }
-.fa-cover-pic { display: inline-block; background: #fffdf8; padding: 6px; transform: rotate(-1.5deg); margin-bottom: 14px; }
+.fa-covered .fa-book, .fa-covered .fa-bar { display: none; }
+.fa-cover-in { text-align: center; border: 2px solid rgba(217, 164, 65, .6); border-radius: 8px; padding: 26px 34px; max-width: 580px; }
+.fa-cover-pic { display: inline-block; background: #fffdf6; padding: 6px; transform: rotate(-1.5deg); margin-bottom: 14px; }
 .fa-cover-pic img { display: block; width: 180px; height: 120px; object-fit: cover; }
-.fa-cover-k { margin: 0; font: 600 12px/1.4 Inter, system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #e8d2a0; }
-.fa-cover-t { margin: 6px 0 18px; font: 700 clamp(1.5rem, 3.4vw, 2.3rem)/1.15 "Playfair Display", Georgia, serif; color: #f3dfb0; text-shadow: 0 1px 0 rgba(0, 0, 0, .45), 0 -1px 0 rgba(255, 255, 255, .12); }
-.fa-open { min-height: 48px; padding: 0 24px; border-radius: 999px; border: 0; background: #f6efe0; color: #3a1f3d; font: 700 16px/1 Inter, system-ui, sans-serif; cursor: pointer; }
+.fa-cover-k { margin: 0; font: 600 12px/1.4 Inter, system-ui, sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #ecc97a; }
+.fa-cover-t { margin: 6px 0 18px; font: 700 clamp(1.5rem, 3.4vw, 2.3rem)/1.15 "Playfair Display", Georgia, serif; color: #f2d58f; text-shadow: 0 1px 0 rgba(0, 0, 0, .45), 0 -1px 0 rgba(255, 255, 255, .12); }
+.fa-open { min-height: 48px; padding: 0 24px; border-radius: 10px; border: 0; background: var(--fa-ochre); color: #2e1a0c; font: 700 16px/1 Inter, system-ui, sans-serif; cursor: pointer; }
 /* Page-turn effect: only for those who have not asked for less motion. */
 @media (prefers-reduced-motion: no-preference) {
   html:not(.ff-calm) .fa-spread.fa-fwd { animation: fa-fwd .32s ease-out; transform-origin: left center; }
   html:not(.ff-calm) .fa-spread.fa-back { animation: fa-back .32s ease-out; transform-origin: right center; }
+  html:not(.ff-calm) .fa-th { transition: transform .15s; }
 }
 @keyframes fa-fwd { from { opacity: .35; transform: perspective(1400px) rotateY(-7deg); } to { opacity: 1; transform: none; } }
 @keyframes fa-back { from { opacity: .35; transform: perspective(1400px) rotateY(7deg); } to { opacity: 1; transform: none; } }
-html.ff-calm .fa-ph, html.ff-calm .fa-rec { transform: none; }
-/* Below the album: quiet ways on, recently found, add, the bottom row. */
-.fa-more { margin: 4px 0 14px; }
-.fa-more ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 22px; }
-.fa-more a { display: inline-flex; align-items: baseline; gap: 6px; min-height: 44px; align-items: center; color: inherit; text-decoration: none; }
-.fa-more b { font-family: "Playfair Display", Georgia, serif; font-size: 1.05rem; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-.fa-more span { font-size: .85rem; color: var(--muted, #5b5463); }
+html.ff-calm .fa-ph, html.ff-calm .fa-rec, html.ff-calm .fa-th { transform: none; transition: none; }
+/* Below the album: the quiet three-item row, On this day, Recently found, the bottom row. */
+.fa-three { margin: 14px 0 12px; border-top: 1px solid #e2d3b2; border-bottom: 1px solid #e2d3b2; padding: 10px 0 6px; }
+.fa-three ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fa-three li { display: flex; gap: 12px; align-items: center; padding: 6px 16px; }
+.fa-three li + li { border-left: 1px solid #e2d3b2; }
+.fa-3i { flex: none; color: var(--fa-burg); }
+.fa-three a { display: inline-flex; align-items: center; min-height: 36px; font: 700 1.1rem/1.2 "Playfair Display", Georgia, serif; color: var(--fa-burg); text-decoration: none; }
+.fa-three a:hover { text-decoration: underline; }
+.fa-three small { display: block; font-size: .875rem; color: var(--fa-mut); }
+.fa-three small a.fa-3x { font: 600 .875rem/1.2 Inter, system-ui, sans-serif; color: inherit; text-decoration: underline; text-underline-offset: 3px; min-height: 24px; }
+.fa-review { margin: 4px 0 0; text-align: center; font-size: .85rem; color: var(--fa-mut); }
 .fa #otd { margin: 0 0 12px; max-width: none; padding: 6px 12px; }
 .fa #otd .lines .ln:not(:first-child) { display: none !important; }
 .fa-new { margin: 0 0 12px; }
 .fa .fa-new-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.fa .fa-new-list a { display: flex; gap: 10px; align-items: center; min-height: 56px; padding: 6px 10px 6px 6px; border: 1px solid var(--hair, #e5dfd3); border-radius: 10px; background: var(--paper, #fff); color: inherit; text-decoration: none; }
-.fa .fa-nthumb { flex: none; width: 48px; height: 48px; border-radius: 6px; overflow: hidden; background: #efe9de; display: flex; align-items: center; justify-content: center; color: #3a1f3d; }
+.fa .fa-new-list a { display: flex; gap: 10px; align-items: center; min-height: 56px; padding: 6px 10px 6px 6px; border: 1px solid #e2d3b2; border-radius: 10px; background: var(--fa-paper); color: inherit; text-decoration: none; }
+.fa .fa-nthumb { flex: none; width: 48px; height: 48px; border-radius: 6px; overflow: hidden; background: #efe3c6; display: flex; align-items: center; justify-content: center; color: var(--fa-burg); }
 .fa .fa-nthumb img { width: 100%; height: 100%; object-fit: cover; }
 .fa .fa-nt { display: flex; flex-direction: column; min-width: 0; }
 .fa .fa-nt b { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-.fa .fa-nt small { color: var(--muted, #5b5463); font-size: .85rem; }
-.fa #add-row.fa-add { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; margin: 0 0 6px; padding: 0; border: 0; background: none; font-size: .95rem; }
-.fa #add-row.fa-add > span:first-child { font-weight: 600; }
-.fa #add-row .add-btns { display: inline-flex; flex-wrap: wrap; gap: 8px; }
-.fa #add-row.fa-add small { flex-basis: 100%; text-align: center; color: var(--muted, #5b5463); font-size: .85rem; }
-.fa #add-row .add-btn { min-height: 44px; padding: 0 12px; white-space: nowrap; }
-.fa .fa-foot { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 20px; margin: 4px 0 20px; font-size: .9rem; color: var(--muted, #5b5463); }
+.fa .fa-nt small { color: var(--fa-mut); font-size: .85rem; }
+.fa .fa-foot { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 20px; margin: 4px 0 20px; font-size: .9rem; color: var(--fa-mut); }
 .fa .fa-foot a { color: inherit; display: inline-flex; min-height: 44px; align-items: center; }
 .fa .fa-foot a[hidden] { display: none; }
 html body:has(.fa-album) .fam-phone { display: none !important; } /* the header's Exploring bar already chooses the family */
 @media (max-width: 899px) {
-  .fa .fa-top { padding: 8px 0 6px; text-align: left; justify-content: flex-start; }
+  .fa .fa-top { display: block; padding: 8px 0 6px; text-align: left; }
+  .fa .fa-kicker { display: block; }
   .fa .fa-top h1 { font-size: 1.05rem; }
-  .fa-book { display: flex; flex-direction: column; padding: 8px; border-radius: 10px; }
+  .fa .fa-top .lede, .fa .fa-top .orient { margin-left: 0; }
+  .fa-book { display: block; padding: 8px; border-radius: 10px; }
+  .fa-tabs { display: none !important; }
+  .fa-album { display: flex; flex-direction: column; }
   .fa-bar { order: -1; padding: 0 0 8px; }
-  .fa-spread { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-  .fa-left, .fa-right { background: #f6efe0; }
-  .fa-only-rec .fa-left { order: 2; padding: 0 14px 16px; } /* a typed record: the story and its buttons first */
+  .fa-flip { display: none; }
+  .fa-spread { grid-template-columns: minmax(0, 1fr); min-height: 0; box-shadow: none; }
+  .fa-spine { display: none; }
+  .fa-left, .fa-right { background: var(--fa-cream); }
   .fa-left { padding: 16px 14px 6px; gap: 10px 12px; }
-  .fa-right { padding: 8px 18px 16px; }
+  .fa-right { padding: 10px 12px 14px; }
+  .fa-only-rec .fa-left { order: 2; padding: 0 14px 16px; } /* a typed record: the story and its button first */
+  .fa-card { padding: 18px 16px 16px; }
   .fa-big .fa-ph img { max-height: 34vh; }
   .fa-mid .fa-ph img { max-height: 22vh; } .fa-pf.fa-small .fa-ph img { max-height: 18vh; }
-  .fa-hand { font-size: 1.25rem; }
-  .fa-right h2 { font-size: 1.6rem; }
+  .fa-hand { font-size: 1.3rem; }
   .fa-text { font-size: 1rem; }
-  .fa-bar button { min-width: 0; flex: 0 1 auto; padding: 0 16px; }
-  .fa-thumbs { display: none; }
-  .fa .fa-new-list { grid-template-columns: minmax(0, 1fr); }
+  .fa-three ul, .fa .fa-new-list { grid-template-columns: minmax(0, 1fr); }
+  .fa-three li + li { border-left: 0; border-top: 1px solid #e2d3b2; }
   .fa-cover { min-height: 340px; padding: 18px; }
   .fa-cover-in { padding: 20px 16px; }
 }
 @media (max-width: 480px) {
   .fa-left { padding: 12px 10px 4px; }
-  .fa-right { padding: 6px 14px 14px; }
   .fa-rec, .fa-only-rec .fa-rec { padding: 12px 14px 10px; }
   .fa-rec dl div { grid-template-columns: minmax(5.5em, 34%) minmax(0, 1fr); gap: 8px; }
   .fa-pf.fa-mid, .fa-pf.fa-small { flex-basis: 100%; }
-  .fa-bar button { padding: 0 12px; }
+  .fa .fa-btn { padding: 0 14px; }
+  .fa-bar { gap: 6px; }
 }
-@media (max-width: 420px) {
-  .fa-bar .fa-w { display: none; }
-  .fa-bar button { min-width: 56px; font-size: 24px; padding: 0 14px; }
-  .fa-more ul { gap: 0 14px; }
-}
-@media (prefers-reduced-motion: reduce) { .fa-ph, .fa-rec { transform: none !important; } }
+@media (prefers-reduced-motion: reduce) { .fa-ph, .fa-rec, .fa-tag { transform: none !important; } }
 </style>'''
+
 
 SHARE_PAGE_MAIN = '''<main class="fd-share" id="main">
   <style id="share-branches-css">
@@ -512,18 +562,13 @@ def build_index(page):
     else:
         raise SystemExit('no FRONT-DOOR-14DEC or HOME-ALBUM-14DEC block in index.html: run on the front-door Home')
     otd = re.search(r'<section id="otd".*?</section>', keep, re.S).group(0)
-    btns = re.search(r'<div class="add-btns">(.*?)</div>', keep, re.S) or re.search(r'<span class="add-btns">(.*?)</span> <small>', keep, re.S)
-    btns = re.sub(r'(>)\s*Share (?:a photo(?: or memory)?|something)</a>', r'\1Share a photo</a>', btns.group(1).strip())
     intro = ''.join(re.findall(r'<p class="(?:lede|orient)">.*?</p>', keep, re.S)) if SITE.get('keep_intro') else ''
     foot_note = re.search(r'<footer>.*?</footer>', keep, re.S)
     body = (f'{START}\n<div class="wrap fa">\n  <main>\n'
-            f'<header class="top fa-top"><span class="fa-kicker">{E(SITE.get("kicker", "Our family album"))}</span>'
+            f'<header class="top fa-top"><span class="fa-kicker">{E(SITE.get("kicker", "The living family album"))}</span>'
             f'<h1>{E(SITE["family"])}</h1>{intro}</header>\n'
-            f'{album_html()}\n{more_html()}\n{otd}\n{recent_html()}\n{add_html(btns)}\n{foot_html()}\n  </main>\n'
-            + (foot_note.group(0) + '\n' if foot_note else '') + f'</div>\n{CSS}\n{END}\n')
-    # the album script needs the foot row, so it runs once the page is parsed
-    body = body.replace(ALBUM_JS, '')
-    body = body.replace(f'{CSS}\n{END}', f'{CSS}\n{ALBUM_JS}\n{END}')
+            f'{album_html()}\n{three_html()}\n{otd}\n{recent_html()}\n{foot_html()}\n  </main>\n'
+            + (foot_note.group(0) + '\n' if foot_note else '') + f'</div>\n{CSS}\n{ALBUM_JS}\n{END}\n')
     out = page[:a] + body + page[b:]
     out = re.sub(r'<script src="discoveries-home\.js"></script>\s*<script>\s*/\* Fun fact of the day:.*?</script>\n', '', out, flags=re.S)
     out = out.replace("  document.getElementById('otd').hidden = false;\n})();",
@@ -538,7 +583,8 @@ def build_share(share_src):
     return head + SHARE_PAGE_MAIN + '</body>\n</html>\n'
 
 
-FONTS = ('caveat-latin-600-normal.woff2', 'caveat-latin-ext-600-normal.woff2', 'CAVEAT-LICENSE.txt')
+FONTS = ('caveat-latin-600-normal.woff2', 'caveat-latin-ext-600-normal.woff2', 'CAVEAT-LICENSE.txt',
+         'courier-prime-latin-400-normal.woff2', 'courier-prime-latin-ext-400-normal.woff2', 'COURIER-PRIME-LICENSE.txt')
 
 
 def main():
