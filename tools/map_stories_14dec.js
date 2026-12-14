@@ -46,6 +46,8 @@ if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
 const DATA = '/* Curated Big journeys: written by tools/map_stories_14dec.js from tools/map_stories.json. Do not edit by hand. */\n' +
   '(function () { var S = ' + JSON.stringify(layers) + ';\n' +
   '  var D = window.FF_MAP_LAYERS = window.FF_MAP_LAYERS || { layers: [] };\n' +
+  '  /* A branch share (branch-share.js, e.g. ?share=hiam,berg) keeps only the stories that have one of the shared branches. */\n' +
+  '  var F = window.FFShare; if (F && F.on && F.keys) S = S.filter(function (l) { return Object.keys(l.groups).some(function (g) { return F.keys.indexOf(g) >= 0; }); });\n' +
   '  D.layers = S.concat(D.layers.filter(function (l) { return !/^story-/.test(l.id); })); })();\n';
 const dataPath = path.join(ROOT, 'map-stories-data.js');
 const smPath = path.join(ROOT, 'storymap.html'), sm = fs.readFileSync(smPath, 'utf8');
