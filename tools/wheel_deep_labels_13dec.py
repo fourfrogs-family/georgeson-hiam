@@ -117,6 +117,12 @@ HELPER = r"""    // DEEPLBL-13DEC (Halley, 13 Dec 2026): at every Depth, every n
       out.push(first);
       return [...new Set(out.map((x) => x.trim()).filter(Boolean))];
     }
+    // Every name reads left to right, or bottom to top where it stands nearly upright: a name never runs downhill
+    // steeper than 60 degrees, and never tips more than 30 degrees past upright (Halley, 14 Dec 12:33 am UTC: "Some
+    // names are still showing upside down"). a = the wedge's middle, in radians clockwise from the top of the screen.
+    function ffDeg(a) { let x = ((a * 180 / Math.PI) % 360 + 360) % 360; return x > 180 ? x - 360 : x; }
+    function ffArcFlip(a) { const x = ffDeg(a); return !(x > -120 && x <= 60); }     // text along the ring: run it the other way
+    function ffRadialIn(a) { const x = ffDeg(a); return !(x > -30 && x <= 150); }    // text across the ring: run it inwards
     function ffDeepName(labelG, d, p, rMid, textColor, hasDot) {
       const choices = ffNameChoices(p), px = ffDeepPx();
       if (!choices.length) return;
@@ -140,13 +146,13 @@ HELPER = r"""    // DEEPLBL-13DEC (Halley, 13 Dec 2026): at every Depth, every n
       probe.remove();
       if (!pick) { g.remove(); return; }
       if (useAlong) {
-        const upright = !(norm > 90 && norm < 270);
+        const upright = !ffArcFlip(d.midAngle);
         const r = rMid, from = upright ? a0 : a1, to = upright ? a1 : a0, id = 'ffdeep-' + d.ahn;
         g.append('path').attr('id', id).attr('fill', 'none').attr('stroke', 'none')
           .attr('d', `M ${r * Math.sin(from)} ${-r * Math.cos(from)} A ${r} ${r} 0 ${(a1 - a0) > Math.PI ? 1 : 0} ${upright ? 1 : 0} ${r * Math.sin(to)} ${-r * Math.cos(to)}`);
         t(g.append('text')).append('textPath').attr('href', '#' + id).attr('startOffset', '50%').attr('text-anchor', 'middle').text(pick);
       } else {
-        const rText = rMid - (hasDot ? 4.5 : 0), left = norm > 180 && norm < 360;
+        const rText = rMid - (hasDot ? 4.5 : 0), left = ffRadialIn(d.midAngle);
         const rot = (d.midAngle * 180 / Math.PI) - 90 + (left ? 180 : 0);
         g.attr('transform', `translate(${rText * Math.sin(d.midAngle)}, ${-rText * Math.cos(d.midAngle)}) rotate(${rot})`);
         t(g.append('text')).attr('text-anchor', 'middle').text(pick);
@@ -176,7 +182,19 @@ def main():
         if t.count(TANG_OLD) != 1:
             sys.exit('wheel_deep_labels_13dec: the inner-ring name fit was not found once in wheel.html')
         t = t.replace(TANG_OLD, TANG_NEW, 1)
-    for old, new in (('const useTangential = d.gen <= 3 || (d.gen === 4 && shownGen() === 5);', 'const useTangential = d.gen <= 3 || (!ffOneSizeNames && d.gen === 4 && shownGen() === 5);   // DEEPLBL-13DEC: ring 4 like every outer ring'), ("          while (measure() > room && fitPx > 7.8) {\n            fitPx -= 0.3;\n            nameText.attr('font-size', `${fitPx}px`);\n          }", "          while (!ffOneSizeNames && measure() > room && fitPx > 7.8) {   // DEEPLBL-13DEC: one size per ring\n            fitPx -= 0.3;\n            nameText.attr('font-size', `${fitPx}px`);\n          }")):
+    for old, new in ((
+            "      const upright = !(norm > 90 && norm < 270);\n      const lines = [];",
+            "      const upright = !ffArcFlip(d.midAngle);   // DEEPLBL-13DEC: never downhill\n      const lines = [];"),
+            ("        while (m() > room && s.length > 2) { s = s.slice(0, -1); tp.text(s.trim() + '\\u2026'); }",
+             "        if (m() > room) tp.text('');   // DEEPLBL-13DEC: never half a name"),
+            (
+            "          const upright = !(norm > 90 && norm < 270);       // bottom half reads the other way round",
+            "          const upright = !ffArcFlip(d.midAngle);       // DEEPLBL-13DEC: never downhill"),
+            ("          const hasDot = getImages(p).length > 0;",
+             "          const hasDot = false;   // DEEPLBL-13DEC: no records dot on the wedge (Halley, 14 Dec)"),
+            ("          if (getImages(p).length > 0) {\n            const dotR = d.outerR - 4.5;",
+             "          if (false && getImages(p).length > 0) {   // DEEPLBL-13DEC: the dot sat on names; colour by Records shows it\n            const dotR = d.outerR - 4.5;"),
+            ('const useTangential = d.gen <= 3 || (d.gen === 4 && shownGen() === 5);', 'const useTangential = d.gen <= 3 || (!ffOneSizeNames && d.gen === 4 && shownGen() === 5);   // DEEPLBL-13DEC: ring 4 like every outer ring'), ("          while (measure() > room && fitPx > 7.8) {\n            fitPx -= 0.3;\n            nameText.attr('font-size', `${fitPx}px`);\n          }", "          while (!ffOneSizeNames && measure() > room && fitPx > 7.8) {   // DEEPLBL-13DEC: one size per ring\n            fitPx -= 0.3;\n            nameText.attr('font-size', `${fitPx}px`);\n          }")):
         if new not in t:
             if t.count(old) != 1:
                 sys.exit('wheel_deep_labels_13dec: a ring-4 or inner-ring line was not found once in wheel.html')
