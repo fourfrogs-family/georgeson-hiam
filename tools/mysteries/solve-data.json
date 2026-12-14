@@ -661,7 +661,7 @@
     },
     {
      "b": "1910 census, Bartlett Township",
-     "t": "Says he came in 1886."
+     "t": "Says he came in 1886. On the same page, Anna Maria's line still says 1893."
     },
     {
      "b": "1930 census, Bartlett Township",
@@ -714,104 +714,38 @@
    }
   },
   {
-   "id": "carl-anna-marriage-year",
-   "short": "When Carl and Anna Maria married",
-   "b": "berg",
-   "q": "Did Carl Justin Berg and Anna Maria Aronson marry in 1893–94 or in 1895?",
-   "tree": "Probable",
-   "sure": "Two records disagree",
-   "records": [
-    {
-     "b": "1900 census, Bartlett Township",
-     "t": "Says they had been married 5 years, which points to 1895."
-    },
-    {
-     "b": "1910 census, Bartlett Township",
-     "t": "Says they had been married 15 years, which also points to 1895."
-    },
-    {
-     "b": "1930 census, Bartlett Township",
-     "t": "Asks each one's age at first marriage: 26 for Carl and 20 for Anna Maria. Their birthdays put that in 1893 or 1894."
-    }
-   ],
-   "suggests": "We show about 1895, from the 1900 and 1910 censuses. Both came from Holmedal in 1893, so an earlier wedding is possible.",
-   "missing": "Their marriage record.",
-   "where": [
-    "Ramsey County, North Dakota, marriage records.",
-    "The Lutheran church they belonged to near Doyon."
-   ],
-   "clue": {
-    "legend": "Which census points to the earlier wedding?",
-    "opts": [
-     {
-      "k": "y",
-      "t": "The 1930 census"
-     },
-     {
-      "k": "n",
-      "t": "The 1910 census"
-     },
-     {
-      "k": "u",
-      "t": "Not sure yet"
-     }
-    ],
-    "say": {
-     "y": "Right. Their ages at marriage in 1930 point to 1893 or 1894. The 1900 and 1910 censuses point to 1895.",
-     "n": "Look again: 15 years married in 1910 points to 1895. The 1930 ages point earlier.",
-     "u": "The 1900 and 1910 censuses point to 1895. The 1930 ages point to 1893 or 1894."
-    }
-   },
-   "links": [
-    {
-     "href": "wheel.html?person=P024",
-     "t": "Carl Justin Berg on the Family Wheel"
-    },
-    {
-     "href": "wheel.html?person=P025",
-     "t": "Anna Maria"
-    }
-   ],
-   "help": {
-    "ask": "Does the family know Carl and Anna Maria's wedding date?",
-    "fields": [
-     {
-      "k": "date",
-      "label": "The date as the family remembers it"
-     }
-    ],
-    "need": "A marriage record"
-   }
-  },
-  {
    "id": "kirsten-children",
    "short": "How many children Kirsten had",
    "b": "georgeson",
-   "q": "Did Kirsten Georgeson have ten children or eleven?",
+   "q": "How many children did Kirsten Georgeson have?",
    "tree": "Probable",
    "sure": "Two records disagree",
    "records": [
     {
+     "b": "1900 census, Town of Waupaca",
+     "t": "Says she was the mother of ten living children. The number born is hard to read: 11 or 12."
+    },
+    {
      "b": "1910 census, Waupaca",
-     "t": "Says she had 11 children, and all 11 were living."
+     "t": "Says 11 children born and 11 living. The numbers are written on Lars's line."
     },
     {
      "b": "Her daughter Anna's obituary, 1930",
-     "t": "Pasadena Star-News, 11 September 1930. Names Anna's mother and nine brothers and sisters: ten children living in 1930."
+     "t": "Pasadena Star-News, 11 September 1930. Names Anna's mother and the same nine brothers and sisters: ten children."
     },
     {
      "b": "Her 94th birthday, 1950",
      "t": "Pasadena Star-News, 17 June 1950, says she and her husband had 10 children."
     }
    ],
-   "suggests": "We count eleven, from the 1910 census. If one child died between 1910 and 1930, the papers would only name ten.",
-   "missing": "The name of an eleventh child, and a death or burial record for that child.",
+   "suggests": "We count ten who grew up and probably eleven born. The 1900 census already says ten were living, and the same ten are named in 1930, so one child probably died young before 1900. The 1910 figure of eleven living looks like a slip. The 1950 story's ten matches the ten who grew up.",
+   "missing": "The name of the child who died young.",
    "where": [
     "Lakeside Cemetery, Waupaca, where Lars and Kirsten are buried.",
-    "Waupaca County death records, 1910 to 1930."
+    "Waupaca County death records, 1874 to 1900."
    ],
    "clue": {
-    "legend": "Which record gives eleven children?",
+    "legend": "Which record says eleven children were living?",
     "opts": [
      {
       "k": "y",
@@ -827,9 +761,9 @@
      }
     ],
     "say": {
-     "y": "Right. The census says 11, all living in 1910. The 1950 story says 10.",
+     "y": "Right. The 1910 census says 11 living, but the 1900 census already says ten. The 1950 story says 10.",
      "n": "Look again: the birthday story says 10. The 1910 census says 11.",
-     "u": "The 1910 census says 11 children. The 1950 birthday story says 10."
+     "u": "The 1910 census says 11 living. The 1900 census and the 1950 story say ten."
     }
    },
    "links": [
@@ -850,7 +784,7 @@
       "label": "The children you know of"
      }
     ],
-    "need": "An eleventh name, or a record"
+    "need": "The name of a child who died young"
    }
   },
   {
