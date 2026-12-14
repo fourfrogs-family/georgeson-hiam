@@ -280,6 +280,7 @@ ALBUM_JS = '''<script id="fa-album-js">(function () {
   // Every page of the album is as tall as the tallest, so the tabs and Previous / Next never move (the "fixed" rule).
   function even() {
     var wide = innerWidth >= 900, m = 0;
+    if (al.classList.contains('fa-covered')) return;   // measured once the cover is opened
     ok.forEach(function (s) { s.style.minHeight = ''; });
     if (!wide) return;
     ok.forEach(function (s) { var on = s.classList.contains('fa-on'); s.classList.add('fa-on'); m = Math.max(m, s.offsetHeight); if (!on) s.classList.remove('fa-on'); });
@@ -289,6 +290,7 @@ ALBUM_JS = '''<script id="fa-album-js">(function () {
   ok.forEach(function (s, i) { if (s.getAttribute('data-spread') === saved) start = i; });
   show(start); even();
   addEventListener('load', even); addEventListener('resize', even);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(even);
   [].forEach.call(al.querySelectorAll('.fa-spread img'), function (im) { if (!im.complete) im.addEventListener('load', even); });
   if (bar && ok.length > 1) {
     bar.hidden = false;
@@ -300,7 +302,7 @@ ALBUM_JS = '''<script id="fa-album-js">(function () {
     var b = e.target.closest('.fa-th, .fa-dot'); if (!b) return;
     ok.forEach(function (s, i) { if (s.getAttribute('data-spread') === b.getAttribute('data-to')) show(i, 1); });
   });
-  al.querySelector('.fa-book').addEventListener('keydown', function (e) {
+  al.addEventListener('keydown', function (e) {
     if (e.altKey || e.ctrlKey || e.metaKey || /input|textarea|select/i.test(e.target.tagName)) return;
     if (e.key === 'ArrowRight' && at < ok.length - 1) { show(at + 1, 1); e.preventDefault(); }
     if (e.key === 'ArrowLeft' && at > 0) { show(at - 1, 1); e.preventDefault(); }
@@ -312,7 +314,7 @@ ALBUM_JS = '''<script id="fa-album-js">(function () {
   }
   if (cover) {
     cover.querySelector('.fa-open').addEventListener('click', function () {
-      put(SEEN, '1', localStorage); openCover(false);
+      put(SEEN, '1', localStorage); openCover(false); even();
       var h = ok[at].querySelector('h2'); h.tabIndex = -1; h.focus();
     });
     if (!get(SEEN, localStorage) && !saved) openCover(true);
