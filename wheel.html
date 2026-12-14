@@ -3216,8 +3216,10 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       if (!b || !nav || !nav.nextElementSibling) return;
       if (b.previousElementSibling !== nav.nextElementSibling) nav.nextElementSibling.after(b);
       b.classList.remove('ff-more-row');
-      const fl = document.getElementById('ff-lines');
-      if (fl && b.getBoundingClientRect().top > (document.querySelector('#wh-bar .lens-pick') || nav).getBoundingClientRect().top + 4) { fl.appendChild(b); b.classList.add('ff-more-row'); }
+      const fl = document.getElementById('ff-lines'), kr = document.getElementById('wh-lens-row');
+      if (b.getBoundingClientRect().top <= (document.querySelector('#wh-bar .lens-pick') || nav).getBoundingClientRect().top + 4) return;
+      if (fl && fl.offsetParent) { fl.appendChild(b); b.classList.add('ff-more-row'); }   // end of the Family lines row
+      else if (kr && kr.offsetParent) { kr.prepend(b); kr.scrollLeft = 0; b.classList.add('ff-more-row'); }   // no Family lines row (Family Home navigation): first in the key row
     }
     window.addEventListener('resize', () => ffMoreFit());
     function lensKey() {

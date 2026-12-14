@@ -42,6 +42,7 @@ CSS = f"""/* SLIM-14DEC (Halley, 14 Dec 2026: "slim what can be slimmed while st
 /* the "X more in older generations" button sits after the Depth arrows; the navigator itself keeps its size */
 {S} .lens-pick .a11y-more.ff-more-nav {{ margin-left: 8px !important; }}
 {S} #ff-lines > .a11y-more.ff-more-row {{ flex: none !important; margin-left: 8px !important; }}
+{S} #wh-lens-row > .a11y-more.ff-more-row {{ flex: none !important; margin-right: 4px !important; }}
 {S} #ff-lines:has(> .ff-more-row) > #fl-chips {{ flex: 1 1 0 !important; min-width: 0 !important; }}
 {S} .a11y-more {{ min-height: 44px !important; }}
 /* the Timeline */
@@ -128,8 +129,10 @@ WHEEL = [
      "      if (!b || !nav || !nav.nextElementSibling) return;\n"
      "      if (b.previousElementSibling !== nav.nextElementSibling) nav.nextElementSibling.after(b);\n"
      "      b.classList.remove('ff-more-row');\n"
-     "      const fl = document.getElementById('ff-lines');\n"
-     "      if (fl && b.getBoundingClientRect().top > (document.querySelector('#wh-bar .lens-pick') || nav).getBoundingClientRect().top + 4) { fl.appendChild(b); b.classList.add('ff-more-row'); }\n"
+     "      const fl = document.getElementById('ff-lines'), kr = document.getElementById('wh-lens-row');\n"
+     "      if (b.getBoundingClientRect().top <= (document.querySelector('#wh-bar .lens-pick') || nav).getBoundingClientRect().top + 4) return;\n"
+     "      if (fl && fl.offsetParent) { fl.appendChild(b); b.classList.add('ff-more-row'); }   // end of the Family lines row\n"
+     "      else if (kr && kr.offsetParent) { kr.prepend(b); kr.scrollLeft = 0; b.classList.add('ff-more-row'); }   // no Family lines row (Family Home navigation): first in the key row\n"
      "    }\n"
      "    window.addEventListener('resize', () => ffMoreFit());\n"
      "    function lensKey() {\n"),

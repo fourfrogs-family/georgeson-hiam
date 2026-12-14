@@ -567,6 +567,7 @@ html body:not(#ff-x):not(#ff-y) #wh-bar #wh-row2 { margin-top: 4px !important; p
 /* the "X more in older generations" button sits after the Depth arrows; the navigator itself keeps its size */
 html body:not(#ff-x):not(#ff-y) .lens-pick .a11y-more.ff-more-nav { margin-left: 8px !important; }
 html body:not(#ff-x):not(#ff-y) #ff-lines > .a11y-more.ff-more-row { flex: none !important; margin-left: 8px !important; }
+html body:not(#ff-x):not(#ff-y) #wh-lens-row > .a11y-more.ff-more-row { flex: none !important; margin-right: 4px !important; }
 html body:not(#ff-x):not(#ff-y) #ff-lines:has(> .ff-more-row) > #fl-chips { flex: 1 1 0 !important; min-width: 0 !important; }
 html body:not(#ff-x):not(#ff-y) .a11y-more { min-height: 44px !important; }
 /* the Timeline */
