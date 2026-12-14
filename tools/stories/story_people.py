@@ -149,7 +149,7 @@ def patch_page(s):
     else:
         assert s.count(JS_ANCHOR) == 1, 'openBook not found once'
         s = s.replace(JS_ANCHOR, JS + JS_ANCHOR)
-    if NEW_BODY not in s:
+    if NEW_BODY not in s and "'<p>' + spText(x) + '</p>' + spWho(x) + spBack(x)" not in s:   # story_sources.py may have changed the place line since
         assert s.count(OLD_BODY) == 1, 'story body line not found once'
         s = s.replace(OLD_BODY, NEW_BODY)
     return s
