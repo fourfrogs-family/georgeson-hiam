@@ -129,7 +129,7 @@ JS = r'''  /* <!-- PAPERS-FRONT-14DEC --> Newspapers opens on a whole paper (Hal
     var all = ppListAll(), L = paperList(), per = ppPer(), pages = Math.max(1, Math.ceil(L.length / per));
     papers.pg = Math.min(Math.max(0, papers.pg), pages - 1);
     var ys = all.map(function (z) { return z.y; }).filter(Boolean).sort(function (a, b) { return a - b; });
-    document.getElementById('pp-span').textContent = ys.length ? ys[0] + (ys[ys.length - 1] !== ys[0] ? ' to ' + ys[ys.length - 1] : '') : '';
+    document.getElementById('pp-span').textContent = ys.length ? ys[0] + (ys[ys.length - 1] !== ys[0] ? ' to ' + ys[ys.length - 1] : '') : '\u00a0';   // never empty, so the masthead keeps its height (06 L-np-a)
     document.getElementById('pp-fn').textContent = 'Page ' + (papers.pg + 1) + ' of ' + pages;
     document.getElementById('pp-fprev').disabled = papers.pg <= 0; document.getElementById('pp-fnext').disabled = papers.pg >= pages - 1;
     var cells = [];
@@ -141,7 +141,8 @@ JS = r'''  /* <!-- PAPERS-FRONT-14DEC --> Newspapers opens on a whole paper (Hal
         '<span class="pp-h">' + esc(x.head) + '</span><span class="pp-m">' + bs.filter(function (b) { return BRNAME[b]; }).slice(0, 1).map(function (b) { return '<span class="dot" style="background:' + col(b) + '"></span>'; }).join('') + esc([when, paper].filter(Boolean).join(' · ')) + '</span></button>');
     }
     document.getElementById('pp-grid').innerHTML = cells.join('');
-    document.getElementById('pp-empty').hidden = L.length > 0;
+    var em = document.getElementById('pp-empty'); em.hidden = L.length > 0;
+    em.textContent = all.length ? 'No clippings here yet. Try All sections or All years.' : 'No clippings for this family yet.';   // 06 L-np-b
   }
   function ppYears() {
     var sel = document.getElementById('pp-yrs'), seen = {};
