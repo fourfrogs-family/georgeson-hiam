@@ -1,0 +1,54 @@
+{
+  "_note": "Curated Big journeys for the Map of moves (Council map review pass 4, 14 Dec 2026). Built from existing evidence only: journeys are copied by id from map-layers-data.js, new legs come from the Wheel's records. Run: node tools/map_stories_14dec.js",
+  "stories": [
+    {
+      "id": "story-denmark-waupaca", "title": "Denmark to Waupaca", "sub": "Three crossings, one Wisconsin home · 1863 to 1873", "href": "across.html",
+      "groups": { "georgeson": ["Georgeson", "#3B5B8C"] },
+      "copy": ["GEO-M01", "GEO-M04", "GEO-M06"]
+    },
+    {
+      "id": "story-dakota-and-back", "title": "To Dakota and back", "sub": "Tore and Birgit Lee · 1870s to 1892", "href": "scandinavia.html",
+      "groups": { "hiam": ["Hiam", "#2E5E4E"] },
+      "copy": ["mv-m22", "mv-m23"]
+    },
+    {
+      "id": "story-kate-california", "title": "Kate's California years", "sub": "Waupaca to Pasadena · 1930s to 1950", "href": "wheel.html?person=P141",
+      "groups": { "georgeson": ["Georgeson", "#3B5B8C"] },
+      "legs": [
+        { "id": "story-kate-1", "group": "georgeson", "title": "Kirsten (Kate) Georgson", "when": "between 1930 and 1940", "y0": 1930, "y1": 1940,
+          "from": "Waupaca, Wisconsin", "to": "Pasadena, California",
+          "text": "Widowed, Kate left Waupaca for Pasadena with her daughters Minnie, Etta and Cassie, and settled next door to her daughter Victoria's family.",
+          "facts": [["From the records", "The 1930 census finds Kate with Minnie, Etta and Cassie in Waupaca. The 1940 census finds them at 93 N. Roosevelt Avenue, Pasadena. She was still there for her 90th birthday in June 1946 and in the 1950 census."],
+                    ["Afterwards", "She was buried in Lakeside Cemetery, Waupaca, in 1950."]],
+          "people": [["Kirsten \"Kate\" Rasmussen", "P141"]],
+          "pts": [[44.358, -89.086], [34.148, -118.144]], "guess": [true], "theory": false }
+      ]
+    },
+    {
+      "id": "story-doyon", "title": "Two families meet in Doyon", "sub": "Berg and Aronson, Zbytovsky and Jung · 1875 to 1937", "href": "across.html",
+      "groups": { "berg": ["Berg and Aronson", "#8C5A2B"], "zbytovsky": ["Zbytovsky and Jung", "#7A3E5C"] },
+      "copy": ["BERG-M01", "M31", "M32", "M34", "ZBYT-M01"],
+      "patch": {
+        "M31": { "facts+": [["Year", "The 1900 and 1930 censuses say he came in 1893; the 1910 census says 1886."]] },
+        "M32": { "text": "Anna Maria Aronson also came from Holmedal in 1893. She married Carl Berg in Bartlett Township, near Doyon, about 1895." },
+        "M34": { "group": "zbytovsky" },
+        "ZBYT-M01": { "group": "zbytovsky" }
+      },
+      "legs": [
+        { "id": "story-doyon-frank", "group": "zbytovsky", "title": "Frank Zbytovsky", "when": "between 1900 and 1912", "y0": 1900, "y1": 1912,
+          "from": "Mission Creek Township, Minnesota", "to": "Doyon, North Dakota",
+          "text": "Joseph and Antonia's grandson Frank grew up in Pine County, Minnesota, and was in Ramsey County, North Dakota, by the time he married Minnie Jung there in August 1912.",
+          "facts": [["From the records", "The 1900 census finds him in his father John's household at Mission Creek. He married Minnie Jung in Ramsey County on 26 August 1912, and the 1920 census finds them near Doyon."]],
+          "people": [["Frank Anton Zbytovsky", "P026"]],
+          "pts": [[46.05, -92.9], [48.053, -98.537]], "guess": [true], "theory": false },
+        { "id": "story-doyon-minnie", "group": "zbytovsky", "title": "Minnie Jung", "when": "between 1900 and 1912", "y0": 1900, "y1": 1912,
+          "from": "Belle River Township, Minnesota", "to": "Doyon, North Dakota",
+          "text": "Johann and Maria Jung's granddaughter Minnie left her parents' farm near Osakis and married Frank Zbytovsky in Ramsey County in 1912. Their daughter Emily, born near Doyon in 1919, married Elmo Berg, Carl and Anna Maria's son, in 1937.",
+          "facts": [["From the records", "The 1900 census finds her in Julius and Maria Jung's household in Belle River Township. The 1920, 1930 and 1940 censuses find the Zbytovskys on their Bartlett Township farm."],
+                    ["What it shows", "The two families' paths met at one place. It does not mean they travelled together."]],
+          "people": [["Wilhelmina \"Minnie\" Jung", "P027"], ["Emily Rosella Zbytovsky", "P015"], ["Elmo Melford Berg", "P014"]],
+          "pts": [[45.9, -95.2], [48.053, -98.537]], "guess": [true], "theory": false }
+      ]
+    }
+  ]
+}
