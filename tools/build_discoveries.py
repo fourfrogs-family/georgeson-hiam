@@ -475,6 +475,7 @@ STORY_TOPICS = {
         "Eleven children, all living",
         "Twelve at Belle River",
         "Eleven children, nine living",
+        "The potato race",
     ],
     'Goodbyes': [
         "Ninety-eight winters at Høyum",
@@ -502,6 +503,7 @@ STORY_TOPICS = {
         "The obituary that tied it together",
         "First prize for cut flowers",
         "The liveliest corpse",
+        "The balloon that came back",
     ],
 }
 TOPIC_OF = {t: k for k, v in STORY_TOPICS.items() for t in v}
@@ -564,6 +566,8 @@ STORY_FACTS = {
     'First prize for cut flowers': (7, 'months after Isaac died, Margaret Hoisington took first prize for her cut flowers at the 1888 county fair.', '', False),
     'The liveliest corpse': (1, 'month after the papers reported him dead, Nelson Neal walked into Custer on business: "the liveliest corpse we ever saw."', '', False),
     'Two sisters, two brothers': (4, 'grandparents in common: the children of two Dailey sisters who very likely married two Georgeson brothers would be double first cousins.', '', False),
+    'The potato race': (6, "points each for Amelia Wunder and Sarah Stroh, tied for the top score among Ransom County's one-room schools at the 1925 field day.", '', False),
+    'The balloon that came back': (3, 'of the last eleven cosmic-ray research balloons sent up in summer 1952 had come back. Clifford Hiam of Lisbon found one of them.', '', False),
 }
 
 

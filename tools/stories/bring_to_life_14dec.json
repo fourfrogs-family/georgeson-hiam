@@ -1,0 +1,17 @@
+{
+ "note": "Operation Bring Our Ancestors to Life, Part B (14 Dec 2026). Story cards from evidence already on the Images tab. Text ships only after a Research Desk verdict (project file research-org/bring-to-life-14dec/part-b-desk-verdicts.md). Edit here and rerun tools/stories/bring_to_life_14dec.py, then tools/build_discoveries.py.",
+ "stories": [
+  {"year": 1925, "title": "The potato race", "place": "Ransom County, North Dakota", "b": "hiam", "lk": "WunderGroup",
+   "ll": [46.507, -97.711], "pid": "", "who": ["P134", "P023"], "wheel": ["P023", "P013"],
+   "topic": "Children",
+   "desc": "In May 1925 the rural schools of Ransom County, North Dakota, held their field day, and the Fargo Forum printed the results. In the events for girls thirteen and over, Amelia Wunder of Tuller No. 2 won the potato race and came third in the baseball throw. She was very likely the daughter Henry and Marie Wunder had in 1911, two years after they came from the Volga, and she was a few days short of fourteen. Medals went to the highest scorer in each division. The paper had to report three ties, and one of them was in the one-room schools: Amelia Wunder and Sarah Stroh of Elliott No. 2, six points each.",
+   "fact": [6, "points each for Amelia Wunder and Sarah Stroh, tied for the top score among Ransom County's one-room schools at the 1925 field day.", "", false],
+   "source": [["The Fargo Forum, 20 May 1925, p. 10: the Ransom County rural school field day results.", ""]]},
+  {"year": 1952, "title": "The balloon that came back", "place": "Lisbon, North Dakota", "b": "hiam", "lk": "Hiam",
+   "ll": [46.442, -97.681], "pid": "LISBON_ND", "who": ["P012"], "wheel": ["P012"],
+   "topic": "In the records",
+   "desc": "In the summer of 1952 scientists were sending balloons high over North Dakota to study cosmic rays, and they were not getting many back. Each one carried instruments, and anyone who returned them untouched would get $10. Of the last eleven sent up, only three had come back. An Associated Press story from Bismarck listed the three, and the first, a balloon released on 21 August, was found by Clifford Hiam of Lisbon. Where he found it, and whether the $10 ever reached him, the paper doesn't say.",
+   "fact": [3, "of the last eleven cosmic-ray research balloons sent up in summer 1952 had come back. Clifford Hiam of Lisbon found one of them.", "", false],
+   "source": [["Grand Forks Herald, 5 September 1952, p. 3 (Associated Press, Bismarck).", ""]]}
+ ]
+}
