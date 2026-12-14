@@ -1,7 +1,7 @@
 {
  "_about": "Historic migration maps (Halley 13 Dec 2026 06:45Z picked all six offered). Moves copied from the master sheet's Migrations tab (Move ID = sheet row; coordinates, years and Map_Status from the sheet; Hold-Exclude rows left out). dashed = Map_Status Include-Dashed. line = what visitors read: short, plain, reads on its own. pids = people on the Wheel (checked: died, not private).",
  "keySolid": "A move shown by records",
- "keyDashed": "A move not yet proven by records",
+ "keyDashed": "A likely move",
  "fine": "Each line joins the place a family left to the place they went; it shows the move, not the road they took. Press play to see every move in turn.",
  "landing": "How the family moved, on four maps: Across the ocean, To the Volga, New England to the prairie, and Norway and Sweden to the prairie. And Graveyards: where they rest.",
  "maps": [
@@ -58,7 +58,165 @@
      "dashed": true,
      "line": "Jost and Anna Erdmann and their four children, from the district of Darmstadt, sailed from Lübeck and landed at Oranienbaum, near St. Petersburg, on 22 July 1766. In 1767 they were household 1 in the colony of Grimm. Their son Johann Daniel, 11, is probably our Daniel Erdmann."
     }
-   ]
+   ],
+   "typical": {
+    "_about": "The usual way the 1764-1767 colonists went (Research Desk, 13 Dec 2026; source https://norkarussia.info/journey-1766-1767.html). Each family's own road is not recorded, so the whole line stays dotted and the card says 'Usually'. The river leg is the plain dot until there is a checked drawing of a Volga river boat (none in the vehicle set).",
+    "via": [
+     {
+      "mode": "mark",
+      "to": [
+       53.87,
+       10.69
+      ],
+      "name": "Lübeck"
+     },
+     {
+      "mode": "sail",
+      "pts": [
+       [
+        54.05,
+        10.95
+       ],
+       [
+        54.45,
+        11.45
+       ],
+       [
+        54.65,
+        12.6
+       ],
+       [
+        55.0,
+        14.2
+       ],
+       [
+        55.6,
+        17.0
+       ],
+       [
+        57.0,
+        19.4
+       ],
+       [
+        58.7,
+        21.0
+       ],
+       [
+        59.55,
+        23.4
+       ],
+       [
+        59.85,
+        26.3
+       ],
+       [
+        60.0,
+        28.4
+       ],
+       [
+        59.99,
+        29.6
+       ],
+       [
+        59.92,
+        29.77
+       ]
+      ],
+      "name": "Oranienbaum"
+     },
+     {
+      "mode": "mark",
+      "pts": [
+       [
+        59.94,
+        30.31
+       ],
+       [
+        59.95,
+        31.03
+       ],
+       [
+        60.11,
+        32.31
+       ],
+       [
+        59.45,
+        32.02
+       ],
+       [
+        58.52,
+        31.27
+       ],
+       [
+        58.42,
+        31.6
+       ],
+       [
+        58.39,
+        33.92
+       ],
+       [
+        57.59,
+        34.56
+       ],
+       [
+        57.04,
+        34.96
+       ],
+       [
+        56.86,
+        35.9
+       ],
+       [
+        57.53,
+        38.33
+       ],
+       [
+        57.63,
+        39.87
+       ],
+       [
+        57.77,
+        40.93
+       ],
+       [
+        56.33,
+        44.0
+       ],
+       [
+        55.79,
+        49.12
+       ],
+       [
+        54.3,
+        48.4
+       ],
+       [
+        53.2,
+        50.15
+       ],
+       [
+        53.15,
+        48.47
+       ],
+       [
+        52.05,
+        47.39
+       ],
+       [
+        51.53,
+        46.03
+       ]
+      ],
+      "name": "Saratov"
+     },
+     {
+      "mode": "mark",
+      "name": "the colony"
+     }
+    ],
+    "how": "Usually: overland to Lübeck, by ship to Oranienbaum, then by river boat on the Neva, the canals and the Volga to Saratov, and the last miles overland. Their own route is not recorded."
+   }
   },
   {
    "slug": "new-england",

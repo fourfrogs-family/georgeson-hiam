@@ -258,6 +258,174 @@
      "t": "Liv (Elizabeth)"
     }
    ]
+  },
+  {
+   "id": "photo-89k98dgixm",
+   "auto": "photo",
+   "short": "Who is in this photo: \"Gr Gma's 90th\": Kirsten's 90th birthday",
+   "b": "georgeson",
+   "q": "Who else is in this photo?",
+   "tree": "A photo",
+   "status": "Open question",
+   "photo": {
+    "src": "img-89k98dgixm.jpg",
+    "alt": "\"Gr Gma's 90th\": Kirsten's 90th birthday"
+   },
+   "records": [
+    {
+     "b": "\"Gr Gma's 90th\": Kirsten's 90th birthday",
+     "t": "Kirsten Georgson, wearing a corsage, celebrates her 90th birthday in Pasadena with five of her daughters, 73 years after she sailed from Denmark at 16. Her daughters are not named."
+    },
+    {
+     "b": "Filed with",
+     "t": "Kirsten \"Kate\" Rasmussen (1856–1950)."
+    }
+   ],
+   "suggests": "The people in it are probably family or close friends of Kirsten. That is only a guess until someone knows a face.",
+   "missing": "Names for the people who are not named.",
+   "where": [
+    "Relatives who have a copy of this photo, or who remember it.",
+    "The back of the original print, if anyone has it. Names and dates were often written there."
+   ],
+   "links": [
+    {
+     "href": "wheel.html?person=P141",
+     "t": "Kirsten \"Kate\" Rasmussen on the family tree"
+    },
+    {
+     "href": "share.html?kind=memory&person=P141",
+     "t": "Know who is in it? Share a memory"
+    }
+   ]
+  },
+  {
+   "id": "photo-b5uuexs9tm",
+   "auto": "photo",
+   "short": "Who is in this photo: Family group photo; the older seated couple looks like Jan and Marie in the portraits (identities not confirmed)",
+   "b": "rosenow",
+   "q": "Who else is in this photo?",
+   "tree": "A photo",
+   "status": "Open question",
+   "photo": {
+    "src": "img-b5uuexs9tm.jpg",
+    "alt": "Family group photo; the older seated couple looks like Jan and Marie in the portraits (identities not confirmed)"
+   },
+   "records": [
+    {
+     "b": "Family group photo; the older seated couple looks like Jan and Marie in the portraits (identities not confirmed)",
+     "t": "A Rayman family gathering. The older seated couple looks like Jan and Marie in the portraits; the others are not yet identified."
+    },
+    {
+     "b": "Filed with",
+     "t": "Jan Antonín Raimann (b.1846), Marie Bolehovská (b.1846)."
+    }
+   ],
+   "suggests": "The people in it are probably family or close friends of Jan and Marie. That is only a guess until someone knows a face.",
+   "missing": "Names for the people who are not named.",
+   "where": [
+    "Relatives who have a copy of this photo, or who remember it.",
+    "The back of the original print, if anyone has it. Names and dates were often written there."
+   ],
+   "links": [
+    {
+     "href": "wheel.html?person=P034",
+     "t": "Jan Antonín Raimann on the family tree"
+    },
+    {
+     "href": "wheel.html?person=P035",
+     "t": "Marie Bolehovská on the family tree"
+    },
+    {
+     "href": "share.html?kind=memory&person=P034",
+     "t": "Know who is in it? Share a memory"
+    }
+   ]
+  },
+  {
+   "id": "photo-b8yvksch4e",
+   "auto": "photo",
+   "short": "Who is in this photo: Photo of a young man in German army uniform, possibly Julius Jung",
+   "b": "berg",
+   "q": "Who is the person in this photo?",
+   "tree": "A photo",
+   "status": "Open question",
+   "photo": {
+    "src": "img-b8yvksch4e.jpg",
+    "alt": "Photo of a young man in German army uniform, possibly Julius Jung"
+   },
+   "records": [
+    {
+     "b": "Photo of a young man in German army uniform, possibly Julius Jung",
+     "t": "A young man in German army uniform, possibly Julius Jung before he emigrated in 1882. The sitter isn't named."
+    },
+    {
+     "b": "Filed with",
+     "t": "Julius Jung (1857–1945)."
+    }
+   ],
+   "suggests": "It may be Julius Jung, but nothing on the photo names the sitter.",
+   "missing": "A record or a relative who can say who the sitter is.",
+   "where": [
+    "Relatives who have a copy of this photo, or who remember it.",
+    "The back of the original print, if anyone has it. Names and dates were often written there."
+   ],
+   "links": [
+    {
+     "href": "wheel.html?person=P048",
+     "t": "Julius Jung on the family tree"
+    },
+    {
+     "href": "share.html?kind=memory&person=P048",
+     "t": "Know who is in it? Share a memory"
+    }
+   ]
+  },
+  {
+   "id": "photo-y86j3fn3d4",
+   "auto": "photo",
+   "short": "Who is in this photo: Families Picking Berries",
+   "b": "berg",
+   "q": "Who else is in this photo?",
+   "tree": "A photo",
+   "status": "Open question",
+   "photo": {
+    "src": "img-y86j3fn3d4.jpg",
+    "alt": "Families Picking Berries"
+   },
+   "records": [
+    {
+     "b": "Families Picking Berries",
+     "t": "Frank and Minnie Zbytovsky, holding baby Edward, with Emily, her brothers Arthur, Alfred and \"Buster\" (Lewis), her sister Frances, and their Resvick neighbors near Doyon. The neighbors are not named."
+    },
+    {
+     "b": "Filed with",
+     "t": "Frank Anton Zbytovsky (1888–1970), Wilhelmina \"Minnie\" Jung (1887–1941), Emily Rosella Zbytovsky (1919–1993)."
+    }
+   ],
+   "suggests": "The people in it are probably family or close friends of Frank and Wilhelmina. That is only a guess until someone knows a face.",
+   "missing": "Names for the people who are not named.",
+   "where": [
+    "Relatives who have a copy of this photo, or who remember it.",
+    "The back of the original print, if anyone has it. Names and dates were often written there."
+   ],
+   "links": [
+    {
+     "href": "wheel.html?person=P026",
+     "t": "Frank Anton Zbytovsky on the family tree"
+    },
+    {
+     "href": "wheel.html?person=P027",
+     "t": "Wilhelmina \"Minnie\" Jung on the family tree"
+    },
+    {
+     "href": "wheel.html?person=P015",
+     "t": "Emily Rosella Zbytovsky on the family tree"
+    },
+    {
+     "href": "share.html?kind=memory&person=P026",
+     "t": "Know who is in it? Share a memory"
+    }
+   ]
   }
  ],
  "asks": [
