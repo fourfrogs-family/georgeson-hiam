@@ -3817,7 +3817,7 @@ html.ff-big .fr-grid { grid-template-columns:repeat(auto-fill, minmax(200px, 1fr
      crossing and year. A link that names a book, a boat or branches always wins over what was remembered. */
   function remember() {
     try {
-      sessionStorage.setItem('familySiteDiscoveries', JSON.stringify({ view: state.view, branch: state.branch, chart: state.chart, fact: state.fact || 0, factFor: state.factFor,
+      sessionStorage.setItem('familySiteDiscoveries:' + location.pathname, JSON.stringify({ view: state.view, branch: state.branch, chart: state.chart, fact: state.fact || 0, factFor: state.factFor,
         book: state.view === 'stories' && shelf.open >= 0 ? (window.DISCOVERY_STORIES || []).indexOf(shelf.list[shelf.open]) : null,
         boat: state.view === 'crossings' && race.open >= 0 ? race.list[race.open].id : null, t: race.started ? race.t : null, y: window.scrollY }));
     } catch (e) { /* private browsing: nothing to remember */ }
@@ -3832,10 +3832,10 @@ html.ff-big .fr-grid { grid-template-columns:repeat(auto-fill, minmax(200px, 1fr
     else { if (host && host.parentNode) host.remove(); if (box.previousElementSibling !== sw) sw.after(box); } }
     if (window.FFLines) { place(); window.addEventListener('resize', place); } })();   // phone: under the header, as on every other page
   read();
-  var saved = null; try { saved = JSON.parse(sessionStorage.getItem('familySiteDiscoveries') || 'null'); } catch (e) { saved = null; }
+  var saved = null; try { saved = JSON.parse(sessionStorage.getItem('familySiteDiscoveries:' + location.pathname) || 'null'); } catch (e) { saved = null; }
   var qs0 = new URLSearchParams(location.search);
   if (saved && saved.view === state.view && state.view !== 'cards' && !qs0.get('branch') && !qs0.get('book') && !qs0.get('boat') && !qs0.get('chart')) {
-    state.branch = saved.branch || 'all'; state.chart = saved.chart || state.chart; state.fact = 0; state.factFor = saved.factFor;   // facts start fresh on each open; the order is new each time
+    state.branch = String(saved.branch || 'all').split(',').filter(function (k) { return BRNAME[k]; }).join(',') || 'all';   // only this archive's branches (F-np-mv) state.chart = saved.chart || state.chart; state.fact = 0; state.factFor = saved.factFor;   // facts start fresh on each open; the order is new each time
     if (saved.book !== null && saved.book !== undefined) state.book = saved.book;
     if (saved.boat) state.boat = saved.boat;
     if (saved.t !== null && saved.t !== undefined) { race.t = saved.t; race.started = true; }
