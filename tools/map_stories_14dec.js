@@ -27,6 +27,7 @@ const layers = cfg.stories.map((s) => {
     j.id = s.id + ':' + id;
     if (p.text) j.text = p.text;
     if (p.group) { j.group = p.group; j.groups = [p.group]; }
+    (p['facts~'] || []).forEach(([a, b]) => { let hit = false; j.facts = (j.facts || []).map(([k, v]) => { if (v.includes(a)) hit = true; return [k, v.split(a).join(b)]; }); if (!hit) problems.push(s.id + ': facts~ ' + id + ' found no "' + a + '"'); });
     if (p['facts+']) j.facts = (j.facts || []).concat(p['facts+']);
     if (!s.groups[j.group]) problems.push(s.id + ': group ' + j.group + ' not in the story');
     js.push(j);
