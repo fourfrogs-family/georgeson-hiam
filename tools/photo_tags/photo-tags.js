@@ -112,9 +112,14 @@
   btn.type = 'button'; btn.id = 'v-tag-btn'; btn.setAttribute('aria-pressed', 'false'); btn.hidden = true;
   var ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>';
   function label() { btn.innerHTML = ICON + '<span>' + (on ? 'Done tagging' : 'Tag') + '</span>'; }
-  label(); VB.appendChild(btn);
-  btn.addEventListener('click', function () { setOn(!on); });
-  function placeBtn() { btn.style.top = (BOX.offsetTop + 10) + 'px'; btn.style.right = Math.max(10, VB.clientWidth - BOX.offsetLeft - BOX.clientWidth + 10) + 'px'; }
+  label(); VB.insertBefore(btn, BOX);   // before the photo in Tab order: Tag, then the photo
+  btn.addEventListener('click', function () { setOn(!on); if (on && kbd) layer.focus(); });
+  function placeBtn() {   // on the photo's own top-right corner (inside what can be seen of it when zoomed)
+    if (btn.hidden) return;
+    var top = BOX.offsetTop + Math.max(IMG.offsetTop - BOX.scrollTop, 0), right = BOX.offsetLeft + Math.min(IMG.offsetLeft + IMG.offsetWidth - BOX.scrollLeft, BOX.clientWidth);
+    btn.style.right = 'auto'; btn.style.top = (top + 8) + 'px'; btn.style.left = Math.max(BOX.offsetLeft + 8, right - btn.offsetWidth - 8) + 'px';
+  }
+  BOX.addEventListener('scroll', function () { placeBtn(); }, { passive: true });
 
   var layer = document.createElement('div'); layer.className = 'pt-layer'; BOX.appendChild(layer);
   var withP = document.createElement('p'); withP.id = 'pt-with'; withP.hidden = true;
@@ -127,7 +132,7 @@
 
   function sync() {
     var was = cur && bare(cur.f); cur = current();
-    btn.hidden = !cur; placeBtn();
+    btn.hidden = !cur; requestAnimationFrame(placeBtn);
     if (!cur || (was && was !== bare(cur.f))) setOn(false, true);
     draw(); drawWith();
   }
@@ -137,7 +142,7 @@
     if (on) {
       layer.tabIndex = 0; layer.setAttribute('role', 'application'); layer.setAttribute('aria-roledescription', 'photo');
       layer.setAttribute('aria-label', 'Photo to tag. Press Enter to name someone' + (faces().length ? ', or the arrow keys to move between faces.' : '.'));
-      if (!quiet) { showToast('Click a person to tag them.', 4000); say('Tagging is on. Click a person in the photo, or press Tab, then Enter, to name someone.'); }
+      if (!quiet) { showToast('Click a person to tag them.', 4000); say('Tagging is on. Click a person in the photo, or press Enter to name someone' + (faces().length ? ', or the arrow keys to move between faces.' : '.')); }
     } else { layer.removeAttribute('tabindex'); layer.removeAttribute('role'); layer.removeAttribute('aria-label'); layer.removeAttribute('aria-roledescription'); }
     draw();
   }
@@ -311,17 +316,17 @@
   function tag(t) {
     mine().push(t); saveMine(); closePop(true); draw(); drawWith(); back();
     say(t.name + ' tagged. A keeper checks each name before others see it.');
-    var file = bare(cur.f), text = note(t, file, cur.t, false);
+    var file = bare(cur.f), title = cur.t, text = note(t, file, title, false);
     probe(function () {
       if (!ready) { failed(text); return; }
       post(text).then(function (j) {
         var rc = j.receipt && /^FF-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(j.receipt) ? j.receipt : '';
-        if (rc) { t.ref = rc; saveMine(); keepReceipt(rc, (T.q || {})[file] || 'tag-' + file.split('/').pop().replace(/\.[a-z]+$/i, '').replace(/^img-/, '')); }
+        if (rc) { t.ref = rc; if (t.gone) { post(note(t, file, title, true)).catch(function () {}); return; } saveMine(); keepReceipt(rc, (T.q || {})[file] || 'tag-' + file.split('/').pop().replace(/\.[a-z]+$/i, '').replace(/^img-/, '')); }
       }).catch(function () { failed(text); });
     });
   }
   function untag(i) {
-    var t = mine().splice(i, 1)[0]; if (!t) return; saveMine(); draw(); drawWith();
+    var t = mine().splice(i, 1)[0]; if (!t) return; t.gone = true; saveMine(); draw(); drawWith();
     say(t.name + ' taken off.'); back();
     if (t.ref && ready) post(note(t, bare(cur.f), cur.t, true)).catch(function () {});
   }
