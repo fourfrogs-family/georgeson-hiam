@@ -47,8 +47,18 @@ CSS = CSS_A + r"""
 
 JS = JS_A + r"""
   // A long story runs on to the right-hand page instead of off the bottom (Halley, 14 Dec 2026).
+  // Re-flowing rebuilds the pages, so keyboard focus is put back on the same title or link afterwards.
   function bookFlow(el) {
     if (!el || !el.isConnected) return;
+    var fa = document.activeElement, fk = null;
+    if (fa && fa !== el && el.contains(fa)) fk = [fa.tagName, fa.textContent, fa.getAttribute('href')];
+    bookFlowRun(el);
+    if (fk && !el.contains(document.activeElement)) {
+      var hit = Array.prototype.filter.call(el.querySelectorAll(fk[0]), function (n) { return n.textContent === fk[1] && n.getAttribute('href') === fk[2]; })[0];
+      if (hit) hit.focus({ preventScroll: true });
+    }
+  }
+  function bookFlowRun(el) {
     var page = el.querySelector('.page'), pic = el.querySelector('.pic');
     if (!page || !pic) return;
     if (el.ffPage == null) el.ffPage = page.innerHTML;
