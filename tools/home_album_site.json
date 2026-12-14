@@ -36,8 +36,8 @@
         "P141"
       ],
       "map": {
-        "href": "storymap.html?branch=georgeson&line=Georgeson",
-        "label": "Follow her journey"
+        "href": "storymap.html?branch=georgeson&line=Georgeson&stop=20",
+        "label": "Her Pasadena home on the map"
       },
       "story": "Ninety on Roosevelt Avenue",
       "tag": "Pasadena, 1946"
@@ -50,7 +50,7 @@
       "icon": "ship",
       "title": "Sixteen and leaving Nysted",
       "text": "In April 1873 Kirsten Rasmussen registered to emigrate. She was sixteen. She gave Nysted, a small harbour town on Lolland, as her last home.",
-      "look": "story:Sixteen and leaving Nysted",
+      "look": "across.html?j=GEO-M06&branch=georgeson",
       "pics": [
         {
           "img": "img-t2xqzffvk2.jpg",
@@ -86,14 +86,15 @@
         ]
       },
       "map": {
-        "href": "storymap.html?branch=georgeson&line=Georgeson",
-        "label": "Follow her journey"
+        "href": "storymap.html?branch=georgeson&line=Georgeson&stop=7",
+        "label": "Her home parish on the map"
       },
       "wheel": [
         "Kirsten",
         "P141"
       ],
-      "story": "Sixteen and leaving Nysted"
+      "story": "Sixteen and leaving Nysted",
+      "look_label": "Follow her crossing"
     },
     {
       "id": "team-of-mules",
@@ -121,7 +122,11 @@
         "George",
         "P021"
       ],
-      "story": "\"George Hiam has bought a team of mules\""
+      "story": "\"George Hiam has bought a team of mules\"",
+      "map": {
+        "href": "storymap.html?branch=hiam&line=Hiam&stop=58",
+        "label": "Ransom County on the map"
+      }
     },
     {
       "id": "a-name-kept",
@@ -160,7 +165,11 @@
         "Wilhelmine",
         "P020"
       ],
-      "story": "A name kept"
+      "story": "A name kept",
+      "map": {
+        "href": "storymap.html?branch=rosenow&line=RaimannGroup&stop=36",
+        "label": "Radnice on the map"
+      }
     },
     {
       "id": "old-mans-draft",
@@ -188,7 +197,11 @@
         "Frank",
         "P026"
       ],
-      "story": "The Old Man's Draft"
+      "story": "The Old Man's Draft",
+      "map": {
+        "href": "storymap.html?branch=berg&line=Berg&stop=28",
+        "label": "Doyon on the map"
+      }
     }
   ],
   "recent": [
