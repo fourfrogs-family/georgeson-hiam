@@ -960,6 +960,13 @@ def main():
                 if _c and _c.get('ctx'):
                     _s['ctx'] = _c['ctx']
                     _s['src'] = _c.get('src', [])
+        # "Source" notes for stories (tools/stories/story_sources.json; story_sources.py)
+        _so_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'stories', 'story_sources.json')
+        if os.path.exists(_so_path):
+            _so = json.load(open(_so_path, encoding='utf-8')).get('stories', {})
+            for _s in stories:
+                if _so.get(_s.get('t')):
+                    _s['so'] = _so[_s['t']]
         f.write('window.DISCOVERY_STORIES=' + json.dumps(stories, ensure_ascii=False, separators=(',', ':')) + ';\n')
         f.write('window.DISCOVERY_MOVES=' + json.dumps(moves, ensure_ascii=False, separators=(',', ':')) + ';\n')
         f.write('window.DISCOVERY_SUBWAY=' + json.dumps(subway, ensure_ascii=False, separators=(',', ':')) + ';\n')
