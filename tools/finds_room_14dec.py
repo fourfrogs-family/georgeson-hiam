@@ -110,6 +110,12 @@ for full, th in sorted(need.items()):
 THUMBS = {k: v for k, v in need.items() if os.path.exists(os.path.join(ROOT, v)) or v in changed}
 HAS_CARDS = os.path.exists(os.path.join(ROOT, 'cards.html'))
 HAS_ACROSS = os.path.exists(os.path.join(ROOT, 'across.html'))
+HAS_MYST = os.path.exists(os.path.join(ROOT, 'mysteries.html'))
+# Family Mysteries keeps a seat on the Finds front (Halley 14 Dec 6:22 pm PT: "family mysteries needs a place on the finds page").
+# data-finds="mysteries" is what finds_nav_13dec.py section 4d looks for, so it does not add its old card.
+MYST = ('  <a class="fr-myst" href="mysteries.html" data-finds="mysteries"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="17" cy="17" r="10" fill="none" stroke="#6B4E9B" stroke-width="3.5"/>'
+        '<path d="M25 25l9 9" stroke="#6B4E9B" stroke-width="4" stroke-linecap="round"/><text x="17" y="22" text-anchor="middle" font-family="Georgia,serif" font-size="14" font-weight="700" fill="#2A7F86">?</text></svg>'
+        '<span><b>Family Mysteries</b><small>Questions the family is still working on. You might know the answer.</small></span><span class="go">Open the Mysteries &rarr;</span></a>\n') if HAS_MYST else ''
 
 # ---------------- page ----------------
 page0 = rd(PAGE)
@@ -149,7 +155,7 @@ ROOM = ('<main id="view-cards">\n<!-- FINDS-ROOM-14DEC: built by tools/finds_roo
         '    <ul class="fr-grid" id="fr-grid"></ul>\n'
         '    <p class="fr-none" id="fr-none" hidden></p>\n'
         '    <button type="button" class="fr-more" id="fr-more" hidden>Show more finds</button>\n'
-        '  </section>\n'
+        '  </section>\n' + MYST +
         '  <section class="fr-sur" id="fr-sur" aria-labelledby="fr-sur-h"><h2 class="fr-h" id="fr-sur-h">A surprising find</h2>\n'
         '    <div class="fr-sur-box" id="fr-sur-box" aria-live="polite"></div>\n'
         '    <button type="button" class="fr-sur-next" id="fr-sur-next">Another surprise</button>\n'
@@ -199,7 +205,14 @@ CSS = r'''<style id="finds-room-14dec">
 .fr-feat .fr-d { font:15px/1.45 Inter,sans-serif; color:#3a2f3c; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .fr-more { display:block; margin:14px auto 0; min-height:44px; padding:0 22px; border:1.5px solid var(--ink); border-radius:999px; background:#fff; font:600 15px Inter,sans-serif; color:var(--ink); cursor:pointer; }
 .fr-none { margin:6px 0 0; font:15px/1.5 Inter,sans-serif; }
-.fr-sur { margin:26px 0 0; padding:14px 16px; border-radius:14px; background:#2a1a2c; color:#f8f5ee; display:grid; grid-template-columns:1fr auto; align-items:center; gap:4px 16px; }
+.fr-myst { display:flex; align-items:center; gap:12px; margin:22px 0 0; min-height:56px; padding:8px 16px; border:1px solid var(--hair); border-radius:12px; background:#fff; color:var(--ink); text-decoration:none; }
+.fr-myst svg { width:40px; height:40px; flex:none; }
+.fr-myst > span:not(.go) { display:flex; flex-direction:column; flex:1 1 auto; }
+.fr-myst b { font:600 16px/1.25 Inter,sans-serif; } .fr-myst small { font:14px/1.35 Inter,sans-serif; color:var(--muted); }
+.fr-myst .go { font:600 15px Inter,sans-serif; white-space:nowrap; }
+.fr-myst:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
+@media (max-width: 640px) { .fr-myst { flex-wrap:wrap; } .fr-myst .go { flex-basis:100%; padding-left:52px; } }
+.fr-sur { margin:16px 0 0; padding:14px 16px; border-radius:14px; background:#2a1a2c; color:#f8f5ee; display:grid; grid-template-columns:1fr auto; align-items:center; gap:4px 16px; }
 .fr-sur .fr-h { grid-column:1 / -1; color:#d9cfe0; }
 .fr-sur-box { min-height:48px; display:flex; align-items:center; gap:14px; font:17px/1.45 Inter,sans-serif; }
 .fr-sur-box img { width:72px; height:54px; object-fit:cover; border-radius:6px; flex:none; }
@@ -341,7 +354,7 @@ JS = r'''  /* <!-- FINDS-ROOM-14DEC --> */
     if (!fr.sur.length) return;
     fr.si = (fr.si + 1) % fr.sur.length;
     var s = fr.sur[fr.si];
-    if (s.fact) { var f = s.fact; box.innerHTML = '<p><b>' + esc((f.pre || '') + (f.year || f.n < 10000 ? f.n : fmt(f.n))) + '</b> ' + f.t + '</p>'; return; }
+    if (s.fact) { var f = s.fact; box.innerHTML = '<p><b>' + esc((f.pre ? String(f.pre).trim() + ' ' : '') + (f.year || f.n < 10000 ? f.n : fmt(f.n))) + '</b> ' + f.t + '</p>'; return; }
     var o = s.item, first = String(o.d).replace(/\s+/g, ' ').split(/(?<=[.!?])\s/)[0];
     box.innerHTML = (o.th ? '<img src="' + esc(o.th) + '" alt="">' : '') + '<p>' + esc(first) + ' <button type="button" class="fr-look" data-fr="' + esc(o.key) + '">' + (o.kind === 'story' ? 'Read the story' : 'See the clipping') + '</button></p>';
   }
