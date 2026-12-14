@@ -36,18 +36,10 @@ s = re.sub(r'\n    <section id="myst" aria-labelledby="myst-h">.*?</section>\n',
 i = s.index('  </main>'); s = s[:i] + SEC.lstrip('\n') + '\n' + s[i:]
 s = re.sub(r'\n{3,}(    <section id="myst")', r'\n\n\1', s)
 open(p, 'w', encoding='utf-8').write(s)
-# Wheel
-m = {}
-for q in data['questions']:
-    pid = re.search(r'person=(P\d+)', q['links'][0]['href']).group(1); m.setdefault(pid, q['id'])
-js = '({%s})' % ','.join("%s:'%s'" % kv for kv in m.items())
-LINK = ("${%s[p.pid] ? `<a class=\"ff-myst-link\" href=\"mysteries.html?from=${p.pid}#${%s[p.pid]}\" style=\"display:inline-flex;align-items:center;min-height:44px;"
-        "font:600 15px Inter,system-ui,sans-serif;color:#2a1a2c;text-decoration:underline;text-underline-offset:.3em\">Investigate in Family Mysteries</a>` : ''}") % (js, js)
-p = os.path.join(repo, 'wheel.html'); s = open(p, encoding='utf-8').read()
-s = re.sub(r'\n[ \t]*\$\{\(\{[^}]*\}\)\[p\.pid\] \? `<a class="ff-myst-link".*?: \'\'\}', '', s)
-am = list(re.finditer(r'<span class="font-semibold text-ink">Research Note \(\$\{escapeHtml\(p\.uncertainty\)\}\):</span> \$\{\w+\(p\.proofNote\)\}\n', s))
-assert len(am) == 1, 'research note anchor not found once'
-i = am[0].end()
-s = s[:i] + '              ' + LINK + '\n' + s[i:]
-open(p, 'w', encoding='utf-8').write(s)
+# Wheel: "Solve a mystery" on the cards of the people the questions link to (wheel_solve_link.py, 14 Dec).
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import wheel_solve_link
+wp, ws, m = wheel_solve_link.build(repo)
+open(wp, 'w', encoding='utf-8').write(ws)
+js = '%d people' % len(m)
 print('home + wheel links:', n, 'questions;', js)
