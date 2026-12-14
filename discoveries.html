@@ -1363,7 +1363,8 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
   var probe = null;
   function bookSize(x) {
     var phone = window.innerWidth <= 640, n = x.t.length;
-    var h = Math.max(phone ? 140 : 150, Math.min(phone ? 192 : 200, 60 + Math.round(n * 7.2)));
+    var top = phone ? 192 : (shelf.hmax || 200);   // SLIM-14DEC: the tallest book follows the shelf height that fits the screen
+    var h = Math.max(Math.min(phone ? 140 : 150, top - 50), Math.min(top, 60 + Math.round(n * 7.2)));
     if (!probe) { probe = document.createElement('span'); probe.className = 'ttl book-probe'; probe.setAttribute('aria-hidden', 'true');
       probe.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;width:auto;'; }
     var host = document.getElementById('st-list') || document.body; if (probe.parentNode !== host) host.appendChild(probe);
@@ -1470,17 +1471,34 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
       rows[rows.length - 1].push(i); used += w + gap;
     });
     box.innerHTML = rows.map(function (r, ri) {
-      return '<div class="shelfrow">' + (state.draft && ri === 0 ? GOLDBOOK : '') + r.map(function (i) {
+      return '<div class="shelfrow"' + (shelf.hmax ? ' style="height:' + (shelf.hmax + 16) + 'px"' : '') + '>' + (state.draft && ri === 0 ? GOLDBOOK : '') + r.map(function (i) {
         var x = S[i], z = bookSize(x), h = 0; for (var c = 0; c < x.t.length; c++) h = (h * 31 + x.t.charCodeAt(c)) % 9973;   // steady per title, so a book looks the same however the shelf is sorted
         return (shelf.label[i] ? '<div class="divider"><span>' + esc(shelf.label[i]) + '</span></div>' : '') +
           '<button type="button" class="book s' + (h % 3) + '" data-b="' + esc(x.b) + '" data-book="' + i + '" aria-expanded="false" aria-label="' + esc(x.t + ', ' + x.y + ', ' + BRNAME[x.b] + ' branch') + '" style="--c:' + col(x.b) + ';--dk:' + [0, 6, 12, 3, 9][h % 5] + '%;width:' + (z.w + [0, 2, 4][h % 3]) + 'px;height:' + z.h + 'px"><span class="ttl" style="' + 'height:' + (z.h - 50) + 'px">'  + esc(x.t) + '</span><span class="yr">' + esc(x.y) + '</span></button>';
       }).join('') + '</div>';
     }).join('');
-    shelf.width = box.clientWidth;
+    shelf.width = box.clientWidth; shelf.vh = window.innerHeight;
+    if (shelfFit()) return;
     if (!shelf.fontsWait && document.fonts && document.fonts.status !== 'loaded') { shelf.fontsWait = true; document.fonts.ready.then(function () { if (!document.getElementById('view-stories').hidden) packShelves(); }); }
     applySearch();
     if (shelf.open >= 0) { var o = shelf.open; shelf.open = -1; openBook(o, true); }
   }
+  /* SLIM-14DEC (Halley, 14 Dec 6:13 pm PT: the Bookshelf opened with a bit of the last shelf cut off): on a computer the
+     shelves take a height that makes the first screen end on a whole shelf, taller or shorter (books 150 to 260 px). */
+  function shelfFit() {
+    if (shelf.fitting || window.innerWidth <= 640 || document.documentElement.classList.contains('ff-big')) return false;
+    var rows = document.querySelectorAll('#st-list .shelfrow'); if (rows.length < 2) return false;
+    var cur = shelf.hmax || 200, rowH = rows[0].offsetHeight, over = rowH - cur;
+    var top = rows[0].getBoundingClientRect().top + window.scrollY, avail = window.innerHeight - top - 2;
+    if (rows.length * rowH <= avail) return false;
+    var k = Math.floor(avail / rowH), left = avail - k * rowH; if (k >= 1 && (left <= 6 || left >= rowH - 6)) return false;   // already ends on a shelf
+    var down = Math.floor(avail / (k + 1) - over), up = k >= 1 ? Math.floor(avail / k - over) : 0;
+    var want = down >= 150 ? down : (up && up <= 260 ? up : cur);
+    if (Math.abs(want - cur) < 4) return false;
+    shelf.hmax = want; shelf.fitting = true; try { packShelves(); } finally { shelf.fitting = false; }
+    return true;
+  }
+  window.addEventListener('load', function () { setTimeout(function () { var v = document.getElementById('view-stories'); if (v && !v.hidden) packShelves(); }, 250); });   // after the header and fonts settle
   function closeBook(refocus) {
     var old = document.querySelector('.openbook'), b = document.querySelector('.book.out'), stage = document.getElementById('bookstage');
     if (old) old.remove();
@@ -1749,7 +1767,7 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
   });
   window.addEventListener('resize', function () {
     if (state.view === 'crossings') measureLanes();
-    if (state.view === 'stories' && document.getElementById('st-list').clientWidth !== shelf.width) packShelves();
+    if (state.view === 'stories' && (document.getElementById('st-list').clientWidth !== shelf.width || window.innerHeight !== shelf.vh)) packShelves();
   });
 
   /* ---- Crossings ---- */

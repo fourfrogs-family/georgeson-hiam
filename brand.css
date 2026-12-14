@@ -566,6 +566,12 @@ html body:not(#ff-x):not(#ff-y) :is(#line-people-btn, #line-docs-btn, #tl-docs-b
 html body:not(#ff-x):not(#ff-y) main#view-cards { padding-top: 12px !important; }
 html body:not(#ff-x):not(#ff-y) #num-fact.factcard { padding: 8px 16px !important; margin: 0 0 14px !important; }
 html body:not(#ff-x):not(#ff-y) #view-cards .cards > a.card { padding: 18px !important; }
+/* the Bookshelf: a wider case, so the shelves are fewer and the opening view ends on a whole shelf (Halley, 6:13 pm PT) */
+html body:not(#ff-x):not(#ff-y) main#view-stories { padding-top: 8px !important; }
+html body:not(#ff-x):not(#ff-y) #view-stories .crown { padding-top: 4px !important; padding-bottom: 4px !important; }
+@media (min-width: 1100px) {
+  html body:not(#ff-x):not(#ff-y) main#view-stories { width: auto !important; max-width: min(1400px, calc(100% - 48px)) !important; margin-left: auto !important; margin-right: auto !important; }
+}
 /* Places */
 html body:not(#ff-x):not(#ff-y) main#pl { padding-top: 12px !important; }
 html body:not(#ff-x):not(#ff-y) main#pl > h1 { font-size: 32px !important; line-height: 1.1 !important; margin-bottom: 2px !important; }
@@ -574,6 +580,12 @@ html body:not(#ff-x):not(#ff-y) main#pl .idx > a { padding-top: 8px !important; 
 /* Calendar */
 html body:not(#ff-x):not(#ff-y) main#calmain { padding-top: 10px !important; }
 @media (min-width: 900px) { html body:not(#ff-x):not(#ff-y) #calmain #grid .day { height: 60px !important; min-height: 60px !important; aspect-ratio: auto !important; } }
+/* the "fixed" rule (Halley, 14 Dec 6:14 pm PT): the month buttons keep one width and the grid always keeps six weeks of
+   room, so Previous, Today, Next and everything under the grid stay put from month to month */
+@media (min-width: 641px) { html body:not(#ff-x):not(#ff-y) .monthhead :is(#prev, #next) { min-width: 132px !important; justify-content: center; } }
+@media (max-width: 640px) { html body:not(#ff-x):not(#ff-y) .monthhead :is(#prev, #next) { min-width: 118px !important; justify-content: center; } }
+html body:not(#ff-x):not(#ff-y) #calmain #grid { grid-template-rows: auto repeat(6, minmax(50px, auto)) !important; }
+@media (min-width: 900px) { html body:not(#ff-x):not(#ff-y) #calmain #grid { grid-template-rows: auto repeat(6, 60px) !important; } }
 html body:not(#ff-x):not(#ff-y) #calmain #day-list article.ev { padding: 10px 14px !important; margin-bottom: 8px !important; }
 /* Trading cards and journey pages: the title row */
 html body:not(#ff-x):not(#ff-y) main#cd { padding-top: 8px !important; }
