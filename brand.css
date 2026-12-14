@@ -521,3 +521,8 @@ html body #wh-bar .ff-keyrow:has(> #wh-lens-row[style*="none"]) { display: none 
 html body #ff-branch-note { display: none; align-items: center; min-height: 46px; margin: 0; font: 400 14px/1.3 Inter, system-ui, sans-serif; color: #4a4250; }
 html body #wh-keys:has(#wh-lens-row[style*="none"]):not(:has(#wh-country-row.is-shown)) #ff-branch-note { display: flex; }
 /* /HDR-13DEC */
+/* COUNCIL-14DEC: the My account menu never runs off a short screen (phone landscape, Bigger text); it scrolls inside
+   itself instead (Council review 13 Dec, Grandma First item 3). */
+html body .ff-acct-menu { max-height: calc(100vh - 96px); max-height: calc(100dvh - 96px); overflow-y: auto; overscroll-behavior: contain; }
+html.ff-big body .ff-acct-menu { max-height: calc((100vh - 120px) / 1.25); max-height: calc((100dvh - 120px) / 1.25); }
+/* /COUNCIL-14DEC */
