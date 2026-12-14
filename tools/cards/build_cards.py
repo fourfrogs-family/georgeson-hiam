@@ -65,13 +65,19 @@ WIDE = {'Ohio', 'Kentucky', 'New York', 'Germany', 'Tennessee', 'Pennsylvania', 
 
 
 def farthest(pid):
-    """Farthest any recorded place in the person's life lies from where they were born. A place known only
-    to its state or country is skipped, so the number is not stretched by a map centre."""
+    """Farthest any recorded place in the person's life lies from the FIRST place recorded for them (usually, not
+    always, where they were born). It is a straight line between two records, not a journey or a measure of what they
+    called home, so the label says exactly that (Council 13 Dec). A place known only to its state or country is
+    skipped, so the number is not stretched by a map centre."""
     life = [x for x in people[pid]['life'] if x[2] in P and P[x[2]]['n'] not in WIDE and ',' in P[x[2]]['n']]   # a one-part name is a state or country
     if len(life) < 2:
         return None
     d, code = max((miles(life[0][2], x[2]), x[2]) for x in life)
     return (round(d), short_place(code)) if d >= 25 else None
+
+
+FAR_LABEL = 'Farthest from first known place'   # straight-line miles between two records, not a journey
+NOT_ENOUGH = 'Not enough evidence yet'
 
 
 def curly(name):
@@ -98,7 +104,7 @@ for c in CARDS:
     if pid:
         f = farthest(pid)
         if f:
-            stats.append(('Farthest from home', '{:,} miles ({})'.format(*f)))
+            stats.append((FAR_LABEL, '{:,} miles ({})'.format(*f)))
     years = c.get('years') or people[pid]['lifespan'].replace(' – ', '–')
     out_cards.append({'id': c['id'], 'b': c['branch'], 'pid': pid, 'name': c['name'], 'years': years,
                       # photos sit in the site's own picture folder (site.json img_dir)
@@ -110,26 +116,29 @@ for c in CARDS:
 decks = []
 for k, (label, colour) in BR.items():
     mine = [p for p in people.values() if p['branch'] == label]
-    # "Earliest born" and "Farthest traveller" leave out ancestors the Wheel marks Working Theory (a link that rests on a
-    # family tree alone), so a branch card never states a tree-only link as a fact.
-    sure = [p for p in mine if p.get('uncertainty') != 'Working Theory'] or mine
+    # "Earliest born" and the farthest-record stat leave out ancestors the Wheel marks Working Theory (a link that rests
+    # on a family tree alone), so a branch card never states a tree-only link as a fact. If nobody is left, the card
+    # says so; it never quietly falls back to the Working Theory people (Council 13 Dec).
+    sure = [p for p in mine if p.get('uncertainty') != 'Working Theory']
     # Birth year from the lifespan: '1857 – 1928', 'c. 1828 – 1931' or 'b. 1846'; a 'd. 1658' (death only) has none.
     born = [p for p in sure if born_year(p)]
-    oldest = min(born, key=born_year)
+    oldest = min(born, key=born_year) if born else None
     far = [(farthest(p['pid']), p) for p in sure]
     far = [x for x in far if x[0]]
     stories = sorted({t for p in mine for t in SP.get(p['pid'], [])})
     stats = [('On the Wheel', '%d ancestors' % len(mine)),
-             ('Earliest born', '%s, %s' % (curly(oldest['name']),
-                                           ('about ' if oldest['lifespan'].startswith('c.') else '') + str(born_year(oldest))))]
+             ('Earliest born', ('%s, %s' % (curly(oldest['name']), ('about ' if oldest['lifespan'].startswith('c.') else '') + str(born_year(oldest))))
+                               if oldest else NOT_ENOUGH)]
     if far:
         (d, place), p = max(far, key=lambda x: x[0][0])
-        stats.append(('Farthest traveller', '%s, %s miles' % (curly(p['name']), '{:,}'.format(d))))
+        stats.append((FAR_LABEL, '%s, %s miles' % (curly(p['name']), '{:,}'.format(d))))
+    else:
+        stats.append((FAR_LABEL, NOT_ENOUGH))
     if stories:
         stats.append(('Family stories', str(len(stories))))
     cards = [c for c in out_cards if c['b'] == k]
     decks.append({'k': k, 'label': label, 'c': colour, 'line': site['branches'][label], 'fun': BRANCH_CARDS[k]['fun'],
-                  'stats': stats, 'oldest': oldest['pid'], 'cards': [c['id'] for c in cards], 'add': ADD_STORY.get(k)})
+                  'stats': stats, 'oldest': oldest['pid'] if oldest else None, 'cards': [c['id'] for c in cards], 'add': ADD_STORY.get(k)})
 
 data = 'var BR = ' + json.dumps({k: list(v) for k, v in BR.items()}, ensure_ascii=False) + ';\nvar CARD_DECKS = ' + json.dumps(decks, ensure_ascii=False) + ';\nvar CARDS = ' + \
        json.dumps({c['id']: c for c in out_cards}, ensure_ascii=False) + ';'

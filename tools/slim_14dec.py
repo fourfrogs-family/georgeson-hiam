@@ -92,6 +92,7 @@ CSS = f"""/* SLIM-14DEC (Halley, 14 Dec 2026: "slim what can be slimmed while st
 {S} .tl-toggle {{ min-height: 44px !important; }}
 {S} :is(a.otd-all, #fact-next) {{ min-height: 44px !important; display: inline-flex !important; align-items: center; justify-content: center; }}
 {S} .fl-more {{ min-width: 44px !important; }}
+{S} .mf-btn {{ min-height: 44px !important; }}
 {END}"""
 
 WHEEL = [

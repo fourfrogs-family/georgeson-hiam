@@ -214,8 +214,10 @@ def main():
     # Hub card, family links, root banner and wedge label: wheel.html already names the home "Their family" /
     # "Family" and hides anything above it (WHEEL_HOME, underHome), so only the wording below changes here.
     s = replace_once(s, 'Living Individual Masked', 'Living family')
-    s = replace_once(s, 'Personal details, dates, and records for Generations 1–2 and living individuals are hidden by default for privacy.',
-                     "Tom and Margaret's children and grandchildren are living, so their names and details are kept off this shared page.")
+    # wheel.html no longer explains privacy on this card (Halley 13 Dec 3:15 pm rule); the share page keeps its own line
+    H2 = '<h2 class="font-serif text-2xl font-semibold text-ink mt-1.5">Private</h2>'
+    s = replace_once(s, H2, H2 + '\n              <p class="text-xs text-muted leading-relaxed mt-2">\n                '
+                     "Tom and Margaret's children and grandchildren are living, so their names and details are kept off this shared page.\n              </p>")
     # List view (shared tree-list.js starts at 1): start it at the centre instead.
     m = re.findall(r'<script src="/assets/engine/v[0-9.]+/tree-list\.js"></script>', s)
     if len(m) != 1:
