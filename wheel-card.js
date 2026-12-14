@@ -73,6 +73,7 @@
     '.wc-sec .share-open-btn{display:inline-flex!important;align-items:center;min-height:44px;white-space:normal!important;max-width:100%;margin:3px 6px 3px 0!important}',
     '.wc-sec .flex.items-baseline{align-items:center;flex-wrap:wrap;row-gap:0}',
     '.wc-sec .ffar-open{min-height:44px}',
+    '#wc-sec-stories summary span{color:#8A5A00!important}',
     '.wc-sum{margin:10px 0 0;color:#3A423E;font-size:13px;line-height:1.5}',
     '.wc-feat{margin:12px 0 0;padding:10px 12px;border:1px solid #e4dccf;border-left:4px solid var(--wc-c,#B8860B);border-radius:10px;background:#fff}',
     '.wc-feat .wc-k{font:600 10px/1.2 Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#6a5f6d}',
@@ -133,7 +134,7 @@
     '.wc-album .wc-sec>h3{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;letter-spacing:.06em;color:#6B5434}',
     // ---------- phone: a sheet over the lower part of the Wheel that opens to full height for Level 2 ----------
     '@media (max-width:639px){',
-    '  #dossier-panel.wc-on{position:fixed!important;left:0;right:0;top:auto!important;bottom:var(--wc-bottom,0px)!important;height:min(56vh,520px)!important;width:100%!important;border-left:0;border-top:1px solid #e4dccf;border-radius:16px 16px 0 0;box-shadow:0 -10px 30px rgba(30,20,30,.18);z-index:950;transition:transform .2s,height .2s}',
+    '  #dossier-panel.wc-on{position:fixed!important;left:0;right:0;top:auto!important;bottom:var(--wc-bottom,0px)!important;height:min(56vh,520px,calc(100% - var(--wc-bottom,0px) - var(--wc-top,0px)))!important;width:100%!important;border-left:0;border-top:1px solid #e4dccf;border-radius:16px 16px 0 0;box-shadow:0 -10px 30px rgba(30,20,30,.18);z-index:950;transition:transform .2s,height .2s}',
     '  #dossier-panel.wc-on.translate-x-full{transform:translateY(110%)!important}',
     '  #dossier-panel.wc-on:not(.translate-x-full){transform:none!important}',
     '  #dossier-panel.wc-on.wc-full{height:calc(100% - var(--wc-bottom,0px) - var(--wc-top,0px))!important}',
@@ -396,7 +397,7 @@
     // Technical numbering goes in the details, after the family relationship (Council §5)
     var gen = typeof getGen === 'function' ? getGen(ahn) : p.gen;
     var det = document.createElement('p'); det.className = 'wc-details';
-    det.textContent = 'Generation ' + gen + ' on the Wheel' + (br ? ' · ' + br.name + ' branch' : '') + (p.otherNames ? ' · Also recorded as ' + p.otherNames : '');
+    det.textContent = (p.rel && !/^self$/i.test(p.rel) ? cap(p.rel) + ' on this Wheel · ' : '') + 'Generation ' + gen + (br ? ' · ' + br.name + ' branch' : '') + (p.otherNames ? ' · Also recorded as ' + p.otherNames : '');
     l2.appendChild(det);
 
     // ----- Level 1: meet this person -----
@@ -410,7 +411,10 @@
     var badge = by.meta && by.meta[0] ? by.meta[0].querySelector('.uppercase.tracking-wide') : null;
     var surname = String(p.surname || '').trim();
     var line = br ? (br.name + ' branch' + (surname && surname !== br.name ? ' · ' + surname + ' line' : '')) : (surname ? surname + ' line' : '');
-    var rel = [p.rel && !/^self$/i.test(p.rel) ? cap(p.rel) : '', p.occupation || ''].filter(Boolean).join(' · ');
+    // Who they are, without describing them relative to a viewer (visitor-text rule): parent of their child on this line
+    var kid = ahn > 1 ? ANCESTORS[Math.floor(ahn / 2)] : null;
+    var anchor = kid && !kid.private && kid.name ? (p.sex === 'M' ? 'Father' : p.sex === 'F' ? 'Mother' : 'Parent') + ' of ' + kid.name : '';
+    var rel = [anchor, p.occupation || ''].filter(Boolean).join(' · ');
     var sum = [];
     if (p.birthDate || p.birthPlace) sum.push('Born' + (yearOf(p.birthDate) ? ' ' + yearOf(p.birthDate) : '') + (p.birthPlace ? ' in ' + place(p.birthPlace) : ''));
     if (p.deathDate || p.deathPlace) sum.push('died' + (yearOf(p.deathDate) ? ' ' + yearOf(p.deathDate) : '') + (p.deathPlace ? ' in ' + place(p.deathPlace) : ''));
