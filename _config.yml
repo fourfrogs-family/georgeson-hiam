@@ -4,6 +4,8 @@ exclude:
   - places-trial.html
   - storymap-trial-cardbelow.html
   - storymap-trial-mapfirst.html
+  # Build tools and their inputs: kept in the repository, not served (same as hl/mv; 06 F-56c, C7 14 Dec 2026).
+  - tools/
 # Held newspaper clippings (Halley's call, 7 Dec 2026, ~1:45 pm PT: off the public site until checked).
 # Rows 623, 624, 627 restored 7 Dec after the renewal check (Research frog, research-org/newspapers-clipping-terms-check-7dec.md).
 # Removed from the page data; the files stay in the repository so the hold is easy to undo.
