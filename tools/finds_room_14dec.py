@@ -188,8 +188,10 @@ CSS = r'''<style id="finds-room-14dec">
 .fr-it:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
 .fr-th { display:block; aspect-ratio:4/3; background:#efe8da; overflow:hidden; position:relative; }
 .fr-th img { width:100%; height:100%; object-fit:cover; display:block; }
-.fr-th.spine { display:flex; align-items:flex-end; padding:12px; box-sizing:border-box; background:var(--c, #4a4250); color:#fff; font:700 17px/1.2 'Playfair Display',Georgia,serif; }
-.fr-th.spine::before { content:''; position:absolute; left:10px; right:10px; top:12px; height:2px; background:rgba(255,255,255,.55); box-shadow:0 6px 0 rgba(255,255,255,.35); }
+/* a story with no picture: its first words on a page (Design Bible 04 §7a F7). The words size to the frame, so they never get cut. */
+.fr-th.page { display:flex; align-items:center; padding:10px 14px; box-sizing:border-box; background:#fbf7ee; border-top:5px solid var(--c, #4a4250); color:#3a2f3c; container-type:size; }
+.fr-th.page q { quotes:'“' '”'; font:italic 400 clamp(12px, 13cqh, 17px)/1.3 'Playfair Display',Georgia,serif; display:-webkit-box; -webkit-line-clamp:5; -webkit-box-orient:vertical; overflow:hidden; }
+.fr-feat .fr-th.page q { font-size:clamp(14px, 8cqh, 22px); -webkit-line-clamp:7; }
 .fr-th.paper { display:flex; flex-direction:column; justify-content:center; padding:10px 12px; box-sizing:border-box; background:#efe6d2; color:#2a1a2c; font:700 15px/1.15 'Playfair Display',Georgia,serif; text-align:center; }
 .fr-th.paper small { display:block; margin-bottom:6px; padding-bottom:4px; border-bottom:2px solid rgba(42,26,44,.6); font:600 10px/1.2 Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; }
 .fr-tx { display:flex; flex-direction:column; gap:3px; padding:8px 10px 10px; }
@@ -272,7 +274,9 @@ JS = r'''  /* <!-- FINDS-ROOM-14DEC --> */
   /* one featured find a day: a story with a picture, else a clipping with a picture, else a photograph */
   function frFeature(all) {
     var day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5);
-    var tiers = [all.filter(function (o) { return o.kind === 'story' && o.th; }), all.filter(function (o) { return o.kind === 'paper' && o.th; }), all.filter(function (o) { return o.kind === 'photo'; })];
+    /* the featured seat only goes to a picture sharp enough to fill it (Design Bible 04 §7a F6; ff-pictures.js) */
+    function big(o) { return !o.th || !window.FFPic || FFPic.big(o.th); }
+    var tiers = [all.filter(function (o) { return o.kind === 'story' && o.th && big(o); }), all.filter(function (o) { return o.kind === 'paper' && o.th && big(o); }), all.filter(function (o) { return o.kind === 'photo' && big(o); })];
     for (var t = 0; t < tiers.length; t++) if (tiers[t].length) return tiers[t][day % tiers[t].length];
     return all[0] || null;
   }
@@ -288,10 +292,36 @@ JS = r'''  /* <!-- FINDS-ROOM-14DEC --> */
     for (var r = 0; out.length < all.length - (feat ? 1 : 0); r++) ks.forEach(function (k) { if (by[k][r]) out.push(by[k][r]); });
     return out;
   }
+  /* a story with no picture shows its first words on a page, never an empty colour block (Design Bible 04 §7a F7) */
+  /* the first sentence if it is short enough for the smallest tile; otherwise its opening up to a natural break (a comma, a dash),
+     else up to a whole word, then "…". Never long enough for the page's line limit to cut it (06 F-pf-a). */
+  var FR_OPEN_MAX = 72;
+  function frOpening(o) {
+    var d = String(o.d || '').replace(/\s+/g, ' ').trim(); if (!d) return o.t;
+    var f = d.split(/(?<=[.!?])\s/)[0]; if (f.length <= FR_OPEN_MAX) return f;
+    var head = f.slice(0, FR_OPEN_MAX + 1), cut = Math.max(head.lastIndexOf(', '), head.lastIndexOf('; '), head.lastIndexOf(' – '), head.lastIndexOf(' — '));
+    if (cut < 30) cut = head.lastIndexOf(' ');
+    return f.slice(0, cut).replace(/[\s,;:–—]+$/, '') + '…';
+  }
+  /* if a page's words still don't fit (the smallest tile with Bigger text), take words off the end until they do. Never a cut line. */
+  function frFitPages() {
+    var qs = document.querySelectorAll('#fr-grid .fr-th.page q');
+    for (var i = 0; i < qs.length; i++) {
+      var q = qs[i], full = q.getAttribute('data-full') || q.textContent;
+      q.setAttribute('data-full', full); q.textContent = full;
+      var words = full.replace(/…$/, '').split(' ');
+      while (q.scrollHeight > q.clientHeight + 1 && words.length > 3) { words.pop(); q.textContent = words.join(' ').replace(/[\s,;:–—]+$/, '') + '…'; }
+    }
+  }
+  /* refit when the tiles change size: a window resize, or Bigger text switched on or off */
+  var frFitT = 0; function frRefit() { clearTimeout(frFitT); frFitT = setTimeout(frFitPages, 120); }
+  window.addEventListener('resize', frRefit);
+  if (window.ResizeObserver) document.addEventListener('DOMContentLoaded', function () { var g = document.getElementById('fr-grid'); if (g) new ResizeObserver(frRefit).observe(g); });
+  if (window.MutationObserver) new MutationObserver(frRefit).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
   function frTile(o, feat) {
     var th = o.th ? '<span class="fr-th"><img src="' + esc(o.th) + '" alt="" loading="lazy" decoding="async"></span>'
       : o.kind === 'paper' ? '<span class="fr-th paper" aria-hidden="true"><small>' + esc(o.mast || 'Newspaper') + '</small>' + esc(o.t) + '</span>'
-      : '<span class="fr-th spine" style="--c:' + col(o.b) + '" aria-hidden="true">' + esc(o.t) + '</span>';
+      : '<span class="fr-th page" style="--c:' + col(o.b) + '" aria-hidden="true"><q>' + esc(frOpening(o)) + '</q></span>';
     var yk = o.y ? String(o.kind === 'photo' || o.kind === 'record' ? (o.x.yl || o.y) : o.y) : '';
     return '<li' + (feat ? ' class="fr-feat"' : '') + '><button type="button" class="fr-it" data-fr="' + esc(o.key) + '">' + th +
       '<span class="fr-tx"><span class="fr-k"><i style="--c:' + col(o.b) + '" aria-hidden="true"></i><span>' + esc(o.k) + '</span>' + (yk ? '<span>' + esc(yk) + '</span>' : '') + '</span><span class="fr-t">' + (o.x.maybe ? 'Possibly: ' : '') + esc(o.t) + '</span>' +
@@ -323,6 +353,7 @@ JS = r'''  /* <!-- FINDS-ROOM-14DEC --> */
     none.hidden = !!(fr.feat || fr.list.length);
     none.textContent = q ? 'Nothing found for “' + fr.q.trim() + '”. Try a first name, a last name, a town or a year.' : 'No finds' + selIn() + ' yet.';
     more.hidden = fr.list.length <= fr.shown;
+    frFitPages();
     if (!keep) { fr.sur = []; fr.si = -1; frSurprise(); }
   }
   function frFind(key) { var all = (fr.feat ? [fr.feat] : []).concat(fr.list); for (var j = 0; j < all.length; j++) if (all[j].key === key) return all[j]; var a = frItems(); for (j = 0; j < a.length; j++) if (a[j].key === key) return a[j]; return null; }
