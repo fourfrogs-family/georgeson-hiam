@@ -138,40 +138,62 @@ WHEEL_FALLBACK = {'kind': 'wheel'}
 
 
 def feature_html(cards):
+    out = []
     for f in SITE.get('feature', []) + [WHEEL_FALLBACK]:
-        k = f['kind']
-        if k == 'photo':
-            if not picture_ok(f):
-                continue
-            i, s = book(f['story']) if f.get('story') else (None, None)
-            read = f'discoveries.html?view=stories&amp;book={i}' if i is not None else f.get('href', 'discoveries.html')
-            acts = f'<a class="fd-btn fd-primary" href="{read}">{E(f.get("action", "Read the story"))}</a>'
-            if f.get('wheel'):
-                acts += f'<a class="fd-btn" href="wheel.html?person={E(f["wheel"][1])}">{E(f["wheel"][0])} on the Wheel</a>'
-            return (f'<section class="fd-feat fd-photo" aria-labelledby="fd-feat-h">'
-                    f'<a class="fd-pic" href="{read}" tabindex="-1" aria-hidden="true"><img src="{E(f["img"])}" alt="" decoding="async"></a>'
-                    f'<div class="fd-say"><p class="fd-eyebrow">{E(f.get("eyebrow", "From the family album"))}{(" · " + E(f["year"])) if f.get("year") else ""}</p>'
-                    f'<h2 id="fd-feat-h">{E(f["title"])}</h2>{not_cleared_tag(f)}'
-                    f'<p class="fd-cap"><span class="ff-sr-only">The photograph: </span>{E(f["caption"])}</p>'
-                    + (f'<p class="fd-who">{people(f["people"])}</p>' if f.get('people') else '')
-                    + f'<div class="fd-acts">{acts}</div></div></section>')
-        if k == 'story':
-            i, s = book(f['story'])
-            text = f.get('text') or first_sentences(s.get('d'))
-            acts = f'<a class="fd-btn fd-primary" href="discoveries.html?view=stories&amp;book={i}">Read the story</a>'
-            if f.get('wheel'):
-                acts += f'<a class="fd-btn" href="wheel.html?person={E(f["wheel"][1])}">{E(f["wheel"][0])} on the Wheel</a>'
-            return (f'<section class="fd-feat fd-story" aria-labelledby="fd-feat-h"><div class="fd-say">'
-                    f'<p class="fd-eyebrow">A family story · {E(s.get("y", ""))}</p>'
-                    f'<h2 id="fd-feat-h">{E(s["t"])}</h2><p class="fd-cap">{E(text)}</p>'
-                    f'<div class="fd-acts">{acts}</div></div></section>')
-        if k == 'wheel':
-            return (f'<section class="fd-feat fd-wheel" aria-labelledby="fd-feat-h">'
-                    f'<a class="fd-pic" href="wheel.html" tabindex="-1" aria-hidden="true">{cards.get("wheel", "")}</a>'
-                    f'<div class="fd-say"><p class="fd-eyebrow">Start here</p><h2 id="fd-feat-h">Meet the family</h2>'
-                    f'<p class="fd-cap">{E(SITE.get("wheel_line", "Everyone we know of, on one fan chart. Tap a name to open their page."))}</p>'
-                    f'<div class="fd-acts"><a class="fd-btn fd-primary" href="wheel.html">Open the Family Wheel</a></div></div></section>')
-    raise SystemExit('no feature')
+        h = one_feature(f, cards)
+        if h:
+            if f.get('b'):
+                h = h.replace('<section class="fd-feat', f'<section data-b="{E(f["b"])}" class="fd-feat', 1)
+            if out:
+                h = h.replace('class="fd-feat ', 'class="fd-feat fd-off ', 1)
+            out.append(h.replace(' id="fd-feat-h"', f' id="fd-feat-h{len(out) or ""}"').replace('aria-labelledby="fd-feat-h"', f'aria-labelledby="fd-feat-h{len(out) or ""}"'))
+    return ''.join(out) + FEATURE_PICK
+
+
+# On a share link (branch-share.js hides other branches' [data-b]) the first feature may be hidden: show the next one
+FEATURE_PICK = '''<script id="fd-feature-pick">(function () {
+  var fs = document.querySelectorAll('.fd-feat'), shown = false;
+  for (var i = 0; i < fs.length; i++) {
+    fs[i].classList.remove('fd-off');
+    if (shown || getComputedStyle(fs[i]).display === 'none') fs[i].classList.add('fd-off'); else shown = true;
+  }
+})();</script>'''
+
+
+def one_feature(f, cards):
+    k = f['kind']
+    if k == 'photo':
+        if not picture_ok(f):
+            return ''
+        i, s = book(f['story']) if f.get('story') else (None, None)
+        read = f'discoveries.html?view=stories&amp;book={i}' if i is not None else f.get('href', 'discoveries.html')
+        acts = f'<a class="fd-btn fd-primary" href="{read}">{E(f.get("action", "Read the story"))}</a>'
+        if f.get('wheel'):
+            acts += f'<a class="fd-btn" href="wheel.html?person={E(f["wheel"][1])}">{E(f["wheel"][0])} on the Wheel</a>'
+        return (f'<section class="fd-feat fd-photo" aria-labelledby="fd-feat-h">'
+                f'<a class="fd-pic" href="{read}" tabindex="-1" aria-hidden="true"><img src="{E(f["img"])}" alt="" decoding="async"></a>'
+                f'<div class="fd-say"><p class="fd-eyebrow">{E(f.get("eyebrow", "From the family album"))}{(" · " + E(f["year"])) if f.get("year") else ""}</p>'
+                f'<h2 id="fd-feat-h">{E(f["title"])}</h2>{not_cleared_tag(f)}'
+                f'<p class="fd-cap"><span class="ff-sr-only">The photograph: </span>{E(f["caption"])}</p>'
+                + (f'<p class="fd-who">{people(f["people"])}</p>' if f.get('people') else '')
+                + f'<div class="fd-acts">{acts}</div></div></section>')
+    if k == 'story':
+        i, s = book(f['story'])
+        text = f.get('text') or first_sentences(s.get('d'))
+        acts = f'<a class="fd-btn fd-primary" href="discoveries.html?view=stories&amp;book={i}">Read the story</a>'
+        if f.get('wheel'):
+            acts += f'<a class="fd-btn" href="wheel.html?person={E(f["wheel"][1])}">{E(f["wheel"][0])} on the Wheel</a>'
+        return (f'<section class="fd-feat fd-story" aria-labelledby="fd-feat-h"><div class="fd-say">'
+                f'<p class="fd-eyebrow">A family story · {E(s.get("y", ""))}</p>'
+                f'<h2 id="fd-feat-h">{E(s["t"])}</h2><p class="fd-cap">{E(text)}</p>'
+                f'<div class="fd-acts">{acts}</div></div></section>')
+    if k == 'wheel':
+        return (f'<section class="fd-feat fd-wheel" aria-labelledby="fd-feat-h">'
+                f'<a class="fd-pic" href="wheel.html" tabindex="-1" aria-hidden="true">{cards.get("wheel", "")}</a>'
+                f'<div class="fd-say"><p class="fd-eyebrow">Start here</p><h2 id="fd-feat-h">Meet the family</h2>'
+                f'<p class="fd-cap">{E(SITE.get("wheel_line", "Everyone we know of, on one fan chart. Tap a name to open their page."))}</p>'
+                f'<div class="fd-acts"><a class="fd-btn fd-primary" href="wheel.html">Open the Family Wheel</a></div></div></section>')
+    raise SystemExit('unknown feature kind: ' + k)
 
 
 def go_html(cards):
@@ -199,7 +221,7 @@ def recent_html(log):
         thumb = (f'<span class="fd-thumb"><img src="{E(it["img"])}" alt="" decoding="async"></span>'
                  if picture_ok(it) else f'<span class="fd-thumb fd-ico">{icon(it.get("icon", "doc"))}</span>')
         sub = ' · '.join(x for x in (E(it.get('date', '')), E(it.get('sub', ''))) if x)
-        items.append(f'<li><a href="{E(it["href"])}">{thumb}<span class="fd-nt"><b>{E(it["title"])}</b>'
+        items.append(f'<li{(" data-b=" + chr(34) + E(it["b"]) + chr(34)) if it.get("b") else ""}><a href="{E(it["href"])}">{thumb}<span class="fd-nt"><b>{E(it["title"])}</b>'
                      f'{not_cleared_tag(it) if it.get("img") and picture_ok(it) else ""}<small>{sub}</small></span></a></li>')
     if not items and not log:
         return ''
@@ -211,7 +233,7 @@ def recent_html(log):
 
 def help_html(btns):
     q = SITE.get('question')
-    ql = (f'<p class="fd-q"><span>Know something?</span> <a href="{E(q.get("href", "mysteries.html"))}">{E(q["text"])}</a></p>'
+    ql = (f'<p class="fd-q"{(" data-b=" + chr(34) + E(q["b"]) + chr(34)) if q and q.get("b") else ""}><span>Know something?</span> <a href="{E(q.get("href", "mysteries.html"))}">{E(q["text"])}</a></p>'
           if q else '')
     return (f'<section id="add-row" class="fd-help" aria-labelledby="fd-help-h"><div class="fd-help-t">'
             f'<h2 id="fd-help-h" class="fd-h">Have something to add?</h2>'
@@ -230,13 +252,13 @@ CSS = r'''<style id="front-door-14dec-css">
 .fd .fd-top { padding: 14px 0 12px; }
 .fd .fd-top .stripe { margin-bottom: 8px; }
 .fd .fd-top h1 { font-size: clamp(1.55rem, 3.4vw, 2.35rem); line-height: 1.15; margin: 0; }
-.fd .fd-nw { white-space: nowrap; }
 .fd .fd-kicker { display: block; font: 600 12px/1.4 Inter, system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted, #5b5463); margin-bottom: 4px; }
 .fd .fd-h { font-family: "Playfair Display", Georgia, serif; font-size: 1.3rem; margin: 0 0 10px; }
 .fd #otd { margin: 0 auto 18px; max-width: none; padding: 8px 12px; }
 .fd #whats-new.fd-new { border-top: 0; padding-top: 0; margin-top: 0; }
 .fd #otd .leaf .dd { font-size: 20px; padding: 4px 0 5px; }
 .fd-feat { display: grid; grid-template-columns: minmax(0, 46%) minmax(0, 1fr); gap: 0; border: 1px solid var(--hair, #e5dfd3); border-radius: 16px; background: var(--paper, #fff); overflow: hidden; margin: 0 0 18px; }
+.fd-feat.fd-off { display: none !important; }
 .fd-feat.fd-story { grid-template-columns: 1fr; border-left: 6px solid var(--ff-purple, #3a1f3d); }
 .fd-pic { display: flex; align-items: center; justify-content: center; background: #efe9de; min-height: 220px; }
 .fd-pic img { display: block; max-width: 100%; max-height: 340px; width: auto; height: auto; object-fit: contain; }
@@ -255,7 +277,8 @@ CSS = r'''<style id="front-door-14dec-css">
 .fd-flag { display: inline-block; align-self: flex-start; font: 600 12px/1 Inter, system-ui, sans-serif; background: #fff3c4; color: #5a4300; border: 1px solid #c9a227; border-radius: 6px; padding: 4px 6px; margin: 0 0 8px; }
 .fd-go { margin: 0 0 18px; }
 .fd .fd-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 0; }
-.fd .fd-card { padding: 12px 14px; border-radius: 14px; }
+.fd .fd-card { padding: 12px 14px; border-radius: 14px; min-width: 0; }
+.fd .fd-card h3, .fd .fd-card .fd-desc { overflow-wrap: break-word; }
 .fd .fd-card svg { height: 62px; margin-bottom: 8px; }
 .fd .fd-card h3 { font-family: "Playfair Display", Georgia, serif; font-size: 1.25rem; margin: 2px 0 0; }
 .fd .fd-desc { display: block; font-size: .875rem; color: var(--muted, #5b5463); margin-top: 2px; }
@@ -319,6 +342,17 @@ CSS = r'''<style id="front-door-14dec-css">
   .fd .fd-cards[data-layout="lead"] .fd-card:not(.fd-wheel) h3 { font-size: 1rem; }
   .fd .fd-cards[data-layout="lead"] .fd-card:not(.fd-wheel) .fd-desc { font-size: .8125rem; line-height: 1.35; }
   .fd-new-list { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
+  .fd .fd-cards[data-layout="lead"] { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .fd .fd-cards[data-layout="lead"] .fd-wheel { grid-template-columns: 76px minmax(0, 1fr); padding: 8px 12px; text-align: left; }
+  .fd .fd-cards[data-layout="lead"] .fd-wheel svg { height: 48px; }
+  .fd .fd-cards[data-layout="lead"] .fd-wheel h3 { font-size: 1.3rem; }
+  .fd .fd-cards[data-layout="lead"] .fd-card:not(.fd-wheel) { display: grid; grid-template-columns: 76px minmax(0, 1fr); column-gap: 12px; align-items: center; padding: 8px 12px; text-align: left; }
+  .fd .fd-cards[data-layout="lead"] .fd-card:not(.fd-wheel) svg { grid-row: 1 / span 2; height: 44px; margin: 0; }
+  .fd .fd-cards[data-layout="lead"] .fd-card:not(.fd-wheel) h3 { font-size: 1.1rem; align-self: end; }
+  .fd .fd-cards[data-layout="lead"] .fd-card:not(.fd-wheel) .fd-desc { font-size: .875rem; align-self: start; }
+  .fd .fd-cards[data-layout="equal"] .fd-card .fd-desc { font-size: .8125rem; overflow-wrap: anywhere; }
   .fd #add-row.fd-help { grid-template-columns: 1fr; }
 }
 </style>'''
@@ -340,8 +374,8 @@ SHARE_PAGE_MAIN = '''<main class="fd-share" id="main">
 
 
 def family_html():
-    parts = SITE['family'].split(' \u00b7 ')
-    return ' '.join(f'<span class="fd-nw">{E(x)}{" &middot;" if i < len(parts) - 1 else ""}</span>' for i, x in enumerate(parts))
+    # one plain text run ("Georgeson, Rosenow, Hiam & Berg") so branch-share.js can name only the shared branches
+    return E(SITE['family'])
 
 
 def build_index(page):
