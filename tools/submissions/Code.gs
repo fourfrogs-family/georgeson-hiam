@@ -9,6 +9,10 @@
  * Version 7 (14 Dec 2026): a feedback note can carry one voice recording (Family Mysteries), saved in a
  * "Feedback recordings" folder and linked from a new "Recording" column. The page shows its Record button
  * only when this script answers version 7 or later.
+ * Version 8 (14 Dec 2026, Council evening review "a truthful receipt"): every feedback note gets a reference
+ * (FF-XXXX-XXXX) that the page shows only after this script has saved the row. Two new columns, "Reference" and
+ * "Reply to sender": a keeper sets Status and may write a short reply; the visitor can look up ONLY the state and that
+ * reply with their reference (doGet ?receipt=), never what anyone wrote, their name or contact. Run upgradeV8() once.
  * Version 6: a feedback note can carry up to 3 pictures (screenshots or photos), saved in a
  * "Feedback pictures" folder inside the submissions folder and linked from the row.
  * Nothing here publishes anything.
@@ -44,7 +48,12 @@ var PERSON_HEADERS = ['Received', 'Status', 'My notes', 'Sent by', 'Email or pho
   'Name', 'Other names', 'Born', 'Living', 'Died', 'Under 18', 'How they know', 'Their note',
   'Credit me by name', 'Shared link', 'Ref', 'Linked to ref'];
 var FEEDBACK_HEADERS = ['Received', 'Status', 'My notes', 'Sent by', 'Email or phone', 'What they said',
-  'Page', 'Page title', 'Screen', 'Settings', 'Browser', 'Pictures', 'Recording'];
+  'Page', 'Page title', 'Screen', 'Settings', 'Browser', 'Pictures', 'Recording', 'Reference', 'Reply to sender'];
+var FEEDBACK_STATUS = ['New', 'Working on it', 'Question asked', 'Added to the archive', 'Fixed', 'Not added', 'Not changing'];
+// What a visitor's "Check for a reply" may learn: a plain state, never the row.
+var RECEIPT_STATE = { 'New': 'waiting', 'Working on it': 'looking', 'Question asked': 'looking', 'Added to the archive': 'added',
+  'Fixed': 'done', 'Not added': 'closed', 'Not changing': 'closed' };
+var RECEIPT_LOOKUPS = 2000;        // reference look-ups per day, all visitors together
 var FEEDBACK_AUDIO_BYTES = 6 * 1024 * 1024;   // one voice note of up to 3 minutes is about 1-3 MB
 var FEEDBACK_PICS = 3;             // pictures per note
 var FEEDBACK_PIC_BYTES = 5 * 1024 * 1024;   // per picture; the page sends JPEGs of about 0.2-1 MB
@@ -86,8 +95,46 @@ function setup() {
   Logger.log('Review sheet: ' + ss.getUrl());
 }
 
-function doGet() {
-  return reply_({ ok: true, service: 'family-site-submissions', version: 7 });
+function doGet(e) {
+  var r = e && e.parameter && e.parameter.receipt;
+  if (r) return lookupReceipt_(String(r));
+  return reply_({ ok: true, service: 'family-site-submissions', version: 8 });
+}
+
+/** A new reference: FF- and 8 characters from 30 that can't be mixed up (no 0/O, 1/I/L, U). */
+function newReceipt_() {
+  var A = '23456789ABCDEFGHJKMNPQRSTVWXYZ', b = Utilities.getUuid().replace(/-/g, ''), out = '';
+  for (var i = 0; i < 8; i++) out += A.charAt(parseInt(b.substr(i * 2, 2), 16) % A.length);
+  return 'FF-' + out.slice(0, 4) + '-' + out.slice(4);
+}
+
+/** "Check for a reply": the state and the keeper's reply for one reference. Nothing else leaves the sheet. */
+function lookupReceipt_(r) {
+  r = r.toUpperCase();
+  if (!/^FF-[2-9A-HJ-KMNP-TV-Z]{4}-[2-9A-HJ-KMNP-TV-Z]{4}$/.test(r)) return reply_({ ok: true, found: false });
+  var props = PropertiesService.getScriptProperties(), tz = Session.getScriptTimeZone();
+  var key = 'RL_' + Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd'), n = Number(props.getProperty(key) || 0);
+  if (n >= RECEIPT_LOOKUPS) return reply_({ ok: false, error: 'busy' });
+  props.setProperty(key, String(n + 1));
+  var sh = SpreadsheetApp.openById(props.getProperty('SHEET_ID')).getSheetByName('Feedback');
+  if (!sh) return reply_({ ok: true, found: false });
+  var head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+  var cR = head.indexOf('Reference') + 1, cY = head.indexOf('Reply to sender') + 1;
+  if (!cR) return reply_({ ok: true, found: false });
+  var hit = sh.getRange(2, cR, Math.max(sh.getLastRow() - 1, 1), 1).createTextFinder(r).matchEntireCell(true).findNext();
+  if (!hit) return reply_({ ok: true, found: false });
+  var row = hit.getRow(), status = String(sh.getRange(row, 2).getValue() || 'New');
+  var reply = cY ? String(sh.getRange(row, cY).getValue() || '').slice(0, 600) : '';
+  return reply_({ ok: true, found: true, state: RECEIPT_STATE[status] || 'looking', reply: reply });
+}
+
+/** Run once after pasting version 8: adds the two headings and the keeper's Status choices to the Feedback tab. */
+function upgradeV8() {
+  var ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID'));
+  var sh = ss.getSheetByName('Feedback'); if (!sh) return;
+  FEEDBACK_HEADERS.forEach(function (h, i) { if (sh.getRange(1, i + 1).getValue() === '') sh.getRange(1, i + 1).setValue(h).setFontWeight('bold'); });
+  sh.getRange('B2:B').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(FEEDBACK_STATUS, true).build());
+  Logger.log('Feedback tab ready for references: ' + ss.getUrl());
 }
 
 function doPost(e) {
@@ -249,7 +296,7 @@ function saveFeedback_(d) {
     sh.getRange(1, 1, 1, FEEDBACK_HEADERS.length).setValues([FEEDBACK_HEADERS]).setFontWeight('bold');
     sh.setFrozenRows(1);
     sh.getRange('B2:B').setDataValidation(SpreadsheetApp.newDataValidation()
-      .requireValueInList(['New', 'Fixed', 'Working on it', 'Not changing', 'Question asked'], true).build());
+      .requireValueInList(FEEDBACK_STATUS, true).build());
   }
   FEEDBACK_HEADERS.forEach(function (h, i) {   // a Feedback tab made by an earlier version: add the new headings
     if (sh.getRange(1, i + 1).getValue() === '') sh.getRange(1, i + 1).setValue(h).setFontWeight('bold');
@@ -260,9 +307,10 @@ function saveFeedback_(d) {
   var name = clean_(d.name, 120);
   var links = savePictures_(d.files, props, now, tz, name);
   var voice = saveRecording_(d.audio, props, now, tz, name);
+  var receipt = newReceipt_();
   var row = [now, 'New', '', name || '(no name)', clean_(d.contact, 200), note,
     clean_(d.page, 500), clean_(d.title, 200), clean_(d.screen, 80), clean_(d.settings, 120), clean_(d.browser, 60),
-    links.join('\n'), voice];
+    links.join('\n'), voice, receipt, ''];
   sh.appendRow(row.map(safe_));
   try {
     MailApp.sendEmail(Session.getEffectiveUser().getEmail(),
@@ -270,9 +318,10 @@ function saveFeedback_(d) {
       note + '\n\nFrom: ' + row[3] + (row[4] ? '\nEmail or phone: ' + row[4] : '') +
       '\nPage: ' + row[6] + '\nScreen: ' + row[8] + '\nSettings: ' + row[9] + '\nBrowser: ' + row[10] +
       (links.length ? '\n\nPictures:\n' + links.join('\n') : '') + (voice ? '\n\nRecording: ' + voice : '') +
+      '\n\nReference: ' + receipt + '. To answer them, set Status and write in "Reply to sender"; they see only those two.' +
       '\n\nIt is in the Feedback tab of the review sheet. Nothing has been published.');
   } catch (mailErr) {}
-  return reply_({ ok: true });
+  return reply_({ ok: true, receipt: receipt });
 }
 
 /** Up to FEEDBACK_PICS JPEG/PNG pictures from a feedback note, saved privately; returns their links. */
