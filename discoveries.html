@@ -2057,6 +2057,15 @@ html.ff-big .fr-grid { grid-template-columns:repeat(auto-fill, minmax(200px, 1fr
     var vOpen = !document.getElementById('viewer').hidden;
     if (vOpen && e.key === 'Escape') { closeViewer(); return; }
     if (!vOpen && e.key === 'Escape' && shelf.open >= 0) { closeBook(true); return; }
+    // L-bk-a: while a book is open, Tab and Shift+Tab go round the book and its buttons, never to the page behind it.
+    var bst = document.getElementById('bookstage');
+    if (!vOpen && e.key === 'Tab' && shelf.open >= 0 && bst && !bst.hidden) {
+      var fs = [].filter.call(bst.querySelectorAll('a[href], button, [tabindex]:not([tabindex="-1"])'), function (n) { return !n.disabled && n.getClientRects().length && getComputedStyle(n).visibility !== 'hidden'; });
+      if (fs.length) {
+        var at = fs.indexOf(document.activeElement);
+        if ((at < 0 && !bst.contains(document.activeElement)) || (e.shiftKey && at === 0) || (!e.shiftKey && at === fs.length - 1)) { e.preventDefault(); fs[e.shiftKey ? fs.length - 1 : 0].focus(); }
+      }
+    }
     if (e.altKey || e.ctrlKey || e.metaKey || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
     var d = e.key === 'ArrowRight' ? 1 : -1;
     if (vOpen) { stepViewer(d); return; }
