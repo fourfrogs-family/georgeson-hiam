@@ -7,19 +7,10 @@
    This file reads only what wheel.html already draws and its globals (ANCESTORS, BRANCHES, getImages, getLifeStops,
    STORY_PEOPLE, STORY_TEXT, renderDossier, selectAncestor, closeDossier, centreWheelOn ...). It changes no data.
 
-   Two looks for review (Council asked for both; Halley picks one): ?card=panel (compact side panel, the default) and
-   ?card=album (a light 1970s address-book / album index card). The pick lasts for the visit (sessionStorage). */
+   Look: the compact side panel (Halley's pick, 14 Dec 2026, over a 1970s album index card). */
 (function () {
   'use strict';
   if (typeof renderDossier !== 'function' || !document.getElementById('dossier-content')) return;
-
-  // ---------- which look ----------
-  var LOOK = 'panel';
-  try {
-    var q = new URLSearchParams(location.search).get('card');
-    if (q === 'album' || q === 'panel') sessionStorage.setItem('ff-card-look', q);
-    LOOK = sessionStorage.getItem('ff-card-look') === 'album' ? 'album' : 'panel';
-  } catch (e) {}
 
   var esc = function (x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   // One place-name rule (town + state or country). Pages without the place-names engine get the same shape from the sheet's form.
@@ -112,26 +103,6 @@
     '.wc-plain>:first-child{margin-right:52px}',
     '.wc-gap{padding:12px 14px;border:1px dashed #C5BDB0;border-radius:10px;background:#F6F3EC}',
     '.wc-gap h2{margin:0 0 4px;font:600 20px/1.2 "Playfair Display",Georgia,serif}',
-    // ---------- album look: a light 1970s address-book / album index card ----------
-    '#dossier-panel.wc-album{background:#EFE6D2}',
-    '.wc-album #dossier-content{background:transparent}',
-    '.wc-album .wc-l1{position:relative;margin-top:18px;padding:16px 14px 14px 34px;border:1px solid #D9CBB0;border-radius:4px 14px 14px 14px;background:#FFFDF5 repeating-linear-gradient(180deg,transparent 0 25px,#DCE7EE 25px 26px);box-shadow:0 1px 0 #fff inset,0 8px 18px rgba(90,60,20,.10)}',
-    '.wc-album .wc-l1::before{content:"";position:absolute;left:22px;top:0;bottom:0;width:1.5px;background:#E3A49A}',
-    '.wc-album .wc-tab{position:absolute;top:-17px;left:-1px;height:17px;min-width:44px;padding:0 12px;border:1px solid #D9CBB0;border-bottom:0;border-radius:8px 8px 0 0;background:var(--wc-c,#D6A040);color:#fff;font:700 11px/17px "Playfair Display",Georgia,serif;letter-spacing:.08em;text-align:center}',
-    '.wc-album .wc-eyebrow{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;letter-spacing:.06em;color:#6B5434}',
-    '.wc-album .wc-id h2{font-size:23px}',
-    '.wc-album .wc-id>.shrink-0{border-radius:2px!important;border:5px solid #fff!important;box-shadow:0 2px 6px rgba(60,40,20,.25);transform:rotate(-2deg)}',
-    '.wc-album .wc-feat{background:#FFF7E3;border:1px solid #E7D3A8;border-left:4px solid #D6A040;border-radius:4px}',
-    '.wc-album .wc-feat .wc-k,.wc-album .wc-h{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;letter-spacing:.06em;color:#6B5434}',
-    '.wc-album .wc-tile{border-radius:4px;border:1px solid #D9CBB0;border-top:4px solid var(--wc-t,#D6A040);background:#FFFDF5}',
-    '.wc-album .wc-tile:nth-child(4n+1){--wc-t:#E07B39}.wc-album .wc-tile:nth-child(4n+2){--wc-t:#D6A040}.wc-album .wc-tile:nth-child(4n+3){--wc-t:#6E8B3D}.wc-album .wc-tile:nth-child(4n+4){--wc-t:#8C5A22}',
-    '.wc-album .wc-btn{border-radius:6px;background:#FFFDF5;border-color:#D9CBB0}',
-    '.wc-album .wc-help{border-top:1px dashed #C9B48A}',
-    '.wc-album .wc-l2{padding:0 2px}',
-    '.wc-album .wc-l2-top{background:#EFE6D2;border-bottom-color:#D9CBB0}',
-    '.wc-album .wc-sec{background:#FFFDF5;border:1px solid #D9CBB0;border-radius:4px;padding:10px 12px;margin-top:10px}',
-    '.wc-album .wc-sec:first-of-type{padding-top:10px}',
-    '.wc-album .wc-sec>h3{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;letter-spacing:.06em;color:#6B5434}',
     // ---------- phone: a sheet over the lower part of the Wheel that opens to full height for Level 2 ----------
     '@media (max-width:639px){',
     '  #dossier-panel.wc-on{position:fixed!important;left:0;right:0;top:auto!important;bottom:var(--wc-bottom,0px)!important;height:min(56vh,520px,calc(100% - var(--wc-bottom,0px) - var(--wc-top,0px)))!important;width:100%!important;border-left:0;border-top:1px solid #e4dccf;border-radius:16px 16px 0 0;box-shadow:0 -10px 30px rgba(30,20,30,.18);z-index:950;transition:transform .2s,height .2s}',
@@ -285,7 +256,7 @@
   function build(ahn) {
     var box = document.getElementById('dossier-content'), root = box && box.firstElementChild;
     if (!root || root.classList.contains('wc-card')) return;
-    panel.classList.add('wc-on'); panel.classList.toggle('wc-album', LOOK === 'album'); panel.classList.remove('wc-full');
+    panel.classList.add('wc-on'); panel.classList.remove('wc-full');
     sheetBounds();
     var mlab = panel.querySelector('.sm\\:hidden span'); if (mlab) { mlab.textContent = ''; mlab.className = 'wc-mob-label'; }
     var mclose = document.getElementById('close-dossier-mobile'); if (mclose) mclose.innerHTML = '&larr; Back to the Wheel';
@@ -434,8 +405,7 @@
     var centreBtn = '';
     if (ahn > 1 && state.rootAhn === ahn) centreBtn = '<button type="button" class="wc-btn" onclick="centreWheelOn(1)">Return to the whole family Wheel</button>';
     else if (ahn > 1 && (ANCESTORS[ahn * 2] || ANCESTORS[ahn * 2 + 1])) centreBtn = '<button type="button" class="wc-btn" data-wc-centre="1" title="Redraw the Wheel with ' + esc(p.name) + ' in the middle">See ' + esc(who) + '’s ancestors</button>';
-    l1.innerHTML = (LOOK === 'album' ? '<div class="wc-tab" aria-hidden="true">' + esc((surname || p.name || '?').charAt(0).toUpperCase()) + '</div>' : '') +
-      '<div class="wc-eyebrow">' + (br ? '<i style="background:' + esc(br.color) + '"></i>' : '') + esc(line) + '</div>' +
+    l1.innerHTML =       '<div class="wc-eyebrow">' + (br ? '<i style="background:' + esc(br.color) + '"></i>' : '') + esc(line) + '</div>' +
       '<div class="wc-id"><div class="wc-pic"></div><div style="min-width:0;flex:1"><h2 id="wc-name" tabindex="-1">' + esc(p.name) + '</h2>' +
       (p.lifespan ? '<p class="wc-life">' + esc(String(p.lifespan).replace(/\s*[–-]\s*/, '–')) + '</p>' : '') +
       (rel ? '<p class="wc-rel">' + esc(rel) + '</p>' : '') + '<div class="wc-cousin"></div>' +
