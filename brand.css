@@ -538,6 +538,97 @@ html body nav.site-nav > .site-tab { padding: 0 4px !important; }
 @media (min-width: 900px) { html body :is(header, .sitebar) nav.site-nav:not(:has(.ff-acct-w)) { padding-right: 72px !important; } }
 @media (max-width: 899px) { html body :is(header, .sitebar):not(:has(.ff-acct-w)) .ff-textsize { margin-right: 80px !important; } }
 /* /COUNCIL-14DEC */
+/* SLIM-14DEC (Halley, 14 Dec 2026: "slim what can be slimmed while still passing my dad's clumsy big thumb test",
+   site wide). tools/slim_14dec.py, same in all three archives. Targets stay 44 px or more with gaps of 6 px or more;
+   padding, bar heights, empty space and oversized type shrink. The Map of moves is not touched here. */
+/* the header: a little less air above, below and between its rows */
+html body:not(#ff-x):not(#ff-y) header:has(nav.site-nav) { padding-top: 6px !important; padding-bottom: 6px !important; row-gap: 6px !important; }
+@media (max-width: 899px) {
+  html body:not(#ff-x):not(#ff-y) header:has(nav.site-nav), html body:not(#ff-x):not(#ff-y) .sitebar { row-gap: 6px !important; }
+  html body:not(#ff-x):not(#ff-y) :is(#pills, #branch-pills, [aria-label="Grandparent Branches"], .fam-phone) { gap: 6px !important; }
+}
+/* the bar under the header, on every page that has one */
+html body:not(#ff-x):not(#ff-y) :is(#wh-bar, #tl-bar, #disc-sub, .bar.plbar, body > .bar, .bar.fl-bar) { padding-top: 4px !important; padding-bottom: 4px !important; }
+/* the "fixed" rule: Family lines is the first thing in the bar on every page (Timeline, Places, Map of moves, Calendar, Discoveries) */
+html body:not(#ff-x):not(#ff-y) :is(body > .bar, #disc-sub) > #ff-lines { order: -1 !important; }
+@media (min-width: 641px) { html body:not(#ff-x):not(#ff-y) :is(body > .bar:not(.plbar), #disc-sub):has(> #ff-lines) { padding-top: 2px !important; } }
+/* the one search spot follows the bar up */
+html body:not(#ff-x):not(#ff-y) :is(#wh-bar .tlb-row > .relative:has(#search-input), #tl-search-box, #pl-sbox)[style], html body:not(#ff-x):not(#ff-y) :is(#wh-bar .tlb-row > .relative:has(#search-input), #tl-search-box, #pl-sbox) { top: 6px !important; }
+html body:not(#ff-x):not(#ff-y) :is(#tl-bar, #wh-bar) .tlb-row + .tlb-row { margin-top: 4px !important; padding-top: 4px !important; }
+html body:not(#ff-x):not(#ff-y) #disc-sub :is(.seg, nav, [role=tablist]):not(#ff-lines) { padding: 2px !important; }
+html body:not(#ff-x):not(#ff-y) #tl-bar .inline-flex.p-0\.5 { padding: 0 !important; }
+/* the Wheel: on a wide screen Family lines joins the Colour by / Depth row (room is kept for the "older · Show" button,
+   so the row never changes height), and the key row sits closer */
+@media (min-width: 1380px) {
+  html:not(.ff-big) body:not(#ff-x):not(#ff-y) #wh-bar .tlb-row:has(> .tlb-right) { flex-wrap: nowrap !important; min-height: 44px !important; align-content: center !important; }
+  html:not(.ff-big) body:not(#ff-x):not(#ff-y) #wh-bar .tlb-row > #ff-lines { flex: 1 1 0 !important; min-width: 0 !important; width: auto !important; }
+}
+html body:not(#ff-x):not(#ff-y) #wh-bar #wh-row2 { margin-top: 4px !important; padding-top: 4px !important; }
+/* the "X more in older generations" button sits after the Depth arrows; the navigator itself keeps its size */
+html body:not(#ff-x):not(#ff-y) .lens-pick .a11y-more.ff-more-nav { margin-left: 8px !important; }
+html body:not(#ff-x):not(#ff-y) #ff-lines > .a11y-more.ff-more-row { flex: none !important; margin-left: 8px !important; }
+html body:not(#ff-x):not(#ff-y) #wh-lens-row > .a11y-more.ff-more-row { flex: none !important; margin-right: 4px !important; }
+html body:not(#ff-x):not(#ff-y) #ff-lines:has(> .ff-more-row) > #fl-chips { flex: 1 1 0 !important; min-width: 0 !important; }
+html body:not(#ff-x):not(#ff-y) .a11y-more { min-height: 44px !important; }
+/* the Timeline */
+html body:not(#ff-x):not(#ff-y) #timeline-scroll { padding-top: 8px !important; }
+html body:not(#ff-x):not(#ff-y) #tl-top { margin-bottom: 8px !important; }
+html body:not(#ff-x):not(#ff-y) #share-tl-btn-top { min-height: 44px !important; padding-top: 0 !important; padding-bottom: 0 !important; display: inline-flex !important; align-items: center; }
+html body:not(#ff-x):not(#ff-y) #timeline-content .space-y-2\.5 > * + * { margin-top: 8px !important; }
+html body:not(#ff-x):not(#ff-y) #timeline-content .rounded-xl.border.p-3\.5 { padding: 10px 12px !important; }
+/* count chips: closer icons, one size down */
+html body:not(#ff-x):not(#ff-y) :is(#line-people-btn, #line-docs-btn, #tl-docs-badge, #tl-count-badge).ff-counts { gap: 8px !important; padding-left: 8px !important; padding-right: 8px !important; font-size: 14px !important; }
+html body:not(#ff-x):not(#ff-y) :is(#line-people-btn, #line-docs-btn, #tl-docs-badge, #tl-count-badge) .ff-cnt-row { gap: 8px !important; }
+@media (max-width: 640px) {
+  html body:not(#ff-x):not(#ff-y) :is(#tl-docs-badge, #tl-count-badge).ff-counts { padding-left: 4px !important; padding-right: 4px !important; gap: 6px !important; }
+  html body:not(#ff-x):not(#ff-y) :is(#tl-docs-badge, #tl-count-badge) .ff-cnt-row { gap: 6px !important; }
+  html body:not(#ff-x):not(#ff-y) #tl-bar .tlb-row { column-gap: 6px !important; }
+  html body:not(#ff-x):not(#ff-y) #tl-key-btn { padding-left: 12px !important; padding-right: 12px !important; }
+}
+/* Discoveries: the fun-fact box and the three doors */
+html body:not(#ff-x):not(#ff-y) main#view-cards { padding-top: 12px !important; }
+html body:not(#ff-x):not(#ff-y) #num-fact.factcard { padding: 8px 16px !important; margin: 0 0 14px !important; }
+html body:not(#ff-x):not(#ff-y) #view-cards .cards > a.card { padding: 18px !important; }
+/* the Bookshelf: a wider case, so the shelves are fewer and the opening view ends on a whole shelf (Halley, 6:13 pm PT) */
+html body:not(#ff-x):not(#ff-y) main#view-stories { padding-top: 8px !important; }
+html body:not(#ff-x):not(#ff-y) #view-stories .crown { padding-top: 4px !important; padding-bottom: 4px !important; }
+@media (min-width: 1100px) {
+  html body:not(#ff-x):not(#ff-y) main#view-stories { width: auto !important; max-width: min(1400px, calc(100% - 48px)) !important; margin-left: auto !important; margin-right: auto !important; }
+}
+/* Places */
+html body:not(#ff-x):not(#ff-y) main#pl { padding-top: 12px !important; }
+html body:not(#ff-x):not(#ff-y) main#pl > h1 { font-size: 32px !important; line-height: 1.1 !important; margin-bottom: 2px !important; }
+html body:not(#ff-x):not(#ff-y) main#pl > p.lede { margin: 2px 0 8px !important; }
+html body:not(#ff-x):not(#ff-y) main#pl .idx > a { padding-top: 8px !important; padding-bottom: 8px !important; min-height: 44px; box-sizing: border-box; }
+/* Calendar */
+html body:not(#ff-x):not(#ff-y) main#calmain { padding-top: 10px !important; }
+@media (min-width: 900px) { html body:not(#ff-x):not(#ff-y) #calmain #grid .day { height: 60px !important; min-height: 60px !important; aspect-ratio: auto !important; } }
+/* the "fixed" rule (Halley, 14 Dec 6:14 pm PT): the month buttons keep one width and the grid always keeps six weeks of
+   room, so Previous, Today, Next and everything under the grid stay put from month to month */
+@media (min-width: 641px) { html body:not(#ff-x):not(#ff-y) .monthhead :is(#prev, #next) { min-width: 132px !important; justify-content: center; } }
+@media (max-width: 640px) { html body:not(#ff-x):not(#ff-y) .monthhead :is(#prev, #next) { min-width: 118px !important; justify-content: center; } }
+html body:not(#ff-x):not(#ff-y) #calmain #grid { grid-template-rows: auto repeat(6, minmax(50px, auto)) !important; }
+@media (min-width: 900px) { html body:not(#ff-x):not(#ff-y) #calmain #grid { grid-template-rows: auto repeat(6, 60px) !important; } }
+html body:not(#ff-x):not(#ff-y) #calmain #day-list article.ev { padding: 10px 14px !important; margin-bottom: 8px !important; }
+/* Trading cards and journey pages: the title row */
+html body:not(#ff-x):not(#ff-y) main#cd { padding-top: 8px !important; }
+html body:not(#ff-x):not(#ff-y) .cd-head { margin-bottom: 8px !important; }
+/* targets that were under 44 px */
+html body:not(#ff-x):not(#ff-y) .fffb-open { min-height: 44px !important; }
+html body:not(#ff-x):not(#ff-y) :is(.lens-pick .arr, #wh-bar .arr) { min-width: 44px !important; }
+html body:not(#ff-x):not(#ff-y) #wh-toggle { min-height: 44px !important; }
+html body:not(#ff-x):not(#ff-y) .tl-toggle { min-height: 44px !important; }
+html body:not(#ff-x):not(#ff-y) :is(a.otd-all, #fact-next) { min-height: 44px !important; display: inline-flex !important; align-items: center; justify-content: center; }
+html body:not(#ff-x):not(#ff-y) .fl-more { min-width: 44px !important; }
+html body:not(#ff-x):not(#ff-y) .mf-btn { min-height: 44px !important; }
+/* the 44 px arrows take their extra width from inside the name boxes, so both navigators fit one row as before;
+   a long lens name wraps to two lines rather than being cut */
+@media (min-width: 701px) {
+  html body:not(#ff-x):not(#ff-y) #wh-bar .lens-pick > #lens-btn { width: 306px !important; padding-left: 28px !important; padding-right: 6px !important; gap: 6px !important; }
+  html body:not(#ff-x):not(#ff-y) #wh-bar #lens-btn > span { white-space: normal !important; line-height: 1.15 !important; display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; text-overflow: clip !important; }
+  html body:not(#ff-x):not(#ff-y) #wh-bar .lens-pick > .whb-box { width: 192px !important; padding-left: 28px !important; padding-right: 6px !important; min-width: 0 !important; flex: 0 0 auto !important; }
+}
+/* /SLIM-14DEC */
 /* VIEWER-BIG-14DEC: with Bigger text (html zoom 1.25) a vh/dvh height comes out 25% too tall, so the Finds and Mysteries
    picture viewers ran past the screen: Close above the top, Source/People/Zoom below the bottom (06 F-vw-a, 14 Dec 2026).
    Divide those heights by the zoom, and let the box scroll if it is still too tall. */
