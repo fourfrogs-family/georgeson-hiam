@@ -79,12 +79,20 @@ def exists(p):
     return os.path.exists(os.path.join(ROOT, p.lstrip('./')))
 
 
+# Galleries show whole photographs only (Design Bible 04 §7a F10): a crop never shows on Home, cleared or not.
+_CJ = os.path.join(ROOT, 'tools', 'photo-crops.json')
+CROPS = set((json.load(open(_CJ, encoding='utf-8')).get('crops') or {}) if os.path.exists(_CJ) else ())
+CROP_WORDS = re.compile(r'\bcropped\b|\bcrop (?:of|from)\b|\bdetail (?:of|from)\b|\bcut (?:out )?from\b|\benlarged from\b', re.I)
+
+
 def cleared(item):
     img = item.get('img')
     if not img:
         return False
     if not exists(img):
         raise SystemExit(f'picture not in the archive: {img}')
+    if os.path.basename(img) in CROPS or CROP_WORDS.search(' '.join(str(item.get(k) or '') for k in ('alt', 'hand', 'note'))):
+        return False
     c = item.get('cleared') or {}
     return bool(c.get('by') and c.get('date'))
 
