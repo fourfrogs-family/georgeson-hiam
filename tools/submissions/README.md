@@ -103,3 +103,19 @@ This needs version 6 of `Code.gs` (version 5 had no pictures): paste it in, then
 deployments > edit > Version: New version (the address stays the same). Until then the button opens the
 visitor's email with the note written out, addressed to ribbit@fourfrogs.family, and asks them to attach
 any pictures there.
+
+## Tags on photos (the "Tag" button in the picture viewer)
+
+Every family photograph in Finds (the Photo album, Bookshelf pictures, and Home album links, which open there) has
+"Tag" beside Zoom (`photo-tags.js`, same file in all three archives; installed by `tools/photo_tags_14dec.py`).
+A visitor taps a person, a box opens beside them, and people from the family tree are suggested as they type
+(public people only, and only the shared branches on a `?share=` link). Names can also be typed, or added without
+tapping. Tags are sent as `kind: "feedback"` (no script change needed), so each send gets an FF reference. The
+note ends with a `TAGS [...]` line: file, name, pid when picked from the tree, spot or face number.
+
+Nothing shows until a keeper approves. Copy each approved person into `tools/photo-tags.json` "approved"
+(`file`, `pid`, `x`/`y` or `face`, `ref`, `approved`), then run `python3 -I tools/photo_tags_14dec.py` and the
+rebuild chain it prints. The photo joins that person's pictures on the Wheel (marked `"tag": true`) and their name
+shows on the photo while tagging. A tag adds a picture only: never an event, date or place in their life (the tool
+refuses to write if anything else would change). Typed names, private people and anyone who may be living stay
+with the keeper.
