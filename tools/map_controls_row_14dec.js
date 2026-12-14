@@ -20,8 +20,8 @@ const TAG = 'map-controls-row-14dec';
 const STYLE = `<style id="${TAG}">
   /* zoom, Fit and Map style in the toolbar row, not on the map (tools/map_controls_row_14dec.js) */
   html body #mf-tools > .mc-row { display: flex; align-items: center; gap: 8px; margin-left: auto; flex: none; order: 50; }
-  html body #mf-tools > .mc-row .leaflet-control-zoom { display: flex; margin: 0 !important; border: 1px solid #C9C2B4 !important; border-radius: 10px !important; overflow: hidden; box-shadow: none !important; background: #fff; }
-  html body #mf-tools > .mc-row .leaflet-control-zoom a { width: 44px !important; height: 42px !important; line-height: 42px !important; font-size: 22px !important; border: 0 !important; border-radius: 0 !important; color: #2a1a2c; background: #fff; text-decoration: none !important; }
+  html body #mf-tools > .mc-row .leaflet-control-zoom { display: flex; margin: 0 !important; border: 0 !important; outline: 1px solid #C9C2B4; outline-offset: -1px; border-radius: 10px !important; overflow: hidden; box-shadow: none !important; background: #fff; }
+  html body #mf-tools > .mc-row .leaflet-control-zoom a { width: 44px !important; height: 44px !important; line-height: 44px !important; font-size: 22px !important; border: 0 !important; border-radius: 0 !important; color: #2a1a2c; background: #fff; text-decoration: none !important; }
   html body #mf-tools > .mc-row .leaflet-control-zoom a + a { border-left: 1px solid #e4dccf !important; }
   html body #mf-tools > .mc-row .leaflet-control-zoom a.leaflet-disabled { color: #b5adb8; }
   html body #mf-tools > .mc-row .leaflet-control-zoom a:focus-visible { outline: 3px solid #b79fba !important; outline-offset: -3px !important; }
@@ -78,6 +78,19 @@ const SCRIPT = `<script id="${TAG}-js">
     fitOneLine(tools, row);
     try { map.invalidateSize(); } catch (e) {}
   }
+  // the DOM follows what is seen, so Tab and screen readers go left to right (06 F-mc-a): Show on map, Places, then the
+  // controls and Map key in the order drawn. Only these nodes move; the browser keeps focus on a moved node.
+  function domOrder(tools, row, one) {
+    const want = ['ffl-wrap', 'mf-places'].map((id) => document.getElementById(id))
+      .concat(one ? [row, document.getElementById('legend-toggle-btn'), tools.querySelector(':scope > .mk-wrap')]
+                  : [document.getElementById('legend-toggle-btn'), tools.querySelector(':scope > .mk-wrap'), row])
+      .filter((el) => el && el.parentElement === tools);
+    const now = [].filter.call(tools.children, (el) => want.indexOf(el) >= 0);
+    if (now.every((el, i) => el === want[i])) return;
+    const f = document.activeElement;
+    want.forEach((el) => tools.appendChild(el));
+    if (f && f !== document.activeElement && f.isConnected) try { f.focus({ preventScroll: true }); } catch (e) {}
+  }
   // one line when everything fits with 240 px to spare for the Map key strip; rechecked when the window, text size or chips change
   function fitOneLine(tools, row) {
     if (tools.dataset.mcOne) return; tools.dataset.mcOne = '1';
@@ -97,10 +110,12 @@ const SCRIPT = `<script id="${TAG}-js">
       need += n * gap + 240;
       const one = window.innerWidth > 600 && need <= W;
       if (one !== last) { last = one; tools.classList.toggle('mc-one', one); try { map.invalidateSize(); } catch (e) {} }
+      domOrder(tools, row, one);
     };
     const soon = () => { if (!raf) raf = requestAnimationFrame(decide); };
     decide();
     window.addEventListener('resize', soon);
+    new MutationObserver(() => domOrder(tools, row, !!last)).observe(tools, { childList: true });
     if (window.ResizeObserver) { const ro = new ResizeObserver(soon); ro.observe(tools); [].forEach.call(tools.children, (c) => ro.observe(c)); [].forEach.call(row.children, (c) => ro.observe(c)); }
     new MutationObserver(soon).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });   // Bigger text
   }
