@@ -330,7 +330,7 @@
       '.ffc-ctl { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:8px 12px; min-height:64px; padding:10px 0; border-bottom:1px solid var(--hair); margin-bottom:16px; }',
       '.ffc-ctl > .ffc-tbl { grid-column:2; grid-row:1; } .ffc-cl { grid-column:1; grid-row:1; display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; min-width:0; min-height:44px; }',
       '#num-body, .ffc-body { min-width:0; } .ffc-body { overflow-wrap:anywhere; }',
-      '.ffc-choose .chip { min-height:44px; }',
+      '.ffc-choose .chip, .ffc-kinds .chip { min-height:44px; }',
       '.ffc-sp { flex:1; } .ffc-lab { font:500 14px Inter,sans-serif; color:var(--muted); }',
       '.ffc-step { display:inline-flex; align-items:center; gap:6px; }',
       '.ffc-step button, .ffc-btn { min-width:44px; min-height:44px; border:1px solid var(--hair); border-radius:10px; background:#fff; font:700 18px Inter,sans-serif; color:var(--ink); cursor:pointer; }',
