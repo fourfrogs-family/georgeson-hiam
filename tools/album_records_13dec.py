@@ -460,10 +460,12 @@ JS = r"""
 START, END = '<!-- ALBUM-RECORDS-13DEC -->', '<!-- /ALBUM-RECORDS-13DEC -->'
 
 # tabs and cards: an older run's copies are replaced, so a label change reaches every archive
-t = re.sub(r'  <a href="discoveries\.html\?view=(?:album|records)" data-view="(?:album|records)" class="site-tab">.*?</a>\n', '', t)
-t = re.sub(r'<a class="card" href="discoveries\.html\?view=(?:album|records)" data-view="(?:album|records)">.*?</a>\s*', '', t, flags=re.S)
+ROOM = 'FINDS-ROOM-14DEC' in t   # Finds as a discovery room (tools/finds_room_14dec.py) owns the Finds row and has no landing cards
+if not ROOM:
+    t = re.sub(r'  <a href="discoveries\.html\?view=(?:album|records)" data-view="(?:album|records)" class="site-tab">.*?</a>\n', '', t)
+    t = re.sub(r'<a class="card" href="discoveries\.html\?view=(?:album|records)" data-view="(?:album|records)">.*?</a>\s*', '', t, flags=re.S)
 # tabs
-if 'data-view="album" class="site-tab"' not in t:
+if not ROOM and 'data-view="album" class="site-tab"' not in t:
     t = one(t, '  <a href="discoveries.html?view=papers" data-view="papers" class="site-tab">Newspapers</a>\n',
             '  <a href="discoveries.html?view=papers" data-view="papers" class="site-tab">Newspapers</a>\n'
             '  <a href="discoveries.html?view=album" data-view="album" class="site-tab"><span class="ff-lg">Family photo album</span><span class="ff-sm">Photos</span></a>\n'
@@ -480,7 +482,7 @@ if 'id="view-album"' in t:
 else:
     t = one(t, '<main id="view-crossings" hidden>', ALBUM_MAIN + '\n' + RECORDS_MAIN + '\n<main id="view-crossings" hidden>', 'view-crossings')
 # landing cards, after the Newspapers card
-if 'data-view="album">' not in t:
+if not ROOM and 'data-view="album">' not in t:
     mm = re.search(r'(<a class="card" href="discoveries\.html\?view=papers" data-view="papers">.*?</a>\n)(\s*)', t, re.S)
     if not mm:
         raise SystemExit('album_records: no Newspapers card')
