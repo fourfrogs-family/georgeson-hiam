@@ -117,12 +117,14 @@ HELPER = r"""    // DEEPLBL-13DEC (Halley, 13 Dec 2026): at every Depth, every n
       out.push(first);
       return [...new Set(out.map((x) => x.trim()).filter(Boolean))];
     }
-    // Every name reads left to right, or bottom to top where it stands nearly upright: a name never runs downhill
-    // steeper than 60 degrees, and never tips more than 30 degrees past upright (Halley, 14 Dec 12:33 am UTC: "Some
-    // names are still showing upside down"). a = the wedge's middle, in radians clockwise from the top of the screen.
+    // Every name reads left to right, or bottom to top where it stands nearly upright: a name never tips more than
+    // 10 degrees past upright (Halley, 14 Dec 12:12 pm PT: "some names are still flipping upside down"; the old 30-degree
+    // allowance turned names in the upper-left of the fan upside down). a = the wedge's middle, in radians clockwise
+    // from the top of the screen. The text's own turn is a (along the ring) or a - 90 (across it, outwards); each rule
+    // keeps that turn between -100 and +80 degrees, flipping the name round when it would fall outside.
     function ffDeg(a) { let x = ((a * 180 / Math.PI) % 360 + 360) % 360; return x > 180 ? x - 360 : x; }
-    function ffArcFlip(a) { const x = ffDeg(a); return !(x > -120 && x <= 60); }     // text along the ring: run it the other way
-    function ffRadialIn(a) { const x = ffDeg(a); return !(x > -30 && x <= 150); }    // text across the ring: run it inwards
+    function ffArcFlip(a) { const x = ffDeg(a); return !(x > -100 && x <= 80); }     // text along the ring: run it the other way
+    function ffRadialIn(a) { const x = ffDeg(a); return !(x > -10 && x <= 170); }    // text across the ring: run it inwards
     function ffDeepName(labelG, d, p, rMid, textColor, hasDot) {
       const choices = ffNameChoices(p), px = ffDeepPx();
       if (!choices.length) return;
