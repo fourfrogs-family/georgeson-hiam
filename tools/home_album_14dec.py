@@ -516,9 +516,10 @@ CSS = '<style id="home-album-14dec-css">\n/* Home as the Living Family Album (Co
 .fa-leaf:focus-visible { outline: 3px solid var(--fa-burg); outline-offset: 3px; }
 .fa-month { width: min(100%, 300px); }
 .fa-month[hidden] { display: none; }
-.fa-month-h { font: 600 11px/1.3 Inter, system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #6b5444; margin: 0 0 6px; }
+.fa-month-h { font: 600 12px/1.3 Inter, system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #6b5444; margin: 0 0 6px; }
 .fa-month ul { list-style: none; margin: 0; padding: 0; }
-.fa-month li + li { margin-top: 4px; }
+.fa-month li + li { margin-top: 2px; }
+.fa-month li a { display: inline-block; min-height: 24px; padding: 2px 0; }
 .fa-month a { color: #2a1a12; font: 400 .95rem/1.4 Inter, system-ui, sans-serif; text-decoration: underline; text-decoration-color: #b9a88c; text-underline-offset: .25em; }
 .fa-month b { font-weight: 600; margin-right: 4px; }
 .fa-month-s { color: #6b5444; font: 400 .85rem/1.4 Inter, system-ui, sans-serif; margin-left: 6px; }
