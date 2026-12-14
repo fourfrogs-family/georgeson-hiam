@@ -336,6 +336,21 @@ if os.path.exists(os.path.join(ROOT, 'mysteries.html')):
     if m2 != m:
         wr('mysteries.html', m2)
 
+# ---------- 4e: the Wheel's name (Halley 14 Dec, header thread's card: "Family Wheel / Wheel"). Cards and links that open
+# wheel.html say Family Wheel. "Family tree" as a source (someone's tree on Ancestry, the "Family tree" badge) stays. ----------
+if os.path.exists(os.path.join(ROOT, 'index.html')):
+    h = rd('index.html')
+    h2 = re.sub(r'(<a class="card[^"]*" href="wheel\.html"[^>]*>.*?)<h2>Family tree</h2>(.*?)<span class="go">Open the family tree</span>',
+                lambda m: m.group(1) + '<h2>Family Wheel</h2>' + m.group(2) + '<span class="go">Open the Family Wheel</span>', h, count=1, flags=re.S)
+    if h2 != h:
+        wr('index.html', h2)
+if os.path.exists(os.path.join(ROOT, 'mysteries.html')):
+    m0 = rd('mysteries.html')
+    m1 = re.sub(r'(<a href="wheel\.html[^"]*">[^<]*?) on the family tree', r'\1 on the Family Wheel', m0)
+    m1 = re.sub(r'(Open [^."<]{1,60}?) on the family tree', r'\1 on the Family Wheel', m1)
+    if m1 != m0:
+        wr('mysteries.html', m1)
+
 # ---------- 6: Big journeys on the Map of moves ----------
 d = rd(D)
 mig = re.search(r'<main id="view-migrations"[^>]*>(.*?)</main>', d, re.S)
