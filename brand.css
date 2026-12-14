@@ -523,7 +523,7 @@ html body #wh-keys:has(#wh-lens-row[style*="none"]):not(:has(#wh-country-row.is-
 /* /HDR-13DEC */
 /* COUNCIL-14DEC: the My account menu never runs off a short screen (phone landscape, Bigger text); it scrolls inside
    itself instead (Council review 13 Dec, Grandma First item 3). */
-html body .ff-acct-menu { max-height: calc(100vh - 96px); max-height: calc(100dvh - 96px); overflow-y: auto; overscroll-behavior: contain; }
+html body .ff-acct-menu { max-height: calc(100vh - 150px); max-height: calc(100dvh - 150px); overflow-y: auto; overscroll-behavior: contain; }
 html.ff-big body .ff-acct-menu { max-height: calc((100vh - 120px) / 1.25); max-height: calc((100dvh - 120px) / 1.25); }
 /* The word "Account" shows under the person icon at every size (Halley, 14 Dec, card "Add the word Account"; Council
    Grandma First item 1). Same spot as before; the button is a little wider so the word never cuts or wraps. */
