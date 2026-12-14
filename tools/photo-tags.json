@@ -1,0 +1,4 @@
+{
+ "_about": "Keeper-approved photo tags (tools/photo_tags_14dec.py). One entry per person per photo, added only after a keeper approves it. A tag adds the photo to that person's pictures and nothing else: never an event. Positions are % of the picture; face = the numbered face.",
+ "approved": []
+}
