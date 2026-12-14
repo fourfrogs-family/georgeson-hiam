@@ -23,7 +23,7 @@ Rules kept here, not in the data:
 """
 import sys, os, re, json, html
 
-TAG = '20261214m1'
+TAG = '20261214m2'
 
 
 def e(t):
@@ -227,9 +227,9 @@ def question_html(q, BR, asks, demo):
       </summary>
       <div class="my-body">
         <div class="my-band">
-          <p class="my-need"><span class="lab">What we need</span>%s</p>
           <div class="my-acts">%s</div>
           <div class="my-slot"></div>
+          <p class="my-need"><span class="lab">What we need</span>%s</p>
         </div>
         %s<div class="my-cols">
           <div>
@@ -248,7 +248,7 @@ def question_html(q, BR, asks, demo):
       </div>
     </details></li>
 ''' % (q['b'], q['id'], c, ' class="has-thumb"' if thumb else '', thumb, e(q['q']), e(BR[q['b']][0] + ' family'), e(need), treemeta,
-       e(form['ask']), acts, photo, ''.join(recs), sugg, where, clue, ans, linkhtml, data))
+       acts, e(form['ask']), photo, ''.join(recs), sugg, where, clue, ans, linkhtml, data))
 
 
 ME = '''
@@ -343,6 +343,8 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     repo = args[0]
     out = build(repo)
+    # Family Wheel naming (Halley's card 14 Dec): a link that opens the Wheel never says "family tree".
+    out = re.sub(r'(<a [^>]*href="wheel\.html[^"]*"[^>]*>[^<]*?) on the family tree', r'\1 on the Family Wheel', out)
     path = os.path.join(repo, 'mysteries.html')
     old = open(path, encoding='utf-8').read() if os.path.exists(path) else ''
     if '--check' in sys.argv:
