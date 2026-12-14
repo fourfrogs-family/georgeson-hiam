@@ -6231,123 +6231,24 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
 })();
 </script>
 <style id="map-pass3-14dec">
-  /* Council map review pass 3 (tools/map_generations_14dec.js): Depth on the map, under Fit and Map style */
-  .ffs-ctl .ffs-depth { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px 0 12px; border: 1px solid #C9C2B4; border-radius: 10px; background: #fff; color: #2a1a2c; font: 600 14px Inter, system-ui, sans-serif; box-shadow: 0 1px 4px rgba(42,26,44,.18); }
-  .ffs-ctl .ffs-depth select { min-height: 40px; border: 0; background: transparent; color: #2a1a2c; font: 500 14px Inter, system-ui, sans-serif; cursor: pointer; padding: 0 2px; }
-  .ffs-ctl .ffs-depth:focus-within { outline: 3px solid #b79fba; outline-offset: 2px; }
-  .ffs-ctl .ffs-depth select:focus-visible { outline: none; }
-  .ffs-ctl .ffs-gen-note { max-width: 190px; margin: 0; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,.94); color: #2a1a2c; font: 400 13px/1.35 Inter, system-ui, sans-serif; box-shadow: 0 1px 4px rgba(42,26,44,.18); }
-  .ffs-ctl .ffs-gen-note:empty { display: none; }
-  /* a short map (laptop + Bigger text): Depth and its note move beside Fit instead of running off the map (06 F-m3-a) */
-  .ffs-ctl.ffs-tight .ffs-depth { position: absolute; top: 0; left: var(--ffs-col, 100px); white-space: nowrap; }
-  .ffs-ctl.ffs-tight .ffs-gen-note { position: absolute; top: 52px; left: var(--ffs-col, 100px); width: 170px; box-sizing: border-box; }
-  /* nav shell thread 14 Dec: in the stacked bar (up to 1023 px) the count chips row is as tall as its chips */
+  /* nav shell thread 14 Dec (tools/map_generations_14dec.js): in the stacked bar (up to 1023 px) the count chips row is as tall as its chips */
   @media (max-width: 1023px) { html body #mf-bar #line-filters { flex: 0 0 auto !important; } }
 </style>
 <script id="map-pass3-14dec-js">
-/* Council map review pass 3 (tools/map_generations_14dec.js). Generation numbers only: 1 is the archive's reference person. */
+/* tools/map_generations_14dec.js. The map shows every generation of whatever the explore picker selects; the depth
+   control lives only on the Wheel (Halley 14 Dec: "i think it only makes sense on the wheel"). */
 (function () {
-  const GEN = {"georgeson|1525|1638|52.129|-1.326":14,"georgeson|1638|1700|41.853|-72.644":12,"georgeson|1647|1770|42.456|-71.673":10,"georgeson|1700|1772|41.72|-72.832":9,"georgeson|1762|1835|54.8|11.95":8,"georgeson|1763|1840|43.624|-72.518":7,"georgeson|1800|1855|53.4|-8":6,"georgeson|1814|1873|54.78|11.66":7,"georgeson|1814|1863|54.82|11.98":7,"georgeson|1835|1855|42.477|-78.269":7,"georgeson|1850|1880|43.066|-92.672":6,"georgeson|1850|1870|43.039|-87.907":6,"georgeson|1855|1980|44.452|-89.032":6,"georgeson|1880|1915|43.957|-103.356":6,"georgeson|1918|1949|44.53|-89.05":3,"georgeson|1959|1972|33.746|-117.868":3,"georgeson|1972|1987|33.836|-117.914":3,"berg|1789|1896|59.4|11.85":5,"berg|1825|1875|49.637|16.227":6,"berg|1875|1945|44.82|-94.3":6,"berg|1881|1919|44.8|-94.2":6,"berg|1882|1980|48.053|-98.537":5,"berg|1892|1945|45.9|-95.2":6,"berg|1895|1939|46.05|-92.9":6,"rosenow|1787|1867|53.3|14.017":6,"rosenow|1806|1890|51.595|17.16":6,"rosenow|1813|1955|49.857|13.606":5,"rosenow|1867|1923|40.71|-92.55":6,"rosenow|1905|1919|51.5|14.64":5,"rosenow|1923|1942|41.878|-87.63":3,"hiam|1764|1876|61.43|7.35":7,"hiam|1795|1847|60.567|9.106":7,"hiam|1801|1876|61.95|5.12":7,"hiam|1811|1876|61.84|6.62":7,"hiam|1816|1825|62.46|6.38":7,"hiam|1855|1895|43.35|-91.09":6,"hiam|1892|1905|43.801|-91.24":6,"hiam|1897|1909|50.8|44.97":5,"hiam|1909|1965|46.442|-97.681":3,"hiam|1909|1960|46.507|-97.711":5,"hiam|1924|1934|49.7|-112.8":5};
-  if (typeof ALL_ERAS === 'undefined' || typeof ROUTES === 'undefined') return;
-  const eraGen = ALL_ERAS.map((e) => GEN[[e.branch, e.s, e.e, e.lat, e.lng].join('|')] || 0);   // 0 = not tied to one person
-  const ORIG = {}; Object.keys(ROUTES).forEach((k) => { ORIG[k] = ROUTES[k].map((s) => Object.assign({}, s)); });
-  const MAXG = Math.max(3, ...eraGen);
-  let depth = 0;   // 0 = all generations
-  const ok = (g) => !depth || !eraGen[g] || eraGen[g] <= depth;
-
-  // ROUTES are filtered in place, so every view drawn from them follows the same depth
-  function filterRoutes() {
-    Object.keys(ORIG).forEach((k) => {
-      const src = ORIG[k], keep = new Set();
-      src.forEach((s) => { if (ok(s.g)) { keep.add(s.g); if (s.f !== null && s.f !== undefined) keep.add(s.f); } });   // a kept move keeps the place it left
-      ROUTES[k] = src.filter((s) => keep.has(s.g)).map((s) => {
-        const t = Object.assign({}, s);
-        if (!ok(s.g) || (t.f !== null && t.f !== undefined && !keep.has(t.f))) t.f = null;
-        return t;
-      });
-    });
-  }
-  if (typeof ovStops === 'function') { const os = ovStops; window.ovStops = function () { const r = os.apply(this, arguments); return depth ? r.filter((e) => ok(ALL_ERAS.indexOf(e))) : r; }; }
   // nav shell thread 14 Dec: a branch tab pressed in the first second drew before the overview layer existed
   if (typeof ovDraw === 'function') { const od = ovDraw; window.ovDraw = function () { if (typeof OV === 'undefined' || !OV.layer || !OV.labels) return; return od.apply(this, arguments); }; }
-
-  function shownStops() {
-    try {
-      if (state.overview) {
-        if (OV.mode === 'everyone') return ovStops().map((e) => ALL_ERAS.indexOf(e));
-        const g = new Set(); ovSelChains().forEach((c) => c.route.forEach((st) => g.add(st.g))); return [...g];
-      }
-      return activeRoute().map((s) => s.g);
-    } catch (e) { return []; }
-  }
-  function note() {
-    const n = document.getElementById('ffs-gen-note'); if (!n) return;
-    if (!depth) { n.textContent = ''; return; }
-    // a stop tied to nobody that comes after a stop within the depth on the same line is that family's later home, so
-    // only the others are counted as open questions
-    const after = (i) => Object.keys(ORIG).some((k) => { const r = ORIG[k], at = r.findIndex((s) => s.g === i); return at > 0 && r.slice(0, at).some((s) => eraGen[s.g] && eraGen[s.g] <= depth); });
-    const g = shownStops(), loose = g.filter((i) => !eraGen[i] && !after(i)).length;
-    n.textContent = !g.length ? 'Nothing here within ' + depth + ' generations.'
-      : loose ? (loose === 1 ? '1 place not yet tied to a person always shows.' : loose + ' places not yet tied to a person always show.') : '';
-  }
-  function redraw() {
-    filterRoutes();
-    try { OV.chains = null; } catch (e) {}
-    try { multiCache.key = ''; } catch (e) {}
-    try {
-      if (state.overview) ovShow(ovList().slice(), OV.mode);
-      else setActiveLine(state.activeLine === 'MULTI' ? 'MULTI' : state.activeLine);
-    } catch (e) {}
-    note();
-  }
-  function save() {
-    try {
-      if (depth) sessionStorage.setItem('ff-wheel-depth', JSON.stringify({ root: 1, gen: depth }));
-      else { const d = JSON.parse(sessionStorage.getItem('ff-wheel-depth') || 'null'); if (d && d.root === 1) sessionStorage.removeItem('ff-wheel-depth'); }
-    } catch (e) {}
-  }
+  // the card's place link follows the card when a branch or line change refills it; wrapped after the card refill
   function build() {
-    const style = document.getElementById('ffs-style');
-    if (!style) return setTimeout(build, 150);
-    if (document.getElementById('ffs-gen')) return;
-    // wrapped last (after the card refill), so the place link reads the card's new stop
+    if (!document.getElementById('ffs-style')) return setTimeout(build, 150);
+    if (window.ffPlaceLinkWrapped) return; window.ffPlaceLinkWrapped = true;
     ['setActiveLine', 'buildBranchExperience'].forEach((f) => {
       const o = window[f]; if (typeof o !== 'function') return;
       window[f] = function () { const r = o.apply(this, arguments); try { if (window.ffPlaceLinkSync) window.ffPlaceLinkSync(); } catch (e) {} return r; };
     });
     try { if (window.ffPlaceLinkSync) window.ffPlaceLinkSync(); } catch (e) {}
-    const box = document.createElement('label'); box.className = 'ffs-depth'; box.htmlFor = 'ffs-gen';
-    let opts = '<option value="0">All generations</option>';
-    for (let g = 3; g <= MAXG; g++) opts += '<option value="' + g + '">' + g + ' Generations</option>';
-    box.innerHTML = '<span>Depth</span><select id="ffs-gen" aria-describedby="ffs-gen-note">' + opts + '</select>';
-    const p = document.createElement('p'); p.className = 'ffs-gen-note'; p.id = 'ffs-gen-note'; p.setAttribute('role', 'status');
-    const menu = document.getElementById('ffs-menu');
-    style.parentElement.insertBefore(box, menu && menu.parentElement === style.parentElement ? menu : null);
-    style.parentElement.insertBefore(p, menu && menu.parentElement === style.parentElement ? menu : null);
-    // keep the column inside the map: when it would run past the map's foot, Depth sits beside Fit and Map style
-    const ctl = box.parentElement;
-    const fit = () => {
-      ctl.classList.remove('ffs-tight');
-      const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1, m = map.getContainer().getBoundingClientRect();
-      let foot = Math.min(m.bottom, window.innerHeight);
-      [].forEach.call(document.querySelectorAll('#play-pause-btn, #ov-controls'), (e) => { const r = e.getBoundingClientRect(); if (r.height && r.top > m.top && r.top < foot) foot = r.top; });
-      const last = (p.textContent ? p : box).getBoundingClientRect();
-      if (last.bottom <= foot - 8) return;
-      const w = Math.max(...[].map.call(ctl.querySelectorAll(':scope > button'), (b) => b.getBoundingClientRect().width));
-      if (ctl.getBoundingClientRect().left + w + 8 + Math.max(box.getBoundingClientRect().width, p.textContent ? 170 * z : 0) > m.right - 8) return;   // no room beside: stay in the column
-      ctl.style.setProperty('--ffs-col', Math.round(w / z + 8) + 'px');
-      ctl.classList.add('ffs-tight');
-    };
-    window.addEventListener('resize', () => setTimeout(fit, 120));
-    new MutationObserver(() => setTimeout(fit, 60)).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
-    new MutationObserver(() => fit()).observe(p, { childList: true, characterData: true, subtree: true });
-    setTimeout(fit, 0);
-    const sel = box.querySelector('select');
-    try { const d = JSON.parse(sessionStorage.getItem('ff-wheel-depth') || 'null'); if (d && d.root === 1 && d.gen >= 3 && d.gen < MAXG) depth = d.gen; } catch (e) {}
-    sel.value = String(depth);
-    sel.addEventListener('change', () => { depth = Number(sel.value) || 0; save(); redraw(); });
-    if (depth) redraw();
-    ['click', 'change'].forEach((t) => document.addEventListener(t, (e) => { if (depth && !e.target.closest('.ffs-ctl')) setTimeout(note, 450); }));
   }
   if (document.readyState === 'complete') setTimeout(build, 1300); else window.addEventListener('load', () => setTimeout(build, 1300));
 })();
@@ -6434,37 +6335,42 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
 })();
 </script>
 <style id="map-controls-row-14dec">
-  /* zoom, Fit, Map style and Depth in the toolbar row, not on the map (tools/map_controls_row_14dec.js) */
+  /* zoom, Fit and Map style in the toolbar row, not on the map (tools/map_controls_row_14dec.js) */
   html body #mf-tools > .mc-row { display: flex; align-items: center; gap: 8px; margin-left: auto; flex: none; order: 50; }
-  html body #mf-tools > .mc-row .leaflet-control-zoom { display: flex; margin: 0 !important; border: 1px solid #C9C2B4 !important; border-radius: 10px !important; overflow: hidden; box-shadow: none !important; background: #fff; }
-  html body #mf-tools > .mc-row .leaflet-control-zoom a { width: 44px !important; height: 42px !important; line-height: 42px !important; font-size: 22px !important; border: 0 !important; border-radius: 0 !important; color: #2a1a2c; background: #fff; text-decoration: none !important; }
+  html body #mf-tools > .mc-row .leaflet-control-zoom { display: flex; margin: 0 !important; border: 0 !important; outline: 1px solid #C9C2B4; outline-offset: -1px; border-radius: 10px !important; overflow: hidden; box-shadow: none !important; background: #fff; }
+  html body #mf-tools > .mc-row .leaflet-control-zoom a { width: 44px !important; height: 44px !important; line-height: 44px !important; font-size: 22px !important; border: 0 !important; border-radius: 0 !important; color: #2a1a2c; background: #fff; text-decoration: none !important; }
   html body #mf-tools > .mc-row .leaflet-control-zoom a + a { border-left: 1px solid #e4dccf !important; }
   html body #mf-tools > .mc-row .leaflet-control-zoom a.leaflet-disabled { color: #b5adb8; }
   html body #mf-tools > .mc-row .leaflet-control-zoom a:focus-visible { outline: 3px solid #b79fba !important; outline-offset: -3px !important; }
   html body #mf-tools > .mc-row .ffs-ctl { flex-direction: row !important; align-items: center !important; gap: 8px !important; margin: 0 !important; float: none !important; clear: none !important; }
-  html body #mf-tools > .mc-row .ffs-ctl > button, html body #mf-tools > .mc-row .ffs-ctl .ffs-depth { box-shadow: none !important; white-space: nowrap; }
-  html body #mf-tools > .mc-row .ffs-ctl.ffs-tight .ffs-depth { position: static !important; }
+  html body #mf-tools > .mc-row .ffs-ctl > button { box-shadow: none !important; white-space: nowrap; }
   html body #mf-tools:has(> .mc-row) { flex-wrap: wrap !important; min-width: 0 !important; row-gap: 8px; }
-  html body #mf-bar:has(#ffs-gen-note:not(:empty)) { position: relative; z-index: 1100; }
-  /* Depth's note (how many places aren't tied to a person) hangs just under the Depth box while a depth is picked */
-  html body #mf-tools > .mc-row .ffs-ctl { position: relative !important; }
-  html body #mf-tools > .mc-row .ffs-gen-note { position: absolute !important; top: calc(100% + 6px) !important; right: 0 !important; left: auto !important; width: max-content !important; max-width: 240px; z-index: 1100;
-    padding: 5px 10px !important; background: #fff !important; border: 1px solid #e4dccf !important; border-radius: 10px !important; box-shadow: 0 4px 12px rgba(42,26,44,.14) !important; font-size: 12.5px !important; line-height: 1.35 !important; color: #2a1a2c !important; }
-  html body #mf-tools > .mc-row .ffs-gen-note:empty { display: none; }
   html body #mf-tools > .mc-row .ffs-menu { top: calc(100% + 6px) !important; z-index: 1200 !important; }
   html body .leaflet-container.ffs-map-raised { z-index: 0 !important; }   /* the menu now drops from the bar, which already sits above the map */
   html body #mf-bar:has(.ffs-menu:not([hidden])) { position: relative; z-index: 1100; }
   html body #mf-tools > .mc-row { flex: 1 0 100%; margin-left: 0; flex-wrap: wrap; row-gap: 8px; }   /* the controls always have their own line, so the Map key strip keeps the whole first row and nothing moves when it opens */
-  html body #mf-tools > .mc-row .ffs-depth { min-height: 44px; box-sizing: border-box; padding-top: 0; padding-bottom: 0; } html body #mf-tools > .mc-row .ffs-depth select { min-height: 44px; height: 44px; margin: -1px 0; }   /* a full 44 px target */
-  @media (max-width: 600px) { html body #mf-tools > .mc-row .ffs-ctl { flex-wrap: wrap !important; row-gap: 8px !important; } html body #mf-tools > .mc-row #ffs-fit span, html body #mf-tools > .mc-row #ffs-style .ffs-name { display: none; } html body #mf-tools > .mc-row .ffs-depth > span:first-child { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } html body #mf-tools > .mc-row, html body #mf-tools > .mc-row .ffs-ctl { column-gap: 4px !important; } html body #mf-tools > .mc-row { flex-wrap: nowrap !important; align-items: flex-start; } html body #mf-tools > .mc-row .ffs-ctl { flex: 1 1 0 !important; min-width: 0 !important; } html body #mf-tools > .mc-row .ffs-depth { padding-left: 6px; padding-right: 2px; } html body #mf-tools > .mc-row #ffs-style { min-width: 44px; padding-left: 0; padding-right: 0; justify-content: center; } }
+  /* one line (Halley 14 Dec: "can all this be on one line?"): when the whole row fits with room left for the Map key strip,
+     Show on map, Places, zoom, Fit, Map style and Map key share one line, and the key strip opens in the space at its
+     end. The choice depends only on the window and the buttons, never on whether the key is open ("fixed" rule). */
+  /* one order on every load (the journeys button used to land before or after Places depending on load timing): Show on map,
+     Places, Map key and its strip, then the controls */
+  html body #mf-tools > #ffl-wrap { order: 1; } html body #mf-tools > #mf-places { order: 2; } html body #mf-tools > #legend-toggle-btn { order: 3; }
+  @media (min-width: 601px) { html body #mf-tools > .mk-wrap { order: 4; } }
+  html body #mf-tools.mc-one { flex-wrap: nowrap !important; }
+  html body #mf-tools.mc-one > * { flex-shrink: 0; }
+  html body #mf-tools.mc-one > #ff-lines { flex-shrink: 1; min-width: 0; }
+  html body #mf-tools.mc-one > .mc-row { flex: none; margin-left: 0; flex-wrap: nowrap; order: 20; }
+  html body #mf-tools.mc-one > #legend-toggle-btn { order: 30; }
+  html body #mf-tools.mc-one > .mk-wrap { order: 31; flex: 1 1 0; min-width: 240px; flex-shrink: 1; }
+  @media (max-width: 600px) { html body #mf-tools > .mc-row .ffs-ctl { flex-wrap: wrap !important; row-gap: 8px !important; } html body #mf-tools > .mc-row #ffs-fit span, html body #mf-tools > .mc-row #ffs-style .ffs-name { display: none; } html body #mf-tools > .mc-row, html body #mf-tools > .mc-row .ffs-ctl { column-gap: 4px !important; } html body #mf-tools > .mc-row { flex-wrap: nowrap !important; align-items: flex-start; } html body #mf-tools > .mc-row .ffs-ctl { flex: 1 1 0 !important; min-width: 0 !important; } html body #mf-tools > .mc-row #ffs-style { min-width: 44px; padding-left: 0; padding-right: 0; justify-content: center; } }
 </style>
 <script id="map-controls-row-14dec-js">
-/* Map controls off the map (tools/map_controls_row_14dec.js): move the page's own zoom, Fit, Map style and Depth into the toolbar row */
+/* Map controls off the map (tools/map_controls_row_14dec.js): move the page's own zoom, Fit and Map style into the toolbar row */
 (function () {
   function place() {
     const tools = document.getElementById('mf-tools'), ctl = document.querySelector('#map .ffs-ctl, #mf-tools .ffs-ctl');
     const zoom = (typeof map !== 'undefined' && map.zoomControl && map.zoomControl.getContainer()) || document.querySelector('#map .leaflet-control-zoom');
-    if (!tools || !ctl || !zoom || !document.getElementById('ffs-gen')) return setTimeout(place, 150);
+    if (!tools || !ctl || !zoom || !document.getElementById('ffs-style')) return setTimeout(place, 150);
     let row = tools.querySelector(':scope > .mc-row');
     if (!row) { row = document.createElement('div'); row.className = 'mc-row'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Map controls'); tools.appendChild(row); }
     if (zoom.parentElement !== row) row.appendChild(zoom);
@@ -6485,7 +6391,49 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
       sb.addEventListener('click', () => setTimeout(under, 0));
       new MutationObserver(() => { if (!menu.hidden) under(); }).observe(menu, { attributes: true, attributeFilter: ['hidden', 'style'] });
     }
+    fitOneLine(tools, row);
     try { map.invalidateSize(); } catch (e) {}
+  }
+  // the DOM follows what is seen, so Tab and screen readers go left to right (06 F-mc-a): Show on map, Places, then the
+  // controls and Map key in the order drawn. Only these nodes move; the browser keeps focus on a moved node.
+  function domOrder(tools, row, one) {
+    const want = ['ffl-wrap', 'mf-places'].map((id) => document.getElementById(id))
+      .concat(one ? [row, document.getElementById('legend-toggle-btn'), tools.querySelector(':scope > .mk-wrap')]
+                  : [document.getElementById('legend-toggle-btn'), tools.querySelector(':scope > .mk-wrap'), row])
+      .filter((el) => el && el.parentElement === tools);
+    const now = [].filter.call(tools.children, (el) => want.indexOf(el) >= 0);
+    if (now.every((el, i) => el === want[i])) return;
+    const f = document.activeElement;
+    want.forEach((el) => tools.appendChild(el));
+    if (f && f !== document.activeElement && f.isConnected) try { f.focus({ preventScroll: true }); } catch (e) {}
+  }
+  // one line when everything fits with 240 px to spare for the Map key strip; rechecked when the window, text size or chips change
+  function fitOneLine(tools, row) {
+    if (tools.dataset.mcOne) return; tools.dataset.mcOne = '1';
+    let raf = 0, last = null;
+    const decide = () => {
+      raf = 0;
+      const W = tools.getBoundingClientRect().width, gap = parseFloat(getComputedStyle(tools).columnGap) || 8;
+      let need = 0, n = 0;
+      [].forEach.call(tools.children, (el) => {
+        if (el.classList.contains('mk-wrap')) return;
+        const r = el.getBoundingClientRect(); if (!r.width) return;
+        let w = r.width;
+        if (el === row) { w = 0; let k = 0; [].forEach.call(row.children, (c) => { const cw = c.getBoundingClientRect().width; if (cw) { w += cw; k++; } }); w += Math.max(0, k - 1) * (parseFloat(getComputedStyle(row).columnGap) || 8); }
+        if (el.id === 'ff-lines') w = Math.min(w, 220);   // the line chips scroll sideways, so they can give up room
+        need += w; n++;
+      });
+      need += n * gap + 240;
+      const one = window.innerWidth > 600 && need <= W;
+      if (one !== last) { last = one; tools.classList.toggle('mc-one', one); try { map.invalidateSize(); } catch (e) {} }
+      domOrder(tools, row, one);
+    };
+    const soon = () => { if (!raf) raf = requestAnimationFrame(decide); };
+    decide();
+    window.addEventListener('resize', soon);
+    new MutationObserver(() => domOrder(tools, row, !!last)).observe(tools, { childList: true });
+    if (window.ResizeObserver) { const ro = new ResizeObserver(soon); ro.observe(tools); [].forEach.call(tools.children, (c) => ro.observe(c)); [].forEach.call(row.children, (c) => ro.observe(c)); }
+    new MutationObserver(soon).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });   // Bigger text
   }
   if (document.readyState === 'complete') setTimeout(place, 1500); else window.addEventListener('load', () => setTimeout(place, 1500));
 })();
