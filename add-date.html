@@ -19,7 +19,7 @@
 <meta property="og:image:alt" content="A family fan chart on a sheet of paper, on a purple background scattered with leaves and plus signs" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="description" content="Tell the Family Ancestry Archive about a birth, marriage, death or other family date. Nothing is shown on the site until it has been reviewed." />
-<link rel="stylesheet" href="fonts/fonts.css" />
+<link rel="stylesheet" href="fonts/fonts.css?v=a0522903" />
 <link rel="stylesheet" href="/assets/engine/v1.7.1/forms.css" />
 <meta http-equiv="Content-Security-Policy" content="connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'" />
 <style>
@@ -74,12 +74,12 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
 /* The home page's bar is one row: there, at the same widths, the pills move to the row under the bar and the switch sits at the right. */
 @media (min-width: 900px) and (max-width: 1151px) { .sitebar > .fam { display:none !important; } .sitebar > nav.site-nav { margin-left:auto; flex:none; } .fam-phone { display:flex !important; justify-content:flex-start; flex-wrap:wrap; gap:6px; padding:10px 24px 0 128px; } }
 </style>
-<script src="/assets/engine/v1.7.1/branch-share.js" data-branches="georgeson:Georgeson,rosenow:Rosenow,hiam:Hiam,berg:Berg"></script><!-- EXPLORE-NAV-14DEC --><script src="family-lines-data.js"></script><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js"></script><script src="/assets/engine/explore/v1.1.0/explore.js"></script><script src="/assets/engine/explore/v1.1.0/nav-shell.js" defer></script><!-- /EXPLORE-NAV-14DEC -->
+<script src="/assets/engine/v1.7.1/branch-share.js" data-branches="georgeson:Georgeson,rosenow:Rosenow,hiam:Hiam,berg:Berg"></script><!-- EXPLORE-NAV-14DEC --><script src="family-lines-data.js?v=1f3013b6"></script><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=dad0721b"></script><script src="/assets/engine/explore/v1.1.1/explore.js"></script><script src="/assets/engine/explore/v1.1.1/nav-shell.js" defer></script><!-- /EXPLORE-NAV-14DEC -->
 <script>try{if(localStorage.getItem("ff-bigger-text")==="1")document.documentElement.classList.add("ff-big")}catch(e){}</script>
 <style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
-<link rel="stylesheet" href="brand.css?v=20261214y" />
-<script src="pictures-web.js?v=6b0915ec"></script><script src="pictures.js?v=025cdd3f"></script>
-<script src="brand.js?v=20261214y" defer></script>
+<link rel="stylesheet" href="brand.css?v=1ea0ee4b" />
+<script src="pictures-web.js?v=d9854e72"></script><script src="pictures.js?v=025cdd3f"></script>
+<script src="brand.js?v=8648f729" defer></script>
 <script src="/assets/engine/v1.7.1/ff-footer.js" data-variant="archive" defer></script>
 <style id="hdr-one-row">
   /* one header row from 1152 px (Halley, 4 Dec 2026): "All" for "All branches", slimmer pills */
@@ -109,7 +109,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     <a href="storymap.html" class="site-tab"><span class="ff-lg">Map of moves</span><span class="ff-sm">Map</span></a>
     <a href="storymap.html?view=timeline" class="site-tab">Timeline</a>
     <a href="calendar.html" class="site-tab">Calendar</a>
-    <a href="discoveries.html" class="site-tab">Finds</a>
+    <a href="discoveries.html" class="site-tab"><span class="ff-lg">Discoveries</span><span class="ff-sm">Discover</span></a>
   </nav>
   <a class="site-home" href="index.html" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></a>
 </header>
@@ -122,7 +122,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     <p class="sh-lede">Know when someone was born, got married, or moved? Share the date you know, even if you only know part of it.</p>
     <div class="sh-practice practice-only" id="practice" role="note">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></svg>
-      <p><b>This is a practice form.</b> Nothing you type or choose leaves this page, and nothing is saved. Try it to see how adding a date works.</p>
+      <p><b>This is a practice form.</b> Nothing you enter is sent or saved.</p>
     </div>
 
     <div class="sumerr" id="sumerr" tabindex="-1" hidden><h2>Please check 1 thing</h2><ul id="sumerr-list"></ul></div>
@@ -169,7 +169,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       <!-- 3. When and where -->
       <fieldset class="q" id="q-when">
         <legend><span class="num" aria-hidden="true"></span>When and where?</legend>
-        <span class="hint" id="when-hint">Enter what you know. A year on its own is fine. If you know the day and month but not the year, you can leave the year blank.</span>
+        <span class="hint" id="when-hint">Enter as much of the date as you know. You can enter just the year, or the day and month without the year.</span>
         <div class="dmy">
           <div><label for="day">Day</label><select id="day" aria-describedby="when-hint when-err"><option value=""></option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option><option value="25">25</option><option value="26">26</option><option value="27">27</option><option value="28">28</option><option value="29">29</option><option value="30">30</option><option value="31">31</option></select></div>
           <div><label for="month">Month</label><select id="month" aria-describedby="when-err"><option value=""></option><option value="1">January</option><option value="2">February</option><option value="3">March</option><option value="4">April</option><option value="5">May</option><option value="6">June</option><option value="7">July</option><option value="8">August</option><option value="9">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select></div>
@@ -195,7 +195,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       <!-- 4. How do you know -->
       <fieldset class="q" id="q-how">
         <legend><span class="num" aria-hidden="true"></span>How do you know?</legend>
-        <span class="hint">The family keeps what a record says apart from what people remember. Both are welcome.</span>
+        <span class="hint">Tell us whether you found it in a record, remember it yourself, or heard it from someone else.</span>
         <div class="choices">
           <label class="choice"><input type="radio" name="how" value="A record shows it" /><span>A record shows it<small>A certificate, family Bible, gravestone or church book</small></span></label>
           <label class="choice"><input type="radio" name="how" value="I remember it myself" /><span>I remember it myself<small>For example, I was there</small></span></label>
@@ -248,9 +248,9 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     <div class="q">
       <h2 class="qh" id="done-sh">What happens in a real family archive</h2>
       <ol class="steps" style="clear:both">
-        <li id="done-1">The archive's caretakers check it first. Nothing changes until they add it.</li>
+        <li id="done-1">The archive’s caretakers check it before adding it.</li>
         <li id="done-where">Once added, it shows on the Calendar, the Timeline and the person's page.</li>
-        <li id="done-3">You can find it later in what you've added, and take it back at any time.</li>
+        <li id="done-3">You can find the date under your contributions and ask for it to be removed.</li>
       </ol>
     </div>
     <div class="actions">
