@@ -145,3 +145,144 @@
   window.addEventListener("load", watch);
 })();
 /* /N22-SHOWING */
+
+/* HDR-13DEC (Halley, 13 Dec 2026, pick A): a My account button in every archive header, beside the menu. It opens the
+   nine account sections from the site map. Tester sign-in and Preferences work today; the rest say Coming until they
+   are built. tools/header_wheel_13dec.py, same in all three archives. */
+(function () {
+  var SECTIONS = [
+    ["Sign-in and security"], ["My privacy"], ["Preferences", "settings"], ["Helping and helpers"], ["Spaces and roles"],
+    ["Plan and billing"], ["Download everything"], ["Legacy and continuity"], ["Close account"]
+  ];
+  var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c1.6-3.6 4.6-5.5 8-5.5s6.4 1.9 8 5.5"/></svg>';
+  function add() {
+    var nav = document.querySelector("header nav.site-nav, .sitebar nav.site-nav");
+    if (!nav || document.querySelector(".ff-acct")) return;
+    var wrap = document.createElement("div"); wrap.className = "ff-acct-w";
+    var b = document.createElement("button"); b.type = "button"; b.className = "ff-acct";
+    b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-controls", "ff-acct-menu"); b.setAttribute("aria-label", "My account");
+    b.innerHTML = ICON + '<span class="w">Account</span>';
+    var m = document.createElement("div"); m.className = "ff-acct-menu"; m.id = "ff-acct-menu"; m.hidden = true;
+    var rows = SECTIONS.map(function (s) {
+      if (s[1] === "settings") return '<li><button type="button" class="ffcf-set">' + s[0] + "</button></li>";
+      return '<li><span class="ff-acct-soon">' + s[0] + " <em>Coming</em></span></li>";
+    }).join("");
+    m.innerHTML = '<h2>My account</h2><ul><li><a href="/sandbox-preview/">Tester sign-in</a></li></ul>' +
+      '<div class="ff-acct-sep" role="presentation"></div><ul aria-label="Account sections">' + rows + "</ul>";
+    wrap.appendChild(b); wrap.appendChild(m);
+    // a computer: inside the dark menu bar, at its right end; a phone: after the menu, beside Bigger text (brand.css)
+    var wide = window.matchMedia("(min-width: 900px)");
+    function place() { if (wide.matches) { if (wrap.parentElement !== nav) nav.appendChild(wrap); } else if (wrap.parentElement === nav || !wrap.parentElement) nav.insertAdjacentElement("afterend", wrap); }
+    place();
+    if (wide.addEventListener) wide.addEventListener("change", place); else if (wide.addListener) wide.addListener(place);
+    // the archive home page: its phone row of branch links goes above Home, where every other page has its branch names
+    var famP = document.querySelector(".fam-phone"), bar = document.querySelector(".sitebar");
+    if (famP && bar && famP.compareDocumentPosition(bar) & Node.DOCUMENT_POSITION_PRECEDING) bar.insertAdjacentElement("beforebegin", famP);
+    // the phone layout puts it beside Bigger text; on a computer it follows the menu (brand.css HDR-13DEC)
+    function show(on) {
+      m.hidden = !on; b.setAttribute("aria-expanded", String(on));
+      if (on) { var f = m.querySelector("a, button"); if (f) f.focus(); }
+    }
+    b.addEventListener("click", function () { show(m.hidden); });
+    m.addEventListener("click", function (e) { if (e.target.closest("a, button")) show(false); });
+    document.addEventListener("click", function (e) { if (!m.hidden && !wrap.contains(e.target)) show(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !m.hidden) { show(false); b.focus(); } });
+    wrap.addEventListener("focusout", function (e) { if (!m.hidden && e.relatedTarget && !wrap.contains(e.relatedTarget)) show(false); });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", add); else add();
+  // Wheel, coloured by branch: the key row holds one plain line, so the row keeps its height (brand.css HDR-13DEC)
+  function branchNote() {
+    var keys = document.getElementById("wh-keys");
+    if (!keys) return false;
+    if (!document.getElementById("ff-branch-note")) {
+      var n = document.createElement("p"); n.id = "ff-branch-note";
+      n.textContent = "Each colour is a family branch. The branch names at the top are the key.";
+      keys.appendChild(n);
+    }
+    return true;
+  }
+  if (!branchNote()) { var tries = 0, t = setInterval(function () { if (branchNote() || ++tries > 40) clearInterval(t); }, 250); }
+  // Counts as one compact row of number + icon (Halley, 13 Dec 4:13 pm PT: "57 ancestors / 68 photos and documents
+  // is taking up way too much room ... maybe 57 and then a person icon"; 4:14 pm: all pages, the Timeline too).
+  // The page's own code keeps writing words ("57 ancestors"); this turns them into icons, and the words stay as the
+  // control's accessible name, so screen readers still hear "57 ancestors".
+  var IC = {
+    person: '<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 8a7 7 0 0 1 14 0"/>',
+    photo: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    doc: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
+    place: '<path d="M12 21s-6-6.2-6-11a6 6 0 0 1 12 0c0 4.8-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>',
+    event: '<path d="M6 21V4M6 4h11l-2 4 2 4H6"/>'
+  };
+  var KIND = { ancestor: "person", ancestors: "person", people: "person", person: "person", photo: "photo", photos: "photo",
+    document: "doc", documents: "doc", record: "doc", records: "doc", place: "place", places: "place",
+    milestone: "event", milestones: "event" };
+  function svg(k) { return '<svg class="ff-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + IC[k] + "</svg>"; }
+  function iconise(el) {
+    if (!el || el.dataset.ffBusy) return;
+    var raw = el.textContent.replace(/\s+/g, " ").trim();
+    var re = /(\d[\d,]*)\s+(ancestors?|people|person|photos?|documents?|records?|places?|milestones?)\b/gi, m, out = "";
+    while ((m = re.exec(raw))) out += '<span class="ff-cnt">' + m[1] + svg(KIND[m[2].toLowerCase()]) + "</span>";
+    if (!out) return;
+    el.dataset.ffBusy = "1";
+    // the words go in a visually hidden span, so screen readers read them on a button and on a plain span alike (06 F-bp-e)
+    var words = raw.replace(/\s*[→›]\s*$/, "");
+    if (!el.title) el.title = words;
+    el.innerHTML = '<span class="ff-cnt-row" aria-hidden="true">' + out + '</span><span class="ff-cnt-sr"></span>';
+    el.querySelector(".ff-cnt-sr").textContent = words; el.classList.add("ff-counts");
+    delete el.dataset.ffBusy;
+  }
+  var COUNT_IDS = ["line-people-btn", "line-docs-btn", "tl-docs-badge", "tl-count-badge"];
+  function watchCounts() {
+    var found = false;
+    COUNT_IDS.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el || el.dataset.ffWatch) return;
+      found = true; el.dataset.ffWatch = "1"; iconise(el);
+      new MutationObserver(function () { if (!el.querySelector(".ff-cnt-sr")) iconise(el); })
+        .observe(el, { childList: true, characterData: true, subtree: true });
+    });
+    var row = document.getElementById("line-people-btn");
+    if (row && row.parentElement) row.parentElement.classList.add("ff-count-row");
+    return found;
+  }
+  if (!watchCounts()) { var ct = 0, cti = setInterval(function () { if (watchCounts() || ++ct > 40) clearInterval(cti); }, 250); }
+  // Map of moves, all branches: the overview writes its own count buttons (.ov-count) and rewrites them as the map changes
+  function ovCounts() {
+    // and a place count after them, which opens Places on the map (Halley: "XX places icon")
+    document.querySelectorAll(".ov-counts").forEach(function (row) {
+      if (row.querySelector(".ff-place") || typeof window.ovStops !== "function") return;
+      var n = 0;
+      try { var seen = {}; window.ovStops().forEach(function (e) { if (e && e.loc && !seen[e.loc]) { seen[e.loc] = 1; n++; } }); } catch (err) { return; }
+      var go = document.getElementById("mf-places");
+      if (!n || !go) return;
+      var b = document.createElement("button"); b.type = "button"; b.className = "ov-count ff-place";
+      b.title = "Show the places on the map"; b.textContent = n + (n === 1 ? " place" : " places");
+      b.addEventListener("click", function () { var g = document.getElementById("mf-places"); if (g) g.click(); });
+      row.appendChild(b);
+    });
+    document.querySelectorAll(".ov-count").forEach(function (el) { if (!el.querySelector(".ff-cnt-sr")) iconise(el); });
+  }
+  if (document.getElementById("line-filters") || document.querySelector(".ov-count")) {
+    var ovT = 0;
+    new MutationObserver(function () { if (!ovT) ovT = setTimeout(function () { ovT = 0; ovCounts(); }, 30); })
+      .observe(document.body, { childList: true, subtree: true, characterData: true });
+    ovCounts();
+  }
+})();
+/* /HDR-13DEC */
+/* COUNCIL-14DEC: the open My account menu always ends on screen. Its height is set from where it actually opens
+   (headers differ by page and Bigger text zooms the page), and it scrolls inside itself (Council 13 Dec, item 3). */
+(function () {
+  function fit() {
+    var m = document.getElementById("ff-acct-menu");
+    if (!m || m.hidden) return;
+    m.style.maxHeight = "";
+    var z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+    var r = m.getBoundingClientRect();
+    var room = (window.innerHeight - r.top - 8) / z;
+    if (r.bottom > window.innerHeight - 8) m.style.maxHeight = Math.max(120, Math.floor(room)) + "px";
+  }
+  document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest(".ff-acct")) setTimeout(fit, 0); });
+  window.addEventListener("resize", fit);
+})();
+/* /COUNCIL-14DEC */

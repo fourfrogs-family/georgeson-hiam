@@ -2,7 +2,12 @@
 
 `share.html` sends each photo or document to a Google Apps Script web app, which saves the file in a private Drive folder ("Family site submissions"), adds a row to the review sheet inside that folder, and emails a notice. Nothing is published by the script.
 
-`Code.gs` is the script. It lives in Halley's Google account at script.google.com; this copy is the reference.
+`Code.gs` is the script. Since 13 Dec 2026 the live one is the "Georgeson-Hiam site submissions" project in
+halley@fourfrogs.family (deployment `AKfycbzDlXq…Uxn5`, web app version 2 = Code.gs version 6), writing to a new
+"Family site submissions" folder and review sheet in that Drive (Halley's pick: "Move to the Four Frogs script").
+Submissions before 13 Dec stay in the older sheet in her other account (the 2 Dec script, `AKfycbzlXNE7…`).
+The live project also has subscribe / weekly-update functions (subsSheet_, subscribe_, sendWeeklyUpdate) that
+are not in this copy: when updating it, add the change to the live code rather than pasting this file over it.
 
 Setup, once:
 
@@ -55,3 +60,46 @@ With `"storymap": true` in a decision and a place that is on the site, `accept.p
 The StoryMap is about migration. Use `"storymap": true` only for a place the family lived in or moved through, never for where an occasion happened to be held (Halley, 2 Dec 2026: her wedding reception photo belongs on Grandpa Tom's Wheel page only).
 
 With `"lore": "Story title"` the item joins that Family Lore story as an extra picture: its file name is added to the story's `more` list and it is not pinned to a stop. A story with more than one picture shows a small row of thumbnails in its map popup; tapping one makes it the main picture. On the Timeline the story's pictures open together in the viewer. The viewer marks shared items "Shared by family".
+
+## New relatives (the "+ Add a child" / "+ Add a relative" card)
+
+Every Wheel card has "+ Add a child" and "+ Add a relative" (shared engine v1.2.0, `add-relative.js`;
+wired by `tools/add_relative_install.py` with the settings in `tools/add_relative_site.json`). The card
+opens on the same page and sends `kind: "person"` to this script, which writes one row to a "New people"
+tab (created on the first one) and emails a notice. This needs version 4 of `Code.gs`: paste it in, then
+Deploy > Manage deployments > edit > Version: New version (the address stays the same). Until then the
+card says sending isn't switched on yet and opens the cousin's own email with everything written out,
+addressed to ribbit@fourfrogs.family. Nothing is saved by the old script.
+
+A row says who it was added from (name and P-number), the relationship (child, grandchild, parent,
+grandparent, sibling, partner, or "other: ..."), the parent it comes through, the other parent (a name,
+"Not known" or "Prefer not to say"; never filled in for them), name, born, living, died, under 18, how
+they know, the note, the credit tick (unticked unless they ticked it), the ?share= branches if they came
+from a share link, and a Ref. "Add their children" on the receipt sends the next person with
+"Linked to ref" set, so a family chain (a child, then that child's children) can be matched up.
+
+Living "Yes" or "Not sure" and under 18 "Yes" or "Not sure" stay private: add them to the People tab with
+Share publicly = No. A living adult is shown only with their own OK or their assisted consent recorded by
+the keeper. Under-18s are never public.
+
+## Site feedback (the "Tell us" button, soft launch)
+
+Every page on fourfrogs.family and in each family archive shows a "Tell us" button (bottom right) while
+friends and family try the sites. It is one file on the brand site, `/assets/feedback/ff-feedback.js`,
+with one switch at the top (`ON = false` turns it off everywhere). It sends `kind: "feedback"` to this
+script, the one in this repo, for every site, including Clint's archive and the example archive. The
+script writes one row to a "Feedback" tab (created on the first note) and emails a notice. The name and
+contact are optional. The row also has the page address, its title, the window and screen size, the
+Bigger text / Less motion settings and the kind of browser (for example "Safari on iPhone"); the visitor
+sees that list before they send. Feedback has its own limit (100 a day), so it never uses up the day for
+photos, dates or new relatives.
+
+Visitors can add up to 3 screenshots or photos. The page redraws each one as a JPEG no longer than 1600 px,
+which drops camera details and GPS location, and the script saves them in a "Feedback pictures" folder
+inside the submissions folder (private to the script owner), with links in the row's "Pictures" column and
+in the email. A picture over 5 MB or that isn't a real JPEG/PNG is skipped; the note is still saved.
+
+This needs version 6 of `Code.gs` (version 5 had no pictures): paste it in, then Deploy > Manage
+deployments > edit > Version: New version (the address stays the same). Until then the button opens the
+visitor's email with the note written out, addressed to ribbit@fourfrogs.family, and asks them to attach
+any pictures there.

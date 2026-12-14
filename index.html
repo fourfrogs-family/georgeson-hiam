@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<script src="/assets/feedback/ff-feedback.js" defer></script>
 <title>Family Ancestry Archive: Georgeson, Rosenow, Hiam &amp; Berg</title>
 <meta name="robots" content="noindex" />
 <link rel="icon" href="favicon.ico" sizes="48x48" />
@@ -229,12 +230,13 @@ header.top .lede { font-size: 1rem; }
   .card .go { font-size: 0; } .card .go::after { font-size: .9rem; content: "\2192"; }
 }
 </style>
+<script src="/assets/engine/v1.6.0/branch-share.js" data-branches="georgeson:Georgeson,rosenow:Rosenow,hiam:Hiam,berg:Berg"></script>
 <script>try{if(localStorage.getItem("ff-bigger-text")==="1")document.documentElement.classList.add("ff-big")}catch(e){}</script>
 <style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
-<link rel="stylesheet" href="brand.css?v=20261212fam2" />
+<link rel="stylesheet" href="brand.css?v=20261214c" />
 <script src="pictures-web.js?v=6b0915ec"></script><script src="pictures.js?v=025cdd3f"></script>
-<script src="brand.js?v=20261212fam2" defer></script>
-<script src="/assets/engine/v1.0.1/ff-footer.js" data-variant="archive" defer></script>
+<script src="brand.js?v=20261214c" defer></script>
+<script src="/assets/engine/v1.6.0/ff-footer.js" data-variant="archive" defer></script>
 <style id="otd-tidy-css">
   #otd{align-items:center;gap:16px;padding:14px 18px 14px 14px}
   #otd .leaf{align-self:center;color:var(--ink);text-decoration:none;transition:box-shadow .15s,transform .15s}
@@ -317,6 +319,17 @@ header.top .lede { font-size: 1rem; }
   .proof-foot .proof-note { padding: 8px 14px !important; margin-top: 8px !important; margin-bottom: 16px !important; font-size: 15px !important; }
   .proof-foot .proof-note svg.seal { width: 26px !important; height: 28px !important; }
 </style>
+<style id="myst-home-css">
+/* Family Mysteries entry (12 Dec 2026): one compact row under Discoveries. */
+#myst { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin: 0 0 28px; padding: 16px 20px; border: 1px solid var(--hair); border-radius: 16px; background: var(--paper, #fff); text-align: left; }
+#myst h2 { margin: 0; font: 700 1.35rem/1.2 "Playfair Display", Georgia, serif; }
+#myst h2 span { font: 600 15px Inter, system-ui, sans-serif; color: var(--muted); margin-left: 6px; }
+#myst p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+#myst .myst-go { display: inline-flex; align-items: center; min-height: 46px; padding: 0 16px; border: 1px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink); font: 600 15px Inter, system-ui, sans-serif; text-decoration: none; }
+#myst .myst-go:hover, #myst .myst-go:focus-visible { background: var(--ink); color: #fff; outline: none; }
+@media (max-width: 760px) { #myst { padding: 16px; } #myst .myst-go { flex: 1 1 100%; justify-content: center; } }
+</style>
+<script src="/assets/engine/v1.6.0/place-names.js"></script>
 </head>
 <body>
 <div class="sitebar">
@@ -326,7 +339,7 @@ header.top .lede { font-size: 1rem; }
     <a href="storymap.html" class="site-tab"><span class="ff-lg">Map of moves</span><span class="ff-sm">Map</span></a>
     <a href="storymap.html?view=timeline" class="site-tab">Timeline</a>
     <a href="calendar.html" class="site-tab">Calendar</a>
-    <a href="discoveries.html" class="site-tab">Discoveries</a>
+    <a href="discoveries.html" class="site-tab">Finds</a>
   </nav>
   <span class="site-home is-here" aria-current="page" title="You are on the home page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></span>
 </div>
@@ -359,9 +372,9 @@ header.top .lede { font-size: 1rem; }
           </g>
         </svg>
         <span class="eyebrow">Who they were</span>
-        <h2>Family tree</h2>
+        <h2>Family Wheel</h2>
         <p>Every known ancestor on one fan chart. Tap a name for their page.</p>
-        <span class="go">Open the family tree</span>
+        <span class="go">Open the Family Wheel</span>
       </a>
 
       <a class="card" href="storymap.html">
@@ -409,9 +422,15 @@ header.top .lede { font-size: 1rem; }
         <div class="disc-links">
           <a href="discoveries.html?view=crossings"><svg viewBox="0 0 48 34" width="34" height="24" aria-hidden="true"><g stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M14 4v21M25 2v23M36 5v20M2 20l12-13v13zM16 5h6l1 6h-8zM15 12.500h8l1 8h-10zM27 3h6l1 6h-8zM26 10.500h8l1 10h-10z"/><path d="M3 25h43l-4 7H8z" fill="currentColor"/></g></svg>Crossings</a>
           <a href="discoveries.html?view=stories"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v18M10 3v18M5 3h5M5 21h5M14.500 5.500l4.500-1.200 3.500 14-4.500 1.200z"/><path d="M2 21h20"/></svg>Bookshelf</a>
-          <a href="discoveries.html?view=numbers"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V11M12 21V4M19 21v-7M2 21h20"/></svg>By the numbers</a>
+          <a href="discoveries.html?view=numbers"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V11M12 21V4M19 21v-7M2 21h20"/></svg>Graphs and charts</a>
         </div>
       </div>
+    </section>
+
+    <section id="myst" aria-labelledby="myst-h">
+      <div><h2 id="myst-h">Family Mysteries <span>Open questions</span></h2>
+      <p>Three questions the records haven't settled yet, with each clue laid out, and who to ask for the missing records.</p></div>
+      <a class="myst-go" href="mysteries.html">See the open questions</a>
     </section>
 
   </main>
@@ -419,14 +438,7 @@ header.top .lede { font-size: 1rem; }
 
     <section id="whats-new" aria-labelledby="wn-h">
     <h2 id="wn-h">What's new</h2>
-    <p class="wn-upd">Last updated 2 December 2026</p>
-    <div class="wn-tally">
-      <a href="wheel.html"><b>209</b><span>ancestors on the Wheel</span></a>
-      <a href="storymap.html?branch=all&amp;show=everyone"><b>484</b><span>records and photos</span></a>
-      <a href="discoveries.html?view=stories"><b>68</b><span>family stories</span></a>
-      <a href="storymap.html?view=timeline"><b>508</b><span>dated events</span></a>
-    </div>
-    <div class="wn-log">
+    <div class="wn-log ffs-whole">
       <h3>2 December 2026</h3>
       <ul>
         <li>A new picture of <a href="wheel.html?person=P006">Thomas Duane Hiam</a></li>
@@ -446,6 +458,7 @@ header.top .lede { font-size: 1rem; }
       </div>
     </div>
   </section>
+  <div data-ffs-picker></div>
   <div class="proof-foot" style="margin:28px 0 0"><p class="proof-note"><svg class="seal" viewBox="0 0 34 34" aria-hidden="true" style="height:38px"><path transform="rotate(0 17 17)" d="M17 17 q5.425 -7.75 0 -15.5 q-5.425 7.75 0 15.5z" fill="#cad942"/><path transform="rotate(30 17 17)" d="M17 17 q5.425 -7.75 0 -15.5 q-5.425 7.75 0 15.5z" fill="#688243"/><path transform="rotate(60 17 17)" d="M17 17 q5.425 -7.75 0 -15.5 q-5.425 7.75 0 15.5z" fill="#cad942"/><path transform="rotate(90 17 17)" d="M17 17 q5.425 -7.75 0 -15.5 q-5.425 7.75 0 15.5z" fill="#688243"/><path transform="rotate(120 17 17)" d="M17 17 q5.425 -7.75 0 -15.5 q-5.425 7.75 0 15.5z" fill="#cad942"/><path transform="rotate(150 17 17)" d="M17 17 q5.425 -7.75 0 -15.5 q-5.425 7.75 0 15.5z" fill="#688243"/><path transform="rotate(180 17 17)" d="M17 17 q5.425 -7.75 0 -15.5 q-5.425 7.75 0 15.5z" fill="#cad942"/><path transform="rotate(210 17 17)" d="M17 17 q5.425 -7.75 0 -15.5 q-5.425 7.75 0 15.5z" fill="#688243"/><path transform="rotate(240 17 17)" d="M17 17 q5.425 -7.75 0 -15.5 q-5.425 7.75 0 15.5z" fill="#cad942"/><path transform="rotate(270 17 17)" d="M17 17 q5.425 -7.75 0 -15.5 q-5.425 7.75 0 15.5z" fill="#688243"/><path transform="rotate(300 17 17)" d="M17 17 q5.425 -7.75 0 -15.5 q-5.425 7.75 0 15.5z" fill="#cad942"/><path transform="rotate(330 17 17)" d="M17 17 q5.425 -7.75 0 -15.5 q-5.425 7.75 0 15.5z" fill="#688243"/><circle cx="17" cy="17" r="8.5" fill="#351f38"/><path d="M13.4 17.2l2.5 2.5 4.8-5" fill="none" stroke="#f1e7cf" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Some family links are proven and some are still probable. Each person's page says which.</span></p></div>
 </div>
 <script src="discoveries-home.js"></script>

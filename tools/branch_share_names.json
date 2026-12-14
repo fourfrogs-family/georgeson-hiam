@@ -1,0 +1,9 @@
+{
+  "note": "Living relatives named on branch-share links (wheel.html?share=...). Name only: no dates, places, photos or notes. Halley's calls, 13 Dec 2026: show names on her mom's side; Tom and Peggy's children as Tammie, Richard, Shelby, Rebecca (first names; Shelby in full). Peggy's brothers and the grandchildren stay unnamed. Anyone with the link can see these, and this file is public in the repository.",
+  "people": {
+    "P003": {"name": "Shelby Ann Hiam", "given": "Shelby", "surname": "Hiam", "sex": "F"}
+  },
+  "families": [
+    {"parents": ["P006", "P007"], "children": [{"n": "Tammie"}, {"n": "Richard"}, {"pid": "P003"}, {"n": "Rebecca"}]}
+  ]
+}

@@ -1,0 +1,166 @@
+{
+ "note": "Back then history notes, keyed by Bookshelf story title. Research Desk verified 13 Dec 2026 (project file lore-harvest-13dec/story-back-then-desk-verdicts.md). Applied by tools/stories/story_people.py.",
+ "stories": {
+  "One pewter platter": {
+   "ctx": "Pewter plates and platters were valuable enough to be listed one by one in wills. Many ordinary households still ate from wooden trenchers.",
+   "src": [
+    [
+     "Wikipedia: Pewter",
+     "https://en.wikipedia.org/wiki/Pewter"
+    ]
+   ]
+  },
+  "The house Deacon John built": {
+   "ctx": "Windsor was founded in 1633 and calls itself Connecticut's first English settlement.",
+   "src": [
+    [
+     "Wikipedia: Windsor, Connecticut",
+     "https://en.wikipedia.org/wiki/Windsor,_Connecticut"
+    ]
+   ]
+  },
+  "The sawmill captive": {
+   "ctx": "During Queen Anne's War (1702 to 1713), French and allied Native raiders carried hundreds of New England captives north to Canada, most famously after the Deerfield raid of 1704. Some were ransomed, and some chose to stay.",
+   "src": [
+    [
+     "Wikipedia: Raid on Deerfield",
+     "https://en.wikipedia.org/wiki/Raid_on_Deerfield"
+    ]
+   ]
+  },
+  "A great story-teller": {
+   "ctx": "The Congregational church was Connecticut's official, tax-supported church until the state constitution of 1818 separated church and state.",
+   "src": [
+    [
+     "Connecticut Constitution of 1818",
+     ""
+    ]
+   ]
+  },
+  "The forty foot barn": {
+   "ctx": "When the barn went up, Vermont was not yet a state. It declared itself an independent republic in 1777 and joined the United States as the 14th state in 1791.",
+   "src": [
+    [
+     "Wikipedia: Vermont Republic",
+     "https://en.wikipedia.org/wiki/Vermont_Republic"
+    ]
+   ]
+  },
+  "Colonel Joab's Rangers": {
+   "ctx": "Washington called smallpox \"more destructive than the sword\". On 6 February 1777 he wrote, \"I have determined that the troops shall be inoculated.\"",
+   "src": [
+    [
+     "Founders Online: Washington, 6 February 1777",
+     "https://founders.archives.gov/documents/Washington/03-08-02-0281"
+    ],
+    [
+     "National Park Service: Smallpox inoculation",
+     "https://home.nps.gov/articles/000/smallpox-inoculation-revolutionary-war.htm"
+    ]
+   ]
+  },
+  "Lost at sea": {
+   "ctx": "The sea off Stadlandet, just south of Vågsøy, is the most windswept stretch of Norway's coast, stormy about 100 days a year. Norwegians have talked for more than a century of cutting a ship tunnel through the peninsula so boats could avoid it.",
+   "src": [
+    [
+     "Wikipedia: Stad Ship Tunnel",
+     "https://en.wikipedia.org/wiki/Stad_Ship_Tunnel"
+    ]
+   ]
+  },
+  "Lucian at Andersonville": {
+   "ctx": "About 45,000 Union soldiers were held at Andersonville, and almost 13,000 of them died there.",
+   "src": [
+    [
+     "National Park Service: Camp Sumter",
+     "https://www.nps.gov/ande/learn/historyculture/camp_sumter.htm"
+    ]
+   ]
+  },
+  "Gold fever": {
+   "ctx": "Gold was found in the Black Hills in 1874, on land the 1868 Fort Laramie Treaty had promised to the Lakota. Miners rushed in anyway, and the government took the Hills in 1877. In 1980 the Supreme Court ruled that they had been taken unlawfully.",
+   "src": [
+    [
+     "National Archives: Treaty of Fort Laramie (1868)",
+     "https://www.archives.gov/milestone-documents/fort-laramie-treaty"
+    ],
+    [
+     "Supreme Court: United States v. Sioux Nation of Indians (1980)",
+     "https://supreme.justia.com/cases/federal/us/448/371/"
+    ]
+   ]
+  },
+  "A wife and an office": {
+   "ctx": "Margaret could not vote for her new husband, unless the office was a school post: women in Dakota could vote in school elections from 1883. South Dakota's men voted down full votes for women in 1890 and again in 1910, 1914 and 1916, and approved them only in 1918.",
+   "src": [
+    [
+     "National Park Service: South Dakota women's history",
+     "https://www.nps.gov/articles/south-dakota-women-s-history.htm"
+    ]
+   ]
+  },
+  "The liveliest corpse": {
+   "ctx": "Four years earlier, Mark Twain had laughed off the same mistake. When a New York paper reported him gravely ill and possibly dying in London, he told a reporter, \"The report of my death was an exaggeration.\"",
+   "src": [
+    [
+     "Quote Investigator: The report of my death",
+     "https://quoteinvestigator.com/2024/06/07/report-death/"
+    ]
+   ]
+  },
+  "Born on the way": {
+   "ctx": "In the 1870s Russia ended the Volga Germans' freedom from military service, and over the next forty years many thousands left for the United States, Canada, Brazil and Argentina.",
+   "src": [
+    [
+     "Wikipedia: Volga Germans",
+     "https://en.wikipedia.org/wiki/Volga_Germans"
+    ]
+   ]
+  },
+  "Richard at the Somme": {
+   "ctx": "The Battle of the Somme lasted from 1 July to 18 November 1916, and more than a million men were killed or wounded.",
+   "src": [
+    [
+     "Wikipedia: Battle of the Somme",
+     "https://en.wikipedia.org/wiki/Battle_of_the_Somme"
+    ]
+   ]
+  },
+  "Sixty-one and starting over": {
+   "ctx": "His ship had a past. The George Washington was a German liner, seized by the United States in 1917, and it carried President Wilson to the peace talks in France.",
+   "src": [
+    [
+     "Wikipedia: SS George Washington",
+     "https://en.wikipedia.org/wiki/SS_George_Washington"
+    ]
+   ]
+  },
+  "\"Waupaca Farmer Dies, Age of 108\"": {
+   "ctx": "Claims of very great age were common in old newspapers. When researchers check birth records, most claims of 110 or more from that era turn out to be too high.",
+   "src": [
+    [
+     "Wikipedia: Longevity claims",
+     "https://en.wikipedia.org/wiki/Longevity_claims"
+    ]
+   ]
+  },
+  "The Z stood for Zbytovsky": {
+   "ctx": "Most immigrant families changed their names themselves, often years later. The story that officials at Ellis Island changed names is a myth: passenger lists were made out in Europe, before the ship sailed.",
+   "src": [
+    [
+     "USCIS History Office: Immigrant name changes",
+     "https://uscis.gov/history-and-genealogy/genealogy/genealogy-notebook/immigrant-name-changes"
+    ]
+   ]
+  },
+  "The Old Man's Draft": {
+   "ctx": "On 27 April 1942 millions of men born between 1877 and 1897 registered. They weren't meant for combat: the aim was a list of the skills and labour available for the war effort.",
+   "src": [
+    [
+     "National Archives: Fourth registration form",
+     "https://www.archives.gov/files/research/genealogy/charts-forms/ww2-draft-4th.pdf"
+    ]
+   ]
+  }
+ }
+}
