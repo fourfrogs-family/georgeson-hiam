@@ -122,7 +122,7 @@ page0 = rd(PAGE)
 page = page0
 
 # 1. the Finds row: one collection
-TABS = ('<span class="dseg" id="switch" role="group" aria-label="Finds collection">\n'
+TABS = ('<span class="dseg" id="switch" role="group" aria-label="Discoveries collection">\n'
         '  <a href="discoveries.html" data-view="cards" class="site-tab">All<span class="ff-lg">&nbsp;finds</span></a>\n'
         '  <a href="discoveries.html?view=album" data-view="album" class="site-tab"><span class="ff-lg">Photographs</span><span class="ff-sm">Photos</span></a>\n'
         '  <a href="discoveries.html?view=records" data-view="records" class="site-tab">Records</a>\n'
@@ -143,7 +143,7 @@ if HAS_ACROSS:
 cards_main.append('    <li><a href="discoveries.html?view=subway" data-view="subway"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 12h14l6 8h12M4 28h14l6-8" fill="none" stroke="#2E5E4E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="20" r="3.5" fill="#fff" stroke="#2a1a2c" stroke-width="2"/></svg><b>Subway map</b><small>Every family line as a train line</small></a></li>')
 cards_main.append('  </ul></section>')
 ROOM = ('<main id="view-cards">\n<!-- FINDS-ROOM-14DEC: built by tools/finds_room_14dec.py (Council Finds review, 14 Dec 2026). Do not edit by hand. -->\n'
-        '  <h1 class="sronly">Finds</h1>\n'
+        '  <h1 class="sronly">Discoveries</h1>\n'
         '  <div class="fr-top">\n'
         '    <span class="fr-q" role="search"><label for="fr-q">Search the finds</label><span class="fr-wrap">'
         '<svg class="fr-mag" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>'
@@ -342,7 +342,7 @@ JS = r'''  /* <!-- FINDS-ROOM-14DEC --> */
     if (q) {
       var words = q.split(/\s+/);
       fr.feat = null; fr.list = frMix(all.filter(function (o) { return words.every(function (w) { return o.s.indexOf(w) >= 0; }); }), null);
-      document.getElementById('fr-col-h').textContent = fr.list.length ? 'Finds for “' + fr.q.trim() + '”' : 'From the family collection';
+      document.getElementById('fr-col-h').textContent = fr.list.length ? 'Discoveries for “' + fr.q.trim() + '”' : 'From the family collection';
     } else {
       fr.feat = frFeature(all); fr.list = frMix(all, fr.feat);
       document.getElementById('fr-col-h').textContent = 'From the family collection';
