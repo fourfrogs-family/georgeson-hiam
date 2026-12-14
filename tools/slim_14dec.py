@@ -24,6 +24,9 @@ CSS = f"""/* SLIM-14DEC (Halley, 14 Dec 2026: "slim what can be slimmed while st
 }}
 /* the bar under the header, on every page that has one */
 {S} :is(#wh-bar, #tl-bar, #disc-sub, .bar.plbar, body > .bar, .bar.fl-bar) {{ padding-top: 4px !important; padding-bottom: 4px !important; }}
+/* the "fixed" rule: Family lines is the first thing in the bar on every page (Timeline, Places, Map of moves, Calendar, Discoveries) */
+{S} :is(body > .bar, #disc-sub) > #ff-lines {{ order: -1 !important; }}
+@media (min-width: 641px) {{ {S} :is(body > .bar:not(.plbar), #disc-sub):has(> #ff-lines) {{ padding-top: 2px !important; }} }}
 /* the one search spot follows the bar up */
 {S} :is(#wh-bar .tlb-row > .relative:has(#search-input), #tl-search-box, #pl-sbox)[style], {S} :is(#wh-bar .tlb-row > .relative:has(#search-input), #tl-search-box, #pl-sbox) {{ top: 6px !important; }}
 {S} :is(#tl-bar, #wh-bar) .tlb-row + .tlb-row {{ margin-top: 4px !important; padding-top: 4px !important; }}
