@@ -37,8 +37,8 @@ const STYLE = `<style id="${TAG}">
   html body #mf-tools > .mc-row .ffs-menu { top: calc(100% + 6px) !important; z-index: 1200 !important; }
   html body .leaflet-container.ffs-map-raised { z-index: 0 !important; }   /* the menu now drops from the bar, which already sits above the map */
   html body #mf-bar:has(.ffs-menu:not([hidden])) { position: relative; z-index: 1100; }
-  @media (max-width: 1279px) { html body #mf-tools > .mc-row { flex: 1 0 100%; margin-left: 0; flex-wrap: wrap; row-gap: 8px; } }
-  @media (max-width: 1599px) { html.ff-big body #mf-tools > .mc-row { flex: 1 0 100%; margin-left: 0; flex-wrap: wrap; row-gap: 8px; } }   /* Bigger text: the controls take their own line, so the Map key strip keeps room and nothing moves when it opens */
+  html body #mf-tools > .mc-row { flex: 1 0 100%; margin-left: 0; flex-wrap: wrap; row-gap: 8px; }   /* the controls always have their own line, so the Map key strip keeps the whole first row and nothing moves when it opens */
+  html body #mf-tools > .mc-row .ffs-depth { min-height: 44px; box-sizing: border-box; padding-top: 0; padding-bottom: 0; } html body #mf-tools > .mc-row .ffs-depth select { min-height: 44px; height: 44px; margin: -1px 0; }   /* a full 44 px target */
   @media (max-width: 600px) { html body #mf-tools > .mc-row .ffs-ctl { flex-wrap: wrap !important; row-gap: 8px !important; } html body #mf-tools > .mc-row #ffs-fit span, html body #mf-tools > .mc-row #ffs-style .ffs-name { display: none; } html body #mf-tools > .mc-row .ffs-depth > span:first-child { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } html body #mf-tools > .mc-row, html body #mf-tools > .mc-row .ffs-ctl { column-gap: 4px !important; } html body #mf-tools > .mc-row { flex-wrap: nowrap !important; align-items: flex-start; } html body #mf-tools > .mc-row .ffs-ctl { flex: 1 1 0 !important; min-width: 0 !important; } html body #mf-tools > .mc-row .ffs-depth { padding-left: 6px; padding-right: 2px; } html body #mf-tools > .mc-row #ffs-style { min-width: 44px; padding-left: 0; padding-right: 0; justify-content: center; } }
 </style>
 `;
@@ -58,7 +58,14 @@ const SCRIPT = `<script id="${TAG}-js">
     const sb = document.getElementById('ffs-style'), menu = document.getElementById('ffs-menu');
     if (sb && menu && !sb.dataset.mcRow) {
       sb.dataset.mcRow = '1';
-      const under = () => { menu.style.setProperty('left', sb.offsetLeft + 'px', 'important'); menu.style.setProperty('top', 'calc(100% + 6px)', 'important'); };
+      const under = () => {   // under its button, kept on screen; set only when it changes, so the observer never loops
+        const set = (k, v) => { if (menu.style.getPropertyValue(k) !== v) menu.style.setProperty(k, v, 'important'); };
+        set('top', 'calc(100% + 6px)');
+        const r = menu.getBoundingClientRect(), vw = document.documentElement.clientWidth, z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+        let left = sb.offsetLeft; const cur = parseFloat(menu.style.getPropertyValue('left'));
+        const right = r.right + (isNaN(cur) ? 0 : (left - cur) * z);
+        if (r.width && right > vw - 8) left = Math.max(0, Math.round(left - (right - (vw - 8)) / z));
+        set('left', left + 'px'); };
       sb.addEventListener('click', () => setTimeout(under, 0));
       new MutationObserver(() => { if (!menu.hidden) under(); }).observe(menu, { attributes: true, attributeFilter: ['hidden', 'style'] });
     }
