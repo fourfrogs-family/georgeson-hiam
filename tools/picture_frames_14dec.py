@@ -189,6 +189,18 @@ for rel, kind in sorted(pics.items()):
                 t.convert('RGB').save(pv_p, 'JPEG', quality=78)
     frames[st] = [w, h, 1 if kind == 'doc' else 0, fc, {'m': pv, 'o': rel}, o if o in ('whole', 'nofeature') or (o and '%' in o) else 0]
 
+# previews this tool made for pictures that have left the galleries are removed (06 L-cx-a): never serve an unused copy
+used = {os.path.normpath(v[4]['m']) for v in frames.values()}
+for dp, _, fs in os.walk(ROOT):
+    if os.path.basename(dp) != 'frames' or '.git' in dp.split(os.sep):
+        continue
+    for fn in fs:
+        rel = os.path.normpath(os.path.relpath(os.path.join(dp, fn), ROOT))
+        if fn.endswith('.jpg') and rel not in used:
+            changed.append(rel)
+            if not CHECK:
+                os.remove(os.path.join(ROOT, rel))
+
 # drop face rows for pictures that are gone or changed
 live = {k for k in faces if k.split(':')[0] in frames}
 faces = {k: faces[k] for k in sorted(live)}
