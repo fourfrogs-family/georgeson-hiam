@@ -80,13 +80,13 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
 /* The home page's bar is one row: there, at the same widths, the pills move to the row under the bar and the switch sits at the right. */
 @media (min-width: 900px) and (max-width: 1151px) { .sitebar > .fam { display:none !important; } .sitebar > nav.site-nav { margin-left:auto; flex:none; } .fam-phone { display:flex !important; justify-content:flex-start; flex-wrap:wrap; gap:6px; padding:10px 24px 0 128px; } }
 </style>
-<script src="/assets/engine/v1.5.1/branch-share.js" data-branches="georgeson:Georgeson,rosenow:Rosenow,hiam:Hiam,berg:Berg"></script>
+<script src="/assets/engine/v1.6.1/branch-share.js" data-branches="georgeson:Georgeson,rosenow:Rosenow,hiam:Hiam,berg:Berg"></script>
 <script>try{if(localStorage.getItem("ff-bigger-text")==="1")document.documentElement.classList.add("ff-big")}catch(e){}</script>
 <style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
 <link rel="stylesheet" href="brand.css?v=20261214c" />
 <script src="pictures-web.js?v=6b0915ec"></script><script src="pictures.js?v=025cdd3f"></script>
 <script src="brand.js?v=20261214c" defer></script>
-<script src="/assets/engine/v1.5.1/ff-footer.js" data-variant="archive" defer></script>
+<script src="/assets/engine/v1.6.1/ff-footer.js" data-variant="archive" defer></script>
 <style id="hdr-one-row">
   /* one header row from 1152 px (Halley, 4 Dec 2026): "All" for "All branches", slimmer pills */
   @media (min-width: 1152px) and (max-width: 1279px) {
@@ -106,9 +106,9 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   /* Controls that fill a clipped frame: the ring sits just inside the edge. */
   html body :is(#zoom-in, #zoom-out, .leaflet-container, .leaflet-control-zoom a, .leaflet-control-attribution a):focus-visible { outline-offset: -4px !important; }
 </style>
-<script src="family-lines-data.js?v=671c07ca"></script><script src="/assets/engine/v1.5.1/family-lines.js"></script>
-<link rel="stylesheet" href="mysteries-page.css?v=20261213p3" />
-<script src="/assets/engine/v1.5.1/place-names.js"></script>
+<script src="family-lines-data.js?v=671c07ca"></script><script src="/assets/engine/v1.6.1/family-lines.js"></script>
+<script src="/assets/engine/v1.6.1/place-names.js"></script>
+<link rel="stylesheet" href="mysteries-page.css?v=20261214m2" />
 </head>
 <body>
 <header class="top">
@@ -120,224 +120,247 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     <a href="storymap.html" class="site-tab"><span class="ff-lg">Map of moves</span><span class="ff-sm">Map</span></a>
     <a href="storymap.html?view=timeline" class="site-tab">Timeline</a>
     <a href="calendar.html" class="site-tab">Calendar</a>
-    <a href="discoveries.html" class="site-tab">Finds</a>
+    <a href="discoveries.html" class="site-tab is-current" aria-current="page">Finds</a>
   </nav>
   <a class="site-home" href="index.html" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></a>
 </header>
-<div class="bar fl-bar" id="my-bar"></div>
 <main class="my-wrap" id="main">
   <div class="my-head">
-    <h1>Family Mysteries <span class="dl">Open questions the family is still working on</span></h1>
-    <p>Each question keeps what the records say apart from what they only suggest. Nothing here is settled until a record settles it. Know something that could help? <a href="share.html?kind=memory">Share a memory</a> or <a href="share.html?kind=fix">send a correction</a>.</p>
-    <p class="my-jump"><a href="#my-list">Open questions</a><a href="#ask">Who to ask for records</a></p>
+    <h1>Family Mysteries</h1>
+    <div class="bar fl-bar" id="my-bar"></div>
+    <a class="my-jump" href="#ask">Who to ask for records</a>
   </div>
 
   <ul class="my-list" id="my-list">
     <li data-b="georgeson"><details class="my" id="fredrikson-parents" style="--c:#3B5B8C">
       <summary>
         <h2 class="q">Who were Bessie Fredrikson&#x27;s parents?</h2>
-        <span class="meta"><span><b>Open question</b></span><span>Georgeson branch</span><span>On the tree as: Working theory</span></span>
-        <span class="tog"><span class="o">Open</span><span class="c">Close</span></span>
+        <span class="meta slots"><span class="s1"><b>Georgeson family</b></span><span class="s2">Her parents&#x27; names</span><span class="s3">Working theory</span></span>
+        <span class="tog"><span class="o">Read question</span><span class="c">Close question</span></span>
       </summary>
       <div class="my-body">
+        <div class="my-band">
+          <div class="my-acts"><button type="button" class="act" data-act="share" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 8v5M9.500 10.500h5"/></svg><span>Share what you know</span></button><button type="button" class="act" data-act="wrong" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2.500 4L17 12H5"/></svg><span>This doesn't look right</span></button><button type="button" class="act act-ask" data-act="ask" data-ask="ask-wi-post" aria-expanded="false" title="Ask Wisconsin Vital Records for the record"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12V3h10v9"/><path d="M9.500 6h5M9.500 8.500h3"/><path d="M3 11.500h18V21H3z"/><path d="M3 11.500l9 6 9-6"/></svg><span>Request record<span class="my-sr"> from Wisconsin Vital Records</span></span></button></div>
+          <div class="my-slot"></div>
+          <p class="my-need"><span class="lab">What we need</span>Do you know of a record that names Bessie&#x27;s parents, or have you heard other names for them?</p>
+        </div>
         <div class="my-cols">
           <div>
             <h3>What the records say</h3>
-            <ul class="src"><li><b>Censuses, 1910, 1920 and 1930</b>Say both her parents were born in Denmark.</li><li><b>Family tree</b>Names her parents as Lars Fredriksen and Josephine.</li><li><b>Newspaper, Pewaukee, 1893</b>Mentions a &quot;Mrs. Lars Fredrickson&quot;, but nothing ties her to Bessie.</li></ul>
+            <ul class="src"><li><button type="button" class="rec" data-ev="0"><span class="rec-img"><img src="img-22z4v7pjv7.jpg" alt="" loading="lazy" /><span class="rec-n">3 records</span></span><span class="rec-tx"><b>Censuses, 1910, 1920 and 1930</b>Say both her parents were born in Denmark.<span class="rec-see"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.300-4.300M11 8v6M8 11h6"/></svg> See them</span></span></button></li><li><span class="rec"><span class="rec-tx"><b>Family tree</b>Names her parents as Lars Fredriksen and Josephine.<span class="rec-none">No copy here yet</span></span></span></li><li><span class="rec"><span class="rec-tx"><b>Newspaper, Pewaukee, 1893</b>Mentions a &quot;Mrs. Lars Fredrickson&quot;, but nothing ties her to Bessie.<span class="rec-none">No copy here yet</span></span></span></li></ul>
           </div>
           <div>
-            <h3>What that suggests <span class="tag">(not proof)</span></h3>
-            <p class="inf">Her parents were Danish. Lars and Josephine may be right, but for now that is only the family tree&#x27;s answer.</p>
-            <h3>Still missing</h3>
-            <p class="gap">Any record that names her parents.</p>
-            <h3>Where could this be answered?</h3>
+            <h3>What that suggests <span class="tag">(not proof)</span></h3><p class="inf">Her parents were Danish. Lars and Josephine may be right, but for now that is only the family tree&#x27;s answer.</p>
+            <h3>Records we're looking for</h3>
             <ul class="next"><li>Her death certificate, Wisconsin, 9 November 1958, under her married name, Georgeson. Wisconsin death certificates of that time ask for both parents.</li><li>Her obituary, 1958, still to be found.</li><li>The 1900 census of Porterfield, Marinette County, where a Bessy C. Fredrikson of the right age lived.</li></ul>
           </div>
         </div>
-        <div class="clue"><h3>Solve a clue</h3><fieldset><legend>The censuses say her parents were born in Denmark. Does that tell us their names?</legend><div class="opts"><button type="button" aria-pressed="false" data-k="n">Yes</button><button type="button" aria-pressed="false" data-k="y">No</button><button type="button" aria-pressed="false" data-k="u">Not sure yet</button></div></fieldset><p class="said" aria-live="polite" data-say-y="Right. It narrows the search to Danish families, but it names no one. Her death certificate or obituary should." data-say-n="Look again: the censuses give only the country. They name no one, so her parents are still a question." data-say-u="The censuses give only the country her parents were born in. Her death certificate or obituary should name them."></p></div><div class="my-asklinks"><a class="btn" href="#ask-wi-post">Ask for the record: Wisconsin Vital Records</a></div>
-        <p class="links"><a href="wheel.html?person=P139">Bessie on the family tree</a></p>
+        <details class="clue"><summary><span class="clue-h">Explore the clue</span> <span class="clue-t">Practice only. Nothing is sent.</span></summary><fieldset><legend>The censuses say her parents were born in Denmark. Does that tell us their names?</legend><div class="opts"><button type="button" aria-pressed="false" data-k="n">Yes</button><button type="button" aria-pressed="false" data-k="y">No</button><button type="button" aria-pressed="false" data-k="u">Not sure yet</button></div></fieldset><p class="said" aria-live="polite" data-say-y="Right. It narrows the search to Danish families, but it names no one. Her death certificate or obituary should." data-say-n="Look again: the censuses give only the country. They name no one, so her parents are still a question." data-say-u="The censuses give only the country her parents were born in. Her death certificate or obituary should name them."></p></details>
+        <p class="links"><a href="wheel.html?person=P139">Bessie on the Family Wheel</a></p>
+        <script type="application/json" class="my-data">{"ev": [{"f": "img-22z4v7pjv7.jpg", "t": "1910 census: Elmer and Bessie \"Yorkson\" with Cletus and Harry", "k": "Census", "kd": "1910", "c": "In April Elmer and Bessie were renting a farm in the Town of Waupaca with four-year-old Cletus and two-year-old Harry. The census-taker wrote their surname as \"Yorkson\", a spelling the wider family also used for a time.", "sx": "1910 U.S. census, Waupaca Town, Waupaca Co., Wisconsin, ED 95, sheet 2B, dwelling 29, enumerated 18 April 1910 by Ernest W. Smith.", "pp": [["Elmer Henry Georgeson", "P138"], ["Bessie C. Fredrikson", "P139"], ["Clitus J. Georgeson", "P008"]]}, {"f": "img-93dsen5wc7.jpg", "t": "1920 census: Elmer Georgeson's household, Helvetia", "k": "Census", "kd": "1920", "c": "Elmer Georgeson owned a mortgaged farm in Helvetia, where he and Bessie were raising Clitus, Harry and Arnold.", "sx": "1920 U.S. census, Helvetia Township, Waupaca Co., Wisconsin, ED 180, sheet [1?]B (number covered by a blot on this copy), enumerated 3 January 1920", "pp": [["Elmer Henry Georgeson", "P138"], ["Bessie C. Fredrikson", "P139"], ["Clitus J. Georgeson", "P008"]]}, {"f": "img-6kpga8y9t8.jpg", "t": "1930 census: Clitus and Mary living in his parents' house", "k": "Census", "kd": "1930", "c": "In April newlyweds Clitus and Mary Georgeson were living in a second household at his parents' Helvetia farm, where he worked as a farm laborer. Their ages at first marriage, 23 and 21, confirm a 1929 wedding.", "sx": "1930 U.S. census, Helvetia Township, Waupaca Co., Wisconsin, ED 68-16, sheet 1A, enumerated 2 April 1930 by Walter W. Lange.", "pp": [["Elmer Henry Georgeson", "P138"], ["Bessie C. Fredrikson", "P139"], ["Clitus J. Georgeson", "P008"], ["Mary E. Dailey", "P009"]]}], "form": {"ask": "Do you know of a record that names Bessie's parents, or have you heard other names for them?", "fields": [{"k": "name", "label": "Names you've heard for her parents, if any"}], "photo": false, "person": "P139"}}</script>
       </div>
     </details></li>
 
     <li data-b="berg"><details class="my" id="jung-parents" style="--c:#8C5A2B">
       <summary>
         <h2 class="q">Who were Julius Jung&#x27;s parents?</h2>
-        <span class="meta"><span><b>Open question</b></span><span>Berg branch</span><span>On the tree as: Probable</span></span>
-        <span class="tog"><span class="o">Open</span><span class="c">Close</span></span>
+        <span class="meta slots"><span class="s1"><b>Berg family</b></span><span class="s2">A record naming his parents</span><span class="s3">Likely, not proven</span></span>
+        <span class="tog"><span class="o">Read question</span><span class="c">Close question</span></span>
       </summary>
       <div class="my-body">
+        <div class="my-band">
+          <div class="my-acts"><button type="button" class="act" data-act="share" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 8v5M9.500 10.500h5"/></svg><span>Share what you know</span></button><button type="button" class="act" data-act="wrong" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2.500 4L17 12H5"/></svg><span>This doesn't look right</span></button><button type="button" class="act act-ask" data-act="ask" data-ask="ask-mnhs-form" aria-expanded="false" title="Ask Minnesota Historical Society for the record"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12V3h10v9"/><path d="M9.500 6h5M9.500 8.500h3"/><path d="M3 11.500h18V21H3z"/><path d="M3 11.500l9 6 9-6"/></svg><span>Request record<span class="my-sr"> from Minnesota Historical Society</span></span></button></div>
+          <div class="my-slot"></div>
+          <p class="my-need"><span class="lab">What we need</span>Do you know of a record that names Julius&#x27;s parents?</p>
+        </div>
         <div class="my-cols">
           <div>
             <h3>What the records say</h3>
-            <ul class="src"><li><b>1900 census, Helen Township, McLeod County, Minnesota</b>John and Mary Jung, an older German couple, who came to America in 1881.</li><li><b>Julius&#x27;s arrival</b>He came in 1882, the year after them.</li><li><b>Marriage, McLeod County, 8 January 1884</b>Julius married Maria Putzke.</li></ul>
+            <ul class="src"><li><button type="button" class="rec" data-ev="0"><span class="rec-img"><img src="img-bepepn2znd.jpg" alt="" loading="lazy" /></span><span class="rec-tx"><b>1900 census, Helen Township, McLeod County, Minnesota</b>John and Mary Jung, an older German couple, who came to America in 1881.<span class="rec-see"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.300-4.300M11 8v6M8 11h6"/></svg> See it</span></span></button></li><li><span class="rec"><span class="rec-tx"><b>Julius&#x27;s arrival</b>He came in 1882, the year after them.<span class="rec-none">No copy here yet</span></span></span></li><li><span class="rec"><span class="rec-tx"><b>Marriage, McLeod County, 8 January 1884</b>Julius married Maria Putzke.<span class="rec-none">No copy here yet</span></span></span></li></ul>
           </div>
           <div>
-            <h3>What that suggests <span class="tag">(not proof)</span></h3>
-            <p class="inf">John and Mary are probably his parents: same name, same county, and they came a year before him. No record we&#x27;ve seen says so.</p>
-            <h3>Still missing</h3>
-            <p class="gap">A record that names Julius&#x27;s parents.</p>
-            <h3>Where could this be answered?</h3>
+            <h3>What that suggests <span class="tag">(not proof)</span></h3><p class="inf">John and Mary are probably his parents: same name, same county, and they came a year before him. No record we&#x27;ve seen says so.</p>
+            <h3>Records we're looking for</h3>
             <ul class="next"><li>His death certificate, Douglas County, Minnesota, 9 August 1945. Minnesota death certificates of that time ask for both parents.</li><li>His marriage record, McLeod County, 1884.</li></ul>
           </div>
         </div>
-        <div class="clue"><h3>Solve a clue</h3><fieldset><legend>Why does the tree think John and Mary are his parents?</legend><div class="opts"><button type="button" aria-pressed="false" data-k="n">A record names them</button><button type="button" aria-pressed="false" data-k="y">Same name and county, and they came a year before him</button><button type="button" aria-pressed="false" data-k="u">Not sure yet</button></div></fieldset><p class="said" aria-live="polite" data-say-y="Right. It all fits, but no record names them as his parents yet. That&#x27;s why the tree says Probable." data-say-n="Look again: no record we&#x27;ve seen names them. It rests on the same name, the same county and when they came." data-say-u="It rests on the same name, the same county and when they came. His death certificate should say."></p></div><div class="my-asklinks"><a class="btn" href="#ask-mnhs-form">Ask for the record: Minnesota Historical Society</a></div>
-        <p class="links"><a href="wheel.html?person=P048">Julius on the family tree</a><a href="wheel.html?person=P900">Johann Jung</a><a href="wheel.html?person=P901">Maria Jung</a></p>
+        <details class="clue"><summary><span class="clue-h">Explore the clue</span> <span class="clue-t">Practice only. Nothing is sent.</span></summary><fieldset><legend>Why does the tree think John and Mary are his parents?</legend><div class="opts"><button type="button" aria-pressed="false" data-k="n">A record names them</button><button type="button" aria-pressed="false" data-k="y">Same name and county, and they came a year before him</button><button type="button" aria-pressed="false" data-k="u">Not sure yet</button></div></fieldset><p class="said" aria-live="polite" data-say-y="Right. It all fits, but no record names them as his parents yet. That&#x27;s why the tree says Probable." data-say-n="Look again: no record we&#x27;ve seen names them. It rests on the same name, the same county and when they came." data-say-u="It rests on the same name, the same county and when they came. His death certificate should say."></p></details>
+        <p class="links"><a href="wheel.html?person=P048">Julius on the Family Wheel</a><a href="wheel.html?person=P900">Johann Jung</a><a href="wheel.html?person=P901">Maria Jung</a></p>
+        <script type="application/json" class="my-data">{"ev": [{"f": "img-bepepn2znd.jpg", "t": "1900 census, John and Mary Jung with granddaughter Katy", "k": "Census", "kd": "1900", "c": "Johann and Maria Jung, probably Julius's parents, lived in Helen Township, McLeod County, with a twelve-year-old granddaughter, Katy.", "sx": "1900 U.S. census, McLeod Co., Minnesota, Helen Twp., ED 88, sheet 6B", "pp": [["Johann Jung", "P900"], ["Maria (Hendricks?) Jung", "P901"]]}], "form": {"ask": "Do you know of a record that names Julius's parents?", "fields": [], "photo": false, "person": "P048"}}</script>
       </div>
     </details></li>
 
     <li data-b="hiam"><details class="my" id="wunder-father" style="--c:#2E5E4E">
       <summary>
         <h2 class="q">Who was Henry Wunder&#x27;s father?</h2>
-        <span class="meta"><span><b>Open question</b></span><span>Hiam branch</span><span>On the tree as: Working theory</span></span>
-        <span class="tog"><span class="o">Open</span><span class="c">Close</span></span>
+        <span class="meta slots"><span class="s1"><b>Hiam family</b></span><span class="s2">His father&#x27;s name</span><span class="s3">Working theory</span></span>
+        <span class="tog"><span class="o">Read question</span><span class="c">Close question</span></span>
       </summary>
       <div class="my-body">
+        <div class="my-band">
+          <div class="my-acts"><button type="button" class="act" data-act="share" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 8v5M9.500 10.500h5"/></svg><span>Share what you know</span></button><button type="button" class="act" data-act="wrong" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2.500 4L17 12H5"/></svg><span>This doesn't look right</span></button></div>
+          <div class="my-slot"></div>
+          <p class="my-need"><span class="lab">What we need</span>Do you know who Henry&#x27;s father was, or of a record from Russia or his first years in America?</p>
+        </div>
         <div class="my-cols">
           <div>
             <h3>What the records say</h3>
-            <ul class="src"><li><b>Death certificate, Valley City, North Dakota, 1960</b>Gives his mother&#x27;s maiden name as Helweg and his father as &quot;Unknown&quot;. His son gave the details.</li><li><b>Family tree</b>Names his father as Johannes Wunder.</li><li><b>His own records</b>He came from Hussenbach, a German village on the Volga in Russia, and arrived in 1909.</li></ul>
+            <ul class="src"><li><button type="button" class="rec" data-ev="0"><span class="rec-img"><img src="img-2jgbpw65q6.jpg" alt="" loading="lazy" /></span><span class="rec-tx"><b>Death certificate, Valley City, North Dakota, 1960</b>Gives his mother&#x27;s maiden name as Helweg and his father as &quot;Unknown&quot;. His son gave the details.<span class="rec-see"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.300-4.300M11 8v6M8 11h6"/></svg> See it</span></span></button></li><li><span class="rec"><span class="rec-tx"><b>Family tree</b>Names his father as Johannes Wunder.<span class="rec-none">No copy here yet</span></span></span></li><li><button type="button" class="rec" data-ev="1"><span class="rec-img"><img src="img-g24qc8wpxg.jpg" alt="" loading="lazy" /></span><span class="rec-tx"><b>His own records</b>He came from Hussenbach, a German village on the Volga in Russia, and arrived in 1909.<span class="rec-see"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.300-4.300M11 8v6M8 11h6"/></svg> See it</span></span></button></li></ul>
           </div>
           <div>
-            <h3>What that suggests <span class="tag">(not proof)</span></h3>
-            <p class="inf">Johannes may be right, but even Henry&#x27;s son didn&#x27;t know his grandfather&#x27;s name in 1960.</p>
-            <h3>Still missing</h3>
-            <p class="gap">A record from Russia, or from Henry&#x27;s first years in America, that names his father.</p>
-            <h3>Where could this be answered?</h3>
+            <h3>What that suggests <span class="tag">(not proof)</span></h3><p class="inf">Johannes may be right, but even Henry&#x27;s son didn&#x27;t know his grandfather&#x27;s name in 1960.</p>
+            <h3>Records we're looking for</h3>
             <ul class="next"><li>The church books of Hussenbach, on the Volga. Volga German family history groups have indexed many of them.</li><li>His naturalization papers, Ransom County, North Dakota, 1916.</li></ul>
           </div>
         </div>
-        <div class="clue"><h3>Solve a clue</h3><fieldset><legend>Henry&#x27;s death certificate says his father was &quot;Unknown&quot;. Who gave the details?</legend><div class="opts"><button type="button" aria-pressed="false" data-k="n">Henry himself</button><button type="button" aria-pressed="false" data-k="y">His son</button><button type="button" aria-pressed="false" data-k="u">Not sure yet</button></div></fieldset><p class="said" aria-live="polite" data-say-y="Right. His son gave them after Henry died, and didn&#x27;t know his grandfather&#x27;s name. Records from Henry&#x27;s own life may still say." data-say-n="Look again: the certificate was filled in after Henry died. His son gave the details." data-say-u="His son gave the details after Henry died. Records from Henry&#x27;s own life may name his father."></p></div>
-        <p class="links"><a href="wheel.html?person=P023">Henry on the family tree</a><a href="wheel.html?person=P100">Johannes Wunder</a><a href="wheel.html?person=P101">Katherine Helwig</a></p>
+        <details class="clue"><summary><span class="clue-h">Explore the clue</span> <span class="clue-t">Practice only. Nothing is sent.</span></summary><fieldset><legend>Henry&#x27;s death certificate says his father was &quot;Unknown&quot;. Who gave the details?</legend><div class="opts"><button type="button" aria-pressed="false" data-k="n">Henry himself</button><button type="button" aria-pressed="false" data-k="y">His son</button><button type="button" aria-pressed="false" data-k="u">Not sure yet</button></div></fieldset><p class="said" aria-live="polite" data-say-y="Right. His son gave them after Henry died, and didn&#x27;t know his grandfather&#x27;s name. Records from Henry&#x27;s own life may still say." data-say-n="Look again: the certificate was filled in after Henry died. His son gave the details." data-say-u="His son gave the details after Henry died. Records from Henry&#x27;s own life may name his father."></p></details>
+        <p class="links"><a href="wheel.html?person=P023">Henry on the Family Wheel</a><a href="wheel.html?person=P100">Johannes Wunder</a><a href="wheel.html?person=P101">Katherine Helwig</a></p>
+        <script type="application/json" class="my-data">{"ev": [{"f": "img-2jgbpw65q6.jpg", "t": "North Dakota death certificate, Henry Wunder", "k": "Death record", "kd": "1960", "c": "Henry died at Sheyenne Memorial Hospital in Valley City on 10 July 1960, aged 89. The certificate names his mother as a Helweg.", "sx": "ND State Death Certificates, state file 119", "pp": [["Henry Wunder", "P023"]]}, {"f": "img-g24qc8wpxg.jpg", "t": "Naturalization papers, Henry Wunder", "k": "Citizenship papers", "kd": "1916", "c": "Issued in 1916 by the Ransom County court in Lisbon, listing his wife Marie and their children. Seven years after landing at Quebec, he became an American citizen.", "sx": "Naturalization records, Ransom Co. District Court, Lisbon, North Dakota", "pp": [["Henry Wunder", "P023"], ["Mary (Marie) Elizabeth Schiffner", "P127"], ["Katherine Wunder", "P013"]]}], "form": {"ask": "Do you know who Henry's father was, or of a record from Russia or his first years in America?", "fields": [{"k": "name", "label": "His father's name, if you've heard it"}], "photo": false, "person": "P023"}}</script>
       </div>
     </details></li>
 
     <li data-b="hiam"><details class="my" id="hoium-graveyard" style="--c:#2E5E4E">
       <summary>
-        <h2 class="q">Where is Christian Hoium&#x27;s graveyard?</h2>
-        <span class="meta"><span><b>Open question</b></span><span>Hiam branch</span><span>On the tree as: Proven by records</span></span>
-        <span class="tog"><span class="o">Open</span><span class="c">Close</span></span>
+        <h2 class="q">Where was Christian Hoium buried?</h2>
+        <span class="meta slots"><span class="s1"><b>Hiam family</b></span><span class="s2">Where he was buried</span><span class="s3">Not found yet</span></span>
+        <span class="tog"><span class="o">Read question</span><span class="c">Close question</span></span>
       </summary>
       <div class="my-body">
+        <div class="my-band">
+          <div class="my-acts"><button type="button" class="act" data-act="share" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 8v5M9.500 10.500h5"/></svg><span>Share what you know</span></button><button type="button" class="act" data-act="wrong" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2.500 4L17 12H5"/></svg><span>This doesn't look right</span></button></div>
+          <div class="my-slot"></div>
+          <p class="my-need"><span class="lab">What we need</span>Do you know where Christian is buried, or have you visited the farm?</p>
+        </div>
         <div class="my-cols">
           <div>
             <h3>What the records say</h3>
-            <ul class="src"><li><b>Land record, Crawford County, Wisconsin, 1858</b>Christian Hoium got land in Freeman Township, near Ferryville, on 1 June 1858.</li><li><b>His death, 1893</b>He died on 6 September 1893 in Freeman Township.</li><li><b>Family research notes</b>Say he was buried on his own farm. No record we&#x27;ve seen names the place or shows a marked grave.</li><li><b>His wife, Liv (Elizabeth)</b>She was alive in September 1873, at a daughter&#x27;s baptism. Her death and burial haven&#x27;t been found.</li></ul>
+            <ul class="src"><li><button type="button" class="rec" data-ev="0"><span class="rec-img"><img src="img-kbev4tf4ap.jpg" alt="" loading="lazy" /></span><span class="rec-tx"><b>Land record, Crawford County, Wisconsin, 1858</b>Christian Hoium got land in Freeman Township, near Ferryville, on 1 June 1858.<span class="rec-see"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.300-4.300M11 8v6M8 11h6"/></svg> See it</span></span></button></li><li><button type="button" class="rec" data-ev="1"><span class="rec-img"><img src="img-mqin8yjgpr.jpg" alt="" loading="lazy" /></span><span class="rec-tx"><b>His death, 1893</b>He died on 6 September 1893 in Freeman Township.<span class="rec-see"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.300-4.300M11 8v6M8 11h6"/></svg> See it</span></span></button></li><li><span class="rec"><span class="rec-tx"><b>Family research notes</b>Say he was buried on his own farm. No record we&#x27;ve seen names the place or shows a marked grave.<span class="rec-none">No copy here yet</span></span></span></li><li><button type="button" class="rec" data-ev="2"><span class="rec-img"><img src="img-epcjrzzyjd.jpg" alt="" loading="lazy" /></span><span class="rec-tx"><b>His wife, Liv (Elizabeth)</b>She was alive in September 1873, at a daughter&#x27;s baptism. Her death and burial haven&#x27;t been found.<span class="rec-see"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.300-4.300M11 8v6M8 11h6"/></svg> See it</span></span></button></li></ul>
           </div>
           <div>
-            <h3>What that suggests <span class="tag">(not proof)</span></h3>
-            <p class="inf">The notes point to the Hoium farm in Freeman Township, in Crawford County, the same county as Prairie du Chien. Where the graves are now, and whether they are still marked, isn&#x27;t known.</p>
-            <h3>Still missing</h3>
-            <p class="gap">A record or a visit that places the graves.</p>
-            <h3>Where could this be answered?</h3>
+            <h3>What that suggests <span class="tag">(not proof)</span></h3><p class="inf">The notes point to the Hoium farm in Freeman Township, in Crawford County, the same county as Prairie du Chien. Where the graves are now, and whether they are still marked, isn&#x27;t known.</p>
+            <h3>Records we're looking for</h3>
             <ul class="next"><li>His 1858 federal land record, which gives the farm&#x27;s section and township, to match against later county plat maps.</li><li>Later deeds for the farm at the Crawford County courthouse in Prairie du Chien. A deed sometimes sets aside a family burial plot.</li><li>Cemetery listings for Crawford County made by local historical and genealogy societies, which often include small farm graveyards.</li><li>The burial records of the Norwegian Lutheran church the family attended.</li></ul>
           </div>
         </div>
-        <div class="clue"><h3>Solve a clue</h3><fieldset><legend>The family notes say Christian was buried on his own farm. Does that tell us where the graves are today?</legend><div class="opts"><button type="button" aria-pressed="false" data-k="n">Yes</button><button type="button" aria-pressed="false" data-k="y">No</button><button type="button" aria-pressed="false" data-k="u">Not sure yet</button></div></fieldset><p class="said" aria-live="polite" data-say-y="Right. It points to the farm, but farms change hands and small graveyards get lost. His 1858 land record shows where the farm was, which is where to start looking." data-say-n="Look again: the notes point to the farm, but not to a spot on it, and no record we&#x27;ve seen shows a marked grave." data-say-u="The notes point to his farm in Freeman Township. His 1858 land record shows where the farm was, which is where to start looking."></p></div>
-        <p class="links"><a href="wheel.html?person=P036">Christian on the family tree</a><a href="wheel.html?person=P037">Liv (Elizabeth)</a></p>
+        <details class="clue"><summary><span class="clue-h">Explore the clue</span> <span class="clue-t">Practice only. Nothing is sent.</span></summary><fieldset><legend>The family notes say Christian was buried on his own farm. Does that tell us where the graves are today?</legend><div class="opts"><button type="button" aria-pressed="false" data-k="n">Yes</button><button type="button" aria-pressed="false" data-k="y">No</button><button type="button" aria-pressed="false" data-k="u">Not sure yet</button></div></fieldset><p class="said" aria-live="polite" data-say-y="Right. It points to the farm, but farms change hands and small graveyards get lost. His 1858 land record shows where the farm was, which is where to start looking." data-say-n="Look again: the notes point to the farm, but not to a spot on it, and no record we&#x27;ve seen shows a marked grave." data-say-u="The notes point to his farm in Freeman Township. His 1858 land record shows where the farm was, which is where to start looking."></p></details>
+        <p class="links"><a href="wheel.html?person=P036">Christian on the Family Wheel</a><a href="wheel.html?person=P037">Liv (Elizabeth)</a></p>
+        <script type="application/json" class="my-data">{"ev": [{"f": "img-kbev4tf4ap.jpg", "t": "U.S. land patent no. 28814, 40 acres, NW¼ SE¼ section 14, T10N R6W", "k": "Land record", "kd": "1858", "c": "The United States granted Christian Hoium 40 acres in section 14 of Freeman Township, Crawford County, Wisconsin: the family's first American land.", "sx": "BLM General Land Office records, Mineral Point land office", "pp": [["Christian Christophersen Hoium", "P036"]]}, {"f": "img-mqin8yjgpr.jpg", "t": "Wisconsin death registration, Christian Christoferson", "k": "Death record", "kd": "1893", "c": "The registration names Christian's parents, Christopher and Agatha Hayum, and ties the Wisconsin farmer back to Høyum in Norway.", "sx": "Wisconsin Death Records, Crawford Co.", "pp": [["Christian Christophersen Hoium", "P036"], ["Christopher Hansen (Leirmo, later Høyum)", "P058"], ["Agathe Thorsdatter", "P059"]]}, {"f": "img-epcjrzzyjd.jpg", "t": "Baptism of Christine, daughter of Christian and Liv Høium", "k": "Baptism record", "kd": "1873", "c": "Little Christine Høium was baptized; her mother Liv died within about a year.", "sx": "ELCA Church Records, baptisms 1873, no. 32", "pp": [["Christine Hiam (b. 1873)", ""], ["Christian Christophersen Hoium", "P036"], ["Liv \"Elizabeth\" Jørgensdatter", "P037"]]}], "form": {"ask": "Do you know where Christian is buried, or have you visited the farm?", "fields": [{"k": "place", "label": "Where they're buried, if you know"}], "photo": false, "person": "P036"}}</script>
       </div>
     </details></li>
 
     <li data-b="georgeson"><details class="my" id="photo-89k98dgixm" style="--c:#3B5B8C">
-      <summary>
-        <h2 class="q">Who else is in this photo?</h2>
-        <span class="meta"><span><b>Open question</b></span><span>Georgeson branch</span><span>A photo</span></span>
-        <span class="tog"><span class="o">Open</span><span class="c">Close</span></span>
+      <summary class="has-thumb">
+        <img class="q-thumb" src="img-89k98dgixm.jpg" alt="" loading="lazy" /><h2 class="q">Who else is in this photo?</h2>
+        <span class="meta slots"><span class="s1"><b>Georgeson family</b></span><span class="s2">Names for faces</span><span class="s3"><span class="ph-what">&quot;Gr Gma&#x27;s 90th&quot;: Kirsten&#x27;s 90th birthday</span></span></span>
+        <span class="tog"><span class="o">Read question</span><span class="c">Close question</span></span>
       </summary>
       <div class="my-body">
-        <figure class="my-photo"><a href="img-89k98dgixm.jpg" target="_blank" rel="noopener"><img src="img-89k98dgixm.jpg" alt="&quot;Gr Gma&#x27;s 90th&quot;: Kirsten&#x27;s 90th birthday" loading="lazy" /></a><figcaption><a href="img-89k98dgixm.jpg" target="_blank" rel="noopener">Open the whole photo<span class="my-sr"> (opens in a new tab)</span></a></figcaption></figure><div class="my-cols">
+        <div class="my-band">
+          <div class="my-acts"><button type="button" class="act" data-act="share" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 8v5M9.500 10.500h5"/></svg><span>Share what you know</span></button><button type="button" class="act" data-act="wrong" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2.500 4L17 12H5"/></svg><span>This doesn't look right</span></button></div>
+          <div class="my-slot"></div>
+          <p class="my-need"><span class="lab">What we need</span>Can you help? Names for the people who are not named.</p>
+        </div>
+        <figure class="my-photo"><button type="button" class="ph-open" data-ev="0"><img src="img-89k98dgixm.jpg" alt="&quot;Gr Gma&#x27;s 90th&quot;: Kirsten&#x27;s 90th birthday" loading="lazy" /></button><figcaption><button type="button" class="linkish ph-open" data-ev="0"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.300-4.300M11 8v6M8 11h6"/></svg> See the whole photo</button></figcaption></figure><div class="my-cols">
           <div>
             <h3>What the records say</h3>
-            <ul class="src"><li><b>&quot;Gr Gma&#x27;s 90th&quot;: Kirsten&#x27;s 90th birthday</b>Kirsten Georgson, wearing a corsage, celebrates her 90th birthday in Pasadena with five of her daughters, 73 years after she sailed from Denmark at 16. Her daughters are not named.</li><li><b>Filed with</b>Kirsten &quot;Kate&quot; Rasmussen (1856–1950).</li></ul>
+            <ul class="src"><li><span class="rec"><span class="rec-tx"><b>&quot;Gr Gma&#x27;s 90th&quot;: Kirsten&#x27;s 90th birthday</b>Kirsten Georgson, wearing a corsage, celebrates her 90th birthday in Pasadena with five of her daughters, 73 years after she sailed from Denmark at 16. Her daughters are not named.<span class="rec-none">No copy here yet</span></span></span></li><li><span class="rec"><span class="rec-tx"><b>Filed with</b>Kirsten &quot;Kate&quot; Rasmussen (1856–1950).<span class="rec-none">No copy here yet</span></span></span></li></ul>
           </div>
           <div>
-            <h3>What that suggests <span class="tag">(not proof)</span></h3>
-            <p class="inf">The people in it are probably family or close friends of Kirsten.</p>
-            <h3>Still missing</h3>
-            <p class="gap">Names for the people who are not named.</p>
-            <h3>Where could this be answered?</h3>
+            
+            <h3>Records we're looking for</h3>
             <ul class="next"><li>Relatives who have a copy of this photo, or who remember it.</li><li>The back of the original print, if anyone has it. Names and dates were often written there.</li></ul>
           </div>
         </div>
         
-        <p class="links"><a href="wheel.html?person=P141">Kirsten &quot;Kate&quot; Rasmussen on the family tree</a><a href="share.html?kind=memory&amp;person=P141">Know who is in it? Share a memory</a></p>
+        <p class="links"><a href="wheel.html?person=P141">Kirsten &quot;Kate&quot; Rasmussen on the Family Wheel</a></p>
+        <script type="application/json" class="my-data">{"ev": [{"f": "img-89k98dgixm.jpg", "t": "\"Gr Gma's 90th\": Kirsten's 90th birthday", "k": "Photo", "kd": "", "c": "", "sx": "", "pp": []}], "form": {"ask": "Can you help? Names for the people who are not named.", "fields": [], "photo": true, "person": "P141"}}</script>
       </div>
     </details></li>
 
     <li data-b="rosenow"><details class="my" id="photo-b5uuexs9tm" style="--c:#7A3E5C">
-      <summary>
-        <h2 class="q">Who else is in this photo?</h2>
-        <span class="meta"><span><b>Open question</b></span><span>Rosenow branch</span><span>A photo</span></span>
-        <span class="tog"><span class="o">Open</span><span class="c">Close</span></span>
+      <summary class="has-thumb">
+        <img class="q-thumb" src="img-b5uuexs9tm.jpg" alt="" loading="lazy" /><h2 class="q">Who else is in this photo?</h2>
+        <span class="meta slots"><span class="s1"><b>Rosenow family</b></span><span class="s2">Names for faces</span><span class="s3"><span class="ph-what">Family group photo</span></span></span>
+        <span class="tog"><span class="o">Read question</span><span class="c">Close question</span></span>
       </summary>
       <div class="my-body">
-        <figure class="my-photo"><a href="img-b5uuexs9tm.jpg" target="_blank" rel="noopener"><img src="img-b5uuexs9tm.jpg" alt="Family group photo; the older seated couple looks like Jan and Marie in the portraits (identities not confirmed)" loading="lazy" /></a><figcaption><a href="img-b5uuexs9tm.jpg" target="_blank" rel="noopener">Open the whole photo<span class="my-sr"> (opens in a new tab)</span></a></figcaption></figure><div class="my-cols">
+        <div class="my-band">
+          <div class="my-acts"><button type="button" class="act" data-act="share" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 8v5M9.500 10.500h5"/></svg><span>Share what you know</span></button><button type="button" class="act" data-act="wrong" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2.500 4L17 12H5"/></svg><span>This doesn't look right</span></button></div>
+          <div class="my-slot"></div>
+          <p class="my-need"><span class="lab">What we need</span>Can you help? Names for the people who are not named.</p>
+        </div>
+        <figure class="my-photo"><button type="button" class="ph-open" data-ev="0"><img src="img-b5uuexs9tm.jpg" alt="Family group photo" loading="lazy" /></button><figcaption><button type="button" class="linkish ph-open" data-ev="0"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.300-4.300M11 8v6M8 11h6"/></svg> See the whole photo</button></figcaption></figure><p class="ph-guess"><b>Someone suggested:</b> The older seated couple: Jan and Marie. Not confirmed.</p><div class="my-cols">
           <div>
             <h3>What the records say</h3>
-            <ul class="src"><li><b>Family group photo; the older seated couple looks like Jan and Marie in the portraits (identities not confirmed)</b>A Rayman family gathering. The older seated couple looks like Jan and Marie in the portraits; the others are not yet identified.</li><li><b>Filed with</b>Jan Antonín Raimann (b.1846), Marie Bolehovská (b.1846).</li></ul>
+            <ul class="src"><li><span class="rec"><span class="rec-tx"><b>Family group photo</b>A Rayman family gathering. The older seated couple looks like Jan and Marie in the portraits; the others are not yet identified.<span class="rec-none">No copy here yet</span></span></span></li><li><span class="rec"><span class="rec-tx"><b>Filed with</b>Jan Antonín Raimann (b.1846), Marie Bolehovská (b.1846).<span class="rec-none">No copy here yet</span></span></span></li></ul>
           </div>
           <div>
-            <h3>What that suggests <span class="tag">(not proof)</span></h3>
-            <p class="inf">The people in it are probably family or close friends of Jan and Marie.</p>
-            <h3>Still missing</h3>
-            <p class="gap">Names for the people who are not named.</p>
-            <h3>Where could this be answered?</h3>
+            
+            <h3>Records we're looking for</h3>
             <ul class="next"><li>Relatives who have a copy of this photo, or who remember it.</li><li>The back of the original print, if anyone has it. Names and dates were often written there.</li></ul>
           </div>
         </div>
         
-        <p class="links"><a href="wheel.html?person=P034">Jan Antonín Raimann on the family tree</a><a href="wheel.html?person=P035">Marie Bolehovská on the family tree</a><a href="share.html?kind=memory&amp;person=P034">Know who is in it? Share a memory</a></p>
+        <p class="links"><a href="wheel.html?person=P034">Jan Antonín Raimann on the Family Wheel</a><a href="wheel.html?person=P035">Marie Bolehovská on the Family Wheel</a></p>
+        <script type="application/json" class="my-data">{"ev": [{"f": "img-b5uuexs9tm.jpg", "t": "Family group photo", "k": "Photo", "kd": "", "c": "", "sx": "", "pp": []}], "form": {"ask": "Can you help? Names for the people who are not named.", "fields": [], "photo": true, "person": "P034"}}</script>
       </div>
     </details></li>
 
     <li data-b="berg"><details class="my" id="photo-b8yvksch4e" style="--c:#8C5A2B">
-      <summary>
-        <h2 class="q">Who is the person in this photo?</h2>
-        <span class="meta"><span><b>Open question</b></span><span>Berg branch</span><span>A photo</span></span>
-        <span class="tog"><span class="o">Open</span><span class="c">Close</span></span>
+      <summary class="has-thumb">
+        <img class="q-thumb" src="img-b8yvksch4e.jpg" alt="" loading="lazy" /><h2 class="q">Who is the person in this photo?</h2>
+        <span class="meta slots"><span class="s1"><b>Berg family</b></span><span class="s2">Names for faces</span><span class="s3"><span class="ph-what">Photo of a young man in German army uniform</span></span></span>
+        <span class="tog"><span class="o">Read question</span><span class="c">Close question</span></span>
       </summary>
       <div class="my-body">
-        <figure class="my-photo"><a href="img-b8yvksch4e.jpg" target="_blank" rel="noopener"><img src="img-b8yvksch4e.jpg" alt="Photo of a young man in German army uniform, possibly Julius Jung" loading="lazy" /></a><figcaption><a href="img-b8yvksch4e.jpg" target="_blank" rel="noopener">Open the whole photo<span class="my-sr"> (opens in a new tab)</span></a></figcaption></figure><div class="my-cols">
+        <div class="my-band">
+          <div class="my-acts"><button type="button" class="act" data-act="share" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 8v5M9.500 10.500h5"/></svg><span>Share what you know</span></button><button type="button" class="act" data-act="wrong" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2.500 4L17 12H5"/></svg><span>This doesn't look right</span></button></div>
+          <div class="my-slot"></div>
+          <p class="my-need"><span class="lab">What we need</span>Can you help? A record or a relative who can say who the sitter is.</p>
+        </div>
+        <figure class="my-photo"><button type="button" class="ph-open" data-ev="0"><img src="img-b8yvksch4e.jpg" alt="Photo of a young man in German army uniform" loading="lazy" /></button><figcaption><button type="button" class="linkish ph-open" data-ev="0"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.300-4.300M11 8v6M8 11h6"/></svg> See the whole photo</button></figcaption></figure><p class="ph-guess"><b>Someone suggested:</b> Julius Jung. Not confirmed.</p><div class="my-cols">
           <div>
             <h3>What the records say</h3>
-            <ul class="src"><li><b>Photo of a young man in German army uniform, possibly Julius Jung</b>A young man in German army uniform, possibly Julius Jung before he emigrated in 1882. The sitter isn&#x27;t named.</li><li><b>Filed with</b>Julius Jung (1857–1945).</li></ul>
+            <ul class="src"><li><span class="rec"><span class="rec-tx"><b>Photo of a young man in German army uniform</b>A young man in German army uniform, possibly Julius Jung before he emigrated in 1882. The sitter isn&#x27;t named.<span class="rec-none">No copy here yet</span></span></span></li><li><span class="rec"><span class="rec-tx"><b>Filed with</b>Julius Jung (1857–1945).<span class="rec-none">No copy here yet</span></span></span></li></ul>
           </div>
           <div>
-            <h3>What that suggests <span class="tag">(not proof)</span></h3>
-            <p class="inf">It may be Julius Jung, but nothing on the photo names the sitter.</p>
-            <h3>Still missing</h3>
-            <p class="gap">A record or a relative who can say who the sitter is.</p>
-            <h3>Where could this be answered?</h3>
+            <h3>What that suggests <span class="tag">(not proof)</span></h3><p class="inf">It may be Julius Jung, but nothing on the photo names the sitter.</p>
+            <h3>Records we're looking for</h3>
             <ul class="next"><li>Relatives who have a copy of this photo, or who remember it.</li><li>The back of the original print, if anyone has it. Names and dates were often written there.</li></ul>
           </div>
         </div>
         
-        <p class="links"><a href="wheel.html?person=P048">Julius Jung on the family tree</a><a href="share.html?kind=memory&amp;person=P048">Know who is in it? Share a memory</a></p>
+        <p class="links"><a href="wheel.html?person=P048">Julius Jung on the Family Wheel</a></p>
+        <script type="application/json" class="my-data">{"ev": [{"f": "img-b8yvksch4e.jpg", "t": "Photo of a young man in German army uniform", "k": "Photo", "kd": "", "c": "", "sx": "", "pp": []}], "form": {"ask": "Can you help? A record or a relative who can say who the sitter is.", "fields": [], "photo": true, "person": "P048"}}</script>
       </div>
     </details></li>
 
     <li data-b="berg"><details class="my" id="photo-y86j3fn3d4" style="--c:#8C5A2B">
-      <summary>
-        <h2 class="q">Who else is in this photo?</h2>
-        <span class="meta"><span><b>Open question</b></span><span>Berg branch</span><span>A photo</span></span>
-        <span class="tog"><span class="o">Open</span><span class="c">Close</span></span>
+      <summary class="has-thumb">
+        <img class="q-thumb" src="img-y86j3fn3d4.jpg" alt="" loading="lazy" /><h2 class="q">Who else is in this photo?</h2>
+        <span class="meta slots"><span class="s1"><b>Berg family</b></span><span class="s2">Names for faces</span><span class="s3"><span class="ph-what">Families Picking Berries</span></span></span>
+        <span class="tog"><span class="o">Read question</span><span class="c">Close question</span></span>
       </summary>
       <div class="my-body">
-        <figure class="my-photo"><a href="img-y86j3fn3d4.jpg" target="_blank" rel="noopener"><img src="img-y86j3fn3d4.jpg" alt="Families Picking Berries" loading="lazy" /></a><figcaption><a href="img-y86j3fn3d4.jpg" target="_blank" rel="noopener">Open the whole photo<span class="my-sr"> (opens in a new tab)</span></a></figcaption></figure><div class="my-cols">
+        <div class="my-band">
+          <div class="my-acts"><button type="button" class="act" data-act="share" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 8v5M9.500 10.500h5"/></svg><span>Share what you know</span></button><button type="button" class="act" data-act="wrong" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2.500 4L17 12H5"/></svg><span>This doesn't look right</span></button></div>
+          <div class="my-slot"></div>
+          <p class="my-need"><span class="lab">What we need</span>Can you help? Names for the people who are not named.</p>
+        </div>
+        <figure class="my-photo"><button type="button" class="ph-open" data-ev="0"><img src="img-y86j3fn3d4.jpg" alt="Families Picking Berries" loading="lazy" /></button><figcaption><button type="button" class="linkish ph-open" data-ev="0"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.300-4.300M11 8v6M8 11h6"/></svg> See the whole photo</button></figcaption></figure><div class="my-cols">
           <div>
             <h3>What the records say</h3>
-            <ul class="src"><li><b>Families Picking Berries</b>Frank and Minnie Zbytovsky, holding baby Edward, with Emily, her brothers Arthur, Alfred and &quot;Buster&quot; (Lewis), her sister Frances, and their Resvick neighbors near Doyon. The neighbors are not named.</li><li><b>Filed with</b>Frank Anton Zbytovsky (1888–1970), Wilhelmina &quot;Minnie&quot; Jung (1887–1941), Emily Rosella Zbytovsky (1919–1993).</li></ul>
+            <ul class="src"><li><span class="rec"><span class="rec-tx"><b>Families Picking Berries</b>Frank and Minnie Zbytovsky, holding baby Edward, with Emily, her brothers Arthur, Alfred and &quot;Buster&quot; (Lewis), her sister Frances, and their Resvick neighbors near Doyon. The neighbors are not named.<span class="rec-none">No copy here yet</span></span></span></li><li><span class="rec"><span class="rec-tx"><b>Filed with</b>Frank Anton Zbytovsky (1888–1970), Wilhelmina &quot;Minnie&quot; Jung (1887–1941), Emily Rosella Zbytovsky (1919–1993).<span class="rec-none">No copy here yet</span></span></span></li></ul>
           </div>
           <div>
-            <h3>What that suggests <span class="tag">(not proof)</span></h3>
-            <p class="inf">The people in it are probably family or close friends of Frank and Wilhelmina.</p>
-            <h3>Still missing</h3>
-            <p class="gap">Names for the people who are not named.</p>
-            <h3>Where could this be answered?</h3>
+            
+            <h3>Records we're looking for</h3>
             <ul class="next"><li>Relatives who have a copy of this photo, or who remember it.</li><li>The back of the original print, if anyone has it. Names and dates were often written there.</li></ul>
           </div>
         </div>
         
-        <p class="links"><a href="wheel.html?person=P026">Frank Anton Zbytovsky on the family tree</a><a href="wheel.html?person=P027">Wilhelmina &quot;Minnie&quot; Jung on the family tree</a><a href="wheel.html?person=P015">Emily Rosella Zbytovsky on the family tree</a><a href="share.html?kind=memory&amp;person=P026">Know who is in it? Share a memory</a></p>
+        <p class="links"><a href="wheel.html?person=P026">Frank Anton Zbytovsky on the Family Wheel</a><a href="wheel.html?person=P027">Wilhelmina &quot;Minnie&quot; Jung on the Family Wheel</a><a href="wheel.html?person=P015">Emily Rosella Zbytovsky on the Family Wheel</a></p>
+        <script type="application/json" class="my-data">{"ev": [{"f": "img-y86j3fn3d4.jpg", "t": "Families Picking Berries", "k": "Photo", "kd": "", "c": "", "sx": "", "pp": []}], "form": {"ask": "Can you help? Names for the people who are not named.", "fields": [], "photo": true, "person": "P026"}}</script>
       </div>
     </details></li>
 
@@ -347,16 +370,16 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     <h2 id="ask-h">Who to ask for records</h2>
     <p>The offices that hold the records these questions need, with the cost and the words to send. You send it yourself; this page never sends anything for you.</p>
     <ul class="ask-list">
-<li><details class="ask" id="ask-wi-post"><summary><h3 class="who">Wisconsin State Vital Records Office</h3><span class="meta"><span><b>$20</b></span><span>By post</span><span>For: Bessie Fredrikson&#x27;s parents</span></span><span class="tog"><span class="o">Show the steps</span><span class="c">Close</span></span></summary><div class="ask-body"><dl class="ask-facts"><dt>What they hold</dt><dd>Wisconsin death records, including deaths in 1958.</dd><dt>Why it helps</dt><dd>Wisconsin death certificates of that time ask for the person&#x27;s father and mother.</dd><dt>Cost</dt><dd>$20, which includes one copy if they find the record. Extra copies are $3.</dd></dl><ol class="steps"><li><h4>Print their form</h4><p>Print the state&#x27;s &quot;Wisconsin Death Certificate Application&quot; (F-05280). Where it asks why you want it, tick E if you are her direct descendant; anyone else ticks F, &quot;I am requesting an uncertified copy&quot;.</p><p><a class="btn main" href="https://dhs.wisconsin.gov/forms/f0/f05280.pdf" target="_blank" rel="noopener">Open the form to print<span class="my-sr"> (opens in a new tab)</span></a></p></li><li><h4>Fill in these boxes</h4><p>Each line below has the same name as the box on the form.</p><div class="cbox"><span class="lab2" id="ask-wi-post-f0-l">Box: Name of the person who died</span><p class="val" id="ask-wi-post-f0">Bessie C. Georgeson</p><button type="button" class="cp" aria-controls="ask-wi-post-f0">Copy<span class="my-sr"> box: name of the person who died</span></button></div><div class="cbox"><span class="lab2" id="ask-wi-post-f1-l">Box: Date of death</span><p class="val" id="ask-wi-post-f1">9 November 1958</p><button type="button" class="cp" aria-controls="ask-wi-post-f1">Copy<span class="my-sr"> box: date of death</span></button></div><div class="cbox"><span class="lab2" id="ask-wi-post-f2-l">Box: Place of death</span><p class="val" id="ask-wi-post-f2">Waupaca County (she was buried at Lakeside Cemetery, Waupaca)</p><button type="button" class="cp" aria-controls="ask-wi-post-f2">Copy<span class="my-sr"> box: place of death</span></button></div><div class="cbox"><span class="lab2" id="ask-wi-post-f3-l">Box: Maiden name</span><p class="val" id="ask-wi-post-f3">Fredrikson</p><button type="button" class="cp" aria-controls="ask-wi-post-f3">Copy<span class="my-sr"> box: maiden name</span></button></div></li><li><h4>Write a check</h4><div class="cbox"><span class="lab2" id="ask-wi-post-payee-l">Pay to the order of</span><p class="val" id="ask-wi-post-payee">Wis. Vital Records</p><button type="button" class="cp" aria-controls="ask-wi-post-payee">Copy<span class="my-sr"> pay to the order of</span></button></div><div class="cbox"><span class="lab2" id="ask-wi-post-amt-l">Amount</span><p class="val" id="ask-wi-post-amt">$20.00</p><button type="button" class="cp" aria-controls="ask-wi-post-amt">Copy<span class="my-sr"> amount</span></button></div></li><li><h4>Mail it</h4><p>Put the form and the check in an envelope with a stamp.</p><div class="cbox"><span class="lab2" id="ask-wi-post-addr-l">Address</span><p class="val" id="ask-wi-post-addr">State Vital Records Office
+<li><details class="ask" id="ask-wi-post"><summary><h3 class="who">Wisconsin State Vital Records Office</h3><span class="meta slots"><span class="s1"><b>$20</b></span><span class="s2">By post</span><span class="s3">For: Bessie Fredrikson&#x27;s parents</span></span><span class="tog"><span class="o">How to request</span><span class="c">Hide steps</span></span></summary><div class="ask-body"><dl class="ask-facts"><dt>What they hold</dt><dd>Wisconsin death records, including deaths in 1958.</dd><dt>Why it helps</dt><dd>Wisconsin death certificates of that time ask for the person&#x27;s father and mother.</dd><dt>Cost</dt><dd>$20, which includes one copy if they find the record. Extra copies are $3.</dd></dl><ol class="steps"><li><h4>Print their form</h4><p>Print the state&#x27;s &quot;Wisconsin Death Certificate Application&quot; (F-05280). Where it asks why you want the copy, tick the reason that is true for you; the form explains each choice. If you aren&#x27;t sure, ask for an uncertified copy. It shows the same names. Put three things in the envelope with the form and your payment, or they send it back: a copy of your photo ID, your signature and the date on the form, and a stamped business-size envelope with your own address on it. Once sent, an order can&#x27;t be cancelled.</p><p><a class="btn main" href="https://dhs.wisconsin.gov/forms/f0/f05280.pdf" target="_blank" rel="noopener">Open the form to print<span class="my-sr"> (opens in a new tab)</span></a></p></li><li><h4>Fill in these boxes</h4><p>Each line below has the same name as the box on the form.</p><div class="cbox"><span class="lab2" id="ask-wi-post-f0-l">Box: Name of the person who died</span><p class="val" id="ask-wi-post-f0">Bessie C. Georgeson</p><button type="button" class="cp" aria-controls="ask-wi-post-f0">Copy<span class="my-sr"> box: name of the person who died</span></button></div><div class="cbox"><span class="lab2" id="ask-wi-post-f1-l">Box: Date of death</span><p class="val" id="ask-wi-post-f1">9 November 1958</p><button type="button" class="cp" aria-controls="ask-wi-post-f1">Copy<span class="my-sr"> box: date of death</span></button></div><div class="cbox"><span class="lab2">Box: Place of death: city</span><p class="val">Leave blank unless you know it. This box is optional.</p></div><div class="cbox"><span class="lab2">Box: Place of death: county</span><p class="val">This box is required. Write Waupaca, the county where she lived and is buried. Where she died isn&#x27;t confirmed.</p></div><div class="cbox"><span class="lab2" id="ask-wi-post-f4-l">Box: Maiden name</span><p class="val" id="ask-wi-post-f4">Fredrikson</p><button type="button" class="cp" aria-controls="ask-wi-post-f4">Copy<span class="my-sr"> box: maiden name</span></button></div></li><li><h4>Write a check</h4><div class="cbox"><span class="lab2" id="ask-wi-post-payee-l">Pay to the order of</span><p class="val" id="ask-wi-post-payee">STATE OF WIS. VITAL RECORDS</p><button type="button" class="cp" aria-controls="ask-wi-post-payee">Copy<span class="my-sr"> pay to the order of</span></button></div><div class="cbox"><span class="lab2" id="ask-wi-post-amt-l">Amount</span><p class="val" id="ask-wi-post-amt">$20.00</p><button type="button" class="cp" aria-controls="ask-wi-post-amt">Copy<span class="my-sr"> amount</span></button></div></li><li><h4>Mail it</h4><p>Put the form and the check in an envelope with a stamp.</p><div class="cbox"><span class="lab2" id="ask-wi-post-addr-l">Address</span><p class="val" id="ask-wi-post-addr">State Vital Records Office
 PO Box 309
 Madison, WI 53701-0309</p><button type="button" class="cp" aria-controls="ask-wi-post-addr">Copy<span class="my-sr"> address</span></button></div></li><li><h4>What happens next</h4><p>They post the copy to you. The fee isn&#x27;t refunded if they can&#x27;t find the record.</p></li></ol><p class="src-note">From <a href="https://www.dhs.wisconsin.gov/vitalrecords/death.htm" target="_blank" rel="noopener">Wisconsin&#x27;s death certificate page</a> and <a href="https://dhs.wisconsin.gov/forms/f0/f05280.pdf" target="_blank" rel="noopener">the death certificate application</a>, checked 13 December 2026. Costs can change, so the office's own page has the final say.</p></div></details></li>
-<li><details class="ask" id="ask-mnhs-form"><summary><h3 class="who">Minnesota Historical Society</h3><span class="meta"><span><b>$9</b></span><span>Online form</span><span>For: Julius Jung&#x27;s parents</span></span><span class="tog"><span class="o">Show the steps</span><span class="c">Close</span></span></summary><div class="ask-body"><dl class="ask-facts"><dt>What they hold</dt><dd>Copies of Minnesota death certificates from 1908 to 2001.</dd><dt>Why it helps</dt><dd>Minnesota death certificates of that time can name the person&#x27;s father and mother.</dd><dt>Cost</dt><dd>$9 a copy, plus sales tax.</dd><dt>How long</dt><dd>Usually mailed within 15 business days.</dd></dl><ol class="steps"><li><h4>Open their form</h4><p>Search their death records, then press the blue &quot;Buy&quot; button beside the right one.</p><p><a class="btn main" href="https://archive.mnhs.org/people/deathrecords" target="_blank" rel="noopener">Open their death records search<span class="my-sr"> (opens in a new tab)</span></a></p></li><li><h4>Fill in these boxes</h4><p>Each box below has the same name as the box on their form. Copy, then paste it in.</p><div class="cbox"><span class="lab2" id="ask-mnhs-form-f0-l">Box: Last name</span><p class="val" id="ask-mnhs-form-f0">Jung</p><button type="button" class="cp" aria-controls="ask-mnhs-form-f0">Copy<span class="my-sr"> box: last name</span></button></div><div class="cbox"><span class="lab2" id="ask-mnhs-form-f1-l">Box: First name</span><p class="val" id="ask-mnhs-form-f1">Julius</p><button type="button" class="cp" aria-controls="ask-mnhs-form-f1">Copy<span class="my-sr"> box: first name</span></button></div><div class="cbox"><span class="lab2" id="ask-mnhs-form-f2-l">Box: Look for</span><p class="val" id="ask-mnhs-form-f2">Died 9 August 1945, Douglas County</p><button type="button" class="cp" aria-controls="ask-mnhs-form-f2">Copy<span class="my-sr"> box: look for</span></button></div></li><li><h4>Pay and send</h4><p>Press &quot;Buy&quot; and pay $9 in their online store.</p></li><li><h4>What happens next</h4><p>They post a plain-paper copy to you. They don&#x27;t send it by email.</p></li></ol><p class="src-note">From <a href="https://archive.mnhs.org/people/deathrecords" target="_blank" rel="noopener">the Minnesota Historical Society&#x27;s death records page</a>, checked 13 December 2026. Costs can change, so the office's own page has the final say.</p></div></details></li>
+<li><details class="ask" id="ask-mnhs-form"><summary><h3 class="who">Minnesota Historical Society</h3><span class="meta slots"><span class="s1"><b>$9</b></span><span class="s2">Online form</span><span class="s3">For: Julius Jung&#x27;s parents</span></span><span class="tog"><span class="o">How to request</span><span class="c">Hide steps</span></span></summary><div class="ask-body"><dl class="ask-facts"><dt>What they hold</dt><dd>Copies of Minnesota death certificates from 1908 to 2001.</dd><dt>Why it helps</dt><dd>Minnesota death certificates of that time can name the person&#x27;s father and mother.</dd><dt>Cost</dt><dd>$9 a copy, plus sales tax.</dd><dt>How long</dt><dd>Usually mailed within 15 business days.</dd></dl><ol class="steps"><li><h4>Open their form</h4><p>Search their death records, then press the blue &quot;Buy&quot; button beside the right one.</p><p><a class="btn main" href="https://archive.mnhs.org/people/deathrecords" target="_blank" rel="noopener">Open their death records search<span class="my-sr"> (opens in a new tab)</span></a></p></li><li><h4>Fill in these boxes</h4><p>Each box below has the same name as the box on their form. Copy, then paste it in.</p><div class="cbox"><span class="lab2" id="ask-mnhs-form-f0-l">Box: Last name</span><p class="val" id="ask-mnhs-form-f0">Jung</p><button type="button" class="cp" aria-controls="ask-mnhs-form-f0">Copy<span class="my-sr"> box: last name</span></button></div><div class="cbox"><span class="lab2" id="ask-mnhs-form-f1-l">Box: First name</span><p class="val" id="ask-mnhs-form-f1">Julius</p><button type="button" class="cp" aria-controls="ask-mnhs-form-f1">Copy<span class="my-sr"> box: first name</span></button></div><div class="cbox"><span class="lab2" id="ask-mnhs-form-f2-l">Box: Look for</span><p class="val" id="ask-mnhs-form-f2">Died 9 August 1945, Douglas County</p><button type="button" class="cp" aria-controls="ask-mnhs-form-f2">Copy<span class="my-sr"> box: look for</span></button></div></li><li><h4>Pay and send</h4><p>Press &quot;Buy&quot; and pay $9 in their online store.</p></li><li><h4>What happens next</h4><p>They post a plain-paper copy to you. They don&#x27;t send it by email.</p></li></ol><p class="src-note">From <a href="https://archive.mnhs.org/people/deathrecords" target="_blank" rel="noopener">the Minnesota Historical Society&#x27;s death records page</a>, checked 13 December 2026. Costs can change, so the office's own page has the final say.</p></div></details></li>
     </ul>
     <p class="my-sr" id="ask-live" aria-live="polite"></p>
   </section>
-  <p class="my-foot">Your answers to the clues stay on this page. They aren&#x27;t saved and change nothing on the family tree.</p>
+  <p class="my-foot">What you send goes to the people who look after this archive. Nothing in the archive changes until one of them has checked it.</p>
 </main>
-<script>window.FF_MYST = { BR: {"georgeson": ["Georgeson", "#3B5B8C"], "rosenow": ["Rosenow", "#7A3E5C"], "hiam": ["Hiam", "#2E5E4E"], "berg": ["Berg", "#8C5A2B"]} };</script>
-<script src="mysteries-page.js?v=20261213p3"></script>
+<script>window.FF_MYST = {"BR": {"georgeson": ["Georgeson", "#3B5B8C"], "rosenow": ["Rosenow", "#7A3E5C"], "hiam": ["Hiam", "#2E5E4E"], "berg": ["Berg", "#8C5A2B"]}, "P": [["P004", "Donald Dean Georgeson", "1931–2002"], ["P005", "Marian Rosenow", "1931–1967"], ["P007", "Margaret Ann Berg", "1941–1996"], ["P008", "Clitus J. Georgeson", "1905–1978"], ["P009", "Mary E. Dailey", "1908–1980"], ["P010", "Walter Reinhold Rosenow", "1903–1981"], ["P011", "Johanna \"Jenny\" Margarete Raymann", "1909–1997"], ["P012", "Clifford Leonard Hiam", "1910–1965"], ["P013", "Katherine Wunder", "1909–1983"], ["P014", "Elmo Melford Berg", "1904–1980"], ["P015", "Emily Rosella Zbytovsky", "1919–1993"], ["P016", "Francis \"Frank\" Dailey", "1866–1953"], ["P017", "Lucy Margaret Dain", "1889–1964"], ["P018", "Ernst Friedrich Wilhelm Rosenow", "1863–1931"], ["P019", "Bertha Amalie Müller", "1867–1950"], ["P020", "Wilhelmine Rajman", "1886–1962"], ["P021", "George C. Hiam", "1863–1934"], ["P022", "Thea Jeanette Lee", "1892–1955"], ["P023", "Henry Wunder", "1870–1960"], ["P024", "Carl Justin Berg", "1867–1957"], ["P025", "Anna Maria Aronson", "1874–1951"], ["P026", "Frank Anton Zbytovsky", "1888–1970"], ["P027", "Wilhelmina \"Minnie\" Jung", "1887–1941"], ["P028", "Edward Dailey", "1828–1931"], ["P029", "Mary Quirk", "1837–1902"], ["P030", "James Addison Dain", "1845–1925"], ["P031", "Mary Catherine Hoisington", "1863–1944"], ["P032", "Friedrich Wilhelm Rosenow", "1823–1905"], ["P033", "Christine Eickmann", "1821–1865"], ["P034", "Jan Antonín Raimann", "1846–"], ["P035", "Marie Bolehovská", "1846–"], ["P036", "Christian Christophersen Hoium", "1828–1893"], ["P037", "Liv \"Elizabeth\" Jørgensdatter", "1834–1874"], ["P038", "Thomas Edward Lee", "1870–1941"], ["P039", "Agnes Moldrem", "1870–1960"], ["P042", "Jan Niklas Andersson", "1823–"], ["P043", "Anna Brita Andersdotter", "1829–"], ["P044", "Aron Eriksson", "1850–1887"], ["P045", "Anna Brita Eriksdotter", "1850–"], ["P046", "John Zbytovsky", "1857–1928"], ["P047", "Mary Mareš", "1864–1939"], ["P048", "Julius Jung", "1857–1945"], ["P049", "Maria T. Putzke", "1865–1939"], ["P050", "Addison Dain", "1812–1878"], ["P051", "Eleuthera Davis", "1811–1896"], ["P052", "Isaac Earl Hoisington", "1832–1888"], ["P053", "Margaret Catherine Ferguson", "1833–1914"], ["P054", "Michael Friedrich Rosenow", "1787–1850"], ["P055", "Wilhelmine Weyer", "1798–1850"], ["P056", "František Raimann", "1813–1872"], ["P057", "Marie Plechatá", "1820–"], ["P058", "Christopher Hansen (Leirmo, later Høyum)", "1796–1847"], ["P059", "Agathe Thorsdatter", "1795–1876"], ["P060", "Tore Jørgensen Lie (Lee)", "1826–1892"], ["P061", "Birgit Guttormsdatter", "1821–1893"], ["P062", "Jon Gabriel Jenssen (Moldrem)", "1841–1876"], ["P063", "Lucie Eriksdatter", "1842–1931"], ["P064", "Jørgen Toresen (Lie)", "1796–1868"], ["P065", "Randi Guttormsdatter", "1795–1870"], ["P066", "Guttorm Torstensen", "1785–1872"], ["P067", "Ingeborg Tollevsdatter", "1786–1871"], ["P068", "Jens Olsen (Moldrem)", "1811–1887"], ["P069", "Anne Jonsdatter Rand", "1815–"], ["P070", "James Luddington Dean", "1764–1860"], ["P071", "Ruth (maiden name unknown)", "–1822"], ["P072", "Zachariah Dains", "1737–"], ["P073", "Elizabeth Luddington", "1737–"], ["P074", "Isaac Hoisington Jr.", "1788–1858"], ["P075", "Mary C. Sawyer", "1795–1877"], ["P076", "Isaac Hoisington", "1760–1836"], ["P077", "Priscilla Denman", ""], ["P078", "Luke Sawyer", "1762–"], ["P079", "Polly (Mary) Smith", ""], ["P080", "Col. Joab Hoisington", "1736–1777"], ["P081", "Mary Boardman", "1739–1804"], ["P082", "John Hoisington (III)", "1713–1797"], ["P083", "Sarah Templer", "–1750"], ["P084", "Ephraim Boardman", "1711–1761"], ["P085", "Mehitabel Cole", "1708–1769"], ["P086", "John Hoisington (II)", "1690–1728"], ["P087", "Elizabeth Shailor", "–1729"], ["P088", "Isaac Boardman Jr.", "1666–1719"], ["P089", "Rebecca Benton", ""], ["P090", "Phineas Sawyer", "1713–1787"], ["P091", "Thomas Sawyer", "1616–1706"], ["P092", "Joseph Loomis", "–1658"], ["P093", "Mary White", "–1652"], ["P094", "Edward Benton", "1600–1680"], ["P095", "Christopher Boreman", "1581–1640"], ["P096", "Hans Olsen (Leirmo)", "1764–1823"], ["P097", "Kristi Nielsdatter", "1767–1814"], ["P098", "Thor Pedersen (Skaar)", "1770–1815"], ["P099", "Brithe Larsdatter", "1773–1866"], ["P100", "Johannes Wunder", "1849–"], ["P101", "Katherine Helwig", "1850–"], ["P104", "Erik Peder Martinussen", "1806–1876"], ["P105", "Susanne Larsdatter", "1807–1879"], ["P106", "Ole Jensen (Molrem)", ""], ["P107", "Agnethe Andersdatter", "1785–"], ["P108", "Jon Antonsen (Rand)", ""], ["P109", "Siri Jonsdatter", ""], ["P110", "Martinus Erichsen", ""], ["P111", "Lars Gregoriussen", "1766–1847"], ["P112", "Brithe Paulsdatter", "1779–1833"], ["P113", "Gregorius Larsen", "1739–"], ["P114", "Marthe Olsdatter", "1736–"], ["P115", "Paul (Povel) Jacobsen", "1744–"], ["P116", "Susanne Olsdatter", "1752–1838"], ["P123", "Erik Ersson", "1822–"], ["P124", "Maria Persdotter", "1821–"], ["P125", "Joseph Zbytovsky", "1825–1883"], ["P126", "Antonia Doležalová", "1824–1914"], ["P127", "Mary (Marie) Elizabeth Schiffner", "1876–1936"], ["P128", "Gottlieb Schiffner", ""], ["P129", "Anna Klein", ""], ["P138", "Elmer Henry Georgeson", "1881–1949"], ["P139", "Bessie C. Fredrikson", "1882–1958"], ["P140", "Lars Hendrik Johansen Georgsen", "1844–1916"], ["P141", "Kirsten \"Kate\" Rasmussen", "1856–1950"], ["P142", "Johan Frederik Georgsen", "1814–1903"], ["P143", "Gjertrud Hansdatter", "1821–1905"], ["P144", "Georg Henrik Pabst", "1768–1824"], ["P145", "Karen Christophersdatter", ""], ["P147", "Hans Simonsen", "1772–1842"], ["P148", "Maren Larsdatter", "1780–1823"], ["P149", "Simon Rasmussen", "1735–"], ["P150", "Giertrud Jørgensdatter", "1732–"], ["P151", "Lars Pedersen", "1754–"], ["P152", "Johanne Hansdatter", "1741–"], ["P153", "Rasmus Jacobsen", "1814–1887"], ["P154", "Ane Marie Jensdatter", "1817–1895"], ["P155", "Jacob Rasmussen", ""], ["P156", "Maren Olsdatter", ""], ["P200", "Ole Christophersen (Øvrebø)", ""], ["P201", "Johanna Hansdatter", "1738–"], ["P202", "Nils Johannesen Høyum", "1739–1804"], ["P203", "Ingeborg Pedersdatter", "1745–1796"], ["P204", "Peder Torsen (Skaar)", "1722–1785"], ["P205", "Agathe Torbjørnsdatter", "1744–1787"], ["P206", "Lars Hermundsen (Mørkri)", "1726–1802"], ["P207", "Martha Eriksdatter", "1751–1826"], ["P208", "Johannes Pedersen Høyum", "1702–1762"], ["P209", "Christi Pedersdatter", "1709–1762"], ["P210", "Torbjørn Olsen (Åsen)", "1710–1795"], ["P211", "Martha Siursdatter", ""], ["P212", "Hermund Andersen (Mørkri)", "1704–1789"], ["P213", "Synneve Hansdatter (Leirmo)", "–1785"], ["P214", "Erik Hanssen (Dalsøren/Skagen)", "–1756"], ["P215", "Kirsti Christophersdatter", "1716–1767"], ["P216", "Peder Thorsen Høyum", "1646–1744"], ["P217", "Hans Christophersen Leirmo", "1667–1744"], ["P422", "Anders Bryngelsson", "1789–1865"], ["P423", "Ingeborg Olsdotter", "1793–"], ["P500", "Friedrich Wilhelm Müller", "1833–"], ["P501", "Anna Paulina Petruschke", ""], ["P502", "Gottlieb Müller", "1806–"], ["P503", "Johanna Beata Sauer", "1810–"], ["P504", "Martin Eikmann", "1792–1857"], ["P552", "František Raiman", ""], ["P553", "Johanna (Zvoníčková?)", ""], ["P554", "Josef Plechatý", ""], ["P555", "Marie Jelínová", ""], ["P556", "Josef Bolehovský", ""], ["P557", "Barbora Klementová", ""], ["P558", "Jan Bolehovský", ""], ["P559", "Anna Bolehovská", ""], ["P560", "František Klement", ""], ["P561", "Josefa Liewald(?)", ""], ["P600", "Barney Dailey", "1805–1880"], ["P601", "Jane (maiden name unknown)", "1803–"], ["P602", "Nathaniel Sawyer", "1670–1757"], ["P603", "Mary (surname unknown)", ""], ["P604", "Mary Prescott", ""], ["P605", "Mary Sawyer", ""], ["P606", "John Sawyer", ""], ["P607", "John Cole", "1665–1708"], ["P608", "Mehitabel Loomis", "1672–1729"], ["P609", "Thomas Loomis", "1624–1689"], ["P610", "Mary Judd", ""], ["P611", "Robert White", "–1617"], ["P612", "Bridget Allgar", ""], ["P613", "Edward Benton Jr.", "1637–1698"], ["P614", "Mary (surname unknown)", "1642–1702"], ["P615", "Alice Purden", ""], ["P616", "Isaac Boardman Sr.", "1642–1719"], ["P617", "Abiah (surname unknown)", ""], ["P618", "Samuel Boreman", "1615–"], ["P619", "Mary Betts", ""], ["P620", "Julian Carter", "1583–"], ["P621", "Abel Shailor", "1673–1744"], ["P622", "Elizabeth Ackley", "–1698"], ["P623", "Thomas Shailer", "1645–1692"], ["P624", "Marah Spencer", ""], ["P625", "Nicholas Ackley", "–1695"], ["P626", "Hannah (surname unknown)", ""], ["P627", "Gerrard Spencer", ""], ["P629", "Oxenbridge Dains", "1713–1796"], ["P630", "Abigail Dains", "1715–1772"], ["P900", "Johann Jung", "1826–1913"], ["P901", "Maria (Hendricks?) Jung", "1824–1919"], ["P902", "Anton Putzke", "1837–1904"], ["P903", "Marie (Konzen?) Putzke", "–1894"], ["P904", "Thomas Doležal", ""], ["P905", "Mariana Horvas", ""], ["P906", "Joseph Zbytovsky (Sr.)", "1800–1845"], ["P907", "Eleonora (Šafářová?)", ""]], "archive": "", "demo": false};</script>
+<script src="mysteries-page.js?v=20261214m2"></script>
 </body>
 </html>

@@ -6,6 +6,9 @@
  * "+ Add a child / + Add a relative" card (kind "person", version 4), which go to a
  * "New people" tab, and site feedback from the "Tell us" button on every page (kind "feedback",
  * version 5; /assets/feedback/ff-feedback.js on fourfrogs.family), which goes to a "Feedback" tab.
+ * Version 7 (14 Dec 2026): a feedback note can carry one voice recording (Family Mysteries), saved in a
+ * "Feedback recordings" folder and linked from a new "Recording" column. The page shows its Record button
+ * only when this script answers version 7 or later.
  * Version 6: a feedback note can carry up to 3 pictures (screenshots or photos), saved in a
  * "Feedback pictures" folder inside the submissions folder and linked from the row.
  * Nothing here publishes anything.
@@ -41,7 +44,8 @@ var PERSON_HEADERS = ['Received', 'Status', 'My notes', 'Sent by', 'Email or pho
   'Name', 'Other names', 'Born', 'Living', 'Died', 'Under 18', 'How they know', 'Their note',
   'Credit me by name', 'Shared link', 'Ref', 'Linked to ref'];
 var FEEDBACK_HEADERS = ['Received', 'Status', 'My notes', 'Sent by', 'Email or phone', 'What they said',
-  'Page', 'Page title', 'Screen', 'Settings', 'Browser', 'Pictures'];
+  'Page', 'Page title', 'Screen', 'Settings', 'Browser', 'Pictures', 'Recording'];
+var FEEDBACK_AUDIO_BYTES = 6 * 1024 * 1024;   // one voice note of up to 3 minutes is about 1-3 MB
 var FEEDBACK_PICS = 3;             // pictures per note
 var FEEDBACK_PIC_BYTES = 5 * 1024 * 1024;   // per picture; the page sends JPEGs of about 0.2-1 MB
 var FEEDBACK_LIMIT = 100;          // feedback notes per day, counted apart so they never use up the photo/date/person day
@@ -83,7 +87,7 @@ function setup() {
 }
 
 function doGet() {
-  return reply_({ ok: true, service: 'family-site-submissions', version: 6 });
+  return reply_({ ok: true, service: 'family-site-submissions', version: 7 });
 }
 
 function doPost(e) {
@@ -247,21 +251,25 @@ function saveFeedback_(d) {
     sh.getRange('B2:B').setDataValidation(SpreadsheetApp.newDataValidation()
       .requireValueInList(['New', 'Fixed', 'Working on it', 'Not changing', 'Question asked'], true).build());
   }
+  FEEDBACK_HEADERS.forEach(function (h, i) {   // a Feedback tab made by an earlier version: add the new headings
+    if (sh.getRange(1, i + 1).getValue() === '') sh.getRange(1, i + 1).setValue(h).setFontWeight('bold');
+  });
   if (sh.getRange(1, FEEDBACK_HEADERS.length).getValue() === '') {   // a Feedback tab made by version 5
     sh.getRange(1, FEEDBACK_HEADERS.length).setValue(FEEDBACK_HEADERS[FEEDBACK_HEADERS.length - 1]).setFontWeight('bold');
   }
   var name = clean_(d.name, 120);
   var links = savePictures_(d.files, props, now, tz, name);
+  var voice = saveRecording_(d.audio, props, now, tz, name);
   var row = [now, 'New', '', name || '(no name)', clean_(d.contact, 200), note,
     clean_(d.page, 500), clean_(d.title, 200), clean_(d.screen, 80), clean_(d.settings, 120), clean_(d.browser, 60),
-    links.join('\n')];
+    links.join('\n'), voice];
   sh.appendRow(row.map(safe_));
   try {
     MailApp.sendEmail(Session.getEffectiveUser().getEmail(),
       'Site feedback' + (name ? ' from ' + name : '') + ': ' + note.replace(/\s+/g, ' ').slice(0, 60),
       note + '\n\nFrom: ' + row[3] + (row[4] ? '\nEmail or phone: ' + row[4] : '') +
       '\nPage: ' + row[6] + '\nScreen: ' + row[8] + '\nSettings: ' + row[9] + '\nBrowser: ' + row[10] +
-      (links.length ? '\n\nPictures:\n' + links.join('\n') : '') +
+      (links.length ? '\n\nPictures:\n' + links.join('\n') : '') + (voice ? '\n\nRecording: ' + voice : '') +
       '\n\nIt is in the Feedback tab of the review sheet. Nothing has been published.');
   } catch (mailErr) {}
   return reply_({ ok: true });
@@ -291,6 +299,24 @@ function savePictures_(files, props, now, tz, name) {
     } catch (picErr) { console.error(picErr); }   // the note is still saved if one picture fails
   });
   return links;
+}
+
+/** One voice recording from a feedback note (WebM, Ogg or MP4 audio), saved privately; returns its link or ''. */
+function saveRecording_(a, props, now, tz, name) {
+  if (!a || typeof a.data !== 'string' || !a.data || a.data.length * 0.75 > FEEDBACK_AUDIO_BYTES) return '';
+  var type = pick_(a.type, ['audio/webm', 'audio/ogg', 'audio/mp4']);
+  if (!type) return '';
+  try {
+    var bytes = Utilities.base64Decode(a.data);
+    if (bytes.length > FEEDBACK_AUDIO_BYTES || !looksLike_(bytes, type)) return '';
+    var parent = DriveApp.getFolderById(props.getProperty('FOLDER_ID'));
+    var found = parent.getFoldersByName('Feedback recordings');
+    var folder = found.hasNext() ? found.next() : parent.createFolder('Feedback recordings');
+    var ext = { 'audio/webm': '.webm', 'audio/ogg': '.ogg', 'audio/mp4': '.m4a' }[type];
+    var file = folder.createFile(Utilities.newBlob(bytes, type, Utilities.formatDate(now, tz, 'yyyy-MM-dd HHmmss') + ' ' +
+      (name || 'no name').replace(/[\\\/:*?"<>|]/g, '_') + ' - recording' + ext));
+    return file.getUrl();
+  } catch (err) { console.error(err); return ''; }   // the note is still saved if the recording fails
 }
 
 function underDailyLimit_(props, now, tz) {
@@ -342,6 +368,9 @@ function looksLike_(bytes, type) {
     case 'image/bmp': return ascii.indexOf('BM') === 0;
     case 'application/pdf': return ascii.indexOf('%PDF') === 0;
     case 'image/heic': case 'image/heif': return ascii.slice(4, 8) === 'ftyp';
+    case 'audio/webm': return hex.indexOf('1a45dfa3') === 0;
+    case 'audio/ogg': return ascii.indexOf('OggS') === 0;
+    case 'audio/mp4': return ascii.slice(4, 8) === 'ftyp';
     default: return false;
   }
 }
