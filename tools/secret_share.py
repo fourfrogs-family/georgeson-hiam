@@ -134,8 +134,8 @@ def cmd_check(living_path=None):
             for k in keys:
                 if k in t:
                     bad.append(f'{os.path.relpath(path, ROOT)} names {k}')
-    if 'tools/secret_share.json' not in read('_config.yml'):
-        bad.append('_config.yml does not exclude tools/secret_share.json')
+    if not re.search(r'^\s*-\s*tools/(secret_share\.json)?\s*$', read('_config.yml'), re.M):
+        bad.append('_config.yml does not exclude tools/secret_share.json (or all of tools/)')
     if os.path.exists(os.path.join(ROOT, 'sitemap.xml')) or os.path.exists(os.path.join(ROOT, 'robots.txt')):
         for f in ('sitemap.xml', 'robots.txt'):
             if os.path.exists(os.path.join(ROOT, f)) and any(k in read(f) for k in keys):
