@@ -224,9 +224,11 @@
     while ((m = re.exec(raw))) out += '<span class="ff-cnt">' + m[1] + svg(KIND[m[2].toLowerCase()]) + "</span>";
     if (!out) return;
     el.dataset.ffBusy = "1";
-    el.setAttribute("aria-label", raw.replace(/\s*[→›]\s*$/, ""));
-    if (!el.title) el.title = raw;
-    el.innerHTML = out; el.classList.add("ff-counts");
+    // the words go in a visually hidden span, so screen readers read them on a button and on a plain span alike (06 F-bp-e)
+    var words = raw.replace(/\s*[→›]\s*$/, "");
+    if (!el.title) el.title = words;
+    el.innerHTML = '<span class="ff-cnt-row" aria-hidden="true">' + out + '</span><span class="ff-cnt-sr"></span>';
+    el.querySelector(".ff-cnt-sr").textContent = words; el.classList.add("ff-counts");
     delete el.dataset.ffBusy;
   }
   var COUNT_IDS = ["line-people-btn", "line-docs-btn", "tl-docs-badge", "tl-count-badge"];
@@ -236,7 +238,7 @@
       var el = document.getElementById(id);
       if (!el || el.dataset.ffWatch) return;
       found = true; el.dataset.ffWatch = "1"; iconise(el);
-      new MutationObserver(function () { if (!el.querySelector(".ff-cnt") || /[a-z]{3}/i.test(el.textContent)) iconise(el); })
+      new MutationObserver(function () { if (!el.querySelector(".ff-cnt-sr")) iconise(el); })
         .observe(el, { childList: true, characterData: true, subtree: true });
     });
     var row = document.getElementById("line-people-btn");
@@ -258,7 +260,7 @@
       b.addEventListener("click", function () { var g = document.getElementById("mf-places"); if (g) g.click(); });
       row.appendChild(b);
     });
-    document.querySelectorAll(".ov-count").forEach(function (el) { if (!el.querySelector(".ff-cnt") || /[a-z]{3}/i.test(el.textContent)) iconise(el); });
+    document.querySelectorAll(".ov-count").forEach(function (el) { if (!el.querySelector(".ff-cnt-sr")) iconise(el); });
   }
   if (document.getElementById("line-filters") || document.querySelector(".ov-count")) {
     var ovT = 0;

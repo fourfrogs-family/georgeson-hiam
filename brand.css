@@ -501,6 +501,8 @@ html body:not(#ff-x):not(#ff-y) :is(#line-people-btn, #line-docs-btn, #tl-docs-b
 html body:not(#ff-x):not(#ff-y) #tl-count-badge.ff-counts { border-color: transparent !important; background: transparent !important; padding: 0 4px !important; }
 html body:not(#ff-x):not(#ff-y) :is(#line-people-btn, #line-docs-btn, #tl-docs-badge, .ov-count).ff-counts:hover { border-color: #2a1a2c !important; }
 html body .ff-cnt { display: inline-flex; align-items: center; gap: 4px; }
+html body .ff-cnt-row { display: inline-flex; align-items: center; gap: 12px; }
+html body .ff-cnt-sr { position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; white-space: nowrap !important; border: 0 !important; }
 html body .ff-ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 /* The Wheel's colour key is always one row of the same height, with arrows at both ends, as on a phone (Halley, 13 Dec
    2:26 pm PT: Star signs pushed the Wheel down, Branch pulled it up). Before, the key wrapped on a computer (pick 2A,

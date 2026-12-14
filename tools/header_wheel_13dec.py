@@ -264,6 +264,8 @@ html body:not(#ff-x):not(#ff-y) :is(#line-people-btn, #line-docs-btn, #tl-docs-b
 html body:not(#ff-x):not(#ff-y) #tl-count-badge.ff-counts { border-color: transparent !important; background: transparent !important; padding: 0 4px !important; }
 html body:not(#ff-x):not(#ff-y) :is(#line-people-btn, #line-docs-btn, #tl-docs-badge, .ov-count).ff-counts:hover { border-color: #2a1a2c !important; }
 html body .ff-cnt { display: inline-flex; align-items: center; gap: 4px; }
+html body .ff-cnt-row { display: inline-flex; align-items: center; gap: 12px; }
+html body .ff-cnt-sr { position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; white-space: nowrap !important; border: 0 !important; }
 html body .ff-ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 /* The Wheel's colour key is always one row of the same height, with arrows at both ends, as on a phone (Halley, 13 Dec
    2:26 pm PT: Star signs pushed the Wheel down, Branch pulled it up). Before, the key wrapped on a computer (pick 2A,
@@ -362,9 +364,11 @@ JS_BLOCK = r"""/* HDR-13DEC (Halley, 13 Dec 2026, pick A): a My account button i
     while ((m = re.exec(raw))) out += '<span class="ff-cnt">' + m[1] + svg(KIND[m[2].toLowerCase()]) + "</span>";
     if (!out) return;
     el.dataset.ffBusy = "1";
-    el.setAttribute("aria-label", raw.replace(/\s*[→›]\s*$/, ""));
-    if (!el.title) el.title = raw;
-    el.innerHTML = out; el.classList.add("ff-counts");
+    // the words go in a visually hidden span, so screen readers read them on a button and on a plain span alike (06 F-bp-e)
+    var words = raw.replace(/\s*[→›]\s*$/, "");
+    if (!el.title) el.title = words;
+    el.innerHTML = '<span class="ff-cnt-row" aria-hidden="true">' + out + '</span><span class="ff-cnt-sr"></span>';
+    el.querySelector(".ff-cnt-sr").textContent = words; el.classList.add("ff-counts");
     delete el.dataset.ffBusy;
   }
   var COUNT_IDS = ["line-people-btn", "line-docs-btn", "tl-docs-badge", "tl-count-badge"];
@@ -374,7 +378,7 @@ JS_BLOCK = r"""/* HDR-13DEC (Halley, 13 Dec 2026, pick A): a My account button i
       var el = document.getElementById(id);
       if (!el || el.dataset.ffWatch) return;
       found = true; el.dataset.ffWatch = "1"; iconise(el);
-      new MutationObserver(function () { if (!el.querySelector(".ff-cnt") || /[a-z]{3}/i.test(el.textContent)) iconise(el); })
+      new MutationObserver(function () { if (!el.querySelector(".ff-cnt-sr")) iconise(el); })
         .observe(el, { childList: true, characterData: true, subtree: true });
     });
     var row = document.getElementById("line-people-btn");
@@ -396,7 +400,7 @@ JS_BLOCK = r"""/* HDR-13DEC (Halley, 13 Dec 2026, pick A): a My account button i
       b.addEventListener("click", function () { var g = document.getElementById("mf-places"); if (g) g.click(); });
       row.appendChild(b);
     });
-    document.querySelectorAll(".ov-count").forEach(function (el) { if (!el.querySelector(".ff-cnt") || /[a-z]{3}/i.test(el.textContent)) iconise(el); });
+    document.querySelectorAll(".ov-count").forEach(function (el) { if (!el.querySelector(".ff-cnt-sr")) iconise(el); });
   }
   if (document.getElementById("line-filters") || document.querySelector(".ov-count")) {
     var ovT = 0;
