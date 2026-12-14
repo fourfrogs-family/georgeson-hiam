@@ -129,7 +129,7 @@ if not IS_EXAMPLE:
         view = block(S, '<main id="view-papers" hidden>', '</main>', 'papers view')
         view = re.sub(r'\s*<p class="pp-fine">.*?</p>', '', view, flags=re.S)   # the example's "made up" line
         t = one(t, '<main id="view-crossings" hidden>', view + '\n\n<main id="view-crossings" hidden>', 'view-crossings')
-    if 'data-view="papers">' not in t:
+    if 'data-view="papers">' not in t and 'FINDS-ROOM-14DEC' not in t:   # the room (finds_room_14dec.py) has no landing cards
         card = block(S, '<a class="card" href="discoveries.html?view=papers" data-view="papers">', '</a>', 'papers card')
         card = re.sub(r'<p>.*?</p>', '<p id="pp-card-say">The family in the papers.</p>', card, count=1, flags=re.S)
         mm = re.search(r'\n(\s*)<a class="card" href="discoveries\.html\?view=numbers" data-view="numbers">', t)
