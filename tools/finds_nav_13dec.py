@@ -5,7 +5,8 @@ The same file lives in mustermann-vandersample, georgeson-hiam and harris-ledfor
 Run it from an archive's root:  python3 -I tools/finds_nav_13dec.py [--source ../mustermann-vandersample] [--check]
 
 What it does (idempotent; a second run changes nothing):
-  1. Every page: the menu tab "Discoveries" reads "Finds". The page and its address stay discoveries.html
+  1. Every page: the menu tab reads "Discoveries" ("Discover" on a phone; Halley 14 Dec 2026 undid the 13 Dec "Finds").
+     The page and its address stay discoveries.html
      (site map destination S5 keeps its name and route).
   2. Every page: links to discoveries.html?view=migrations go to storymap.html#journeys.
   3. Journey pages (across, volga, highway, graveyards ...): the Map of moves tab is current, the Discoveries
@@ -52,14 +53,16 @@ def one(t, old, new, what):
 
 
 # ---------- 1-3: every page ----------
-NAV_RE = re.compile(r'(<a href="discoveries\.html" class="site-tab[^"]*"[^>]*>)Discoveries(</a>)')
+# Menu name (Halley 14 Dec 2026 12:23 pm PT, for Clint: back to "Discoveries"; "Discover" where the tab is short).
+TAB = '<span class="ff-lg">Discoveries</span><span class="ff-sm">Discover</span>'
+NAV_RE = re.compile(r'(<a href="discoveries\.html" class="site-tab[^"]*"[^>]*>)(?:Discoveries|Finds)(</a>)')
 SUB_RE = re.compile(r'<div class="bar" id="disc-sub">.*?</span></div>\n?', re.S)
 pages = sorted(f for f in os.listdir(ROOT) if f.endswith('.html'))
 journey_pages = []
 for f in pages:
     t = rd(f)
     o = t
-    t = NAV_RE.sub(r'\1Finds\2', t)
+    t = NAV_RE.sub(lambda m: m.group(1) + TAB + m.group(2), t)
     is_journey = f != 'discoveries.html' and (re.search(r'href="discoveries\.html\?view=migrations" class="site-tab is-current"', t)
                                               or 'class="jback" href="discoveries.html?view=migrations"' in t
                                               or 'class="jback" href="storymap.html#journeys"' in t
@@ -67,7 +70,7 @@ for f in pages:
     if is_journey:
         journey_pages.append(f)
         t = SUB_RE.sub('', t, count=1)
-        t = re.sub(r'<a href="discoveries\.html" class="site-tab is-current"(?: aria-current="page")?>Finds</a>', '<a href="discoveries.html" class="site-tab">Finds</a>', t)
+        t = re.sub(r'<a href="discoveries\.html" class="site-tab is-current"(?: aria-current="page")?>', '<a href="discoveries.html" class="site-tab">', t)
         t = re.sub(r'<a href="storymap\.html" class="site-tab">(<span class="ff-lg">Map of moves</span>)',
                    r'<a href="storymap.html" class="site-tab is-current" aria-current="page">\1', t, count=1)
         t = re.sub(r'(<a class="jback" href=")discoveries\.html(?:\?view=migrations)?(">)', r'\1storymap.html#journeys\2', t)
@@ -287,9 +290,12 @@ if not IS_EXAMPLE:
 # pages and other documents). Browsing needs no person picked first.
 d = rd(D)
 d2 = d.replace('<span class="eyebrow">Family records</span>', '<span class="eyebrow">Family statistics</span>')
-d2 = d2.replace(': Family Discoveries\' : \'Family Discoveries\'', ': Finds\' : \'Finds\'')
-d2 = re.sub(r'(<title>|<meta property="og:title" content=")(?:Family Discoveries|Discoveries)', r'\1Finds', d2)
-d2 = d2.replace('<h1 class="sronly">Discoveries</h1>', '<h1 class="sronly">Finds</h1>')
+for old in ("': Family Discoveries' : 'Family Discoveries'", "': Finds' : 'Finds'"):
+    d2 = d2.replace(old, "': Discoveries' : 'Discoveries'")
+d2 = re.sub(r'(<title>|<meta property="og:title" content=")(?:Family Discoveries|Finds)(?=[<":])', r'\1Discoveries', d2)
+d2 = d2.replace('<h1 class="sronly">Finds</h1>', '<h1 class="sronly">Discoveries</h1>')
+d2 = d2.replace('aria-label="Finds collection"', 'aria-label="Discoveries collection"')
+d2 = d2.replace("'Finds for “'", "'Discoveries for “'")
 if d2 != d:
     wr(D, d2)
 
@@ -325,14 +331,14 @@ MY_CARD = ('<a class="card" href="mysteries.html" data-finds="mysteries">\n'
            '    </a>')
 if os.path.exists(os.path.join(ROOT, 'mysteries.html')):
     d = rd(D)
-    d2 = d.replace('aria-label="Discoveries pages"', 'aria-label="Finds pages"')
+    d2 = d.replace('aria-label="Finds pages"', 'aria-label="Discoveries pages"')
     d2 = re.sub(r'<a class="card" href="mysteries\.html" data-finds="mysteries">.*?</a>', lambda _: MY_CARD, d2, count=1, flags=re.S)
     if 'data-finds="mysteries"' not in d2:
         d2 = one(d2, '<a class="card" href="storymap.html#journeys">', MY_CARD + '\n    <a class="card" href="storymap.html#journeys">', 'Big journeys card')
     if d2 != d:
         wr(D, d2)
     m = rd('mysteries.html')
-    m2 = m.replace('<a href="discoveries.html" class="site-tab">Finds</a>', '<a href="discoveries.html" class="site-tab is-current" aria-current="page">Finds</a>')
+    m2 = m.replace('<a href="discoveries.html" class="site-tab">' + TAB, '<a href="discoveries.html" class="site-tab is-current" aria-current="page">' + TAB)
     if m2 != m:
         wr('mysteries.html', m2)
 
