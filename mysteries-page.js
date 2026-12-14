@@ -534,7 +534,7 @@
   if (from && /^P\d{3}$/i.test(from)) {
     var d0 = startId && document.getElementById(startId);
     var links = d0 && $('.links', d0);
-    if (links) { var a = document.createElement('a'); a.href = 'wheel.html?person=' + from.toUpperCase(); a.textContent = 'Back to the family tree'; links.insertBefore(a, links.firstChild); }
+    if (links) { var a = document.createElement('a'); a.href = 'wheel.html?person=' + from.toUpperCase(); a.textContent = 'Back to the Family Wheel'; links.insertBefore(a, links.firstChild); }
   }
   if (params.get('open')) openQuestion(params.get('open'), true); else openHash();
   window.addEventListener('hashchange', openHash);
