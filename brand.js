@@ -167,7 +167,9 @@
       if (s[1] === "settings") return '<li><button type="button" class="ffcf-set">' + s[0] + "</button></li>";
       return '<li><span class="ff-acct-soon">' + s[0] + " <em>Coming</em></span></li>";
     }).join("");
-    m.innerHTML = '<h2>My account</h2><ul><li><a href="/sandbox-preview/">Tester sign-in</a></li></ul>' +
+    // signed out (Halley, 14 Dec 6:22 pm PT): create an account, or fund / upgrade; pricing stays out of the main menu
+    m.innerHTML = '<h2>My account</h2><ul><li><a href="/your-family/#waitlist">Create an account</a></li>' +
+      '<li><a href="/pricing/">Fund / upgrade</a></li><li><a href="/sandbox-preview/">Tester sign-in</a></li></ul>' +
       '<div class="ff-acct-sep" role="presentation"></div><ul aria-label="Account sections">' + rows + "</ul>";
     wrap.appendChild(b); wrap.appendChild(m);
     // a computer: inside the dark menu bar, at its right end; a phone: after the menu, beside Bigger text (brand.css)
