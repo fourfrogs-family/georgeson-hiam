@@ -1083,6 +1083,74 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
 /*/OPENBOOK-FLOW-CSS*/
 </style>
 <script src="/assets/engine/v1.5.1/place-names.js"></script>
+<style id="finds-room-14dec">
+/* Finds as a family discovery room (Council Finds review, 14 Dec 2026). tools/finds_room_14dec.py */
+#view-cards { max-width:1180px; margin:0 auto; padding:12px 24px 40px; }
+#view-cards .fr-h { margin:0 0 8px; font:600 12px/1.2 Inter,sans-serif; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+.fr-top { display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; margin:0 0 12px; }
+.fr-q { display:flex; align-items:center; gap:10px; flex:0 1 460px; min-width:0; position:relative; }
+.fr-q label { font:600 15px/1.2 Inter,sans-serif; white-space:nowrap; }
+.fr-q input { flex:1 1 auto; min-width:0; min-height:44px; box-sizing:border-box; padding:8px 40px 8px 38px; border:1.5px solid #cfc4b4; border-radius:999px; background:#fff; font:16px/1.3 Inter,sans-serif; color:var(--ink); }
+.fr-q input:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
+.fr-q input::-webkit-search-cancel-button { display:none; }
+.fr-q input:placeholder-shown { padding-right:12px; }
+.fr-q .fr-wrap { position:relative; flex:1 1 auto; min-width:0; display:flex; }
+.fr-q .fr-mag { position:absolute; left:12px; top:50%; transform:translateY(-50%); width:18px; height:18px; color:var(--muted); pointer-events:none; }
+.fr-q #fr-qx { position:absolute; right:2px; top:50%; transform:translateY(-50%); width:44px; height:44px; border:0; background:none; font-size:22px; color:var(--muted); cursor:pointer; border-radius:999px; }
+.fr-scope { margin:0; font:14px/1.4 Inter,sans-serif; color:var(--muted); }
+.fr-scope button { min-height:44px; padding:0 4px; border:0; background:none; font:600 14px Inter,sans-serif; color:var(--ink); text-decoration:underline; cursor:pointer; }
+.fr-grid { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(168px, 1fr)); gap:14px; }
+.fr-it { display:flex; flex-direction:column; width:100%; height:100%; padding:0; border:1px solid var(--hair); border-radius:12px; background:#fff; text-align:left; cursor:pointer; overflow:hidden; color:var(--ink); font:inherit; }
+.fr-it:hover { border-color:#b9ab95; }
+.fr-it:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
+.fr-th { display:block; aspect-ratio:4/3; background:#efe8da; overflow:hidden; position:relative; }
+.fr-th img { width:100%; height:100%; object-fit:cover; display:block; }
+.fr-th.spine { display:flex; align-items:flex-end; padding:12px; box-sizing:border-box; background:var(--c, #4a4250); color:#fff; font:700 17px/1.2 'Playfair Display',Georgia,serif; }
+.fr-th.spine::before { content:''; position:absolute; left:10px; right:10px; top:12px; height:2px; background:rgba(255,255,255,.55); box-shadow:0 6px 0 rgba(255,255,255,.35); }
+.fr-th.paper { display:flex; flex-direction:column; justify-content:center; padding:10px 12px; box-sizing:border-box; background:#efe6d2; color:#2a1a2c; font:700 15px/1.15 'Playfair Display',Georgia,serif; text-align:center; }
+.fr-th.paper small { display:block; margin-bottom:6px; padding-bottom:4px; border-bottom:2px solid rgba(42,26,44,.6); font:600 10px/1.2 Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; }
+.fr-tx { display:flex; flex-direction:column; gap:3px; padding:8px 10px 10px; }
+.fr-k { display:flex; flex-wrap:wrap; align-items:center; gap:2px 6px; font:600 11px/1.2 Inter,sans-serif; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); }
+.fr-k i { width:8px; height:8px; border-radius:50%; background:var(--c, #4a4250); flex:none; }
+.fr-t { font:600 15px/1.3 Inter,sans-serif; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.fr-grid > li.fr-feat { grid-column:span 2; grid-row:span 2; }
+.fr-feat .fr-it { flex-direction:column; }
+.fr-feat .fr-th { aspect-ratio:auto; flex:1 1 auto; min-height:190px; }
+.fr-feat .fr-th img { position:absolute; inset:0; object-position:center top; }
+.fr-feat .fr-tx { padding:12px 14px 14px; gap:5px; }
+.fr-feat .fr-t { font:700 22px/1.2 'Playfair Display',Georgia,serif; -webkit-line-clamp:2; }
+.fr-feat .fr-d { font:15px/1.45 Inter,sans-serif; color:#3a2f3c; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.fr-more { display:block; margin:14px auto 0; min-height:44px; padding:0 22px; border:1.5px solid var(--ink); border-radius:999px; background:#fff; font:600 15px Inter,sans-serif; color:var(--ink); cursor:pointer; }
+.fr-none { margin:6px 0 0; font:15px/1.5 Inter,sans-serif; }
+.fr-sur { margin:26px 0 0; padding:14px 16px; border-radius:14px; background:#2a1a2c; color:#f8f5ee; display:grid; grid-template-columns:1fr auto; align-items:center; gap:4px 16px; }
+.fr-sur .fr-h { grid-column:1 / -1; color:#d9cfe0; }
+.fr-sur-box { min-height:48px; display:flex; align-items:center; gap:14px; font:17px/1.45 Inter,sans-serif; }
+.fr-sur-box img { width:72px; height:54px; object-fit:cover; border-radius:6px; flex:none; }
+.fr-sur-box b { font:700 20px/1 'Playfair Display',Georgia,serif; color:#E0A33A; margin-right:4px; }
+.fr-sur-box a, .fr-sur-box button.fr-look { color:#fff; text-decoration:underline; text-underline-offset:3px; }
+.fr-sur-box button.fr-look { min-height:44px; padding:0 2px; border:0; background:none; font:600 16px Inter,sans-serif; cursor:pointer; }
+.fr-sur-next { min-height:44px; padding:0 18px; border:1.5px solid #f8f5ee; border-radius:999px; background:none; color:#fff; font:600 15px Inter,sans-serif; cursor:pointer; white-space:nowrap; }
+.fr-sur a:focus-visible, .fr-sur button:focus-visible { outline:3px solid #E0A33A; outline-offset:2px; }
+.fr-play { margin:26px 0 0; }
+.fr-play-l { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:10px; }
+.fr-play-l a { display:grid; grid-template-columns:40px 1fr; grid-template-rows:auto auto; column-gap:10px; align-items:center; min-height:56px; padding:8px 12px; border:1px solid var(--hair); border-radius:12px; background:#fff; text-decoration:none; color:var(--ink); }
+.fr-play-l a:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
+.fr-play-l svg { grid-row:1 / 3; width:40px; height:40px; }
+.fr-play-l b { font:600 15px/1.2 Inter,sans-serif; }
+.fr-play-l small { font:13px/1.3 Inter,sans-serif; color:var(--muted); }
+@media (max-width: 899px) { #view-cards { padding:10px 16px 32px; } }
+@media (max-width: 640px) {
+  .fr-q { flex:1 1 100%; } .fr-q label { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+  .fr-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
+  .fr-t { font-size:14px; } .fr-k { font-size:10px; letter-spacing:.02em; }
+  .fr-feat .fr-t { font-size:19px; } .fr-feat .fr-th { flex:none; min-height:0; aspect-ratio:16/10; }
+  .fr-sur { grid-template-columns:1fr; } .fr-sur-next { justify-self:start; }
+  .fr-sur-box { font-size:16px; }
+}
+html.ff-big .fr-grid { grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); }
+@media (max-width: 640px) { html.ff-big .fr-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .fr-it { transition:none; } }
+</style>
 </head>
 <body>
 <!-- The same header as every other page: branch pills, the five-tab section switch, Home at the top left.
@@ -1098,12 +1166,12 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
   </nav>
   <a class="site-home" href="index.html" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></a>
 </header>
-<div class="bar" id="disc-sub"><span class="dseg" id="switch" role="group" aria-label="Discoveries pages">
-  <a href="discoveries.html?view=stories" data-view="stories" class="site-tab">Bookshelf</a>
-  <a href="discoveries.html?view=papers" data-view="papers" class="site-tab">Newspapers</a>
-  <a href="discoveries.html?view=album" data-view="album" class="site-tab"><span class="ff-lg">Family photo album</span><span class="ff-sm">Photos</span></a>
-  <a href="discoveries.html?view=records" data-view="records" class="site-tab"><span class="ff-lg">Family records</span><span class="ff-sm">Records</span></a>
-  <a href="discoveries.html?view=numbers" data-view="numbers" class="site-tab">Graphs and charts</a>
+<div class="bar" id="disc-sub"><span class="dseg" id="switch" role="group" aria-label="Finds collection">
+  <a href="discoveries.html" data-view="cards" class="site-tab">All<span class="ff-lg">&nbsp;finds</span></a>
+  <a href="discoveries.html?view=album" data-view="album" class="site-tab"><span class="ff-lg">Photographs</span><span class="ff-sm">Photos</span></a>
+  <a href="discoveries.html?view=records" data-view="records" class="site-tab">Records</a>
+  <a href="discoveries.html?view=stories" data-view="stories" class="site-tab">Stories</a>
+  <a href="discoveries.html?view=papers" data-view="papers" class="site-tab"><span class="ff-lg">Newspapers</span><span class="ff-sm">News</span></a>
 </span></div>
 <script>
   /* On a phone Discoveries' own pages come straight after the five tabs, before the branch pills (owner, 3 Dec 2026, C4):
@@ -1117,90 +1185,28 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
   </script>
   
 <main id="view-cards">
+<!-- FINDS-ROOM-14DEC: built by tools/finds_room_14dec.py (Council Finds review, 14 Dec 2026). Do not edit by hand. -->
   <h1 class="sronly">Finds</h1>
-  <!-- Fun facts live here and on the home page only (owner's decision); the Numbers page is charts alone. -->
-  <div class="factcard" id="num-fact" hidden></div>
-  <div class="cards">
-    <a class="card" href="discoveries.html?view=papers" data-view="papers">
-      <svg viewBox="0 0 300 110" aria-hidden="true">
-        <g transform="rotate(-3 150 56)"><rect x="70" y="10" width="160" height="94" rx="3" fill="#e8dcbf"/>
-        <rect x="88" y="20" width="124" height="10" rx="2" fill="#2a1a2c" opacity=".8"/>
-        <rect x="80" y="36" width="140" height="2" fill="#2a1a2c" opacity=".6"/><rect x="80" y="40" width="140" height="1" fill="#2a1a2c" opacity=".6"/>
-        <rect x="96" y="47" width="108" height="7" rx="2" fill="#2a1a2c" opacity=".7"/>
-        <g fill="#2a1a2c" opacity=".35"><rect x="80" y="62" width="64" height="3"/><rect x="80" y="70" width="64" height="3"/><rect x="80" y="78" width="64" height="3"/><rect x="80" y="86" width="50" height="3"/>
-        <rect x="156" y="62" width="64" height="3"/><rect x="156" y="70" width="64" height="3"/><rect x="156" y="78" width="64" height="3"/><rect x="156" y="86" width="40" height="3"/></g></g>
-        <circle cx="52" cy="56" r="7" fill="#4A6FA5" opacity=".7"/><circle cx="248" cy="56" r="7" fill="#3E7B5A" opacity=".7"/>
-      </svg>
-      <span class="eyebrow">Read all about it</span>
-      <h2>Newspapers</h2>
-      <p id="pp-card-say">The family in the papers.</p>
-      <span class="go">Open the Newspapers &rarr;</span>
-    </a>
-    <a class="card" href="discoveries.html?view=album" data-view="album">
-      <svg viewBox="0 0 300 110" aria-hidden="true">
-        <g transform="rotate(-4 110 56)"><rect x="62" y="14" width="78" height="88" rx="3" fill="#fff" stroke="#e4dccf"/><rect x="69" y="21" width="64" height="62" fill="#c9b8a0"/><circle cx="101" cy="45" r="11" fill="#8C5A2B" opacity=".55"/><path d="M80 83c4-14 14-20 21-20s17 6 21 20z" fill="#8C5A2B" opacity=".55"/></g>
-        <g transform="rotate(5 190 56)"><rect x="150" y="12" width="78" height="88" rx="3" fill="#fff" stroke="#e4dccf"/><rect x="157" y="19" width="64" height="62" fill="#b9c6bd"/><circle cx="189" cy="43" r="11" fill="#2E5E4E" opacity=".55"/><path d="M168 81c4-14 14-20 21-20s17 6 21 20z" fill="#2E5E4E" opacity=".55"/></g>
-      </svg>
-      <span class="eyebrow">Faces of the family</span>
-      <h2>Family photo album</h2>
-      <p>Family photographs, with the names of the people in them.</p>
-      <span class="go">Open the photo album &rarr;</span>
-    </a>
-    <a class="card" href="discoveries.html?view=records" data-view="records">
-      <svg viewBox="0 0 300 110" aria-hidden="true">
-        <g transform="rotate(-2 150 56)"><rect x="70" y="10" width="160" height="94" rx="3" fill="#efe6d2"/>
-        <g stroke="#2a1a2c" stroke-opacity=".45" stroke-width="1"><path d="M80 28h140M80 40h140M80 52h140M80 64h140M80 76h140M80 88h140M108 22v74M160 22v74M190 22v74"/></g>
-        <rect x="80" y="16" width="70" height="6" rx="2" fill="#2a1a2c" opacity=".7"/></g>
-      </svg>
-      <span class="eyebrow">Original documents</span>
-      <h2>Family records</h2>
-      <p>Census pages and other documents.</p>
-      <span class="go">Open the records &rarr;</span>
-    </a>
-    <a class="card" href="discoveries.html?view=numbers" data-view="numbers">
-      <svg viewBox="0 0 300 110" aria-hidden="true">
-        <rect x="18" y="62" width="34" height="40" rx="5" fill="#3B5B8C" opacity=".7"/>
-        <rect x="64" y="40" width="34" height="62" rx="5" fill="#7A3E5C" opacity=".7"/>
-        <rect x="110" y="14" width="34" height="88" rx="5" fill="#2E5E4E" opacity=".7"/>
-        <rect x="156" y="52" width="34" height="50" rx="5" fill="#8C5A2B" opacity=".7"/>
-        <text x="208" y="70" font-family="Playfair Display, Georgia, serif" font-weight="700" font-size="40" fill="#2a1a2c">No. 1</text>
-      </svg>
-      <span class="eyebrow">Family statistics</span>
-      <h2>Graphs and charts</h2>
-      <p>Charts to play with: who was alive in any year, what they were doing at your age, the four branches as trading cards, names, birthdays and countries.</p>
-      <span class="go">Open Graphs and charts &rarr;</span>
-    </a>
-    <a class="card" href="discoveries.html?view=stories" data-view="stories">
-      <svg viewBox="0 0 300 110" aria-hidden="true">
-        <rect x="40" y="22" width="26" height="80" rx="4" fill="#3B5B8C" opacity=".7"/>
-        <rect x="70" y="34" width="22" height="68" rx="4" fill="#7A3E5C" opacity=".7"/>
-        <rect x="96" y="14" width="30" height="88" rx="4" fill="#2E5E4E" opacity=".7"/>
-        <rect x="130" y="40" width="20" height="62" rx="4" fill="#8C5A2B" opacity=".7"/>
-        <rect x="154" y="26" width="26" height="76" rx="4" fill="#3B5B8C" opacity=".45"/>
-        <rect x="186" y="34" width="24" height="70" rx="4" fill="#7A3E5C" opacity=".45" transform="rotate(12 198 102)"/>
-        <rect x="28" y="102" width="244" height="4" rx="2" fill="#2a1a2c" opacity=".5"/>
-      </svg>
-      <span class="eyebrow">Family stories</span>
-      <h2>Bookshelf</h2>
-      <p>Every family story as a book on a shelf, oldest first. Pull one down: a pewter platter in a will, a first waltz at 88, a team of mules.</p>
-      <span class="go">Open the Bookshelf &rarr;</span>
-    </a>
-    <a class="card" href="storymap.html#journeys">
-      <svg viewBox="0 0 300 110" aria-hidden="true">
-        <rect x="14" y="10" width="272" height="92" rx="10" fill="#EEF2F1"/>
-        <path d="M14 30 Q50 22 70 40 Q84 60 66 80 Q50 96 14 98 Z" fill="#E6DFD0"/>
-        <path d="M286 18 Q244 20 232 40 Q222 58 240 74 Q258 92 286 94 Z" fill="#E6DFD0"/>
-        <path d="M238 46 C200 30 120 34 64 62" fill="none" stroke="#2E5E4E" stroke-width="3" stroke-linecap="round"/>
-        <path d="M244 62 C200 54 130 58 60 72" fill="none" stroke="#7A3E5C" stroke-width="3" stroke-linecap="round" opacity=".8"/>
-        <circle cx="238" cy="46" r="5" fill="#2E5E4E"/><circle cx="64" cy="62" r="5" fill="#2E5E4E"/>
-        <circle cx="244" cy="62" r="5" fill="#7A3E5C"/><circle cx="60" cy="72" r="5" fill="#7A3E5C"/>
-      </svg>
-      <span class="eyebrow">Europe and the Volga to North America</span>
-      <h2>Big journeys</h2>
-      <p>The family&rsquo;s big journeys are on the Map of moves now.</p>
-      <span class="go">Open the Map of moves &rarr;</span>
-    </a>
+  <div class="fr-top">
+    <span class="fr-q" role="search"><label for="fr-q">Search the finds</label><span class="fr-wrap"><svg class="fr-mag" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input type="search" id="fr-q" autocomplete="off" placeholder="Name, place or year" aria-describedby="fr-scope"><button type="button" id="fr-qx" aria-label="Clear the search" hidden>&times;</button></span></span>
+    <p class="fr-scope" id="fr-scope" aria-live="polite"></p>
   </div>
+  <section class="fr-col" aria-labelledby="fr-col-h"><h2 class="fr-h" id="fr-col-h">From the family collection</h2>
+    <ul class="fr-grid" id="fr-grid"></ul>
+    <p class="fr-none" id="fr-none" hidden></p>
+    <button type="button" class="fr-more" id="fr-more" hidden>Show more finds</button>
+  </section>
+  <section class="fr-sur" id="fr-sur" aria-labelledby="fr-sur-h"><h2 class="fr-h" id="fr-sur-h">A surprising find</h2>
+    <div class="fr-sur-box" id="fr-sur-box" aria-live="polite"></div>
+    <button type="button" class="fr-sur-next" id="fr-sur-next">Another surprise</button>
+  </section>
+  <section class="fr-play" aria-labelledby="fr-play-h"><h2 class="fr-h" id="fr-play-h">Explore &amp; Play</h2><ul class="fr-play-l">
+    <li><a href="discoveries.html?view=numbers" data-view="numbers"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="20" width="7" height="14" rx="2" fill="#3B5B8C"/><rect x="16" y="12" width="7" height="22" rx="2" fill="#7A3E5C"/><rect x="27" y="6" width="7" height="28" rx="2" fill="#2E5E4E"/></svg><b>Graphs and charts</b><small>At your age, names, birthdays, countries</small></a></li>
+    <li><a href="cards.html"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="8" width="18" height="25" rx="3" fill="#8C5A2B" transform="rotate(-8 15 20)"/><rect x="16" y="7" width="18" height="25" rx="3" fill="#3B5B8C" transform="rotate(7 25 20)"/></svg><b>Family trading cards</b><small>The branches as a binder of cards</small></a></li>
+    <li><a href="across.html"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 28c6 3 12 3 16 0s10-3 16 0" fill="none" stroke="#3B5B8C" stroke-width="2.4" stroke-linecap="round"/><path d="M12 24h16l-3 5H15z" fill="#4a4250"/><path d="M20 8v15M20 9l8 11h-8" fill="none" stroke="#4a4250" stroke-width="2"/></svg><b>Boat race</b><small>Every ocean crossing, setting sail</small></a></li>
+    <li><a href="discoveries.html?view=subway" data-view="subway"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 12h14l6 8h12M4 28h14l6-8" fill="none" stroke="#2E5E4E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="20" r="3.5" fill="#fff" stroke="#2a1a2c" stroke-width="2"/></svg><b>Subway map</b><small>Every family line as a train line</small></a></li>
+  </ul></section>
+<!-- /FINDS-ROOM-14DEC -->
 </main>
 
 <main id="view-migrations" hidden>
@@ -3220,6 +3226,146 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
   });
 
   /* <!-- /ALBUM-RECORDS-13DEC --> */
+  /* <!-- FINDS-ROOM-14DEC --> */
+  /* ---- Finds as a family discovery room (Council Finds review, 14 Dec 2026; tools/finds_room_14dec.py) ----
+     discover an item -> examine it -> follow its connections. No counts, no countdown. */
+  var FR_CFG = {"hold": ["img-89k98dgixm.jpg"], "thumbs": {"img-3cwunqwzum.jpg": "thumbs/img-3cwunqwzum.jpg", "img-3fvxrtyq47.jpg": "thumbs/img-3fvxrtyq47.jpg", "img-3q4ggw3jx3.jpg": "thumbs/img-3q4ggw3jx3.jpg", "img-4qd77ia8ar.jpg": "thumbs/img-4qd77ia8ar.jpg", "img-5c59iu4k6b.jpg": "thumbs/img-5c59iu4k6b.jpg", "img-5tsjh753dd.jpg": "thumbs/img-5tsjh753dd.jpg", "img-6rwbtxyx9h.jpg": "thumbs/img-6rwbtxyx9h.jpg", "img-6zzsvpf4z8.jpg": "thumbs/img-6zzsvpf4z8.jpg", "img-79fuigiqku.jpg": "thumbs/img-79fuigiqku.jpg", "img-7gve7rm4pk.jpg": "thumbs/img-7gve7rm4pk.jpg", "img-7iae557ute.jpg": "thumbs/img-7iae557ute.jpg", "img-7z8vc7msif.jpg": "thumbs/img-7z8vc7msif.jpg", "img-844b2k7spy.jpg": "thumbs/img-844b2k7spy.jpg", "img-88r9cfduty.jpg": "thumbs/img-88r9cfduty.jpg", "img-89k98dgixm.jpg": "thumbs/img-89k98dgixm.jpg", "img-8psea9zybe.jpg": "thumbs/img-8psea9zybe.jpg", "img-8ytk5dzv2v.jpg": "thumbs/img-8ytk5dzv2v.jpg", "img-9c5rcyebmf.jpg": "thumbs/img-9c5rcyebmf.jpg", "img-9twb4mridi.jpg": "thumbs/img-9twb4mridi.jpg", "img-a88xq74un7.jpg": "thumbs/img-a88xq74un7.jpg", "img-ak8ek478e4.jpg": "thumbs/img-ak8ek478e4.jpg", "img-az3wb7fxb9.jpg": "thumbs/img-az3wb7fxb9.jpg", "img-b5q96m4w4b.jpg": "thumbs/img-b5q96m4w4b.jpg", "img-budsa4azm7.jpg": "thumbs/img-budsa4azm7.jpg", "img-bur5f69ugj.jpg": "thumbs/img-bur5f69ugj.jpg", "img-cts4vcq7c5.jpg": "thumbs/img-cts4vcq7c5.jpg", "img-d7gmhw6qac.jpg": "thumbs/img-d7gmhw6qac.jpg", "img-dn5k2e3her.jpg": "thumbs/img-dn5k2e3her.jpg", "img-ei7zgmpehm.jpg": "thumbs/img-ei7zgmpehm.jpg", "img-f7iz5ybz3t.jpg": "thumbs/img-f7iz5ybz3t.jpg", "img-fg84qji63q.jpg": "thumbs/img-fg84qji63q.jpg", "img-fg8sbu858n.jpg": "thumbs/img-fg8sbu858n.jpg", "img-fn6tnz68d2.jpg": "thumbs/img-fn6tnz68d2.jpg", "img-hxmnpqr54a.jpg": "thumbs/img-hxmnpqr54a.jpg", "img-iet2yfamue.jpg": "thumbs/img-iet2yfamue.jpg", "img-ik2mbzc6ec.png": "thumbs/img-ik2mbzc6ec.jpg", "img-ivfgqe3gwm.jpg": "thumbs/img-ivfgqe3gwm.jpg", "img-jtr6v3qp5q.jpg": "thumbs/img-jtr6v3qp5q.jpg", "img-mca2jhbyh7.jpg": "thumbs/img-mca2jhbyh7.jpg", "img-mkcjwp77bd.jpg": "thumbs/img-mkcjwp77bd.jpg", "img-mp59wqd6g7.jpg": "thumbs/img-mp59wqd6g7.jpg", "img-mzu7v8saxg.jpg": "thumbs/img-mzu7v8saxg.jpg", "img-n9t83cucnt.jpg": "thumbs/img-n9t83cucnt.jpg", "img-ndi7au7vy9.jpg": "thumbs/img-ndi7au7vy9.jpg", "img-qjhj8hkx2n.jpg": "thumbs/img-qjhj8hkx2n.jpg", "img-qvbrzsacrq.jpg": "thumbs/img-qvbrzsacrq.jpg", "img-qyfr6va9hf.jpg": "thumbs/img-qyfr6va9hf.jpg", "img-r7pwhpuxjc.jpg": "thumbs/img-r7pwhpuxjc.jpg", "img-skwts5fsqr.jpg": "thumbs/img-skwts5fsqr.jpg", "img-sn5hhw5ncs.jpg": "thumbs/img-sn5hhw5ncs.jpg", "img-snzgb7883v.jpg": "thumbs/img-snzgb7883v.jpg", "img-swfk2rm5p7.jpg": "thumbs/img-swfk2rm5p7.jpg", "img-t2xqzffvk2.jpg": "thumbs/img-t2xqzffvk2.jpg", "img-trphnjddyn.jpg": "thumbs/img-trphnjddyn.jpg", "img-tvaxg2ubnw.jpg": "thumbs/img-tvaxg2ubnw.jpg", "img-u3bpdsbdfu.png": "thumbs/img-u3bpdsbdfu.jpg", "img-u494ujpkqm.jpg": "thumbs/img-u494ujpkqm.jpg", "img-uew7in4nfn.jpg": "thumbs/img-uew7in4nfn.jpg", "img-uruhjj5vrn.jpg": "thumbs/img-uruhjj5vrn.jpg", "img-uui69vkuve.jpg": "thumbs/img-uui69vkuve.jpg", "img-uvdkda9cnw.jpg": "thumbs/img-uvdkda9cnw.jpg", "img-uznth69stz.jpg": "thumbs/img-uznth69stz.jpg", "img-vfhcbwdtty.png": "thumbs/img-vfhcbwdtty.jpg", "img-vfjrngs3ud.jpg": "thumbs/img-vfjrngs3ud.jpg", "img-wa7euxn633.jpg": "thumbs/img-wa7euxn633.jpg", "img-wdrrid22hy.jpg": "thumbs/img-wdrrid22hy.jpg", "img-wnvhfty9vz.jpg": "thumbs/img-wnvhfty9vz.jpg", "img-xq3txgg488.jpg": "thumbs/img-xq3txgg488.jpg", "img-ykpv28vuhi.png": "thumbs/img-ykpv28vuhi.jpg", "img-yqqqucs827.jpg": "thumbs/img-yqqqucs827.jpg", "img-zu8jae7pjk.jpg": "thumbs/img-zu8jae7pjk.jpg"}};
+  var fr = { q: '', shown: 0, list: [], feat: null, sur: [], si: -1, back: null };
+  var FR_PAGE = 12;
+  function frHeld(f) { return !!f && FR_CFG.hold.indexOf(String(f).replace(/^.*\//, '')) >= 0; }
+  function frThumb(f) { return f ? FR_CFG.thumbs[f] || null : null; }
+  function frNorm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+  function frItems() {
+    var out = [], S = window.DISCOVERY_STORIES || [], PP = window.DISCOVERY_PAPERS || [];
+    ALBUM.forEach(function (x, i) { if (arSeen(x) && !frHeld(x.f)) out.push({ kind: 'photo', i: i, x: x, b: x.bs.filter(has)[0] || x.bs[0], t: x.t, y: x.y, th: x.th, k: 'Photograph', s: [x.t, x.c, x.pl, x.yl].concat(arPeople(x).map(function (q) { return q[0]; })).join(' ') }); });
+    RECORDS.forEach(function (x, i) { if (arSeen(x) && !frHeld(x.f)) out.push({ kind: 'record', i: i, x: x, b: x.bs.filter(has)[0] || x.bs[0], t: x.t, y: x.y, th: x.th, k: x.k || 'Record', s: [x.t, x.c, x.pl, x.yl, x.k].concat(arPeople(x).map(function (q) { return q[0]; })).join(' ') }); });
+    S.forEach(function (x, i) { if (!has(x.b)) return; var pic = (x.f || []).filter(function (f) { return !frHeld(f.f) && frThumb(f.f); })[0];
+      var names = (x.who || []).map(function (id) { var p = PEOPLE.find(function (z) { return z.id === id; }); return p ? p.n : ''; });
+      out.push({ kind: 'story', i: i, x: x, b: x.b, t: x.t, y: x.y, th: pic ? frThumb(pic.f) : null, k: 'Story', d: x.d, s: [x.t, x.d, x.pl, x.y].concat(names).join(' ') }); });
+    PP.forEach(function (x, i) { var bs = x.bs || (x.b ? [x.b] : []); if (!bs.some(has) || frHeld(x.img)) return;
+      out.push({ kind: 'paper', i: i, x: x, b: bs.filter(has)[0] || bs[0], t: x.head, y: x.y, th: x.img ? frThumb(x.img) : null, k: 'Newspaper', d: x.cap || x.deck, mast: x.mast,
+        s: [x.head, x.cap, x.deck, x.mast, x.cite, x.y].concat((x.who || []).map(function (w) { return Array.isArray(w) ? w[0] : ((PEOPLE.find(function (z) { return z.id === w; }) || {}).n || ''); }), x.body || []).join(' ') }); });
+    out.forEach(function (o) { o.s = frNorm(o.s); o.key = o.kind + ':' + o.i; });
+    return out;
+  }
+  /* one featured find a day: a story with a picture, else a clipping with a picture, else a photograph */
+  function frFeature(all) {
+    var day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5);
+    var tiers = [all.filter(function (o) { return o.kind === 'story' && o.th; }), all.filter(function (o) { return o.kind === 'paper' && o.th; }), all.filter(function (o) { return o.kind === 'photo'; })];
+    for (var t = 0; t < tiers.length; t++) if (tiers[t].length) return tiers[t][day % tiers[t].length];
+    return all[0] || null;
+  }
+  /* the collection, mixed: a photograph, a record, a story, a clipping, then round again (each kind oldest first) */
+  function frMix(all, feat) {
+    var by = { photo: [], record: [], story: [], paper: [] };
+    all.forEach(function (o) { if (o !== feat) by[o.kind].push(o); });
+    Object.keys(by).forEach(function (k) { by[k].sort(function (a, b) { return (a.th ? 0 : 1) - (b.th ? 0 : 1) || (a.y || 9999) - (b.y || 9999); }); });
+    /* records take turns by kind (census, a certificate, a passenger list...), so the room never opens on a run of one kind */
+    var rk = {}, rks = []; by.record.forEach(function (o) { var k = o.x.kind || 'other'; if (!rk[k]) { rk[k] = []; rks.push(k); } rk[k].push(o); });
+    by.record = []; for (var r0 = 0; by.record.length < rks.reduce(function (n, k) { return n + rk[k].length; }, 0); r0++) rks.forEach(function (k) { if (rk[k][r0]) by.record.push(rk[k][r0]); });
+    var out = [], ks = ['photo', 'record', 'story', 'paper'];
+    for (var r = 0; out.length < all.length - (feat ? 1 : 0); r++) ks.forEach(function (k) { if (by[k][r]) out.push(by[k][r]); });
+    return out;
+  }
+  function frTile(o, feat) {
+    var th = o.th ? '<span class="fr-th"><img src="' + esc(o.th) + '" alt="" loading="lazy" decoding="async"></span>'
+      : o.kind === 'paper' ? '<span class="fr-th paper" aria-hidden="true"><small>' + esc(o.mast || 'Newspaper') + '</small>' + esc(o.t) + '</span>'
+      : '<span class="fr-th spine" style="--c:' + col(o.b) + '" aria-hidden="true">' + esc(o.t) + '</span>';
+    var yk = o.y ? String(o.kind === 'photo' || o.kind === 'record' ? (o.x.yl || o.y) : o.y) : '';
+    return '<li' + (feat ? ' class="fr-feat"' : '') + '><button type="button" class="fr-it" data-fr="' + esc(o.key) + '">' + th +
+      '<span class="fr-tx"><span class="fr-k"><i style="--c:' + col(o.b) + '" aria-hidden="true"></i><span>' + esc(o.k) + '</span>' + (yk ? '<span>' + esc(yk) + '</span>' : '') + '</span><span class="fr-t">' + (o.x.maybe ? 'Possibly: ' : '') + esc(o.t) + '</span>' +
+      (feat && o.d ? '<span class="fr-d">' + esc(String(o.d).replace(/\s+/g, ' ')) + '</span>' : '') + '</span></button></li>';
+  }
+  function frScope() {
+    var lines = window.FFLines && FFLines.active ? FFLines.active().map(function (k) { return k.split('|')[1]; }) : [];
+    var h = isAll() ? (window.FFShare && FFShare.on ? 'Showing ' + esc(FFShare.phrase) : 'Showing every branch') : 'Showing ' + esc(selWhere());
+    if (lines.length) h += ' · family lines picked: ' + esc(lines.join(', ')) + ' (the surprises follow them)';
+    if (!isAll() && !(window.FFShare && FFShare.on)) h += ' · <button type="button" id="fr-all">Show every branch</button>';
+    document.getElementById('fr-scope').innerHTML = h + '.';
+  }
+  function renderRoom(keep) {
+    var all = frItems(), q = frNorm(fr.q).trim(), grid = document.getElementById('fr-grid'), none = document.getElementById('fr-none'), more = document.getElementById('fr-more');
+    if (shelf.open >= 0) closeBook(false);   // Back from an open book: the book goes back on the shelf, not over the room
+    frScope();
+    document.getElementById('fr-qx').hidden = !fr.q;
+    if (q) {
+      var words = q.split(/\s+/);
+      fr.feat = null; fr.list = frMix(all.filter(function (o) { return words.every(function (w) { return o.s.indexOf(w) >= 0; }); }), null);
+      document.getElementById('fr-col-h').textContent = fr.list.length ? 'Finds for “' + fr.q.trim() + '”' : 'From the family collection';
+    } else {
+      fr.feat = frFeature(all); fr.list = frMix(all, fr.feat);
+      document.getElementById('fr-col-h').textContent = 'From the family collection';
+    }
+    if (!keep || fr.shown < FR_PAGE) fr.shown = FR_PAGE - (fr.feat ? 4 : 0);
+    var vis = fr.list.slice(0, fr.shown);
+    grid.innerHTML = (fr.feat ? frTile(fr.feat, true) : '') + vis.map(function (o) { return frTile(o, false); }).join('');
+    none.hidden = !!(fr.feat || fr.list.length);
+    none.textContent = q ? 'Nothing found for “' + fr.q.trim() + '”. Try a first name, a last name, a town or a year.' : 'No finds' + selIn() + ' yet.';
+    more.hidden = fr.list.length <= fr.shown;
+    if (!keep) { fr.sur = []; fr.si = -1; frSurprise(); }
+  }
+  function frFind(key) { var all = (fr.feat ? [fr.feat] : []).concat(fr.list); for (var j = 0; j < all.length; j++) if (all[j].key === key) return all[j]; var a = frItems(); for (j = 0; j < a.length; j++) if (a[j].key === key) return a[j]; return null; }
+  /* Leaving the room for a story or a clipping: remember the search, how far down and which item, for Back */
+  function frRemember(key) { try { history.replaceState({ fr: { q: fr.q, shown: fr.shown, y: window.scrollY, key: key } }, '', url()); } catch (e) {} }
+  function frOpen(o, from) {
+    if (!o) return;
+    if (o.kind === 'photo' || o.kind === 'record') {
+      var L = fr.list.filter(function (z) { return z.kind === 'photo' || z.kind === 'record'; });
+      if (fr.feat && (fr.feat.kind === 'photo' || fr.feat.kind === 'record')) L.unshift(fr.feat);
+      if (L.indexOf(o) < 0) L = [o];
+      openViewer(L.map(function (z) { return arView(z.x); }), L.indexOf(o), col(o.b), from); return;
+    }
+    frRemember(o.key);
+    if (o.kind === 'story') { state.book = o.i; go('stories', true); return; }
+    state.paper = o.i; go('papers', true);
+  }
+  /* The surprise drawer: one thing at a time, a fact or an item, and "Another surprise". It never counts. */
+  function frSurprise() {
+    var box = document.getElementById('fr-sur-box'); if (!box) return;
+    if (!fr.sur.length) {
+      if (state.factFor !== state.branch || !factList.length) { factList = []; state.factFor = null; renderFact(); }
+      var facts = factList.filter(function (f) { return !f.fin; }).map(function (f) { return { fact: f }; });
+      var items = shuffled(frItems().filter(function (o) { return o.d && (o.kind === 'story' || o.kind === 'paper'); })).slice(0, facts.length || 20).map(function (o) { return { item: o }; });
+      for (var z = 0; z < Math.max(facts.length, items.length); z++) { if (facts[z]) fr.sur.push(facts[z]); if (items[z]) fr.sur.push(items[z]); }
+      fr.si = -1;
+    }
+    document.getElementById('fr-sur').hidden = !fr.sur.length;
+    if (!fr.sur.length) return;
+    fr.si = (fr.si + 1) % fr.sur.length;
+    var s = fr.sur[fr.si];
+    if (s.fact) { var f = s.fact; box.innerHTML = '<p><b>' + esc((f.pre || '') + (f.year || f.n < 10000 ? f.n : fmt(f.n))) + '</b> ' + f.t + '</p>'; return; }
+    var o = s.item, first = String(o.d).replace(/\s+/g, ' ').split(/(?<=[.!?])\s/)[0];
+    box.innerHTML = (o.th ? '<img src="' + esc(o.th) + '" alt="">' : '') + '<p>' + esc(first) + ' <button type="button" class="fr-look" data-fr="' + esc(o.key) + '">' + (o.kind === 'story' ? 'Read the story' : 'See the clipping') + '</button></p>';
+  }
+  function frTabs() {
+    var cur = document.querySelector('#switch .site-tab[data-view="' + state.view + '"]');
+    if (cur) return;
+    var a = document.querySelector('#switch .site-tab[data-view="cards"]');   // Graphs, Subway: they live under All, in Explore & Play
+    if (a) { a.classList.add('is-current'); a.setAttribute('aria-current', 'page'); }
+  }
+  function frUrl(q) { if (state.view === 'cards' && fr.q.trim()) q.push('q=' + encodeURIComponent(fr.q.trim())); }
+  function frRead(q) { fr.q = q.get('q') || ''; var inp = document.getElementById('fr-q'); if (inp) inp.value = fr.q; }
+  /* Back to the room: the same search, the same number of finds, the same place, focus on the item that was opened */
+  function frRestore() {
+    var h = history.state && history.state.fr; if (!h || state.view !== 'cards') return;
+    fr.q = h.q || ''; document.getElementById('fr-q').value = fr.q; fr.shown = h.shown || fr.shown; renderRoom(true);
+    requestAnimationFrame(function () { window.scrollTo(0, h.y || 0); var b = h.key && document.querySelector('.fr-it[data-fr="' + h.key + '"]'); if (b) b.focus({ preventScroll: true }); });
+  }
+  window.addEventListener('popstate', function () { setTimeout(frRestore, 0); });
+  (function () {
+    var inp = document.getElementById('fr-q'), t = null; if (!inp) return;
+    inp.addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { fr.q = inp.value; fr.shown = 0; history.replaceState(null, '', url()); renderRoom(true); }, 180); });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Escape' && inp.value) { e.stopPropagation(); inp.value = ''; fr.q = ''; history.replaceState(null, '', url()); renderRoom(true); } });
+  })();
+  document.addEventListener('click', function (e) {
+    var it = e.target.closest('[data-fr]');
+    if (it) { e.preventDefault(); frOpen(frFind(it.getAttribute('data-fr')), it); return; }
+    if (e.target.closest('#fr-more')) { var first = fr.shown; fr.shown += FR_PAGE; renderRoom(true); var nx = document.querySelectorAll('#fr-grid .fr-it')[first + (fr.feat ? 1 : 0)]; if (nx) nx.focus(); return; }
+    if (e.target.closest('#fr-sur-next')) { frSurprise(); return; }
+    if (e.target.closest('#fr-qx')) { var i2 = document.getElementById('fr-q'); i2.value = ''; fr.q = ''; history.replaceState(null, '', url()); renderRoom(true); i2.focus(); return; }
+    if (e.target.closest('#fr-all')) { state.branch = 'all'; history.replaceState(null, '', url()); renderPills(); renderRoom(); document.getElementById('fr-q').focus(); }
+  });
+  /* <!-- /FINDS-ROOM-14DEC --> */
 
   /* ---- pills, views, history ---- */
   var VIEWS = { numbers: ['Graphs and charts', renderNumbers], stories: ['Bookshelf', renderStories], papers: ['Newspapers', renderPapers], album: ['Family photo album', renderAlbum], records: ['Family records', renderRecords], crossings: ['Crossings', renderCrossings], subway: ['Subway map', renderSubway] };
@@ -3237,13 +3383,13 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
     if (window.FFLines) FFLines.sync(isAll() ? [] : SEL());   // remember the branches for the other pages
   }
   function shareLink(kind, id) { return 'discoveries.html?view=' + (kind === 'book' ? 'stories&book=' : 'crossings&boat=') + encodeURIComponent(id); }
-  function url() { var q = []; if (state.view !== 'cards') q.push('view=' + state.view); if (state.branch !== 'all') q.push('branch=' + state.branch); if (state.view === 'numbers' && state.chart && state.chart !== 'age') q.push('chart=' + state.chart); if (state.draft) q.push('draft=1'); arUrl(q); return 'discoveries.html' + (q.length ? '?' + q.join('&') : ''); }
+  function url() { var q = []; if (state.view !== 'cards') q.push('view=' + state.view); if (state.branch !== 'all') q.push('branch=' + state.branch); if (state.view === 'numbers' && state.chart && state.chart !== 'age') q.push('chart=' + state.chart); if (state.draft) q.push('draft=1'); arUrl(q); frUrl(q); return 'discoveries.html' + (q.length ? '?' + q.join('&') : ''); }
   function show() {
     var inside = state.view !== 'cards';
     Object.keys(VIEWS).concat('cards').forEach(function (v) { document.getElementById('view-' + v).hidden = v !== state.view; });
     Array.prototype.forEach.call(document.querySelectorAll('#switch .site-tab'), function (a) { var on = a.getAttribute('data-view') === state.view; a.classList.toggle('is-current', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    renderPills();
-    if (!VIEWS[state.view]) renderFact();
+    renderPills(); frTabs();
+    if (!VIEWS[state.view]) renderRoom();   // FINDS-ROOM-14DEC: the room (its surprise drawer replaces the fun-fact counter)
     document.title = inside ? VIEWS[state.view][0] + ': Finds' : 'Finds';
     if (inside) {
       VIEWS[state.view][1]();
@@ -3259,7 +3405,7 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
     state.book = q.get('book') !== null && q.get('book') !== '' ? +q.get('book') : null;
     state.boat = q.get('boat') || null;
     state.paper = q.get('paper') !== null && q.get('paper') !== '' ? +q.get('paper') : null;
-    arRead(q);
+    arRead(q); frRead(q);
     state.draft = q.get('draft') === '1';   // F13 draft controls on the Bookshelf, for Halley to judge first
   }
   function go(view, push) { state.view = view; if (push) history.pushState(null, '', url()); show(); window.scrollTo(0, 0); ppLand(); }
@@ -3275,7 +3421,7 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
     var back = e.target.closest('#back');
     if (back && state.view !== 'cards') { e.preventDefault(); state.branch = 'all'; go('cards', true); return; }
     var pill = e.target.closest('.pill');
-    if (pill) { toggleBranch(pill.getAttribute('data-b')); history.replaceState(null, '', url()); renderPills(); if (VIEWS[state.view]) VIEWS[state.view][1](); else renderFact(); return; }
+    if (pill) { toggleBranch(pill.getAttribute('data-b')); history.replaceState(null, '', url()); renderPills(); if (VIEWS[state.view]) VIEWS[state.view][1](); else renderRoom(); return; }
     var book = e.target.closest('.book');
     if (book) { openBook(+book.getAttribute('data-book')); return; }
     if (e.target.closest('[data-close-book]')) { closeBook(true); return; }
@@ -3301,7 +3447,7 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
     var sb = e.target.closest('[data-set-branch]');
     if (sb) { toggleBranch(sb.getAttribute('data-set-branch')); history.replaceState(null, '', url()); renderPills(); renderNumbers(); return; }
     var so = e.target.closest('[data-set-only]');
-    if (so) { state.branch = so.getAttribute('data-set-only'); history.replaceState(null, '', url()); renderPills(); if (VIEWS[state.view]) VIEWS[state.view][1](); else renderFact(); return; }
+    if (so) { state.branch = so.getAttribute('data-set-only'); history.replaceState(null, '', url()); renderPills(); if (VIEWS[state.view]) VIEWS[state.view][1](); else renderRoom(); return; }
     var rv = e.target.closest('[data-river]');
     if (rv) { var nm = rv.getAttribute('data-river'); state.river = state.river === nm ? null : nm; showChart(true); return; }
     var rg2 = e.target.closest('[data-rung]');
@@ -3343,7 +3489,7 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') remember(); });
   // Family lines (12 Dec 2026): the same row as every other page, after the Discoveries page switch
   if (window.FFLines) FFLines.mount({ after: document.getElementById('switch'), branches: function () { return isAll() ? [] : SEL(); },
-    onChange: function () { state.factFor = null; renderPills(); if (VIEWS[state.view]) VIEWS[state.view][1](); else renderFact(); } });
+    onChange: function () { state.factFor = null; renderPills(); if (VIEWS[state.view]) VIEWS[state.view][1](); else renderRoom(); } });
   (function () { var host = null; function place() { var box = document.getElementById('ff-lines'), sw = document.getElementById('switch'), head = document.querySelector('header.top'); if (!box || !sw || !head) return;
     if (window.innerWidth < 900) { if (!host) { host = document.createElement('div'); host.id = 'fl-host'; } if (host.previousElementSibling !== head) head.after(host); if (box.parentNode !== host) host.appendChild(box); }
     else { if (host && host.parentNode) host.remove(); if (box.previousElementSibling !== sw) sw.after(box); } }
