@@ -406,7 +406,7 @@
     if (tags.length) {
       lines.push('Names for people in the photo (guesses until a keeper checks them):');
       tags.forEach(function (t, i) { lines.push('  ' + (i + 1) + '. ' + t.name + (t.id ? ' (on the tree, ' + t.id + ')' : ' (typed in, not picked from the tree)') + (t.unsure ? ', NOT SURE' : '') +
-        (t.x != null ? ', marked ' + Math.round(t.x) + '% across and ' + Math.round(t.y) + '% down' : (t.where ? ', ' + t.where : ', no spot marked'))); });
+        (t.n ? ', person ' + t.n + ' in the numbered photo' : t.x != null ? ', marked ' + Math.round(t.x) + '% across and ' + Math.round(t.y) + '% down' : (t.where ? ', ' + t.where : ', no spot marked'))); });
     }
     var note = f.elements['note'].value.trim(); if (note) lines.push((kind === 'share' ? 'What they know: ' : 'What they\'d change: ') + note);
     var how = picked(f, 'how'); if (how.length) lines.push('How they know: ' + how[0]);
@@ -434,10 +434,15 @@
       .then(function (j) {
         if (!j || !j.ok) throw new Error('server');
         clearDraft(f, d);
+        var rc = j.receipt && /^FF-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(j.receipt) ? j.receipt : '';
+        if (rc) keepReceipt(rc, d.id);
         var slot = f.parentNode;
         slot.innerHTML = '<div class="mf-done" role="status" tabindex="-1"><p><b>Thank you' + (name ? ', ' + esc(name) : '') + '. It\'s on its way to the keepers.</b></p>' +
           '<p>' + ((f._tags || []).length ? 'Your names stay guesses until a keeper checks them. ' : '') + 'Nothing on the tree changes until one of them has looked at it.' +
-          (contact ? ' They can let you know what happens.' : '') + '</p><p><button type="button" class="btn mf-cancel">Close</button></p></div>';
+          (contact ? ' They can let you know what happens.' : '') + '</p>' +
+          (rc ? '<p class="mf-rc">Your reference: <b>' + rc + '</b>. This device keeps only the reference, the question and the day, so you can come back here and check for a reply.</p>' : '') +
+          '<p><button type="button" class="btn mf-cancel">Close</button></p></div>';
+        mine(d);
         $('.mf-cancel', slot).addEventListener('click', function () { var b = $('.act[aria-expanded="true"]', d); closeSlot(d); if (b) b.focus(); });
         $('.mf-done', slot).focus();
       })
@@ -451,8 +456,12 @@
   /* ---- Naming people in a photo: tap a face, start typing, pick from the family tree (or keep what you typed).
      Like tagging a friend, except every name stays a guess until a keeper checks it. ---- */
   function tagHtml(id, ph) {
-    return '<div class="tg"><p class="tg-how">Tap a face, then type a name. You can also add a name without tapping.</p>' +
-      '<div class="tg-pic"><img src="' + esc(ph.f) + '" alt="' + esc(ph.t) + '" /><div class="tg-dots"></div></div>' +
+    return '<div class="tg"><p class="tg-how">' + ((ph.faces || []).length ? 'Each face has a number. Tap a face or its number, then type a name.' : 'Tap a face, then type a name. You can also add a name without tapping.') + '</p>' +
+      '<div class="tg-pic"><img src="' + esc(ph.f) + '" alt="' + esc(ph.t) + '" /><div class="tg-faces" aria-hidden="true">' +
+      (ph.faces || []).map(function (fc, i) { return '<span class="tg-face" data-n="' + (i + 1) + '" style="left:' + fc.x + '%;top:' + fc.y + '%">' + (i + 1) + '</span>'; }).join('') +
+      '</div><div class="tg-dots"></div></div>' +
+      ((ph.faces || []).length ? '<fieldset class="tg-pick"><legend>Or choose a person by number</legend><div>' + ph.faces.map(function (fc, i) {
+        return '<button type="button" class="btn tg-fn" data-n="' + (i + 1) + '" aria-pressed="false"><span class="my-sr">Person </span>' + (i + 1) + (fc.w ? '<span class="my-sr">, ' + esc(fc.w) + '</span>' : '') + '</button>'; }).join('') + '</div></fieldset>' : '') +
       '<div class="tg-add"><label class="mf-l" for="' + id + '-who">Who is it?</label><div class="tg-row"><div class="tg-combo">' +
       '<input id="' + id + '-who" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="' + id + '-list" autocomplete="off" />' +
       '<ul class="tg-list" id="' + id + '-list" role="listbox" hidden></ul></div><button type="button" class="btn tg-ok">Add name</button></div>' +
@@ -469,10 +478,19 @@
       dots.innerHTML = f._tags.map(function (t, i) { return t.x == null ? '' : '<span class="tg-dot" style="left:' + t.x + '%;top:' + t.y + '%">' + (i + 1) + '</span>'; }).join('') +
         (cur ? '<span class="tg-dot new" style="left:' + cur.x + '%;top:' + cur.y + '%">' + (f._tags.length + 1) + '</span>' : '');
       names.innerHTML = f._tags.map(function (t, i) { return '<li><span class="tg-n">' + (i + 1) + '</span><span class="tg-t">' + esc(t.name) + (t.yrs ? ' <span class="tg-y">' + esc(t.yrs) + '</span>' : '') +
-        '<span class="tg-g">' + (t.unsure ? 'Your guess, not sure' : t.id ? 'Your guess' : 'Your guess, typed in') + (t.x == null && t.where ? ' \u00b7 ' + esc(t.where) : '') + '</span></span><button type="button" class="btn tg-x" data-i="' + i + '">Remove<span class="my-sr"> ' + esc(t.name) + '</span></button></li>'; }).join('');
+        '<span class="tg-g">' + (t.unsure ? 'Your guess, not sure' : t.id ? 'Your guess' : 'Your guess, typed in') + (t.n ? ' \u00b7 person ' + t.n : t.x == null && t.where ? ' \u00b7 ' + esc(t.where) : '') + '</span></span><button type="button" class="btn tg-x" data-i="' + i + '">Remove<span class="my-sr"> ' + esc(t.name) + '</span></button></li>'; }).join('');
     }
     f._drawTags = drawDots;
+    var FACES = (qdata(f.closest('details')).ev[0] || {}).faces || [];
+    function pickFace(n) {
+      var fc = FACES[n - 1]; if (!fc) return;
+      cur = { x: fc.x, y: fc.y, n: n };
+      $$('.tg-fn', tg).forEach(function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-n') === n)); });
+      spot.textContent = 'Person ' + n + ' chosen. Now type their name.'; drawDots(); inp.focus();
+    }
+    $$('.tg-fn', tg).forEach(function (b) { b.addEventListener('click', function () { pickFace(+b.getAttribute('data-n')); }); });
     pic.addEventListener('click', function (e) {
+      var fe = e.target.closest('.tg-face'); if (fe) { pickFace(+fe.getAttribute('data-n')); return; }
       var r = pic.getBoundingClientRect();
       cur = { x: Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100)), y: Math.max(0, Math.min(100, (e.clientY - r.top) / r.height * 100)) };
       spot.textContent = 'Spot ' + (f._tags.length + 1) + ' marked. Now type their name.'; drawDots(); inp.focus();
@@ -493,7 +511,8 @@
       if (unsure) t.unsure = true;
       if (!cur && wsel.value) t.where = wsel.value; wsel.value = '';
       if (!t.name) { inp.focus(); return; }
-      t.x = cur ? cur.x : null; t.y = cur ? cur.y : null; f._tags.push(t); cur = null; hit = []; act = -1;
+      t.x = cur ? cur.x : null; t.y = cur ? cur.y : null; if (cur && cur.n) t.n = cur.n; f._tags.push(t); cur = null;
+      $$('.tg-fn', tg).forEach(function (b) { b.setAttribute('aria-pressed', 'false'); }); hit = []; act = -1;
       inp.value = ''; list.hidden = true; inp.setAttribute('aria-expanded', 'false'); spot.textContent = '';
       drawDots(); saveDraft(f); live.textContent = t.name + ' added as name ' + f._tags.length + '. It stays a guess until a keeper checks it.'; inp.focus();
     }
@@ -534,6 +553,40 @@
     x.addEventListener('click', function () { f._voice = null; au.hidden = true; au.removeAttribute('src'); x.hidden = true; b.textContent = 'Record your voice instead'; st.textContent = 'Recording removed.'; b.focus(); });
   }
 
+  /* ---- Your answers: the reference the submissions script gives back (Council 13 Dec, "a truthful receipt").
+     Stored on this device (localStorage, one list per archive, apart from the drafts in sessionStorage): only the
+     reference, the question id and the day, never what was written. "Check for a reply" asks the script for that
+     reference's state and the keeper's reply, nothing else. "Forget on this device" takes it off this device. ---- */
+  var RKEY = 'ff-receipts:' + location.pathname.slice(0, location.pathname.lastIndexOf('/') + 1);
+  function receipts() { try { var a = JSON.parse(localStorage.getItem(RKEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
+  function setReceipts(a) { try { if (a.length) localStorage.setItem(RKEY, JSON.stringify(a.slice(-20))); else localStorage.removeItem(RKEY); } catch (e) {} }
+  function keepReceipt(r, q) { var a = receipts().filter(function (x) { return x.r !== r; }); a.push({ r: r, q: q, at: new Date().toISOString().slice(0, 10) }); setReceipts(a); }
+  var STATE = { waiting: 'Waiting for a keeper to look at it.', looking: 'A keeper is looking at it.', added: 'A keeper added it to the archive.',
+    done: 'A keeper has dealt with it.', closed: 'A keeper looked at it and left the archive as it is.' };
+  function dayText(iso) { var p = String(iso).split('-'); return p.length === 3 ? +p[2] + ' ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+p[1] - 1] : ''; }
+  function mine(d) {
+    if (!d) return;
+    var box = $('.mf-mine', d), list = receipts().filter(function (x) { return x.q === d.id; });
+    if (!list.length) { if (box) box.parentNode.removeChild(box); return; }
+    if (!box) { var at = $('.links', d); if (!at) return; box = document.createElement('div'); box.className = 'mf-mine'; at.parentNode.insertBefore(box, at); }
+    box.innerHTML = '<h3>Your answers</h3><ul>' + list.map(function (x) {
+      return '<li data-r="' + esc(x.r) + '"><span>Sent ' + esc(dayText(x.at)) + ' \u00b7 reference <b>' + esc(x.r) + '</b></span>' +
+        '<span class="mf-mine-b"><button type="button" class="btn mf-chk">Check for a reply</button><button type="button" class="btn mf-forget">Forget on this device</button></span>' +
+        '<p class="mf-st" role="status"></p></li>'; }).join('') + '</ul>';
+  }
+  document.addEventListener('click', function (e) {
+    var c = e.target.closest('.mf-chk'), g = e.target.closest('.mf-forget'); if (!c && !g) return;
+    var li = e.target.closest('li[data-r]'), r = li.getAttribute('data-r'), d = li.closest('details');
+    if (g) { setReceipts(receipts().filter(function (x) { return x.r !== r; })); mine(d); var s0 = $('summary', d); if (s0) s0.focus(); return; }
+    var st = $('.mf-st', li); st.textContent = 'Checking…'; c.disabled = true;
+    fetch(ENDPOINT + '?receipt=' + encodeURIComponent(r), { method: 'GET' }).then(function (x) { return x.json(); }).then(function (j) {
+      if (!j || !j.ok || j.found === undefined) throw new Error('server');
+      if (!j.found) { st.textContent = 'We can\'t find that reference yet. Please try again later.'; return; }
+      st.innerHTML = esc(STATE[j.state] || STATE.waiting) + (j.reply ? '<br><b>The keeper wrote:</b> ' + esc(j.reply) : '');
+    }).catch(function () { st.textContent = 'We couldn\'t check just now. Please try again later.'; }).then(function () { c.disabled = false; });
+  });
+  $$('details[id]').forEach(mine);
+
   /* ---- Links straight to a question or an office (old #links still work) ---- */
   function openHash() {
     var id = decodeURIComponent(location.hash.slice(1)); if (!id) return;
@@ -542,7 +595,14 @@
   }
   var from = params.get('from');
   var startId = params.get('open') || decodeURIComponent(location.hash.slice(1));
-  if (from && /^P\d{3}$/i.test(from)) {
+  if (from === 'home' || from === 'finds') {   // the photo journey: one link back to where the visitor came from
+    var d1 = startId && document.getElementById(startId), l1 = d1 && $('.links', d1), ph1 = d1 && (qdata(d1).ev[0] || {}).f;
+    if (l1) {
+      var a1 = document.createElement('a'); a1.className = 'mf-back';
+      a1.href = from === 'home' ? 'index.html' : 'discoveries.html' + (ph1 && /^(\.\/)?([\w\-]+\/)?[\w.\-]+\.(jpe?g|png|webp)$/i.test(ph1) ? '?photo=' + encodeURIComponent(ph1.replace(/^\.\//, '')) : '');
+      a1.textContent = from === 'home' ? 'Back to Home' : 'Back to the photo in Finds'; l1.insertBefore(a1, l1.firstChild);
+    }
+  } else if (from && /^P\d{3}$/i.test(from)) {
     var d0 = startId && document.getElementById(startId);
     var links = d0 && $('.links', d0);
     if (links) { var a = document.createElement('a'); a.href = 'wheel.html?person=' + from.toUpperCase(); a.textContent = 'Back to the Family Wheel'; links.insertBefore(a, links.firstChild); }
