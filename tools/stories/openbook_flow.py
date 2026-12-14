@@ -33,16 +33,29 @@ CSS = CSS_A + r"""
 .openbook .pic .spill .backthen p { margin:0 0 4px; font-size:15px; line-height:1.5; }
 .openbook .pic .spill .backthen p.src { font:400 13px/1.45 Inter,sans-serif; color:#4a4250; }
 .openbook .pic .spill p a.who { color:inherit; text-decoration:underline; text-decoration-color:var(--c, #4a4250); text-decoration-thickness:1.5px; text-underline-offset:2px; }
-.openbook .pic .spill .pfoot.k { margin-top:14px; padding-top:0; text-align:left; font:600 11px/1.4 Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#4a4250; }
-.openbook .pic .spill .pfoot.k::before { content:''; display:inline-block; width:9px; height:9px; margin-right:7px; border-radius:999px; background:var(--c); box-shadow:inset 0 0 0 1px rgba(42,26,44,.5); vertical-align:0; }
 .openbook .pic.flowed:not(.blank) .spill + button.open { margin-top:auto; padding-top:14px; }
+.openbook .pic:not(.blank) > button.open:first-of-type { margin-top:auto; }   /* a picture sits just above its caption, the same distance from the foot of the page every time */
 .openbook .pic.flowed:not(.blank) > .pfoot { margin-top:8px; }
-.openbook .pic.blank.flowed { justify-content:flex-start; align-items:stretch; padding:0; }
-.openbook .pic.blank.flowed .by { margin-top:auto; padding-top:14px; font-size:22px; text-align:center; }
-.openbook .pic.blank.flowed > p { margin-top:4px; align-self:center; text-align:center; }
-.openbook .pic.blank.flowed > .btn { align-self:center; margin-top:8px; }
+.openbook .pic.blank.flowed { align-items:stretch; }
+/* The year and branch sit in one place on every story: beside the place, under the title (Halley, 14 Dec 2026) */
+.openbook .where { flex-wrap:wrap; row-gap:2px; }
+.openbook .where > .yb { margin-left:8px; font:600 12px/1.3 Inter,sans-serif; letter-spacing:.07em; text-transform:uppercase; color:#4a4250; }
+.openbook .where > .yb:first-child { margin-left:0; }
+.openbook .where > .yb::before { content:''; display:inline-block; width:9px; height:9px; margin-right:7px; border-radius:999px; background:var(--c); box-shadow:inset 0 0 0 1px rgba(42,26,44,.5); vertical-align:0; }
+/* "No picture yet" and the share button sit the same distance from the foot of the page on every story;
+   the story's run-on text, when there is one, fills the page above them */
+@media (min-width:641px) {
+.openbook .pic.blank { display:flex; flex-direction:column; justify-content:flex-start; min-height:100%; padding:0 12px 6px; }
+.openbook .pic.blank.flowed { padding:0 0 6px; }
+.openbook .pic.blank .by { margin-top:auto; padding-top:14px; font-size:48px; text-align:center; align-self:center; }
+.openbook .pic.blank > p { margin-top:6px; align-self:center; text-align:center; }
+.openbook .pic.blank > .btn { align-self:center; margin-top:12px; }
 .openbook .pic.blank.tight .by, .openbook .pic.blank.tight > p { display:none; }
 .openbook .pic.blank.tight > .btn { margin-top:auto; }
+}
+@media (max-width:640px) { #bookstage .openbook.opened { display:block; } }   /* on a phone the pages stack, so the story never runs under the picture page */
+@media (min-width:641px) { #bookstage .openbook { width:min(1000px, max(calc(100% - 190px), min(100%, 760px))); } }   /* the Previous and Next arrows never cover the story */
+@media (min-width:641px) { #bookstage .openbook.opened > .page, #bookstage .openbook.opened > .pic { grid-row:1 / -1; } }   /* both pages run the full height of the book */
 """ + CSS_B + "\n"
 
 JS = JS_A + r"""
@@ -61,6 +74,14 @@ JS = JS_A + r"""
   function bookFlowRun(el) {
     var page = el.querySelector('.page'), pic = el.querySelector('.pic');
     if (!page || !pic) return;
+    if (el.ffPage == null) {   // the year and branch line moves up beside the place, under the title, on every story
+      var yb = page.querySelector(':scope > .pfoot.k');
+      if (yb) {
+        var where = page.querySelector(':scope > .where');
+        if (!where) { where = document.createElement('div'); where.className = 'where'; page.querySelector('h3').insertAdjacentElement('afterend', where); }
+        yb.className = 'yb'; where.appendChild(yb);
+      }
+    }
     if (el.ffPage == null) el.ffPage = page.innerHTML;
     var old = pic.querySelector('.spill'); if (old) old.remove();
     if (page.innerHTML !== el.ffPage) page.innerHTML = el.ffPage;
