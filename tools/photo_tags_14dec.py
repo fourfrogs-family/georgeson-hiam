@@ -165,7 +165,8 @@ for f, pid in good:
         refused.append('%s %s: no Wheel picture entry for this file' % (f, pid))
         continue
     # always a picture entry of their own (album_records reads people from these), marked as a tag
-    new = {k: srcim[k] for k in ('url', 'title', 'year', 'caption', 'citation', 'type', 'hh', 'hk') if k in srcim}
+    # no hh/hk: the source picture's kicker ("Birth record · 1946 · ...") would read as an event on this person's card (06 F-tg-a)
+    new = {k: srcim[k] for k in ('url', 'title', 'year', 'caption', 'citation', 'type') if k in srcim}
     new['hero'] = False
     new['tag'] = True
     a.setdefault('images', []).append(new)
