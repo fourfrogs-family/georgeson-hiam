@@ -1,5 +1,18 @@
 {
  "_about": "Source notes for the open-book Source button (story_sources.py). Stories with pictures use each picture's own source line; list a story here only to override that.",
  "default": "From the family's records and research notes.",
- "stories": {}
+ "stories": {
+  "The potato race": [
+   [
+    "The Fargo Forum, 20 May 1925, p. 10: the Ransom County rural school field day results.",
+    ""
+   ]
+  ],
+  "The balloon that came back": [
+   [
+    "Grand Forks Herald, 5 September 1952, p. 3 (Associated Press, Bismarck).",
+    ""
+   ]
+  ]
+ }
 }
