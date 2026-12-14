@@ -61,7 +61,8 @@ CSS = r'''<style id="famlines-css">
 
 JS = r'''<script id="famlines-js">
 (function () {
-  const KEY = 'ff-family-lines', HKEY = 'ff-lines-hidden';
+  // the picks belong to this archive (C7 L-fl-1, 14 Dec 2026): one origin serves every archive, so the key carries its folder
+  const KEY = 'ff-family-lines:' + location.pathname.slice(0, location.pathname.lastIndexOf('/') + 1), OLDKEY = 'ff-family-lines', HKEY = 'ff-lines-hidden';
   const Q0 = location.search;   // the address as it arrived (the page rewrites it once it starts)
   const $ = (id) => document.getElementById(id);
   const esc = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -107,7 +108,7 @@ JS = r'''<script id="famlines-js">
     if (!touched) return;
     try { localStorage.setItem(KEY, JSON.stringify({ branches: fams(), lines: picks() })); } catch (e) {}
   }
-  function saved() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
+  function saved() { try { return JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(OLDKEY) || 'null'); } catch (e) { return null; } }
   function hidden() { try { return localStorage.getItem(HKEY) === '1'; } catch (e) { return false; } }
   function summary(p) {
     if (!p.length) return 'All';
