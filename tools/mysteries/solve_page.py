@@ -23,7 +23,7 @@ Rules kept here, not in the data:
 """
 import sys, os, re, json, html
 
-TAG = '20261214m3'
+TAG = '20261214m5'
 
 
 def e(t):
@@ -328,10 +328,19 @@ def build(repo):
     <h1>Family Mysteries</h1>
     <div class="bar fl-bar" id="my-bar"></div>
     %s
+    <div class="my-view" role="group" aria-label="How to look through the questions"><button type="button" data-view="cards" aria-pressed="true">One at a time</button><button type="button" data-view="list" aria-pressed="false">List</button></div>
   </div>
 
+  <div class="my-find" role="search"><label for="my-q">Search</label><input type="search" id="my-q" placeholder="A name, a place or a word" autocomplete="off" enterkeyhint="search" /><p class="my-person" id="my-person" hidden>Questions about <b></b> <button type="button" class="btn" id="my-person-x">Show all questions</button></p></div>
+  <p class="dk-count" id="dk-count" hidden><span class="dk-n" aria-live="polite"></span><span class="dk-tip">Swipe left to skip, right if you can help.</span></p>
   <ul class="my-list" id="my-list">%s
   </ul>
+  <div class="dk-end" id="dk-end" hidden tabindex="-1"><p>That's every question here. Thank you for looking.</p><div class="dk-row"><button type="button" class="btn" data-dk="again">Start again</button><button type="button" class="btn" data-dk="list">See them all as a list</button></div></div>
+  <div class="dk-acts" id="dk-acts" hidden role="group" aria-label="Questions, one at a time">
+    <button type="button" class="dk-b dk-prev" data-dk="prev"><span aria-hidden="true">&lsaquo;</span><span class="dk-w"> Back</span></button>
+    <button type="button" class="dk-b dk-skip" data-dk="skip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg> Skip</button>
+    <button type="button" class="dk-b dk-help" data-dk="help"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg> I can help</button>
+  </div>
   <p class="my-none" id="my-none" hidden>No open questions in this branch.</p>%s
   <p class="my-foot">%s</p>
 </main>

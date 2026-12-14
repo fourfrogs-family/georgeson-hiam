@@ -318,3 +318,55 @@ details.clue[open] { padding-bottom: 12px; }
 .mf-mine .btn { min-height: 44px; }
 .mf-st:empty { display: none; }
 .mf-st { margin: 0; }
+
+/* ---- One at a time (14 Dec 2026). The card stays where it is; Back / Skip / I can help sit in one fixed bar at the
+   bottom of the screen, 48 px buttons, so a thumb always finds them in the same place. ---- */
+.my-view { display: inline-flex; flex: none; border: 1px solid var(--ink); border-radius: 999px; overflow: hidden; }
+.my-view button { min-height: 44px; padding: 0 14px; border: 0; background: #fff; color: var(--ink); font: 600 15px Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+.my-view button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.my-view button:focus-visible { outline: 3px solid var(--ink); outline-offset: -3px; }
+@media (max-width: 760px) { .my-view { order: 4; } }
+.dk-count { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin: 10px 0 0; font: 600 15px Inter, system-ui, sans-serif; }
+.dk-count[hidden] { display: none; }
+.dk-tip { font-weight: 400; color: var(--muted); }
+@media (hover: hover) and (pointer: fine) { .dk-tip { display: none; } }
+body.my-cards #my-list > li.dk-off { display: none; }
+body.my-cards #my-list > li.dk-on { touch-action: pan-y; position: relative; user-select: none; -webkit-user-select: none; }
+body.my-cards #my-list > li.dk-on details.my[open] { user-select: text; -webkit-user-select: text; }
+body.my-cards #my-list > li.dk-on > details.my:not([open]) { box-shadow: 0 6px 20px rgba(40, 30, 50, .14); }
+body.my-cards .my-list:has(details.my[open]) details.my:not([open]) { opacity: 1; }
+#my-list > li.dk-fly { transition: transform .22s ease-in; }
+#my-list > li[data-dk-lean]::after { position: absolute; top: 12px; padding: 4px 12px; border: 3px solid; border-radius: 8px; font: 800 17px Inter, system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; background: #fff; pointer-events: none; }
+#my-list > li[data-dk-lean="skip"]::after { content: 'Skip'; right: 14px; color: #6B5E55; }
+#my-list > li[data-dk-lean="help"]::after { content: 'I can help'; left: 14px; color: #2E6B3A; }
+.dk-acts { position: sticky; bottom: var(--dk-bottom, 0px); z-index: 30; display: grid; grid-template-columns: minmax(48px, auto) minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px; margin: 10px 0 0; padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); background: #F8F5EE; border-top: 1px solid rgba(0, 0, 0, .08); }
+.dk-acts[hidden] { display: none; }
+.dk-b { min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 0 12px; border: 1px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); font: 600 16px Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+.dk-b svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.dk-help { background: var(--ink); color: #fff; }
+.dk-b:disabled { opacity: .4; cursor: default; }
+.dk-b:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+@media (min-width: 761px) { .dk-acts { grid-template-columns: repeat(3, minmax(9rem, max-content)); justify-content: center; } }
+.dk-end { margin: 12px 0 0; padding: 18px; border: 1px dashed rgba(0, 0, 0, .25); border-radius: 12px; font-size: 17px; }
+.dk-end[hidden] { display: none; }
+.dk-end p { margin: 0 0 10px; }
+.dk-row { display: flex; flex-wrap: wrap; gap: 8px; }
+@media (prefers-reduced-motion: reduce) { #my-list > li.dk-fly { transition: none; } }
+body.my-cards #my-list > li.dk-on > details.my:not([open]) > summary { min-height: 9.5rem; padding-top: 18px; padding-bottom: 18px; }
+/* A photo question shows its photo across the top of the card. */
+body.my-cards #my-list > li.dk-on > details.my:not([open]) > summary.has-thumb { grid-template-columns: minmax(0, 1fr) auto; }
+body.my-cards #my-list > li.dk-on > details.my:not([open]) > summary.has-thumb .q-thumb { grid-column: 1 / -1; grid-row: 1; width: 100%; height: clamp(160px, 34vh, 260px); }
+body.my-cards #my-list > li.dk-on > details.my:not([open]) > summary.has-thumb .q { grid-column: 1; grid-row: 2; }
+body.my-cards #my-list > li.dk-on > details.my:not([open]) > summary.has-thumb .meta { grid-column: 1; grid-row: 3; }
+body.my-cards #my-list > li.dk-on > details.my:not([open]) > summary.has-thumb .tog { grid-column: 2; grid-row: 2 / span 2; }
+@media (max-width: 420px) { .dk-prev .dk-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .dk-b { padding: 0 10px; } }
+
+/* ---- Search (14 Dec 2026): one row under the page title, same place on every screen. ---- */
+.my-find { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0 0; }
+.my-find label { font: 600 15px Inter, system-ui, sans-serif; }
+.my-find input[type="search"] { flex: 1 1 14rem; max-width: 28rem; min-height: 44px; padding: 0 12px; border: 1px solid var(--ink); border-radius: 10px; background: #fff; color: var(--ink); font: 400 16px Inter, system-ui, sans-serif; }
+.my-find input[type="search"]:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.my-person { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; flex-basis: 100%; margin: 0; font-size: 16px; }
+.my-person[hidden] { display: none; }
+.my-person .btn { min-height: 44px; }
+.my-person-back { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }

@@ -2487,9 +2487,9 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
           ${p.uncertainty && p.proofNote ? `
             <div class="p-3 rounded-md bg-parchment border border-hairline text-xs text-muted leading-relaxed">
               <span class="font-semibold text-ink">Research Note (${escapeHtml(p.uncertainty)}):</span> ${ffNoteHtml(window.FFPlace ? FFPlace.prose(p.proofNote) : p.proofNote)}
-              ${({P139:'fredrikson-parents',P048:'jung-parents',P023:'wunder-father'})[p.pid] ? `<a class="ff-myst-link" href="mysteries.html?from=${p.pid}#${({P139:'fredrikson-parents',P048:'jung-parents',P023:'wunder-father'})[p.pid]}" style="display:inline-flex;align-items:center;min-height:44px;font:600 15px Inter,system-ui,sans-serif;color:#2a1a2c;text-decoration:underline;text-underline-offset:.3em">Investigate in Family Mysteries</a>` : ''}
             </div>
           ` : ''}
+          <!-- FF-MYST-SOLVE -->${({P013:1,P015:1,P023:2,P025:1,P026:1,P027:1,P034:1,P035:1,P036:1,P037:1,P048:2,P100:1,P101:1,P139:1,P141:1,P900:1,P901:1})[p.pid] ? `<a class="ff-myst-link" href="mysteries.html?person=${p.pid}&amp;from=${p.pid}" style="display:inline-flex;align-items:center;gap:6px;min-height:44px;font:600 15px Inter,system-ui,sans-serif;color:#2a1a2c;text-decoration:underline;text-underline-offset:.3em"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>${({P013:1,P015:1,P023:2,P025:1,P026:1,P027:1,P034:1,P035:1,P036:1,P037:1,P048:2,P100:1,P101:1,P139:1,P141:1,P900:1,P901:1})[p.pid] > 1 ? `Solve ${({P013:1,P015:1,P023:2,P025:1,P026:1,P027:1,P034:1,P035:1,P036:1,P037:1,P048:2,P100:1,P101:1,P139:1,P141:1,P900:1,P901:1})[p.pid]} mysteries` : `Solve a mystery`}</a>` : ''}
 
           <!-- Archival GitHub Images -->
           ${imagesHtml}
