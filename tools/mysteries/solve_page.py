@@ -23,7 +23,7 @@ Rules kept here, not in the data:
 """
 import sys, os, re, json, html
 
-TAG = '20261214m2'
+TAG = '20261214m3'
 
 
 def e(t):
@@ -119,10 +119,11 @@ def ask_html(a, demo, qnames):
     else:
         src = '<p class="src-note">From %s, checked %s. Costs can change, so the office\'s own page has the final say.</p>' % (
             ' and '.join('<a href="%s" target="_blank" rel="noopener">%s</a>' % (e(s['url']), e(s['t'])) for s in a['sources']), e(a['checked']))
-    forq = ', '.join(qnames)
-    return ('<li><details class="ask" id="%s"><summary><h3 class="who">%s</h3><span class="meta slots"><span class="s1"><b>%s</b></span><span class="s2">%s</span>%s</span>'
+    forq = ', '.join(n for _, n in qnames)
+    qattr = ' data-q="%s" data-for="%s"' % (e(' '.join(i for i, _ in qnames)), e(json.dumps(qnames, ensure_ascii=False)))
+    return ('<li%s><details class="ask" id="%s"><summary><h3 class="who">%s</h3><span class="meta slots"><span class="s1"><b>%s</b></span><span class="s2">%s</span>%s</span>'
             '<span class="tog"><span class="o">How to request</span><span class="c">Hide steps</span></span></summary><div class="ask-body">%s<ol class="steps">%s</ol>%s</div></details></li>'
-            % (aid, e(a['who']), e(a['costShort']), KIND[k], '<span class="s3">For: %s</span>' % e(forq) if forq else '', facts, ''.join(steps), src))
+            % (qattr, aid, e(a['who']), e(a['costShort']), KIND[k], '<span class="s3">For: %s</span>' % e(forq) if forq else '', facts, ''.join(steps), src))
 
 
 def answers_html(q):
@@ -293,7 +294,7 @@ def build(repo):
     qnames = {}
     for q in data['questions']:
         for i in q.get('asks', []):
-            qnames.setdefault(i, []).append(q['short'])
+            qnames.setdefault(i, []).append((q['id'], q['short']))
     qs = ''.join(question_html(q, BR, asks, demo) for q in data['questions'])
     askpart = ''
     if asks:
@@ -303,6 +304,7 @@ def build(repo):
     <p>%s</p>%s
     <ul class="ask-list">%s
     </ul>
+    <p class="ask-none" hidden>None of the questions shown need a record from an office.</p>
     <p class="my-sr" id="ask-live" aria-live="polite"></p>
   </section>''' % (e(data['askIntro']), ME if '[Your' in json.dumps(data['asks']) else '', ''.join('\n' + ask_html(a, demo, qnames.get(a['id'], [])) for a in data['asks'])))
     jump = '<a class="my-jump" href="#ask">Who to ask for records</a>' if asks else ''

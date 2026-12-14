@@ -84,6 +84,11 @@ if os.path.exists(os.path.join(ROOT, '_config.yml')):
         if m:
             HIDDEN.add(m.group(1).strip().strip('"\''))
 
+# pictures held back until they are cleared (per archive, tools/album_records_hold.json: {"hold": {"img-...jpg": "why"}})
+HP = os.path.join(ROOT, 'tools', 'album_records_hold.json')
+HOLD = json.load(open(HP, encoding='utf-8')).get('hold', {}) if os.path.exists(HP) else {}
+HIDDEN |= set(HOLD)
+
 # names of people who may be living (the 110-year rule of tools/build_discoveries.py): on the Wheel but not shown,
 # and relatives listed on cards with no death year and a birth year after OPEN_YEAR or none at all
 OPEN_YEAR = 1915
