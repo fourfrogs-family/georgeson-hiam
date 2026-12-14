@@ -297,10 +297,11 @@ if d2 != d:
 # fold; slim thread's numbers: padding 18, picture at most 90 px, title 22 px, a short line, two rows at 1280x720) ----------
 FC_START, FC_END = '<style id="finds-cards-14dec">', '</style><!-- /finds-cards-14dec -->'
 FC = (FC_START + '.cards{gap:16px!important}.card{padding:18px!important}.card svg{height:80px!important;margin-bottom:10px!important}'
-      '.card .eyebrow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
       '.card h2{margin:4px 0 6px!important;font-size:22px!important}'
-      '.card p{margin:0 0 10px!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}'
-      '@media (min-width:1100px){.cards{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))!important}}'
+      '.card p{flex:0 0 auto!important;margin:0 0 10px!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}'
+      '.card .go{margin-top:auto}'
+      # computers: the five cards in one row, a little wider than the text column so no word is cut
+      '@media (min-width:1200px){.cards{grid-template-columns:repeat(5,1fr)!important;width:min(1232px,calc(100vw - 48px));position:relative;left:50%;transform:translateX(-50%)}}'
       # fixed rule: Family lines first in the bar, the same spot as on Map of moves, Timeline and Places
       'html body #disc-sub > #ff-lines{order:-1!important;margin-left:0!important}' + FC_END)
 d = rd(D)
@@ -320,11 +321,12 @@ MY_CARD = ('<a class="card" href="mysteries.html" data-finds="mysteries">\n'
            '      <span class="eyebrow">Open questions</span>\n'
            '      <h2>Family Mysteries</h2>\n'
            '      <p>Questions the family is still working on, with what the records say and what they only suggest.</p>\n'
-           '      <span class="go">Open the Family Mysteries &rarr;</span>\n'
+           '      <span class="go">Open the Mysteries &rarr;</span>\n'
            '    </a>')
 if os.path.exists(os.path.join(ROOT, 'mysteries.html')):
     d = rd(D)
     d2 = d.replace('aria-label="Discoveries pages"', 'aria-label="Finds pages"')
+    d2 = re.sub(r'<a class="card" href="mysteries\.html" data-finds="mysteries">.*?</a>', lambda _: MY_CARD, d2, count=1, flags=re.S)
     if 'data-finds="mysteries"' not in d2:
         d2 = one(d2, '<a class="card" href="storymap.html#journeys">', MY_CARD + '\n    <a class="card" href="storymap.html#journeys">', 'Big journeys card')
     if d2 != d:
