@@ -29,12 +29,13 @@ TEXT_EXT = ('.html', '.js', '.json', '.py', '.md', '.csv', '.txt')
 
 CSS_ANCHOR = '/*STORY-PEOPLE-CSS-END*/\n'
 CSS = '''/*STORY-SOURCE-CSS: the "Source" button on an open book (tools/stories/story_sources.py) */
-.openbook .page > .where { position:relative; }
-.openbook .where > .ss-btn { order:9; margin-left:auto; position:relative; flex:none; min-height:28px; padding:3px 12px; border:1px solid #8a7f8c; border-radius:999px; background:transparent; color:#4a4250; font:600 12px/1.2 Inter,sans-serif; letter-spacing:.04em; cursor:pointer; }
+.openbook .page { position:relative; }
+.openbook .page > h3 { padding-right:84px; }   /* the button sits at the title's right, so it never takes a row of its own (06 L-ss-c) */
+.openbook .where > .ss-btn { position:absolute; top:4px; right:0; margin:0; min-height:28px; padding:3px 12px; border:1px solid #8a7f8c; border-radius:999px; background:transparent; color:#4a4250; font:600 12px/1.2 Inter,sans-serif; letter-spacing:.04em; cursor:pointer; }
 .openbook .where > .ss-btn::after { content:''; position:absolute; inset:-8px -4px; }
 .openbook .where > .ss-btn:hover, .openbook .where > .ss-btn[aria-expanded="true"] { background:#f1ebdf; border-color:#4a4250; }
 .openbook .where > .ss-btn:focus-visible { outline:3px solid #2a1a2c; outline-offset:2px; }
-.openbook .where > .ss-pop { position:absolute; top:calc(100% + 8px); right:0; z-index:6; width:min(360px, 100%); padding:12px 14px; background:#FFFDF8; border:1px solid #cfc3ae; border-radius:8px; box-shadow:0 12px 28px -12px rgba(42,26,44,.45); color:#2a1a2c; font:400 14px/1.45 Inter,sans-serif; text-transform:none; letter-spacing:0; }
+.openbook .where > .ss-pop { position:absolute; top:42px; right:0; z-index:6; width:min(360px, 100%); padding:12px 14px; background:#FFFDF8; border:1px solid #cfc3ae; border-radius:8px; box-shadow:0 12px 28px -12px rgba(42,26,44,.45); color:#2a1a2c; font:400 14px/1.45 Inter,sans-serif; text-transform:none; letter-spacing:0; }
 .openbook .where > .ss-pop[hidden] { display:none; }
 .openbook .where > .ss-pop h4 { margin:0 0 6px; font:600 12px/1.3 Inter,sans-serif; letter-spacing:.07em; text-transform:uppercase; color:#4a4250; }
 .openbook .where > .ss-pop p { margin:0 0 6px; }
@@ -70,10 +71,17 @@ JS_TMPL = '''  /*STORY-SOURCE-JS: a plain "Source" button on every open book (to
   }
   document.addEventListener('click', function (e) {
     if (e.target.closest('.ss-btn')) { var p = document.getElementById('ss-pop'); ssShow(!!(p && p.hidden)); return; }
+    var see = e.target.closest('.ss-see');
+    if (see && shelf.open >= 0) {   // the note closes as the record opens; closing the viewer comes back to Source (06 F-ss-a)
+      e.stopImmediatePropagation(); ssShow(false);
+      var st = shelf.list[shelf.open]; openViewer(st.f, +see.getAttribute('data-view-pic'), col(st.b), document.querySelector('#bookstage .ss-btn'));
+      return;
+    }
     if (!e.target.closest('.ss-pop')) ssShow(false);
   });
   window.addEventListener('keydown', function (e) {   // Escape closes the note first, then (next press) the book
-    var p = document.getElementById('ss-pop');
+    var p = document.getElementById('ss-pop'), v = document.getElementById('viewer');
+    if (v && !v.hidden) return;   // the viewer is on top: its own Escape comes first
     if (e.key === 'Escape' && p && !p.hidden) { e.stopPropagation(); e.preventDefault(); ssShow(false); var b = document.querySelector('#bookstage .ss-btn'); if (b) b.focus(); }
   }, true);
   /*STORY-SOURCE-JS-END*/
@@ -112,6 +120,19 @@ def patch_page(s, c):
     if NEW_WHERE not in s:
         assert s.count(OLD_WHERE) == 1, 'open-book place line not found once'
         s = s.replace(OLD_WHERE, NEW_WHERE)
+    return patch_rerender(s)
+
+
+RS_A = "    shelf.list = (window.DISCOVERY_STORIES || []).filter(function (x) { return has(x.b); });\n"
+RS_A2 = "    var wasOpen = shelf.open >= 0 && document.querySelector('#bookstage .openbook') ? shelf.list[shelf.open] : null;   // a re-render keeps the open book (06 F-ss-b: ?book= links)\n"
+RS_B = "    order.forEach(function (k) { groups[k].forEach(function (x, n) { shelf.list.push(x); shelf.label.push(n ? '' : k); }); });\n"
+RS_B2 = "    if (wasOpen) { shelf.open = shelf.list.indexOf(wasOpen); if (shelf.open < 0) closeBook(false); }\n"
+
+
+def patch_rerender(s):
+    if RS_A2 not in s:
+        assert s.count(RS_A) == 1 and s.count(RS_B) == 1, 'renderStories lines not found once'
+        s = s.replace(RS_A, RS_A2 + RS_A).replace(RS_B, RS_B + RS_B2)
     return s
 
 
