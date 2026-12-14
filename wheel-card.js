@@ -471,6 +471,8 @@
     setTimeout(tidyControls, 600);
     // a card already open when this loads (a ?person= link) is redrawn in the new layout
     if (state.selectedAhn && !panel.classList.contains('dossier-closed')) renderDossier(state.selectedAhn);
+    // A link that names a person (?person=, Back to the Family Wheel) opens their card on phones too, as the sheet
+    if (state.selectedAhn && !panel.classList.contains('dossier-closed') && window.innerWidth < 640 && /[?&](person|p|pid)=/.test(location.search)) panel.classList.remove('translate-x-full');
     restoreReturn();
   }
   if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
