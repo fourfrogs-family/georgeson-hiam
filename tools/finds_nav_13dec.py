@@ -62,14 +62,15 @@ for f in pages:
     t = NAV_RE.sub(r'\1Finds\2', t)
     is_journey = f != 'discoveries.html' and (re.search(r'href="discoveries\.html\?view=migrations" class="site-tab is-current"', t)
                                               or 'class="jback" href="discoveries.html?view=migrations"' in t
-                                              or 'class="jback" href="storymap.html#journeys"' in t)
+                                              or 'class="jback" href="storymap.html#journeys"' in t
+                                              or ('class="jback" href="discoveries.html"' in t and 'href="storymap.html" class="site-tab is-current"' in t))
     if is_journey:
         journey_pages.append(f)
         t = SUB_RE.sub('', t, count=1)
         t = re.sub(r'<a href="discoveries\.html" class="site-tab is-current"(?: aria-current="page")?>Finds</a>', '<a href="discoveries.html" class="site-tab">Finds</a>', t)
         t = re.sub(r'<a href="storymap\.html" class="site-tab">(<span class="ff-lg">Map of moves</span>)',
                    r'<a href="storymap.html" class="site-tab is-current" aria-current="page">\1', t, count=1)
-        t = re.sub(r'(<a class="jback" href=")discoveries\.html\?view=migrations(">)', r'\1storymap.html#journeys\2', t)
+        t = re.sub(r'(<a class="jback" href=")discoveries\.html(?:\?view=migrations)?(">)', r'\1storymap.html#journeys\2', t)
         t = t.replace('<a class="jback" href="storymap.html#journeys">&lsaquo; Back</a>', '<a class="jback" href="storymap.html#journeys">&lsaquo; Map of moves</a>')
     if f != 'discoveries.html':
         t = t.replace('discoveries.html?view=migrations', 'storymap.html#journeys')
