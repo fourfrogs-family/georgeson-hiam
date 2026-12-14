@@ -22,9 +22,31 @@
     return FFLines.keep(ids, li.dataset.b);
   }
   if (window.FFLines) FFLines.branches().forEach(function (k) { if (BR[k]) sel.add(k); });
+  /* Search (14 Dec): every word typed must appear in the question, its records, captions, places or the names of the
+     people linked from it. Accents and capitals don't matter. ?q= keeps the search, ?person=P123 shows only the questions
+     that link to that person (the Wheel card's "Solve a mystery"). All on this page; nothing is sent. */
+  function norm(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+  var PEOPLE = {}; (CFG.P || []).forEach(function (x) { PEOPLE[x[0]] = x[1]; });
+  function liText(li) {
+    if (li._txt == null) {
+      var out = [], w = document.createTreeWalker(li, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { var p = n.parentNode; return p && /^(SCRIPT|TEMPLATE|STYLE)$/.test(p.nodeName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } });
+      while (w.nextNode()) out.push(w.currentNode.nodeValue);
+      var d = $('details', li); try { (JSON.parse($('.my-data', d).textContent).ev || []).forEach(function (x) { out.push(x.t || '', x.c || '', x.kd || '', (x.pp || []).map(function (q) { return q[0]; }).join(' ')); }); } catch (e) {}
+      liPids(li).forEach(function (pid) { if (PEOPLE[pid]) out.push(PEOPLE[pid]); });
+      li._txt = norm(out.join(' ').replace(/\s+/g, ' '));
+    }
+    return li._txt;
+  }
+  function liPids(li) { return $$('a[href*="person="]', li).map(function (a) { return ((/person=(P\d+)/i.exec(a.getAttribute('href')) || [])[1] || '').toUpperCase(); }).filter(Boolean); }
+  var findQ = '', findP = '';
+  function found(li) {
+    if (findP && liPids(li).indexOf(findP) < 0) return false;
+    if (!findQ) return true;
+    var t = liText(li); return norm(findQ).split(/\s+/).filter(Boolean).every(function (w) { return t.indexOf(w) >= 0; });
+  }
   function filter() {
-    var shown = 0;
-    $$('#my-list > li').forEach(function (li) { var on = (!sel.size || sel.has(li.dataset.b)) && onLines(li); li.hidden = !on; if (on) shown++; });
+    var shown = 0, finding = !!(findQ || findP);
+    $$('#my-list > li').forEach(function (li) { var on = finding ? found(li) : (!sel.size || sel.has(li.dataset.b)) && onLines(li); li.hidden = !on; if (on) shown++; });
     /* Who to ask for records follows the same filter: an office shows only while a question it serves is shown,
        and its "For:" names only those questions. */
     var open = {}; $$('#my-list > li').forEach(function (li) { var d = $('details', li); if (d && !li.hidden) open[d.id] = 1; });
@@ -36,9 +58,12 @@
       var s3 = $('.s3', li); if (s3 && vis.length) s3.textContent = 'For: ' + vis.map(function (x) { return x[1]; }).join(', ');
     });
     var an = $('.ask-none'); if (an) an.hidden = asksShown > 0 || !$$('.ask-list > li[data-q]').length;
+    if (typeof deckSync === 'function') setTimeout(deckSync, 0);
     var none = $('#my-none'); if (!none) return; none.hidden = shown > 0;
     if (!none.dataset.t) none.dataset.t = none.textContent;
-    none.textContent = window.FFLines && FFLines.active().length ? 'No open questions about the family lines picked.' : none.dataset.t;
+    none.textContent = findP ? 'No open questions about ' + (PEOPLE[findP] || 'this person') + '.' : findQ ? 'No questions match \u201c' + findQ + '\u201d. Try a first name, a surname or a town.'
+      : window.FFLines && FFLines.active().length ? 'No open questions about the family lines picked.' : none.dataset.t;
+    var qn = $('#my-q-n'); if (qn) qn.textContent = finding ? (shown === 1 ? '1 question found.' : shown + ' questions found.') : '';
   }
   function pills() {
     var box = $('#pills'); if (!box) return;
@@ -143,6 +168,8 @@
     try {
       var u = new URL(location.href), sp = u.searchParams;
       if (openId) sp.set('open', openId); else sp.delete('open');
+      if (findQ) sp.set('q', findQ); else sp.delete('q');
+      if (findP) sp.set('person', findP); else sp.delete('person');
       if (sel.size) sp.set('branch', Array.from(sel).join(',')); else sp.delete('branch');
       u.hash = '';
       history.replaceState(history.state, '', u.pathname + (sp.toString() ? '?' + sp.toString() : ''));
@@ -178,7 +205,7 @@
   });
   function openQuestion(id, focus) {
     var d = document.getElementById(id); if (!d || !d.classList.contains('my')) return false;
-    var li = d.parentElement; if (li.hidden) { sel = new Set(); pills(); filter(); }
+    var li = d.parentElement; if (li.hidden) { sel = new Set(); if (window.FFLines) FFLines.sync([]); pills(); filter(); }
     quiet = true; d.open = true; quiet = false;
     $$('details.my[open]').forEach(function (o) { if (o !== d) o.open = false; });
     saveState(id);
@@ -287,6 +314,7 @@
     if (ready !== null) return; ready = false;
     try { fetch(ENDPOINT, { method: 'GET' }).then(function (r) { return r.json(); }).then(function (j) {
       ready = !!(j && j.ok && +j.version >= 6); canVoice = !!(j && j.ok && +j.version >= 7);
+      if (j && j.ok && +j.version >= 9 && !CFG.demo && !rqReady) { rqReady = true; rqLoad(); }
       $$('.mf').forEach(syncMode);
     }).catch(function () { ready = false; $$('.mf').forEach(syncMode); }); } catch (e) { ready = false; }
   }
@@ -607,6 +635,192 @@
     var links = d0 && $('.links', d0);
     if (links) { var a = document.createElement('a'); a.href = 'wheel.html?person=' + from.toUpperCase(); a.textContent = 'Back to the Family Wheel'; links.insertBefore(a, links.firstChild); }
   }
+
+  /* ---- One at a time (14 Dec, Halley: "swipe, like Tinder"). One question card at a time: swipe left or press Skip
+     to go on, swipe right or press "I can help" to open it with the answer form. Every swipe has a button that does the
+     same (no-drag rule), the arrow keys work on the card, and "List" shows them all. Less motion: no fling, no tilt. ---- */
+  var deckOn = false, deck = [], dpos = 0, dkActs = $('#dk-acts'), dkCount = $('#dk-count'), dkEnd = $('#dk-end'), listEl = $('#my-list');
+  function deckIds() { return $$('#my-list > li').filter(function (li) { return !li.hidden; }); }
+  function deckShow(focus) {
+    if (!deckOn) return;
+    deck = deckIds();
+    var end = dpos >= deck.length;
+    $$('#my-list > li').forEach(function (li) { li.classList.toggle('dk-off', end || deck[dpos] !== li); li.classList.remove('dk-on'); li.style.transform = ''; li.removeAttribute('data-dk-lean'); });
+    dkEnd.hidden = !end || !deck.length; dkCount.hidden = end || !deck.length; dkActs.hidden = end || !deck.length;
+    if (end) { if (focus && deck.length) dkEnd.focus(); return; }
+    var li = deck[dpos]; li.classList.add('dk-on');
+    dkActs.classList.toggle('dk-stick', !!$('details.my[open]', li));
+    $('.dk-n', dkCount).textContent = 'Question ' + (dpos + 1) + ' of ' + deck.length;
+    $('.dk-prev', dkActs).disabled = dpos === 0;
+    if (focus) { var sm = $('summary', li); if (sm) sm.focus({ preventScroll: true }); }
+  }
+  function deckSync() {
+    if (!deckOn) return;
+    var o = $('details.my[open]'), cur = o ? o.parentElement : deck[dpos], ids = deckIds(), i = cur ? ids.indexOf(cur) : -1;
+    deck = ids; dpos = i >= 0 ? i : Math.min(dpos, ids.length); deckShow(false);
+  }
+  // The site's phone tab bar is fixed to the bottom of the screen: the buttons sit just above it.
+  function dkBottom() { var t = $('.ffs-tabs'), h = 0; if (t) { var cs = getComputedStyle(t); if (cs.position === 'fixed' && cs.display !== 'none' && t.offsetHeight) h = Math.max(0, innerHeight - t.getBoundingClientRect().top); } document.documentElement.style.setProperty('--dk-bottom', h + 'px'); }
+  window.addEventListener('resize', dkBottom); window.addEventListener('load', dkBottom);
+  function setView(v, keep) {
+    deckOn = v === 'cards';
+    dkBottom();
+    document.body.classList.toggle('my-cards', deckOn);
+    $$('.my-view button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-view') === v)); });
+    if (!deckOn) { $$('#my-list > li').forEach(function (li) { li.classList.remove('dk-off', 'dk-on'); li.style.transform = ''; }); dkActs.hidden = dkCount.hidden = dkEnd.hidden = true; }
+    else { var o = $('details.my[open]'); deck = deckIds(); dpos = o ? Math.max(0, deck.indexOf(o.parentElement)) : (keep ? dpos : 0); deckShow(false); }
+    try { var u = new URL(location.href); if (deckOn) u.searchParams.delete('view'); else u.searchParams.set('view', 'list'); history.replaceState(history.state, '', u.pathname + (u.searchParams.toString() ? '?' + u.searchParams.toString() : '') + u.hash); } catch (e) {}
+  }
+  function deckGo(by, how) {
+    if (!deck.length) return;
+    var li = deck[dpos], d = li && $('details', li);
+    var next = function () { if (d && d.open) { quiet = true; d.open = false; quiet = false; saveState(''); } dpos = Math.max(0, Math.min(deck.length, dpos + by)); deckShow(true); bringIntoView($('#main') || listEl, true); };
+    if (!li || reduce() || !how) { next(); return; }
+    li.classList.add('dk-fly'); li.style.transform = 'translateX(' + (how === 'left' ? '-' : '') + '115%) rotate(' + (how === 'left' ? '-' : '') + '8deg)';
+    setTimeout(function () { li.classList.remove('dk-fly'); next(); }, 220);
+  }
+  function deckHelp(how) {
+    var li = deck[dpos]; if (!li) return; var d = $('details', li);
+    var go = function () {
+      li.style.transform = ''; li.removeAttribute('data-dk-lean');
+      openQuestion(d.id, false);
+      var b = $('.my-acts .act[data-act="share"]', d);
+      if (b && $('.my-slot', d).getAttribute('data-on') !== 'share') openSlot(d, b);
+    };
+    if (reduce() || !how) { go(); return; }
+    li.classList.add('dk-fly'); li.style.transform = 'translateX(18%) rotate(3deg)';
+    setTimeout(function () { li.classList.remove('dk-fly'); go(); }, 160);
+  }
+  document.addEventListener('click', function (e) {
+    var v = e.target.closest && e.target.closest('.my-view button'); if (v) { setView(v.getAttribute('data-view'), true); return; }
+    var b = e.target.closest && e.target.closest('[data-dk]'); if (!b) return;
+    var k = b.getAttribute('data-dk');
+    if (k === 'skip') deckGo(1, 'left'); else if (k === 'prev') deckGo(-1); else if (k === 'help') deckHelp('right');
+    else if (k === 'again') { dpos = 0; deckShow(true); } else if (k === 'list') { setView('list'); var f = $('#my-list > li:not([hidden]) summary'); if (f) f.focus(); }
+  });
+  // Arrow keys on a closed card do what the swipe does.
+  document.addEventListener('keydown', function (e) {
+    if (!deckOn || !vEl.hidden || e.altKey || e.ctrlKey || e.metaKey) return;
+    var sm = e.target.closest && e.target.closest('#my-list > li.dk-on > details:not([open]) > summary'); if (!sm) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); deckGo(1, 'left'); } else if (e.key === 'ArrowRight') { e.preventDefault(); deckHelp('right'); }
+  });
+  // The swipe itself: only on a closed card, only when the move is clearly sideways, so scrolling still works.
+  var sw = null, eatClick = false;
+  listEl.addEventListener('pointerdown', function (e) {
+    if (!deckOn || e.button) return; var li = e.target.closest('#my-list > li.dk-on'); if (!li) return;
+    var d = $('details', li); if (d.open) return;
+    sw = { x: e.clientX, y: e.clientY, li: li, id: e.pointerId, drag: false, dx: 0 };
+  });
+  listEl.addEventListener('pointermove', function (e) {
+    if (!sw || e.pointerId !== sw.id) return;
+    var dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+    if (!sw.drag) { if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; } if (Math.abs(dx) < 12) return; sw.drag = true; try { sw.li.setPointerCapture(e.pointerId); } catch (er) {} }
+    sw.dx = dx;
+    if (!reduce()) sw.li.style.transform = 'translateX(' + dx + 'px) rotate(' + (dx / 24) + 'deg)';
+    sw.li.setAttribute('data-dk-lean', dx < -70 ? 'skip' : dx > 70 ? 'help' : '');
+  });
+  function swEnd(e) {
+    if (!sw || (e && e.pointerId !== sw.id)) return; var s = sw; sw = null;
+    if (!s.drag) return;
+    eatClick = true; setTimeout(function () { eatClick = false; }, 350);
+    var w = Math.min(110, s.li.offsetWidth * 0.28);
+    if (s.dx < -w) deckGo(1, 'left'); else if (s.dx > w) deckHelp('right');
+    else { s.li.style.transform = ''; s.li.removeAttribute('data-dk-lean'); }
+  }
+  listEl.addEventListener('pointerup', swEnd); listEl.addEventListener('pointercancel', function (e) { if (sw && sw.drag) { sw.li.style.transform = ''; sw.li.removeAttribute('data-dk-lean'); } sw = null; });
+  listEl.addEventListener('click', function (e) { if (eatClick) { e.preventDefault(); e.stopPropagation(); eatClick = false; } }, true);
+  // A card that is opened by hand stays the current card; filters keep the place where they can.
+  $$('details.my').forEach(function (d) { d.addEventListener('toggle', function () { if (deckOn) dkActs.classList.toggle('dk-stick', !!$('details.my[open]', deck[dpos] || document)); if (deckOn && d.open) { deck = deckIds(); var i = deck.indexOf(d.parentElement); if (i >= 0 && i !== dpos) { dpos = i; deckShow(false); } } }); });
+
+
+  /* ---- Record requests (14 Dec, Halley: "if someone in the family already asked for records, it should be noted").
+     Needs submissions script version 9. The page learns only WHICH offices have an open request on this archive, never
+     who asked or when. A visitor who has written to an office can say so ("I've sent my request"); the office then shows
+     "Someone recently requested this! Stay tuned!" for everyone until there is news, or for 60 days without any. The
+     example archive's offices are made up, so it never logs anything. ---- */
+  var ARCH = location.pathname.slice(0, location.pathname.lastIndexOf('/') + 1);
+  var rqOpen = {}, rqReady = false;
+  function rqMark() {
+    $$('details.ask[id]').forEach(function (a) {
+      var on = !!rqOpen[a.id], sm = $('summary', a), body = $('.ask-body', a), b = $('.rq-badge', sm);
+      if (on && !b) { b = document.createElement('span'); b.className = 'rq-badge'; b.textContent = 'Someone recently requested this! Stay tuned!'; $('.meta', sm).appendChild(b); }
+      if (!on && b) b.parentNode.removeChild(b);
+      if (!body) return;
+      var held = $('.rq-held', body);
+      if (on && !held && !body.classList.contains('rq-anyway')) {
+        held = document.createElement('div'); held.className = 'rq-held';
+        held.innerHTML = '<p>Someone in the family has already asked for this record. When it comes, the keepers will add it here. You can still ask too, but you may not need to.</p><button type="button" class="btn rq-anyway-b">Show the steps anyway</button>';
+        body.insertBefore(held, body.firstChild); body.classList.add('rq-on');
+      }
+      if (!on && held) { held.parentNode.removeChild(held); body.classList.remove('rq-on'); }
+      var sent = $('.rq-sent', body);
+      if (rqReady && !sent) {
+        sent = document.createElement('div'); sent.className = 'rq-sent';
+        sent.innerHTML = '<button type="button" class="btn rq-open" aria-expanded="false">I’ve sent my request</button>' +
+          '<form class="rq-form" hidden novalidate><p>Thank you. We’ll let the family know this record has been asked for, so nobody pays for it twice. We won’t show your name.</p>' +
+          '<label class="mf-l">Your name <span class="opt">(optional, only the keepers see it)</span><input type="text" name="name" autocomplete="name" /></label>' +
+          '<label class="mf-l">Your email, for one reminder in 30 days if nothing has come <span class="opt">(optional)</span><input type="email" name="contact" autocomplete="email" /></label>' +
+          '<input type="text" name="website" tabindex="-1" autocomplete="off" class="my-sr" aria-hidden="true" />' +
+          '<p class="mf-err" role="alert" hidden></p><div class="mf-row"><button type="submit" class="btn main">Let the family know</button><button type="button" class="btn rq-x">Close</button></div></form>' +
+          '<p class="rq-st" role="status"></p>';
+        var src = $('.src-note', body); body.insertBefore(sent, src || null);
+      }
+    });
+  }
+  function rqLoad() {
+    if (CFG.demo) return;
+    fetch(ENDPOINT + '?requests=' + encodeURIComponent(ARCH), { method: 'GET' }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.ok || !Array.isArray(j.open)) return;
+      rqOpen = {}; j.open.forEach(function (id) { rqOpen[String(id)] = 1; }); rqMark();
+    }).catch(function () {});
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('.rq-anyway-b, .rq-open, .rq-x'); if (!t) return;
+    var body = t.closest('.ask-body');
+    if (t.classList.contains('rq-anyway-b')) { body.classList.add('rq-anyway'); body.classList.remove('rq-on'); var h = $('.rq-held', body); if (h) h.parentNode.removeChild(h); var st0 = $('.steps', body); if (st0) { st0.setAttribute('tabindex', '-1'); st0.focus(); } return; }
+    var f = $('.rq-form', body), ob = $('.rq-open', body);
+    if (t.classList.contains('rq-open')) { f.hidden = !f.hidden; ob.setAttribute('aria-expanded', String(!f.hidden)); if (!f.hidden) f.elements['name'].focus(); return; }
+    f.hidden = true; ob.setAttribute('aria-expanded', 'false'); ob.focus();
+  });
+  document.addEventListener('submit', function (e) {
+    var f = e.target; if (!f.classList || !f.classList.contains('rq-form')) return; e.preventDefault();
+    var a = f.closest('details.ask'), body = f.closest('.ask-body'), err = $('.mf-err', f), st = $('.rq-st', body), go = $('button[type="submit"]', f);
+    var c = f.elements['contact'].value.trim();
+    if (c && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)) { err.hidden = false; err.textContent = 'That email doesn’t look right. You can also leave it empty.'; f.elements['contact'].focus(); return; }
+    err.hidden = true; go.disabled = true; go.textContent = 'Sending…';
+    var li = a.closest('li'), qs = (li && li.getAttribute('data-q') || '').split(' ').filter(Boolean), openQ = $('details.my[open]');
+    var q = openQ && qs.indexOf(openQ.id) >= 0 ? openQ.id : (qs[0] || '');
+    var body2 = { kind: 'record-request', archive: ARCH, office: a.id, officeName: ($('.who', a) || {}).textContent || '', question: q,
+      name: f.elements['name'].value.trim(), contact: c, website: f.elements['website'].value };
+    fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body2) })
+      .then(function (r) { return r.json(); }).then(function (j) {
+        if (!j || !j.ok) throw new Error(j && j.error || 'server');
+        f.hidden = true; $('.rq-open', body).hidden = true;
+        st.textContent = 'Thank you. The family will see that this record has been asked for.' + (c ? ' If nothing has come in 30 days, we’ll send you one reminder.' : '');
+        rqOpen[a.id] = 1; body.classList.add('rq-anyway'); rqMark(); st.focus && st.setAttribute('tabindex', '-1'); st.focus();
+      }).catch(function () { go.disabled = false; go.textContent = 'Let the family know'; err.hidden = false; err.textContent = 'That didn’t go through. Please try again in a minute.'; });
+  });
+
+  // Search box, ?q= and ?person=. Searching looks through every branch, so nothing found is hidden by a pill.
+  var qIn = $('#my-q'), pBox = $('#my-person');
+  if (qIn) {
+    var qLive = document.createElement('span'); qLive.id = 'my-q-n'; qLive.className = 'my-sr'; qLive.setAttribute('role', 'status'); qIn.parentNode.appendChild(qLive);
+    var qT = null;
+    qIn.addEventListener('input', function () { clearTimeout(qT); qT = setTimeout(function () { findQ = qIn.value.trim().slice(0, 80); filter(); var o = $('details.my[open]'); saveState(o && !o.parentElement.hidden ? o.id : ''); if (deckOn) { dpos = 0; deckShow(false); } }, 180); });
+    qIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); var f = $('#my-list > li:not([hidden]):not(.dk-off) summary'); if (f) f.focus(); } });
+  }
+  function setPerson(pid) {
+    findP = pid && PEOPLE[pid] ? pid : '';
+    if (pBox) { pBox.hidden = !findP; if (findP) $('b', pBox).textContent = PEOPLE[findP]; }
+    var fr = (params.get('from') || '').toUpperCase();   // came from a Wheel card: one way back to it
+    if (pBox && findP && /^P\d{3}$/.test(fr) && !$('.my-person-back', pBox)) { var a2 = document.createElement('a'); a2.className = 'my-person-back'; a2.href = 'wheel.html?person=' + fr; a2.textContent = 'Back to the Family Wheel'; pBox.appendChild(a2); }
+    filter();
+  }
+  if (pBox) $('#my-person-x').addEventListener('click', function () { setPerson(''); var o = $('details.my[open]'); saveState(o ? o.id : ''); dpos = 0; deckShow(false); if (qIn) qIn.focus(); });
+  if (params.get('q') && qIn) { qIn.value = params.get('q').slice(0, 80); findQ = qIn.value.trim(); }
+  setPerson((params.get('person') || '').toUpperCase());
+  setView(params.get('view') === 'list' ? 'list' : 'cards');
+  if (!CFG.demo && $('details.ask')) probe();
   if (params.get('open')) openQuestion(params.get('open'), true); else openHash();
   window.addEventListener('hashchange', openHash);
 })();
