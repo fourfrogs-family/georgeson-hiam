@@ -93,6 +93,8 @@ if m:
     body = re.sub(r'<span class="go">[^<]*</span>', '<span class="go">Open the Map of moves &rarr;</span>', body, count=1)
     t = t.replace(m.group(0), '<a class="card" href="storymap.html#journeys">' + body + '</a>')
 t = re.sub(r"migrations: \['Migrations and maps', function \(\) \{\}\], ", '', t)
+# its small line names what it is, short enough for one line (14 Dec: cards fit the screen)
+t = re.sub(r'(<a class="card" href="storymap\.html#journeys">.*?<span class="eyebrow">)[^<]*(</span>)', lambda m: m.group(1) + 'Journey maps' + m.group(2), t, count=1, flags=re.S)
 if 'FINDS-13DEC: old address' not in t:
     t = one(t, "    var q = new URLSearchParams(location.search), v = q.get('view'), b = q.get('branch');\n",
             "    var q = new URLSearchParams(location.search), v = q.get('view'), b = q.get('branch');\n"
@@ -129,7 +131,7 @@ if not IS_EXAMPLE:
         view = block(S, '<main id="view-papers" hidden>', '</main>', 'papers view')
         view = re.sub(r'\s*<p class="pp-fine">.*?</p>', '', view, flags=re.S)   # the example's "made up" line
         t = one(t, '<main id="view-crossings" hidden>', view + '\n\n<main id="view-crossings" hidden>', 'view-crossings')
-    if 'data-view="papers">' not in t:
+    if 'data-view="papers">' not in t and 'FINDS-ROOM-14DEC' not in t:   # the room (finds_room_14dec.py) has no landing cards
         card = block(S, '<a class="card" href="discoveries.html?view=papers" data-view="papers">', '</a>', 'papers card')
         card = re.sub(r'<p>.*?</p>', '<p id="pp-card-say">The family in the papers.</p>', card, count=1, flags=re.S)
         mm = re.search(r'\n(\s*)<a class="card" href="discoveries\.html\?view=numbers" data-view="numbers">', t)
@@ -291,6 +293,64 @@ d2 = d2.replace('<h1 class="sronly">Discoveries</h1>', '<h1 class="sronly">Finds
 if d2 != d:
     wr(D, d2)
 
+# ---------- 4c: Finds cards fit the screen (Halley 14 Dec 6:13 pm PT: only the tops of the cards showed above the
+# fold; slim thread's numbers: padding 18, picture at most 90 px, title 22 px, a short line, two rows at 1280x720) ----------
+FC_START, FC_END = '<style id="finds-cards-14dec">', '</style><!-- /finds-cards-14dec -->'
+FC = (FC_START + '.cards{gap:16px!important}.card{padding:18px!important}.card svg{height:80px!important;margin-bottom:10px!important}'
+      '.card h2{margin:4px 0 6px!important;font-size:22px!important}'
+      '.card p{flex:0 0 auto!important;margin:0 0 10px!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}'
+      '.card .go{margin-top:auto}'
+      # computers: the five cards in one row, a little wider than the text column so no word is cut
+      '@media (min-width:1200px){html:not(.ff-big) .cards{grid-template-columns:repeat(5,1fr)!important;width:min(1232px,calc(100vw - 48px));position:relative;left:50%;transform:translateX(-50%)}}'
+      # fixed rule: Family lines first in the bar, the same spot as on Map of moves, Timeline and Places
+      'html body #disc-sub > #ff-lines{order:-1!important;margin-left:0!important}' + FC_END)
+d = rd(D)
+if FC_START in d:
+    d2 = re.sub(re.escape(FC_START) + '.*?' + re.escape(FC_END), lambda _: FC, d, flags=re.S)
+else:
+    d2 = one(d, '</head>', FC + '\n</head>', 'discoveries </head>')
+if d2 != d:
+    wr(D, d2)
+
+# ---------- 4d: Family Mysteries has a seat in Finds (Halley 14 Dec 6:22 pm PT: "family mysteries needs a place on the
+# finds page"). A front card opens the existing mysteries.html, and that page now sits under Finds in the menu. ----------
+MY_CARD = ('<a class="card" href="mysteries.html" data-finds="mysteries">\n'
+           '      <svg viewBox="0 0 300 110" aria-hidden="true"><circle cx="128" cy="48" r="30" fill="none" stroke="#6B4E9B" stroke-width="9" opacity=".8"/>'
+           '<path d="M150 70l34 30" stroke="#6B4E9B" stroke-width="11" stroke-linecap="round" opacity=".8"/>'
+           '<text x="128" y="60" text-anchor="middle" font-family="Georgia,serif" font-size="34" font-weight="700" fill="#2A7F86">?</text></svg>\n'
+           '      <span class="eyebrow">Open questions</span>\n'
+           '      <h2>Family Mysteries</h2>\n'
+           '      <p>Questions the family is still working on, with what the records say and what they only suggest.</p>\n'
+           '      <span class="go">Open the Mysteries &rarr;</span>\n'
+           '    </a>')
+if os.path.exists(os.path.join(ROOT, 'mysteries.html')):
+    d = rd(D)
+    d2 = d.replace('aria-label="Discoveries pages"', 'aria-label="Finds pages"')
+    d2 = re.sub(r'<a class="card" href="mysteries\.html" data-finds="mysteries">.*?</a>', lambda _: MY_CARD, d2, count=1, flags=re.S)
+    if 'data-finds="mysteries"' not in d2:
+        d2 = one(d2, '<a class="card" href="storymap.html#journeys">', MY_CARD + '\n    <a class="card" href="storymap.html#journeys">', 'Big journeys card')
+    if d2 != d:
+        wr(D, d2)
+    m = rd('mysteries.html')
+    m2 = m.replace('<a href="discoveries.html" class="site-tab">Finds</a>', '<a href="discoveries.html" class="site-tab is-current" aria-current="page">Finds</a>')
+    if m2 != m:
+        wr('mysteries.html', m2)
+
+# ---------- 4e: the Wheel's name (Halley 14 Dec, header thread's card: "Family Wheel / Wheel"). Cards and links that open
+# wheel.html say Family Wheel. "Family tree" as a source (someone's tree on Ancestry, the "Family tree" badge) stays. ----------
+if os.path.exists(os.path.join(ROOT, 'index.html')):
+    h = rd('index.html')
+    h2 = re.sub(r'(<a class="card[^"]*" href="wheel\.html"[^>]*>.*?)<h2>Family tree</h2>(.*?)<span class="go">Open the family tree</span>',
+                lambda m: m.group(1) + '<h2>Family Wheel</h2>' + m.group(2) + '<span class="go">Open the Family Wheel</span>', h, count=1, flags=re.S)
+    if h2 != h:
+        wr('index.html', h2)
+if os.path.exists(os.path.join(ROOT, 'mysteries.html')):
+    m0 = rd('mysteries.html')
+    m1 = re.sub(r'(<a href="wheel\.html[^"]*">[^<]*?) on the family tree', r'\1 on the Family Wheel', m0)
+    m1 = re.sub(r'(Open [^."<]{1,60}?) on the family tree', r'\1 on the Family Wheel', m1)
+    if m1 != m0:
+        wr('mysteries.html', m1)
+
 # ---------- 6: Big journeys on the Map of moves ----------
 d = rd(D)
 mig = re.search(r'<main id="view-migrations"[^>]*>(.*?)</main>', d, re.S)
@@ -300,59 +360,38 @@ if mig:
         href, eb, h2 = c.group(1), H.unescape(c.group(2)), H.unescape(c.group(3))
         J.append({'href': href, 'title': h2, 'sub': eb, 'held': 'view=subway' in href})
 BJ_START, BJ_END = '<!-- BIG-JOURNEYS-13DEC -->', '<!-- /BIG-JOURNEYS-13DEC -->'
-BJ = BJ_START + """
-<style>
-#bj-wrap{position:relative;display:inline-flex}
-#bj-btn{min-height:44px}
-#bj-btn[aria-expanded="true"]{background:#2a1a2c;color:#fff;border-color:#2a1a2c}
-#bj-menu{position:absolute;z-index:1200;top:calc(100% + 6px);left:0;width:min(330px,calc(100vw - 24px));max-height:min(70vh,520px);overflow:auto;margin:0;padding:6px;list-style:none;background:#fff;border:1px solid #e4dccf;border-radius:12px;box-shadow:0 10px 28px rgba(42,26,44,.22)}
-#bj-menu[hidden]{display:none}
-#bj-menu a{display:block;min-height:44px;padding:7px 10px;border-radius:8px;color:#2a1a2c;text-decoration:none;font:600 15px/1.3 Inter,system-ui,sans-serif}
-#bj-menu a small{display:block;font-weight:400;font-size:13px;color:#4a4250}
-#bj-menu a:hover,#bj-menu a:focus-visible{background:#f3eee4;outline:3px solid #cad942;outline-offset:-3px}
-@media (max-width:600px){#bj-menu{position:fixed;left:12px;right:12px;top:auto;bottom:12px;width:auto;max-height:calc(100dvh - 24px)}}
-</style>
-<script>
-(function () {   /* Big journeys (Halley, 13 Dec 2026): the family's journey maps open from the Map of moves */
-  var J = __J__;
-  if (/(^|\\.)fourfrogs\\.family$/.test(location.hostname)) J = J.filter(function (j) { return !j.held; });
-  if (!J.length) return;
-  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-  var wrap = document.createElement('span'); wrap.id = 'bj-wrap';
-  wrap.innerHTML = '<button type="button" id="bj-btn" class="mf-btn" aria-expanded="false" aria-controls="bj-menu">Big journeys</button>' +
-    '<ul id="bj-menu" hidden aria-label="Big journeys">' + J.map(function (j) { return '<li><a href="' + esc(j.href) + '">' + esc(j.title) + '<small>' + esc(j.sub) + '</small></a></li>'; }).join('') + '</ul>';
-  var btn = wrap.firstChild, menu = wrap.lastChild;
-  function open(on, focus) { menu.hidden = !on; btn.setAttribute('aria-expanded', on); if (on && focus) { var a = menu.querySelector('a'); if (a) a.focus(); } }
-  btn.addEventListener('click', function () { open(menu.hidden, false); });
-  document.addEventListener('click', function (e) { if (e.isTrusted && !wrap.contains(e.target)) open(false); });   // the map clicks its own controls while it starts up
-  wrap.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && !menu.hidden) { open(false); btn.focus(); }
-    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !menu.hidden) { var L = [].slice.call(menu.querySelectorAll('a')), i = L.indexOf(document.activeElement); e.preventDefault(); L[(i + (e.key === 'ArrowDown' ? 1 : L.length - 1)) % L.length].focus(); }
-  });
-  var tries = 0;
-  (function place() {   /* beside Places once the map's tool row is built; at the top of the map area until then */
-    var places = document.getElementById('mf-places') || document.getElementById('ph-btn'), tools = document.getElementById('mf-tools');
-    if (places && places.parentNode) places.parentNode.insertBefore(wrap, places);
-    else if (tools) tools.appendChild(wrap);
-    else if (++tries < 40) return setTimeout(place, 100);
-    else (document.querySelector('main') || document.body).prepend(wrap);
-    if (window.FF_BJ || location.hash === '#journeys') { open(true, true); try { wrap.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
-  })();
-  window.addEventListener('hashchange', function () { if (location.hash === '#journeys') open(true, true); });
-})();
-</script>
-""" + BJ_END
+# Step 2 (Halley, 14 Dec 2026: "move onto the main map"): the menu is now "Show on map" from engine map-layers.js
+# (v1.6.0+), which draws each journey map and the graveyards as a layer; the data is map-layers-data.js, written by
+# tools/map_layers_14dec.js from the journey pages. This block only wires it; the engine version follows the page's
+# other engine files (pin_engine.py), the data tag is kept as tools/map_layers_14dec.js last set it.
 S2 = 'storymap.html'
 if os.path.exists(os.path.join(ROOT, S2)) and J:
     s = rd(S2)
-    blk = BJ.replace('__J__', json.dumps(J, ensure_ascii=False))
-    HEAD = '<script>window.FF_BJ = location.hash === "#journeys";</script><!-- BIG-JOURNEYS-13DEC early: the page tidies its address before the button exists -->'
+    ev = re.search(r'/assets/engine/(v[0-9.]+)/ff-footer\.js', s)
+    ev = ev.group(1) if ev else 'v1.6.0'
+    if tuple(int(x) for x in ev[1:].split('.')) < (1, 6, 0):
+        ev = 'v1.6.0'
+    tag = re.search(r'map-layers-data\.js\?v=([0-9a-z]+)', s)
+    tag = tag.group(1) if tag else '0'
+    blk = (BJ_START + '\n<script src="map-layers-data.js?v=' + tag + '"></script>\n'
+           '<script src="/assets/engine/' + ev + '/map-layers.js"></script>\n'
+           '<script>if (window.FFMapLayers) FFMapLayers.attach({ map: map, sets: [basemaps, americasBasemaps, europeBasemaps] });</script>\n' + BJ_END)
+    OLDHEAD = '<script>window.FF_BJ = location.hash === "#journeys";</script>'
+    HEAD = ('<script>window.FF_BJ = location.hash === "#journeys"; window.FF_SHOW = (/[#&]show=([a-z0-9-]+)/.exec(location.hash) || [])[1];</script>'
+            '<!-- BIG-JOURNEYS-13DEC early: the page tidies its address before the button exists -->')
     if HEAD not in s:
-        s = re.sub(r'(<head[^>]*>)', lambda m: m.group(1) + '\n' + HEAD, s, count=1)
+        s = re.sub(re.escape(OLDHEAD) + r'(<!-- BIG-JOURNEYS-13DEC early[^>]*-->)?', '', s)
+        s = re.sub(r'(<head[^>]*>)\n?', lambda m: m.group(1) + '\n' + HEAD + '\n', s, count=1)
     if BJ_START in s:
         s = re.sub(re.escape(BJ_START) + '.*?' + re.escape(BJ_END), lambda _: blk, s, flags=re.S)
     else:
         s = one(s, '</body>', blk + '\n</body>', '</body>')
+    # the Four Frogs map style, first in the map-style switch (the journey maps' own look)
+    FFB = '<button data-basemap="fourfrogs" class="basemap-btn px-2.5 py-1 rounded text-[11px] font-medium text-inkMuted hover:text-ink transition">Four Frogs</button>'
+    if 'data-basemap="fourfrogs"' not in s:
+        s, n = re.subn(r'(\n(\s*))(<button data-basemap="positron")', lambda m: m.group(1) + FFB + m.group(1) + m.group(3), s, count=1)
+        if n != 1:
+            raise SystemExit('finds_nav: map-style switch not found')
     wr(S2, s)
 
 # ---------- 7: Places opens on every place (Halley, 13 Dec 2026 2:29 pm: "wouldn't it simply drop the migration lines
@@ -363,11 +402,36 @@ if os.path.exists(os.path.join(ROOT, S2)):
                      r"      map\.fitBounds\(L\.latLngBounds\(PH\.slice\(0, TOP\)\.map\(\(p\) => \[p\.lat, p\.lng\]\)\), \{ padding: \[34, 34\] \}\);\n")
     NEW = ("      // Places opens on every place, the same wide view as the journeys (Halley, 13 Dec 2026; was the five busiest, 4 Dec)\n"
            "      map.fitBounds(L.latLngBounds(PH.map((p) => [p.lat, p.lng])), { padding: [34, 34], maxZoom: 7 });\n")
-    if NEW not in s:
+    if NEW not in s and 'scoped().map((j) => [PH[j].lat, PH[j].lng])' not in s:   # map_pass2_14dec.py fits the places in view
         s, n = OLD.subn(lambda _: NEW, s)
         if n != 1:
             raise SystemExit('finds_nav: Places opening line not found')
         wr(S2, s)
+
+# ---------- 8: Map of moves layout (the slim-header thread's numbers, 14 Dec 2026; this thread owns the page) ----------
+# Tool row one 52 px row on computers; every target 44 px; phone tools in three rows (map style / tools / family
+# lines) with Reset as a 44 px icon that keeps its words for screen readers.
+ML_START, ML_END = '<style id="moves-layout-14dec">', '</style><!-- /moves-layout-14dec -->'
+X = 'html body:not(#ff-r4):not(.ff-r4) '
+ML = (ML_START +
+      '@media (min-width:601px){' + X + '#mf-bar{padding:10px 24px 4px!important}' + X + '#mf-tools > #ff-lines{margin-left:0!important}}' + '@media (max-width:600px){' + X + '#mf-bar{padding:4px 16px!important}' + X + '#mf-bar .mf-btn,' + X + '#legend-toggle-btn{padding:0 10px!important}}' +
+      X + '#mf-bar .mf-maps{padding:0!important}' +
+      X + '#mf-bar .mf-btn,' + X + '#mf-places,' + X + '#ffl-btn{min-height:44px!important}' +
+      X + '.fl-more{width:44px!important}' +
+      X + '#mf-tools > #ff-lines{order:-1!important}' +
+      X + '#mf-side-lines{padding:6px 12px 0!important}' +
+      X + '#ov-panel{padding:6px 12px 12px!important}' +
+      X + '.ov-count.ff-counts{gap:8px!important;padding:0 8px!important;font-size:14px!important}' +
+      '@media (max-width:600px){' + X + '#reset-overview-btn{font-size:0!important;gap:0!important;width:44px;min-width:44px;justify-content:center;padding:0!important}' +
+      X + '#reset-overview-btn svg{width:18px;height:18px}' + X + '#mf-tools{column-gap:6px!important}}' +
+      '@media (max-width:1023px){' + X + '#mf-tools .mf-maps .basemap-btn{flex:1 1 auto!important}}' + ML_END)
+if os.path.exists(os.path.join(ROOT, S2)):
+    s = rd(S2)
+    if ML_START in s:
+        s = re.sub(re.escape(ML_START) + '.*?' + re.escape(ML_END), lambda _: ML, s, flags=re.S)
+    else:
+        s = one(s, '</head>', ML + '\n</head>', '</head>')
+    wr(S2, s)
 
 print('journey pages:', journey_pages)
 print('big journeys:', [j['title'] for j in J])
