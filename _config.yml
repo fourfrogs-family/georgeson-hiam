@@ -10,3 +10,5 @@ exclude:
   - img-ea6bb6rxws.jpg
   - web/img-ea6bb6rxws.jpg
   - img-rvydkwyagb.jpg
+# Secret-link Wheel pages (tools/secret_share.py, 14 Dec 2026): the config names their paths, so it isn't served.
+  - tools/secret_share.json
