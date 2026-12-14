@@ -17,7 +17,7 @@ What it does:
 import pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-TAG = "20261213acct"
+TAG = "20261213b2"
 CHECK = "--check" in sys.argv
 problems = []
 
@@ -233,6 +233,28 @@ html body :is(#search-input, #tl-search-input, #pl-q) { font: 400 15px/1.2 Inter
   html body nav.site-nav .ff-acct-menu { text-align: left; color: #2a1a2c; }
 }
 @media (max-width: 899px) { html body :is(header, .sitebar):not(:has(.ff-acct-w)) .ff-textsize { margin-right: 52px !important; } }
+/* Brand pass, stage 2 (13 Dec): a person's name that links to their card looks like a link, in the text's own colour;
+   the Bookshelf's "Sort the shelf" label meets the 13 px floor (a11y B3). */
+html body a.ff-person { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+html body a.ff-person:hover { text-decoration-thickness: 2px; }
+html body .sortlab { font-size: 13px !important; }
+/* Journey maps (Halley, 13 Dec 3:00 pm PT: "this header is just still way too big ... use the real estate wisely"):
+   Back, the title, the line under it and Map / Line diagram share one row; "The history behind these moves" sits at
+   the right end of that row and opens as a panel over the map, so the map starts right under the site header. */
+@media (min-width: 760px) {
+  html body .jmap > .jhead { display: flex !important; align-items: center; flex-wrap: wrap; gap: 4px 12px; min-height: 44px; margin: 0 !important; }
+  html body .jmap > .jhead h1 { font-size: 24px !important; line-height: 1.1 !important; margin: 0 !important; flex: 0 1 auto; }
+  html body .jmap > .jhead > p { margin: 0 !important; font-size: 14px !important; line-height: 1.3; color: #4a4250; flex: 1 1 220px; min-width: 0; }
+  html body .jmap > .jhead .j-views { flex: none !important; flex-basis: auto !important; margin: 0 !important; }
+}
+@media (min-width: 1000px) {
+  html body .jmap:has(> .j-ctx) { position: relative; }
+  html body .jmap:has(> .j-ctx) > .jhead { padding-right: 300px; }
+  html body .jmap > .j-ctx { position: absolute; top: var(--ff-jtop, 12px); right: var(--ff-jright, 26px); margin: 0 !important; z-index: 20; max-width: none; }
+  html body .jmap > .j-ctx summary { white-space: nowrap; padding: 0 4px; }
+  html body .jmap > .j-ctx[open] { width: min(560px, calc(100vw - 48px)); background: #fff; border: 1px solid #e4dccf; border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(42,26,44,.18); padding: 0 14px 12px; max-height: 60vh; overflow: auto; }
+}
 /* The Wheel's colour key is always one row of the same height, with arrows at both ends, as on a phone (Halley, 13 Dec
    2:26 pm PT: Star signs pushed the Wheel down, Branch pulled it up). Before, the key wrapped on a computer (pick 2A,
    4 Dec), so its height changed with each colouring. Coloured by branch, the row holds a one-line note instead. */
