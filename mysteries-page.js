@@ -25,6 +25,17 @@
   function filter() {
     var shown = 0;
     $$('#my-list > li').forEach(function (li) { var on = (!sel.size || sel.has(li.dataset.b)) && onLines(li); li.hidden = !on; if (on) shown++; });
+    /* Who to ask for records follows the same filter: an office shows only while a question it serves is shown,
+       and its "For:" names only those questions. */
+    var open = {}; $$('#my-list > li').forEach(function (li) { var d = $('details', li); if (d && !li.hidden) open[d.id] = 1; });
+    var asksShown = 0;
+    $$('.ask-list > li[data-q]').forEach(function (li) {
+      var f = []; try { f = JSON.parse(li.getAttribute('data-for') || '[]'); } catch (err) {}
+      var vis = f.filter(function (x) { return open[x[0]]; });
+      li.hidden = !vis.length; if (vis.length) asksShown++;
+      var s3 = $('.s3', li); if (s3 && vis.length) s3.textContent = 'For: ' + vis.map(function (x) { return x[1]; }).join(', ');
+    });
+    var an = $('.ask-none'); if (an) an.hidden = asksShown > 0 || !$$('.ask-list > li[data-q]').length;
     var none = $('#my-none'); if (!none) return; none.hidden = shown > 0;
     if (!none.dataset.t) none.dataset.t = none.textContent;
     none.textContent = window.FFLines && FFLines.active().length ? 'No open questions about the family lines picked.' : none.dataset.t;
@@ -534,7 +545,7 @@
   if (from && /^P\d{3}$/i.test(from)) {
     var d0 = startId && document.getElementById(startId);
     var links = d0 && $('.links', d0);
-    if (links) { var a = document.createElement('a'); a.href = 'wheel.html?person=' + from.toUpperCase(); a.textContent = 'Back to the family tree'; links.insertBefore(a, links.firstChild); }
+    if (links) { var a = document.createElement('a'); a.href = 'wheel.html?person=' + from.toUpperCase(); a.textContent = 'Back to the Family Wheel'; links.insertBefore(a, links.firstChild); }
   }
   if (params.get('open')) openQuestion(params.get('open'), true); else openHash();
   window.addEventListener('hashchange', openHash);

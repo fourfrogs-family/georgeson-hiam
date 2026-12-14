@@ -23,7 +23,7 @@ Rules kept here, not in the data:
 """
 import sys, os, re, json, html
 
-TAG = '20261214m1'
+TAG = '20261214m3'
 
 
 def e(t):
@@ -119,10 +119,11 @@ def ask_html(a, demo, qnames):
     else:
         src = '<p class="src-note">From %s, checked %s. Costs can change, so the office\'s own page has the final say.</p>' % (
             ' and '.join('<a href="%s" target="_blank" rel="noopener">%s</a>' % (e(s['url']), e(s['t'])) for s in a['sources']), e(a['checked']))
-    forq = ', '.join(qnames)
-    return ('<li><details class="ask" id="%s"><summary><h3 class="who">%s</h3><span class="meta slots"><span class="s1"><b>%s</b></span><span class="s2">%s</span>%s</span>'
+    forq = ', '.join(n for _, n in qnames)
+    qattr = ' data-q="%s" data-for="%s"' % (e(' '.join(i for i, _ in qnames)), e(json.dumps(qnames, ensure_ascii=False)))
+    return ('<li%s><details class="ask" id="%s"><summary><h3 class="who">%s</h3><span class="meta slots"><span class="s1"><b>%s</b></span><span class="s2">%s</span>%s</span>'
             '<span class="tog"><span class="o">How to request</span><span class="c">Hide steps</span></span></summary><div class="ask-body">%s<ol class="steps">%s</ol>%s</div></details></li>'
-            % (aid, e(a['who']), e(a['costShort']), KIND[k], '<span class="s3">For: %s</span>' % e(forq) if forq else '', facts, ''.join(steps), src))
+            % (qattr, aid, e(a['who']), e(a['costShort']), KIND[k], '<span class="s3">For: %s</span>' % e(forq) if forq else '', facts, ''.join(steps), src))
 
 
 def answers_html(q):
@@ -227,9 +228,9 @@ def question_html(q, BR, asks, demo):
       </summary>
       <div class="my-body">
         <div class="my-band">
-          <p class="my-need"><span class="lab">What we need</span>%s</p>
           <div class="my-acts">%s</div>
           <div class="my-slot"></div>
+          <p class="my-need"><span class="lab">What we need</span>%s</p>
         </div>
         %s<div class="my-cols">
           <div>
@@ -248,7 +249,7 @@ def question_html(q, BR, asks, demo):
       </div>
     </details></li>
 ''' % (q['b'], q['id'], c, ' class="has-thumb"' if thumb else '', thumb, e(q['q']), e(BR[q['b']][0] + ' family'), e(need), treemeta,
-       e(form['ask']), acts, photo, ''.join(recs), sugg, where, clue, ans, linkhtml, data))
+       acts, e(form['ask']), photo, ''.join(recs), sugg, where, clue, ans, linkhtml, data))
 
 
 ME = '''
@@ -293,7 +294,7 @@ def build(repo):
     qnames = {}
     for q in data['questions']:
         for i in q.get('asks', []):
-            qnames.setdefault(i, []).append(q['short'])
+            qnames.setdefault(i, []).append((q['id'], q['short']))
     qs = ''.join(question_html(q, BR, asks, demo) for q in data['questions'])
     askpart = ''
     if asks:
@@ -303,6 +304,7 @@ def build(repo):
     <p>%s</p>%s
     <ul class="ask-list">%s
     </ul>
+    <p class="ask-none" hidden>None of the questions shown need a record from an office.</p>
     <p class="my-sr" id="ask-live" aria-live="polite"></p>
   </section>''' % (e(data['askIntro']), ME if '[Your' in json.dumps(data['asks']) else '', ''.join('\n' + ask_html(a, demo, qnames.get(a['id'], [])) for a in data['asks'])))
     jump = '<a class="my-jump" href="#ask">Who to ask for records</a>' if asks else ''
@@ -343,6 +345,8 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     repo = args[0]
     out = build(repo)
+    # Family Wheel naming (Halley's card 14 Dec): a link that opens the Wheel never says "family tree".
+    out = re.sub(r'(<a [^>]*href="wheel\.html[^"]*"[^>]*>[^<]*?) on the family tree', r'\1 on the Family Wheel', out)
     path = os.path.join(repo, 'mysteries.html')
     old = open(path, encoding='utf-8').read() if os.path.exists(path) else ''
     if '--check' in sys.argv:
