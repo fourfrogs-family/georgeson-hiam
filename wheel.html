@@ -1328,7 +1328,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     function a11yPhoneLabel(labelG, d, p, rMid, textColor) {
       const fs = a11yPx(12), fsSmall = a11yPx(10.5);
       const norm = (((d.midAngle * 180 / Math.PI) % 360) + 360) % 360;
-      const upright = !(norm > 90 && norm < 270);
+      const upright = !ffArcFlip(d.midAngle);   // DEEPLBL-13DEC: never downhill
       const lines = [];
       if (p.private) lines.push(['Private', fs, 600]);
       else {
@@ -1357,7 +1357,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         const room = (a1 - a0) * r, node = tp.node();
         const m = () => { try { return node.getComputedTextLength(); } catch (e) { return 0; } };
         let s = l[0];
-        while (m() > room && s.length > 2) { s = s.slice(0, -1); tp.text(s.trim() + '\u2026'); }
+        if (m() > room) tp.text('');   // DEEPLBL-13DEC: never half a name
       });
     }
 
@@ -1404,6 +1404,12 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       out.push(first);
       return [...new Set(out.map((x) => x.trim()).filter(Boolean))];
     }
+    // Every name reads left to right, or bottom to top where it stands nearly upright: a name never runs downhill
+    // steeper than 60 degrees, and never tips more than 30 degrees past upright (Halley, 14 Dec 12:33 am UTC: "Some
+    // names are still showing upside down"). a = the wedge's middle, in radians clockwise from the top of the screen.
+    function ffDeg(a) { let x = ((a * 180 / Math.PI) % 360 + 360) % 360; return x > 180 ? x - 360 : x; }
+    function ffArcFlip(a) { const x = ffDeg(a); return !(x > -120 && x <= 60); }     // text along the ring: run it the other way
+    function ffRadialIn(a) { const x = ffDeg(a); return !(x > -30 && x <= 150); }    // text across the ring: run it inwards
     function ffDeepName(labelG, d, p, rMid, textColor, hasDot) {
       const choices = ffNameChoices(p), px = ffDeepPx();
       if (!choices.length) return;
@@ -1427,13 +1433,13 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       probe.remove();
       if (!pick) { g.remove(); return; }
       if (useAlong) {
-        const upright = !(norm > 90 && norm < 270);
+        const upright = !ffArcFlip(d.midAngle);
         const r = rMid, from = upright ? a0 : a1, to = upright ? a1 : a0, id = 'ffdeep-' + d.ahn;
         g.append('path').attr('id', id).attr('fill', 'none').attr('stroke', 'none')
           .attr('d', `M ${r * Math.sin(from)} ${-r * Math.cos(from)} A ${r} ${r} 0 ${(a1 - a0) > Math.PI ? 1 : 0} ${upright ? 1 : 0} ${r * Math.sin(to)} ${-r * Math.cos(to)}`);
         t(g.append('text')).append('textPath').attr('href', '#' + id).attr('startOffset', '50%').attr('text-anchor', 'middle').text(pick);
       } else {
-        const rText = rMid - (hasDot ? 4.5 : 0), left = norm > 180 && norm < 360;
+        const rText = rMid - (hasDot ? 4.5 : 0), left = ffRadialIn(d.midAngle);
         const rot = (d.midAngle * 180 / Math.PI) - 90 + (left ? 180 : 0);
         g.attr('transform', `translate(${rText * Math.sin(d.midAngle)}, ${-rText * Math.cos(d.midAngle)}) rotate(${rot})`);
         t(g.append('text')).attr('text-anchor', 'middle').text(pick);
@@ -1634,7 +1640,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
 
           // Names on the inner rings follow the curve of their ring, so a long name
           // bends with the wedge instead of cutting across its corners.
-          const upright = !(norm > 90 && norm < 270);       // bottom half reads the other way round
+          const upright = !ffArcFlip(d.midAngle);       // DEEPLBL-13DEC: never downhill
           const fontPx = d.gen === 2 ? 10.5 : d.gen === 3 ? 10.5 : 9;
           const twoLines = !!(p.lifespan && !p.private && d.gen === 3);
           const nameR = rMid + (twoLines ? (upright ? 5 : -5) : 0);
@@ -1715,7 +1721,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
           const wedgeW = (d.endAngle - d.startAngle) * rMid;
           let fontSize = Math.max(3.6, Math.min(baseFont, wedgeW * 0.82));
           // room along the ring for the name: less when the "has records" dot sits at the outer end
-          const hasDot = getImages(p).length > 0;
+          const hasDot = false;   // DEEPLBL-13DEC: no records dot on the wedge (Halley, 14 Dec)
           const room = ringDepth - 8 - (hasDot ? 9 : 0);
           const maxChars = Math.max(6, Math.floor(room / (fontSize * 0.54)));
           const label = truncateLabel(shortDisplayName(p, d.gen), maxChars);
@@ -1741,7 +1747,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
           }
 
           // Tiny archival dot near outer edge if person has GitHub images
-          if (getImages(p).length > 0) {
+          if (false && getImages(p).length > 0) {   // DEEPLBL-13DEC: the dot sat on names; colour by Records shows it
             const dotR = d.outerR - 4.5;
             const dx = dotR * Math.sin(d.midAngle);
             const dy = -dotR * Math.cos(d.midAngle);
