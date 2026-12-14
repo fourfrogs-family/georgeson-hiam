@@ -37,9 +37,11 @@ JS = r'''
   }
   function jyN(f) { return String(f || '').replace(/^\.\//, ''); }
   function jyFind(f) {   // [list, index] of an album photo or record this visit may see
-    var hit = null; f = jyN(f);
+    var hit = null, by = [], base = function (v) { return v.split('/').pop(); }; f = jyN(f);
     [ALBUM, RECORDS].forEach(function (L) { if (!hit) L.forEach(function (x, k) { if (!hit && jyN(x.f) === f && arSeen(x)) hit = [L, k]; }); });
-    return hit;
+    // a bare file name also opens a picture kept in a folder (images/img-1.jpg), when only one picture has that name
+    if (!hit && f.indexOf('/') < 0) [ALBUM, RECORDS].forEach(function (L) { L.forEach(function (x, k) { if (base(jyN(x.f)) === f && arSeen(x)) by.push([L, k]); }); });
+    return hit || (by.length === 1 ? by[0] : null);
   }
   function jyCur() { var d = viewer.list[viewer.pos]; return d && jyFind(d.f) ? jyN(d.f) : ''; }
   function jyHH(f) { var h = JY_H[jyN(f)]; return h && (h.checked || state.draft) ? h : null; }
