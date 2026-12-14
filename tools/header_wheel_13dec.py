@@ -17,7 +17,7 @@ What it does:
 import pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-TAG = "20261213acct"
+TAG = "20261214c"
 CHECK = "--check" in sys.argv
 problems = []
 
@@ -233,6 +233,40 @@ html body :is(#search-input, #tl-search-input, #pl-q) { font: 400 15px/1.2 Inter
   html body nav.site-nav .ff-acct-menu { text-align: left; color: #2a1a2c; }
 }
 @media (max-width: 899px) { html body :is(header, .sitebar):not(:has(.ff-acct-w)) .ff-textsize { margin-right: 52px !important; } }
+/* Brand pass, stage 2 (13 Dec): a person's name that links to their card looks like a link, in the text's own colour;
+   the Bookshelf's "Sort the shelf" label meets the 13 px floor (a11y B3). */
+html body a.ff-person { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+html body a.ff-person:hover { text-decoration-thickness: 2px; }
+html body .sortlab { font-size: 13px !important; }
+/* Journey maps (Halley, 13 Dec 3:00 pm PT: "this header is just still way too big ... use the real estate wisely"):
+   Back, the title, the line under it and Map / Line diagram share one row; "The history behind these moves" sits at
+   the right end of that row and opens as a panel over the map, so the map starts right under the site header. */
+@media (min-width: 760px) {
+  html body .jmap > .jhead { display: flex !important; align-items: center; flex-wrap: wrap; gap: 4px 12px; min-height: 44px; margin: 0 !important; }
+  html body .jmap > .jhead h1 { font-size: 24px !important; line-height: 1.1 !important; margin: 0 !important; flex: 0 1 auto; }
+  html body .jmap > .jhead > p { margin: 0 !important; font-size: 14px !important; line-height: 1.3; color: #4a4250; flex: 1 1 220px; min-width: 0; }
+  html body .jmap > .jhead .j-views { flex: none !important; flex-basis: auto !important; margin: 0 !important; }
+}
+@media (min-width: 1000px) {
+  html body .jmap:has(> .j-ctx) { position: relative; }
+  html body .jmap:has(> .j-ctx) > .jhead { padding-right: 300px; }
+  html body .jmap > .j-ctx { position: absolute; top: var(--ff-jtop, 12px); right: var(--ff-jright, 26px); margin: 0 !important; z-index: 20; max-width: none; }
+  html body .jmap > .j-ctx summary { white-space: nowrap; padding: 0 4px; }
+  html body .jmap > .j-ctx[open] { width: min(560px, calc(100vw - 48px)); background: #fff; border: 1px solid #e4dccf; border-radius: 12px;
+    box-shadow: 0 12px 32px rgba(42,26,44,.18); padding: 0 14px 12px; max-height: 60vh; overflow: auto; }
+}
+/* Counts as number + icon in one compact row (Halley, 13 Dec 4:13 pm PT); brand.js HDR-13DEC writes the icons */
+html body:not(#ff-x):not(#ff-y) :is(.ff-count-row, .ov-counts) { display: flex !important; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+html body:not(#ff-x):not(#ff-y) :is(#line-people-btn, #line-docs-btn, #tl-docs-badge, #tl-count-badge, .ov-count).ff-counts {
+  display: inline-flex !important; align-items: center; gap: 12px; min-height: 44px; min-width: 44px; margin: 0 !important;
+  padding: 0 10px !important; border: 1px solid #e4dccf !important; border-radius: 999px !important; background: #fff !important;
+  color: #2a1a2c !important; font: 600 15px/1 Inter, system-ui, sans-serif !important; text-decoration: none !important; white-space: nowrap; }
+html body:not(#ff-x):not(#ff-y) #tl-count-badge.ff-counts { border-color: transparent !important; background: transparent !important; padding: 0 4px !important; }
+html body:not(#ff-x):not(#ff-y) :is(#line-people-btn, #line-docs-btn, #tl-docs-badge, .ov-count).ff-counts:hover { border-color: #2a1a2c !important; }
+html body .ff-cnt { display: inline-flex; align-items: center; gap: 4px; }
+html body .ff-cnt-row { display: inline-flex; align-items: center; gap: 12px; }
+html body .ff-cnt-sr { position: absolute !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; white-space: nowrap !important; border: 0 !important; }
+html body .ff-ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 /* The Wheel's colour key is always one row of the same height, with arrows at both ends, as on a phone (Halley, 13 Dec
    2:26 pm PT: Star signs pushed the Wheel down, Branch pulled it up). Before, the key wrapped on a computer (pick 2A,
    4 Dec), so its height changed with each colouring. Coloured by branch, the row holds a one-line note instead. */
@@ -308,6 +342,72 @@ JS_BLOCK = r"""/* HDR-13DEC (Halley, 13 Dec 2026, pick A): a My account button i
     return true;
   }
   if (!branchNote()) { var tries = 0, t = setInterval(function () { if (branchNote() || ++tries > 40) clearInterval(t); }, 250); }
+  // Counts as one compact row of number + icon (Halley, 13 Dec 4:13 pm PT: "57 ancestors / 68 photos and documents
+  // is taking up way too much room ... maybe 57 and then a person icon"; 4:14 pm: all pages, the Timeline too).
+  // The page's own code keeps writing words ("57 ancestors"); this turns them into icons, and the words stay as the
+  // control's accessible name, so screen readers still hear "57 ancestors".
+  var IC = {
+    person: '<path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 8a7 7 0 0 1 14 0"/>',
+    photo: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    doc: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
+    place: '<path d="M12 21s-6-6.2-6-11a6 6 0 0 1 12 0c0 4.8-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>',
+    event: '<path d="M6 21V4M6 4h11l-2 4 2 4H6"/>'
+  };
+  var KIND = { ancestor: "person", ancestors: "person", people: "person", person: "person", photo: "photo", photos: "photo",
+    document: "doc", documents: "doc", record: "doc", records: "doc", place: "place", places: "place",
+    milestone: "event", milestones: "event" };
+  function svg(k) { return '<svg class="ff-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + IC[k] + "</svg>"; }
+  function iconise(el) {
+    if (!el || el.dataset.ffBusy) return;
+    var raw = el.textContent.replace(/\s+/g, " ").trim();
+    var re = /(\d[\d,]*)\s+(ancestors?|people|person|photos?|documents?|records?|places?|milestones?)\b/gi, m, out = "";
+    while ((m = re.exec(raw))) out += '<span class="ff-cnt">' + m[1] + svg(KIND[m[2].toLowerCase()]) + "</span>";
+    if (!out) return;
+    el.dataset.ffBusy = "1";
+    // the words go in a visually hidden span, so screen readers read them on a button and on a plain span alike (06 F-bp-e)
+    var words = raw.replace(/\s*[→›]\s*$/, "");
+    if (!el.title) el.title = words;
+    el.innerHTML = '<span class="ff-cnt-row" aria-hidden="true">' + out + '</span><span class="ff-cnt-sr"></span>';
+    el.querySelector(".ff-cnt-sr").textContent = words; el.classList.add("ff-counts");
+    delete el.dataset.ffBusy;
+  }
+  var COUNT_IDS = ["line-people-btn", "line-docs-btn", "tl-docs-badge", "tl-count-badge"];
+  function watchCounts() {
+    var found = false;
+    COUNT_IDS.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el || el.dataset.ffWatch) return;
+      found = true; el.dataset.ffWatch = "1"; iconise(el);
+      new MutationObserver(function () { if (!el.querySelector(".ff-cnt-sr")) iconise(el); })
+        .observe(el, { childList: true, characterData: true, subtree: true });
+    });
+    var row = document.getElementById("line-people-btn");
+    if (row && row.parentElement) row.parentElement.classList.add("ff-count-row");
+    return found;
+  }
+  if (!watchCounts()) { var ct = 0, cti = setInterval(function () { if (watchCounts() || ++ct > 40) clearInterval(cti); }, 250); }
+  // Map of moves, all branches: the overview writes its own count buttons (.ov-count) and rewrites them as the map changes
+  function ovCounts() {
+    // and a place count after them, which opens Places on the map (Halley: "XX places icon")
+    document.querySelectorAll(".ov-counts").forEach(function (row) {
+      if (row.querySelector(".ff-place") || typeof window.ovStops !== "function") return;
+      var n = 0;
+      try { var seen = {}; window.ovStops().forEach(function (e) { if (e && e.loc && !seen[e.loc]) { seen[e.loc] = 1; n++; } }); } catch (err) { return; }
+      var go = document.getElementById("mf-places");
+      if (!n || !go) return;
+      var b = document.createElement("button"); b.type = "button"; b.className = "ov-count ff-place";
+      b.title = "Show the places on the map"; b.textContent = n + (n === 1 ? " place" : " places");
+      b.addEventListener("click", function () { var g = document.getElementById("mf-places"); if (g) g.click(); });
+      row.appendChild(b);
+    });
+    document.querySelectorAll(".ov-count").forEach(function (el) { if (!el.querySelector(".ff-cnt-sr")) iconise(el); });
+  }
+  if (document.getElementById("line-filters") || document.querySelector(".ov-count")) {
+    var ovT = 0;
+    new MutationObserver(function () { if (!ovT) ovT = setTimeout(function () { ovT = 0; ovCounts(); }, 30); })
+      .observe(document.body, { childList: true, subtree: true, characterData: true });
+    ovCounts();
+  }
 })();
 /* /HDR-13DEC */
 """

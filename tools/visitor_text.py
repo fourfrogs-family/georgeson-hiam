@@ -68,6 +68,12 @@ BANNED = [
     # Every card must read on its own (Halley, 12 Dec 2026, 10:10 pm PT): no pointing back to another card's source
     r'(?:^|[.!?:]\s+)The same (?:account|source|story|record|letter|note|memoir|report|writer|book|interview|obituary)\b',
     r'\b(?:as|see|mentioned) above\b', r'\bthe (?:previous|last) (?:card|story|stop|trip)\b', r'\bas (?:told|said) (?:before|earlier)\b',
+    # Plain words (Halley, 13 Dec 2026, 3:15 pm PT): no privacy explanations or "this is a guess" sentences on display pages
+    # (tools/plain_words_13dec.py); the dashed / dotted styles and the keys already say it
+    r'Living people are left out', r'\b[Oo]ur best guess\b', r'only a guess until', r'unproven until records are checked',
+    r'not yet proven by a record', r'not yet proven by records', r'drawn but not yet proven',
+    # never what one grandchild called someone ("Grandpa Bud"); a name the whole family used, like Grandma Trumbull, stays
+    r"\b(?:Grandpa|Grandma|Granny|Papa) (?!Trumbull\b)[A-Z][a-z]+\b",
 ]
 
 HERE = os.path.dirname(os.path.abspath(__file__))
