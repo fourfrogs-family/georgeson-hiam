@@ -330,7 +330,7 @@ html body:not(#ff-r4):not(.ff-r4) .monthhead > div { flex-wrap: wrap; row-gap: 6
   html.ff-big body:not(#ff-r4):not(.ff-r4) .dow::first-letter { font-size: 15px; }
 }
 </style>
-<script src="family-lines-data.js?v=671c07ca"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.7.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js"></script><script src="/assets/engine/explore/v1.0.1/explore.js"></script><script src="/assets/engine/explore/v1.0.1/nav-shell.js" defer></script><!-- /EXPLORE-NAV-14DEC -->
+<script src="family-lines-data.js?v=671c07ca"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.7.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js"></script><script src="/assets/engine/explore/v1.1.0/explore.js"></script><script src="/assets/engine/explore/v1.1.0/nav-shell.js" defer></script><!-- /EXPLORE-NAV-14DEC -->
 <script src="/assets/engine/v1.7.0/place-names.js"></script>
 </head>
 <body>
@@ -339,7 +339,7 @@ html body:not(#ff-r4):not(.ff-r4) .monthhead > div { flex-wrap: wrap; row-gap: 6
     <span id="pills" role="group" aria-label="Branches"></span>
   </div>
   <nav class="site-nav" aria-label="Sections">
-    <a href="wheel.html" class="site-tab"><span class="ff-lg">Family tree</span><span class="ff-sm">Tree</span></a>
+    <a href="wheel.html" class="site-tab"><span class="ff-lg">Family Wheel</span><span class="ff-sm">Wheel</span></a>
     <a href="storymap.html" class="site-tab"><span class="ff-lg">Map of moves</span><span class="ff-sm">Map</span></a>
     <a href="storymap.html?view=timeline" class="site-tab">Timeline</a>
     <span class="site-tab is-current" aria-current="page">Calendar</span>
@@ -378,11 +378,11 @@ const BR = { georgeson:['Georgeson','#3B5B8C'], rosenow:['Rosenow','#7A3E5C'], h
 if (window.FFShare && FFShare.on) { FFShare.only(EVENTS); FFShare.only(UNDATED); FFShare.drop(BR); }   // branch-share.js
 const IC = (d) => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ICON = {
-  Birth: IC('<path d="M12 21c4 0 7-3 7-7 0-5-4-6-7-11-3 5-7 6-7 11 0 4 3 7 7 7z" transform="rotate(180 12 12)"/><path d="M12 3v3"/>'),
+  Birth: IC('<path d="M8 20h8M12 20v-7M12 13c0-3.5 2.5-6 6.5-6 0 3.8-2.6 6-6.5 6zM12 15c-.5-2.5-2.3-4-5-4 0 2.6 1.9 4 5 4z"/>'),   // Tree of life: a sprout
   Baptism: IC('<path d="M12 3c3 4.500 6 7.500 6 11a6 6 0 0 1-12 0c0-3.500 3-6.500 6-11z"/>'),
   Engagement: IC('<circle cx="12" cy="14" r="6"/><path d="M9.500 4h5l1.500 2.500-4 3-4-3z"/>'),
-  Marriage: IC('<circle cx="9" cy="13" r="5.500"/><circle cx="15" cy="13" r="5.500"/>'),
-  Death: IC('<path d="M12 4v16M7 9h10"/>'),
+  Marriage: IC('<path d="M12 21v-6M12 15L7 9M12 15l5-6M7 9c-3 0-4-2-4-5 3 0 4.5 2 4 5zM17 9c3 0 4-2 4-5-3 0-4.5 2-4 5z"/>'),   // two branches joined
+  Death: IC('<path d="M6 18c0-7 4-12 12-12 0 8-5 12-12 12zM6 18l6-6M4 21l2-3"/>'),   // a falling leaf
   Burial: IC('<path d="M7 21V9a5 5 0 0 1 10 0v12M4 21h16"/>'),
   Military: IC('<path d="M12 3l2.600 5.600 6 .700-4.500 4.100 1.300 6L12 16.300 6.600 19.400l1.300-6L3.400 9.300l6-.700z"/>'),
   Voyage: IC('<path d="M3 17l2 3h14l2-3zM12 4v10M12 5l6 7H12M12 7l-4 5h4"/>'),

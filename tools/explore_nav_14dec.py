@@ -9,7 +9,7 @@ Trial pages (*trial*) are left alone. Idempotent. --check exits 1 if anything wo
 Re-run after adding a page or changing wheel.html."""
 import html, json, re, sys, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
-ENGINE = '/assets/engine/explore/v1.0.1/'
+ENGINE = '/assets/engine/explore/v1.1.0/'
 A, B = '<!-- EXPLORE-NAV-14DEC -->', '<!-- /EXPLORE-NAV-14DEC -->'
 FLC_A, FLC_B = '<!-- EXPLORE-NAV-FL ', ' EXPLORE-NAV-FL -->'
 FL = re.compile(r'<script src="/assets/engine/v[0-9.]+/family-lines\.js"></script>')
@@ -63,7 +63,9 @@ for f in sorted(root.glob('*.html')):
         has_data = 0 <= s.find('family-lines-data.js') < at
         blk = (A + ('' if has_data else '<script src="family-lines-data.js"></script>')
                + '<script>window.FF_SHELL_SITE={title:' + json.dumps(T, ensure_ascii=False) + '};</script>'
+               + ('<script>(function(){var o=new URLSearchParams(location.search).get("open");if(o&&location.hash.length<2){window.__ffOpenHash=1;history.replaceState(history.state,"","#"+encodeURIComponent(o));}})();</script>' if f.name.startswith('mysteries') else '')   # C7 14 Dec: ?open= is a direct link, so explore.js shows Everyone + "Back to X"
                + '<script src="explore-people-data.js"></script><script src="' + ENGINE + 'explore.js"></script>'
+               + ('<script>if(window.__ffOpenHash)history.replaceState(history.state,"",location.pathname+location.search);</script>' if f.name.startswith('mysteries') else '')
                + '<script src="' + ENGINE + 'nav-shell.js" defer></script>' + B)
         s = s[:at] + blk + s[at:]
     if s != o:

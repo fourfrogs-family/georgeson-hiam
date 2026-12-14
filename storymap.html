@@ -24,7 +24,7 @@
   <link rel="stylesheet" href="fonts/fonts.css" />
 
   <!-- Tailwind (compiled, self-hosted) -->
-<script src="/assets/engine/v1.7.0/branch-share.js" data-branches="georgeson:Georgeson,rosenow:Rosenow,hiam:Hiam,berg:Berg"></script><!-- EXPLORE-NAV-14DEC --><script src="family-lines-data.js"></script><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js"></script><script src="/assets/engine/explore/v1.0.1/explore.js"></script><script src="/assets/engine/explore/v1.0.1/nav-shell.js" defer></script><!-- /EXPLORE-NAV-14DEC -->
+<script src="/assets/engine/v1.7.0/branch-share.js" data-branches="georgeson:Georgeson,rosenow:Rosenow,hiam:Hiam,berg:Berg"></script><!-- EXPLORE-NAV-14DEC --><script src="family-lines-data.js"></script><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js"></script><script src="/assets/engine/explore/v1.1.0/explore.js"></script><script src="/assets/engine/explore/v1.1.0/nav-shell.js" defer></script><!-- /EXPLORE-NAV-14DEC -->
 <script src="pictures-web.js?v=6b0915ec"></script><script src="pictures.js?v=025cdd3f"></script>
 <link rel="stylesheet" href="vendor/tailwind-storymap.css" />
   
@@ -697,7 +697,7 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
     <!-- Site sections: Wheel, StoryMap, Timeline -->
     <div class="site-nav-spacer" aria-hidden="true"></div>
     <nav class="site-nav" aria-label="Sections">
-      <a href="wheel.html" class="site-tab"><span class="ff-lg">Family tree</span><span class="ff-sm">Tree</span></a>
+      <a href="wheel.html" class="site-tab"><span class="ff-lg">Family Wheel</span><span class="ff-sm">Wheel</span></a>
       <button type="button" id="tab-storymap" class="site-tab is-current"><span class="ff-lg">Map of moves</span><span class="ff-sm">Map</span></button>
       <button type="button" id="tab-timeline" class="site-tab">Timeline</button>
       <a href="calendar.html" class="site-tab">Calendar</a>
@@ -5731,7 +5731,7 @@ window.addEventListener('load', () => setTimeout(() => {
 
   function stop() {
     on = false; btn.setAttribute('aria-pressed', 'false');
-    map.removeLayer(layer);
+    map.removeLayer(layer); try { document.dispatchEvent(new CustomEvent('ff-place-shown', { detail: {} })); } catch (e) {}   /* place-outlines-14dec */
     stage.classList.remove('ph-on'); side.classList.remove('ph-on'); document.body.classList.remove('ph-mode'); panel.hidden = true;
     setTimeout(() => { try { map.invalidateSize(); } catch (e) {}
       try { highlightEra(state.activeEraIndex); } catch (e) { const r = document.getElementById('reset-overview-btn'); if (r) r.click(); } }, 30);
@@ -5763,6 +5763,7 @@ window.addEventListener('load', () => setTimeout(() => {
       panel.querySelector('.ph-prev').disabled = k <= 0;
       panel.querySelector('.ph-next').disabled = k < 0 || k >= sc.length - 1; }
     panel.querySelectorAll('.ph-list button').forEach((b) => { if (+b.dataset.i === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    try { document.dispatchEvent(new CustomEvent('ff-place-shown', { detail: { id: p.id, quiet: !!quiet } })); } catch (e) {}   /* place-outlines-14dec */
     if (!quiet && !wide()) panel.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'nearest' });
   }
 
@@ -6349,6 +6350,144 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
     ['click', 'change'].forEach((t) => document.addEventListener(t, (e) => { if (depth && !e.target.closest('.ffs-ctl')) setTimeout(note, 450); }));
   }
   if (document.readyState === 'complete') setTimeout(build, 1300); else window.addEventListener('load', () => setTimeout(build, 1300));
+})();
+</script>
+<style id="place-outlines-14dec">
+  /* Council map review pass 3b (tools/place_outlines_14dec.js): the picked place's outline and its "Modern boundary" note */
+  .leaflet-tooltip.ffo-tip { padding: 2px 8px; border: 1px solid #351f38; border-radius: 999px; background: #fff; color: #2a1a2c; font: 600 12px Inter, system-ui, sans-serif; box-shadow: none; }
+  .leaflet-tooltip.ffo-tip::before { display: none; }
+</style>
+<script id="place-outlines-14dec-js">
+/* Council map review pass 3b (tools/place_outlines_14dec.js): outlines for places that are a country, US state or county.
+   Modern boundaries (Natural Earth; US Census 2017), simplified. A town keeps its ring: it is never drawn as an area. */
+(function () {
+  const OUT = {"MCLEOD":{"k":"county","r":[[[44.979,-94.257],[44.979,-94.013],[44.717,-94.009],[44.718,-94.253],[44.631,-94.253],[44.63,-94.497],[44.717,-94.497],[44.893,-94.501],[44.979,-94.501],[44.979,-94.257]]]},"DELAWARE_IA":{"k":"county","r":[[[42.644,-91.608],[42.646,-91.134],[42.296,-91.131],[42.297,-91.597],[42.469,-91.597],[42.469,-91.608],[42.644,-91.608]]]},"SWEDEN":{"k":"country","r":[[[57.836,19.076],[57.706,18.814],[57.483,18.791],[57.398,18.908],[57.163,18.477],[56.978,18.34],[56.921,18.146],[57.01,18.207],[57.083,18.285],[57.272,18.105],[57.557,18.137],[57.831,18.537],[57.833,18.805],[57.915,18.901],[57.836,19.076]],[[56.291,16.529],[56.244,16.432],[56.311,16.401],[56.569,16.412],[56.877,16.63],[56.902,16.728],[57.318,16.996],[57.32,17.118],[56.291,16.529]],[[59.037,11.388],[58.91,11.471],[58.926,11.643],[59.29,11.798],[59.592,11.681],[59.697,11.834],[59.864,11.932],[59.913,12.169],[60.107,12.486],[60.451,12.589],[61.003,12.294],[61.06,12.706],[61.352,12.881],[61.721,12.155],[62.286,12.304],[62.592,12.115],[62.919,12.109],[63.001,12.218],[63.292,12],[63.492,12.212],[63.596,12.175],[64,12.793],[64.075,13.204],[64.014,13.961],[64.096,14.063],[64.26,14.148],[64.464,14.078],[64.582,13.65],[65.301,14.48],[65.793,14.635],[66.129,14.543],[66.168,15.04],[66.306,15.484],[66.49,15.423],[67.055,16.404],[67.155,16.434],[67.426,16.127],[67.505,16.194],[67.62,16.574],[67.895,16.784],[68.104,17.325],[67.965,17.917],[68.201,18.177],[68.528,18.163],[68.555,18.303],[68.356,19.97],[68.478,20.24],[68.542,19.969],[68.673,20.24],[68.849,20.348],[69.021,20.117],[69.037,20.622],[68.98,20.895],[68.907,20.919],[68.521,21.997],[68.367,22.854],[68.258,23.098],[68.137,23.183],[68.13,23.319],[67.954,23.639],[67.875,23.502],[67.614,23.541],[67.46,23.455],[67.423,23.734],[67.329,23.775],[67.234,23.626],[67.129,23.642],[66.811,23.989],[66.577,23.866],[66.481,23.701],[66.253,23.7],[66.148,23.907],[65.805,24.155],[65.829,23.691],[65.735,23.102],[65.871,22.747],[65.794,22.539],[65.862,22.401],[65.751,22.288],[65.598,22.254],[65.611,22.086],[65.553,22.148],[65.532,21.92],[65.47,21.95],[65.424,21.88],[65.408,21.566],[65.359,21.523],[65.261,21.609],[65.317,21.41],[65.126,21.574],[64.809,21.138],[64.725,21.279],[64.544,21.394],[64.463,21.52],[64.38,21.465],[64.178,21.018],[63.868,20.763],[63.611,19.914],[63.463,19.722],[63.509,19.502],[63.424,19.495],[63.477,19.354],[63.238,19.034],[63.257,18.817],[63.207,18.859],[63.178,18.606],[63.064,18.531],[62.996,18.313],[62.989,18.502],[62.896,18.463],[62.789,18.17],[62.873,17.88],[62.721,17.974],[62.659,17.903],[62.601,18.037],[62.451,17.646],[62.508,17.41],[62.463,17.378],[62.335,17.429],[62.233,17.634],[62.166,17.51],[61.866,17.375],[61.684,17.465],[61.725,17.196],[61.656,17.216],[61.576,17.131],[60.952,17.203],[60.812,17.279],[60.701,17.251],[60.628,17.593],[60.535,17.661],[60.59,17.956],[60.408,18.163],[60.254,18.558],[60.153,18.535],[60.079,18.787],[59.828,18.99],[59.757,18.971],[59.566,18.578],[59.359,17.964],[59.316,18.133],[59.394,18.56],[59.327,18.618],[59.29,18.414],[59.109,18.285],[58.654,16.978],[58.637,16.214],[58.585,16.788],[58.493,16.924],[58.434,16.652],[58.214,16.77],[58.161,16.7],[57.918,16.695],[57.913,16.597],[57.812,16.555],[57.501,16.652],[57.265,16.476],[57.068,16.528],[56.709,16.349],[56.167,15.92],[56.134,14.714],[56.033,14.755],[56.049,14.559],[55.833,14.215],[55.729,14.203],[55.528,14.342],[55.397,14.174],[55.429,13.806],[55.346,13.321],[55.411,12.886],[55.748,12.974],[56.291,12.471],[56.264,12.802],[56.441,12.656],[56.452,12.857],[56.516,12.92],[56.618,12.884],[56.663,12.718],[56.906,12.421],[57.227,12.152],[57.447,12.053],[57.426,11.962],[57.679,11.879],[57.718,11.735],[57.973,11.703],[58.001,11.549],[58.118,11.449],[58.34,11.432],[58.369,11.248],[58.866,11.208],[58.989,11.147],[59.078,11.196],[59.037,11.388]]]},"OUTAGAMIE_WI":{"k":"county","r":[[[44.59,-88.607],[44.585,-88.245],[44.587,-88.191],[44.242,-88.191],[44.244,-88.403],[44.243,-88.74],[44.59,-88.737],[44.59,-88.607]]]},"CARVER":{"k":"county","r":[[[44.979,-94.013],[44.978,-93.769],[44.891,-93.769],[44.892,-93.525],[44.804,-93.521],[44.783,-93.6],[44.738,-93.632],[44.708,-93.618],[44.695,-93.668],[44.669,-93.697],[44.64,-93.769],[44.674,-93.769],[44.674,-93.887],[44.717,-93.887],[44.717,-94.009],[44.979,-94.013]]]},"CLAY_MN":{"k":"county","r":[[[47.15,-96.83],[47.151,-96.195],[46.978,-96.195],[46.978,-96.174],[46.631,-96.174],[46.63,-96.784],[46.633,-96.791],[46.665,-96.798],[46.723,-96.78],[46.82,-96.802],[46.834,-96.784],[46.935,-96.762],[46.925,-96.784],[46.969,-96.823],[47.116,-96.82],[47.15,-96.83]]]},"JACKSON_CO_OR":{"k":"county","r":[[[42.004,-123.23],[42.703,-123.23],[42.756,-123.151],[42.752,-123.011],[42.775,-122.95],[42.779,-122.795],[42.829,-122.774],[42.823,-122.738],[42.881,-122.677],[42.925,-122.559],[42.939,-122.559],[42.94,-122.462],[42.997,-122.401],[42.997,-122.282],[42.289,-122.286],[42.008,-122.289],[42.009,-122.501],[42.005,-122.634],[42.003,-123.047],[42.01,-123.147],[42.004,-123.23]]]},"PORTAGE_CO_WI":{"k":"county","r":[[[44.685,-89.846],[44.686,-89.49],[44.681,-89.225],[44.243,-89.225],[44.246,-89.598],[44.248,-89.724],[44.511,-89.727],[44.511,-89.846],[44.685,-89.846]]]},"RAMSEY_MN":{"k":"county","r":[[[45.124,-93.022],[45.124,-92.986],[44.894,-92.983],[44.891,-93.019],[44.919,-93.051],[44.919,-93.13],[44.888,-93.18],[44.909,-93.202],[45.036,-93.209],[45.035,-93.227],[45.125,-93.227],[45.124,-93.022]]]},"RICHLAND_DT":{"k":"county","r":[[[46.63,-97.279],[46.631,-96.798],[46.633,-96.791],[46.63,-96.784],[46.582,-96.752],[46.48,-96.737],[46.438,-96.719],[46.354,-96.647],[46.331,-96.601],[46.22,-96.597],[46.058,-96.558],[46.021,-96.576],[45.936,-96.565],[45.936,-97.229],[45.992,-97.229],[45.997,-97.261],[46.283,-97.258],[46.283,-97.279],[46.63,-97.279]]]},"SHASTA_CO_CA":{"k":"county","r":[[[41.182,-122.498],[41.183,-121.446],[41.184,-121.331],[40.906,-121.331],[40.906,-121.32],[40.445,-121.327],[40.445,-121.496],[40.435,-121.647],[40.453,-121.686],[40.437,-121.733],[40.443,-121.851],[40.415,-121.941],[40.426,-122.009],[40.413,-122.092],[40.398,-122.135],[40.371,-122.347],[40.376,-122.462],[40.39,-122.523],[40.328,-122.655],[40.365,-122.752],[40.343,-122.856],[40.348,-122.874],[40.307,-122.917],[40.312,-122.935],[40.312,-122.986],[40.287,-123.065],[40.335,-123.068],[40.368,-123.022],[40.419,-122.993],[40.447,-122.9],[40.506,-122.842],[40.512,-122.799],[40.555,-122.767],[40.572,-122.699],[40.627,-122.709],[40.687,-122.752],[40.725,-122.706],[40.742,-122.72],[40.785,-122.659],[40.827,-122.666],[40.89,-122.605],[40.972,-122.602],[41.021,-122.526],[41.087,-122.512],[41.097,-122.462],[41.159,-122.447],[41.182,-122.498]]]}};
+  const WHAT = { country: 'Modern border', state: 'Modern state boundary', county: 'Modern county boundary' };
+  let grp = null;
+  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function clear() { if (grp) { try { map.removeLayer(grp); } catch (e) {} grp = null; } }
+  document.addEventListener('ff-place-shown', (ev) => {
+    clear();
+    const d = ev.detail || {}, o = d.id && OUT[d.id];
+    const name = document.querySelector('#ph-panel .ph-name');
+    if (name) { const old = name.querySelector('.ffo-sr'); if (old) old.remove(); }
+    if (!o || typeof map === 'undefined') return;
+    // its own pane: Places hides the journeys' overlay pane, and the outline sits under the place dots
+    if (!map.getPane('ffoPane')) { const pn = map.createPane('ffoPane'); pn.style.zIndex = 450; pn.style.pointerEvents = 'none'; }
+    if (!map.getPane('ffoTip')) { const pt = map.createPane('ffoTip'); pt.style.zIndex = 650; pt.style.pointerEvents = 'none'; }
+    grp = L.layerGroup();
+    L.polygon(o.r, { color: '#fff', weight: 6, opacity: 0.9, fill: false, interactive: false, pane: 'ffoPane' }).addTo(grp);
+    const line = L.polygon(o.r, { color: '#351f38', weight: 2.5, opacity: 1, fillColor: '#351f38', fillOpacity: 0.07, interactive: false, pane: 'ffoPane' }).addTo(grp);
+    const b = line.getBounds();
+    L.tooltip({ permanent: true, direction: 'top', className: 'ffo-tip', offset: [0, -2], pane: 'ffoTip' }).setLatLng([b.getNorth(), b.getCenter().lng]).setContent(WHAT[o.k]).addTo(grp);
+    grp.addTo(map);
+    if (name) { const s = document.createElement('span'); s.className = 'ffo-sr'; s.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap'; s.textContent = ' (outlined on the map: ' + WHAT[o.k].toLowerCase() + ')'; name.appendChild(s); }
+    if (!d.quiet) setTimeout(() => { try { map.flyToBounds(b, { padding: [40, 40], maxZoom: 9, duration: 0.8, animate: !still() }); } catch (e) {} }, 0);
+  });
+})();
+</script>
+<style id="map-key-strip-14dec">
+  /* the Map key is a strip in the toolbar row, beside its button, not a box over the map (tools/map_key_strip_14dec.js) */
+  html body #mf-tools:has(#map-legend:not(.hidden)) { min-width: 0 !important; flex: 1 1 auto; }
+  html body #mf-tools > .mk-wrap { display: flex; align-items: center; gap: 4px; flex: 1 1 0; min-width: 0; }
+  html body #mf-tools > .mk-wrap:has(> #map-legend.hidden) { display: none; }
+  html body #mf-tools > .mk-wrap > .mk-arrow { flex: none; width: 44px; height: 44px; border: 1px solid #e4dccf; border-radius: 10px; background: #fff; color: #2a1a2c; font: 600 20px/1 Inter, system-ui, sans-serif; cursor: pointer; }
+  html body #mf-tools > .mk-wrap > .mk-arrow[hidden] { display: none; }
+  html body #mf-tools > .mk-wrap > .mk-arrow:disabled { opacity: .35; cursor: default; }
+  html body #mf-tools > .mk-wrap > .mk-arrow:focus-visible { outline: 3px solid #b79fba; outline-offset: 2px; }
+  html body #mf-tools #map-legend { scroll-behavior: smooth; position: static !important; inset: auto !important; z-index: auto !important; transform: none !important;
+    display: flex; flex-wrap: nowrap; align-items: center; gap: 0 18px; flex: 1 1 0; min-width: 0; max-width: 100%; min-height: 44px; box-sizing: border-box;
+    margin: 0 !important; padding: 0 14px !important; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin;
+    background: #fff !important; border: 1px solid #e4dccf !important; border-radius: 10px !important; box-shadow: none !important; backdrop-filter: none !important;
+    font: 400 13px/1.3 Inter, system-ui, sans-serif !important; color: #2a1a2c; }
+  html body #mf-tools #map-legend.hidden { display: none !important; }
+  html body #mf-tools #map-legend > * { margin: 0 !important; flex: none; white-space: nowrap; }
+  html body #mf-tools #map-legend > .hidden, html body #mf-tools #map-legend .hidden { display: none !important; }
+  html body #mf-tools #map-legend > div:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* "Map key" title: the button beside it already says so */
+  html body #mf-tools #map-legend #legend-line-keys:not(.hidden) { display: flex !important; gap: 0 14px; align-items: center; }
+  html body #mf-tools #map-legend #legend-line-keys > * { margin: 0 !important; white-space: nowrap; }
+  html body #mf-tools #map-legend > div:last-child { padding: 0 0 0 14px !important; border: 0 !important; border-left: 1px solid #e4dccf !important; color: #5b5160; }
+  @media (max-width: 600px) { html body #mf-tools > .mk-wrap { flex: 1 0 100%; order: 99; } }   /* a phone has no room beside the button: the strip takes its own line */
+</style>
+<script id="map-key-strip-14dec-js">
+/* Map key strip (tools/map_key_strip_14dec.js): move the page's own key into the toolbar row, right after its button */
+(function () {
+  function place() {
+    const btn = document.getElementById('legend-toggle-btn'), key = document.getElementById('map-legend');
+    if (!btn || !key || !btn.parentElement || btn.parentElement.id !== 'mf-tools') return setTimeout(place, 150);
+    if (key.parentElement && key.parentElement.classList.contains('mk-wrap')) return;
+    const wrap = document.createElement('div'); wrap.className = 'mk-wrap';
+    const arrow = (cls, label, ch, d) => { const a = document.createElement('button'); a.type = 'button'; a.className = 'mk-arrow ' + cls; a.setAttribute('aria-label', label); a.textContent = ch;
+      a.addEventListener('click', () => key.scrollBy({ left: d * Math.max(120, key.clientWidth * 0.7), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })); return a; };
+    const prev = arrow('mk-prev', 'Earlier items in the map key', '‹', -1), next = arrow('mk-next', 'More of the map key', '›', 1);
+    btn.insertAdjacentElement('afterend', wrap); wrap.append(prev, key, next);
+    key.setAttribute('role', 'group'); key.setAttribute('aria-label', 'Map key');
+    btn.setAttribute('aria-controls', 'map-legend');
+    const sync = () => { const over = key.scrollWidth > key.clientWidth + 2; prev.hidden = next.hidden = !over;
+      prev.disabled = key.scrollLeft <= 2; next.disabled = key.scrollLeft + key.clientWidth >= key.scrollWidth - 2; };
+    key.addEventListener('scroll', sync, { passive: true }); window.addEventListener('resize', sync);
+    new MutationObserver(() => setTimeout(sync, 0)).observe(key, { attributes: true, childList: true, subtree: true, attributeFilter: ['class', 'style'] });
+    new MutationObserver(() => setTimeout(sync, 60)).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    sync();
+  }
+  if (document.readyState === 'complete') setTimeout(place, 700); else window.addEventListener('load', () => setTimeout(place, 700));
+})();
+</script>
+<style id="map-controls-row-14dec">
+  /* zoom, Fit, Map style and Depth in the toolbar row, not on the map (tools/map_controls_row_14dec.js) */
+  html body #mf-tools > .mc-row { display: flex; align-items: center; gap: 8px; margin-left: auto; flex: none; order: 50; }
+  html body #mf-tools > .mc-row .leaflet-control-zoom { display: flex; margin: 0 !important; border: 1px solid #C9C2B4 !important; border-radius: 10px !important; overflow: hidden; box-shadow: none !important; background: #fff; }
+  html body #mf-tools > .mc-row .leaflet-control-zoom a { width: 44px !important; height: 42px !important; line-height: 42px !important; font-size: 22px !important; border: 0 !important; border-radius: 0 !important; color: #2a1a2c; background: #fff; text-decoration: none !important; }
+  html body #mf-tools > .mc-row .leaflet-control-zoom a + a { border-left: 1px solid #e4dccf !important; }
+  html body #mf-tools > .mc-row .leaflet-control-zoom a.leaflet-disabled { color: #b5adb8; }
+  html body #mf-tools > .mc-row .leaflet-control-zoom a:focus-visible { outline: 3px solid #b79fba !important; outline-offset: -3px !important; }
+  html body #mf-tools > .mc-row .ffs-ctl { flex-direction: row !important; align-items: center !important; gap: 8px !important; margin: 0 !important; float: none !important; clear: none !important; }
+  html body #mf-tools > .mc-row .ffs-ctl > button, html body #mf-tools > .mc-row .ffs-ctl .ffs-depth { box-shadow: none !important; white-space: nowrap; }
+  html body #mf-tools > .mc-row .ffs-ctl.ffs-tight .ffs-depth { position: static !important; }
+  html body #mf-tools:has(> .mc-row) { flex-wrap: wrap !important; min-width: 0 !important; row-gap: 8px; }
+  html body #mf-bar:has(#ffs-gen-note:not(:empty)) { position: relative; z-index: 1100; }
+  /* Depth's note (how many places aren't tied to a person) hangs just under the Depth box while a depth is picked */
+  html body #mf-tools > .mc-row .ffs-ctl { position: relative !important; }
+  html body #mf-tools > .mc-row .ffs-gen-note { position: absolute !important; top: calc(100% + 6px) !important; right: 0 !important; left: auto !important; width: max-content !important; max-width: 240px; z-index: 1100;
+    padding: 5px 10px !important; background: #fff !important; border: 1px solid #e4dccf !important; border-radius: 10px !important; box-shadow: 0 4px 12px rgba(42,26,44,.14) !important; font-size: 12.5px !important; line-height: 1.35 !important; color: #2a1a2c !important; }
+  html body #mf-tools > .mc-row .ffs-gen-note:empty { display: none; }
+  html body #mf-tools > .mc-row .ffs-menu { top: calc(100% + 6px) !important; z-index: 1200 !important; }
+  html body .leaflet-container.ffs-map-raised { z-index: 0 !important; }   /* the menu now drops from the bar, which already sits above the map */
+  html body #mf-bar:has(.ffs-menu:not([hidden])) { position: relative; z-index: 1100; }
+  html body #mf-tools > .mc-row { flex: 1 0 100%; margin-left: 0; flex-wrap: wrap; row-gap: 8px; }   /* the controls always have their own line, so the Map key strip keeps the whole first row and nothing moves when it opens */
+  html body #mf-tools > .mc-row .ffs-depth { min-height: 44px; box-sizing: border-box; padding-top: 0; padding-bottom: 0; } html body #mf-tools > .mc-row .ffs-depth select { min-height: 44px; height: 44px; margin: -1px 0; }   /* a full 44 px target */
+  @media (max-width: 600px) { html body #mf-tools > .mc-row .ffs-ctl { flex-wrap: wrap !important; row-gap: 8px !important; } html body #mf-tools > .mc-row #ffs-fit span, html body #mf-tools > .mc-row #ffs-style .ffs-name { display: none; } html body #mf-tools > .mc-row .ffs-depth > span:first-child { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } html body #mf-tools > .mc-row, html body #mf-tools > .mc-row .ffs-ctl { column-gap: 4px !important; } html body #mf-tools > .mc-row { flex-wrap: nowrap !important; align-items: flex-start; } html body #mf-tools > .mc-row .ffs-ctl { flex: 1 1 0 !important; min-width: 0 !important; } html body #mf-tools > .mc-row .ffs-depth { padding-left: 6px; padding-right: 2px; } html body #mf-tools > .mc-row #ffs-style { min-width: 44px; padding-left: 0; padding-right: 0; justify-content: center; } }
+</style>
+<script id="map-controls-row-14dec-js">
+/* Map controls off the map (tools/map_controls_row_14dec.js): move the page's own zoom, Fit, Map style and Depth into the toolbar row */
+(function () {
+  function place() {
+    const tools = document.getElementById('mf-tools'), ctl = document.querySelector('#map .ffs-ctl, #mf-tools .ffs-ctl');
+    const zoom = (typeof map !== 'undefined' && map.zoomControl && map.zoomControl.getContainer()) || document.querySelector('#map .leaflet-control-zoom');
+    if (!tools || !ctl || !zoom || !document.getElementById('ffs-gen')) return setTimeout(place, 150);
+    let row = tools.querySelector(':scope > .mc-row');
+    if (!row) { row = document.createElement('div'); row.className = 'mc-row'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Map controls'); tools.appendChild(row); }
+    if (zoom.parentElement !== row) row.appendChild(zoom);
+    if (ctl.parentElement !== row) row.appendChild(ctl);
+    ctl.classList.remove('ffs-tight');
+    // the Map style menu drops down under its own button (pass 2 placed it beside the button on the map)
+    const sb = document.getElementById('ffs-style'), menu = document.getElementById('ffs-menu');
+    if (sb && menu && !sb.dataset.mcRow) {
+      sb.dataset.mcRow = '1';
+      const under = () => {   // under its button, kept on screen; set only when it changes, so the observer never loops
+        const set = (k, v) => { if (menu.style.getPropertyValue(k) !== v) menu.style.setProperty(k, v, 'important'); };
+        set('top', 'calc(100% + 6px)');
+        const r = menu.getBoundingClientRect(), vw = document.documentElement.clientWidth, z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+        let left = sb.offsetLeft; const cur = parseFloat(menu.style.getPropertyValue('left'));
+        const right = r.right + (isNaN(cur) ? 0 : (left - cur) * z);
+        if (r.width && right > vw - 8) left = Math.max(0, Math.round(left - (right - (vw - 8)) / z));
+        set('left', left + 'px'); };
+      sb.addEventListener('click', () => setTimeout(under, 0));
+      new MutationObserver(() => { if (!menu.hidden) under(); }).observe(menu, { attributes: true, attributeFilter: ['hidden', 'style'] });
+    }
+    try { map.invalidateSize(); } catch (e) {}
+  }
+  if (document.readyState === 'complete') setTimeout(place, 1500); else window.addEventListener('load', () => setTimeout(place, 1500));
 })();
 </script>
 </body>
