@@ -380,7 +380,9 @@ if os.path.exists(os.path.join(ROOT, S2)) and J:
     tag = re.search(r'map-layers-data\.js\?v=([0-9a-z]+)', s)
     tag = tag.group(1) if tag else '0'
     # curated Big journeys (tools/map_stories_14dec.js, Council map review pass 4) load between the data and the engine
-    stories = '<script src="map-stories-data.js"></script>\n' if os.path.exists(os.path.join(ROOT, 'map-stories-data.js')) else ''
+    # the curated stories keep the tag map_stories_14dec.js wrote (with its ?v= hash of the data)
+    sm_tag = re.search(r'<script src="map-stories-data\.js[^"]*"></script>', s)
+    stories = (sm_tag.group(0) if sm_tag else '<script src="map-stories-data.js"></script>') + '\n' if os.path.exists(os.path.join(ROOT, 'map-stories-data.js')) else ''
     blk = (BJ_START + '\n<script src="map-layers-data.js?v=' + tag + '"></script>\n' + stories +
            '<script src="/assets/engine/' + ev + '/map-layers.js"></script>\n'
            '<script>if (window.FFMapLayers) FFMapLayers.attach({ map: map, sets: [basemaps, americasBasemaps, europeBasemaps] });</script>\n' + BJ_END)

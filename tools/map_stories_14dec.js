@@ -57,8 +57,9 @@ const DATA = '/* Curated Big journeys: written by tools/map_stories_14dec.js fro
   '  D.layers = S.concat(D.layers.filter(function (l) { return !/^story-/.test(l.id); })); })();\n';
 const dataPath = path.join(ROOT, 'map-stories-data.js');
 const smPath = path.join(ROOT, 'storymap.html'), sm = fs.readFileSync(smPath, 'utf8');
-const TAG = '<script src="map-stories-data.js"></script>';
-let out = sm;
+// the tag carries a hash of the data, so a browser never keeps an old copy after the stories change (C7 L-ms-cache)
+const TAG = '<script src="map-stories-data.js?v=' + require('crypto').createHash('sha256').update(DATA).digest('hex').slice(0, 10) + '"></script>';
+let out = sm.replace(/<script src="map-stories-data\.js[^"]*"><\/script>/, TAG);
 if (!out.includes(TAG)) {
   const m = out.match(/<script src="map-layers-data\.js[^"]*"><\/script>\n?/); if (!m) { console.error('storymap.html: map-layers-data.js tag not found'); process.exit(1); }
   out = out.replace(m[0], m[0].replace(/\n?$/, '\n') + TAG + '\n');
