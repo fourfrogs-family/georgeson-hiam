@@ -80,13 +80,13 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
 /* The home page's bar is one row: there, at the same widths, the pills move to the row under the bar and the switch sits at the right. */
 @media (min-width: 900px) and (max-width: 1151px) { .sitebar > .fam { display:none !important; } .sitebar > nav.site-nav { margin-left:auto; flex:none; } .fam-phone { display:flex !important; justify-content:flex-start; flex-wrap:wrap; gap:6px; padding:10px 24px 0 128px; } }
 </style>
-<script src="/assets/engine/v1.5.1/branch-share.js" data-branches="georgeson:Georgeson,rosenow:Rosenow,hiam:Hiam,berg:Berg"></script>
+<script src="/assets/engine/v1.6.0/branch-share.js" data-branches="georgeson:Georgeson,rosenow:Rosenow,hiam:Hiam,berg:Berg"></script>
 <script>try{if(localStorage.getItem("ff-bigger-text")==="1")document.documentElement.classList.add("ff-big")}catch(e){}</script>
 <style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
 <link rel="stylesheet" href="brand.css?v=20261214c" />
 <script src="pictures-web.js?v=6b0915ec"></script><script src="pictures.js?v=025cdd3f"></script>
 <script src="brand.js?v=20261214c" defer></script>
-<script src="/assets/engine/v1.5.1/ff-footer.js" data-variant="archive" defer></script>
+<script src="/assets/engine/v1.6.0/ff-footer.js" data-variant="archive" defer></script>
 <style id="hdr-one-row">
   /* one header row from 1152 px (Halley, 4 Dec 2026): "All" for "All branches", slimmer pills */
   @media (min-width: 1152px) and (max-width: 1279px) {
@@ -106,9 +106,9 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   /* Controls that fill a clipped frame: the ring sits just inside the edge. */
   html body :is(#zoom-in, #zoom-out, .leaflet-container, .leaflet-control-zoom a, .leaflet-control-attribution a):focus-visible { outline-offset: -4px !important; }
 </style>
-<script src="family-lines-data.js?v=671c07ca"></script><script src="/assets/engine/v1.5.1/family-lines.js"></script>
+<script src="family-lines-data.js?v=671c07ca"></script><script src="/assets/engine/v1.6.0/family-lines.js"></script>
 <link rel="stylesheet" href="mysteries-page.css?v=20261213p3" />
-<script src="/assets/engine/v1.5.1/place-names.js"></script>
+<script src="/assets/engine/v1.6.0/place-names.js"></script>
 </head>
 <body>
 <header class="top">
@@ -120,7 +120,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     <a href="storymap.html" class="site-tab"><span class="ff-lg">Map of moves</span><span class="ff-sm">Map</span></a>
     <a href="storymap.html?view=timeline" class="site-tab">Timeline</a>
     <a href="calendar.html" class="site-tab">Calendar</a>
-    <a href="discoveries.html" class="site-tab">Finds</a>
+    <a href="discoveries.html" class="site-tab is-current" aria-current="page">Finds</a>
   </nav>
   <a class="site-home" href="index.html" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></a>
 </header>
@@ -155,7 +155,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
           </div>
         </div>
         <div class="clue"><h3>Solve a clue</h3><fieldset><legend>The censuses say her parents were born in Denmark. Does that tell us their names?</legend><div class="opts"><button type="button" aria-pressed="false" data-k="n">Yes</button><button type="button" aria-pressed="false" data-k="y">No</button><button type="button" aria-pressed="false" data-k="u">Not sure yet</button></div></fieldset><p class="said" aria-live="polite" data-say-y="Right. It narrows the search to Danish families, but it names no one. Her death certificate or obituary should." data-say-n="Look again: the censuses give only the country. They name no one, so her parents are still a question." data-say-u="The censuses give only the country her parents were born in. Her death certificate or obituary should name them."></p></div><div class="my-asklinks"><a class="btn" href="#ask-wi-post">Ask for the record: Wisconsin Vital Records</a></div>
-        <p class="links"><a href="wheel.html?person=P139">Bessie on the family tree</a></p>
+        <p class="links"><a href="wheel.html?person=P139">Bessie on the Family Wheel</a></p>
       </div>
     </details></li>
 
@@ -181,7 +181,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
           </div>
         </div>
         <div class="clue"><h3>Solve a clue</h3><fieldset><legend>Why does the tree think John and Mary are his parents?</legend><div class="opts"><button type="button" aria-pressed="false" data-k="n">A record names them</button><button type="button" aria-pressed="false" data-k="y">Same name and county, and they came a year before him</button><button type="button" aria-pressed="false" data-k="u">Not sure yet</button></div></fieldset><p class="said" aria-live="polite" data-say-y="Right. It all fits, but no record names them as his parents yet. That&#x27;s why the tree says Probable." data-say-n="Look again: no record we&#x27;ve seen names them. It rests on the same name, the same county and when they came." data-say-u="It rests on the same name, the same county and when they came. His death certificate should say."></p></div><div class="my-asklinks"><a class="btn" href="#ask-mnhs-form">Ask for the record: Minnesota Historical Society</a></div>
-        <p class="links"><a href="wheel.html?person=P048">Julius on the family tree</a><a href="wheel.html?person=P900">Johann Jung</a><a href="wheel.html?person=P901">Maria Jung</a></p>
+        <p class="links"><a href="wheel.html?person=P048">Julius on the Family Wheel</a><a href="wheel.html?person=P900">Johann Jung</a><a href="wheel.html?person=P901">Maria Jung</a></p>
       </div>
     </details></li>
 
@@ -207,7 +207,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
           </div>
         </div>
         <div class="clue"><h3>Solve a clue</h3><fieldset><legend>Henry&#x27;s death certificate says his father was &quot;Unknown&quot;. Who gave the details?</legend><div class="opts"><button type="button" aria-pressed="false" data-k="n">Henry himself</button><button type="button" aria-pressed="false" data-k="y">His son</button><button type="button" aria-pressed="false" data-k="u">Not sure yet</button></div></fieldset><p class="said" aria-live="polite" data-say-y="Right. His son gave them after Henry died, and didn&#x27;t know his grandfather&#x27;s name. Records from Henry&#x27;s own life may still say." data-say-n="Look again: the certificate was filled in after Henry died. His son gave the details." data-say-u="His son gave the details after Henry died. Records from Henry&#x27;s own life may name his father."></p></div>
-        <p class="links"><a href="wheel.html?person=P023">Henry on the family tree</a><a href="wheel.html?person=P100">Johannes Wunder</a><a href="wheel.html?person=P101">Katherine Helwig</a></p>
+        <p class="links"><a href="wheel.html?person=P023">Henry on the Family Wheel</a><a href="wheel.html?person=P100">Johannes Wunder</a><a href="wheel.html?person=P101">Katherine Helwig</a></p>
       </div>
     </details></li>
 
@@ -233,7 +233,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
           </div>
         </div>
         <div class="clue"><h3>Solve a clue</h3><fieldset><legend>The family notes say Christian was buried on his own farm. Does that tell us where the graves are today?</legend><div class="opts"><button type="button" aria-pressed="false" data-k="n">Yes</button><button type="button" aria-pressed="false" data-k="y">No</button><button type="button" aria-pressed="false" data-k="u">Not sure yet</button></div></fieldset><p class="said" aria-live="polite" data-say-y="Right. It points to the farm, but farms change hands and small graveyards get lost. His 1858 land record shows where the farm was, which is where to start looking." data-say-n="Look again: the notes point to the farm, but not to a spot on it, and no record we&#x27;ve seen shows a marked grave." data-say-u="The notes point to his farm in Freeman Township. His 1858 land record shows where the farm was, which is where to start looking."></p></div>
-        <p class="links"><a href="wheel.html?person=P036">Christian on the family tree</a><a href="wheel.html?person=P037">Liv (Elizabeth)</a></p>
+        <p class="links"><a href="wheel.html?person=P036">Christian on the Family Wheel</a><a href="wheel.html?person=P037">Liv (Elizabeth)</a></p>
       </div>
     </details></li>
 
@@ -259,7 +259,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
           </div>
         </div>
         
-        <p class="links"><a href="wheel.html?person=P141">Kirsten &quot;Kate&quot; Rasmussen on the family tree</a><a href="share.html?kind=memory&amp;person=P141">Know who is in it? Share a memory</a></p>
+        <p class="links"><a href="wheel.html?person=P141">Kirsten &quot;Kate&quot; Rasmussen on the Family Wheel</a><a href="share.html?kind=memory&amp;person=P141">Know who is in it? Share a memory</a></p>
       </div>
     </details></li>
 
@@ -285,7 +285,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
           </div>
         </div>
         
-        <p class="links"><a href="wheel.html?person=P034">Jan Antonín Raimann on the family tree</a><a href="wheel.html?person=P035">Marie Bolehovská on the family tree</a><a href="share.html?kind=memory&amp;person=P034">Know who is in it? Share a memory</a></p>
+        <p class="links"><a href="wheel.html?person=P034">Jan Antonín Raimann on the Family Wheel</a><a href="wheel.html?person=P035">Marie Bolehovská on the Family Wheel</a><a href="share.html?kind=memory&amp;person=P034">Know who is in it? Share a memory</a></p>
       </div>
     </details></li>
 
@@ -311,7 +311,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
           </div>
         </div>
         
-        <p class="links"><a href="wheel.html?person=P048">Julius Jung on the family tree</a><a href="share.html?kind=memory&amp;person=P048">Know who is in it? Share a memory</a></p>
+        <p class="links"><a href="wheel.html?person=P048">Julius Jung on the Family Wheel</a><a href="share.html?kind=memory&amp;person=P048">Know who is in it? Share a memory</a></p>
       </div>
     </details></li>
 
@@ -337,7 +337,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
           </div>
         </div>
         
-        <p class="links"><a href="wheel.html?person=P026">Frank Anton Zbytovsky on the family tree</a><a href="wheel.html?person=P027">Wilhelmina &quot;Minnie&quot; Jung on the family tree</a><a href="wheel.html?person=P015">Emily Rosella Zbytovsky on the family tree</a><a href="share.html?kind=memory&amp;person=P026">Know who is in it? Share a memory</a></p>
+        <p class="links"><a href="wheel.html?person=P026">Frank Anton Zbytovsky on the Family Wheel</a><a href="wheel.html?person=P027">Wilhelmina &quot;Minnie&quot; Jung on the Family Wheel</a><a href="wheel.html?person=P015">Emily Rosella Zbytovsky on the Family Wheel</a><a href="share.html?kind=memory&amp;person=P026">Know who is in it? Share a memory</a></p>
       </div>
     </details></li>
 
