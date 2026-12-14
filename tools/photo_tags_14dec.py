@@ -6,7 +6,7 @@ Run from an archive's root, after album_records_13dec.py and journey_14dec.py:
 
 What it does (idempotent; a second run changes nothing):
   1. Copies tools/photo_tags/photo-tags.js to photo-tags.js and loads it on discoveries.html (Finds), where every
-     picture opens, including the Home album, Bookshelf and Family photo album. "Tag" sits just before Zoom on photos.
+     picture opens, including the Home album, Bookshelf and Family photo album. "Tag" sits on the photo, top right; tags appear as name labels (Halley's 14 Dec recording).
   2. Writes photo-tags-data.js: the people a visitor may pick (DISCOVERY_PEOPLE only: nobody private or possibly
      living), numbered faces (tools/mysteries/photo-faces.json), photo questions (JY_Q), and the keeper-approved tags.
   3. Applies keeper-approved tags (tools/photo-tags.json "approved") to wheel.html: the photo joins that person's
@@ -63,6 +63,8 @@ DISC = rd('discoveries.html')
 mq = re.search(r'var JY_Q = (\{.*?\});', DISC)
 JY_Q = json.loads(mq.group(1)) if mq else {}
 EP = re.search(r"var ENDPOINT = '([^']+)'", rd('mysteries-page.js')).group(1)
+mb = re.search(r'const BR = (\{[^\n]*?\});', rd('calendar.html'))
+BRCOL = {k: v[1] for k, v in json.loads(re.sub(r"(\w+):\[", r'"\1":[', mb.group(1)).replace("'", '"')).items()} if mb else {}
 DEMO = bool(json.load(open(p('tools/mysteries/solve-data.json'), encoding='utf-8')).get('demo'))
 faces_src = json.load(open(p('tools/mysteries/photo-faces.json'), encoding='utf-8'))
 FACES = {k: [{'x': f['x'], 'y': f['y'], 'w': f.get('w', '')} for f in v] for k, v in faces_src.items() if not k.startswith('_') and k in ALBUM_F}
@@ -111,10 +113,10 @@ for t in TAGS.get('approved', []):
 JS = open(p('tools/photo_tags/photo-tags.js'), encoding='utf-8').read()
 wr('photo-tags.js', JS)
 data = {'ep': EP, 'demo': DEMO,
-        'P': [[q['id'], q['n'], yrs(q), q.get('br', '')] for q in PEOPLE],
-        'faces': FACES, 'q': {k: v for k, v in JY_Q.items() if k in ALBUM_F}, 'ok': ok}
+        'P': [[q['id'], q['n'], yrs(q), q.get('br', ''), (q.get('b') or {}).get('y'), (q.get('d') or {}).get('y')] for q in PEOPLE],   # birth/death years: who could be in a photo of that year
+        'col': BRCOL, 'faces': FACES, 'q': {k: v for k, v in JY_Q.items() if k in ALBUM_F}, 'ok': ok}
 DATA = ('/* Tag people in photos (tools/photo_tags_14dec.py). Do not edit by hand.\n'
-        '   P = people a visitor may pick (public, not possibly living); ok = keeper-approved tags [pid, x%, y%]. */\n'
+        '   P = people a visitor may pick [id, name, years, branch, born, died] (public, not possibly living); ok = keeper-approved tags [pid, x%, y%]. */\n'
         'window.FF_TAGS = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + ';\n')
 wr('photo-tags-data.js', DATA)
 h = hashlib.md5((JS + DATA).encode()).hexdigest()[:8]
