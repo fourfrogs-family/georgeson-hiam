@@ -5,11 +5,12 @@
      node tools/map_controls_row_14dec.js           # apply
      node tools/map_controls_row_14dec.js --check   # exit 1 if storymap.html is out of date
 
-   Zoom (− +), Fit, Map style and Depth leave the map's top-left corner and sit together at the right-hand end of the
+   Zoom (− +), Fit and Map style leave the map's top-left corner and sit together at the right-hand end of the
    toolbar row above the map, beside Show on map, Places and Map key. The page's own controls are moved, not copied,
-   so everything they do stays the same: Leaflet's zoom buttons, Fit (the hidden Reset), the Map style menu (now
-   dropping down under its button) and Depth with its note. Every target is 44 px. The group keeps the same place on
-   every view ("fixed" rule); on a narrow screen it takes its own line above the map. Nothing is left on the map but
+   so everything they do stays the same: Leaflet's zoom buttons, Fit (the hidden Reset) and the Map style menu (now
+   dropping down under its button). Every target is 44 px. The group keeps the same place on
+   every view ("fixed" rule). When it all fits (with room for the Map key strip) the whole toolbar is one line
+   (Halley 14 Dec: "can all this be on one line?"); otherwise the controls take their own line above the map. Nothing is left on the map but
    the family's places and paths, the attribution and the map's own popups. */
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
@@ -17,38 +18,43 @@ const CHECK = process.argv.includes('--check');
 const TAG = 'map-controls-row-14dec';
 
 const STYLE = `<style id="${TAG}">
-  /* zoom, Fit, Map style and Depth in the toolbar row, not on the map (tools/map_controls_row_14dec.js) */
+  /* zoom, Fit and Map style in the toolbar row, not on the map (tools/map_controls_row_14dec.js) */
   html body #mf-tools > .mc-row { display: flex; align-items: center; gap: 8px; margin-left: auto; flex: none; order: 50; }
-  html body #mf-tools > .mc-row .leaflet-control-zoom { display: flex; margin: 0 !important; border: 1px solid #C9C2B4 !important; border-radius: 10px !important; overflow: hidden; box-shadow: none !important; background: #fff; }
-  html body #mf-tools > .mc-row .leaflet-control-zoom a { width: 44px !important; height: 42px !important; line-height: 42px !important; font-size: 22px !important; border: 0 !important; border-radius: 0 !important; color: #2a1a2c; background: #fff; text-decoration: none !important; }
+  html body #mf-tools > .mc-row .leaflet-control-zoom { display: flex; margin: 0 !important; border: 0 !important; outline: 1px solid #C9C2B4; outline-offset: -1px; border-radius: 10px !important; overflow: hidden; box-shadow: none !important; background: #fff; }
+  html body #mf-tools > .mc-row .leaflet-control-zoom a { width: 44px !important; height: 44px !important; line-height: 44px !important; font-size: 22px !important; border: 0 !important; border-radius: 0 !important; color: #2a1a2c; background: #fff; text-decoration: none !important; }
   html body #mf-tools > .mc-row .leaflet-control-zoom a + a { border-left: 1px solid #e4dccf !important; }
   html body #mf-tools > .mc-row .leaflet-control-zoom a.leaflet-disabled { color: #b5adb8; }
   html body #mf-tools > .mc-row .leaflet-control-zoom a:focus-visible { outline: 3px solid #b79fba !important; outline-offset: -3px !important; }
   html body #mf-tools > .mc-row .ffs-ctl { flex-direction: row !important; align-items: center !important; gap: 8px !important; margin: 0 !important; float: none !important; clear: none !important; }
-  html body #mf-tools > .mc-row .ffs-ctl > button, html body #mf-tools > .mc-row .ffs-ctl .ffs-depth { box-shadow: none !important; white-space: nowrap; }
-  html body #mf-tools > .mc-row .ffs-ctl.ffs-tight .ffs-depth { position: static !important; }
+  html body #mf-tools > .mc-row .ffs-ctl > button { box-shadow: none !important; white-space: nowrap; }
   html body #mf-tools:has(> .mc-row) { flex-wrap: wrap !important; min-width: 0 !important; row-gap: 8px; }
-  html body #mf-bar:has(#ffs-gen-note:not(:empty)) { position: relative; z-index: 1100; }
-  /* Depth's note (how many places aren't tied to a person) hangs just under the Depth box while a depth is picked */
-  html body #mf-tools > .mc-row .ffs-ctl { position: relative !important; }
-  html body #mf-tools > .mc-row .ffs-gen-note { position: absolute !important; top: calc(100% + 6px) !important; right: 0 !important; left: auto !important; width: max-content !important; max-width: 240px; z-index: 1100;
-    padding: 5px 10px !important; background: #fff !important; border: 1px solid #e4dccf !important; border-radius: 10px !important; box-shadow: 0 4px 12px rgba(42,26,44,.14) !important; font-size: 12.5px !important; line-height: 1.35 !important; color: #2a1a2c !important; }
-  html body #mf-tools > .mc-row .ffs-gen-note:empty { display: none; }
   html body #mf-tools > .mc-row .ffs-menu { top: calc(100% + 6px) !important; z-index: 1200 !important; }
   html body .leaflet-container.ffs-map-raised { z-index: 0 !important; }   /* the menu now drops from the bar, which already sits above the map */
   html body #mf-bar:has(.ffs-menu:not([hidden])) { position: relative; z-index: 1100; }
   html body #mf-tools > .mc-row { flex: 1 0 100%; margin-left: 0; flex-wrap: wrap; row-gap: 8px; }   /* the controls always have their own line, so the Map key strip keeps the whole first row and nothing moves when it opens */
-  html body #mf-tools > .mc-row .ffs-depth { min-height: 44px; box-sizing: border-box; padding-top: 0; padding-bottom: 0; } html body #mf-tools > .mc-row .ffs-depth select { min-height: 44px; height: 44px; margin: -1px 0; }   /* a full 44 px target */
-  @media (max-width: 600px) { html body #mf-tools > .mc-row .ffs-ctl { flex-wrap: wrap !important; row-gap: 8px !important; } html body #mf-tools > .mc-row #ffs-fit span, html body #mf-tools > .mc-row #ffs-style .ffs-name { display: none; } html body #mf-tools > .mc-row .ffs-depth > span:first-child { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } html body #mf-tools > .mc-row, html body #mf-tools > .mc-row .ffs-ctl { column-gap: 4px !important; } html body #mf-tools > .mc-row { flex-wrap: nowrap !important; align-items: flex-start; } html body #mf-tools > .mc-row .ffs-ctl { flex: 1 1 0 !important; min-width: 0 !important; } html body #mf-tools > .mc-row .ffs-depth { padding-left: 6px; padding-right: 2px; } html body #mf-tools > .mc-row #ffs-style { min-width: 44px; padding-left: 0; padding-right: 0; justify-content: center; } }
+  /* one line (Halley 14 Dec: "can all this be on one line?"): when the whole row fits with room left for the Map key strip,
+     Show on map, Places, zoom, Fit, Map style and Map key share one line, and the key strip opens in the space at its
+     end. The choice depends only on the window and the buttons, never on whether the key is open ("fixed" rule). */
+  /* one order on every load (the journeys button used to land before or after Places depending on load timing): Show on map,
+     Places, Map key and its strip, then the controls */
+  html body #mf-tools > #ffl-wrap { order: 1; } html body #mf-tools > #mf-places { order: 2; } html body #mf-tools > #legend-toggle-btn { order: 3; }
+  @media (min-width: 601px) { html body #mf-tools > .mk-wrap { order: 4; } }
+  html body #mf-tools.mc-one { flex-wrap: nowrap !important; }
+  html body #mf-tools.mc-one > * { flex-shrink: 0; }
+  html body #mf-tools.mc-one > #ff-lines { flex-shrink: 1; min-width: 0; }
+  html body #mf-tools.mc-one > .mc-row { flex: none; margin-left: 0; flex-wrap: nowrap; order: 20; }
+  html body #mf-tools.mc-one > #legend-toggle-btn { order: 30; }
+  html body #mf-tools.mc-one > .mk-wrap { order: 31; flex: 1 1 0; min-width: 240px; flex-shrink: 1; }
+  @media (max-width: 600px) { html body #mf-tools > .mc-row .ffs-ctl { flex-wrap: wrap !important; row-gap: 8px !important; } html body #mf-tools > .mc-row #ffs-fit span, html body #mf-tools > .mc-row #ffs-style .ffs-name { display: none; } html body #mf-tools > .mc-row, html body #mf-tools > .mc-row .ffs-ctl { column-gap: 4px !important; } html body #mf-tools > .mc-row { flex-wrap: nowrap !important; align-items: flex-start; } html body #mf-tools > .mc-row .ffs-ctl { flex: 1 1 0 !important; min-width: 0 !important; } html body #mf-tools > .mc-row #ffs-style { min-width: 44px; padding-left: 0; padding-right: 0; justify-content: center; } }
 </style>
 `;
 const SCRIPT = `<script id="${TAG}-js">
-/* Map controls off the map (tools/map_controls_row_14dec.js): move the page's own zoom, Fit, Map style and Depth into the toolbar row */
+/* Map controls off the map (tools/map_controls_row_14dec.js): move the page's own zoom, Fit and Map style into the toolbar row */
 (function () {
   function place() {
     const tools = document.getElementById('mf-tools'), ctl = document.querySelector('#map .ffs-ctl, #mf-tools .ffs-ctl');
     const zoom = (typeof map !== 'undefined' && map.zoomControl && map.zoomControl.getContainer()) || document.querySelector('#map .leaflet-control-zoom');
-    if (!tools || !ctl || !zoom || !document.getElementById('ffs-gen')) return setTimeout(place, 150);
+    if (!tools || !ctl || !zoom || !document.getElementById('ffs-style')) return setTimeout(place, 150);
     let row = tools.querySelector(':scope > .mc-row');
     if (!row) { row = document.createElement('div'); row.className = 'mc-row'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Map controls'); tools.appendChild(row); }
     if (zoom.parentElement !== row) row.appendChild(zoom);
@@ -69,7 +75,49 @@ const SCRIPT = `<script id="${TAG}-js">
       sb.addEventListener('click', () => setTimeout(under, 0));
       new MutationObserver(() => { if (!menu.hidden) under(); }).observe(menu, { attributes: true, attributeFilter: ['hidden', 'style'] });
     }
+    fitOneLine(tools, row);
     try { map.invalidateSize(); } catch (e) {}
+  }
+  // the DOM follows what is seen, so Tab and screen readers go left to right (06 F-mc-a): Show on map, Places, then the
+  // controls and Map key in the order drawn. Only these nodes move; the browser keeps focus on a moved node.
+  function domOrder(tools, row, one) {
+    const want = ['ffl-wrap', 'mf-places'].map((id) => document.getElementById(id))
+      .concat(one ? [row, document.getElementById('legend-toggle-btn'), tools.querySelector(':scope > .mk-wrap')]
+                  : [document.getElementById('legend-toggle-btn'), tools.querySelector(':scope > .mk-wrap'), row])
+      .filter((el) => el && el.parentElement === tools);
+    const now = [].filter.call(tools.children, (el) => want.indexOf(el) >= 0);
+    if (now.every((el, i) => el === want[i])) return;
+    const f = document.activeElement;
+    want.forEach((el) => tools.appendChild(el));
+    if (f && f !== document.activeElement && f.isConnected) try { f.focus({ preventScroll: true }); } catch (e) {}
+  }
+  // one line when everything fits with 240 px to spare for the Map key strip; rechecked when the window, text size or chips change
+  function fitOneLine(tools, row) {
+    if (tools.dataset.mcOne) return; tools.dataset.mcOne = '1';
+    let raf = 0, last = null;
+    const decide = () => {
+      raf = 0;
+      const W = tools.getBoundingClientRect().width, gap = parseFloat(getComputedStyle(tools).columnGap) || 8;
+      let need = 0, n = 0;
+      [].forEach.call(tools.children, (el) => {
+        if (el.classList.contains('mk-wrap')) return;
+        const r = el.getBoundingClientRect(); if (!r.width) return;
+        let w = r.width;
+        if (el === row) { w = 0; let k = 0; [].forEach.call(row.children, (c) => { const cw = c.getBoundingClientRect().width; if (cw) { w += cw; k++; } }); w += Math.max(0, k - 1) * (parseFloat(getComputedStyle(row).columnGap) || 8); }
+        if (el.id === 'ff-lines') w = Math.min(w, 220);   // the line chips scroll sideways, so they can give up room
+        need += w; n++;
+      });
+      need += n * gap + 240;
+      const one = window.innerWidth > 600 && need <= W;
+      if (one !== last) { last = one; tools.classList.toggle('mc-one', one); try { map.invalidateSize(); } catch (e) {} }
+      domOrder(tools, row, one);
+    };
+    const soon = () => { if (!raf) raf = requestAnimationFrame(decide); };
+    decide();
+    window.addEventListener('resize', soon);
+    new MutationObserver(() => domOrder(tools, row, !!last)).observe(tools, { childList: true });
+    if (window.ResizeObserver) { const ro = new ResizeObserver(soon); ro.observe(tools); [].forEach.call(tools.children, (c) => ro.observe(c)); [].forEach.call(row.children, (c) => ro.observe(c)); }
+    new MutationObserver(soon).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });   // Bigger text
   }
   if (document.readyState === 'complete') setTimeout(place, 1500); else window.addEventListener('load', () => setTimeout(place, 1500));
 })();
