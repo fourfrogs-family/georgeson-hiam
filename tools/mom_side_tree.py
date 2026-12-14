@@ -209,7 +209,8 @@ def main():
     s = replace_once(s, '<script src="family-lines-data.js?v=671c07ca"></script>',
                      '<script src="family-lines-data.js?v=671c07ca"></script>'
                      '<script>(function(){var D=window.FF_LINES_DATA;if(D&&D.branches)'
-                     'D.branches=D.branches.filter(function(b){return b.key==="hiam"||b.key==="berg";});})();</script>')
+                     'D.branches=D.branches.filter(function(b){return b.key==="hiam"||b.key==="berg";})'
+                     '.sort(function(x,y){return (x.key==="hiam"?0:1)-(y.key==="hiam"?0:1);});})();</script>')   # Hiam before Berg, as in the share link
 
     # Hub card, family links, root banner and wedge label: wheel.html already names the home "Their family" /
     # "Family" and hides anything above it (WHEEL_HOME, underHome), so only the wording below changes here.
