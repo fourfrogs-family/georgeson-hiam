@@ -6,7 +6,7 @@
   "when": "18 April 1910",
   "by": "Ernest W. Smith",
   "dwelling": "29",
-  "family": "28",
+  "family": "29",
   "sheet": "2B",
   "surname_note": "The census-taker wrote the surname once, as Yorkson, then ditto marks.",
   "people": [
@@ -15,6 +15,6 @@
    {"line": 91, "name": "Cletus Yorkson", "rel": "Son", "sex": "M", "age": "4", "born": "Wisconsin", "parents_born": "Wisconsin, Wisconsin", "work": "None", "pid": "P008"},
    {"line": 92, "name": "Harry Yorkson", "rel": "Son", "sex": "M", "age": "2", "born": "Wisconsin", "parents_born": "Wisconsin, Wisconsin", "work": "None"}
   ],
-  "checked": ""
+  "checked": "Research Desk, 13 Dec 2026 (PT)"
  }
 }
