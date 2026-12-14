@@ -88,6 +88,9 @@ const STYLE = `<style id="${TAG}">
   .ffs-ctl .ffs-depth select:focus-visible { outline: none; }
   .ffs-ctl .ffs-gen-note { max-width: 190px; margin: 0; padding: 6px 10px; border-radius: 10px; background: rgba(255,255,255,.94); color: #2a1a2c; font: 400 13px/1.35 Inter, system-ui, sans-serif; box-shadow: 0 1px 4px rgba(42,26,44,.18); }
   .ffs-ctl .ffs-gen-note:empty { display: none; }
+  /* a short map (laptop + Bigger text): Depth and its note move beside Fit instead of running off the map (06 F-m3-a) */
+  .ffs-ctl.ffs-tight .ffs-depth { position: absolute; top: 0; left: var(--ffs-col, 100px); white-space: nowrap; }
+  .ffs-ctl.ffs-tight .ffs-gen-note { position: absolute; top: 52px; left: var(--ffs-col, 100px); width: 170px; box-sizing: border-box; }
   /* nav shell thread 14 Dec: in the stacked bar (up to 1023 px) the count chips row is as tall as its chips */
   @media (max-width: 1023px) { html body #mf-bar #line-filters { flex: 0 0 auto !important; } }
 </style>
@@ -173,6 +176,24 @@ const SCRIPT = `<script id="${TAG}-js">
     const menu = document.getElementById('ffs-menu');
     style.parentElement.insertBefore(box, menu && menu.parentElement === style.parentElement ? menu : null);
     style.parentElement.insertBefore(p, menu && menu.parentElement === style.parentElement ? menu : null);
+    // keep the column inside the map: when it would run past the map's foot, Depth sits beside Fit and Map style
+    const ctl = box.parentElement;
+    const fit = () => {
+      ctl.classList.remove('ffs-tight');
+      const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1, m = map.getContainer().getBoundingClientRect();
+      let foot = Math.min(m.bottom, window.innerHeight);
+      [].forEach.call(document.querySelectorAll('#play-pause-btn, #ov-controls'), (e) => { const r = e.getBoundingClientRect(); if (r.height && r.top > m.top && r.top < foot) foot = r.top; });
+      const last = (p.textContent ? p : box).getBoundingClientRect();
+      if (last.bottom <= foot - 8) return;
+      const w = Math.max(...[].map.call(ctl.querySelectorAll(':scope > button'), (b) => b.getBoundingClientRect().width));
+      if (ctl.getBoundingClientRect().left + w + 8 + Math.max(box.getBoundingClientRect().width, p.textContent ? 170 * z : 0) > m.right - 8) return;   // no room beside: stay in the column
+      ctl.style.setProperty('--ffs-col', Math.round(w / z + 8) + 'px');
+      ctl.classList.add('ffs-tight');
+    };
+    window.addEventListener('resize', () => setTimeout(fit, 120));
+    new MutationObserver(() => setTimeout(fit, 60)).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
+    new MutationObserver(() => fit()).observe(p, { childList: true, characterData: true, subtree: true });
+    setTimeout(fit, 0);
     const sel = box.querySelector('select');
     try { const d = JSON.parse(sessionStorage.getItem('ff-wheel-depth') || 'null'); if (d && d.root === 1 && d.gen >= 3 && d.gen < MAXG) depth = d.gen; } catch (e) {}
     sel.value = String(depth);
