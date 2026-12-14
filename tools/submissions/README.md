@@ -104,18 +104,20 @@ deployments > edit > Version: New version (the address stays the same). Until th
 visitor's email with the note written out, addressed to ribbit@fourfrogs.family, and asks them to attach
 any pictures there.
 
-## Tags on photos (the "Tag" button in the picture viewer)
+## Tags on photos (the "Tag" button on a photo in the picture viewer)
 
 Every family photograph in Finds (the Photo album, Bookshelf pictures, and Home album links, which open there) has
-"Tag" beside Zoom (`photo-tags.js`, same file in all three archives; installed by `tools/photo_tags_14dec.py`).
-A visitor taps a person, a box opens beside them, and people from the family tree are suggested as they type
-(public people only, and only the shared branches on a `?share=` link). Names can also be typed, or added without
-tapping. Tags are sent as `kind: "feedback"` (no script change needed), so each send gets an FF reference. The
-note ends with a `TAGS [...]` line: file, name, pid when picked from the tree, spot or face number.
+"Tag" on the photo, top right (`photo-tags.js`, same file in all three archives; installed by `tools/photo_tags_14dec.py`).
+It works the way Halley showed in her 14 Dec screen recording: press Tag, click a person, a square marks them and a
+"Type any name" box opens under it with names already suggested (people linked to the photo, then people of that
+branch alive that year; public people only, shared branches only on a `?share=` link). Choosing a name puts a name
+label on the photo at once; the tagger's own labels have an x to take them off. Each name is sent as it is made, as
+`kind: "feedback"` (no script change needed), with an FF reference; the note ends with a `TAGS [...]` line (file, name,
+pid when picked from the tree, spot or face number). Taking a sent name off sends an `UNTAG [...]` note.
 
-Nothing shows until a keeper approves. Copy each approved person into `tools/photo-tags.json` "approved"
+Others see a name only after a keeper approves it. Copy each approved person into `tools/photo-tags.json` "approved"
 (`file`, `pid`, `x`/`y` or `face`, `ref`, `approved`), then run `python3 -I tools/photo_tags_14dec.py` and the
-rebuild chain it prints. The photo joins that person's pictures on the Wheel (marked `"tag": true`) and their name
-shows on the photo while tagging. A tag adds a picture only: never an event, date or place in their life (the tool
-refuses to write if anything else would change). Typed names, private people and anyone who may be living stay
-with the keeper.
+rebuild chain it prints. The name then shows as a label on the photo (while tagging, or with the pointer over it) and in
+"With ..." under the caption, and the photo joins that person's pictures on the Wheel (marked `"tag": true`). A tag adds
+a picture only: never an event, date or place in their life (the tool refuses to write if anything else would change).
+Typed names, private people and anyone who may be living stay with the keeper.
