@@ -1,0 +1,64 @@
+{
+  "family": "The Georgeson, Rosenow, Hiam & Berg family",
+  "kicker": "Family archive",
+  "layout": "lead",
+  "keep_intro": false,
+  "extras_link": "/pricing/",
+  "review_line": "A keeper looks at everything before it goes on the site.",
+  "feature": [
+    {
+      "kind": "photo",
+      "img": "img-89k98dgixm.jpg",
+      "year": "1946",
+      "title": "Kirsten's 90th birthday",
+      "caption": "Kirsten Georgson celebrates her 90th birthday in Pasadena with five of her daughters, 73 years after she sailed from Denmark at 16.",
+      "people": [
+        [
+          "Kirsten “Kate” Rasmussen",
+          "P141"
+        ]
+      ],
+      "story": "Ninety on Roosevelt Avenue",
+      "wheel": [
+        "Kirsten",
+        "P141"
+      ],
+      "cleared": {
+        "by": "Halley",
+        "date": "2026-12-13",
+        "basis": "Halley chose to keep this photo live (13 Dec 9:12 pm PT); picked as the Home photo 14 Dec. Caption names only Kirsten; her daughters stay unnamed."
+      },
+      "b": "georgeson"
+    },
+    {
+      "kind": "story",
+      "story": "Sixteen and leaving Nysted",
+      "wheel": [
+        "Kirsten",
+        "P141"
+      ],
+      "b": "georgeson"
+    }
+  ],
+  "recent": [
+    {
+      "date": "2 Dec 2026",
+      "title": "A new picture of Thomas Duane Hiam",
+      "href": "wheel.html?person=P006",
+      "icon": "photo",
+      "b": "hiam"
+    },
+    {
+      "date": "2 Dec 2026",
+      "title": "New family stories",
+      "sub": "On the Bookshelf and the Map of moves",
+      "href": "discoveries.html?view=stories",
+      "icon": "story"
+    }
+  ],
+  "question": {
+    "text": "Who else is in Kirsten's 90th birthday photo?",
+    "href": "mysteries.html",
+    "b": "georgeson"
+  }
+}
