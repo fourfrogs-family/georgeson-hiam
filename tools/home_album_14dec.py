@@ -133,7 +133,7 @@ def paper(fname):
         PAPERS = json.loads(subprocess.run(['node', '-e', js, p], capture_output=True, text=True, check=True).stdout) if os.path.exists(p) else []
     for i, img in enumerate(PAPERS):
         if os.path.basename(img) == fname:
-            return f'discoveries.html?view=newspapers&paper={i}'
+            return f'discoveries.html?view=papers&paper={i}'
     raise SystemExit(f'clipping not in the Newspapers any more: {fname}')
 
 
@@ -276,6 +276,9 @@ ALBUM_JS = '''<script id="fa-album-js">(function () {
     });
     put(KEY, ok[at].getAttribute('data-spread'), sessionStorage);
     if (how) live.textContent = 'Page ' + (at + 1) + ' of ' + ok.length + ': ' + ok[at].querySelector('h2').textContent;
+    // focus left on the page just turned away (it is hidden now): carry it to the new page's title
+    var f = document.activeElement;
+    if (how && (!f || f === document.body || (f.closest && f.closest('.fa-spread') && !f.closest('.fa-on')))) { var h = ok[at].querySelector('h2'); h.tabIndex = -1; h.focus(); }
   }
   // Every page of the album is as tall as the tallest, so the tabs and Previous / Next never move (the "fixed" rule).
   function even() {
