@@ -135,7 +135,7 @@ if not n:
 
 # 2. the front of Finds
 cards_main = ['  <section class="fr-play" aria-labelledby="fr-play-h"><h2 class="fr-h" id="fr-play-h">Explore &amp; Play</h2><ul class="fr-play-l">',
-              '    <li><a href="discoveries.html?view=numbers" data-view="numbers"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="20" width="7" height="14" rx="2" fill="#3B5B8C"/><rect x="16" y="12" width="7" height="22" rx="2" fill="#7A3E5C"/><rect x="27" y="6" width="7" height="28" rx="2" fill="#2E5E4E"/></svg><b>Graphs and charts</b><small>At your age, names, birthdays, countries</small></a></li>']
+              '    <li><a href="discoveries.html?view=numbers" data-view="numbers"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="20" width="7" height="14" rx="2" fill="#3B5B8C"/><rect x="16" y="12" width="7" height="22" rx="2" fill="#7A3E5C"/><rect x="27" y="6" width="7" height="28" rx="2" fill="#2E5E4E"/></svg><b>Graphs and charts</b><small>Compare lives, first names, the family’s year</small></a></li>']
 if HAS_CARDS:
     cards_main.append('    <li><a href="cards.html"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="8" width="18" height="25" rx="3" fill="#8C5A2B" transform="rotate(-8 15 20)"/><rect x="16" y="7" width="18" height="25" rx="3" fill="#3B5B8C" transform="rotate(7 25 20)"/></svg><b>Family trading cards</b><small>The branches as a binder of cards</small></a></li>')
 if HAS_ACROSS:
