@@ -8,6 +8,11 @@ Same file in every archive. It:
 Trial pages (*trial*) are left alone. Idempotent. --check exits 1 if anything would change. --remove takes it all out.
 Re-run after adding a page or changing wheel.html."""
 import html, json, re, sys, pathlib
+
+# Version tags: pages carry each local file's fingerprint (tools/version_tags.py), so this tool and that one agree.
+import importlib.util as _ilu, os as _os
+_vts = _ilu.spec_from_file_location('ff_version_tags', _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'version_tags.py'))
+_vtm = _ilu.module_from_spec(_vts); _vts.loader.exec_module(_vtm); stamp = _vtm.stamp
 root = pathlib.Path(__file__).resolve().parent.parent
 ENGINE = '/assets/engine/explore/v1.1.1/'
 A, B = '<!-- EXPLORE-NAV-14DEC -->', '<!-- /EXPLORE-NAV-14DEC -->'
@@ -39,6 +44,7 @@ def title():
     return t
 
 def put(path, new):
+    if new is not None and path.suffix == '.html': new = stamp(new, str(path.parent))
     old = path.read_text(encoding='utf-8') if path.exists() else None
     if old != new:
         changed.append(path.name)
@@ -68,6 +74,7 @@ for f in sorted(root.glob('*.html')):
                + ('<script>if(window.__ffOpenHash)history.replaceState(history.state,"",location.pathname+location.search);</script>' if f.name.startswith('mysteries') else '')
                + '<script src="' + ENGINE + 'nav-shell.js" defer></script>' + B)
         s = s[:at] + blk + s[at:]
+    if 'trial' not in f.name: s = stamp(s, str(root))
     if s != o:
         changed.append(f.name)
         if not check: f.write_text(s, encoding='utf-8')

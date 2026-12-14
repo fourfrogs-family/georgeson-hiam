@@ -24,6 +24,11 @@ People can overrule a frame in tools/picture_frames.json:
 """
 import hashlib, json, os, re, sys
 
+# Version tags: pages carry each local file's fingerprint (tools/version_tags.py), so this tool and that one agree.
+import importlib.util as _ilu, os as _os
+_vts = _ilu.spec_from_file_location('ff_version_tags', _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'version_tags.py'))
+_vtm = _ilu.module_from_spec(_vts); _vts.loader.exec_module(_vtm); stamp = _vtm.stamp
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHECK = '--check' in sys.argv
 FACES = os.path.join(ROOT, 'tools', 'picture-faces.json')
@@ -38,6 +43,7 @@ def rd(p):
 
 
 def wr(p, s):
+    if p.endswith('.html'): s = stamp(s, ROOT)
     old = rd(p) if os.path.exists(p) else None
     if old == s:
         return
