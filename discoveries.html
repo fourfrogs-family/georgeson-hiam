@@ -3835,7 +3835,7 @@ html.ff-big .fr-grid { grid-template-columns:repeat(auto-fill, minmax(200px, 1fr
   var saved = null; try { saved = JSON.parse(sessionStorage.getItem('familySiteDiscoveries:' + location.pathname) || 'null'); } catch (e) { saved = null; }
   var qs0 = new URLSearchParams(location.search);
   if (saved && saved.view === state.view && state.view !== 'cards' && !qs0.get('branch') && !qs0.get('book') && !qs0.get('boat') && !qs0.get('chart')) {
-    state.branch = String(saved.branch || 'all').split(',').filter(function (k) { return BRNAME[k]; }).join(',') || 'all';   // only this archive's branches (F-np-mv) state.chart = saved.chart || state.chart; state.fact = 0; state.factFor = saved.factFor;   // facts start fresh on each open; the order is new each time
+    state.branch = String(saved.branch || 'all').split(',').filter(function (k) { return BRNAME[k]; }).join(',') || 'all';   /* only this archive's branches (F-np-mv) */ state.chart = saved.chart || state.chart; state.fact = 0; state.factFor = saved.factFor;   // facts start fresh on each open; the order is new each time
     if (saved.book !== null && saved.book !== undefined) state.book = saved.book;
     if (saved.boat) state.boat = saved.boat;
     if (saved.t !== null && saved.t !== undefined) { race.t = saved.t; race.started = true; }
