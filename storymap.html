@@ -1685,7 +1685,7 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
       setDocPanels('lightbox', d);
       document.getElementById('lightbox-img').src = d.u;
       document.getElementById('lightbox-caption').textContent = d.c;
-      document.getElementById('lightbox-filename').textContent = d.f;
+      var lfn = document.getElementById('lightbox-filename'); if (lfn) lfn.textContent = d.f;
       const nav = document.getElementById('lightbox-nav');
       nav.classList.toggle('hidden', docLightbox.list.length < 2);
       document.querySelectorAll('#photo-lightbox .lb-arrow').forEach((b) => b.classList.toggle('hidden', docLightbox.list.length < 2));
