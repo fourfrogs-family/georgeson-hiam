@@ -16,6 +16,11 @@ What it changes in discoveries.html (markers CHARTS-14DEC):
 """
 import hashlib, os, re, sys
 
+# Version tags: pages carry each local file's fingerprint (tools/version_tags.py), so this tool and that one agree.
+import importlib.util as _ilu, os as _os
+_vts = _ilu.spec_from_file_location('ff_version_tags', _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'version_tags.py'))
+_vtm = _ilu.module_from_spec(_vts); _vts.loader.exec_module(_vtm); stamp = _vtm.stamp
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = os.path.join(ROOT, 'discoveries.html')
 JS = os.path.join(ROOT, 'charts-14dec.js')
@@ -59,6 +64,7 @@ def main():
         if s.count(a) != 1:
             sys.exit('showChart not found once')
         s = s.replace(a, a + HOOK)
+    s = stamp(s)
     if check:
         print('charts_14dec: ' + ('OK' if s == orig else 'NOT INSTALLED or stale'))
         sys.exit(0 if s == orig else 1)

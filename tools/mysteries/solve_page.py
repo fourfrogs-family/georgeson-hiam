@@ -23,6 +23,11 @@ Rules kept here, not in the data:
 """
 import sys, os, re, json, html
 
+# Version tags: pages carry each local file's fingerprint (tools/version_tags.py), so this tool and that one agree.
+import importlib.util as _ilu, os as _os
+_vts = _ilu.spec_from_file_location('ff_version_tags', _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), '..', 'version_tags.py'))
+_vtm = _ilu.module_from_spec(_vts); _vts.loader.exec_module(_vtm); stamp = _vtm.stamp
+
 TAG = '20261214m4'
 
 
@@ -357,6 +362,7 @@ def main():
     out = re.sub(r'(<a [^>]*href="wheel\.html[^"]*"[^>]*>[^<]*?) on the family tree', r'\1 on the Family Wheel', out)
     path = os.path.join(repo, 'mysteries.html')
     old = open(path, encoding='utf-8').read() if os.path.exists(path) else ''
+    out = stamp(out, repo)
     if '--check' in sys.argv:
         print('up to date' if old == out else 'mysteries.html would change')
         sys.exit(0 if old == out else 1)
