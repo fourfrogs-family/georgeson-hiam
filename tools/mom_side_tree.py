@@ -196,6 +196,16 @@ def main():
     if n != 1:
         sys.exit('WHEEL_HOME not found')
 
+    # The archive's "Who would you like to explore?" shell (tools/explore_nav_14dec.py, 14 Dec): its people list,
+    # family picker and Surprise me cover the whole archive (Dad's side too), and the shell links into the rest
+    # of the site. This page has no site navigation by design, so the shell stays off and family-lines.js is
+    # put back the way the shell found it.
+    s = re.sub(r'<!-- EXPLORE-NAV-14DEC -->.*?<!-- /EXPLORE-NAV-14DEC -->', '', s, flags=re.S)
+    s = s.replace('<!-- EXPLORE-NAV-FL ', '').replace(' EXPLORE-NAV-FL -->', '')
+    for bad in ('explore-people-data.js', 'nav-shell.js', 'explore.js', 'FF_SHELL_SITE', 'FF_PEOPLE'):
+        if bad in s:
+            sys.exit(f'share page still carries {bad}: check tools/explore_nav_14dec.py markers')
+
     # This page is already one branch pair and takes no suggestions: no branch-share link maker or hook,
     # no "+ Add a child / + Add a relative" (the page stays read-only, as it was built for 19 Dec).
     for pat, what in ((r'<script src="/assets/engine/v[0-9.]+/branch-share\.js"[^>]*></script>\n?', 'branch-share tag'),

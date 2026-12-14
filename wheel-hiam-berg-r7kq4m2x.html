@@ -745,6 +745,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         o.textContent = v === WHEEL_DEEPEST ? `All ${v} generations` : `${v} Generations`; g.appendChild(o);
       } }
     function shownGen() {
+      if (state.depthPickedFor !== state.rootAhn) { try { const d = JSON.parse(sessionStorage.getItem('ff-wheel-depth') || 'null'); if (d && d.root === state.rootAhn && d.gen >= 3) { state.maxGen = d.gen; state.depthPickedFor = d.root; } } catch (e) {} }   // map-repairs-14dec M04: back in the same visit
       if (state.depthPickedFor === state.rootAhn) return state.maxGen;
       // a re-centred fan stops one ring past the last recorded generation (never fewer than three rings)
       if (state.rootAhn > 1) return Math.min(state.maxGen, Math.max(3, knownDepthAbove(state.rootAhn) + 2));
@@ -2049,7 +2050,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       if (state.multiFilter.size >= 2) {
         const many = [...state.multiFilter].map(k => k.toLowerCase());
         const ls = document.querySelectorAll('nav.site-nav a.site-tab');
-        if (ls[0]) ls[0].href = 'storymap.html?branch=' + many[0];
+        if (ls[0]) ls[0].href = 'storymap.html?branches=' + many.join(',');   // map-repairs-14dec M03
         if (ls[1]) ls[1].href = 'storymap.html?view=timeline&branches=' + many.join(',');
         return;
       }
@@ -2671,6 +2672,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       document.getElementById('gen-select').addEventListener('change', (e) => {
         state.maxGen = parseInt(e.target.value, 10);
         state.depthPickedFor = state.rootAhn;
+        try { sessionStorage.setItem('ff-wheel-depth', JSON.stringify({ root: state.rootAhn, gen: state.maxGen })); } catch (e) {}   // map-repairs-14dec M04
         renderLegend();
         renderChart();
       });
