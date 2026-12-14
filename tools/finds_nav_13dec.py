@@ -301,7 +301,7 @@ FC = (FC_START + '.cards{gap:16px!important}.card{padding:18px!important}.card s
       '.card p{flex:0 0 auto!important;margin:0 0 10px!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}'
       '.card .go{margin-top:auto}'
       # computers: the five cards in one row, a little wider than the text column so no word is cut
-      '@media (min-width:1200px){.cards{grid-template-columns:repeat(5,1fr)!important;width:min(1232px,calc(100vw - 48px));position:relative;left:50%;transform:translateX(-50%)}}'
+      '@media (min-width:1200px){html:not(.ff-big) .cards{grid-template-columns:repeat(5,1fr)!important;width:min(1232px,calc(100vw - 48px));position:relative;left:50%;transform:translateX(-50%)}}'
       # fixed rule: Family lines first in the bar, the same spot as on Map of moves, Timeline and Places
       'html body #disc-sub > #ff-lines{order:-1!important;margin-left:0!important}' + FC_END)
 d = rd(D)
