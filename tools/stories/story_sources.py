@@ -41,6 +41,12 @@ CSS = '''/*STORY-SOURCE-CSS: the "Source" button on an open book (tools/stories/
 .openbook .where > .ss-pop p { margin:0 0 6px; }
 .openbook .where > .ss-pop p:last-child { margin-bottom:0; }
 .openbook .where > .ss-pop a, .openbook .where > .ss-pop .ss-see { display:inline-block; margin-left:4px; padding:0; border:0; background:none; color:#2a1a2c; font:600 14px/1.45 Inter,sans-serif; text-decoration:underline; text-underline-offset:2px; cursor:pointer; }
+@media (max-width:640px) {   /* a phone: the button goes back into the place row, so long titles keep the full width (06 L-ss-e) */
+  .openbook .page > h3 { padding-right:0; }
+  .openbook .page > .where { position:relative; }
+  .openbook .where > .ss-btn { position:relative; top:auto; order:9; margin-left:auto; }
+  .openbook .where > .ss-pop { top:calc(100% + 8px); }
+}
 /*STORY-SOURCE-CSS-END*/
 '''
 
