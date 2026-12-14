@@ -492,6 +492,158 @@
    "sure": "Not found yet"
   },
   {
+   "id": "anna-maria-death-date",
+   "short": "Anna Maria's death date",
+   "b": "berg",
+   "q": "Did Anna Maria Aronson Berg die on 2 or 3 January 1951?",
+   "tree": "Proven by records",
+   "sure": "Two records disagree",
+   "records": [
+    {
+     "b": "Death certificate, North Dakota, 1951",
+     "t": "Says she died at home near Doyon on 2 January 1951."
+    },
+    {
+     "b": "Her obituary, 1951",
+     "t": "The Fargo Forum, 5 January 1951, says she died on Wednesday (3 January) on the way to a hospital in Devils Lake."
+    }
+   ],
+   "suggests": "We show 2 January, from the certificate, which was made at the time for the state.",
+   "missing": "Who gave the details for the certificate, and whether she died at home or on the way to hospital.",
+   "where": [
+    "The funeral home's records in Devils Lake.",
+    "Other Devils Lake and Ramsey County papers from that week."
+   ],
+   "clue": {
+    "legend": "Which record was made for the state when she died?",
+    "opts": [
+     {
+      "k": "y",
+      "t": "The death certificate"
+     },
+     {
+      "k": "n",
+      "t": "The newspaper"
+     },
+     {
+      "k": "u",
+      "t": "Not sure yet"
+     }
+    ],
+    "say": {
+     "y": "Right. The certificate says 2 January, at home. The paper says Wednesday the 3rd, on the way to hospital.",
+     "n": "Look again: the death certificate was made for the state. The paper came out two days later.",
+     "u": "The death certificate was made for the state. It says 2 January; the paper says the 3rd."
+    }
+   },
+   "links": [
+    {
+     "href": "wheel.html?person=P025",
+     "t": "Anna Maria on the Family Wheel"
+    }
+   ],
+   "help": {
+    "ask": "Does the family remember where Anna Maria died, at home or on the way to the hospital?",
+    "fields": [
+     {
+      "k": "where",
+      "label": "What the family remembers"
+     }
+    ],
+    "need": "Where and when she died"
+   }
+  },
+  {
+   "id": "amelia-birthday",
+   "short": "Amelia Wunder's birthday",
+   "b": "hiam",
+   "q": "Was Amelia Wunder born on 17 or 19 May 1911?",
+   "tree": "Proven by records",
+   "sure": "Two records disagree",
+   "records": [
+    {
+     "b": "Her father's citizenship papers, 1916",
+     "t": "List Emilia as born May 17th, 1911, at Lisbon. The writing is small.",
+     "img": [
+      {
+       "f": "img-g24qc8wpxg.jpg",
+       "t": "Naturalization papers, Henry Wunder",
+       "k": "Citizenship papers",
+       "kd": "1916",
+       "c": "Issued in 1916 by the Ransom County court in Lisbon. The petition lists each child with a birthday. Emilia comes after Katrina.",
+       "sx": "Naturalization records, Ransom Co. District Court, Lisbon, North Dakota",
+       "pp": [
+        [
+         "Henry Wunder",
+         "P023"
+        ],
+        [
+         "Mary (Marie) Elizabeth Schiffner",
+         "P127"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "b": "Her death notice, 1999",
+     "t": "The News Tribune, Tacoma, 13 October 1999, gives 17 May 1911."
+    },
+    {
+     "b": "Family tree",
+     "t": "Gives 19 May 1911."
+    }
+   ],
+   "suggests": "17 May has more support, but none of these is a birth record.",
+   "missing": "A birth or baptism record from 1911.",
+   "where": [
+    "North Dakota Vital Records, which keeps births from 1911.",
+    "The baptism book of the family's church near Lisbon."
+   ],
+   "clue": {
+    "legend": "Which date do her father's 1916 papers give?",
+    "opts": [
+     {
+      "k": "y",
+      "t": "17 May 1911"
+     },
+     {
+      "k": "n",
+      "t": "19 May 1911"
+     },
+     {
+      "k": "u",
+      "t": "Not sure yet"
+     }
+    ],
+    "say": {
+     "y": "Right. Her father wrote 17 May, and so does her death notice. A birth record would settle it.",
+     "n": "Look again: the papers say May 17th. The 19th comes from the family tree.",
+     "u": "Her father's papers and her death notice say 17 May. The family tree says 19 May."
+    }
+   },
+   "links": [
+    {
+     "href": "wheel.html?person=P023",
+     "t": "Her father Henry on the Family Wheel"
+    },
+    {
+     "href": "wheel.html?person=P013",
+     "t": "Her sister Katherine"
+    }
+   ],
+   "help": {
+    "ask": "Do you know Amelia's birthday from the family, a Bible or a card?",
+    "fields": [
+     {
+      "k": "date",
+      "label": "Her birthday as you know it"
+     }
+    ],
+    "need": "A record from 1911"
+   }
+  },
+  {
    "id": "photo-89k98dgixm",
    "auto": "photo",
    "short": "Who is in this photo: \"Gr Gma's 90th\": Kirsten's 90th birthday",
