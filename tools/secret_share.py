@@ -32,6 +32,21 @@ import json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CFG = os.path.join(ROOT, 'tools', 'secret_share.json')
+
+
+def _stamper():
+    """tools/version_tags.py stamp() when this archive has it (06 C-vt-a), so pages written here and that tool agree.
+    Loaded by path: tools run under python3 -I."""
+    vt = os.path.join(ROOT, 'tools', 'version_tags.py')
+    # only a version_tags.py that offers stamp() and guards its command line is loaded (older copies run on import)
+    if os.path.isfile(vt) and 'def stamp(' in open(vt, encoding='utf-8').read() and "__name__ == '__main__'" in open(vt, encoding='utf-8').read():
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('ff_version_tags', vt)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        if hasattr(mod, 'stamp'):
+            return lambda t: mod.stamp(t, ROOT)
+    return lambda t: t
 MARK = '<!-- SECRET-SHARE built by tools/secret_share.py from {src}. Do not edit by hand. -->'
 MERGE = (
     "    // SECRET-SHARE (tools/secret_share.py): invitee-only items for this page only\n"
@@ -111,7 +126,7 @@ def build(c, pg):
     s = s[:j] + f'<script src="{c["folder"]}/{pg["data"]}"></script>\n  ' + s[j:]
     s = once(s, '    // Source images: the copy on the site', MERGE + '    // Source images: the copy on the site')
     s = once(s, '    // ff-profile-photos:start', URLS + '    // ff-profile-photos:start')
-    return s.replace('<html', MARK.format(src=pg['from']) + '\n<html', 1)
+    return _stamper()(s.replace('<html', MARK.format(src=pg['from']) + '\n<html', 1))
 
 
 def cmd_pages():
