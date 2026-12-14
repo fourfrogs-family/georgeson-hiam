@@ -196,7 +196,14 @@
     if (!keys) return false;
     if (!document.getElementById("ff-branch-note")) {
       var n = document.createElement("p"); n.id = "ff-branch-note";
-      n.textContent = "Each colour is a family branch. The branch names at the top are the key.";
+      // the colour key itself (the branch names that used to sit at the top are gone, Halley 14 Dec): one row, same height
+      var D = window.FF_LINES_DATA, B = D && D.branches ? D.branches.filter(function (b) { return b && b.name && b.color; }) : [];
+      var O = window.FFShare && FFShare.known && FFShare.known.length ? FFShare.known : [];   // the archive's own family order
+      B.sort(function (x, y) { var i = O.indexOf(x.key), j = O.indexOf(y.key); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
+      if (B.length) {
+        n.setAttribute("aria-label", "Colour key");
+        B.forEach(function (b) { var s = document.createElement("span"); s.className = "ff-key-i"; var d = document.createElement("i"); d.style.background = b.color; d.setAttribute("aria-hidden", "true"); s.appendChild(d); s.appendChild(document.createTextNode(b.name)); n.appendChild(s); });
+      } else n.textContent = "Each colour is a family branch.";
       keys.appendChild(n);
     }
     return true;
