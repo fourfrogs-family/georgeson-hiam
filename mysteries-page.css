@@ -370,3 +370,14 @@ body.my-cards #my-list > li.dk-on > details.my:not([open]) > summary.has-thumb .
 .my-person[hidden] { display: none; }
 .my-person .btn { min-height: 44px; }
 .my-person-back { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+
+/* ---- Record requests (14 Dec 2026): a note on offices someone in the family has already asked. ---- */
+.rq-badge { grid-column: 1 / -1; display: inline-block; justify-self: start; margin-top: 4px; padding: 2px 10px; border-radius: 999px; background: #E9F1E4; color: #2E5A2F; font: 600 14px/1.6 Inter, system-ui, sans-serif; }
+.ask-body.rq-on > .steps, .ask-body.rq-on > .rq-sent { display: none; }
+.rq-held { margin: 0 0 12px; padding: 12px; border-radius: 10px; background: #E9F1E4; }
+.rq-held p { margin: 0 0 8px; }
+.rq-sent { margin: 12px 0; }
+.rq-form { margin-top: 10px; padding: 12px; border: 1px solid var(--ink); border-radius: 10px; background: #fff; }
+.rq-form p { margin: 0 0 8px; }
+.rq-st:empty { display: none; }
+.rq-st { margin: 8px 0 0; font-weight: 600; }

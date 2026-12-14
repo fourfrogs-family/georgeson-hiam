@@ -314,6 +314,7 @@
     if (ready !== null) return; ready = false;
     try { fetch(ENDPOINT, { method: 'GET' }).then(function (r) { return r.json(); }).then(function (j) {
       ready = !!(j && j.ok && +j.version >= 6); canVoice = !!(j && j.ok && +j.version >= 7);
+      if (j && j.ok && +j.version >= 9 && !CFG.demo && !rqReady) { rqReady = true; rqLoad(); }
       $$('.mf').forEach(syncMode);
     }).catch(function () { ready = false; $$('.mf').forEach(syncMode); }); } catch (e) { ready = false; }
   }
@@ -730,6 +731,75 @@
   // A card that is opened by hand stays the current card; filters keep the place where they can.
   $$('details.my').forEach(function (d) { d.addEventListener('toggle', function () { if (deckOn && d.open) { deck = deckIds(); var i = deck.indexOf(d.parentElement); if (i >= 0 && i !== dpos) { dpos = i; deckShow(false); } } }); });
 
+
+  /* ---- Record requests (14 Dec, Halley: "if someone in the family already asked for records, it should be noted").
+     Needs submissions script version 9. The page learns only WHICH offices have an open request on this archive, never
+     who asked or when. A visitor who has written to an office can say so ("I've sent my request"); the office then shows
+     "Someone recently requested this! Stay tuned!" for everyone until there is news, or for 60 days without any. The
+     example archive's offices are made up, so it never logs anything. ---- */
+  var ARCH = location.pathname.slice(0, location.pathname.lastIndexOf('/') + 1);
+  var rqOpen = {}, rqReady = false;
+  function rqMark() {
+    $$('details.ask[id]').forEach(function (a) {
+      var on = !!rqOpen[a.id], sm = $('summary', a), body = $('.ask-body', a), b = $('.rq-badge', sm);
+      if (on && !b) { b = document.createElement('span'); b.className = 'rq-badge'; b.textContent = 'Someone recently requested this! Stay tuned!'; $('.meta', sm).appendChild(b); }
+      if (!on && b) b.parentNode.removeChild(b);
+      if (!body) return;
+      var held = $('.rq-held', body);
+      if (on && !held && !body.classList.contains('rq-anyway')) {
+        held = document.createElement('div'); held.className = 'rq-held';
+        held.innerHTML = '<p>Someone in the family has already asked for this record. When it comes, the keepers will add it here. You can still ask too, but you may not need to.</p><button type="button" class="btn rq-anyway-b">Show the steps anyway</button>';
+        body.insertBefore(held, body.firstChild); body.classList.add('rq-on');
+      }
+      if (!on && held) { held.parentNode.removeChild(held); body.classList.remove('rq-on'); }
+      var sent = $('.rq-sent', body);
+      if (rqReady && !sent) {
+        sent = document.createElement('div'); sent.className = 'rq-sent';
+        sent.innerHTML = '<button type="button" class="btn rq-open" aria-expanded="false">I’ve sent my request</button>' +
+          '<form class="rq-form" hidden novalidate><p>Thank you. We’ll let the family know this record has been asked for, so nobody pays for it twice. We won’t show your name.</p>' +
+          '<label class="mf-l">Your name <span class="opt">(optional, only the keepers see it)</span><input type="text" name="name" autocomplete="name" /></label>' +
+          '<label class="mf-l">Your email, for one reminder in 30 days if nothing has come <span class="opt">(optional)</span><input type="email" name="contact" autocomplete="email" /></label>' +
+          '<input type="text" name="website" tabindex="-1" autocomplete="off" class="my-sr" aria-hidden="true" />' +
+          '<p class="mf-err" role="alert" hidden></p><div class="mf-row"><button type="submit" class="btn main">Let the family know</button><button type="button" class="btn rq-x">Close</button></div></form>' +
+          '<p class="rq-st" role="status"></p>';
+        var src = $('.src-note', body); body.insertBefore(sent, src || null);
+      }
+    });
+  }
+  function rqLoad() {
+    if (CFG.demo) return;
+    fetch(ENDPOINT + '?requests=' + encodeURIComponent(ARCH), { method: 'GET' }).then(function (r) { return r.json(); }).then(function (j) {
+      if (!j || !j.ok || !Array.isArray(j.open)) return;
+      rqOpen = {}; j.open.forEach(function (id) { rqOpen[String(id)] = 1; }); rqMark();
+    }).catch(function () {});
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('.rq-anyway-b, .rq-open, .rq-x'); if (!t) return;
+    var body = t.closest('.ask-body');
+    if (t.classList.contains('rq-anyway-b')) { body.classList.add('rq-anyway'); body.classList.remove('rq-on'); var h = $('.rq-held', body); if (h) h.parentNode.removeChild(h); var st0 = $('.steps', body); if (st0) { st0.setAttribute('tabindex', '-1'); st0.focus(); } return; }
+    var f = $('.rq-form', body), ob = $('.rq-open', body);
+    if (t.classList.contains('rq-open')) { f.hidden = !f.hidden; ob.setAttribute('aria-expanded', String(!f.hidden)); if (!f.hidden) f.elements['name'].focus(); return; }
+    f.hidden = true; ob.setAttribute('aria-expanded', 'false'); ob.focus();
+  });
+  document.addEventListener('submit', function (e) {
+    var f = e.target; if (!f.classList || !f.classList.contains('rq-form')) return; e.preventDefault();
+    var a = f.closest('details.ask'), body = f.closest('.ask-body'), err = $('.mf-err', f), st = $('.rq-st', body), go = $('button[type="submit"]', f);
+    var c = f.elements['contact'].value.trim();
+    if (c && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)) { err.hidden = false; err.textContent = 'That email doesn’t look right. You can also leave it empty.'; f.elements['contact'].focus(); return; }
+    err.hidden = true; go.disabled = true; go.textContent = 'Sending…';
+    var li = a.closest('li'), qs = (li && li.getAttribute('data-q') || '').split(' ').filter(Boolean), openQ = $('details.my[open]');
+    var q = openQ && qs.indexOf(openQ.id) >= 0 ? openQ.id : (qs[0] || '');
+    var body2 = { kind: 'record-request', archive: ARCH, office: a.id, officeName: ($('.who', a) || {}).textContent || '', question: q,
+      name: f.elements['name'].value.trim(), contact: c, website: f.elements['website'].value };
+    fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body2) })
+      .then(function (r) { return r.json(); }).then(function (j) {
+        if (!j || !j.ok) throw new Error(j && j.error || 'server');
+        f.hidden = true; $('.rq-open', body).hidden = true;
+        st.textContent = 'Thank you. The family will see that this record has been asked for.' + (c ? ' If nothing has come in 30 days, we’ll send you one reminder.' : '');
+        rqOpen[a.id] = 1; body.classList.add('rq-anyway'); rqMark(); st.focus && st.setAttribute('tabindex', '-1'); st.focus();
+      }).catch(function () { go.disabled = false; go.textContent = 'Let the family know'; err.hidden = false; err.textContent = 'That didn’t go through. Please try again in a minute.'; });
+  });
+
   // Search box, ?q= and ?person=. Searching looks through every branch, so nothing found is hidden by a pill.
   var qIn = $('#my-q'), pBox = $('#my-person');
   if (qIn) {
@@ -749,6 +819,7 @@
   if (params.get('q') && qIn) { qIn.value = params.get('q').slice(0, 80); findQ = qIn.value.trim(); }
   setPerson((params.get('person') || '').toUpperCase());
   setView(params.get('view') === 'list' ? 'list' : 'cards');
+  if (!CFG.demo && $('details.ask')) probe();
   if (params.get('open')) openQuestion(params.get('open'), true); else openHash();
   window.addEventListener('hashchange', openHash);
 })();
