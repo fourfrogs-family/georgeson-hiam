@@ -788,6 +788,465 @@
    }
   },
   {
+   "id": "katherine-birthplace",
+   "short": "Where Katherine Wunder was born",
+   "b": "hiam",
+   "q": "Was Katherine Wunder born in Quebec, or at sea on the way there?",
+   "tree": "Proven by records",
+   "sure": "Two records disagree",
+   "records": [
+    {
+     "b": "Her father's citizenship papers, 1916",
+     "t": "Give her birth as 4 August 1909 at Quebec, and the family's landing at Quebec as 13 August 1909, on the Lake Michigan."
+    },
+    {
+     "b": "1920 census",
+     "t": "Gives her birthplace as Canada."
+    },
+    {
+     "b": "Her own papers, 1962",
+     "t": "She gave her birthplace as Quebec, Canada."
+    }
+   ],
+   "suggests": "She was probably born during the crossing, nine days before the ship reached Quebec, and Quebec was written down as her birthplace because that was where the family landed.",
+   "missing": "The ship's arrival list at Quebec, which may note a baby born on board.",
+   "where": [
+    "Library and Archives Canada: passenger lists for Quebec, August 1909 (the Lake Michigan). The lists are free to search online."
+   ],
+   "clue": {
+    "legend": "The family landed at Quebec on 13 August. When was Katherine born?",
+    "opts": [
+     {
+      "k": "y",
+      "t": "4 August, before they landed"
+     },
+     {
+      "k": "n",
+      "t": "After they landed"
+     },
+     {
+      "k": "u",
+      "t": "Not sure yet"
+     }
+    ],
+    "say": {
+     "y": "Right. She was born nine days before the ship reached Quebec, so probably at sea. The arrival list may say.",
+     "n": "Look again: she was born on 4 August, and the ship landed on the 13th.",
+     "u": "She was born on 4 August and the ship landed on the 13th, so she was probably born on board."
+    }
+   },
+   "links": [
+    {
+     "href": "wheel.html?person=P013",
+     "t": "Katherine on the Family Wheel"
+    },
+    {
+     "href": "wheel.html?person=P023",
+     "t": "Her father Henry"
+    }
+   ],
+   "help": {
+    "ask": "Did the family ever say Katherine was born on the ship?",
+    "fields": [
+     {
+      "k": "note",
+      "label": "What you heard"
+     }
+    ],
+    "need": "The 1909 arrival list"
+   }
+  },
+  {
+   "id": "walter-arrival",
+   "short": "When Walter Rosenow came to America",
+   "b": "rosenow",
+   "q": "Did Walter Rosenow come to America in 1921, 1922 or 1923?",
+   "tree": "Proven by records",
+   "sure": "Two records disagree",
+   "records": [
+    {
+     "b": "1930 census",
+     "t": "Gives the year he came to the United States as 1923."
+    },
+    {
+     "b": "Family memory",
+     "t": "He came at 19, which would be between July 1922 and July 1923."
+    },
+    {
+     "b": "His obituary, 1981",
+     "t": "Says 1921."
+    }
+   ],
+   "suggests": "We show 1923. His own answer in 1930 is the closest to the event, and the family's \"at 19\" fits it.",
+   "missing": "His passenger list, or his naturalization papers, which give the ship and date.",
+   "where": [
+    "His naturalization file in Chicago. The U.S. Citizenship and Immigration Services genealogy program can search for it.",
+    "Passenger lists for New York, 1922 to 1923."
+   ],
+   "clue": {
+    "legend": "Walter was born in July 1903 and the family says he came at 19. Which year fits?",
+    "opts": [
+     {
+      "k": "y",
+      "t": "1923 (or late 1922)"
+     },
+     {
+      "k": "n",
+      "t": "1921"
+     },
+     {
+      "k": "u",
+      "t": "Not sure yet"
+     }
+    ],
+    "say": {
+     "y": "Right. At 19 he'd have come between July 1922 and July 1923, which fits the 1930 census.",
+     "n": "In 1921 he would have been 17 or 18, not 19.",
+     "u": "At 19 he'd have come between July 1922 and July 1923. The 1930 census says 1923."
+    }
+   },
+   "links": [
+    {
+     "href": "wheel.html?person=P010",
+     "t": "Walter on the Family Wheel"
+    },
+    {
+     "href": "wheel.html?person=P011",
+     "t": "His wife Jenny"
+    }
+   ],
+   "help": {
+    "ask": "Do you know when, or on which ship, Walter came over?",
+    "fields": [
+     {
+      "k": "date",
+      "label": "Year or ship"
+     }
+    ],
+    "need": "His passenger list"
+   }
+  },
+  {
+   "id": "jenny-arrival",
+   "short": "When Jenny came to America",
+   "b": "rosenow",
+   "q": "Did Jenny Raymann come to America in 1925 or 1926?",
+   "tree": "Proven by records",
+   "sure": "Two records disagree",
+   "records": [
+    {
+     "b": "1930 census",
+     "t": "Gives the year she came as 1925."
+    },
+    {
+     "b": "Her obituary, 1997",
+     "t": "Says 1926."
+    },
+    {
+     "b": "Her mother's arrival",
+     "t": "Her mother reached New York on 16 October 1925, on the Resolute."
+    }
+   ],
+   "suggests": "We show 1925, from her own answer in 1930. She may have come with her mother, but no list has been found for her yet.",
+   "missing": "Her passenger list.",
+   "where": [
+    "Passenger lists for New York, 1925, starting with the Resolute in October.",
+    "Her naturalization papers, if she was naturalized after 1932."
+   ],
+   "clue": {
+    "legend": "Which record was made closest to the time she came?",
+    "opts": [
+     {
+      "k": "y",
+      "t": "The 1930 census"
+     },
+     {
+      "k": "n",
+      "t": "Her 1997 obituary"
+     },
+     {
+      "k": "u",
+      "t": "Not sure yet"
+     }
+    ],
+    "say": {
+     "y": "Right. The census was only five years later, and she probably answered it herself. It says 1925.",
+     "n": "The obituary was written more than 70 years later. The 1930 census is much closer.",
+     "u": "The 1930 census, five years later, says 1925. The obituary, written in 1997, says 1926."
+    }
+   },
+   "links": [
+    {
+     "href": "wheel.html?person=P011",
+     "t": "Jenny on the Family Wheel"
+    },
+    {
+     "href": "wheel.html?person=P020",
+     "t": "Her mother Wilhelmine"
+    }
+   ],
+   "help": {
+    "ask": "Did Jenny travel with her mother in 1925?",
+    "fields": [
+     {
+      "k": "note",
+      "label": "What you know"
+     }
+    ],
+    "need": "Her passenger list"
+   }
+  },
+  {
+   "id": "johan-wedding-day",
+   "short": "Johan and Gjertrud's wedding day",
+   "b": "georgeson",
+   "q": "Did Johan and Gjertrud marry on 5 or 6 May 1842?",
+   "tree": "Proven by records",
+   "sure": "Two records disagree",
+   "records": [
+    {
+     "b": "Church book, Sønder Alslev, 1842",
+     "t": "Records the marriage on 6 May 1842."
+    },
+    {
+     "b": "A Waupaca newspaper, 1902",
+     "t": "The anniversary story gives the wedding as 5 May."
+    },
+    {
+     "b": "Oshkosh paper, 7 May 1902",
+     "t": "Says the diamond wedding was celebrated on Tuesday, which was 6 May 1902."
+    }
+   ],
+   "suggests": "We show 6 May 1842, from the church book. The newspaper's 5 May was written sixty years later.",
+   "missing": "Nothing important: the church book is the original record.",
+   "where": [
+    "The Danish National Archives (Rigsarkivet): Sønder Alslev church book, 1842, free online."
+   ],
+   "clue": {
+    "legend": "Which record was written on the wedding day itself?",
+    "opts": [
+     {
+      "k": "y",
+      "t": "The church book"
+     },
+     {
+      "k": "n",
+      "t": "The 1902 newspaper"
+     },
+     {
+      "k": "u",
+      "t": "Not sure yet"
+     }
+    ],
+    "say": {
+     "y": "Right. The parish clerk wrote 6 May 1842 at the time. The anniversary story came sixty years later.",
+     "n": "The newspaper was written sixty years later. The church book was written at the time.",
+     "u": "The church book was written at the time and says 6 May."
+    }
+   },
+   "links": [
+    {
+     "href": "wheel.html?person=P142",
+     "t": "Johan on the Family Wheel"
+    },
+    {
+     "href": "wheel.html?person=P143",
+     "t": "Gjertrud"
+    }
+   ],
+   "help": {
+    "ask": "Did the family keep a wedding date for Johan and Gjertrud?",
+    "fields": [
+     {
+      "k": "date",
+      "label": "The date you know"
+     }
+    ],
+    "need": "Any family record of the date"
+   }
+  },
+  {
+   "id": "antonia-birthday",
+   "short": "Antonia Zbytovsky's birthday",
+   "b": "berg",
+   "q": "Was Antonia Zbytovsky born on 22 or 23 January 1824?",
+   "tree": "Proven by records",
+   "sure": "Two records disagree",
+   "records": [
+    {
+     "b": "Her baptism certificate",
+     "t": "Gives her birth as 22 January 1824. It was copied out for the family in 1875, before they left."
+    },
+    {
+     "b": "Her obituary, 1914",
+     "t": "Says 23 January 1824."
+    }
+   ],
+   "suggests": "We show 22 January, from her baptism record.",
+   "missing": "The original parish register entry.",
+   "where": [
+    "The Moravian Land Archives in Brno, whose parish registers are free online (the parish that kept Rožnecké Paseky)."
+   ],
+   "clue": {
+    "legend": "Which record comes from the parish book?",
+    "opts": [
+     {
+      "k": "y",
+      "t": "The baptism certificate"
+     },
+     {
+      "k": "n",
+      "t": "The obituary"
+     },
+     {
+      "k": "u",
+      "t": "Not sure yet"
+     }
+    ],
+    "say": {
+     "y": "Right. The certificate was copied from the parish book. It says 22 January.",
+     "n": "The obituary was written 90 years later, from memory.",
+     "u": "The baptism certificate, copied from the parish book, says 22 January."
+    }
+   },
+   "links": [
+    {
+     "href": "wheel.html?person=P126",
+     "t": "Antonia on the Family Wheel"
+    },
+    {
+     "href": "wheel.html?person=P125",
+     "t": "Her husband Joseph"
+    }
+   ],
+   "help": {
+    "ask": "Did the family keep Antonia's birthday?",
+    "fields": [
+     {
+      "k": "date",
+      "label": "The date you know"
+     }
+    ],
+    "need": "The parish register entry"
+   }
+  },
+  {
+   "id": "clifford-balloon",
+   "short": "Clifford Hiam's balloon",
+   "b": "hiam",
+   "q": "Where did Clifford Hiam find the research balloon in 1952?",
+   "tree": "Proven by records",
+   "sure": "One record",
+   "records": [
+    {
+     "b": "Grand Forks Herald, 5 September 1952",
+     "t": "An Associated Press story about cosmic-ray balloons sent up that summer. Only three of the last eleven had come back. One, sent up on 21 August, was returned by Clifford Hiam of Lisbon. Finders were promised $10 for instruments sent back unharmed."
+    }
+   ],
+   "suggests": "He found it somewhere near Lisbon in late August 1952 and sent the instruments back. The story doesn't say where, or whether he got the $10.",
+   "missing": "Where he found it, what it looked like, and whether he got the reward.",
+   "where": [
+    "The Ransom County Gazette (Lisbon), late August and September 1952.",
+    "Family memory: someone may remember the balloon."
+   ],
+   "clue": {
+    "legend": "How many of the last eleven balloons had come back?",
+    "opts": [
+     {
+      "k": "y",
+      "t": "Three"
+     },
+     {
+      "k": "n",
+      "t": "Eleven"
+     },
+     {
+      "k": "u",
+      "t": "Not sure yet"
+     }
+    ],
+    "say": {
+     "y": "Right. Only three came back, and Clifford found one of them.",
+     "n": "Only three of the eleven came back.",
+     "u": "Only three of the eleven had come back, and one was Clifford's."
+    }
+   },
+   "links": [
+    {
+     "href": "wheel.html?person=P012",
+     "t": "Clifford on the Family Wheel"
+    }
+   ],
+   "help": {
+    "ask": "Does anyone remember where Clifford found the balloon, or what the instruments looked like?",
+    "fields": [
+     {
+      "k": "note",
+      "label": "What you remember"
+     }
+    ],
+    "need": "A family memory"
+   }
+  },
+  {
+   "id": "peggy-ribbon",
+   "short": "Peggy's blue ribbon",
+   "b": "berg",
+   "q": "What did Peggy Hiam make for her blue ribbon at the 1965 Kitsap County Fair?",
+   "tree": "Probable",
+   "sure": "One record",
+   "records": [
+    {
+     "b": "The Bremerton Sun, 26 August 1965",
+     "t": "Lists Peggy Hiam among the blue-ribbon winners in handicrafts at the Kitsap County Fair. It doesn't say what she made."
+    }
+   ],
+   "suggests": "This is probably our Peggy, Margaret Ann Berg Hiam: she went by Peggy, and the family was living near Bremerton then.",
+   "missing": "What she made, and whether the ribbon or the piece still exists.",
+   "where": [
+    "Family members: someone may still have the ribbon or the piece.",
+    "The Kitsap County Fair's premium books for 1965, if the fair kept them."
+   ],
+   "clue": {
+    "legend": "Which part of the fair did Peggy win in?",
+    "opts": [
+     {
+      "k": "y",
+      "t": "Handicrafts"
+     },
+     {
+      "k": "n",
+      "t": "Baking"
+     },
+     {
+      "k": "u",
+      "t": "Not sure yet"
+     }
+    ],
+    "say": {
+     "y": "Right. She won a blue ribbon in handicrafts. The paper doesn't say what she made.",
+     "n": "It was handicrafts, not baking.",
+     "u": "It was handicrafts. The paper doesn't say what she made."
+    }
+   },
+   "links": [
+    {
+     "href": "wheel.html?person=P007",
+     "t": "Peggy on the Family Wheel"
+    }
+   ],
+   "help": {
+    "ask": "Do you know what Peggy made, or do you have the ribbon or the piece?",
+    "fields": [
+     {
+      "k": "note",
+      "label": "What she made, or what you have"
+     }
+    ],
+    "need": "A family memory or a photo"
+   }
+  },
+  {
    "id": "photo-89k98dgixm",
    "auto": "photo",
    "short": "Who is in this photo: \"Gr Gma's 90th\": Kirsten's 90th birthday",
