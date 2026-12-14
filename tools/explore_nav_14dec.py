@@ -9,7 +9,7 @@ Trial pages (*trial*) are left alone. Idempotent. --check exits 1 if anything wo
 Re-run after adding a page or changing wheel.html."""
 import html, json, re, sys, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
-ENGINE = '/assets/engine/explore/v1.0.0/'
+ENGINE = '/assets/engine/explore/v1.1.0/'
 A, B = '<!-- EXPLORE-NAV-14DEC -->', '<!-- /EXPLORE-NAV-14DEC -->'
 FLC_A, FLC_B = '<!-- EXPLORE-NAV-FL ', ' EXPLORE-NAV-FL -->'
 FL = re.compile(r'<script src="/assets/engine/v[0-9.]+/family-lines\.js"></script>')
