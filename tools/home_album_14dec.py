@@ -58,7 +58,8 @@ SITE = json.loads(rd(arg('--site', 'tools/home_album_site.json')))
 
 def stories():
     js = "global.window={};eval(require('fs').readFileSync(process.argv[1],'utf8'));" \
-         "process.stdout.write(JSON.stringify((window.DISCOVERY_STORIES||[]).map(s=>({t:s.t}))))"
+         "var P=new Set((window.DISCOVERY_PEOPLE||[]).map(p=>p.id));" \
+         "process.stdout.write(JSON.stringify((window.DISCOVERY_STORIES||[]).map(s=>({t:s.t,n:(s.d||'').length,who:(s.who||[]).filter(w=>P.has(w)).length}))))"
     p = os.path.join(ROOT, 'discoveries-data.js')
     if not os.path.exists(p):
         return []
@@ -73,6 +74,16 @@ def book(title):
         if s['t'] == title:
             return f'discoveries.html?view=stories&book={i}'
     raise SystemExit(f'story not on the Bookshelf any more: {title!r} (update tools/home_album_site.json)')
+
+
+def says_more(title, card):
+    """A story link only when the Bookshelf page gives more than the album card already does (Halley, 14 Dec 2026:
+    no link that takes you to a poorer copy or a story with a dead end): longer than the card's own words, and
+    naming at least one person you can open on the Wheel."""
+    for s in STORIES:
+        if s['t'] == title:
+            return s['n'] > len(card or '') and s['who'] > 0
+    return False
 
 
 def exists(p):
@@ -136,12 +147,13 @@ def paper(fname):
     global PAPERS
     if PAPERS is None:
         js = ("global.window={};eval(require('fs').readFileSync(process.argv[1],'utf8'));"
-              "process.stdout.write(JSON.stringify((window.DISCOVERY_PAPERS||[]).map(x=>x.img||'')))")
+              "process.stdout.write(JSON.stringify((window.DISCOVERY_PAPERS||[]).map(x=>[x.img||'',(x.bs||(x.b?[x.b]:[]))[0]||''])))")
         p = os.path.join(ROOT, 'papers-data.js')
         PAPERS = json.loads(subprocess.run(['node', '-e', js, p], capture_output=True, text=True, check=True).stdout) if os.path.exists(p) else []
-    for i, img in enumerate(PAPERS):
+    for i, (img, b) in enumerate(PAPERS):
         if os.path.basename(img) == fname:
-            return f'discoveries.html?view=papers&paper={i}'
+            # the clipping's own family goes in the link, so it opens on that clipping whoever was being explored
+            return f'discoveries.html?view=papers&paper={i}' + (f'&branch={b}' if b else '')
     raise SystemExit(f'clipping not in the Newspapers any more: {fname}')
 
 
@@ -164,7 +176,8 @@ def actions(s, pics):
     if s.get('map'):
         small.append((s['map']['href'], s['map'].get('label', 'Follow the journey')))
     if s.get('story'):
-        st = book(s['story'])
+        st = book(s['story'])   # stops the build if the story has left the Bookshelf
+    if s.get('story') and says_more(s['story'], s.get('text')):
         if st not in [h for h, _ in small]:
             small.append((st, 'Read the story'))
     main = (s['ask']['href'], s['ask']['label']) if s.get('ask') else (small.pop(0) if small else None)
@@ -177,7 +190,10 @@ def actions(s, pics):
 def pic_html(p, look, n):
     tilt = ('fa-tl', 'fa-tr', 'fa-t0')[n % 3]
     img = f'<img src="{E(p["img"])}" alt="{E(p.get("alt", ""))}" decoding="async">'
-    inner = f'<a href="{E(href(p.get("look") or look or p["img"]))}" class="fa-ph">{img}</a>'
+    to = p.get('look') or look or p['img']
+    if not p.get('look') and to.startswith('discoveries.html?photo='):
+        to = 'discoveries.html?photo=' + os.path.basename(p['img'])   # each picture opens its own record (06 F-hm-a)
+    inner = f'<a href="{E(href(to))}" class="fa-ph">{img}</a>'
     hand = f'<figcaption class="fa-hand">{E(p["hand"])}</figcaption>' if p.get('hand') else ''
     return f'<figure class="fa-pf fa-{E(p.get("size", "big"))} {tilt}">{inner}{hand}</figure>'
 
@@ -380,6 +396,8 @@ CSS = '<style id="home-album-14dec-css">\n/* Home as the Living Family Album (Co
 .fa { --fa-cream: #f1e7cf; --fa-paper: #fbf4e4; --fa-burg: #6e2438; --fa-burg2: #8a3148; --fa-ochre: #e3a73a; --fa-olive: #a9b96a; --fa-red: #a8412b; --fa-orange: #d8772f; --fa-ink: #2f2228; --fa-mut: #5e4f55; }
 .wrap.fa { max-width: 1180px; }
 .fa main { max-width: 1180px; margin: 0 auto; }
+.fa .fa-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.fa .fa-top.fa-top-none { padding: 0; margin: 0; border: 0; min-height: 0; }
 .fa .fa-top { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 12px; text-align: center; padding: 8px 0 8px; }
 .fa .fa-top h1 { font-family: "Playfair Display", Georgia, serif; font-size: clamp(1.25rem, 2.4vw, 1.6rem); line-height: 1.2; margin: 0; color: var(--fa-burg); }
 .fa .fa-kicker { display: inline; font: 600 12px/1.4 Inter, system-ui, sans-serif; letter-spacing: .18em; text-transform: uppercase; color: var(--fa-mut); margin-bottom: 2px; }
@@ -578,8 +596,9 @@ def build_index(page):
     intro = ''.join(re.findall(r'<p class="(?:lede|orient)">.*?</p>', keep, re.S)) if SITE.get('keep_intro') else ''
     foot_note = re.search(r'<footer>.*?</footer>', keep, re.S)
     body = (f'{START}\n<div class="wrap fa">\n  <main>\n'
-            f'<header class="top fa-top"><span class="fa-kicker">{E(SITE.get("kicker", "The living family album"))}</span>'
-            f'<h1>{E(SITE["family"])}</h1>{intro}</header>\n'
+            # Halley, 14 Dec 2026: no title band above the album ("remove this header"). The h1 stays for screen
+            # readers, for branch-share.js to retitle on share links and for the site header's name; it is not shown.
+            f'<header class="top fa-top{"" if intro else " fa-top-none"}"><h1 class="fa-sr">{E(SITE["family"])}</h1>{intro}</header>\n'
             f'{album_html()}\n{three_html()}\n{otd}\n{recent_html()}\n{foot_html()}\n  </main>\n'
             + (foot_note.group(0) + '\n' if foot_note else '') + f'</div>\n{CSS}\n{ALBUM_JS}\n{END}\n')
     out = page[:a] + body + page[b:]
