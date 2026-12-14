@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="/assets/engine/v1.5.1/branch-share.js" data-branches="georgeson:Georgeson,rosenow:Rosenow,hiam:Hiam,berg:Berg"></script>
+<script src="/assets/engine/v1.6.0/branch-share.js" data-branches="georgeson:Georgeson,rosenow:Rosenow,hiam:Hiam,berg:Berg"></script>
 <script>/* Crossings is now its own page, Across the ocean (12 Dec 2026, as on the other archives). Old links still land there. */
 (function () { var q = new URLSearchParams(location.search); if (q.get('view') !== 'crossings') return; var p = [];
   if (q.get('branch')) p.push('branch=' + encodeURIComponent(q.get('branch'))); if (q.get('boat')) p.push('j=' + encodeURIComponent(q.get('boat')));
@@ -938,7 +938,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
 <link rel="stylesheet" href="brand.css?v=20261214c" />
 <script src="pictures-web.js?v=6b0915ec"></script><script src="pictures.js?v=025cdd3f"></script>
 <script src="brand.js?v=20261214c" defer></script>
-<script src="/assets/engine/v1.5.1/ff-footer.js" data-variant="archive" defer></script>
+<script src="/assets/engine/v1.6.0/ff-footer.js" data-variant="archive" defer></script>
 <style id="hdr-one-row">
   /* one header row from 1152 px (Halley, 4 Dec 2026): "All" for "All branches", slimmer pills */
   @media (min-width: 1152px) and (max-width: 1279px) {
@@ -989,7 +989,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   /* Controls that fill a clipped frame: the ring sits just inside the edge. */
   html body :is(#zoom-in, #zoom-out, .leaflet-container, .leaflet-control-zoom a, .leaflet-control-attribution a):focus-visible { outline-offset: -4px !important; }
 </style>
-<script src="family-lines-data.js?v=671c07ca"></script><script src="/assets/engine/v1.5.1/family-lines.js"></script>
+<script src="family-lines-data.js?v=671c07ca"></script><script src="/assets/engine/v1.6.0/family-lines.js"></script>
 <style id="fl-host-css">#fl-host{display:flex;padding:8px 16px;border-bottom:1px solid var(--hair,#e4dccf)}#fl-host>#ff-lines{flex:1 1 0;min-width:0}</style>
 <style id="numbers-fix-13dec">
 /* 06 Numbers QA, 13 Dec 2026: same in all three archives */
@@ -1034,19 +1034,33 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
 .openbook .pic .spill .backthen p { margin:0 0 4px; font-size:15px; line-height:1.5; }
 .openbook .pic .spill .backthen p.src { font:400 13px/1.45 Inter,sans-serif; color:#4a4250; }
 .openbook .pic .spill p a.who { color:inherit; text-decoration:underline; text-decoration-color:var(--c, #4a4250); text-decoration-thickness:1.5px; text-underline-offset:2px; }
-.openbook .pic .spill .pfoot.k { margin-top:14px; padding-top:0; text-align:left; font:600 11px/1.4 Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#4a4250; }
-.openbook .pic .spill .pfoot.k::before { content:''; display:inline-block; width:9px; height:9px; margin-right:7px; border-radius:999px; background:var(--c); box-shadow:inset 0 0 0 1px rgba(42,26,44,.5); vertical-align:0; }
 .openbook .pic.flowed:not(.blank) .spill + button.open { margin-top:auto; padding-top:14px; }
+.openbook .pic:not(.blank) > button.open:first-of-type { margin-top:auto; }   /* a picture sits just above its caption, the same distance from the foot of the page every time */
 .openbook .pic.flowed:not(.blank) > .pfoot { margin-top:8px; }
-.openbook .pic.blank.flowed { justify-content:flex-start; align-items:stretch; padding:0; }
-.openbook .pic.blank.flowed .by { margin-top:auto; padding-top:14px; font-size:22px; text-align:center; }
-.openbook .pic.blank.flowed > p { margin-top:4px; align-self:center; text-align:center; }
-.openbook .pic.blank.flowed > .btn { align-self:center; margin-top:8px; }
+.openbook .pic.blank.flowed { align-items:stretch; }
+/* The year and branch sit in one place on every story: beside the place, under the title (Halley, 14 Dec 2026) */
+.openbook .where { flex-wrap:wrap; row-gap:2px; }
+.openbook .where > .yb { margin-left:8px; font:600 12px/1.3 Inter,sans-serif; letter-spacing:.07em; text-transform:uppercase; color:#4a4250; }
+.openbook .where > .yb:first-child { margin-left:0; }
+.openbook .where > .yb::before { content:''; display:inline-block; width:9px; height:9px; margin-right:7px; border-radius:999px; background:var(--c); box-shadow:inset 0 0 0 1px rgba(42,26,44,.5); vertical-align:0; }
+/* "No picture yet" and the share button sit the same distance from the foot of the page on every story;
+   the story's run-on text, when there is one, fills the page above them */
+@media (min-width:641px) {
+.openbook .pic.blank { display:flex; flex-direction:column; justify-content:flex-start; min-height:100%; padding:0 12px 6px; }
+.openbook .pic.blank.flowed { padding:0 0 6px; }
+.openbook .pic.blank .by { margin-top:auto; padding-top:14px; font-size:48px; text-align:center; align-self:center; }
+.openbook .pic.blank > p { margin-top:6px; align-self:center; text-align:center; }
+.openbook .pic.blank > .btn { align-self:center; margin-top:12px; }
 .openbook .pic.blank.tight .by, .openbook .pic.blank.tight > p { display:none; }
 .openbook .pic.blank.tight > .btn { margin-top:auto; }
+}
+@media (max-width:640px) { #bookstage .openbook.opened { display:block; } }   /* on a phone the pages stack, so the story never runs under the picture page */
+@media (min-width:641px) { #bookstage .openbook { width:min(1000px, max(calc(100% - 190px), min(100%, 760px))); } }   /* the Previous and Next arrows never cover the story */
+@media (min-width:641px) { #bookstage .openbook.opened > .page, #bookstage .openbook.opened > .pic { grid-row:1 / -1; } }   /* both pages run the full height of the book */
 /*/OPENBOOK-FLOW-CSS*/
 </style>
-<script src="/assets/engine/v1.5.1/place-names.js"></script>
+<script src="/assets/engine/v1.6.0/place-names.js"></script>
+<style id="finds-cards-14dec">.cards{gap:16px!important}.card{padding:18px!important}.card svg{height:80px!important;margin-bottom:10px!important}.card h2{margin:4px 0 6px!important;font-size:22px!important}.card p{flex:0 0 auto!important;margin:0 0 10px!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.card .go{margin-top:auto}@media (min-width:1200px){html:not(.ff-big) .cards{grid-template-columns:repeat(5,1fr)!important;width:min(1232px,calc(100vw - 48px));position:relative;left:50%;transform:translateX(-50%)}}html body #disc-sub > #ff-lines{order:-1!important;margin-left:0!important}</style><!-- /finds-cards-14dec -->
 </head>
 <body>
 <!-- The same header as every other page: branch pills, the five-tab section switch, Home at the top left.
@@ -1062,7 +1076,7 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
   </nav>
   <a class="site-home" href="index.html" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></a>
 </header>
-<div class="bar" id="disc-sub"><span class="dseg" id="switch" role="group" aria-label="Discoveries pages">
+<div class="bar" id="disc-sub"><span class="dseg" id="switch" role="group" aria-label="Finds pages">
   <a href="discoveries.html?view=stories" data-view="stories" class="site-tab">Bookshelf</a>
   <a href="discoveries.html?view=papers" data-view="papers" class="site-tab">Newspapers</a>
   <a href="discoveries.html?view=numbers" data-view="numbers" class="site-tab">Graphs and charts</a>
@@ -1126,6 +1140,13 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
       <p>Every family story as a book on a shelf, oldest first. Pull one down: a pewter platter in a will, a first waltz at 88, a team of mules.</p>
       <span class="go">Open the Bookshelf &rarr;</span>
     </a>
+    <a class="card" href="mysteries.html" data-finds="mysteries">
+      <svg viewBox="0 0 300 110" aria-hidden="true"><circle cx="128" cy="48" r="30" fill="none" stroke="#6B4E9B" stroke-width="9" opacity=".8"/><path d="M150 70l34 30" stroke="#6B4E9B" stroke-width="11" stroke-linecap="round" opacity=".8"/><text x="128" y="60" text-anchor="middle" font-family="Georgia,serif" font-size="34" font-weight="700" fill="#2A7F86">?</text></svg>
+      <span class="eyebrow">Open questions</span>
+      <h2>Family Mysteries</h2>
+      <p>Questions the family is still working on, with what the records say and what they only suggest.</p>
+      <span class="go">Open the Mysteries &rarr;</span>
+    </a>
     <a class="card" href="storymap.html#journeys">
       <svg viewBox="0 0 300 110" aria-hidden="true">
         <rect x="14" y="10" width="272" height="92" rx="10" fill="#EEF2F1"/>
@@ -1136,7 +1157,7 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
         <circle cx="238" cy="46" r="5" fill="#2E5E4E"/><circle cx="64" cy="62" r="5" fill="#2E5E4E"/>
         <circle cx="244" cy="62" r="5" fill="#7A3E5C"/><circle cx="60" cy="72" r="5" fill="#7A3E5C"/>
       </svg>
-      <span class="eyebrow">Europe and the Volga to North America</span>
+      <span class="eyebrow">Journey maps</span>
       <h2>Big journeys</h2>
       <p>The family&rsquo;s big journeys are on the Map of moves now.</p>
       <span class="go">Open the Map of moves &rarr;</span>
@@ -1641,6 +1662,14 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
   function bookFlowRun(el) {
     var page = el.querySelector('.page'), pic = el.querySelector('.pic');
     if (!page || !pic) return;
+    if (el.ffPage == null) {   // the year and branch line moves up beside the place, under the title, on every story
+      var yb = page.querySelector(':scope > .pfoot.k');
+      if (yb) {
+        var where = page.querySelector(':scope > .where');
+        if (!where) { where = document.createElement('div'); where.className = 'where'; page.querySelector('h3').insertAdjacentElement('afterend', where); }
+        yb.className = 'yb'; where.appendChild(yb);
+      }
+    }
     if (el.ffPage == null) el.ffPage = page.innerHTML;
     var old = pic.querySelector('.spill'); if (old) old.remove();
     if (page.innerHTML !== el.ffPage) page.innerHTML = el.ffPage;
