@@ -9,7 +9,7 @@ to that person on the Wheel.
 Each card: id, role (the word in the corner, like a player's position), branch, pid (the Wheel person, or None),
 name, years (None = from the Wheel), photo (file in the site's picture folder, or None for a drawn stand-in),
 art (stand-in drawing key in cards.html), fun (front line), back (story), stats (label, value) and src (one
-short source line). Stats "Farthest from home" is worked out by build_cards.py.
+short source line). Stats "Farthest from first known place" is worked out by build_cards.py.
 """
 
 BRANCHES = {'georgeson': ('Georgeson', '#3B5B8C'), 'rosenow': ('Rosenow', '#7A3E5C'),
