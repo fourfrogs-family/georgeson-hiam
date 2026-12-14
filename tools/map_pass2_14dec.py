@@ -92,11 +92,13 @@ SM_CSS = """<style id="%s">
   /* M07: map style + Fit live on the map, under + and - */
   html body #mf-tools .mf-maps.ffs-moved { display: none !important; }
   html body #mf-tools #reset-overview-btn { display: none !important; }
-  .ffs-ctl { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .ffs-ctl { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+  .leaflet-top.ffs-raised { z-index: 1200; }
+  .leaflet-container.ffs-map-raised { z-index: 30 !important; }   /* while the style menu is open the map sits above the bar's overflow (06 F-mm-a) */   /* the open menu sits above the play bar (C7, 14 Dec) */
   .ffs-ctl > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid #C9C2B4; border-radius: 10px; background: #fff; color: #2a1a2c; font: 600 14px Inter, sans-serif; box-shadow: 0 1px 4px rgba(42,26,44,.18); cursor: pointer; }
   .ffs-ctl > button:focus-visible, .ffs-menu button:focus-visible { outline: 3px solid #b79fba; outline-offset: 2px; }
   .ffs-ctl svg { width: 18px; height: 18px; flex: none; }
-  .ffs-menu { display: flex; flex-direction: column; gap: 2px; padding: 4px; background: #fff; border: 1px solid #e4dccf; border-radius: 12px; box-shadow: 0 10px 28px rgba(42,26,44,.22); }
+  .ffs-menu { position: absolute; left: calc(100%% + 8px); top: 0; z-index: 2; display: flex; flex-direction: column; gap: 2px; padding: 4px; background: #fff; border: 1px solid #e4dccf; border-radius: 12px; box-shadow: 0 10px 28px rgba(42,26,44,.22); }
   .ffs-menu[hidden] { display: none; }
   .ffs-menu .basemap-btn { min-height: 44px !important; min-width: 150px; justify-content: flex-start; text-align: left; padding: 0 14px !important; border-radius: 8px !important; font: 500 15px Inter, sans-serif !important; }
   .ffs-menu .basemap-btn.ffs-on { background: #351f38 !important; color: #fff !important; }
@@ -130,7 +132,12 @@ SM_SCRIPT = r"""<script id="%s">
       [].forEach.call(menu.querySelectorAll('.basemap-btn'), (b) => { const me = b === on; b.classList.toggle('ffs-on', me); b.setAttribute('aria-pressed', String(me)); });
       sb.querySelector('.ffs-name').textContent = on ? on.textContent.trim() : 'Map style';
       sb.setAttribute('aria-label', 'Map style: ' + (on ? on.textContent.trim() : '')); };
-    const open = (v) => { menu.hidden = !v; sb.setAttribute('aria-expanded', String(v)); };
+    // the menu opens beside the buttons and is kept inside the map, so a short window never pushes it under the play bar
+    const place = () => { const m = map.getContainer().getBoundingClientRect(), c = menu.parentElement.getBoundingClientRect(), b = sb.getBoundingClientRect(), z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+      let bar = Math.min(m.bottom, window.innerHeight); [].forEach.call(document.querySelectorAll('#play-pause-btn, #ov-controls'), (e) => { const r = e.getBoundingClientRect(); if (r.height && r.top > b.top && r.top < bar) bar = r.top; });
+      const h = menu.getBoundingClientRect().height, top = Math.max(m.top + 8, Math.min(b.top, bar - 8 - h));
+      menu.style.top = ((top - c.top) / z) + 'px'; };
+    const open = (v) => { menu.hidden = !v; sb.setAttribute('aria-expanded', String(v)); const lt = menu.closest('.leaflet-top'); if (lt) lt.classList.toggle('ffs-raised', !!v); map.getContainer().classList.toggle('ffs-map-raised', !!v); if (v) place(); };
     sb.addEventListener('click', () => { open(menu.hidden); if (!menu.hidden) { const f = menu.querySelector('.ffs-on') || menu.querySelector('button'); if (f) f.focus(); } });
     menu.addEventListener('click', (e) => { if (e.target.closest('.basemap-btn')) setTimeout(() => { name(); open(false); sb.focus(); }, 0); });
     menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { open(false); sb.focus(); } });
