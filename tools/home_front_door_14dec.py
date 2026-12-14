@@ -184,7 +184,13 @@ def go_html(cards):
         svg = FINDS_SVG if key == 'finds' else cards.get(key, '')
         out.append(f'<a class="card fd-card fd-{key}" href="{href}">{svg}<h3>{name}</h3><span class="fd-desc">{eyebrow}</span></a>')
     return (f'<section class="fd-go" aria-labelledby="fd-go-h"><h2 id="fd-go-h" class="fd-h">Where would you like to go?</h2>'
-            f'<div class="cards fd-cards" data-layout="{LAYOUT}">{"".join(out)}</div></section>')
+            f'<div class="cards fd-cards" data-layout="{LAYOUT}">{"".join(out)}</div>{extras_html()}</section>')
+
+
+def extras_html():
+    # Pricing on Home (Halley, 13-14 Dec): one quiet link, tied to the Wheel; never pushed, never in the menu
+    return (f'<p class="fd-extras"><a href="{E(SITE["extras_link"])}">Get extras for your Wheel</a></p>'
+            if SITE.get('extras_link') else '')
 
 
 def recent_html(log):
@@ -215,8 +221,6 @@ def help_html(btns):
 
 def foot_html():
     links = ['<a href="share-branches.html">Share just some branches</a>']
-    if SITE.get('extras_link'):
-        links.append(f'<a href="{E(SITE["extras_link"])}">Get extras for your Wheel</a>')
     return f'<p class="fd-foot">{" <span aria-hidden=\"true\">·</span> ".join(links)}</p>'
 
 
@@ -261,6 +265,9 @@ CSS = r'''<style id="front-door-14dec-css">
 .fd .fd-cards[data-layout="lead"] .fd-wheel { grid-template-rows: 1fr 1fr; }
 .fd .fd-cards[data-layout="lead"] .fd-wheel h3 { font-size: 1.6rem; align-self: end; }
 .fd .fd-cards[data-layout="lead"] .fd-wheel .fd-desc { align-self: start; }
+.fd-extras { margin: 6px 2px 0; font-size: .9rem; }
+.fd-extras a { color: var(--muted, #5b5463); display: inline-flex; min-height: 44px; align-items: center; }
+.fd-extras a:hover, .fd-extras a:focus-visible { color: var(--ink, #2a2230); }
 .fd-new { margin: 0 0 18px; padding: 0; border: 0; }
 .fd-new-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .fd-new-list a { display: flex; gap: 12px; align-items: center; min-height: 64px; padding: 8px 12px 8px 8px; border: 1px solid var(--hair, #e5dfd3); border-radius: 12px; background: var(--paper, #fff); color: inherit; text-decoration: none; }
@@ -308,7 +315,9 @@ CSS = r'''<style id="front-door-14dec-css">
   .fd .fd-cards[data-layout="lead"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .fd .fd-cards[data-layout="lead"] .fd-wheel { grid-template-columns: 110px 1fr; }
   .fd .fd-cards[data-layout="lead"] .fd-wheel svg { height: 60px; }
-  .fd .fd-cards[data-layout="lead"] .fd-card:not(.fd-wheel) .eyebrow { display: none; }
+  .fd .fd-cards[data-layout="lead"] .fd-card:not(.fd-wheel) { padding: 10px; }
+  .fd .fd-cards[data-layout="lead"] .fd-card:not(.fd-wheel) h3 { font-size: 1rem; }
+  .fd .fd-cards[data-layout="lead"] .fd-card:not(.fd-wheel) .fd-desc { font-size: .8125rem; line-height: 1.35; }
   .fd-new-list { grid-template-columns: 1fr; }
   .fd #add-row.fd-help { grid-template-columns: 1fr; }
 }
