@@ -36,19 +36,19 @@
       overflow: hidden;
     }
 
-    /* Custom subtle archival scrollbars */
-    ::-webkit-scrollbar {
+    /* Custom subtle archival scrollbars (TAB-BAR-FIXED-15DEC: inside the page only; the window keeps its own) */
+    body *::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
-    ::-webkit-scrollbar-track {
+    body *::-webkit-scrollbar-track {
       background: #f8f5ee;
     }
-    ::-webkit-scrollbar-thumb {
+    body *::-webkit-scrollbar-thumb {
       background: #D5CEBF;
       border-radius: 3px;
     }
-    ::-webkit-scrollbar-thumb:hover {
+    body *::-webkit-scrollbar-thumb:hover {
       background: #B8AF9E;
     }
 
@@ -255,8 +255,8 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
 </style>
 <script>try{if(localStorage.getItem("ff-bigger-text")==="1")document.documentElement.classList.add("ff-big")}catch(e){}</script>
 <style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
-<link rel="stylesheet" href="brand.css?v=86075404" />
-<script src="brand.js?v=2b8c2ee4" defer></script>
+<link rel="stylesheet" href="brand.css?v=d606e54b" />
+<script src="brand.js?v=a4218ee9" defer></script>
 <script src="/assets/engine/v1.8.0/ff-footer.js" data-variant="archive" defer></script>
 <style id="pills-1024-css">
   /* 900-1199 px: pills on the second row, level with the Calendar's (owner, 3 Dec 2026) */
@@ -341,7 +341,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     #chart-container { padding-bottom: 112px; }
   }
 </style>
-<script src="family-lines-data.js?v=1f3013b6"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=dad0721b"></script><script src="/assets/engine/explore/v1.1.2/explore.js"></script><script src="/assets/engine/explore/v1.1.2/nav-shell.js" defer></script><!-- /EXPLORE-NAV-14DEC -->
+<script src="family-lines-data.js?v=1f3013b6"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=dad0721b"></script><script src="/assets/engine/explore/v1.1.3/explore.js"></script><script src="/assets/engine/explore/v1.1.3/nav-shell.js" defer></script><!-- /EXPLORE-NAV-14DEC -->
 <script src="/assets/engine/v1.8.0/place-names.js"></script>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden bg-parchment text-ink">
@@ -3752,6 +3752,6 @@ function ffRecentBand(p) { const n = ffRecentAge(p); return n === null || n > 30
 })();
 </script>
 <script type="application/json" id="card-children-data">{"families": [{"children": [{"n": "Tammie"}, {"n": "Richard"}, {"pid": "P003"}, {"n": "Rebecca"}], "parents": ["P006", "P007"]}], "people": {"P003": {"name": "Shelby Ann Hiam"}}}</script>
-<script id="wheel-card-14dec" src="wheel-card.js?v=6721e2fa"></script>
+<script id="wheel-card-14dec" src="wheel-card.js?v=4b65bd29"></script>
 </body>
 </html>

@@ -18,7 +18,7 @@ JS = r'''/* ADD-15DEC (Halley, 14 Dec 2026: "an immediately recognizable Add som
     if (document.querySelector(".ff-add")) return;
     var acct = document.querySelector(".ff-acct-w"); if (!acct) return false;
     var a = document.createElement("a"); a.className = "ff-add"; a.href = "/add/";
-    a.innerHTML = ICON + '<span>Add something</span>';
+    a.innerHTML = ICON + '<span>Add something</span>'; a.title = 'Add something';
     acct.insertAdjacentElement("beforebegin", a);
     // keep it beside My account when the account button moves between the phone row and the menu bar
     new MutationObserver(function () { if (a.nextElementSibling !== acct && acct.parentElement) acct.insertAdjacentElement("beforebegin", a); })
@@ -44,9 +44,17 @@ html body a.ff-add:focus-visible { outline: 3px solid #351F38; outline-offset: 2
    row without moving Account; on a computer the menu bar keeps its one row (C5 FIX 1, 15 Dec) */
 @media (min-width: 375px) { html body a.ff-add { padding: 0 12px; } html body a.ff-add span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   html body a.ff-add::after { content: "Add"; } }
-/* the narrowest phones (under 375 px): Home, Bigger text and Account fill the row, so Add something takes the whole row
-   under them, above the menu, on every page */
-@media (max-width: 374px) { html body :is(header, .sitebar) a.ff-add { order: -3 !important; flex: 1 1 100%; } }
+/* the narrowest phones (under 375 px). In the one-row header (.ffs-end: Bigger text, Add, Account; it never wraps) the
+   short "+ Add" stays, so My account is never pushed off the screen, Bigger text included (06 F-as-a, 15 Dec).
+   An older header that can wrap gives Add something its own whole row under Home, Bigger text and Account. */
+@media (max-width: 374px) { html body .ffs-end > a.ff-add { padding: 0 12px; }
+  html body .ffs-end > a.ff-add span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  html body .ffs-end > a.ff-add::after { content: "Add"; }
+  html body :is(header, .sitebar) a.ff-add:not(.ffs-end > *) { order: -3 !important; flex: 1 1 100%; } }
+/* computers 900-1099 px with Bigger text: the menu bar and the one-row header share the width, so Add something shows
+   its + alone (a 44 px round button, full words for screen readers and as a tooltip) and My account stays on screen (06 F-as-b) */
+@media (min-width: 900px) and (max-width: 1099px) { html.ff-big body .ffs-end > a.ff-add { width: 44px; padding: 0; gap: 0; }
+  html.ff-big body .ffs-end > a.ff-add::after { content: none; } }
 /* /ADD-15DEC */'''
 def put(path, block, start, end):
     p = ROOT / path; s = p.read_text(encoding="utf-8")
