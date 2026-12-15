@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The Family Daily: Newspapers you read like a daily paper (Halley, 15 Dec 2026).
+"""The family newspaper: Newspapers you read like a daily paper (Halley, 15 Dec 2026). Its masthead name is chosen per family (masthead()); "The Family Daily" was dropped because Dailey is a family surname.
 
 Halley, 14 Dec 2026 5:44 pm PT, on the Newspapers carousel: picture sizes jump with the file, tall clippings
 run out of the frame, the Highlighter, the transcript and the number of people tagged are missing, the
@@ -8,7 +8,7 @@ clipping on its own, but add "a paper with sections that you literally read thro
 paper, but each section is on your family".
 
 What this does to discoveries.html (same file in georgeson-hiam, harris-ledford-archive, mustermann-vandersample):
-  1. Newspapers opens on "The Family Daily": a masthead, a Front page, then Family news, Weddings and
+  1. Newspapers opens on the family paper (masthead() below picks its name): a masthead, a Front page, then Family news, Weddings and
      Obituaries pages. Previous/Next turns the pages in order, a section button jumps to its first page,
      Years narrows what is printed. Every story has the same fixed slot (kicker, headline, picture frame,
      a few lines of text, paper and "N people tagged"), so nothing jumps (the "fixed" rule).
@@ -21,7 +21,7 @@ What this does to discoveries.html (same file in georgeson-hiam, harris-ledford-
      the scan and never a transcript.
 Run after tools/papers_front_14dec.py. Idempotent. --check exits 1 if anything would change.
 """
-import hashlib, json, os, re, sys
+import hashlib, html, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = os.path.join(ROOT, 'discoveries.html')
@@ -31,7 +31,7 @@ CHECK = '--check' in sys.argv
 M = 'PAPERS-DAILY-15DEC'
 
 CSS = r'''<style id="papers-daily-15dec">
-/* PAPERS-DAILY-15DEC: The Family Daily (Halley, 15 Dec 2026). Slots and the viewer keep one size (the "fixed" rule). */
+/* PAPERS-DAILY-15DEC: the family newspaper (Halley, 15 Dec 2026). Slots and the viewer keep one size (the "fixed" rule). */
 #view-papers[data-mode="daily"] { max-width: 1240px; }
 #view-papers[data-mode="daily"] .pp-bar, #view-papers[data-mode="daily"] .pp-front, #view-papers[data-mode="daily"] .pp-view { display: none !important; }
 #view-papers:not([data-mode="daily"]) .pd { display: none; }
@@ -51,8 +51,8 @@ CSS = r'''<style id="papers-daily-15dec">
 .pd-secs .pd-tb[disabled] { background: transparent; opacity: .45; }
 .pd-secs .pd-tb:focus-visible { outline: 3px solid #cad942; outline-offset: 2px; }
 .pd-s { display: none; }
-@media (max-width: 380px) { .pd-secs .pd-l { display: none; } .pd-s { display: inline; } .pd-secs .pd-tb { padding: 0 6px; } }
-@media (max-width: 600px) { html.ff-big .pd-secs .pd-l { display: none; } html.ff-big .pd-s { display: inline; } html.ff-big .pd-secs .pd-tb { padding: 0 6px; } }
+@media (max-width: 430px) { .pd-secs .pd-l { display: none; } .pd-s { display: inline; } .pd-secs .pd-tb { padding: 0 4px; } }
+@media (max-width: 600px) { html.ff-big .pd-secs .pd-l { display: none; } html.ff-big .pd-s { display: inline; } html.ff-big .pd-secs .pd-tb { padding: 0 3px; font-size: 12px; } html.ff-big .pd-secs { gap: 0; } }
 .pd-tb svg { width: 18px; height: 18px; }
 #pd-n { flex: none; min-width: 7.6em; text-align: center; font: 600 13px/1 Inter, system-ui, sans-serif; color: #2a1a2c; }
 .pd-gap { flex: none; width: 1px; height: 26px; margin: 0 4px; background: #d9cfbd; }
@@ -106,12 +106,13 @@ CSS = r'''<style id="papers-daily-15dec">
   .pd-st.lead .pd-t { column-count: 1; -webkit-line-clamp: 5; height: 7.5em; display: -webkit-box; }
   .pd-mast { grid-template-columns: 1fr; }
   .pd-ear { display: none; }
-  .pd-name { font-size: 30px; }
+  .pd-name { font-size: min(30px, 8.5vw); white-space: normal; }
+  html.ff-big .pd-name { font-size: min(30px, 6.8vw); }
   .pd-line #pd-date { display: none; }
   .pd-bar { flex-wrap: wrap; overflow: visible; row-gap: 6px; }
   .pd-bar .pd-gap { display: none; }
   .pd-secs { order: 9; flex: 1 1 100%; }
-  .pd-secs .pd-tb { flex: 1 1 auto; padding: 0 8px; font-size: 14px; }
+  .pd-secs .pd-tb { flex: 1 1 auto; padding: 0 5px; font-size: 14px; }
   #pd-n { min-width: 0; flex: 1 1 auto; }
 }
 html.ff-big .pd-page { --c: 3; }
@@ -157,12 +158,12 @@ HTML = '''  <!-- PAPERS-DAILY-15DEC page -->
       <span id="pd-n" aria-live="polite"></span>
       <button type="button" class="pd-tb rd" id="pd-next" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
       <span class="pd-gap" aria-hidden="true"></span>
-      <span class="pd-secs" role="group" aria-label="Sections"><button type="button" class="pd-tb" data-sec="front" aria-pressed="false"><span class="pd-l">Front page</span><span class="pd-s">Front</span></button><button type="button" class="pd-tb" data-sec="news" aria-pressed="false"><span class="pd-l">Family news</span><span class="pd-s">News</span></button><button type="button" class="pd-tb" data-sec="wed" aria-pressed="false">Weddings</button><button type="button" class="pd-tb" data-sec="obit" aria-pressed="false"><span class="pd-l">Obituaries</span><span class="pd-s">Obits</span></button></span>
+      <span class="pd-secs" role="group" aria-label="Sections"><button type="button" class="pd-tb" data-sec="front" aria-pressed="false"><span class="pd-l">Front page</span><span class="pd-s">Front</span></button><button type="button" class="pd-tb" data-sec="news" aria-pressed="false"><span class="pd-l">Family news</span><span class="pd-s">News</span></button><button type="button" class="pd-tb" data-sec="wed" aria-pressed="false">Weddings</button><button type="button" class="pd-tb" data-sec="obit" aria-pressed="false"><span class="pd-l">Obituaries</span><span class="pd-s">Obits</span></button><button type="button" class="pd-tb" data-sec="all" aria-pressed="false">All</button></span>
       <select class="pd-sel" id="pd-yrs" aria-label="Years"><option value="">All years</option></select>
     </div>
     <article class="pd-page" id="pd-page" aria-labelledby="pd-name">
       <header class="pd-mast">
-        <p class="pd-ear l" id="pd-earl"></p><h2 class="pd-name" id="pd-name">The Family Daily</h2><p class="pd-ear r" id="pd-earr">Every story is about your family</p>
+        <p class="pd-ear l" id="pd-earl"></p><h2 class="pd-name" id="pd-name">@@MASTHEAD@@</h2><p class="pd-ear r" id="pd-earr">Every story is about your family</p>
         <p class="pd-line"><span id="pd-date"></span><span id="pd-sec"></span><span id="pd-pg"></span></p>
       </header>
       <div class="pd-cols" id="pd-cols" role="list"></div>
@@ -175,14 +176,14 @@ V_BOX = ('<div id="v-art" class="v-art" hidden tabindex="0"></div><div id="v-mar
 V_BTN = ('<button type="button" class="zoom-btn" id="v-hl-btn" aria-pressed="false" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h7M14.5 4.5l5 5L10 19H5v-5z"/></svg> Highlight names</button><!-- /PAPERS-DAILY-15DEC button -->')
 
 JS = r'''
-  /* <!-- PAPERS-DAILY-15DEC --> The Family Daily (Halley, 15 Dec 2026): a paper with sections you read through, every
+  /* <!-- PAPERS-DAILY-15DEC --> the family newspaper (Halley, 15 Dec 2026): a paper with sections you read through, every
      story about this family, and each story opened in the shared picture viewer at one fixed size. Built by
      tools/papers_daily_15dec.py; do not edit by hand. */
   var PD_TX = window.FF_PAPER_TEXT || { texts: {}, boxes: {}, held: [] };
-  var PD_SEC = [['front', 'Front page'], ['news', 'Family news'], ['wed', 'Weddings'], ['obit', 'Obituaries']];
+  var PD_SEC = [['front', 'Front page'], ['news', 'Family news'], ['wed', 'Weddings'], ['obit', 'Obituaries'], ['all', 'All stories']];
   var PD_KIND = { news: 'Family news', wed: 'Wedding', obit: 'Obituary' };
   var PD_BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-  var pd = { pg: 0, dec: '', pages: [], keep: null, hl: false, at: null };
+  var pd = { pg: 0, dec: '', pages: [], keep: null, hl: false, at: null, all: false, has: {} };
   function pdBase(f) { f = String(f || ''); return f.slice(f.lastIndexOf('/') + 1); }
   function pdHeld(x) { return !!x.held || (!!x.img && ((x.y || 0) >= 1964 || (PD_TX.held || []).indexOf(pdBase(x.img)) >= 0)); }   // in copyright: the story in brief, never the scan
   function pdScan(x) { return !!x.img && !pdHeld(x); }
@@ -239,7 +240,11 @@ JS = r'''
       pages.push({ sec: 'front', items: front });
     }
     ['news', 'wed', 'obit'].forEach(function (s) { for (var i = 0; i < by[s].length; i += per) pages.push({ sec: s, items: by[s].slice(i, i + per), n: i / per + 1, of: Math.ceil(by[s].length / per) }); });
-    pd.pages = pages; pd.order = order;
+    if (pd.all) {   // Halley 15 Dec: an "All" filter, every article in date order
+      var A = L.slice().sort(function (p, q) { return (p.y || 9999) - (q.y || 9999); }); pages = [];
+      for (var j = 0; j < A.length; j += per) pages.push({ sec: 'all', items: A.slice(j, j + per) });
+    }
+    pd.pages = pages; pd.order = order; pd.has = { front: !!L.length, news: !!by.news.length, wed: !!by.wed.length, obit: !!by.obit.length, all: !!L.length };
   }
   function pdPic(x) {
     if (pdScan(x)) { var th = (typeof frThumb === 'function' && frThumb(x.img)) || x.img; return '<img data-ffpic src="' + esc(th) + '" alt="" loading="lazy" decoding="async">'; }
@@ -261,7 +266,7 @@ JS = r'''
     document.getElementById('pd-date').textContent = ys.length ? ys[0] + (ys[ys.length - 1] !== ys[0] ? ' to ' + ys[ys.length - 1] : '') : '\u00a0';
     document.getElementById('pd-n').textContent = P.length ? 'Page ' + (pd.pg + 1) + ' of ' + P.length : '';
     document.getElementById('pd-prev').disabled = pd.pg <= 0; document.getElementById('pd-next').disabled = pd.pg >= P.length - 1;
-    document.querySelectorAll('#pd .pd-tb[data-sec]').forEach(function (b) { var s = b.getAttribute('data-sec'); b.disabled = !P.some(function (p) { return p.sec === s; }); b.setAttribute('aria-pressed', String(!!pg && pg.sec === s)); });
+    document.querySelectorAll('#pd .pd-tb[data-sec]').forEach(function (b) { var s = b.getAttribute('data-sec'); b.disabled = !pd.has[s]; b.setAttribute('aria-pressed', String(!!pg && pg.sec === s)); });
     var secName = pg ? PD_SEC.filter(function (s) { return s[0] === pg.sec; })[0][1] : '';
     document.getElementById('pd-sec').textContent = secName || '\u00a0';
     document.getElementById('pd-pg').textContent = pg ? 'Page ' + (pd.pg + 1) : '\u00a0';
@@ -400,7 +405,8 @@ JS = r'''
   document.getElementById('pd-prev').addEventListener('click', function () { turnPaper(-1); });
   document.getElementById('pd-next').addEventListener('click', function () { turnPaper(1); });
   document.querySelectorAll('#pd .pd-tb[data-sec]').forEach(function (b) { b.addEventListener('click', function () {
-    var s = b.getAttribute('data-sec'), w = -1; pd.pages.forEach(function (p, i) { if (w < 0 && p.sec === s) w = i; }); if (w >= 0) { pd.pg = w; pdRender(); pdTop(); } }); });
+    var s = b.getAttribute('data-sec'), w = -1; if (pd.all !== (s === 'all')) { pd.all = s === 'all'; pdBuild(); }
+    pd.pages.forEach(function (p, i) { if (w < 0 && p.sec === s) w = i; }); if (w >= 0) { pd.pg = w; pdRender(); pdTop(); } }); });
   document.getElementById('pd-yrs').addEventListener('change', function (e) { pd.dec = e.target.value; pd.pg = 0; pdRender(); });
   (function () { var per = pdPer(); window.addEventListener('resize', function () { var n = pdPer(); if (n !== per) { per = n; if (state.view === 'papers' && document.getElementById('viewer').hidden) pdRender(); } }); })();
   pdYears();
@@ -429,6 +435,38 @@ def one(t, old, new, what):
     return t.replace(old, new)
 
 
+# Masthead (Halley 15 Dec 2026: "a rule that chooses a different title for the newspaper depending on the family").
+# Per-archive data, not a design fork: "masthead" in tools/papers_text.json wins; otherwise the first of NAMES whose
+# word does not sound like a surname in this archive (Dailey ~ Daily). Cultural review of the paper is still to come.
+NAMES = ['Gazette', 'Herald', 'Times', 'Chronicle', 'Courier', 'Daily']
+
+
+def norm(w):
+    w = re.sub(r'[^a-z]', '', w.lower())
+    return re.sub(r'(ey|ie|i)$', 'y', w)
+
+
+def surnames():
+    out = set()
+    for f in ('wheel.html', 'whole-family-data.js', 'papers-data.js'):
+        f = os.path.join(ROOT, f)
+        if os.path.exists(f):
+            for v in re.findall(r'"(?:name|n|full|nm|who)"\s*:\s*"([^"]+)"', rd(f)):
+                out.update(norm(w) for w in re.findall(r"[A-Za-z][A-Za-z'-]+", v))
+    return out
+
+
+def masthead():
+    d = json.load(open(DATA, encoding='utf-8')) if os.path.exists(DATA) else {}
+    if d.get('masthead'):
+        return d['masthead']
+    taken = surnames()
+    for w in NAMES:
+        if norm(w) not in taken:
+            return 'The Family ' + w
+    return 'The Family Paper'
+
+
 def data_js():
     d = json.load(open(DATA, encoding='utf-8')) if os.path.exists(DATA) else {}
     out = {'texts': d.get('texts', {}), 'boxes': d.get('boxes', {}), 'held': sorted(d.get('incopyright', {}).keys())}
@@ -448,7 +486,7 @@ def main():
     if 'papers-text.js' not in t:
         sys.exit('papers_daily_15dec: cannot find the papers-data.js script tag')
     t = one(t, '</head>', CSS + '</head>', 'the style block')
-    t = one(t, '  <!-- PAPERS-FRONT-14DEC page -->\n', HTML + '  <!-- PAPERS-FRONT-14DEC page -->\n', 'the paper')   # above the old front page, so papers_front_14dec.py can still re-run
+    t = one(t, '  <!-- PAPERS-FRONT-14DEC page -->\n', HTML.replace('@@MASTHEAD@@', html.escape(masthead())) + '  <!-- PAPERS-FRONT-14DEC page -->\n', 'the paper')   # above the old front page, so papers_front_14dec.py can still re-run
     t = one(t, '<img id="v-img" alt="">', '<img id="v-img" alt="">' + V_BOX, 'the viewer layers')
     t = re.sub(r'(<button type="button" class="zoom-btn" id="v-zoom-btn")', V_BTN + r'\1', t, count=1)
     if 'id="v-hl-btn"' not in t:
