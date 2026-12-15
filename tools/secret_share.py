@@ -13,12 +13,18 @@ person's details, a child, or a held item (Windrush, G4 HOLD) in the data file.
 
 Config: tools/secret_share.json (kept out of the served site by _config.yml):
   {"folder": "x-<hex>", "pages": [{"page": "wheel-<hex>.html", "from": "wheel.html",
-                                    "data": "a-<hex>.js"}, ...]}
+                                    "data": "a-<hex>.js"}, ...],
+   "myst": {"<question id>": ["x14", ...]}}   optional: pictures a Mysteries question shows to invitees
+
 
   python3 tools/secret_share.py data ITEMS.json   write each page's data file from a private item list
                                                   (only items whose people are on that page and not private)
   python3 tools/secret_share.py pages             rebuild the secret pages from their source pages
                                                   (re-run after wheel.html or the share page changes)
+  python3 tools/secret_share.py myst              write only the "myst" key into the existing data files
+                                                  (15 Dec, Halley's pick "pictures where cleared": the secret
+                                                  page keeps these for the tab in sessionStorage, and the
+                                                  public Mysteries page shows them on that question's card)
   python3 tools/secret_share.py --check [LIVING_NAMES.txt]
                                                   fail if a page is out of date with its source, any other
                                                   file names the folder or pages, a page
@@ -52,7 +58,13 @@ MERGE = (
     "    // SECRET-SHARE (tools/secret_share.py): invitee-only items for this page only\n"
     "    if (window.FF_EXTRA) { const X = window.FF_EXTRA; Object.assign(SRC, X.src);\n"
     "      Object.values(ANCESTORS).forEach((a) => { const add = !a.private && X.by[a.pid]; if (add) a.src = (a.src || []).concat(add);\n"
-    "        const nt = !a.private && X.notes && X.notes[a.pid]; if (nt) a.notes = (a.notes ? a.notes + ' ' : '') + nt.join(' '); }); }\n")
+    "        const nt = !a.private && X.notes && X.notes[a.pid]; if (nt) a.notes = (a.notes ? a.notes + ' ' : '') + nt.join(' '); });\n"
+    "      // Mysteries pictures for invitees: kept for this tab only (sessionStorage), so the public Mysteries page\n"
+    "      // can show them to someone who came through this link. Nothing is stored for later visitors on the device.\n"
+    "      if (X.myst) try { const o = {}; Object.keys(X.myst).forEach((q) => { const ev = X.myst[q].filter((k) => X.src[k]).map((k) => { const s = X.src[k];\n"
+    "          return { f: X.dir + encodeURIComponent(s.f), t: s.hh || s.title || '', c: s.caption || '', k: s.type || '', kd: s.year || '', sx: s.citation || '', pp: s.pp || [] }; });\n"
+    "          if (ev.length) o[q] = ev; });\n"
+    "        sessionStorage.setItem('ff-invite-myst:' + location.pathname.replace(/[^/]*$/, ''), JSON.stringify(o)); } catch (e) {} }\n")
 URLS = (
     "    if (window.FF_EXTRA) Object.keys(window.FF_EXTRA.src).forEach((k) => { const s = SRC[k];\n"
     "      s.url = window.FF_EXTRA.dir + encodeURIComponent(s.f); s.link = s.url; s.family = false; });\n")
@@ -112,11 +124,25 @@ def cmd_data(items_path):
             src[k]['pp'] = [pp for pp in it.get('pp', []) if pp[1] in people and not people[pp[1]].get('private')]
             for p in on:
                 by.setdefault(p, []).append(k)
-        body = json.dumps({'dir': c['folder'] + '/', 'src': src, 'by': by, 'notes': notes}, ensure_ascii=False, sort_keys=True)
+        myst = {q: [k for k in ks if k in src] for q, ks in c.get('myst', {}).items()}
+        body = json.dumps({'dir': c['folder'] + '/', 'src': src, 'by': by, 'notes': notes, 'myst': {q: v for q, v in myst.items() if v}}, ensure_ascii=False, sort_keys=True)
         write(f"{c['folder']}/{pg['data']}",
               '/* Invitee-only items for one secret-link page (tools/secret_share.py). Not linked from public pages. */\n'
               f'window.FF_EXTRA = {body};\n')
         print(f"{pg['data']}: {len(src)} items for {len(by)} people, {sum(map(len, notes.values()))} text notes")
+
+
+def cmd_myst():
+    """Write only the "myst" key (secret_share.json: question id -> item keys) into the existing data files."""
+    c = cfg()
+    for pg in c['pages']:
+        path = f"{c['folder']}/{pg['data']}"
+        d = read(path)
+        x = json.loads(d[d.index('{'):d.rindex('}') + 1])
+        myst = {q: [k for k in ks if k in x['src']] for q, ks in c.get('myst', {}).items()}
+        x['myst'] = {q: v for q, v in myst.items() if v}
+        write(path, d[:d.index('{')] + json.dumps(x, ensure_ascii=False, sort_keys=True) + d[d.rindex('}') + 1:])
+        print(f"{pg['data']}: pictures for {len(x['myst'])} mysteries")
 
 
 def build(c, pg):
@@ -218,6 +244,8 @@ if __name__ == '__main__':
         cmd_data(a[1])
     elif a[:1] == ['pages']:
         cmd_pages()
+    elif a[:1] == ['myst']:
+        cmd_myst()
     elif a[:1] == ['--check']:
         sys.exit(cmd_check(a[1] if len(a) > 1 else None))
     else:
