@@ -34,10 +34,10 @@
   {
    "y0": 1788,
    "title": "End of Adscription in Denmark",
-   "region": "Lolland and Falster, Denmark",
+   "region": "Falster, Denmark",
    "ll": [
-    54.75,
-    11.6
+    54.74,
+    11.92
    ],
    "src": "End of Adscription in Denmark"
   },
@@ -166,10 +166,10 @@
   {
    "y0": 1942,
    "title": "Wartime move to Wisconsin farmland",
-   "region": "Portage County, Wisconsin",
+   "region": "Almond and Buena Vista, Wisconsin",
    "ll": [
-    44.48,
-    -89.5
+    44.29,
+    -89.44
    ],
    "src": "Wartime Move to Wisconsin Farmland"
   }
