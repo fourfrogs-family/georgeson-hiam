@@ -405,6 +405,9 @@ if os.path.exists(os.path.join(ROOT, S2)) and J:
     # the curated stories keep the tag map_stories_14dec.js wrote (with its ?v= hash of the data)
     sm_tag = re.search(r'<script src="map-stories-data\.js[^"]*"></script>', s)
     stories = (sm_tag.group(0) if sm_tag else '<script src="map-stories-data.js"></script>') + '\n' if os.path.exists(os.path.join(ROOT, 'map-stories-data.js')) else ''
+    # the "What would you like to explore?" layers (tools/map_explore_15dec.js) load after the stories, with their own tag
+    ex_tag = re.search(r'<script src="map-explore-data\.js[^"]*"></script>', s)
+    stories += (ex_tag.group(0) if ex_tag else '<script src="map-explore-data.js"></script>') + '\n' if os.path.exists(os.path.join(ROOT, 'map-explore-data.js')) else ''
     blk = (BJ_START + '\n<script src="map-layers-data.js?v=' + tag + '"></script>\n' + stories +
            '<script src="/assets/engine/' + ev + '/map-layers.js"></script>\n'
            '<script>if (window.FFMapLayers) FFMapLayers.attach({ map: map, sets: [basemaps, americasBasemaps, europeBasemaps] });</script>\n' + BJ_END)
