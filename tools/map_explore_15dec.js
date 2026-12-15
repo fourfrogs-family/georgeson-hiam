@@ -122,14 +122,28 @@ if (GEO) geo = { states: JSON.parse(fs.readFileSync(path.join(GEO, 'ne_50m_admin
   countries: JSON.parse(fs.readFileSync(path.join(GEO, 'ne_50m_admin_0_countries.geojson'), 'utf8')).features };
 
 /* ---------- building the layers ---------- */
+// A Wheel place name with brackets ("Damme (near Prenzlau) (Damme, Grünow (Amt Gramzow), Uckermark, Brandenburg)") becomes
+// town + the last area its brackets name ("Damme, Brandenburg"), so a pin's title is one short name (place-names rule §3;
+// 06 F-mx-c). Names without brackets go to the engine's FFPlace.short unchanged.
+function pinName(n) {
+  n = String(n || '');
+  if (n.indexOf('(') < 0) return n;
+  const head = n.slice(0, n.indexOf('(')).split(',').map((x) => x.trim()).filter(Boolean)[0] || n;
+  let t = n; while (/\([^()]*\([^()]*\)[^()]*\)/.test(t)) t = t.replace(/\(([^()]*)\([^()]*\)([^()]*)\)/, '($1$2)');
+  const groups = t.match(/\(([^()]*)\)/g) || [];
+  const last = groups.length ? groups[groups.length - 1].slice(1, -1).split(',').map((x) => x.trim()).filter(Boolean) : [];
+  const tail = (last[last.length - 1] || '').replace(/^Region /, 'Region ');
+  return tail && tail !== head ? head + ', ' + tail : head;
+}
 const r4 = (x) => Math.round(x * 1e4) / 1e4;
 function pointLayer(id, title, sub, extra) { return Object.assign({ id, kind: 'points', title, sub, href: '', unit: 'place', groups: {}, journeys: [] }, extra || {}); }
 function add(layer, key, ll, from, row, branch) {   // one pin per place; rows are the people or stories there
   const id = layer.id + ':' + key;
   let j = layer.journeys.find((x) => x.id === id);
-  if (!j) { j = { id, group: branch, groups: [], title: from, from, when: '', y0: 9999, y1: 0, pts: [[r4(ll[0]), r4(ll[1])]], guess: [], rows: [] }; layer.journeys.push(j); }
+  if (!j) { j = { id, group: branch, groups: [], title: pinName(from), from, when: '', y0: 9999, y1: 0, pts: [[r4(ll[0]), r4(ll[1])]], guess: [], rows: [] }; layer.journeys.push(j); }
   if (branch && j.groups.indexOf(branch) < 0) j.groups.push(branch);
   if (!j.group && branch) j.group = branch;
+  row.b = row.b || branch;   // each row keeps its branch, so a branch share drops the rows of branches it doesn't share (06 F-mx-a)
   j.rows.push(row);
   if (row.y) { j.y0 = Math.min(j.y0, row.y); j.y1 = Math.max(j.y1, row.y); }
 }
@@ -195,7 +209,7 @@ MIG.forEach((m) => {
 
 /* History: hand-placed notes on their region (tools/map_history.json), each tied to the branches it touched */
 const hist = pointLayer('x-history', 'History', 'What was happening around them');
-HIST.forEach((h, i) => { if (!h.ll) return; add(hist, 'h' + h.ll.join(','), h.ll, h.region, { y: h.y0, y1: h.y1 || h.y0, t: h.title, x: h.text }, h.branches[0]); const j = hist.journeys.find((x) => x.id === 'x-history:h' + h.ll.join(',')); h.branches.forEach((b) => { if (j.groups.indexOf(b) < 0) j.groups.push(b); }); });
+HIST.forEach((h, i) => { if (!h.ll) return; add(hist, 'h' + h.ll.join(','), h.ll, h.region, { y: h.y0, y1: h.y1 || h.y0, t: h.title, x: h.text, b: h.branches.slice() }, h.branches[0]); const j = hist.journeys.find((x) => x.id === 'x-history:h' + h.ll.join(',')); h.branches.forEach((b) => { if (j.groups.indexOf(b) < 0) j.groups.push(b); }); });
 hist.journeys.forEach((j) => { j.groups = [...new Set(j.groups)]; });
 
 /* Graves: the archive's graveyards layer is the Graves switch when it has one */
@@ -217,7 +231,12 @@ const DATA = '/* "What would you like to explore?" layers: written by tools/map_
   '  var D = window.FF_MAP_LAYERS = window.FF_MAP_LAYERS || { layers: [] };\n' +
   '  D.chips = ' + JSON.stringify(chips) + ';\n' +
   '  /* A branch share (branch-share.js, e.g. ?share=hiam,berg) keeps only the pins of the shared branches. */\n' +
-  '  var F = window.FFShare; if (F && F.on && F.keys) S.forEach(function (l) { l.journeys = l.journeys.filter(function (j) { return j.groups.some(function (g) { return F.keys.indexOf(g) >= 0; }); }); });\n' +
+  '  var F = window.FFShare; if (F && F.on && F.keys) S.forEach(function (l) { l.journeys = l.journeys.filter(function (j) {\n' +
+  '    j.groups = j.groups.filter(function (g) { return F.keys.indexOf(g) >= 0; });\n' +
+  '    j.rows = j.rows.filter(function (r) { return [].concat(r.b || []).some(function (b) { return F.keys.indexOf(b) >= 0; }); });\n' +
+  '    var ys = j.rows.map(function (r) { return r.y; }).filter(function (y) { return y; }), a = Math.min.apply(0, ys), b = Math.max.apply(0, ys);\n' +
+  '    j.y0 = ys.length ? a : null; j.y1 = ys.length ? b : 0; j.when = ys.length ? (a === b ? String(a) : a + \' to \' + b) : \'\';\n' +
+  '    return j.groups.length && j.rows.length; }); });\n' +
   '  S = S.filter(function (l) { return l.journeys.length; });\n' +
   '  D.layers = D.layers.filter(function (l) { return !/^x-/.test(l.id); }).concat(S); })();\n';
 const dataPath = path.join(ROOT, 'map-explore-data.js');
