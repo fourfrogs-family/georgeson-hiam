@@ -7,6 +7,260 @@
  "foot": "What you send goes to the people who look after this archive. Nothing in the archive changes until one of them has checked it.",
  "questions": [
   {
+   "id": "missing-fourteen",
+   "short": "Antonia's missing fourteen",
+   "b": "berg",
+   "q": "Can you find the number that makes Antonia's wedding account add up?",
+   "tree": "Proven by records",
+   "sure": "Two records disagree",
+   "records": [
+    {
+     "b": "The marriage contract, 1851 (in Czech)",
+     "t": "Lists five amounts for Antonia's dowry and writes the total out in words: two hundred and thirty-seven gulden."
+    },
+    {
+     "b": "The family's English translation, 1970s",
+     "t": "Gives 60, 140, 16 and 7. Those add up to 223, not 237."
+    }
+   ],
+   "suggests": "One amount got lost when the contract was translated. The original seems to have it.",
+   "missing": "The amount that makes the five lines add up to 237.",
+   "where": [
+    "The original contract: read the five amounts line by line.",
+    "Anyone who reads old Czech handwriting."
+   ],
+   "clue": {
+    "legend": "How much is missing from the translation's total?",
+    "opts": [
+     {
+      "k": "y",
+      "t": "14"
+     },
+     {
+      "k": "n",
+      "t": "60"
+     },
+     {
+      "k": "u",
+      "t": "Not sure yet"
+     }
+    ],
+    "say": {
+     "y": "Right. 237 minus 223 is 14. In the original, 14 gulden sits beside a cow.",
+     "n": "It's 14. In the original, 60 belongs to the farm share and 14 sits beside a cow.",
+     "u": "It's 14. In the original, 14 gulden sits beside a cow, and the translation dropped it."
+    }
+   },
+   "links": [
+    {
+     "href": "wheel.html?person=P126",
+     "t": "Antonia on the Family Wheel"
+    },
+    {
+     "href": "wheel.html?person=P125",
+     "t": "Joseph"
+    }
+   ],
+   "help": {
+    "ask": "Can you read the amounts on the original, or do you have another translation?",
+    "fields": [
+     {
+      "k": "note",
+      "label": "What you read, or what you have"
+     }
+    ],
+    "need": "A reading or another translation"
+   }
+  },
+  {
+   "id": "george-mules",
+   "short": "George Hiam's mules",
+   "b": "hiam",
+   "q": "What did George Hiam use his mules for?",
+   "tree": "Proven by records",
+   "sure": "One record",
+   "records": [
+    {
+     "b": "Fargo Forum, 19 March 1907",
+     "t": "The Fairview news says: \"George Hiam has bought a team of mules.\""
+    }
+   ],
+   "suggests": "He was farming near Fairview in 1907 and bought a mule team that March.",
+   "missing": "What the mules did, what they were called, and how long he kept them.",
+   "where": [
+    "Family memory, farm photos or a ledger.",
+    "Later Fairview news columns about sales."
+   ],
+   "links": [
+    {
+     "href": "wheel.html?person=P021",
+     "t": "George on the Family Wheel"
+    }
+   ],
+   "help": {
+    "ask": "Does anyone remember stories about George's mules, or have a farm photo?",
+    "fields": [
+     {
+      "k": "note",
+      "label": "What you remember"
+     }
+    ],
+    "need": "A family memory or a photo"
+   }
+  },
+  {
+   "id": "peggy-ribbon",
+   "short": "Peggy's blue ribbon",
+   "b": "berg",
+   "q": "What did Peggy Hiam make for her blue ribbon at the 1965 Kitsap County Fair?",
+   "tree": "Probable",
+   "sure": "One record",
+   "records": [
+    {
+     "b": "The Bremerton Sun, 26 August 1965",
+     "t": "Lists Peggy Hiam among the blue-ribbon winners in handicrafts at the Kitsap County Fair. It doesn't say what she made."
+    }
+   ],
+   "suggests": "This is probably our Peggy, Margaret Ann Berg Hiam, who went by Peggy.",
+   "missing": "What she made, and whether the ribbon or the piece still exists.",
+   "where": [
+    "Family members: someone may still have the ribbon or the piece.",
+    "The Kitsap County Fair's premium books for 1965, if the fair kept them."
+   ],
+   "clue": {
+    "legend": "Which part of the fair did Peggy win in?",
+    "opts": [
+     {
+      "k": "y",
+      "t": "Handicrafts"
+     },
+     {
+      "k": "n",
+      "t": "Baking"
+     },
+     {
+      "k": "u",
+      "t": "Not sure yet"
+     }
+    ],
+    "say": {
+     "y": "Right. She won a blue ribbon in handicrafts. The paper doesn't say what she made.",
+     "n": "It was handicrafts, not baking.",
+     "u": "It was handicrafts. The paper doesn't say what she made."
+    }
+   },
+   "links": [
+    {
+     "href": "wheel.html?person=P007",
+     "t": "Peggy on the Family Wheel"
+    }
+   ],
+   "help": {
+    "ask": "Do you know what Peggy made, or do you have the ribbon or the piece?",
+    "fields": [
+     {
+      "k": "note",
+      "label": "What she made, or what you have"
+     }
+    ],
+    "need": "A family memory or a photo"
+   }
+  },
+  {
+   "id": "amelia-potato-race",
+   "short": "Amelia's potato race",
+   "b": "hiam",
+   "q": "Did Amelia ever tell anyone how the potato race worked?",
+   "tree": "Probable",
+   "sure": "One record",
+   "records": [
+    {
+     "b": "Fargo Forum, 20 May 1925",
+     "t": "At the rural schools' field day, Amelia Wunder of Tuller No. 2 won the potato race for girls 13 and over and came third in the baseball throw. She tied with Sarah Stroh at six points each."
+    }
+   ],
+   "suggests": "This is probably our Amelia, who had just turned 14.",
+   "missing": "How the race was run, and whether she won a ribbon or prize.",
+   "where": [
+    "Family memory: Amelia may have told the story.",
+    "School photos or prizes from 1925."
+   ],
+   "clue": {
+    "legend": "How many points did Amelia end up with?",
+    "opts": [
+     {
+      "k": "y",
+      "t": "Six"
+     },
+     {
+      "k": "n",
+      "t": "Ten"
+     },
+     {
+      "k": "u",
+      "t": "Not sure yet"
+     }
+    ],
+    "say": {
+     "y": "Right. Six points, tied with Sarah Stroh.",
+     "n": "It was six, tied with Sarah Stroh.",
+     "u": "Six points, tied with Sarah Stroh."
+    }
+   },
+   "links": [
+    {
+     "href": "wheel.html?person=P023",
+     "t": "Her father Henry on the Family Wheel"
+    }
+   ],
+   "help": {
+    "ask": "Did Amelia ever talk about field day or the potato race?",
+    "fields": [
+     {
+      "k": "note",
+      "label": "What you remember"
+     }
+    ],
+    "need": "A family memory"
+   }
+  },
+  {
+   "id": "josef-song",
+   "short": "Joseph's song",
+   "b": "berg",
+   "q": "Can anyone hum the tune that went with Joseph's song?",
+   "tree": "Proven by records",
+   "sure": "One record",
+   "records": [
+    {
+     "b": "\"National Song\", written out by Josef Zbitowský (Zbytovsky), 4 July 1881",
+     "t": "The words of a Moravian song, copied out by hand. There is no music on the page. Zbytovsky family papers; translated by the Nationalities Services Center, Cleveland, 1970s."
+    }
+   ],
+   "suggests": "Joseph wrote out the words in 1881. We don't know if he wrote the song or if the family sang it.",
+   "missing": "The tune, and the song's name.",
+   "where": [
+    "Family memory: someone may remember it being sung.",
+    "A Moravian or Czech songbook with the same opening words."
+   ],
+   "links": [
+    {
+     "href": "wheel.html?person=P125",
+     "t": "Joseph on the Family Wheel"
+    }
+   ],
+   "help": {
+    "ask": "Do you know the tune, or the song's name? A typed memory is just as good as a recording.",
+    "fields": [
+     {
+      "k": "note",
+      "label": "What you remember"
+     }
+    ],
+    "need": "A family memory"
+   }
+  },
+  {
    "id": "fredrikson-parents",
    "short": "Bessie Fredrikson's parents",
    "b": "georgeson",
@@ -1194,64 +1448,6 @@
      }
     ],
     "need": "A family memory"
-   }
-  },
-  {
-   "id": "peggy-ribbon",
-   "short": "Peggy's blue ribbon",
-   "b": "berg",
-   "q": "What did Peggy Hiam make for her blue ribbon at the 1965 Kitsap County Fair?",
-   "tree": "Probable",
-   "sure": "One record",
-   "records": [
-    {
-     "b": "The Bremerton Sun, 26 August 1965",
-     "t": "Lists Peggy Hiam among the blue-ribbon winners in handicrafts at the Kitsap County Fair. It doesn't say what she made."
-    }
-   ],
-   "suggests": "This is probably our Peggy, Margaret Ann Berg Hiam, who went by Peggy.",
-   "missing": "What she made, and whether the ribbon or the piece still exists.",
-   "where": [
-    "Family members: someone may still have the ribbon or the piece.",
-    "The Kitsap County Fair's premium books for 1965, if the fair kept them."
-   ],
-   "clue": {
-    "legend": "Which part of the fair did Peggy win in?",
-    "opts": [
-     {
-      "k": "y",
-      "t": "Handicrafts"
-     },
-     {
-      "k": "n",
-      "t": "Baking"
-     },
-     {
-      "k": "u",
-      "t": "Not sure yet"
-     }
-    ],
-    "say": {
-     "y": "Right. She won a blue ribbon in handicrafts. The paper doesn't say what she made.",
-     "n": "It was handicrafts, not baking.",
-     "u": "It was handicrafts. The paper doesn't say what she made."
-    }
-   },
-   "links": [
-    {
-     "href": "wheel.html?person=P007",
-     "t": "Peggy on the Family Wheel"
-    }
-   ],
-   "help": {
-    "ask": "Do you know what Peggy made, or do you have the ribbon or the piece?",
-    "fields": [
-     {
-      "k": "note",
-      "label": "What she made, or what you have"
-     }
-    ],
-    "need": "A family memory or a photo"
    }
   },
   {
