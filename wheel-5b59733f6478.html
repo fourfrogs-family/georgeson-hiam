@@ -552,7 +552,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     </div>
   </div>
 
-  <script src="x-d1b9d5cf8979f159/m-38e83d0e.js?v=3107203b"></script>
+  <script src="x-d1b9d5cf8979f159/m-38e83d0e.js?v=de62d0bd"></script>
   <script>
     // =========================================================================
     // 1. EMBEDDED ARCHIVAL DATASET
@@ -924,7 +924,8 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
 
     // SECRET-SHARE (tools/secret_share.py): invitee-only items for this page only
     if (window.FF_EXTRA) { const X = window.FF_EXTRA; Object.assign(SRC, X.src);
-      Object.values(ANCESTORS).forEach((a) => { const add = !a.private && X.by[a.pid]; if (add) a.src = (a.src || []).concat(add); }); }
+      Object.values(ANCESTORS).forEach((a) => { const add = !a.private && X.by[a.pid]; if (add) a.src = (a.src || []).concat(add);
+        const nt = !a.private && X.notes && X.notes[a.pid]; if (nt) a.notes = (a.notes ? a.notes + ' ' : '') + nt.join(' '); }); }
     // Source images: the copy on the site (GitHub) when there is one. The few without one stay in
     // Google Drive, where a preview needs a signed-in Google account with access.
     Object.values(SRC).forEach(s => {

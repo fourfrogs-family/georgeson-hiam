@@ -51,7 +51,8 @@ MARK = '<!-- SECRET-SHARE built by tools/secret_share.py from {src}. Do not edit
 MERGE = (
     "    // SECRET-SHARE (tools/secret_share.py): invitee-only items for this page only\n"
     "    if (window.FF_EXTRA) { const X = window.FF_EXTRA; Object.assign(SRC, X.src);\n"
-    "      Object.values(ANCESTORS).forEach((a) => { const add = !a.private && X.by[a.pid]; if (add) a.src = (a.src || []).concat(add); }); }\n")
+    "      Object.values(ANCESTORS).forEach((a) => { const add = !a.private && X.by[a.pid]; if (add) a.src = (a.src || []).concat(add);\n"
+    "        const nt = !a.private && X.notes && X.notes[a.pid]; if (nt) a.notes = (a.notes ? a.notes + ' ' : '') + nt.join(' '); }); }\n")
 URLS = (
     "    if (window.FF_EXTRA) Object.keys(window.FF_EXTRA.src).forEach((k) => { const s = SRC[k];\n"
     "      s.url = window.FF_EXTRA.dir + encodeURIComponent(s.f); s.link = s.url; s.family = false; });\n")
@@ -92,10 +93,16 @@ def cmd_data(items_path):
         items = json.load(fh)
     for pg in c['pages']:
         people = page_people(read(pg['from']))
-        src, by = {}, {}
+        src, by, notes = {}, {}, {}
         for i, it in enumerate(items):
             on = [p for p in it['pids'] if p in people and not people[p].get('private')]
             if not on or any(people.get(p, {}).get('private') for p in it['pids']):
+                continue
+            if 'note' in it:   # text only (Counsel 14 Dec: in-copyright clippings are retold with a citation, never scanned)
+                if it.get('f'):
+                    sys.exit(f"item {i} has both a note and an image")
+                for p in on:
+                    notes.setdefault(p, []).append(it['note'].strip())
                 continue
             if not os.path.exists(os.path.join(ROOT, c['folder'], it['f'])):
                 sys.exit(f"missing image {it['f']}")
@@ -105,11 +112,11 @@ def cmd_data(items_path):
             src[k]['pp'] = [pp for pp in it.get('pp', []) if pp[1] in people and not people[pp[1]].get('private')]
             for p in on:
                 by.setdefault(p, []).append(k)
-        body = json.dumps({'dir': c['folder'] + '/', 'src': src, 'by': by}, ensure_ascii=False, sort_keys=True)
+        body = json.dumps({'dir': c['folder'] + '/', 'src': src, 'by': by, 'notes': notes}, ensure_ascii=False, sort_keys=True)
         write(f"{c['folder']}/{pg['data']}",
               '/* Invitee-only items for one secret-link page (tools/secret_share.py). Not linked from public pages. */\n'
               f'window.FF_EXTRA = {body};\n')
-        print(f"{pg['data']}: {len(src)} items for {len(by)} people")
+        print(f"{pg['data']}: {len(src)} items for {len(by)} people, {sum(map(len, notes.values()))} text notes")
 
 
 def build(c, pg):
@@ -177,7 +184,7 @@ def cmd_check(living_path=None):
         people = page_people(h)
         d = read(f"{c['folder']}/{pg['data']}")
         x = json.loads(d[d.index('{'):d.rindex('}') + 1])
-        for pid in x['by']:
+        for pid in list(x['by']) + list(x.get('notes', {})):
             if pid not in people or people[pid].get('private'):
                 bad.append(f"{pg['data']}: {pid} is private or not on the page")
         for k, s in x['src'].items():
@@ -186,6 +193,13 @@ def cmd_check(living_path=None):
                     bad.append(f"{pg['data']} {k}: names {pp[1]}")
             if not os.path.exists(os.path.join(ROOT, c['folder'], s['f'])):
                 bad.append(f"{pg['data']} {k}: missing {s['f']}")
+            # Counsel 14 Dec: a newspaper published after 1930 may be under copyright: never as a scan, only as a text note
+            # publication year: the first full date in the citation (e.g. "26 August 1965", "Sep 02, 1971"), else the item year
+            M = r'(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?'
+            dm = re.search(r'\b\d{1,2} ' + M + r',? (1[6-9]\d\d|20\d\d)\b|\b' + M + r' \d{1,2},? (1[6-9]\d\d|20\d\d)\b', str(s.get('citation', '')))
+            yr = int(dm.group(1) or dm.group(2)) if dm else (int(s['year']) if re.fullmatch(r'\d{4}', str(s.get('year', ''))) else 0)
+            if re.fullmatch(r'newspaper|obituary', str(s.get('type', '')), re.I) and yr > 1930:
+                bad.append(f"{pg['data']} {k}: newspaper from {yr} shown as a scan (use a text note)")
         low = d.lower()
         for n in living:
             if re.search(r'\b' + re.escape(n.lower()) + r'\b', low):
