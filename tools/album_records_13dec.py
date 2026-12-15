@@ -23,6 +23,10 @@ Privacy (fails closed):
   - Only people we may show are named or linked; nobody else is named or counted.
   - Sharer credits and website usernames in source lines become "a family member" / "an Ancestry member".
   - On a branch-share link (?share=...) the views show only those branches and name only their people.
+
+Records Person field (Halley, 15 Dec 2026): a typed search (ARIA combobox + listbox), not a dropdown. Everyone we may
+show (DISCOVERY_PEOPLE, branch-filtered) can be found; people with no record here show greyed with "+", and choosing
+one offers "Add a record" (share.html?person=ID&kind=photo, the live Share with the family form).
 """
 import hashlib, json, os, re, sys
 
@@ -338,6 +342,20 @@ CSS = """<style id="album-records-css">
 .ar-narrow { display:flex; flex-wrap:wrap; gap:8px 16px; margin:0 0 14px; }
 .ar-f { display:inline-flex; align-items:center; gap:8px; min-width:0; }
 .ar-narrow label { font:600 15px Inter,system-ui,sans-serif; }
+.ar-pick { position:relative; display:inline-flex; align-items:center; width:min(320px, 70vw); }
+.ar-pick input { width:100%; min-height:44px; padding:0 40px 0 10px; border:1px solid #8a8090; border-radius:8px; background:#fff; color:var(--ink); font:400 15px Inter,system-ui,sans-serif; }
+.ar-pick input::placeholder { color:#5f5866; opacity:1; }
+.ar-clear { position:absolute; right:2px; top:50%; transform:translateY(-50%); width:40px; height:40px; border:0; border-radius:6px; background:transparent; color:var(--ink); font:400 22px/1 Inter,system-ui,sans-serif; cursor:pointer; }
+.ar-opts { position:absolute; left:0; top:calc(100% + 4px); z-index:30; width:max(100%, 260px); max-width:92vw; max-height:min(320px, 50vh); overflow:auto; margin:0; padding:4px; list-style:none; border:1px solid #8a8090; border-radius:8px; background:#fff; box-shadow:0 6px 18px rgba(42,26,44,.18); }
+.ar-opts li { display:flex; align-items:center; gap:8px; min-height:40px; padding:4px 8px; border-radius:6px; font:400 15px/1.3 Inter,system-ui,sans-serif; color:var(--ink); cursor:pointer; }
+.ar-opts li small { color:#5f5866; font-size:13px; }
+.ar-opts li.ar-zero { color:#5f5866; }
+.ar-opts li .ar-plus { margin-left:auto; flex:0 0 auto; display:inline-grid; place-items:center; width:28px; height:28px; border:1px dashed #8a8090; border-radius:50%; color:#5f5866; font:600 17px/1 Inter,system-ui,sans-serif; }
+.ar-opts li[aria-selected="true"], .ar-opts li:hover { background:var(--parch2); outline:2px solid var(--ink); outline-offset:-2px; }
+.ar-opts.ar-up { top:auto; bottom:calc(100% + 4px); }
+.ar-opts .ar-nohit { color:#5f5866; cursor:default; }
+.rc-list > li.ar-none { display:block; padding:0; border:0; }
+.ar-add { display:inline-flex; align-items:center; gap:6px; min-height:44px; margin-top:6px; padding:0 14px; border:1px dashed #8a8090; border-radius:8px; background:#fff; color:var(--ink); font:600 15px Inter,system-ui,sans-serif; text-decoration:none; }
 .ar-narrow select { min-height:44px; max-width:min(320px, 70vw); padding:0 10px; border:1px solid #8a8090; border-radius:8px; background:#fff; color:var(--ink); font:400 15px Inter,system-ui,sans-serif; }
 .ar-btn { min-height:44px; padding:0 14px; border:1px solid #8a8090; border-radius:8px; background:#fff; color:var(--ink); font:600 15px Inter,system-ui,sans-serif; cursor:pointer; }
 .ar-none { margin:16px 0; font:400 16px/1.5 Inter,system-ui,sans-serif; }
@@ -359,7 +377,7 @@ CSS = """<style id="album-records-css">
 .rc-list .ar-link { min-height:0; padding:2px 0; }
 .rc-who { margin:0; font:400 15px/1.4 Inter,system-ui,sans-serif; }
 .ar-dot { display:inline-block; width:9px; height:9px; margin-right:6px; border-radius:50%; vertical-align:1px; }
-@media (max-width:520px) { .ar-narrow .ar-f:first-child { flex:1 1 100%; } .ar-f select { flex:1 1 auto; min-width:0; } .ar-seg button, .ar-kinds button { padding:0 12px; } .al-grid { grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; } .ar-table .ar-y { display:none; } }
+@media (max-width:520px) { .ar-narrow .ar-f:first-child { flex:1 1 100%; } .ar-f select { flex:1 1 auto; min-width:0; } .ar-narrow .ar-pick { flex:1 1 auto; width:auto; min-width:0; } .ar-opts { width:100%; } .ar-seg button, .ar-kinds button { padding:0 12px; } .al-grid { grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; } .ar-table .ar-y { display:none; } }
 </style>"""
 
 ALBUM_MAIN = """<main id="view-album" hidden>
@@ -371,7 +389,7 @@ ALBUM_MAIN = """<main id="view-album" hidden>
 RECORDS_MAIN = """<main id="view-records" hidden>
   <div class="ar-head"><h1>Family records</h1><p class="ar-say" id="rc-say" aria-live="polite"></p></div>
   <div class="ar-kinds" id="rc-kinds" role="group" aria-label="Kind of record"></div>
-  <div class="ar-narrow"><span class="ar-f"><label for="rc-person">Person</label><select id="rc-person"></select></span><span class="ar-f"><label for="rc-dec">Years</label><select id="rc-dec"></select></span></div>
+  <div class="ar-narrow"><span class="ar-f"><label for="rc-person" id="rc-person-l">Person</label><span class="ar-pick"><input id="rc-person" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="rc-plist" aria-describedby="rc-person-h" autocomplete="off" spellcheck="false" placeholder="Everyone: type a name"><button type="button" class="ar-clear" id="rc-pclear" aria-label="Show everyone" hidden>&times;</button><ul class="ar-opts" id="rc-plist" role="listbox" aria-labelledby="rc-person-l" hidden></ul><span class="sronly" id="rc-person-h">Type a name, then choose from the list with the arrow keys and Enter.</span></span></span><span class="ar-f"><label for="rc-dec">Years</label><select id="rc-dec"></select></span></div>
   <ul class="rc-list" id="rc-out"></ul>
 </main>
 """
@@ -436,26 +454,37 @@ JS = r"""
     document.getElementById('rc-kinds').innerHTML = kinds.map(function (k) { return '<button type="button" data-rc-kind="' + k[0] + '" aria-pressed="' + (arx.kind === k[0]) + '">' + esc(k[1]) + '</button>'; }).join('') +
       '<button type="button" data-rc-kind="all" aria-pressed="' + (arx.kind === 'all') + '">All records</button>';
     var byKind = base.filter(function (x) { return arx.kind === 'all' || x.kind === arx.kind; });
-    var ppl = {}, decs = {};
-    byKind.forEach(function (x) { arPeople(x).forEach(function (q) { ppl[q[1]] = q[0]; }); var d = arDec(x); if (d) decs[d] = 1; });
-    if (arx.person && !ppl[arx.person]) arx.person = '';
+    var ppl = {}, decs = {}, all = {};
+    byKind.forEach(function (x) { var d = arDec(x); if (d) decs[d] = 1; });
     if (arx.dec && !decs[arx.dec]) arx.dec = '';
-    var pIds = Object.keys(ppl).sort(function (a, b) { return ppl[a].localeCompare(ppl[b]); });
+    base.forEach(function (x) { arPeople(x).forEach(function (q) { all[q[1]] = q[0]; }); });
+    byKind.forEach(function (x) { if (!arx.dec || arDec(x) === +arx.dec) arPeople(x).forEach(function (q) { ppl[q[1]] = (ppl[q[1]] || 0) + 1; }); });
+    // Everyone we may show can be found (DISCOVERY_PEOPLE leaves out private and possibly living people; a share link names only its branches).
+    var names = {};
+    PEOPLE.forEach(function (p) { if (has(p.br)) names[p.id] = p.n; });
+    Object.keys(all).forEach(function (id) { names[id] = all[id]; });
+    if (arx.person && !names[arx.person]) arx.person = '';
     var yrs = function (id) { var p = PEOPLE.find(function (z) { return z.id === id; }); return p && p.b && p.b.y ? ' (born ' + (p.b.q === 'c' ? 'about ' : '') + p.b.y + ')' : ''; };
-    var dup = {}; pIds.forEach(function (id) { dup[ppl[id]] = (dup[ppl[id]] || 0) + 1; });
-    document.getElementById('rc-person').innerHTML = '<option value="">Everyone</option>' + pIds.map(function (id) { return '<option value="' + esc(id) + '"' + (arx.person === id ? ' selected' : '') + '>' + esc(ppl[id] + (dup[ppl[id]] > 1 ? yrs(id) : '')) + '</option>'; }).join('');
+    var dup = {}; Object.keys(names).forEach(function (id) { dup[names[id]] = (dup[names[id]] || 0) + 1; });
+    arPick.people = Object.keys(names).map(function (id) { return { id: id, n: names[id], k: frNormA(names[id]), y: dup[names[id]] > 1 ? yrs(id) : '', c: ppl[id] || 0, any: !!all[id] }; })
+      .sort(function (a, b) { return (b.c > 0) - (a.c > 0) || a.n.localeCompare(b.n); });
+    arPick.input.value = arx.person ? names[arx.person] : '';
+    arPick.clear.hidden = !arx.person;
+    if (document.activeElement !== arPick.input) arPickClose();
     document.getElementById('rc-dec').innerHTML = '<option value="">Any year</option>' + Object.keys(decs).sort().map(function (d) { return '<option value="' + d + '"' + (String(arx.dec) === d ? ' selected' : '') + '>' + d + 's</option>'; }).join('');
     var L = byKind.filter(function (x) { return (!arx.person || arPeople(x).some(function (q) { return q[1] === arx.person; })) && (!arx.dec || arDec(x) === +arx.dec); });
     arCur.records = L;
     var kl = arx.kind === 'all' ? 'record' : (kinds.filter(function (k) { return k[0] === arx.kind; })[0] || ['', 'record'])[1].toLowerCase() + ' record';
-    document.getElementById('rc-say').textContent = L.length + ' ' + kl + (L.length === 1 ? '' : 's') + selIn() + (arx.person ? ' for ' + ppl[arx.person] : '') + (arx.dec ? ' from the ' + arx.dec + 's' : '') + '.';
+    var pn = arx.person ? names[arx.person] : '';
+    document.getElementById('rc-say').textContent = (L.length ? L.length : 'No') + ' ' + kl + (L.length === 1 ? '' : 's') + selIn() + (pn ? ' for ' + pn : '') + (arx.dec ? ' from the ' + arx.dec + 's' : '') + (L.length || !pn || all[arx.person] ? '' : ' yet') + '.';
+    var addA = pn ? '<a class="ar-add" href="' + arAddHref(arx.person) + '"><span aria-hidden="true">+</span> Add a record for ' + esc(pn) + '</a>' : '';
     var pics = arPics(L);
     document.getElementById('rc-out').innerHTML = L.length ? L.map(function (x, i) {
       return '<li><button type="button" class="rc-th" data-ar-open="records" data-i="' + i + '" aria-label="' + esc('See the original: ' + x.t) + '">' + pics[i] + '</button>' +
         '<button type="button" class="ar-link" data-ar-open="records" data-i="' + i + '">' + esc(x.t) + '</button>' +
         '<span class="rc-meta">' + arDots(x) + esc([x.k, x.yl, arPlace(x.pl)].filter(Boolean).join(' · ')) + '</span>' +
         '<p class="rc-who">' + arWho(x) + '</p></li>';
-    }).join('') : '<li class="ar-none">No records match. Try Everyone or Any year.</li>';
+    }).join('') : '<li class="ar-none">' + (pn && !all[arx.person] ? 'No records for ' + esc(pn) + ' yet.' : 'No records match. Try Everyone or Any year.') + (addA ? '<br>' + addA : '') + '</li>';
   }
   function arUrl(q) {
     if (state.view === 'album' && arx.mode === 'list') q.push('show=list');
@@ -470,9 +499,114 @@ JS = r"""
     var k = e.target.closest('[data-rc-kind]');
     if (k) { arx.kind = k.getAttribute('data-rc-kind'); history.replaceState(null, '', url()); renderRecords(); var again = document.querySelector('[data-rc-kind="' + arx.kind + '"]'); if (again) again.focus(); }
   });
-  ['rc-person', 'rc-dec'].forEach(function (id) {
-    document.getElementById(id).addEventListener('change', function () { if (id === 'rc-person') arx.person = this.value; else arx.dec = this.value; history.replaceState(null, '', url()); renderRecords(); document.getElementById(id).focus(); });
+  document.getElementById('rc-dec').addEventListener('change', function () { arx.dec = this.value; history.replaceState(null, '', url()); renderRecords(); this.focus(); });
+
+  /* Person: a typed search (combobox + listbox), Halley 15 Dec 2026. People with no record here are greyed, with "+". */
+  function frNormA(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/["“”'‘’().]/g, ''); }
+  function arAddHref(id) { return 'share.html?person=' + encodeURIComponent(id) + '&kind=photo'; }
+  var arPick = { input: document.getElementById('rc-person'), list: document.getElementById('rc-plist'), clear: document.getElementById('rc-pclear'), people: [], shown: [], at: -1 };
+  function arPickMatch(q) {
+    var w = frNormA(q).trim();
+    if (!w) return arPick.people.slice();
+    var parts = w.split(/\s+/), out = [];
+    arPick.people.forEach(function (p) {
+      var words = p.k.split(/[\s-]+/), score = 0;
+      for (var i = 0; i < parts.length; i++) {
+        var s = words.some(function (x) { return x.indexOf(parts[i]) === 0; }) ? 2 : p.k.indexOf(parts[i]) >= 0 ? 1 : 0;
+        if (!s) return;
+        score += s;
+      }
+      if (p.k.indexOf(w) === 0) score += 3;
+      out.push([score, p]);
+    });
+    return out.sort(function (a, b) { return b[0] - a[0] || (b[1].c > 0) - (a[1].c > 0) || a[1].n.localeCompare(b[1].n); }).map(function (x) { return x[1]; });
+  }
+  function arPickDraw() {
+    var q = arPick.input.value, L = arPickMatch(q);
+    arPick.shown = (q.trim() ? [] : [{ id: '', n: 'Everyone', c: 1 }]).concat(L);
+    arPick.list.innerHTML = arPick.shown.map(function (p, i) {
+      var zero = p.id && !p.c;
+      return '<li role="option" id="rc-po-' + i + '" data-i="' + i + '" aria-selected="' + (i === arPick.at) + '"' + (zero ? ' class="ar-zero"' : '') + '>' +
+        '<span>' + esc(p.n) + (p.y ? ' <small>' + esc(p.y.trim()) + '</small>' : '') + (zero ? '<span class="sronly">, ' + (p.any ? 'no records of this kind' : 'no records yet') + ', choose to add one</span>' : '') + '</span>' +
+        (zero ? '<span class="ar-plus" data-add="' + esc(p.id) + '" title="Add a record for ' + esc(p.n) + '" aria-hidden="true">+</span>' : '') + '</li>';
+    }).join('') || '<li class="ar-nohit" role="presentation">No one in this family by that name.</li>';
+    arPick.list.hidden = false;
+    arPick.input.setAttribute('aria-expanded', 'true');
+    arPickRoom();
+    arPickMark();
+  }
+  /* Phones (06 F-ps-a, 15 Dec): keep the list clear of the fixed header, the bottom bar and the on-screen keyboard. */
+  function arFixedEdge(x, y) {
+    for (var el = document.elementFromPoint(x, y); el && el !== document.body; el = el.parentElement) {
+      var ps = getComputedStyle(el).position;
+      if (ps === 'fixed' || ps === 'sticky') return el.getBoundingClientRect();
+    }
+    return null;
+  }
+  function arPickView() { var v = window.visualViewport; return v ? v.height + v.offsetTop : window.innerHeight; }
+  function arPickRoom() {
+    if (arPick.list.hidden) return;
+    var h = arPickView(), bar = arFixedEdge(window.innerWidth / 2, h - 2), top = arFixedEdge(window.innerWidth / 2, 2);
+    var r = arPick.input.getBoundingClientRect(), below = (bar ? Math.min(bar.top, h) : h) - r.bottom - 8, above = r.top - (top ? top.bottom : 0) - 8;
+    var up = below < 160 && above > below;
+    arPick.list.classList.toggle('ar-up', up);
+    arPick.list.style.maxHeight = Math.max(120, Math.min(320, up ? above : below)) + 'px';
+  }
+  function arPickLift() {
+    if (!window.matchMedia('(max-width: 720px)').matches) return;
+    var top = arFixedEdge(window.innerWidth / 2, 2), r = arPick.input.getBoundingClientRect(), want = (top ? top.bottom : 0) + 8;
+    if (Math.abs(r.top - want) > 4) window.scrollBy(0, r.top - want);
+    arPickRoom();
+  }
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { if (!arPick.list.hidden) arPickLift(); });
+  function arPickMark() {
+    Array.prototype.forEach.call(arPick.list.querySelectorAll('[role=option]'), function (li) { li.setAttribute('aria-selected', String(+li.getAttribute('data-i') === arPick.at)); });
+    var cur = arPick.at >= 0 && document.getElementById('rc-po-' + arPick.at);
+    if (cur) { arPick.input.setAttribute('aria-activedescendant', cur.id); cur.scrollIntoView({ block: 'nearest' }); } else arPick.input.removeAttribute('aria-activedescendant');
+  }
+  function arPickClose() { arPick.list.hidden = true; arPick.at = -1; arPick.input.setAttribute('aria-expanded', 'false'); arPick.input.removeAttribute('aria-activedescendant'); }
+  function arPickChoose(p) {
+    arx.person = p ? p.id : '';
+    arPickClose();
+    history.replaceState(null, '', url());
+    renderRecords();
+    arPick.input.focus();
+  }
+  arPick.input.addEventListener('input', function () { arPick.at = this.value.trim() ? 0 : -1; arPickDraw(); });
+  arPick.input.addEventListener('focus', function () { if (!arx.person) arPickDraw(); arPickLift(); });
+  arPick.input.addEventListener('click', function () { if (arPick.list.hidden) { if (arx.person) this.select(); arPickDraw(); } });
+  arPick.input.addEventListener('keydown', function (e) {
+    var open = !arPick.list.hidden, n = arPick.shown.length;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!open) { arPickDraw(); n = arPick.shown.length; }
+      if (!n) return;
+      arPick.at = e.key === 'ArrowDown' ? (arPick.at + 1) % n : (arPick.at <= 0 ? n - 1 : arPick.at - 1);
+      arPickMark();
+    } else if (e.key === 'Enter') {
+      if (open && arPick.at >= 0 && arPick.shown[arPick.at]) { e.preventDefault(); arPickChoose(arPick.shown[arPick.at]); }
+      else if (open && !this.value.trim()) { e.preventDefault(); arPickChoose(null); }
+    } else if (e.key === 'Escape') {
+      if (open) { e.preventDefault(); arPickClose(); this.value = arx.person ? (arPick.people.filter(function (p) { return p.id === arx.person; })[0] || { n: '' }).n : ''; }
+      else if (this.value) { e.preventDefault(); arPickChoose(null); }
+    } else if (e.key === 'Tab') arPickClose();
   });
+  arPick.input.addEventListener('blur', function () {
+    setTimeout(function () {
+      if (arPick.list.contains(document.activeElement) || document.activeElement === arPick.input) return;
+      arPickClose();
+      if (!arPick.input.value.trim() && arx.person) { arPickChoose(null); return; }
+      arPick.input.value = arx.person ? (arPick.people.filter(function (p) { return p.id === arx.person; })[0] || { n: '' }).n : '';
+    }, 150);
+  });
+  arPick.list.addEventListener('mousedown', function (e) { e.preventDefault(); });
+  arPick.list.addEventListener('click', function (e) {
+    var plus = e.target.closest('[data-add]');
+    if (plus) { location.href = arAddHref(plus.getAttribute('data-add')); return; }
+    var li = e.target.closest('[role=option]');
+    if (li) arPickChoose(arPick.shown[+li.getAttribute('data-i')]);
+  });
+  arPick.clear.addEventListener('click', function () { arPickChoose(null); });
 
 """
 
