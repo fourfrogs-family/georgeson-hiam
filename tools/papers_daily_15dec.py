@@ -140,7 +140,8 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
 #v-hl-btn[aria-pressed="true"] { background: #2a1a2c; color: #fff; }
 #viewer.np .zoom-btn[disabled] { opacity: .4; cursor: default; }
 #viewer .vbtns { display: contents; }
-@media (max-width: 999px) { #viewer.np #v-caption { height: 7em; overflow: auto; } }   /* the caption keeps one height, so the buttons under it never move */
+@media (max-width: 999px) { #viewer.np #v-caption { height: 7em; overflow: auto; } }
+@media (max-width: 999px) and (max-height: 700px) { #viewer.np #v-caption { height: 4.65em; } }   /* 06 F-pc-b: short phones keep main's scan height */   /* the caption keeps one height, so the buttons under it never move */
 @media (min-width: 1000px) {
   #viewer.np .vbox { display: grid; max-width: 1240px; grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto auto minmax(0, 1fr) auto; }
   #viewer.np .vtop { grid-column: 1 / -1; }
@@ -153,7 +154,7 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
 /* people and context under the caption (Halley 15 Dec 9:44 pm PT: articles and records need context and who the people are) */
 #v-caption .pc-who, #v-caption .pc-back { display: block; margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--hair, rgba(42,26,44,.14)); }
 #v-caption .pc-h { display: block; margin: 0 0 3px; font: 600 11px/1.4 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #4a4250; }
-#v-caption .pc-who > span:not(.pc-h) { display: block; margin: 0 0 2px; font-size: 13.5px; line-height: 1.45; }
+#v-caption .pc-who > span:not(.pc-h) { display: block; margin: 0; padding: 4px 0; font-size: 13.5px; line-height: 1.45; }   /* 06 F-pc-a: each row at least 24 px (WCAG 2.5.8) */
 #v-caption .pc-who a { font-weight: 600; }
 #v-caption .pc-who i { font-style: normal; color: #4a4250; }
 #v-caption .pc-back .pc-t { display: block; font-size: 14px; line-height: 1.5; }
