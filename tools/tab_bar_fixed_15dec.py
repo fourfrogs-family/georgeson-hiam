@@ -32,6 +32,9 @@ EDITS.append(("function place() { if (window.innerWidth < 900) {",
 # (Page 1 of 10 -> Page 1 of 3) never slides or rewraps the tabs; when it does not fit the bar wraps instead of panning
 # sideways to the pressed tab.
 EDITS.append(("</head>", "<style id=\"tab-bar-fixed-15dec\">/* " + MARK + " */ #pd-n { flex: none; min-width: 7.6em; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; } .pd-bar { flex-wrap: wrap; overflow: visible; row-gap: 6px; }</style>\n</head>"))
+# The Discoveries tab row is a navigation landmark of its own (06 L-nv-a: on phones it sat outside every landmark).
+EDITS.append(('<div class="bar" id="disc-sub">',
+              '<div class="bar" id="disc-sub" role="navigation" aria-label="Discoveries pages"><!-- ' + MARK + ' -->'))
 # Turning a page of the paper still lands on the paper's own bar: allow for the header row that now stays at the
 # top of the window (nav-shell v1.1.3, window.FFShell.cover), so the bar is not hidden under it. Two places.
 COVER_A = "var h = document.querySelector('header.top'), cover = 0; if (h) { var cs = getComputedStyle(h); if (cs.position === 'sticky' || cs.position === 'fixed') cover = Math.max(0, h.offsetHeight"
