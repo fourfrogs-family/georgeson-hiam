@@ -1,0 +1,462 @@
+#!/usr/bin/env python3
+"""The Family Daily: Newspapers you read like a daily paper (Halley, 15 Dec 2026).
+
+Halley, 14 Dec 2026 5:44 pm PT, on the Newspapers carousel: picture sizes jump with the file, tall clippings
+run out of the frame, the Highlighter, the transcript and the number of people tagged are missing, the
+controls don't match the brand, and "most of all it doesn't look like a newspaper". Keep seeing each
+clipping on its own, but add "a paper with sections that you literally read through, like the daily
+paper, but each section is on your family".
+
+What this does to discoveries.html (same file in georgeson-hiam, harris-ledford-archive, mustermann-vandersample):
+  1. Newspapers opens on "The Family Daily": a masthead, a Front page, then Family news, Weddings and
+     Obituaries pages. Previous/Next turns the pages in order, a section button jumps to its first page,
+     Years narrows what is printed. Every story has the same fixed slot (kicker, headline, picture frame,
+     a few lines of text, paper and "N people tagged"), so nothing jumps (the "fixed" rule).
+  2. A story opens in the shared picture viewer (the one Finds, the album and records use): same top
+     bar, round arrows, Source / People N / Transcript / Zoom buttons, plus "Highlight names". In paper
+     mode the viewer keeps one size; the clipping is shown whole inside it and never bigger than its own
+     pixels (Design Bible 04 §7a F2/F4). The old one-clipping reader is no longer shown.
+  3. Transcripts and name boxes come from tools/papers_text.json (written to papers-text.js). A clipping
+     from 1964 on, or one listed under "incopyright", shows its story in brief and its citation, never
+     the scan and never a transcript.
+Run after tools/papers_front_14dec.py. Idempotent. --check exits 1 if anything would change.
+"""
+import hashlib, json, os, re, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PAGE = os.path.join(ROOT, 'discoveries.html')
+DATA = os.path.join(ROOT, 'tools', 'papers_text.json')
+OUT = os.path.join(ROOT, 'papers-text.js')
+CHECK = '--check' in sys.argv
+M = 'PAPERS-DAILY-15DEC'
+
+CSS = r'''<style id="papers-daily-15dec">
+/* PAPERS-DAILY-15DEC: The Family Daily (Halley, 15 Dec 2026). Slots and the viewer keep one size (the "fixed" rule). */
+#view-papers[data-mode="daily"] { max-width: 1240px; }
+#view-papers[data-mode="daily"] .pp-bar, #view-papers[data-mode="daily"] .pp-front, #view-papers[data-mode="daily"] .pp-view { display: none !important; }
+#view-papers:not([data-mode="daily"]) .pd { display: none; }
+.pd-bar { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; overflow-x: auto; scrollbar-width: thin; }
+.pd-tb { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none; min-height: 44px; min-width: 44px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid #2a1a2c; background: #fff; color: #2a1a2c; font: 600 13px/1 Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+.pd-tb:hover { background: #F2EEE6; }
+.pd-tb[aria-pressed="true"] { background: #2a1a2c; color: #fff; }
+.pd-tb[disabled] { opacity: .4; cursor: default; background: #fff; }
+.pd-tb:focus-visible, .pd-sel:focus-visible { outline: 3px solid #351f38; outline-offset: 2px; }
+.pd-tb.rd { padding: 0; width: 44px; }
+/* the section tabs look like the Finds tabs above them (the brand's own navigation) */
+.pd-secs { display: inline-flex; flex: none; gap: 2px; padding: 0; border-radius: 999px; background: #351f38; }
+.pd-secs .pd-tb { border: 0; background: transparent; color: #f1e7cf; font: 500 15px/1 Inter, system-ui, sans-serif; padding: 0 16px; }
+.pd-secs .pd-tb:hover { background: rgba(241,231,207,.12); }
+.pd-secs .pd-tb[aria-pressed="true"] { background: #cad942; color: #351f38; }
+.pd-secs .pd-tb[disabled] { background: transparent; opacity: .45; }
+.pd-secs .pd-tb:focus-visible { outline: 3px solid #cad942; outline-offset: 2px; }
+.pd-s { display: none; }
+@media (max-width: 380px) { .pd-secs .pd-l { display: none; } .pd-s { display: inline; } .pd-secs .pd-tb { padding: 0 6px; } }
+@media (max-width: 600px) { html.ff-big .pd-secs .pd-l { display: none; } html.ff-big .pd-s { display: inline; } html.ff-big .pd-secs .pd-tb { padding: 0 6px; } }
+.pd-tb svg { width: 18px; height: 18px; }
+#pd-n { flex: none; min-width: 7.6em; text-align: center; font: 600 13px/1 Inter, system-ui, sans-serif; color: #2a1a2c; }
+.pd-gap { flex: none; width: 1px; height: 26px; margin: 0 4px; background: #d9cfbd; }
+.pd-sel { flex: none; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid #2a1a2c; background: #fff; color: #2a1a2c; font: 600 13px/1 Inter, system-ui, sans-serif; cursor: pointer; }
+.pd-page { --c: 4; --pic: 150px; --lpic: 330px; box-sizing: border-box; padding: 12px 18px 16px; color: #1d1b19; font-family: Georgia, 'Times New Roman', serif;
+  background-color: #efebe1; background-image: linear-gradient(170deg, #f4f1e9, #e9e4d8 60%, #e2dbcc); box-shadow: 0 1px 2px rgba(0,0,0,.18), 0 6px 18px rgba(42,26,44,.14); }
+.pd-mast { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 10px; }
+.pd-ear { margin: 0 0 6px; padding: 4px 6px; border: 1px solid #1d1b19; font: 600 10px/1.25 Inter, system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; justify-self: start; max-width: 11em; }
+.pd-ear.r { justify-self: end; text-align: right; }
+.pd-name { margin: 0; font: 700 44px/1 'Old English Text MT', 'UnifrakturCook', 'Playfair Display', Georgia, serif; letter-spacing: -.01em; text-align: center; white-space: nowrap; }
+.pd-line { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 12px; margin: 6px 0 0; padding: 3px 0; border-top: 3px double #1d1b19; border-bottom: 1px solid #1d1b19;
+  font-size: 12px; line-height: 1.35; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.pd-line span { overflow: hidden; text-overflow: ellipsis; }
+.pd-line #pd-sec { font-weight: 700; }
+.pd-cols { display: grid; grid-template-columns: repeat(var(--c), minmax(0, 1fr)); grid-auto-flow: row dense; margin: 0 0 0 -1px; overflow: hidden; }
+.pd-st { display: flex; flex-direction: column; gap: 6px; min-width: 0; margin: 0; padding: 10px 12px 12px; border: 0; border-left: 1px solid #8f877a; border-bottom: 1px solid #8f877a;
+  border-radius: 0; background: transparent; color: inherit; text-align: left; font: inherit; cursor: pointer; }
+.pd-st.empty { cursor: default; }
+.pd-st:not(.empty):hover .pd-h { text-decoration: underline; text-underline-offset: .18em; }
+.pd-st:focus-visible { outline: 3px solid #351f38; outline-offset: -3px; }
+.pd-k { display: block; height: 1.3em; overflow: hidden; font: 700 10px/1.3 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #6b5a3a; white-space: nowrap; text-overflow: ellipsis; }
+.pd-h { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 2.3em; font-weight: 700; font-size: 18px; line-height: 1.15; }
+.pd-pic { position: relative; display: block; height: var(--pic); overflow: hidden; background: #efe8da; flex: none; }
+.pd-pic > img { position: absolute; inset: 0; margin: auto; max-width: calc(100% - 12px); max-height: calc(100% - 12px); object-fit: contain; }
+.pd-mini { position: absolute; inset: 6px; overflow: hidden; padding: 8px 10px; background: #f6f3ec; box-shadow: 0 1px 3px rgba(42,26,44,.28); text-align: center; }
+.pd-mini small { display: block; padding-bottom: 3px; border-bottom: 1px solid #1d1b19; font: 600 10px/1.3 Inter, system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; }
+.pd-mini b { display: block; margin: 8px 0 6px; font-size: 17px; line-height: 1.1; text-transform: uppercase; }
+.pd-mini i { display: block; font-style: normal; font-size: 13px; line-height: 1.3; }
+.pd-mini .bd { display: block; margin-top: 8px; font-size: 12px; line-height: 1.4; text-align: justify; hyphens: auto; }
+.pd-st:not(.lead) .pd-mini .bd { display: none; }
+.pd-t { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; height: 5.6em; font-size: 14px; line-height: 1.4; text-align: justify; hyphens: auto; }
+.pd-t::first-letter { font-weight: 700; }
+.pd-m { margin-top: auto; display: flex; justify-content: space-between; gap: 8px; height: 1.35em; overflow: hidden; font: 500 11px/1.35 Inter, system-ui, sans-serif; color: #4a4250; white-space: nowrap; }
+.pd-m .pp { flex: none; display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: #2a1a2c; }
+.pd-m .pp svg { width: 12px; height: 12px; }
+.pd-m .pa { overflow: hidden; text-overflow: ellipsis; font-style: italic; }
+.pd-st.lead { grid-column: span 2; grid-row: span 2; }
+.pd-st.lead .pd-h { -webkit-line-clamp: 2; height: 2.2em; font-size: 30px; line-height: 1.1; }
+.pd-st.lead .pd-pic { height: var(--lpic); }
+.pd-st.lead .pd-t { -webkit-line-clamp: 7; height: 10.5em; font-size: 15px; line-height: 1.5; column-count: 2; column-gap: 18px; display: block; }
+.pd-none { padding: 40px 10px; text-align: center; font-size: 16px; }
+@media (max-width: 900px) {
+  .pd-page { --c: 2; --lpic: 260px; padding: 10px 12px 12px; }
+  .pd-st.lead { grid-row: span 1; }
+  .pd-name { font-size: 34px; }
+}
+@media (max-width: 600px) {
+  .pd-page { --c: 1; --pic: 170px; --lpic: 220px; }
+  .pd-st.lead { grid-column: span 1; }
+  .pd-st.lead .pd-h { font-size: 24px; }
+  .pd-st.lead .pd-t { column-count: 1; -webkit-line-clamp: 5; height: 7.5em; display: -webkit-box; }
+  .pd-mast { grid-template-columns: 1fr; }
+  .pd-ear { display: none; }
+  .pd-name { font-size: 30px; }
+  .pd-line #pd-date { display: none; }
+  .pd-bar { flex-wrap: wrap; overflow: visible; row-gap: 6px; }
+  .pd-bar .pd-gap { display: none; }
+  .pd-secs { order: 9; flex: 1 1 100%; }
+  .pd-secs .pd-tb { flex: 1 1 auto; padding: 0 8px; font-size: 14px; }
+  #pd-n { min-width: 0; flex: 1 1 auto; }
+}
+html.ff-big .pd-page { --c: 3; }
+@media (max-width: 900px) { html.ff-big .pd-page { --c: 1; } html.ff-big .pd-st.lead { grid-column: span 1; } }
+/* the shared viewer in paper mode: one size for every clipping */
+#viewer .v-art, #viewer .v-marks { display: none; }
+#viewer.np .vbox { height: min(92vh, 860px); }
+#viewer.np .zoom-box { flex: 1 1 0; min-height: 0; }
+html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; the clipping stays at its own pixels (§7a F4) */
+#viewer.np #v-img:not(.is-zoomed) { max-height: 100%; }
+#viewer.np #v-img.is-zoomed { width: auto; max-width: none; max-height: none; height: auto; }
+#viewer.np .v-art:not([hidden]) { display: block; box-sizing: border-box; width: 100%; max-width: 620px; max-height: 100%; margin: auto; overflow: auto; padding: 18px 22px; background: #f6f3ec; color: #1d1b19;
+  font: 400 15px/1.6 Georgia, 'Times New Roman', serif; box-shadow: 0 6px 18px rgba(0,0,0,.4); border-radius: 3px; }
+#viewer.np .v-art.big { font-size: 20px; }
+#viewer .v-art .ms { margin: 0 0 6px; padding-bottom: 4px; border-bottom: 3px double #1d1b19; font: 600 11px/1.3 Inter, system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; text-align: center; }
+#viewer .v-art h4 { margin: 8px 0 4px; font-size: 1.6em; line-height: 1.1; text-align: center; text-transform: uppercase; }
+#viewer .v-art .dk { margin: 0 0 10px; text-align: center; font-style: italic; }
+#viewer .v-art p { margin: 0 0 .7em; text-align: justify; hyphens: auto; }
+#viewer .v-art .ct { font: 500 12px/1.45 Inter, system-ui, sans-serif; color: #4a4250; text-align: left; }
+#viewer .v-art .why { font: 600 12px/1.45 Inter, system-ui, sans-serif; color: #7A5A12; text-align: left; }
+#viewer.np .v-marks:not([hidden]) { display: block; position: absolute; pointer-events: none; z-index: 2; }
+#viewer .v-marks i { position: absolute; background: rgba(250, 214, 46, .45); mix-blend-mode: multiply; border-radius: 2px; box-shadow: 0 0 0 2px rgba(250, 214, 46, .45); }
+#viewer mark, #viewer .v-art mark { background: #fbe36a; color: inherit; padding: 0 .08em; border-radius: 2px; }
+#v-hl-btn[aria-pressed="true"] { background: #2a1a2c; color: #fff; }
+#viewer.np .zoom-btn[disabled] { opacity: .4; cursor: default; }
+@media (max-width: 999px) { #viewer.np #v-caption { height: 4.65em; overflow: auto; } }   /* the caption keeps one height, so the buttons under it never move */
+@media (min-width: 1000px) {
+  #viewer.np .vbox { display: grid; max-width: 1240px; grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto auto minmax(0, 1fr); }
+  #viewer.np .vtop { grid-column: 1 / -1; }
+  #viewer.np .zoom-box { grid-column: 1; grid-row: 2 / 4; }
+  #viewer.np .vbar { grid-column: 2; grid-row: 2; justify-content: flex-start; align-content: flex-start; border-top: 0; border-left: 1px solid var(--hair); }
+  #viewer.np #v-caption { order: 2; margin: 6px 0 0; }
+  #viewer.np #v-tx { grid-column: 2; grid-row: 3; max-height: none; min-height: 0; border-left: 1px solid var(--hair); }
+}
+/* /PAPERS-DAILY-15DEC */
+</style>
+'''
+
+HTML = '''  <!-- PAPERS-DAILY-15DEC page -->
+  <div class="pd" id="pd">
+    <div class="pd-bar" role="group" aria-label="Turn the paper">
+      <button type="button" class="pd-tb rd" id="pd-prev" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span id="pd-n" aria-live="polite"></span>
+      <button type="button" class="pd-tb rd" id="pd-next" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+      <span class="pd-gap" aria-hidden="true"></span>
+      <span class="pd-secs" role="group" aria-label="Sections"><button type="button" class="pd-tb" data-sec="front" aria-pressed="false"><span class="pd-l">Front page</span><span class="pd-s" aria-hidden="true">Front</span></button><button type="button" class="pd-tb" data-sec="news" aria-pressed="false"><span class="pd-l">Family news</span><span class="pd-s" aria-hidden="true">News</span></button><button type="button" class="pd-tb" data-sec="wed" aria-pressed="false">Weddings</button><button type="button" class="pd-tb" data-sec="obit" aria-pressed="false"><span class="pd-l">Obituaries</span><span class="pd-s" aria-hidden="true">Obits</span></button></span>
+      <select class="pd-sel" id="pd-yrs" aria-label="Years"><option value="">All years</option></select>
+    </div>
+    <article class="pd-page" id="pd-page" aria-labelledby="pd-name">
+      <header class="pd-mast">
+        <p class="pd-ear l" id="pd-earl"></p><h2 class="pd-name" id="pd-name">The Family Daily</h2><p class="pd-ear r" id="pd-earr">Every story is about your family</p>
+        <p class="pd-line"><span id="pd-date"></span><span id="pd-sec"></span><span id="pd-pg"></span></p>
+      </header>
+      <div class="pd-cols" id="pd-cols" role="list"></div>
+    </article>
+  </div>
+  <!-- /PAPERS-DAILY-15DEC page -->
+'''
+
+V_BOX = ('<div id="v-art" class="v-art" hidden tabindex="0"></div><div id="v-marks" class="v-marks" hidden aria-hidden="true"></div><!-- /PAPERS-DAILY-15DEC viewer -->')
+V_BTN = ('<button type="button" class="zoom-btn" id="v-hl-btn" aria-pressed="false" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h7M14.5 4.5l5 5L10 19H5v-5z"/></svg> Highlight names</button><!-- /PAPERS-DAILY-15DEC button -->')
+
+JS = r'''
+  /* <!-- PAPERS-DAILY-15DEC --> The Family Daily (Halley, 15 Dec 2026): a paper with sections you read through, every
+     story about this family, and each story opened in the shared picture viewer at one fixed size. Built by
+     tools/papers_daily_15dec.py; do not edit by hand. */
+  var PD_TX = window.FF_PAPER_TEXT || { texts: {}, boxes: {}, held: [] };
+  var PD_SEC = [['front', 'Front page'], ['news', 'Family news'], ['wed', 'Weddings'], ['obit', 'Obituaries']];
+  var PD_KIND = { news: 'Family news', wed: 'Wedding', obit: 'Obituary' };
+  var PD_BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+  var pd = { pg: 0, dec: '', pages: [], keep: null, hl: false, at: null };
+  function pdBase(f) { f = String(f || ''); return f.slice(f.lastIndexOf('/') + 1); }
+  function pdHeld(x) { return !!x.img && ((x.y || 0) >= 1964 || (PD_TX.held || []).indexOf(pdBase(x.img)) >= 0); }   // in copyright: the story in brief, never the scan
+  function pdScan(x) { return !!x.img && !pdHeld(x); }
+  function pdPaper(x) {
+    if (x.mast) return 'The ' + x.mast;
+    var m = /^Source:\s*([^,(;]+)/.exec(x.cite || ''); var p = m ? m[1].trim() : '';
+    return /newspaper clippings|newspapers\.com|^obituar|^clipping/i.test(p) ? '' : p;   // a citation that names no paper gives none
+  }
+  function pdWho(x) {   // [[name, id]] whichever way the archive keeps them
+    return (x.who || []).map(function (w) {
+      if (Array.isArray(w)) return [w[0], w[1] && PEOPLE.some(function (q) { return q.id === w[1]; }) ? w[1] : ''];
+      var q = PEOPLE.find(function (z) { return z.id === w; }); return q ? [q.n, w] : null;
+    }).filter(Boolean);
+  }
+  function pdText(x) {   // the story's own words for the paper
+    if (pdHeld(x) || x.img) return x.cap || '';
+    return [x.deck ? x.deck + '.' : ''].concat(x.body || []).join(' ').trim();
+  }
+  function pdTx(x) {
+    if (pdHeld(x)) return null;
+    if (!x.img) return x.body ? { k: 'Transcript', p: [x.head + (x.deck ? '. ' + x.deck : '') + '.'].concat(x.body) } : null;
+    var t = PD_TX.texts[pdBase(x.img)];
+    if (t) return { k: 'Transcript', p: t, n: 'Typed from the clipping by computer and tidied by hand. [?] marks a word we could not read for sure.' };
+    if (x.tx) return { k: 'Transcript', p: String(x.tx).split(/\n\s*\n/) };
+    return null;
+  }
+  function pdNames(x) {   // the words the Highlight button marks: the tagged people's names and the family names
+    var seen = {}, out = [];
+    pdWho(x).forEach(function (w) { String(w[0]).split(/[^A-Za-zÀ-ɏ']+/).forEach(function (t) { t = t.replace(/^'+|'+$/g, ''); if (t.length >= 3 && !/^(mrs|miss|the|and|nee)$/i.test(t) && !seen[t.toLowerCase()]) { seen[t.toLowerCase()] = 1; out.push(t); } }); });
+    Object.keys(BRNAME).forEach(function (k) { var t = BRNAME[k]; if (!seen[t.toLowerCase()]) { seen[t.toLowerCase()] = 1; out.push(t); } });
+    return out;
+  }
+  function pdMark(root, names) {   // wrap the names in <mark>, text only, never inside links
+    if (!names.length) return;
+    var re = new RegExp('\\b(' + names.map(function (n) { return n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')\\b', 'gi');
+    var one = new RegExp(re.source, 'i'), w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), list = [], n;
+    while ((n = w.nextNode())) if (one.test(n.nodeValue) && !n.parentNode.closest('mark')) list.push(n);
+    list.forEach(function (t) { re.lastIndex = 0; var s = document.createElement('span'); s.innerHTML = esc(t.nodeValue).replace(re, '<mark>$1</mark>'); t.parentNode.replaceChild(s, t); });
+  }
+  /* the paper: Front page, then each section in order; Years narrows what is printed, never the size of a slot */
+  function pdPer() { return window.matchMedia('(max-width: 600px)').matches ? 4 : window.matchMedia('(max-width: 900px)').matches || document.documentElement.classList.contains('ff-big') ? 6 : 8; }
+  function pdFrontN() { return window.matchMedia('(max-width: 600px)').matches ? 2 : 4; }
+  function pdList() { return ppListAll().filter(function (x) { return !pd.dec || ppDec(x) === pd.dec; }); }
+  function pdBuild() {
+    var L = pdList(), per = pdPer(), pages = [], by = { news: [], wed: [], obit: [] };
+    L.forEach(function (x) { by[ppSec(x)].push(x); });
+    var order = by.news.concat(by.wed, by.obit);
+    if (L.length) {   // the front page: the story with the most family in it leads, then the best of each section
+      var score = function (x) { return pdWho(x).length * 10 + (pdScan(x) || !x.img ? 3 : 0) + (x.y ? 1 : 0); };
+      var best = function (a) { return a.slice().sort(function (p, q) { return score(q) - score(p) || (p.y || 9999) - (q.y || 9999); }); };
+      var lead = best(order)[0], front = [lead], want = pdFrontN();
+      ['obit', 'wed', 'news'].forEach(function (s) { var c = best(by[s]).filter(function (x) { return front.indexOf(x) < 0; })[0]; if (c && front.length <= want) front.push(c); });
+      best(order).forEach(function (x) { if (front.length <= want && front.indexOf(x) < 0) front.push(x); });
+      pages.push({ sec: 'front', items: front });
+    }
+    ['news', 'wed', 'obit'].forEach(function (s) { for (var i = 0; i < by[s].length; i += per) pages.push({ sec: s, items: by[s].slice(i, i + per), n: i / per + 1, of: Math.ceil(by[s].length / per) }); });
+    pd.pages = pages; pd.order = order;
+  }
+  function pdPic(x) {
+    if (pdScan(x)) { var th = (typeof frThumb === 'function' && frThumb(x.img)) || x.img; return '<img data-ffpic src="' + esc(th) + '" alt="" loading="lazy" decoding="async">'; }
+    return '<span class="pd-mini"><small>' + esc(pdPaper(x) || 'Newspaper') + '</small><b>' + esc(x.head) + '</b>' + (x.deck ? '<i>' + esc(x.deck) + '</i>' : '') + (!x.img && x.body ? '<span class="bd">' + esc(x.body.join(' ')) + '</span>' : '') + '</span>';
+  }
+  var PD_PERSON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
+  function pdSlot(x, lead) {
+    var n = pdWho(x).length, when = x.y ? String(x.y) : 'Undated', paper = pdPaper(x), tag = n ? n + (n === 1 ? ' person' : ' people') + ' tagged' : '';
+    return '<button type="button" class="pd-st' + (lead ? ' lead' : '') + '" role="listitem" data-pp="' + ppGlobal(x) + '" aria-label="' + esc(x.head + ', ' + when + (tag ? ', ' + tag : '')) + '">' +
+      '<span class="pd-k">' + esc(PD_KIND[ppSec(x)] + ' · ' + when) + '</span><span class="pd-h">' + esc(x.head) + '</span><span class="pd-pic">' + pdPic(x) + '</span>' +
+      '<span class="pd-t">' + esc(pdText(x)) + '</span><span class="pd-m"><span class="pa">' + esc(paper) + '</span>' + (n ? '<span class="pp">' + PD_PERSON + esc(tag) + '</span>' : '') + '</span></button>';
+  }
+  function pdRender() {
+    pdBuild();
+    var P = pd.pages, cols = document.getElementById('pd-cols');
+    pd.pg = Math.min(Math.max(0, pd.pg), Math.max(0, P.length - 1));
+    var pg = P[pd.pg], all = ppListAll(), ys = all.map(function (z) { return z.y; }).filter(Boolean).sort(function (a, b) { return a - b; });
+    document.getElementById('pd-earl').textContent = ys.length ? 'Stories from ' + ys[0] + (ys[ys.length - 1] !== ys[0] ? ' to ' + ys[ys.length - 1] : '') : '\u00a0';
+    document.getElementById('pd-date').textContent = ys.length ? ys[0] + (ys[ys.length - 1] !== ys[0] ? ' to ' + ys[ys.length - 1] : '') : '\u00a0';
+    document.getElementById('pd-n').textContent = P.length ? 'Page ' + (pd.pg + 1) + ' of ' + P.length : '';
+    document.getElementById('pd-prev').disabled = pd.pg <= 0; document.getElementById('pd-next').disabled = pd.pg >= P.length - 1;
+    document.querySelectorAll('#pd .pd-tb[data-sec]').forEach(function (b) { var s = b.getAttribute('data-sec'); b.disabled = !P.some(function (p) { return p.sec === s; }); b.setAttribute('aria-pressed', String(!!pg && pg.sec === s)); });
+    var secName = pg ? PD_SEC.filter(function (s) { return s[0] === pg.sec; })[0][1] : '';
+    document.getElementById('pd-sec').textContent = secName || '\u00a0';
+    document.getElementById('pd-pg').textContent = pg ? 'Page ' + (pd.pg + 1) : '\u00a0';
+    if (!pg) { cols.innerHTML = '<p class="pd-none">' + (all.length ? 'No stories from these years. Try All years.' : 'No clippings for this family yet.') + '</p>'; return; }
+    var cells = pg.items.map(function (x, i) { return pdSlot(x, pg.sec === 'front' && i === 0); }), want = pg.sec === 'front' ? pdFrontN() + 1 : pdPer();
+    for (var k = cells.length; k < want; k++) cells.push('<span class="pd-st empty" role="presentation"></span>');   // an empty slot keeps its place
+    cols.innerHTML = cells.join('');
+    cols.querySelectorAll('.pd-st.empty').forEach(function (e) { e.style.minHeight = (cols.querySelector('.pd-st:not(.lead):not(.empty)') || { offsetHeight: 0 }).offsetHeight + 'px'; });
+  }
+  function pdYears() {
+    var sel = document.getElementById('pd-yrs'), seen = {};
+    ppListAll().forEach(function (x) { var d = ppDec(x); if (d) seen[d] = 1; });
+    sel.innerHTML = '<option value="">All years</option>' + Object.keys(seen).sort().map(function (d) { return '<option value="' + d + '">' + d + 's</option>'; }).join('');
+    sel.value = pd.dec;
+  }
+  /* a story in the shared viewer */
+  function pdItem(x) {
+    var sec = ppSec(x), paper = pdPaper(x), held = pdHeld(x), d = {
+      np: true, x: x, k: PD_KIND[sec], kd: [x.y ? String(x.y) : 'Undated', paper].filter(Boolean).join(' • '), t: x.head,
+      f: pdScan(x) ? x.img : PD_BLANK, c: pdScan(x) ? (x.cap || '') : '', tx: pdTx(x), sx: x.cite || (x.mast ? 'The ' + x.mast + ', ' + x.date : ''), pp: pdWho(x),
+      bx: pdScan(x) ? (PD_TX.boxes[pdBase(x.img)] || []) : [], names: pdNames(x), art: ''
+    };
+    if (!pdScan(x)) {
+      d.art = '<p class="ms">' + esc(paper || 'Newspaper') + (x.date ? ' · ' + esc(x.date) : x.y ? ' · ' + x.y : '') + '</p><h4 class="lb">' + esc(x.head) + '</h4>' + (x.deck ? '<p class="dk">' + esc(x.deck) + '</p>' : '') +
+        (held ? '<p>' + esc(x.cap || '') + '</p><p class="why">This clipping is still under copyright, so its story is told in brief here.</p><p class="ct">' + esc(x.cite || '') + '</p>'
+              : (x.body || []).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + (x.note ? '<p class="ct">' + esc(x.note) + '</p>' : ''));
+    }
+    return d;
+  }
+  function pdOpen(i, from) {
+    var x = (window.DISCOVERY_PAPERS || [])[i]; if (!x) return;
+    var L = pd.order.indexOf(x) >= 0 ? pd.order : pdList(), list = L.map(pdItem), at = L.indexOf(x);
+    pd.at = i; try { history.replaceState(null, '', url() + (url().indexOf('?') < 0 ? '?' : '&') + 'paper=' + i); } catch (e) {}
+    openViewer(list, Math.max(0, at), '', from || null);
+  }
+  /* the viewer learns paper mode: a fixed size, a typed story where there is no scan, Highlight, panels that stay open */
+  var V = document.getElementById('viewer'), VIMG = document.getElementById('v-img'), VART = document.getElementById('v-art'), VMK = document.getElementById('v-marks'), VHL = document.getElementById('v-hl-btn');
+  function pdPlace() {
+    var d = viewer.list[viewer.pos], on = !!(d && d.np && pd.hl && d.bx && d.bx.length && !VIMG.hidden);
+    VMK.hidden = !on; if (!on) return;
+    VMK.style.left = VIMG.offsetLeft + 'px'; VMK.style.top = VIMG.offsetTop + 'px'; VMK.style.width = VIMG.offsetWidth + 'px'; VMK.style.height = VIMG.offsetHeight + 'px';
+    if (VMK.getAttribute('data-for') !== d.f) { VMK.setAttribute('data-for', d.f); VMK.innerHTML = d.bx.map(function (b) { return '<i style="left:' + (b[0] * 100) + '%;top:' + (b[1] * 100) + '%;width:' + (b[2] * 100) + '%;height:' + (b[3] * 100) + '%"></i>'; }).join(''); }
+  }
+  function pdArt(d) { VART.innerHTML = d.art; if (pd.hl) pdMark(VART, d.names); }
+  var pdShowBase = showInViewer;
+  showInViewer = function () {
+    pdShowBase();
+    var d = viewer.list[viewer.pos], np = !!(d && d.np);
+    V.classList.toggle('np', np);
+    VHL.hidden = !np; VIMG.hidden = np && !!d.art; VART.hidden = !(np && d.art); VART.classList.remove('big');
+    VMK.removeAttribute('data-for');
+    if (!np) { VMK.hidden = true; ['read', 'src', 'ppl', 'zoom'].forEach(function (j) { document.getElementById('v-' + j + '-btn').disabled = false; }); return; }
+    if (d.art) pdArt(d);
+    /* the "fixed" rule: in paper mode every button keeps its place; one that has nothing to show is dimmed, not removed */
+    ['read', 'src', 'ppl'].forEach(function (j) { var b = document.getElementById('v-' + j + '-btn'); b.hidden = false; b.disabled = j === 'read' ? !d.tx : j === 'src' ? !d.sx : !d.pp.length; });
+    VHL.disabled = !(d.bx.length || d.tx || d.art); VHL.setAttribute('aria-pressed', String(pd.hl && !VHL.disabled));
+    var zb = document.getElementById('v-zoom-btn'); zb.hidden = false; zb.disabled = false;
+    if (pd.keep && !document.getElementById('v-' + pd.keep + '-btn').disabled) showPanel(pd.keep);
+    pdPlace(); if (!VIMG.complete) VIMG.addEventListener('load', pdPlace, { once: true });
+  };
+  var pdPanelBase = showPanel;
+  showPanel = function (k) {
+    pdPanelBase(k);
+    var d = viewer.list[viewer.pos]; if (!d || !d.np) return;
+    pd.keep = viewer.open;
+    if (viewer.open === 'read' && pd.hl) pdMark(document.getElementById('v-tx'), d.names);
+  };
+  var pdZoomBase = setZoom;
+  setZoom = function (on) {
+    var d = viewer.list[viewer.pos];
+    if (d && d.np && d.art) { VART.classList.toggle('big', on); document.getElementById('v-zoom-btn').lastChild.textContent = on ? ' Smaller text' : ' Bigger text'; return; }
+    pdZoomBase(on); requestAnimationFrame(pdPlace);
+  };
+  var pdToggleBase = toggleZoom;
+  toggleZoom = function (ev) {
+    var d = viewer.list[viewer.pos];
+    if (d && d.np && d.art) { setZoom(!VART.classList.contains('big')); return; }
+    pdToggleBase(ev);
+  };
+  VHL.addEventListener('click', function () {
+    pd.hl = !pd.hl; VHL.setAttribute('aria-pressed', String(pd.hl));
+    var d = viewer.list[viewer.pos]; if (!d || !d.np) return;
+    VMK.removeAttribute('data-for'); pdPlace();
+    if (d.art) pdArt(d);
+    if (viewer.open === 'read') { var o = viewer.open; viewer.open = null; showPanel(o); }
+  });
+  window.addEventListener('resize', function () { if (!V.hidden) pdPlace(); });
+  /* closing the viewer goes back to the same page of the paper, on the story you opened */
+  new MutationObserver(function () {
+    if (!V.hidden || pd.at === null) return;
+    var d = viewer.list[viewer.pos], x = d && d.x; pd.at = null; V.classList.remove('np');
+    try { history.replaceState(null, '', url()); } catch (e) {}
+    if (x && state.view === 'papers') {
+      var w = -1; pd.pages.forEach(function (p, i) { if (w < 0 && p.sec !== 'front' && p.items.indexOf(x) >= 0) w = i; });
+      var onPage = pd.pages[pd.pg] && pd.pages[pd.pg].items.indexOf(x) >= 0;
+      if (!onPage && w >= 0) { pd.pg = w; pdRender(); }
+      var s = document.querySelector('#pd-cols [data-pp="' + ppGlobal(x) + '"]'); if (s) s.focus({ preventScroll: false });
+    }
+  }).observe(V, { attributes: true, attributeFilter: ['hidden'] });
+  /* the Newspapers view now always shows the paper; ?paper=N opens that story over it */
+  renderPapers = function () {
+    var v = document.getElementById('view-papers'); v.setAttribute('data-mode', 'daily'); papers.mode = 'daily';
+    var want = state.paper; state.paper = null;
+    pdBuild();
+    if (want !== null && want !== undefined) {
+      var x = (window.DISCOVERY_PAPERS || [])[want];
+      if (x && pd.dec && ppDec(x) !== pd.dec) { pd.dec = ''; document.getElementById('pd-yrs').value = ''; pdBuild(); }
+      var w = -1; pd.pages.forEach(function (p, i) { if (w < 0 && p.sec !== 'front' && p.items.indexOf(x) >= 0) w = i; }); if (w >= 0) pd.pg = w;
+      pdRender(); if (x) setTimeout(function () { pdOpen(+want, document.querySelector('#pd-cols [data-pp="' + want + '"]')); }, 0);
+      return;
+    }
+    pdRender();
+  };
+  turnPaper = function (d) {
+    var a = document.activeElement; if (a && a.tagName === 'SELECT') return;
+    pd.pg += d; pdRender(); pdTop();
+  };
+  function pdTop() { var p = document.getElementById('pd'); if (p && p.getBoundingClientRect().top < 0) ppLand(); }
+  var pdLandBase = ppLand;
+  ppLand = function () {
+    if (state.view !== 'papers') return;
+    var b = document.querySelector('#pd .pd-bar'); if (!b) { pdLandBase(); return; }
+    var h = document.querySelector('header.top'), cover = 0; if (h) { var cs = getComputedStyle(h); if (cs.position === 'sticky' || cs.position === 'fixed') cover = Math.max(0, h.offsetHeight + (parseFloat(cs.top) || 0)); }
+    var y = b.getBoundingClientRect().top + window.scrollY - cover - 6; if (y > window.scrollY || y < window.scrollY) window.scrollTo(0, Math.max(0, y));
+  };
+  document.getElementById('pd-cols').addEventListener('click', function (e) { var s = e.target.closest('button[data-pp]'); if (s) pdOpen(+s.getAttribute('data-pp'), s); });
+  document.getElementById('pd-prev').addEventListener('click', function () { turnPaper(-1); });
+  document.getElementById('pd-next').addEventListener('click', function () { turnPaper(1); });
+  document.querySelectorAll('#pd .pd-tb[data-sec]').forEach(function (b) { b.addEventListener('click', function () {
+    var s = b.getAttribute('data-sec'), w = -1; pd.pages.forEach(function (p, i) { if (w < 0 && p.sec === s) w = i; }); if (w >= 0) { pd.pg = w; pdRender(); pdTop(); } }); });
+  document.getElementById('pd-yrs').addEventListener('change', function (e) { pd.dec = e.target.value; pd.pg = 0; pdRender(); });
+  (function () { var per = pdPer(); window.addEventListener('resize', function () { var n = pdPer(); if (n !== per) { per = n; if (state.view === 'papers' && document.getElementById('viewer').hidden) pdRender(); } }); })();
+  pdYears();
+  /* <!-- /PAPERS-DAILY-15DEC --> */
+'''
+
+
+def rd(p):
+    with open(p, encoding='utf-8') as f:
+        return f.read()
+
+
+def strip(t):
+    t = re.sub(r'<style id="papers-daily-15dec">.*?</style>\n', '', t, flags=re.S)
+    t = re.sub(r'  <!-- PAPERS-DAILY-15DEC page -->.*?<!-- /PAPERS-DAILY-15DEC page -->\n', '', t, flags=re.S)
+    t = re.sub(r'<div id="v-art".*?<!-- /PAPERS-DAILY-15DEC viewer -->', '', t, flags=re.S)
+    t = re.sub(r'<button type="button" class="zoom-btn" id="v-hl-btn".*?<!-- /PAPERS-DAILY-15DEC button -->', '', t, flags=re.S)
+    t = re.sub(r'\n  /\* <!-- PAPERS-DAILY-15DEC -->.*?/\* <!-- /PAPERS-DAILY-15DEC --> \*/\n', '', t, flags=re.S)
+    t = re.sub(r'<script src="papers-text\.js\?v=[0-9a-f]+"></script>\n', '', t)
+    return t
+
+
+def one(t, old, new, what):
+    if t.count(old) != 1:
+        sys.exit('papers_daily_15dec: cannot place %s (found %d times)' % (what, t.count(old)))
+    return t.replace(old, new)
+
+
+def data_js():
+    d = json.load(open(DATA, encoding='utf-8')) if os.path.exists(DATA) else {}
+    out = {'texts': d.get('texts', {}), 'boxes': d.get('boxes', {}), 'held': sorted(d.get('incopyright', {}).keys())}
+    return ('/* Newspapers transcripts and name boxes (Finds > Newspapers), from tools/papers_text.json by tools/papers_daily_15dec.py.\n'
+            '   Do not edit by hand. A clipping from 1964 on, or listed in "held", is never shown as a scan or transcribed (copyright). */\n'
+            'window.FF_PAPER_TEXT = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n')
+
+
+def main():
+    js = data_js()
+    t0 = rd(PAGE)
+    t = strip(t0)
+    if 'PAPERS-FRONT-14DEC' not in t:
+        sys.exit('papers_daily_15dec: run tools/papers_front_14dec.py first')
+    v = hashlib.sha1(js.encode('utf-8')).hexdigest()[:8]   # same as tools/version_tags.py
+    t = re.sub(r'(<script src="papers-data\.js\?v=[0-9a-f]+"></script>\n)', lambda m: m.group(1) + '<script src="papers-text.js?v=' + v + '"></script>\n', t, count=1)
+    if 'papers-text.js' not in t:
+        sys.exit('papers_daily_15dec: cannot find the papers-data.js script tag')
+    t = one(t, '</head>', CSS + '</head>', 'the style block')
+    t = one(t, '  <!-- PAPERS-FRONT-14DEC page -->\n', HTML + '  <!-- PAPERS-FRONT-14DEC page -->\n', 'the paper')   # above the old front page, so papers_front_14dec.py can still re-run
+    t = one(t, '<img id="v-img" alt="">', '<img id="v-img" alt="">' + V_BOX, 'the viewer layers')
+    t = re.sub(r'(<button type="button" class="zoom-btn" id="v-zoom-btn")', V_BTN + r'\1', t, count=1)
+    if 'id="v-hl-btn"' not in t:
+        sys.exit('papers_daily_15dec: cannot place the Highlight button')
+    t = one(t, '  /* <!-- /PAPERS-FRONT-14DEC --> */\n', '  /* <!-- /PAPERS-FRONT-14DEC --> */\n' + JS, 'the script')
+    old_js = rd(OUT) if os.path.exists(OUT) else ''
+    if CHECK:
+        bad = (t != t0) or (js != old_js)
+        print('papers_daily_15dec: ' + ('would change' if bad else 'up to date'))
+        return 1 if bad else 0
+    with open(PAGE, 'w', encoding='utf-8') as f:
+        f.write(t)
+    with open(OUT, 'w', encoding='utf-8') as f:
+        f.write(js)
+    print('papers_daily_15dec: discoveries.html %s, papers-text.js %d transcripts' % ('updated' if t != t0 else 'unchanged', len(json.loads(js.split('= ', 1)[1].rstrip(';\n'))['texts'])))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
