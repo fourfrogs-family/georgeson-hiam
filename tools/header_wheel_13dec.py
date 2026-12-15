@@ -11,7 +11,8 @@ What it does:
   3. brand.css block HDR-13DEC: one header on every page (the same rows and spots for Home, Bigger text, the menu,
      My account and the branch names), the branch row's height kept before the pills are drawn (no jump while the
      page loads), Discoveries' own tabs under the branch names, and one spot for search.
-  4. brand.js block HDR-13DEC: the My account button and its list of the nine account sections (Halley's pick A).
+  4. brand.js block HDR-13DEC: the My account button and its list of the nine account sections (Halley's pick A),
+     and the Wheel's branch pills in the key row (Halley, 15 Dec 2026).
   5. Every page's brand.css / brand.js tag moves to ?v=20261213hdr so browsers fetch the new files.
 """
 import pathlib, re, sys
@@ -286,11 +287,19 @@ html body #wh-bar :is(#wh-lens-row, #wh-country-row.is-shown, .ff-keyrow) { heig
   html body #wh-bar :is(#cty-prev, #cty-next) { display: inline-flex !important; align-items: center; }
 }
 html body #wh-bar .ff-keyrow:has(> #wh-lens-row[style*="none"]) { display: none !important; }
-html body #ff-branch-note { display: none; align-items: center; min-height: 46px; margin: 0; font: 400 14px/1.3 Inter, system-ui, sans-serif; color: #4a4250; }
+html body #ff-branch-note { display: none; align-items: center; gap: 8px; min-height: 46px; margin: 0; min-width: 0; font: 400 14px/1.3 Inter, system-ui, sans-serif; color: #4a4250; }
 html body #wh-keys:has(#wh-lens-row[style*="none"]):not(:has(#wh-country-row.is-shown)) #ff-branch-note { display: flex; }
-html body #ff-branch-note { flex-wrap: wrap; gap: 4px 14px; }
-html body #ff-branch-note .ff-key-i { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
-html body #ff-branch-note .ff-key-i i { width: 10px; height: 10px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px rgba(42,26,44,.25); }
+/* the branch pills (Halley, 15 Dec 2026): the Origin pattern's pills and arrows, the same size and place */
+html body #ff-branch-note .ff-bp-row { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-behavior: smooth; }
+html body #ff-branch-note .ff-bp-row::-webkit-scrollbar { display: none; }
+html body #ff-branch-note .ff-bp-row.more { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
+html body #ff-branch-note .ff-bp { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font: 600 12px/1.3 Inter, system-ui, sans-serif; border: 1px solid #E2DDD3; background: #fff; color: #1E2421; cursor: pointer; white-space: nowrap; transition: background-color .15s, border-color .15s; }
+html body #ff-branch-note .ff-bp[aria-pressed="true"] { background: var(--ff-purple); border-color: var(--ff-purple); color: #fff; }
+html body #ff-branch-note .ff-bp-sw { width: 18px; height: 18px; border-radius: 5px; border: 1px solid rgba(30,36,33,.25); flex-shrink: 0; }
+html body #ff-branch-note .ff-bp[aria-pressed="true"] .ff-bp-sw { box-shadow: 0 0 0 1.5px #fff; }
+html body #ff-branch-note .ff-bp-arr { display: inline-flex; align-items: center; }
+html body #ff-branch-note .ff-bp-arr[aria-disabled="true"] { opacity: .35; cursor: default; }
+@media (prefers-reduced-motion: reduce) { html body #ff-branch-note .ff-bp-row { scroll-behavior: auto; } html body #ff-branch-note .ff-bp { transition: none; } }
 /* /HDR-13DEC */
 """
 
@@ -336,22 +345,99 @@ JS_BLOCK = r"""/* HDR-13DEC (Halley, 13 Dec 2026, pick A): a My account button i
     wrap.addEventListener("focusout", function (e) { if (!m.hidden && e.relatedTarget && !wrap.contains(e.relatedTarget)) show(false); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", add); else add();
-  // Wheel, coloured by branch: the key row holds one plain line, so the row keeps its height (brand.css HDR-13DEC)
+  // Wheel, coloured by branch: the key row is the branch pills, in the look of the Origin pattern's pills (Halley, 15 Dec
+  // 2026: "branches need to become clickable pills"). One row, the same place and height as every other key row, with
+  // the Origin row's arrows at both ends. All + one pill per branch, from FF_LINES_DATA: a ?share= link has already cut
+  // that list (branch-share.js), so a pill can never bring back a branch the link leaves out, and All means everyone
+  // the link shares. A pill changes the visitor's choice ("You're exploring", FFExplore) the way Change does; one pill
+  // shows that branch alone, more pills show those branches together, All (or every pill) shows everyone. A page
+  // without the explore shell gets the same by pressing its own hidden branch buttons.
   function branchNote() {
     var keys = document.getElementById("wh-keys");
     if (!keys) return false;
-    if (!document.getElementById("ff-branch-note")) {
-      var n = document.createElement("p"); n.id = "ff-branch-note";
-      // the colour key itself (the branch names that used to sit at the top are gone, Halley 14 Dec): one row, same height
-      var D = window.FF_LINES_DATA, B = D && D.branches ? D.branches.filter(function (b) { return b && b.name && b.color; }) : [];
-      var O = window.FFShare && FFShare.known && FFShare.known.length ? FFShare.known : [];   // the archive's own family order
-      B.sort(function (x, y) { var i = O.indexOf(x.key), j = O.indexOf(y.key); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
-      if (B.length) {
-        n.setAttribute("aria-label", "Colour key");
-        B.forEach(function (b) { var s = document.createElement("span"); s.className = "ff-key-i"; var d = document.createElement("i"); d.style.background = b.color; d.setAttribute("aria-hidden", "true"); s.appendChild(d); s.appendChild(document.createTextNode(b.name)); n.appendChild(s); });
-      } else n.textContent = "Each colour is a family branch.";
-      keys.appendChild(n);
+    if (document.getElementById("ff-branch-note")) return true;
+    var n = document.createElement("div"); n.id = "ff-branch-note";
+    var D = window.FF_LINES_DATA, B = D && D.branches ? D.branches.filter(function (b) { return b && b.key && b.name && b.color; }) : [];
+    var O = window.FFShare && FFShare.known && FFShare.known.length ? FFShare.known : [];   // the archive's own family order
+    B.sort(function (x, y) { var i = O.indexOf(x.key), j = O.indexOf(y.key); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
+    if (!B.length) { n.textContent = "Each colour is a family branch."; keys.appendChild(n); return true; }
+    var ALLK = B.map(function (b) { return b.key; }), NAME = {};
+    B.forEach(function (b) { NAME[b.key] = b.name; });
+    n.setAttribute("role", "group"); n.setAttribute("aria-label", "Family branches. The colours on the Wheel");
+    var row = document.createElement("div"); row.className = "ff-bp-row";
+    function arrow(id, txt, label) { var b = document.createElement("button"); b.type = "button"; b.id = id; b.className = "cty-arr ff-bp-arr"; b.textContent = txt; b.setAttribute("aria-label", label); b.title = label; return b; }
+    var prev = arrow("ff-bp-prev", "‹", "Earlier branches"), next = arrow("ff-bp-next", "More ›", "More branches");
+    function pill(k, name, color) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "ff-bp"; b.setAttribute("data-k", k);
+      if (color) { var sw = document.createElement("span"); sw.className = "ff-bp-sw"; sw.style.background = color; sw.setAttribute("aria-hidden", "true"); b.appendChild(sw); }
+      var t = document.createElement("span"); t.textContent = name; b.appendChild(t);
+      b.addEventListener("click", function () { choose(k); });
+      return b;
     }
+    row.appendChild(pill("", "All"));
+    B.forEach(function (b) { row.appendChild(pill(b.key, b.name, b.color)); });
+    n.appendChild(prev); n.appendChild(row); n.appendChild(next);
+    keys.appendChild(n);
+    function nativeBtns() { var box = document.getElementById("branch-pills"); return box ? [].slice.call(box.querySelectorAll("button")) : []; }
+    function nativeKey(el) {
+      var t = (el.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
+      if (/^all\b/.test(t)) return "";
+      for (var i = 0; i < ALLK.length; i++) if (t.indexOf(NAME[ALLK[i]].toLowerCase()) === 0) return ALLK[i];
+      return null;
+    }
+    // what is shown now: list = the branches picked (empty = everyone); exact = only whole branches are picked
+    function current() {
+      var X = window.FFExplore;
+      if (X && X.state) {
+        var st = X.state() || {}, list = (X.branches() || []).filter(function (k) { return ALLK.indexOf(k) >= 0; });
+        var exact = !st.p && !st.l && !(st.cmp && st.cmp.some(function (k) { return String(k).indexOf("|") >= 0; }));
+        return { list: list, exact: exact };
+      }
+      var on = []; nativeBtns().forEach(function (el) { var k = nativeKey(el); if (k && el.getAttribute("aria-pressed") === "true" && on.indexOf(k) < 0) on.push(k); });
+      return { list: on.length >= ALLK.length ? [] : on, exact: true };
+    }
+    function choose(k) {
+      var X = window.FFExplore;
+      if (X && X.set) {
+        if (!k) X.everyone();
+        else {
+          var c = current(), sel = c.exact ? c.list.slice() : [], i = sel.indexOf(k);
+          if (i >= 0) sel.splice(i, 1); else sel.push(k);
+          sel = ALLK.filter(function (x) { return sel.indexOf(x) >= 0; });
+          if (!sel.length || sel.length >= ALLK.length) X.everyone();
+          else if (sel.length === 1) X.set({ b: sel[0] });
+          else X.set({ cmp: sel });
+        }
+      } else {
+        var el = nativeBtns().filter(function (x) { return nativeKey(x) === k; })[0]; if (el) el.click();
+      }
+      paint(); setTimeout(paint, 300);
+    }
+    function paint() {
+      var c = current(), all = !c.list.length;
+      [].forEach.call(row.querySelectorAll(".ff-bp"), function (b) {
+        var k = b.getAttribute("data-k"), on = k ? c.list.indexOf(k) >= 0 : all;
+        b.setAttribute("aria-pressed", String(on));
+        b.title = k ? (on ? "Take the " + NAME[k] + " branch off" : "Show the " + NAME[k] + " branch") : "Show the whole family";
+      });
+      ends();
+    }
+    function ends() {
+      var s = row.scrollLeft < 4, e = row.scrollLeft + row.clientWidth >= row.scrollWidth - 4;
+      prev.setAttribute("aria-disabled", String(s)); next.setAttribute("aria-disabled", String(e)); row.classList.toggle("more", !e);
+    }
+    var still = matchMedia("(prefers-reduced-motion: reduce)");
+    prev.addEventListener("click", function () { if (prev.getAttribute("aria-disabled") !== "true") row.scrollBy({ left: -row.clientWidth * 0.8, behavior: still.matches ? "auto" : "smooth" }); });
+    next.addEventListener("click", function () {
+      if (next.getAttribute("aria-disabled") === "true") return;
+      var r = row.getBoundingClientRect(), cut = [].filter.call(row.children, function (k) { return k.getBoundingClientRect().right > r.right - 30; })[0];
+      row.scrollBy({ left: cut ? cut.getBoundingClientRect().left - r.left : row.clientWidth * 0.8, behavior: still.matches ? "auto" : "smooth" });
+    });
+    row.addEventListener("scroll", ends, { passive: true }); window.addEventListener("resize", ends);
+    document.addEventListener("ff-family-change", paint);
+    var nb = document.getElementById("branch-pills");
+    if (nb && window.MutationObserver) new MutationObserver(function () { setTimeout(paint, 0); }).observe(nb, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-pressed"] });
+    paint(); setTimeout(paint, 800); window.addEventListener("load", function () { setTimeout(paint, 1200); });
     return true;
   }
   if (!branchNote()) { var tries = 0, t = setInterval(function () { if (branchNote() || ++tries > 40) clearInterval(t); }, 250); }
