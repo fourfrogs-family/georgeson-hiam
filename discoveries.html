@@ -1352,14 +1352,16 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
 #viewer mark, #viewer .v-art mark { background: #fbe36a; color: inherit; padding: 0 .08em; border-radius: 2px; }
 #v-hl-btn[aria-pressed="true"] { background: #2a1a2c; color: #fff; }
 #viewer.np .zoom-btn[disabled] { opacity: .4; cursor: default; }
+#viewer .vbtns { display: contents; }
 @media (max-width: 999px) { #viewer.np #v-caption { height: 4.65em; overflow: auto; } }   /* the caption keeps one height, so the buttons under it never move */
 @media (min-width: 1000px) {
-  #viewer.np .vbox { display: grid; max-width: 1240px; grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto auto minmax(0, 1fr); }
+  #viewer.np .vbox { display: grid; max-width: 1240px; grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto auto minmax(0, 1fr) auto; }
   #viewer.np .vtop { grid-column: 1 / -1; }
-  #viewer.np .zoom-box { grid-column: 1; grid-row: 2 / 4; }
-  #viewer.np .vbar { grid-column: 2; grid-row: 2; justify-content: flex-start; align-content: flex-start; border-top: 0; border-left: 1px solid var(--hair); }
-  #viewer.np #v-caption { order: 2; margin: 6px 0 0; }
-  #viewer.np #v-tx { grid-column: 2; grid-row: 3; max-height: none; min-height: 0; border-left: 1px solid var(--hair); }
+  #viewer.np .zoom-box { grid-column: 1; grid-row: 2 / 5; border-right: 1px solid var(--hair); }
+  #viewer.np .vbar { display: contents; }   /* caption on top, the buttons pinned to the foot of the column (Halley 15 Dec) */
+  #viewer.np #v-caption { grid-column: 2; grid-row: 2; margin: 0; padding: 14px 20px 10px; max-height: 40vh; overflow: auto; }
+  #viewer.np #v-tx { grid-column: 2; grid-row: 3; max-height: none; min-height: 0; }
+  #viewer.np .vbtns { grid-column: 2; grid-row: 4; display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 20px 14px; border-top: 1px solid var(--hair); }
 }
 /* /PAPERS-DAILY-15DEC */
 </style>
@@ -1634,10 +1636,10 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
     </div>
     <div class="vbar">
       <p id="v-caption"></p>
-      <button type="button" class="zoom-btn" id="v-read-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v13M12 6C9.500 4.300 6.500 4.300 4 5.500v13c2.500-1.200 5.500-1.200 8 .5M12 6c2.500-1.700 5.500-1.700 8-.5v13c-2.500-1.200-5.500-1.200-8 .5"/></svg><span> Read the text</span></button>
+      <div class="vbtns"><button type="button" class="zoom-btn" id="v-read-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v13M12 6C9.500 4.300 6.500 4.300 4 5.500v13c2.500-1.200 5.500-1.200 8 .5M12 6c2.500-1.700 5.500-1.700 8-.5v13c-2.500-1.200-5.500-1.200-8 .5"/></svg><span> Read the text</span></button>
       <button type="button" class="zoom-btn" id="v-src-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.5"/></svg><span> Source</span></button>
       <button type="button" class="zoom-btn" id="v-ppl-btn" aria-label="People in this record"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-7 8-7s8 2.600 8 7"/></svg><span> 0</span></button>
-      <button type="button" class="zoom-btn" id="v-hl-btn" aria-pressed="false" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h7M14.5 4.5l5 5L10 19H5v-5z"/></svg> Highlight names</button><!-- /PAPERS-DAILY-15DEC button --><button type="button" class="zoom-btn" id="v-zoom-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.300-4.300M11 8v6M8 11h6"/></svg><span> Zoom in</span></button>
+      <button type="button" class="zoom-btn" id="v-hl-btn" aria-pressed="false" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h7M14.5 4.5l5 5L10 19H5v-5z"/></svg> Highlight names</button><!-- /PAPERS-DAILY-15DEC button --><button type="button" class="zoom-btn" id="v-zoom-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.300-4.300M11 8v6M8 11h6"/></svg><span> Zoom in</span></button></div><!-- /PAPERS-DAILY-15DEC vbtns -->
     </div>
     <div id="v-tx" class="tx-panel" hidden></div>
   </div>

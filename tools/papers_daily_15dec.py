@@ -139,14 +139,16 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
 #viewer mark, #viewer .v-art mark { background: #fbe36a; color: inherit; padding: 0 .08em; border-radius: 2px; }
 #v-hl-btn[aria-pressed="true"] { background: #2a1a2c; color: #fff; }
 #viewer.np .zoom-btn[disabled] { opacity: .4; cursor: default; }
+#viewer .vbtns { display: contents; }
 @media (max-width: 999px) { #viewer.np #v-caption { height: 4.65em; overflow: auto; } }   /* the caption keeps one height, so the buttons under it never move */
 @media (min-width: 1000px) {
-  #viewer.np .vbox { display: grid; max-width: 1240px; grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto auto minmax(0, 1fr); }
+  #viewer.np .vbox { display: grid; max-width: 1240px; grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto auto minmax(0, 1fr) auto; }
   #viewer.np .vtop { grid-column: 1 / -1; }
-  #viewer.np .zoom-box { grid-column: 1; grid-row: 2 / 4; }
-  #viewer.np .vbar { grid-column: 2; grid-row: 2; justify-content: flex-start; align-content: flex-start; border-top: 0; border-left: 1px solid var(--hair); }
-  #viewer.np #v-caption { order: 2; margin: 6px 0 0; }
-  #viewer.np #v-tx { grid-column: 2; grid-row: 3; max-height: none; min-height: 0; border-left: 1px solid var(--hair); }
+  #viewer.np .zoom-box { grid-column: 1; grid-row: 2 / 5; border-right: 1px solid var(--hair); }
+  #viewer.np .vbar { display: contents; }   /* caption on top, the buttons pinned to the foot of the column (Halley 15 Dec) */
+  #viewer.np #v-caption { grid-column: 2; grid-row: 2; margin: 0; padding: 14px 20px 10px; max-height: 40vh; overflow: auto; }
+  #viewer.np #v-tx { grid-column: 2; grid-row: 3; max-height: none; min-height: 0; }
+  #viewer.np .vbtns { grid-column: 2; grid-row: 4; display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 20px 14px; border-top: 1px solid var(--hair); }
 }
 /* /PAPERS-DAILY-15DEC */
 </style>
@@ -425,6 +427,7 @@ def strip(t):
     t = re.sub(r'  <!-- PAPERS-DAILY-15DEC page -->.*?<!-- /PAPERS-DAILY-15DEC page -->\n', '', t, flags=re.S)
     t = re.sub(r'<div id="v-art".*?<!-- /PAPERS-DAILY-15DEC viewer -->', '', t, flags=re.S)
     t = re.sub(r'<button type="button" class="zoom-btn" id="v-hl-btn".*?<!-- /PAPERS-DAILY-15DEC button -->', '', t, flags=re.S)
+    t = t.replace('<div class="vbtns">', '').replace('</div><!-- /PAPERS-DAILY-15DEC vbtns -->', '')
     t = re.sub(r'\n  /\* <!-- PAPERS-DAILY-15DEC -->.*?/\* <!-- /PAPERS-DAILY-15DEC --> \*/\n', '', t, flags=re.S)
     t = re.sub(r'<script src="papers-text\.js\?v=[0-9a-f]+"></script>\n', '', t)
     return t
@@ -490,6 +493,11 @@ def main():
     t = one(t, '  <!-- PAPERS-FRONT-14DEC page -->\n', HTML.replace('@@MASTHEAD@@', html.escape(masthead())) + '  <!-- PAPERS-FRONT-14DEC page -->\n', 'the paper')   # above the old front page, so papers_front_14dec.py can still re-run
     t = one(t, '<img id="v-img" alt="">', '<img id="v-img" alt="">' + V_BOX, 'the viewer layers')
     t = re.sub(r'(<button type="button" class="zoom-btn" id="v-zoom-btn")', V_BTN + r'\1', t, count=1)
+    # Halley 15 Dec 9:18 pm PT: caption on top, the buttons at the bottom of the side column (one wrapper, display:contents elsewhere)
+    t = re.sub(r'(<button type="button" class="zoom-btn" id="v-read-btn")', r'<div class="vbtns">\1', t, count=1)
+    t = re.sub(r'(<button type="button" class="zoom-btn" id="v-zoom-btn".*?</button>)', r'\1</div><!-- /PAPERS-DAILY-15DEC vbtns -->', t, count=1, flags=re.S)
+    if t.count('class="vbtns"') != 1 or t.count('/PAPERS-DAILY-15DEC vbtns') != 1:
+        sys.exit('papers_daily_15dec: cannot wrap the viewer buttons')
     if 'id="v-hl-btn"' not in t:
         sys.exit('papers_daily_15dec: cannot place the Highlight button')
     t = one(t, '  /* <!-- /PAPERS-FRONT-14DEC --> */\n', '  /* <!-- /PAPERS-FRONT-14DEC --> */\n' + JS, 'the script')
