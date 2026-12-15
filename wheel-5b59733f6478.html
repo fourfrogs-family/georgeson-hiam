@@ -247,8 +247,8 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
 </style>
 <script>try{if(localStorage.getItem("ff-bigger-text")==="1")document.documentElement.classList.add("ff-big")}catch(e){}</script>
 <style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
-<link rel="stylesheet" href="brand.css?v=d606e54b" />
-<script src="brand.js?v=d10eec28" defer></script>
+<link rel="stylesheet" href="brand.css?v=3808e8c2" />
+<script src="brand.js?v=18650d77" defer></script>
 <script src="/assets/engine/v1.9.0/ff-footer.js" data-variant="archive" defer></script>
 <style id="pills-1024-css">
   /* 900-1199 px: pills on the second row, level with the Calendar's (owner, 3 Dec 2026) */
@@ -552,7 +552,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     </div>
   </div>
 
-  <script src="x-d1b9d5cf8979f159/m-38e83d0e.js?v=34c9a37d"></script>
+  <script src="x-d1b9d5cf8979f159/m-38e83d0e.js?v=b8a5559e"></script>
   <script>
     // =========================================================================
     // 1. EMBEDDED ARCHIVAL DATASET
@@ -925,7 +925,13 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     // SECRET-SHARE (tools/secret_share.py): invitee-only items for this page only
     if (window.FF_EXTRA) { const X = window.FF_EXTRA; Object.assign(SRC, X.src);
       Object.values(ANCESTORS).forEach((a) => { const add = !a.private && X.by[a.pid]; if (add) a.src = (a.src || []).concat(add);
-        const nt = !a.private && X.notes && X.notes[a.pid]; if (nt) a.notes = (a.notes ? a.notes + ' ' : '') + nt.join(' '); }); }
+        const nt = !a.private && X.notes && X.notes[a.pid]; if (nt) a.notes = (a.notes ? a.notes + ' ' : '') + nt.join(' '); });
+      // Mysteries pictures for invitees: kept for this tab only (sessionStorage), so the public Mysteries page
+      // can show them to someone who came through this link. Nothing is stored for later visitors on the device.
+      if (X.myst) try { const o = {}; Object.keys(X.myst).forEach((q) => { const ev = X.myst[q].filter((k) => X.src[k]).map((k) => { const s = X.src[k];
+          return { f: X.dir + encodeURIComponent(s.f), t: s.hh || s.title || '', c: s.caption || '', k: s.type || '', kd: s.year || '', sx: s.citation || '', pp: s.pp || [] }; });
+          if (ev.length) o[q] = ev; });
+        sessionStorage.setItem('ff-invite-myst:' + location.pathname.replace(/[^/]*$/, ''), JSON.stringify(o)); } catch (e) {} }
     // Source images: the copy on the site (GitHub) when there is one. The few without one stay in
     // Google Drive, where a preview needs a signed-in Google account with access.
     Object.values(SRC).forEach(s => {

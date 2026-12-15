@@ -313,7 +313,12 @@
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === 'ArrowRight') stepViewer(1); else if (e.key === 'ArrowLeft') stepViewer(-1);
   });
-  function qdata(d) { if (!d._data) { try { d._data = JSON.parse($('.my-data', d).textContent); } catch (e) { d._data = { ev: [], form: {} }; } } return d._data; }
+  // 15 Dec (Halley: "pictures where cleared"): someone who came through this archive's secret link brings that
+  // page's invitee-only pictures for some questions, kept for this tab only. They go after the question's own
+  // records (so the list's numbered record buttons still point at the right one). Nothing public names them, and nothing is kept once the tab is closed.
+  var INV = null; try { INV = JSON.parse(sessionStorage.getItem('ff-invite-myst:' + location.pathname.replace(/[^/]*$/, '')) || 'null'); } catch (e) {}
+  function qdata(d) { if (!d._data) { try { d._data = JSON.parse($('.my-data', d).textContent); } catch (e) { d._data = { ev: [], form: {} }; }
+      var add = INV && d.id && INV[d.id]; if (add && add.length) d._data.ev = (d._data.ev || []).concat(add.filter(function (x) { return x && typeof x.f === 'string' && /^x-[0-9a-f]+\/[^/]+$/.test(x.f); })); } return d._data; }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-ev]'); if (!b) return;
     var d = b.closest('details.my'); if (!d) return;
