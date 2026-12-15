@@ -146,14 +146,13 @@
 })();
 /* /N22-SHOWING */
 
-/* HDR-13DEC (Halley, 13 Dec 2026, pick A): a My account button in every archive header, beside the menu. It opens the
-   nine account sections from the site map. Tester sign-in and Preferences work today; the rest say Coming until they
-   are built. tools/header_wheel_13dec.py, same in all three archives. */
+/* HDR-13DEC (Halley, 13 Dec 2026, pick A): a My account button in every archive header, beside the menu.
+   15 Dec 2026 (Founder directive "Account menu and account management"): what the menu holds is drawn by the shared
+   account menu, /assets/engine/account/v1.0.0/ff-account.js (signed out: Sign in, Create an account, Preferences; signed
+   in: name, role here, My account, My Wheels, Preferences, Sign out). Until it loads, or if it can't, the menu offers
+   Sign in and Preferences. tools/header_wheel_13dec.py, same in all three archives. */
 (function () {
-  var SECTIONS = [
-    ["Sign-in and security"], ["My privacy"], ["Preferences", "settings"], ["Helping and helpers"], ["Spaces and roles"],
-    ["Plan and billing"], ["Download everything"], ["Legacy and continuity"], ["Close account"]
-  ];
+  var ACCOUNT_JS = "/assets/engine/account/v1.0.0/ff-account.js";
   var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c1.6-3.6 4.6-5.5 8-5.5s6.4 1.9 8 5.5"/></svg>';
   function add() {
     var nav = document.querySelector("header nav.site-nav, .sitebar nav.site-nav");
@@ -163,15 +162,12 @@
     b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-controls", "ff-acct-menu"); b.setAttribute("aria-label", "My account");
     b.innerHTML = ICON + '<span class="w">Account</span>';
     var m = document.createElement("div"); m.className = "ff-acct-menu"; m.id = "ff-acct-menu"; m.hidden = true;
-    var rows = SECTIONS.map(function (s) {
-      if (s[1] === "settings") return '<li><button type="button" class="ffcf-set">' + s[0] + "</button></li>";
-      return '<li><span class="ff-acct-soon">' + s[0] + " <em>Coming</em></span></li>";
-    }).join("");
-    // signed out (Halley, 14 Dec 6:22 pm PT): create an account, or fund / upgrade; pricing stays out of the main menu
-    m.innerHTML = '<h2>My account</h2><ul><li><a href="/your-family/#waitlist">Create an account</a></li>' +
-      '<li><a href="/pricing/">Fund / upgrade</a></li><li><a href="/sandbox-preview/">Tester sign-in</a></li></ul>' +
-      '<div class="ff-acct-sep" role="presentation"></div><ul aria-label="Account sections">' + rows + "</ul>";
+    var back = encodeURIComponent(location.pathname + location.search + location.hash);
+    m.innerHTML = '<ul><li><a href="/sign-in/?next=' + back + '">Sign in</a></li><li><button type="button" class="ffcf-set">Preferences</button></li></ul>';
     wrap.appendChild(b); wrap.appendChild(m);
+    var sc = document.createElement("script"); sc.src = ACCOUNT_JS; sc.async = true;
+    sc.onload = function () { if (window.FFAccount) FFAccount.mount(b, m); };
+    document.head.appendChild(sc);
     // a computer: inside the dark menu bar, at its right end; a phone: after the menu, beside Bigger text (brand.css)
     var wide = window.matchMedia("(min-width: 900px)");
     function place() { if (wide.matches) { if (wrap.parentElement !== nav) nav.appendChild(wrap); } else if (wrap.parentElement === nav || !wrap.parentElement) nav.insertAdjacentElement("afterend", wrap); }
