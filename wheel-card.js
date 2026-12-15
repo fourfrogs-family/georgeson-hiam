@@ -40,6 +40,38 @@
       .replace(/\b([A-Za-z][\w ]{0,40}?) (?:is|are) unsourced\b/g, function (m, what) { return cap(what) + (/s$/.test(what) && !/ss$/.test(what) ? ' have' : ' has') + ' not been confirmed'; });
   }
 
+  // ---------- children on the card (Halley, 15 Dec 2026: "his children ... on the card, not on the wheel") ----------
+  // FAMILY[ahn].k holds the children who are not hidden. On the main Wheel the living children the keeper chose to name on
+  // share links (script#card-children-data, from tools/branch_share_names.json) are added: names only, linked only when
+  // that person is on this Wheel and not private. Share links already add them (branch-share hook). Nothing hidden is counted.
+  (function () {
+    if (typeof FAMILY === 'undefined' || (window.FFShare && FFShare.on)) return;
+    var el = document.getElementById('card-children-data'), d;
+    try { d = el && JSON.parse(el.textContent); } catch (e) { d = null; }
+    if (!d) return;
+    var byPid = {};
+    Object.keys(ANCESTORS).forEach(function (k) { var q = ANCESTORS[k]; if (q && q.pid) byPid[q.pid] = q; });
+    (d.families || []).forEach(function (g) {
+      var list = (g.children || []).map(function (c) {
+        if (!c.pid) return c.n ? { n: c.n, y: '' } : null;
+        var nm = (d.people || {})[c.pid], q = byPid[c.pid];
+        return nm && nm.name ? { n: nm.name, y: '', a: q && !q.private ? q.ahn : undefined } : null;
+      }).filter(Boolean);
+      (g.parents || []).forEach(function (pid) {
+        var q = byPid[pid]; if (!q || q.private) return;
+        var f = FAMILY[q.ahn] = Object.assign({}, FAMILY[q.ahn]), have = (f.k || []).map(function (x) { return x.n; });
+        f.k = (f.k || []).concat(list.filter(function (c) { return have.indexOf(c.n) < 0; }));
+      });
+    });
+  })();
+  function childrenOf(ahn) {
+    var f = typeof FAMILY !== 'undefined' ? FAMILY[ahn] : null;
+    return ((f && f.k) || []).filter(function (c) { return c && c.n; }).map(function (c) {
+      var q = c.a && c.a !== ahn ? ANCESTORS[c.a] : null;
+      return { n: c.n, y: c.y || '', a: q && !q.private ? c.a : 0 };
+    });
+  }
+
   // ---------- styles ----------
   var css = document.createElement('style');
   css.id = 'wheel-card-14dec-css';
@@ -66,6 +98,14 @@
     '.wc-sec .ffar-open{min-height:44px}',
     '#wc-sec-stories summary span{color:#8A5A00!important}',
     '.wc-sum{margin:10px 0 0;color:#3A423E;font-size:13px;line-height:1.5}',
+    '.wc-children{margin:10px 0 0}',
+    '.wc-children .wc-h{margin:0 0 2px}',
+    '.wc-kids{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;column-gap:14px;row-gap:0;align-items:center}',
+    '.wc-kids li{display:inline-flex;align-items:baseline;gap:5px;min-height:28px;font-size:13px;color:#2a1a2c}',
+    '.wc-kids li small{font-size:12px;color:#4a4250}',
+    '.wc-kid{display:inline-flex;align-items:center;min-height:44px;padding:0 2px;margin:-8px 0;font:600 13px Inter,system-ui,sans-serif;color:#2a1a2c;text-decoration:underline;text-decoration-color:#B9B1A2;text-underline-offset:3px;background:none;border:0;cursor:pointer;text-align:left}',
+    '.wc-kid:hover{text-decoration-color:#2a1a2c}',
+    '.wc-kid:focus-visible{outline:3px solid #cad942;outline-offset:2px}',
     '.wc-feat{margin:12px 0 0;padding:10px 12px;border:1px solid #e4dccf;border-left:4px solid var(--wc-c,#B8860B);border-radius:10px;background:#fff}',
     '.wc-feat .wc-k{font:600 10px/1.2 Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#6a5f6d}',
     '.wc-feat h3{margin:4px 0 2px;font:600 15px/1.3 "Playfair Display",Georgia,serif;color:#2a1a2c}',
@@ -391,6 +431,11 @@
     var sum = [];
     if (p.birthDate || p.birthPlace) sum.push('Born' + (yearOf(p.birthDate) ? ' ' + yearOf(p.birthDate) : '') + (p.birthPlace ? ' in ' + place(p.birthPlace) : ''));
     if (p.deathDate || p.deathPlace) sum.push('died' + (yearOf(p.deathDate) ? ' ' + yearOf(p.deathDate) : '') + (p.deathPlace ? ' in ' + place(p.deathPlace) : ''));
+    var kidsList = childrenOf(ahn);
+    var kidsHtml = '<div class="wc-children" data-family="children"' + (kidsList.length ? '' : ' hidden') + '><h3 class="wc-h" id="wc-h-children">Children</h3>' +
+      '<ul class="wc-kids" aria-labelledby="wc-h-children">' + kidsList.map(function (c) {
+        return '<li>' + (c.a ? '<button type="button" class="wc-kid" data-wc-sel="' + c.a + '">' + esc(c.n) + '</button>' : '<span>' + esc(c.n) + '</span>') +
+          (c.y ? '<small>' + esc(c.y) + '</small>' : '') + '</li>'; }).join('') + '</ul></div>';
     var feat = '';
     if (titles.length) {
       var t = pickStory(p, titles), x = STORY_TEXT[t];
@@ -412,7 +457,7 @@
       (p.lifespan ? '<p class="wc-life">' + esc(String(p.lifespan).replace(/\s*[–-]\s*/, '–')) + '</p>' : '') +
       (rel ? '<p class="wc-rel">' + esc(rel) + '</p>' : '') + '<div class="wc-cousin"></div>' +
       (badge ? '<div class="wc-badge"></div>' : '') + '</div></div>' +
-      (sum.length ? '<p class="wc-sum">' + esc(sum.join(', ')) + '.</p>' : '') + feat +
+      (sum.length ? '<p class="wc-sum">' + esc(sum.join(', ')) + '.</p>' : '') + kidsHtml + feat +
       (tiles.length ? '<h3 class="wc-h">Explore ' + esc(who) + '’s life</h3><div class="wc-tiles">' + tiles.map(function (t) {
         return '<button type="button" class="wc-tile" data-wc-go="' + t[0] + '">' + esc(t[1]) + '<small>' + esc(t[2]) + '</small></button>'; }).join('') + '</div>' : '') +
       '<div class="wc-acts"></div>' +
@@ -450,6 +495,8 @@
         return;
       }
       if (e.target.closest('.wc-back')) { showL1(root); return; }
+      var sel = e.target.closest('[data-wc-sel]');
+      if (sel) { selectAncestor(+sel.getAttribute('data-wc-sel'), true); return; }
       if (e.target.closest('[data-wc-centre]')) { centreWheelOn(ahn); return; }
       var leave = e.target.closest('a[data-wc-leave], a.ff-myst-link, a.share-open-btn, .share-open-btn');
       if (leave) saveReturn();
