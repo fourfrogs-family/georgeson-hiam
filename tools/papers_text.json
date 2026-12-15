@@ -1809,5 +1809,34 @@
    "id": "R19"
   }
  },
- "_about_context": "\"Back then\" notes (Halley 15 Dec 2026): Research Desk verdicts in project file papers-daily-15dec/back-then-desk-verdicts.md; ship only Desk wording (desk:true). Key = image file, \"head:<headline>\", or \"rec:<kind>:<year>:<US|country>\"."
+ "_about_context": "\"Back then\" notes (Halley 15 Dec 2026): Research Desk verdicts in project file papers-daily-15dec/back-then-desk-verdicts.md; ship only Desk wording (desk:true). Key = image file, \"head:<headline>\", or \"rec:<kind>:<year>:<US|country>\".",
+ "heads": {
+  "img-9twb4mridi.jpg": "A letter waits for Isaac at Sherburne",
+  "img-uznth69stz.jpg": "Caught in the sawmill belt",
+  "img-qvbrzsacrq.jpg": "‘A man of wonderful perseverance’",
+  "img-uew7in4nfn.jpg": "$2.50 of lumber for the Battle River bridge",
+  "img-8psea9zybe.jpg": "The road the county wouldn’t build",
+  "img-fg8sbu858n.jpg": "First premium for Margaret’s cut flowers",
+  "img-vfjrngs3ud.jpg": "A broken wagon on the Hoisington bridge",
+  "img-3q4ggw3jx3.jpg": "Albert’s land goes to auction",
+  "img-f7iz5ybz3t.jpg": "The homestead is hers",
+  "img-7gve7rm4pk.jpg": "‘Congratulations and ardent wishes’",
+  "img-uui69vkuve.jpg": "Reported dead at Etta Mine",
+  "img-trphnjddyn.jpg": "‘No Mistake this Time’",
+  "img-uruhjj5vrn.jpg": "‘The liveliest corpse we ever saw’",
+  "img-iet2yfamue.jpg": "Ella’s will goes to court",
+  "img-8ytk5dzv2v.jpg": "At 88, the groom dances the first waltz",
+  "img-snzgb7883v.jpg": "George Hiam buys a team of mules",
+  "img-qjhj8hkx2n.jpg": "Antonia Zbytovsky: ‘An Early Settler Dies’",
+  "img-mzu7v8saxg.jpg": "Elmer gets the road patrol job",
+  "img-mkcjwp77bd.jpg": "Priscilla Georgson’s wedding guests",
+  "head:January 1931: newspaper reports of Edward's death": "‘Waupaca Farmer Dies, Age of 108’",
+  "head:January 1931: two more versions of the AP story": "Paper after paper: 108 years old",
+  "head:Obituary of George H. Hoisington": "George H. Hoisington, brother of Mary Theisen",
+  "head:Obituary, Mrs. Agnes Lee": "Agnes Lee, from a fjord village to a Minnesota farm",
+  "head:Obituary, Mrs. George Dorfert": "Wilhelmine Dorfert, from Radnice to Waupaca",
+  "head:Walter R. Rosenow obituary": "Walter R. Rosenow dies at Stevens Point",
+  "head:Walter R. Rosenow obituary, second clipping": "Walter Rosenow, in another paper’s words"
+ },
+ "_about_heads": "Display headlines (Halley 15 Dec 2026 11:56 am PT: no \"Newspaper item\"/\"Obituary of\", no repeated years, gripping like \"Ella's quiet wedding\"). Key = image file or \"head:<original headline>\". Facts come only from the item's own caption; quotes are the clipping's own words."
 }
