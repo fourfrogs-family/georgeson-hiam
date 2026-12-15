@@ -1417,6 +1417,9 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     function ffDeg(a) { let x = ((a * 180 / Math.PI) % 360 + 360) % 360; return x > 180 ? x - 360 : x; }
     function ffArcFlip(a) { const x = ffDeg(a); return !(x > -100 && x <= 80); }     // text along the ring: run it the other way
     function ffRadialIn(a) { const x = ffDeg(a); return !(x > -10 && x <= 170); }    // text across the ring: run it inwards
+    // FLAT-15DEC (Halley, 15 Dec 2026): a name whose line would stand within 30 degrees of upright lies flat instead
+    // (out from the centre, so it reads left to right) whenever the whole name fits that way.
+    function ffNearUpright(a) { const x = Math.abs(ffDeg(a)); return x > 60 && x < 120; }
     function ffDeepName(labelG, d, p, rMid, textColor, hasDot) {
       const choices = ffNameChoices(p), px = ffDeepPx();
       if (!choices.length) return;
@@ -1435,7 +1438,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       let pick = null, useAlong = false;
       for (const c of choices) {
         const w = width(c), fa = w <= along, fr = w <= radial;
-        if (fa || fr) { pick = c; useAlong = fa && fr ? wide : fa; break; }
+        if (fa || fr) { pick = c; useAlong = fa && fr ? (ffNearUpright(d.midAngle) ? false : ffNearUpright(d.midAngle - Math.PI / 2) ? true : wide) : fa; break; }   // FLAT-15DEC: the flat way wins
       }
       probe.remove();
       if (!pick) { g.remove(); return; }
@@ -1710,6 +1713,21 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
                 .attr('startOffset', '50%')
                 .attr('text-anchor', 'middle')
                 .text(p.lifespan);
+          }
+          // FLAT-15DEC: on the inner rings too, a nearly upright name lies flat when the whole name (and its years) fit
+          const ffName = nameText.select('textPath').text();   // the name as it fits now (never cut)
+          if (ffNearUpright(d.midAngle) && ffName) {
+            const ffDepth = d.outerR - d.innerR, ffWide = (d.endAngle - d.startAngle) * rMid;
+            const ffRot = (d.midAngle * 180 / Math.PI) - 90 + (ffRadialIn(d.midAngle) ? 180 : 0);
+            const gF = labelG.append('g').attr('class', 'wedge-label').attr('data-ahn', d.ahn)
+              .attr('transform', `translate(${rMid * Math.sin(d.midAngle)}, ${-rMid * Math.cos(d.midAngle)}) rotate(${ffRot})`);
+            const tF = gF.append('text').attr('text-anchor', 'middle').attr('dominant-baseline', 'central').attr('fill', textColor)
+              .attr('font-size', `${fontPx}px`).attr('font-weight', '500').attr('font-family', 'Inter, sans-serif');
+            tF.append('tspan').attr('x', 0).attr('dy', twoLines ? '-0.5em' : 0).text(ffName);
+            if (twoLines) tF.append('tspan').attr('x', 0).attr('dy', '1.35em').attr('font-size', '8px').attr('opacity', 0.85).text(String(p.lifespan).replace(/ – /g, '–'));
+            let ffFits = false;
+            try { const bb = tF.node().getBBox(); ffFits = bb.width <= ffDepth - 5 && bb.height <= ffWide * 0.9; } catch (e) { ffFits = false; }
+            if (ffFits) gText.remove(); else gF.remove();
           }
         } else {
           // Radial orientation for outer rings (Gen 4–7)
