@@ -246,9 +246,9 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
 </style>
 <script>try{if(localStorage.getItem("ff-bigger-text")==="1")document.documentElement.classList.add("ff-big")}catch(e){}</script>
 <style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
-<link rel="stylesheet" href="brand.css?v=1ea0ee4b" />
-<script src="brand.js?v=8648f729" defer></script>
-<script src="/assets/engine/v1.7.4/ff-footer.js" data-variant="archive" defer></script>
+<link rel="stylesheet" href="brand.css?v=d606e54b" />
+<script src="brand.js?v=a4218ee9" defer></script>
+<script src="/assets/engine/v1.8.0/ff-footer.js" data-variant="archive" defer></script>
 <style id="pills-1024-css">
   /* 900-1199 px: pills on the second row, level with the Calendar's (owner, 3 Dec 2026) */
   @media (min-width:900px) and (max-width:1151px) {
@@ -332,8 +332,8 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     #chart-container { padding-bottom: 112px; }
   }
 </style>
-<script src="family-lines-data.js?v=1f3013b6"></script><script>(function(){var D=window.FF_LINES_DATA;if(D&&D.branches)D.branches=D.branches.filter(function(b){return b.key==="hiam"||b.key==="berg";}).sort(function(x,y){return (x.key==="hiam"?0:1)-(y.key==="hiam"?0:1);});})();</script><script src="/assets/engine/v1.7.4/family-lines.js"></script>
-<script src="/assets/engine/v1.7.4/place-names.js"></script>
+<script src="family-lines-data.js?v=1f3013b6"></script><script>(function(){var D=window.FF_LINES_DATA;if(D&&D.branches)D.branches=D.branches.filter(function(b){return b.key==="hiam"||b.key==="berg";}).sort(function(x,y){return (x.key==="hiam"?0:1)-(y.key==="hiam"?0:1);});})();</script><script src="/assets/engine/v1.8.0/family-lines.js"></script>
+<script src="/assets/engine/v1.8.0/place-names.js"></script>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden bg-parchment text-ink">
 
@@ -1385,6 +1385,9 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     function ffDeg(a) { let x = ((a * 180 / Math.PI) % 360 + 360) % 360; return x > 180 ? x - 360 : x; }
     function ffArcFlip(a) { const x = ffDeg(a); return !(x > -100 && x <= 80); }     // text along the ring: run it the other way
     function ffRadialIn(a) { const x = ffDeg(a); return !(x > -10 && x <= 170); }    // text across the ring: run it inwards
+    // FLAT-15DEC (Halley, 15 Dec 2026): a name whose line would stand within 30 degrees of upright lies flat instead
+    // (out from the centre, so it reads left to right) whenever the whole name fits that way.
+    function ffNearUpright(a) { const x = Math.abs(ffDeg(a)); return x > 60 && x < 120; }
     function ffDeepName(labelG, d, p, rMid, textColor, hasDot) {
       const choices = ffNameChoices(p), px = ffDeepPx();
       if (!choices.length) return;
@@ -1403,7 +1406,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       let pick = null, useAlong = false;
       for (const c of choices) {
         const w = width(c), fa = w <= along, fr = w <= radial;
-        if (fa || fr) { pick = c; useAlong = fa && fr ? wide : fa; break; }
+        if (fa || fr) { pick = c; useAlong = fa && fr ? (ffNearUpright(d.midAngle) ? false : ffNearUpright(d.midAngle - Math.PI / 2) ? true : wide) : fa; break; }   // FLAT-15DEC: the flat way wins
       }
       probe.remove();
       if (!pick) { g.remove(); return; }
@@ -1678,6 +1681,21 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
                 .attr('startOffset', '50%')
                 .attr('text-anchor', 'middle')
                 .text(p.lifespan);
+          }
+          // FLAT-15DEC: on the inner rings too, a nearly upright name lies flat when the whole name (and its years) fit
+          const ffName = nameText.select('textPath').text();   // the name as it fits now (never cut)
+          if (ffNearUpright(d.midAngle) && ffName) {
+            const ffDepth = d.outerR - d.innerR, ffWide = (d.endAngle - d.startAngle) * rMid;
+            const ffRot = (d.midAngle * 180 / Math.PI) - 90 + (ffRadialIn(d.midAngle) ? 180 : 0);
+            const gF = labelG.append('g').attr('class', 'wedge-label').attr('data-ahn', d.ahn)
+              .attr('transform', `translate(${rMid * Math.sin(d.midAngle)}, ${-rMid * Math.cos(d.midAngle)}) rotate(${ffRot})`);
+            const tF = gF.append('text').attr('text-anchor', 'middle').attr('dominant-baseline', 'central').attr('fill', textColor)
+              .attr('font-size', `${fontPx}px`).attr('font-weight', '500').attr('font-family', 'Inter, sans-serif');
+            tF.append('tspan').attr('x', 0).attr('dy', twoLines ? '-0.5em' : 0).text(ffName);
+            if (twoLines) tF.append('tspan').attr('x', 0).attr('dy', '1.35em').attr('font-size', '8px').attr('opacity', 0.85).text(String(p.lifespan).replace(/ – /g, '–'));
+            let ffFits = false;
+            try { const bb = tF.node().getBBox(); ffFits = bb.width <= ffDepth - 5 && bb.height <= ffWide * 0.9; } catch (e) { ffFits = false; }
+            if (ffFits) gText.remove(); else gF.remove();
           }
         } else {
           // Radial orientation for outer rings (Gen 4–7)
@@ -3580,7 +3598,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
   if (document.readyState === 'complete') setTimeout(start, 300); else window.addEventListener('load', () => setTimeout(start, 300));
 })();
 </script>
-<script src="/assets/engine/v1.7.4/tree-list.js"></script>
+<script src="/assets/engine/v1.8.0/tree-list.js"></script>
 <script id="share-list-root">document.addEventListener("DOMContentLoaded",function(){var sec=document.getElementById("tree-list");if(!sec)return;var top=sec.querySelector(":scope > ul > li");var mid=top&&top.querySelector(":scope > ul > li");if(mid){top.replaceWith(mid);var n=mid.querySelector(".tl-n"),m=mid.querySelector(".tl-m");if(n)n.textContent="Their family";if(m)m.textContent="Tom and Margaret's children and grandchildren (living, kept private)";}var sub=sec.querySelector(".tl-sub");if(sub)sub.textContent=sub.textContent.replace("starting from the home generation","starting from Tom and Margaret's family");});</script>
 <script id="recent-findings-14dec">
 /* Recent findings (Halley, 14 Dec 2026): tools/recent_findings_14dec.py writes RECENT_FINDINGS from this
@@ -3649,6 +3667,6 @@ function ffRecentBand(p) { const n = ffRecentAge(p); return n === null || n > 30
   } } catch (e) {}
 })();
 </script>
-<script id="wheel-card-14dec" src="wheel-card.js?v=d13b87c3"></script>
+<script id="wheel-card-14dec" src="wheel-card.js?v=6721e2fa"></script>
 </body>
 </html>
