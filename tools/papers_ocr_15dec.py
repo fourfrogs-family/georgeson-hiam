@@ -25,6 +25,32 @@ def papers():
         return []   # the example archive's papers are typed articles, not scans
 
 
+def story_pictures():
+    """Pictures in the Bookshelf stories that carry writing (records, letters, clippings): Halley, 15 Dec 2026."""
+    p = os.path.join(ROOT, 'discoveries-data.js')
+    if not os.path.exists(p):
+        return []
+    s = open(p, encoding='utf-8').read()
+    i = s.find('DISCOVERY_STORIES')
+    if i < 0:
+        return []
+    try:
+        stories = json.JSONDecoder().raw_decode(s, s.index('[', i))[0]
+    except ValueError:
+        return []
+    out = []
+    for st in stories:
+        for pic in st.get('f') or []:
+            if not isinstance(pic, dict) or not pic.get('f') or re.search(r'photo|portrait|picture of the place', str(pic.get('k', '')), re.I):
+                continue
+            for d in ('', 'images'):
+                fp = os.path.join(ROOT, d, pic['f'])
+                if os.path.exists(fp):
+                    out.append({'img': os.path.relpath(fp, ROOT), 'who': pic.get('pp') or [], 'y': 0})
+                    break
+    return out
+
+
 def tokens(who):
     out = set()
     for w in who or []:
@@ -95,7 +121,7 @@ def main():
     d = json.load(open(TXT, encoding='utf-8'))
     held = d.get('incopyright', {})
     new = {}
-    for x in papers():
+    for x in papers() + story_pictures():
         img = os.path.basename(x.get('img') or '')
         if not img or img in held or (x.get('y') or 0) >= 1964:
             continue
@@ -104,7 +130,7 @@ def main():
             continue
         b = boxes(os.path.join(ROOT, x['img']), toks)
         if b:
-            new[img] = b
+            new[img] = new.get(img, []) + [q for q in b if q not in new.get(img, [])]
     if check:
         ok = new == d.get('boxes', {})
         print('papers_ocr_15dec: boxes up to date' if ok else 'papers_ocr_15dec: boxes out of date, run without --check')

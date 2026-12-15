@@ -117,7 +117,7 @@ CSS = r'''<style id="papers-daily-15dec">
 html.ff-big .pd-page { --c: 3; }
 @media (max-width: 900px) { html.ff-big .pd-page { --c: 1; } html.ff-big .pd-st.lead { grid-column: span 1; } }
 /* the shared viewer in paper mode: one size for every clipping */
-#viewer .v-art, #viewer .v-marks { display: none; }
+#viewer .v-art, #viewer .v-marks[hidden] { display: none; }
 #viewer.np .vbox { height: min(92vh, 860px); }
 #viewer.np .zoom-box { flex: 1 1 0; min-height: 0; }
 html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; the clipping stays at its own pixels (§7a F4) */
@@ -132,7 +132,7 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
 #viewer .v-art p { margin: 0 0 .7em; text-align: justify; hyphens: auto; }
 #viewer .v-art .ct { font: 500 12px/1.45 Inter, system-ui, sans-serif; color: #4a4250; text-align: left; }
 #viewer .v-art .why { font: 600 12px/1.45 Inter, system-ui, sans-serif; color: #7A5A12; text-align: left; }
-#viewer.np .v-marks:not([hidden]) { display: block; position: absolute; pointer-events: none; z-index: 2; }
+#viewer .v-marks:not([hidden]) { display: block; position: absolute; pointer-events: none; z-index: 2; }
 #viewer .v-marks i { position: absolute; background: rgba(250, 214, 46, .45); mix-blend-mode: multiply; border-radius: 2px; box-shadow: 0 0 0 2px rgba(250, 214, 46, .45); }
 #viewer mark, #viewer .v-art mark { background: #fbe36a; color: inherit; padding: 0 .08em; border-radius: 2px; }
 #v-hl-btn[aria-pressed="true"] { background: #2a1a2c; color: #fff; }
@@ -157,7 +157,7 @@ HTML = '''  <!-- PAPERS-DAILY-15DEC page -->
       <span id="pd-n" aria-live="polite"></span>
       <button type="button" class="pd-tb rd" id="pd-next" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
       <span class="pd-gap" aria-hidden="true"></span>
-      <span class="pd-secs" role="group" aria-label="Sections"><button type="button" class="pd-tb" data-sec="front" aria-pressed="false"><span class="pd-l">Front page</span><span class="pd-s" aria-hidden="true">Front</span></button><button type="button" class="pd-tb" data-sec="news" aria-pressed="false"><span class="pd-l">Family news</span><span class="pd-s" aria-hidden="true">News</span></button><button type="button" class="pd-tb" data-sec="wed" aria-pressed="false">Weddings</button><button type="button" class="pd-tb" data-sec="obit" aria-pressed="false"><span class="pd-l">Obituaries</span><span class="pd-s" aria-hidden="true">Obits</span></button></span>
+      <span class="pd-secs" role="group" aria-label="Sections"><button type="button" class="pd-tb" data-sec="front" aria-pressed="false"><span class="pd-l">Front page</span><span class="pd-s">Front</span></button><button type="button" class="pd-tb" data-sec="news" aria-pressed="false"><span class="pd-l">Family news</span><span class="pd-s">News</span></button><button type="button" class="pd-tb" data-sec="wed" aria-pressed="false">Weddings</button><button type="button" class="pd-tb" data-sec="obit" aria-pressed="false"><span class="pd-l">Obituaries</span><span class="pd-s">Obits</span></button></span>
       <select class="pd-sel" id="pd-yrs" aria-label="Years"><option value="">All years</option></select>
     </div>
     <article class="pd-page" id="pd-page" aria-labelledby="pd-name">
@@ -300,7 +300,7 @@ JS = r'''
   /* the viewer learns paper mode: a fixed size, a typed story where there is no scan, Highlight, panels that stay open */
   var V = document.getElementById('viewer'), VIMG = document.getElementById('v-img'), VART = document.getElementById('v-art'), VMK = document.getElementById('v-marks'), VHL = document.getElementById('v-hl-btn');
   function pdPlace() {
-    var d = viewer.list[viewer.pos], on = !!(d && d.np && pd.hl && d.bx && d.bx.length && !VIMG.hidden);
+    var d = viewer.list[viewer.pos], on = !!(d && (d.np || d.hlx) && pd.hl && d.bx && d.bx.length && !VIMG.hidden);
     VMK.hidden = !on; if (!on) return;
     VMK.style.left = VIMG.offsetLeft + 'px'; VMK.style.top = VIMG.offsetTop + 'px'; VMK.style.width = VIMG.offsetWidth + 'px'; VMK.style.height = VIMG.offsetHeight + 'px';
     if (VMK.getAttribute('data-for') !== d.f) { VMK.setAttribute('data-for', d.f); VMK.innerHTML = d.bx.map(function (b) { return '<i style="left:' + (b[0] * 100) + '%;top:' + (b[1] * 100) + '%;width:' + (b[2] * 100) + '%;height:' + (b[3] * 100) + '%"></i>'; }).join(''); }
@@ -309,11 +309,20 @@ JS = r'''
   var pdShowBase = showInViewer;
   showInViewer = function () {
     pdShowBase();
-    var d = viewer.list[viewer.pos], np = !!(d && d.np);
+    var d = viewer.list[viewer.pos], np = !!(d && d.np), cap = document.getElementById('v-caption');
     V.classList.toggle('np', np);
+    if (np) { cap.setAttribute('tabindex', '0'); cap.setAttribute('role', 'region'); cap.setAttribute('aria-label', 'Caption'); }   // 06 F-pd-b: a scroll area the keyboard can reach
+    else { cap.removeAttribute('tabindex'); cap.removeAttribute('role'); cap.removeAttribute('aria-label'); }
     VHL.hidden = !np; VIMG.hidden = np && !!d.art; VART.hidden = !(np && d.art); VART.classList.remove('big');
     VMK.removeAttribute('data-for');
-    if (!np) { VMK.hidden = true; ['read', 'src', 'ppl', 'zoom'].forEach(function (j) { document.getElementById('v-' + j + '-btn').disabled = false; }); return; }
+    if (!np) {
+      ['read', 'src', 'ppl', 'zoom'].forEach(function (j) { document.getElementById('v-' + j + '-btn').disabled = false; });
+      /* Halley 15 Dec: a picture with writing on it, opened from a story (or the album or records), can be highlighted too */
+      if (d && d.f && d.bx === undefined) { d.bx = PD_TX.boxes[pdBase(d.f)] || []; d.names = pdNames({ who: d.pp || [] }); d.hlx = !!(d.bx.length || d.tx); }
+      VHL.hidden = !(d && d.hlx); VHL.disabled = false; VHL.setAttribute('aria-pressed', String(!!(d && d.hlx && pd.hl)));
+      VMK.hidden = true; if (d && d.hlx) { pdPlace(); if (!VIMG.complete) VIMG.addEventListener('load', pdPlace, { once: true }); }
+      return;
+    }
     if (d.art) pdArt(d);
     /* the "fixed" rule: in paper mode every button keeps its place; one that has nothing to show is dimmed, not removed */
     ['read', 'src', 'ppl'].forEach(function (j) { var b = document.getElementById('v-' + j + '-btn'); b.hidden = false; b.disabled = j === 'read' ? !d.tx : j === 'src' ? !d.sx : !d.pp.length; });
@@ -325,8 +334,8 @@ JS = r'''
   var pdPanelBase = showPanel;
   showPanel = function (k) {
     pdPanelBase(k);
-    var d = viewer.list[viewer.pos]; if (!d || !d.np) return;
-    pd.keep = viewer.open;
+    var d = viewer.list[viewer.pos]; if (!d || !(d.np || d.hlx)) return;
+    if (d.np) pd.keep = viewer.open;
     if (viewer.open === 'read' && pd.hl) pdMark(document.getElementById('v-tx'), d.names);
   };
   var pdZoomBase = setZoom;
@@ -343,7 +352,7 @@ JS = r'''
   };
   VHL.addEventListener('click', function () {
     pd.hl = !pd.hl; VHL.setAttribute('aria-pressed', String(pd.hl));
-    var d = viewer.list[viewer.pos]; if (!d || !d.np) return;
+    var d = viewer.list[viewer.pos]; if (!d || !(d.np || d.hlx)) return;
     VMK.removeAttribute('data-for'); pdPlace();
     if (d.art) pdArt(d);
     if (viewer.open === 'read') { var o = viewer.open; viewer.open = null; showPanel(o); }
