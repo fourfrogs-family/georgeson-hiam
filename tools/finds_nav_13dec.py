@@ -222,22 +222,30 @@ if not IS_EXAMPLE:
     people = json.loads(re.search(r'DISCOVERY_PEOPLE=(\[.*?\]);?\n', dp, re.S).group(1)) if 'DISCOVERY_PEOPLE=' in dp else []
     br = {p['id']: p.get('br') for p in people}
     items = []
+    own = {}   # a picture on a person's own list belongs to that person (papers_daily 15 Dec: cite + tagged person)
+    for a in ANC.values():
+        if not a.get('private'):
+            for im in (a.get('images') or []):
+                own[id(im)] = [a.get('name') or a.get('n') or '', a.get('pid') or '']
     for s in list(SRCS.values()) + [im for a in ANC.values() if not a.get('private') for im in (a.get('images') or [])]:
         kind = s.get('type') or s.get('k')
         f = s.get('f') or (s.get('url') if str(s.get('url', '')).startswith('img-') else '')
-        if kind not in ('Obituary', 'Newspaper') or not f or s.get('h'):
+        held = bool(s.get('held'))   # tools/held_scans_15dec.py: an in-copyright clipping kept as its story in brief, no scan
+        if kind not in ('Obituary', 'Newspaper') or (not f and not held) or s.get('h'):
             continue
+        if held and not f:
+            f = 'held:' + (s.get('title') or s.get('hh') or '')
         pp = s.get('pp') or []
         if any(p[1] in private for p in pp if len(p) > 1):
             continue   # fail closed: anything about a private person stays off
-        if not os.path.exists(os.path.join(ROOT, img_dir.lstrip('./'), f)):
+        if not held and not os.path.exists(os.path.join(ROOT, img_dir.lstrip('./'), f)):
             continue   # not on the site
         y = str(s.get('year') or '')   # never gy: that is the person's year on the Wheel, not the paper's
         if not y.isdigit():
             mm = re.search(r'\b(1[6-9]\d\d|20\d\d)\b', ' '.join(str(s.get(k) or '') for k in ('hk', 'kd', 'title')))
             y = mm.group(1) if mm else ''
         if not y.isdigit():   # the Map of moves' picture list carries the paper's year
-            mm = re.search(r'"f": "' + re.escape(f) + r'", "t": "[^"]*", "y": (\d{4})', SM)
+            mm = None if held else re.search(r'"f": "' + re.escape(f) + r'", "t": "[^"]*", "y": (\d{4})', SM)
             y = mm.group(1) if mm else ''
         y = int(y) if y.isdigit() else None
         bs = []
@@ -245,9 +253,17 @@ if not IS_EXAMPLE:
             b = br.get(p[1]) if len(p) > 1 else None
             if b and b not in bs:
                 bs.append(b)
-        cite = s.get('sx') or ''
-        items.append({'f': f, 'y': y, 'bs': bs, 'img': img_dir + f, 'head': s.get('title') or s.get('hh') or 'Newspaper clipping',
-                      'cap': s.get('caption') or '', 'cite': cite, 'who': [[p[0], p[1] if len(p) > 1 else ''] for p in pp]})
+        if not pp and id(s) in own and own[id(s)][1]:
+            pp = [own[id(s)]]
+            b = br.get(own[id(s)][1])
+            if b:
+                bs.append(b)
+        cite = s.get('sx') or ('Source: ' + s['citation'] if s.get('citation') else '')
+        it = {'f': f, 'y': y, 'bs': bs, 'img': '' if held else img_dir + f, 'head': s.get('title') or s.get('hh') or 'Newspaper clipping',
+                      'cap': s.get('caption') or '', 'cite': cite, 'who': [[p[0], p[1] if len(p) > 1 else ''] for p in pp]}
+        if held:
+            it['held'] = True
+        items.append(it)
     xp = os.path.join(ROOT, 'tools', 'papers_extra.json')
     if os.path.exists(xp):   # sheet rows marked Public that the Wheel doesn't carry yet
         for e in json.load(open(xp, encoding='utf-8'))['items']:
