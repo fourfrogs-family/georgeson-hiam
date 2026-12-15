@@ -158,10 +158,18 @@
     '@media (prefers-reduced-motion:reduce){#dossier-panel.wc-on{transition:none!important}}',
     // ---------- §7 controls: one "Explore patterns" control, grouped apart from the everyday Wheel controls ----------
     '#lens-btn::before{content:"Explore patterns"!important}',
-    '#wh-bar #lens-prev,#wh-bar #lens-next{display:none!important}',
     // Fixed places (Halley 14 Dec 11:17 pm PT): Explore patterns first, then Depth; the "N older · Show" button, which only
     // sometimes appears, comes after Depth, so neither of the two ever moves.
     '#wh-bar div.lens-pick{order:-1;margin-right:4px;padding-right:12px;border-right:1px solid #e4dccf}',
+    // Arrows back on Explore patterns (Halley 15 Dec): the same < value > look as Depth. Up to 1199px the name box gives up
+    // the arrows' width, so the control is as wide as before and Depth stays put; from 1200px there is room for a wider name.
+    // The small "Explore patterns" caption sits above the pattern's name, so the name gets the whole box and is cut only
+    // when it is very long (then the full name is in the tooltip and the menu).
+    'html body:not(#ff-x):not(#ff-y) #wh-bar .lens-pick>#lens-btn{flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:3px!important}',
+    'html body:not(#ff-x):not(#ff-y) #wh-bar #lens-btn::before{line-height:1!important;display:block!important;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;text-align:left!important}',
+    'html body:not(#ff-x):not(#ff-y) #wh-bar #lens-btn>span{display:block!important;flex:none!important;width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;line-height:1.2!important;-webkit-line-clamp:none!important}',
+    '@media (min-width:701px){html body:not(#ff-x):not(#ff-y) #wh-bar .lens-pick>#lens-btn{width:218px!important}}',
+    '@media (min-width:1200px){html body:not(#ff-x):not(#ff-y) #wh-bar .lens-pick>#lens-btn{width:262px!important}}',
     '@media (max-width:700px){#wh-bar div.lens-pick{margin-right:0;padding-right:0;border-right:0}}'
   ].join('\n');
   document.head.appendChild(css);
@@ -173,7 +181,15 @@
     var lp = document.querySelector('#wh-bar div.lens-pick');
     if (lp && !lp.getAttribute('role')) { lp.setAttribute('role', 'group'); lp.setAttribute('aria-label', 'Explore patterns'); }
     var lb = document.getElementById('lens-btn');
-    if (lb && !lb.dataset.wc) { lb.dataset.wc = '1'; lb.setAttribute('aria-label', 'Explore patterns: ' + (lb.textContent || '').trim()); }
+    // name + tooltip follow the pattern shown (the label used to be set once and went stale when the pattern changed)
+    if (lb && !lb.dataset.wc) {
+      lb.dataset.wc = '1';
+      var name = function () { var t = (lb.textContent || '').trim(); lb.setAttribute('aria-label', 'Explore patterns: ' + t); lb.title = 'Explore patterns: ' + t; };
+      name(); new MutationObserver(name).observe(lb, { childList: true, characterData: true, subtree: true });
+    }
+    [['lens-prev', 'Previous pattern'], ['lens-next', 'Next pattern']].forEach(function (a) {
+      var b = document.getElementById(a[0]); if (b) { b.setAttribute('aria-label', a[1]); b.title = a[1]; }
+    });
     var srch = document.getElementById('search-input');
     if (srch && !srch.getAttribute('aria-label')) srch.setAttribute('aria-label', 'Find someone on the Wheel');
     var ts = document.getElementById('tree-stats');
