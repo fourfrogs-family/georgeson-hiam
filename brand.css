@@ -639,3 +639,23 @@ html.ff-big #viewer .vbox { max-height: calc(92vh / 1.25); overflow: auto; }
 html.ff-big #viewer .tx-panel { max-height: calc(34vh / 1.25); }
 @media (max-width: 640px) { html.ff-big #viewer .vbox { height: calc(100dvh / 1.25); max-height: calc(100dvh / 1.25); } }
 /* /VIEWER-BIG-14DEC */
+
+/* ADD-15DEC: Add something, before My account (tools/add_something_15dec.py, same in all three archives) */
+html body a.ff-add { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 44px; min-width: 44px; flex: none;
+  padding: 0 14px; border-radius: 999px; border: 2px solid #b8c636; background: #cad942; color: #2a1a2c; text-decoration: none;
+  font: 600 15px/1 Inter, system-ui, sans-serif; box-sizing: border-box; white-space: nowrap; }
+html body a.ff-add svg { width: 18px; height: 18px; flex: none; }
+html body a.ff-add:hover { background: #d7e45a; }
+html body a.ff-add:focus-visible { outline: 3px solid #351F38; outline-offset: 2px; }
+@media (min-width: 900px) { html body :is(header, .sitebar) a.ff-add { order: 4; } html body nav.site-nav > a.ff-add { order: 98; margin: 0 4px; padding: 0 10px; gap: 4px; }
+  /* where the bar has no room left (about 900-960 px), it wraps inside itself rather than pushing the page sideways */
+  html body nav.site-nav:has(> a.ff-add) { flex-wrap: wrap; justify-content: flex-end; row-gap: 4px; min-width: 0; flex-shrink: 1 !important; } }
+@media (max-width: 899px) { html body :is(header, .sitebar) a.ff-add { order: -4 !important; } }
+/* 375 px and wider: "+ Add" (the full words stay for screen readers): on a phone it fits the Home / Bigger text / Account
+   row without moving Account; on a computer the menu bar keeps its one row (C5 FIX 1, 15 Dec) */
+@media (min-width: 375px) { html body a.ff-add { padding: 0 12px; } html body a.ff-add span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  html body a.ff-add::after { content: "Add"; } }
+/* the narrowest phones (under 375 px): Home, Bigger text and Account fill the row, so Add something takes the whole row
+   under them, above the menu, on every page */
+@media (max-width: 374px) { html body :is(header, .sitebar) a.ff-add { order: -3 !important; flex: 1 1 100%; } }
+/* /ADD-15DEC */
