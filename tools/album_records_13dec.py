@@ -502,7 +502,7 @@ JS = r"""
   document.getElementById('rc-dec').addEventListener('change', function () { arx.dec = this.value; history.replaceState(null, '', url()); renderRecords(); this.focus(); });
 
   /* Person: a typed search (combobox + listbox), Halley 15 Dec 2026. People with no record here are greyed, with "+". */
-  function frNormA(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/["“”'‘’().]/g, ''); }
+  function frNormA(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/["“”'‘’().]/g, '').replace(/[øœ]/g, function (c) { return c === 'ø' ? 'o' : 'oe'; }).replace(/æ/g, 'ae').replace(/ß/g, 'ss').replace(/[đð]/g, 'd').replace(/þ/g, 'th').replace(/ł/g, 'l').replace(/aa/g, 'a'); }   // letters NFD leaves alone, so "torbjorn" finds Torbjørn (C7 F-rp-a)
   function arAddHref(id) { return 'share.html?person=' + encodeURIComponent(id) + '&kind=photo'; }
   var arPick = { input: document.getElementById('rc-person'), list: document.getElementById('rc-plist'), clear: document.getElementById('rc-pclear'), people: [], shown: [], at: -1 };
   function arPickMatch(q) {
