@@ -168,7 +168,7 @@
     'html body:not(#ff-x):not(#ff-y) #wh-bar .lens-pick>#lens-btn{flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:3px!important}',
     'html body:not(#ff-x):not(#ff-y) #wh-bar #lens-btn::before{line-height:1!important;display:block!important;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;text-align:left!important}',
     'html body:not(#ff-x):not(#ff-y) #wh-bar #lens-btn>span{display:block!important;flex:none!important;width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;line-height:1.2!important;-webkit-line-clamp:none!important}',
-    '@media (min-width:701px){html body:not(#ff-x):not(#ff-y) #wh-bar .lens-pick>#lens-btn{width:218px!important}}',
+    '@media (min-width:641px){html body:not(#ff-x):not(#ff-y) #wh-bar .lens-pick>#lens-btn{width:218px!important}}',
     '@media (min-width:1200px){html body:not(#ff-x):not(#ff-y) #wh-bar .lens-pick>#lens-btn{width:262px!important}}',
     '@media (max-width:700px){#wh-bar div.lens-pick{margin-right:0;padding-right:0;border-right:0}}'
   ].join('\n');
