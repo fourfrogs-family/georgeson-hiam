@@ -65,6 +65,7 @@
       : window.FFLines && FFLines.active().length ? 'No open questions about the family lines picked.' : none.dataset.t;
     /* An empty branch or line choice (often one saved from an earlier visit) offers the way back to everything. */
     if (!shown && !finding && (sel.size || (window.FFLines && FFLines.active().length))) { var ba = document.createElement('button'); ba.type = 'button'; ba.className = 'btn my-none-all'; ba.textContent = 'Show all branches'; none.appendChild(document.createTextNode(' ')); none.appendChild(ba); }
+    document.body.classList.toggle('my-finding', finding);
     var qn = $('#my-q-n'); if (qn) qn.textContent = finding ? (shown === 1 ? '1 question found.' : shown + ' questions found.') : '';
   }
   document.addEventListener('click', function (e) {
@@ -216,6 +217,8 @@
   function openQuestion(id, focus) {
     var d = document.getElementById(id); if (!d || !d.classList.contains('my')) return false;
     var li = d.parentElement; if (li.hidden) { sel = new Set(); allLines(); pills(); filter(); }
+    // One at a time: a link to a question shows that question, with its details tucked away until asked for.
+    if (deckOn) { deck = deckIds(); var di = deck.indexOf(li); if (di >= 0) { dpos = di; more = false; deckShow(!!focus); var st0 = function () { bringIntoView(stage, true); }; requestAnimationFrame(st0); return true; } }
     quiet = true; d.open = true; quiet = false;
     $$('details.my[open]').forEach(function (o) { if (o !== d) o.open = false; });
     saveState(id);
@@ -293,7 +296,9 @@
   vEl.addEventListener('click', function (e) { if (e.target === vEl) closeViewer(); });
   // Council TR-02: report the exact record or photo being looked at. The form opens on its question with the item named.
   $('#v-wrong-btn').addEventListener('click', function () {
-    var item = V.list[V.pos], d = V.back && V.back.closest('details.my'); closeViewer(); if (!d) return;
+    var item = V.list[V.pos], d = V.back && V.back.closest('details.my');
+    if (!d && V.back && V.back.closest('#my-stage')) { d = curD(); more = true; closeViewer(); deckShow(false); } else closeViewer();
+    if (!d) return;
     var b = $('.act[data-act="wrong"]', d); if (b.getAttribute('aria-expanded') === 'true') closeSlot(d);
     openSlot(d, b, item);
   });
@@ -682,101 +687,196 @@
     if (links) { var a = document.createElement('a'); a.href = 'wheel.html?person=' + from.toUpperCase(); a.textContent = 'Back to the Family Wheel'; links.insertBefore(a, links.firstChild); }
   }
 
-  /* ---- One at a time (14 Dec, Halley: "swipe, like Tinder"). One question card at a time: swipe left or press Skip
-     to go on, swipe right or press "I can help" to open it with the answer form. Every swipe has a button that does the
-     same (no-drag rule), the arrow keys work on the card, and "List" shows them all. Less motion: no fling, no tilt. ---- */
-  var deckOn = false, deck = [], dpos = 0, dkActs = $('#dk-acts'), dkCount = $('#dk-count'), dkEnd = $('#dk-end'), listEl = $('#my-list');
-  function deckIds() { return $$('#my-list > li').filter(function (li) { return !li.hidden; }); }
+  /* ---- One at a time (14 Dec; slimmed 15 Dec, Halley: "family content first, reveal the rest when it's wanted").
+     Each question is a big picture (or the records side by side), one question, one answer box, Submit, and
+     Previous / Skip. Everything else (records, notes, the full sharing form, who to ask) sits behind
+     "More about this question". Swipe left for the next question, right for the one before; the arrow keys and the
+     buttons do the same. A swipe only moves between questions: it never sends an answer, and a half-typed answer
+     is kept on this device (30 days at most) until it is sent or cleared. The page remembers the last question
+     looked at, so a visitor who comes back carries on there. No scores, no counts on screen. ---- */
+  var deckOn = false, deck = [], dpos = 0, more = false, listEl = $('#my-list'), dkEnd = $('#dk-end');
+  $$('#dk-acts, #dk-count').forEach(function (x) { x.hidden = true; });
+  var stage = document.createElement('div'); stage.id = 'my-stage'; stage.className = 'stg'; stage.hidden = true;
+  listEl.parentNode.insertBefore(stage, listEl);
+  var stLive = document.createElement('p'); stLive.className = 'my-sr'; stLive.setAttribute('aria-live', 'polite'); listEl.parentNode.insertBefore(stLive, stage);
+  var PATH = location.pathname, K_AT = 'ff-myst-at:' + PATH, K_ANS = 'ff-myst-ans:' + PATH + ':', K_DONE = 'ff-myst-sent:' + PATH, KEEP = 30 * 864e5;
+  function ls() { try { var s = window.localStorage; s.getItem('x'); return s; } catch (e) { return null; } }
+  function getAns(id) {
+    var s = ls(); if (!s) return '';
+    try { var v = JSON.parse(s.getItem(K_ANS + id) || 'null'); if (!v) return ''; if (Date.now() - v.at > KEEP) { s.removeItem(K_ANS + id); return ''; } return String(v.t || ''); } catch (e) { return ''; }
+  }
+  function putAns(id, t) { var s = ls(); if (!s) return; try { if (String(t).trim()) s.setItem(K_ANS + id, JSON.stringify({ t: String(t).slice(0, 4000), at: Date.now() })); else s.removeItem(K_ANS + id); } catch (e) {} }
+  function sentIds() { try { return JSON.parse(sessionStorage.getItem(K_DONE) || '{}') || {}; } catch (e) { return {}; } }
+  function markSent(id) { var m = sentIds(); m[id] = 1; try { sessionStorage.setItem(K_DONE, JSON.stringify(m)); } catch (e) {} }
+  // A share link (?share=hiam,berg) hides the other branches with a style rule, not the hidden attribute: they are
+  // never put on the card either.
+  function shareOff(li) { var S = window.FFShare, k = li.getAttribute('data-b'); return !!(S && S.on && k && S.known.indexOf(k) >= 0 && S.keys.indexOf(k) < 0); }
+  function deckIds() { return $$('#my-list > li').filter(function (li) { return !li.hidden && !shareOff(li); }); }
+  function curD() { var li = deck[dpos]; return li ? $('details', li) : null; }
+  function recText(li) {
+    var tx = $('.rec-tx', li); if (!tx) return null; var c = tx.cloneNode(true), b = $('b', c), t = b ? b.textContent : '';
+    $$('b, .rec-none, .rec-see', c).forEach(function (x) { x.remove(); });
+    return { b: t, t: c.textContent.replace(/\s+/g, ' ').trim() };
+  }
+  function figHtml(d, data) {
+    var ev = data.ev || [], imgs = [];
+    ev.forEach(function (e, i) { if (e && e.f) imgs.push(i); });
+    var photo = !!(data.form && data.form.photo);
+    function ph(i, extra) { var e = ev[i]; return '<button type="button" class="stg-ph" data-stg-ev="' + i + '"><img src="' + esc(e.f) + '" alt="' + esc(e.t) + '" /><span class="my-sr">Make it bigger</span>' + (extra || '') + '</button>'; }
+    // One big picture. Records with several pages or copies say how many more there are; the viewer shows them all.
+    if (imgs.length) return '<div class="stg-fig one">' + ph(imgs[0], !photo && imgs.length > 1 ? '<span class="stg-n">' + imgs.length + ' records</span>' : '') + '</div>';
+    // No pictures yet: what the records say, side by side, so the disagreement is plain at a glance.
+    var recs = $$('.src > li', d).map(recText).filter(function (r) { return r && (r.b || r.t); }).slice(0, 3);
+    if (!recs.length) return '';
+    return '<ul class="stg-recs">' + recs.map(function (r) { return '<li><b>' + esc(r.b) + '</b>' + esc(r.t) + '</li>'; }).join('') + '</ul>';
+  }
+  function backHtml(d) {
+    var a = $$('.links a', d).filter(function (x) { return /^Back to /.test(x.textContent); })[0];
+    return a ? '<p class="stg-back"><a href="' + esc(a.getAttribute('href')) + '"><span aria-hidden="true">&lsaquo;</span> ' + esc(a.textContent) + '</a></p>' : '';
+  }
   function deckShow(focus) {
     if (!deckOn) return;
     deck = deckIds();
+    if (dpos > deck.length) dpos = deck.length;
     var end = dpos >= deck.length;
-    $$('#my-list > li').forEach(function (li) { li.classList.toggle('dk-off', end || deck[dpos] !== li); li.classList.remove('dk-on'); li.style.transform = ''; li.removeAttribute('data-dk-lean'); });
-    dkEnd.hidden = !end || !deck.length; dkCount.hidden = end || !deck.length; dkActs.hidden = end || !deck.length;
-    if (end) { if (focus && deck.length) dkEnd.focus(); return; }
-    var li = deck[dpos]; li.classList.add('dk-on');
-    dkActs.classList.toggle('dk-stick', !!$('details.my[open]', li));
-    $('.dk-n', dkCount).textContent = 'Question ' + (dpos + 1) + ' of ' + deck.length;
-    $('.dk-prev', dkActs).disabled = dpos === 0;
-    if (focus) { var sm = $('summary', li); if (sm) sm.focus({ preventScroll: true }); }
+    $$('#my-list > li').forEach(function (li) { li.classList.toggle('dk-off', end || deck[dpos] !== li); li.classList.toggle('dk-on', !end && deck[dpos] === li); });
+    dkEnd.hidden = !end || !deck.length;
+    stage.hidden = end || !deck.length;
+    if (end) { more = false; document.body.classList.remove('stg-more'); stage.innerHTML = ''; if (focus && deck.length) dkEnd.focus(); return; }
+    var d = curD(), data = qdata(d), id = d.id;
+    if (more !== d.open) { quiet = true; d.open = more; quiet = false; }
+    document.body.classList.toggle('stg-more', more);
+    var s = ls(); if (s) try { s.setItem(K_AT, id); } catch (e) {}
+    var sent = sentIds()[id];
+    stage.style.setProperty('--c', d.style.getPropertyValue('--c'));
+    stage.innerHTML = backHtml(d) + '<div class="stg-card" role="group" aria-roledescription="question" aria-labelledby="stg-q">' + figHtml(d, data) +
+      '<h2 class="stg-q" id="stg-q" tabindex="-1">' + esc($('.q', d).textContent) + '</h2>' +
+      '<div class="stg-slot"><form class="stg-ans" data-kind="share" novalidate>' +
+        '<label class="my-sr" for="stg-a">Your answer</label><textarea id="stg-a" name="note" rows="2" maxlength="4000" placeholder="Your answer"></textarea>' +
+        '<input type="hidden" name="name" value="" /><input type="hidden" name="contact" value="" />' +
+        '<input type="text" name="website" tabindex="-1" autocomplete="off" class="my-sr" aria-hidden="true" />' +
+        '<p class="mf-err" role="alert" hidden></p>' +
+        '<div class="stg-row"><button type="submit" class="btn main mf-go">Submit</button>' +
+        '<span class="stg-nav" role="group" aria-label="Move between questions">' +
+          '<button type="button" class="btn stg-b" data-stg="prev"' + (dpos ? '' : ' disabled') + '><span aria-hidden="true">&lsaquo;</span><span class="stg-w"> Previous</span><span class="my-sr"> question</span></button>' +
+          '<button type="button" class="btn stg-b" data-stg="next">' + (sent ? 'Next' : 'Skip') + '<span class="my-sr"> to the next question</span> <span aria-hidden="true">&rsaquo;</span></button>' +
+        '</span></div></form></div>' +
+      '<button type="button" class="stg-more-b" aria-expanded="' + more + '" aria-controls="' + esc(id) + '">' + (more ? 'Hide the details' : 'More about this question') + ' <span aria-hidden="true">' + (more ? '&#9652;' : '&#9662;') + '</span></button>' +
+      '</div>';
+    $$('.stg-ph img', stage).forEach(function (im) { function wide() { if (im.naturalWidth > im.naturalHeight * 2.2) im.parentNode.classList.add('wide'); } if (im.complete) wide(); else im.addEventListener('load', wide); });
+    var ta = $('#stg-a', stage); ta.value = getAns(id);
+    ta.addEventListener('input', function () { putAns(id, ta.value); });
+    var f = $('.stg-ans', stage); probe();   // learn early whether answers can go straight to the keepers
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var err = $('.mf-err', f); err.hidden = true;
+      if (!ta.value.trim()) { err.textContent = 'Type your answer first.'; err.hidden = false; ta.focus(); return; }
+      putAns(id, ta.value); probe();
+      var slot = f.parentNode, mo = new MutationObserver(function () {
+        if (!$('.mf-done', slot)) return; mo.disconnect(); putAns(id, ''); markSent(id);
+        var nb = $('[data-stg="next"]', stage); if (nb) nb.firstChild.nodeValue = 'Next';
+        var dn = $('.mf-done', slot); var row = document.createElement('p'); row.className = 'stg-row';
+        row.innerHTML = '<button type="button" class="btn main" data-stg="next">Next question <span aria-hidden="true">&rsaquo;</span></button>';
+        var x = $('.mf-cancel', dn); if (x) x.parentNode.replaceWith(row); else dn.appendChild(row);
+      });
+      mo.observe(slot, { childList: true, subtree: true });
+      send(f, d);
+    });
+    stLive.textContent = 'Question ' + (dpos + 1) + ' of ' + deck.length + '.';
+    saveState(id);
+    if (focus) { var h = $('#stg-q', stage); if (h) h.focus({ preventScroll: true }); }
   }
   function deckSync() {
     if (!deckOn) return;
-    var o = $('details.my[open]'), cur = o ? o.parentElement : deck[dpos], ids = deckIds(), i = cur ? ids.indexOf(cur) : -1;
+    var cur = deck[dpos], ids = deckIds(), i = cur ? ids.indexOf(cur) : -1;
     deck = ids; dpos = i >= 0 ? i : Math.min(dpos, ids.length); deckShow(false);
-  }
-  // The site's phone tab bar is fixed to the bottom of the screen: the buttons sit just above it.
-  function dkBottom() { var t = $('.ffs-tabs'), h = 0; if (t) { var cs = getComputedStyle(t); if (cs.position === 'fixed' && cs.display !== 'none' && t.offsetHeight) h = Math.max(0, innerHeight - t.getBoundingClientRect().top); } document.documentElement.style.setProperty('--dk-bottom', h + 'px'); }
-  window.addEventListener('resize', dkBottom); window.addEventListener('load', dkBottom);
-  function setView(v, keep) {
-    deckOn = v === 'cards';
-    dkBottom();
-    document.body.classList.toggle('my-cards', deckOn);
-    $$('.my-view button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-view') === v)); });
-    if (!deckOn) { $$('#my-list > li').forEach(function (li) { li.classList.remove('dk-off', 'dk-on'); li.style.transform = ''; }); dkActs.hidden = dkCount.hidden = dkEnd.hidden = true; }
-    else { var o = $('details.my[open]'); deck = deckIds(); dpos = o ? Math.max(0, deck.indexOf(o.parentElement)) : (keep ? dpos : 0); deckShow(false); }
-    try { var u = new URL(location.href); if (deckOn) u.searchParams.delete('view'); else u.searchParams.set('view', 'list'); history.replaceState(history.state, '', u.pathname + (u.searchParams.toString() ? '?' + u.searchParams.toString() : '') + u.hash); } catch (e) {}
   }
   function deckGo(by, how) {
     if (!deck.length) return;
-    var li = deck[dpos], d = li && $('details', li);
-    var next = function () { if (d && d.open) { quiet = true; d.open = false; quiet = false; saveState(''); } dpos = Math.max(0, Math.min(deck.length, dpos + by)); deckShow(true); bringIntoView($('#main') || listEl, true); };
-    if (!li || reduce() || !how) { next(); return; }
-    li.classList.add('dk-fly'); li.style.transform = 'translateX(' + (how === 'left' ? '-' : '') + '115%) rotate(' + (how === 'left' ? '-' : '') + '8deg)';
-    setTimeout(function () { li.classList.remove('dk-fly'); next(); }, 220);
+    var to = Math.max(0, Math.min(deck.length, dpos + by)); if (to === dpos) return;
+    var od = curD(); if (od && od.open) { quiet = true; od.open = false; quiet = false; }
+    dpos = to; more = false;
+    if (how && !reduce()) { stage.classList.remove('stg-in-l', 'stg-in-r'); void stage.offsetWidth; stage.classList.add(how === 'left' ? 'stg-in-r' : 'stg-in-l'); }
+    deckShow(true);
+    var top = stage.hidden ? dkEnd : stage; if (top.getBoundingClientRect().top < headH()) bringIntoView(top, true);
   }
-  function deckHelp(how) {
-    var li = deck[dpos]; if (!li) return; var d = $('details', li);
-    var go = function () {
-      li.style.transform = ''; li.removeAttribute('data-dk-lean');
-      openQuestion(d.id, false);
-      var b = $('.my-acts .act[data-act="share"]', d);
-      if (b && $('.my-slot', d).getAttribute('data-on') !== 'share') openSlot(d, b);
-    };
-    if (reduce() || !how) { go(); return; }
-    li.classList.add('dk-fly'); li.style.transform = 'translateX(18%) rotate(3deg)';
-    setTimeout(function () { li.classList.remove('dk-fly'); go(); }, 160);
+  function setView(v, keep) {
+    var was = deckOn, cur = deck[dpos];
+    deckOn = v === 'cards';
+    document.body.classList.toggle('my-cards', deckOn);
+    // Only the other view is offered, as one quiet button.
+    $$('.my-view button').forEach(function (b) { var on = b.getAttribute('data-view') === v; b.hidden = on; b.removeAttribute('aria-pressed'); });
+    if (!deckOn) {
+      stage.hidden = true; dkEnd.hidden = true; document.body.classList.remove('stg-more');
+      $$('#my-list > li').forEach(function (li) { li.classList.remove('dk-off', 'dk-on'); });
+      // Keep the visitor's place: the question they were on is where the list opens.
+      if (was && cur && !cur.hidden) { var sm = $('summary', cur); requestAnimationFrame(function () { bringIntoView(cur, true); if (sm) sm.focus({ preventScroll: true }); }); }
+    } else {
+      var o = $('details.my[open]'); deck = deckIds();
+      if (o && deck.indexOf(o.parentElement) >= 0) { dpos = deck.indexOf(o.parentElement); more = true; }
+      else if (keep) { dpos = cur && deck.indexOf(cur) >= 0 ? deck.indexOf(cur) : 0; more = false; }
+      else {
+        var s = ls(), at = s && s.getItem(K_AT), el = at && document.getElementById(at), i = el ? deck.indexOf(el.parentElement) : -1;
+        // A first visit opens on the archive's chosen opening mystery (FF_MYST.first), if it is on the page.
+        var f0 = CFG.first && document.getElementById(CFG.first), j = f0 ? deck.indexOf(f0.parentElement) : -1;
+        dpos = i >= 0 ? i : j >= 0 ? j : 0; more = false;
+      }
+      deckShow(false);
+    }
+    try { var u = new URL(location.href); if (deckOn) u.searchParams.delete('view'); else u.searchParams.set('view', 'list'); history.replaceState(history.state, '', u.pathname + (u.searchParams.toString() ? '?' + u.searchParams.toString() : '') + u.hash); } catch (e) {}
   }
   document.addEventListener('click', function (e) {
-    var v = e.target.closest && e.target.closest('.my-view button'); if (v) { setView(v.getAttribute('data-view'), true); return; }
+    var v = e.target.closest && e.target.closest('.my-view button'); if (v) { setView(v.getAttribute('data-view'), true); if (deckOn) { var h = $('#stg-q', stage); if (h) h.focus(); } return; }
+    if (eatClick && e.target.closest && e.target.closest('#my-stage')) return;
+    var g = e.target.closest && e.target.closest('[data-stg]');
+    if (g) { if (g.getAttribute('data-stg') === 'next') deckGo(1, 'left'); else deckGo(-1, 'right'); return; }
+    var m = e.target.closest && e.target.closest('.stg-more-b');
+    if (m) { more = !more; deckShow(false); var mb = $('.stg-more-b', stage); if (mb) mb.focus(); return; }
+    var p = e.target.closest && e.target.closest('[data-stg-ev]');
+    if (p) { var d = curD(); if (d) openViewer(qdata(d).ev, +p.getAttribute('data-stg-ev'), d.style.getPropertyValue('--c'), p); return; }
     var b = e.target.closest && e.target.closest('[data-dk]'); if (!b) return;
     var k = b.getAttribute('data-dk');
-    if (k === 'skip') deckGo(1, 'left'); else if (k === 'prev') deckGo(-1); else if (k === 'help') deckHelp('right');
-    else if (k === 'again') { dpos = 0; deckShow(true); } else if (k === 'list') { setView('list'); var f = $('#my-list > li:not([hidden]) summary'); if (f) f.focus(); }
+    if (k === 'again') { dpos = 0; more = false; deckShow(true); } else if (k === 'list') { setView('list'); var f = $('#my-list > li:not([hidden]) summary'); if (f) f.focus(); }
   });
-  // Arrow keys on a closed card do what the swipe does.
+  // Arrow keys move between questions, except while typing or while the picture viewer is open.
   document.addEventListener('keydown', function (e) {
-    if (!deckOn || !vEl.hidden || e.altKey || e.ctrlKey || e.metaKey) return;
-    var sm = e.target.closest && e.target.closest('#my-list > li.dk-on > details:not([open]) > summary'); if (!sm) return;
-    if (e.key === 'ArrowLeft') { e.preventDefault(); deckGo(1, 'left'); } else if (e.key === 'ArrowRight') { e.preventDefault(); deckHelp('right'); }
+    if (!deckOn || !vEl.hidden || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    var t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    if (t && t !== document.body && !(t.closest && t.closest('#my-stage, #dk-end'))) return;
+    e.preventDefault(); if (e.key === 'ArrowRight') deckGo(1, 'left'); else deckGo(-1, 'right');
   });
-  // The swipe itself: only on a closed card, only when the move is clearly sideways, so scrolling still works.
+  // The swipe: only a clearly sideways move on the question card, never one that starts in the answer box.
   var sw = null, eatClick = false;
-  listEl.addEventListener('pointerdown', function (e) {
-    if (!deckOn || e.button) return; var li = e.target.closest('#my-list > li.dk-on'); if (!li) return;
-    var d = $('details', li); if (d.open) return;
-    sw = { x: e.clientX, y: e.clientY, li: li, id: e.pointerId, drag: false, dx: 0 };
+  stage.addEventListener('pointerdown', function (e) {
+    eatClick = false;
+    if (!deckOn || e.button || (e.target.closest && e.target.closest('textarea, input, select, .stg-slot'))) return;
+    sw = { x: e.clientX, y: e.clientY, id: e.pointerId, drag: false, dx: 0 };
   });
-  listEl.addEventListener('pointermove', function (e) {
+  stage.addEventListener('pointermove', function (e) {
     if (!sw || e.pointerId !== sw.id) return;
     var dx = e.clientX - sw.x, dy = e.clientY - sw.y;
-    if (!sw.drag) { if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; } if (Math.abs(dx) < 12) return; sw.drag = true; try { sw.li.setPointerCapture(e.pointerId); } catch (er) {} }
-    sw.dx = dx;
-    if (!reduce()) sw.li.style.transform = 'translateX(' + dx + 'px) rotate(' + (dx / 24) + 'deg)';
-    sw.li.setAttribute('data-dk-lean', dx < -70 ? 'skip' : dx > 70 ? 'help' : '');
+    if (!sw.drag) { if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; } if (Math.abs(dx) < 12) return; sw.drag = true; try { stage.setPointerCapture(e.pointerId); } catch (er) {} }
+    sw.dx = dx; var c = $('.stg-card', stage); if (c && !reduce()) c.style.transform = 'translateX(' + dx + 'px)';
   });
-  function swEnd(e) {
+  function swEnd(e, cancel) {
     if (!sw || (e && e.pointerId !== sw.id)) return; var s = sw; sw = null;
+    var c = $('.stg-card', stage); if (c) c.style.transform = '';
     if (!s.drag) return;
     eatClick = true; setTimeout(function () { eatClick = false; }, 350);
-    var w = Math.min(110, s.li.offsetWidth * 0.28);
-    if (s.dx < -w) deckGo(1, 'left'); else if (s.dx > w) deckHelp('right');
-    else { s.li.style.transform = ''; s.li.removeAttribute('data-dk-lean'); }
+    if (cancel) return;
+    var w = Math.min(90, stage.offsetWidth * 0.25);
+    if (s.dx < -w) deckGo(1, 'left'); else if (s.dx > w) deckGo(-1, 'right');
   }
-  listEl.addEventListener('pointerup', swEnd); listEl.addEventListener('pointercancel', function (e) { if (sw && sw.drag) { sw.li.style.transform = ''; sw.li.removeAttribute('data-dk-lean'); } sw = null; });
-  listEl.addEventListener('click', function (e) { if (eatClick) { e.preventDefault(); e.stopPropagation(); eatClick = false; } }, true);
-  // A card that is opened by hand stays the current card; filters keep the place where they can.
-  $$('details.my').forEach(function (d) { d.addEventListener('toggle', function () { if (deckOn) dkActs.classList.toggle('dk-stick', !!$('details.my[open]', deck[dpos] || document)); if (deckOn && d.open) { deck = deckIds(); var i = deck.indexOf(d.parentElement); if (i >= 0 && i !== dpos) { dpos = i; deckShow(false); } } }); });
+  stage.addEventListener('pointerup', function (e) { swEnd(e); });
+  stage.addEventListener('pointercancel', function (e) { swEnd(e, true); });
+  stage.addEventListener('click', function (e) { if (eatClick) { e.preventDefault(); e.stopPropagation(); eatClick = false; } }, true);
+  // A question opened some other way (a link, the list) becomes the current one, with its details showing.
+  $$('details.my').forEach(function (d) { d.addEventListener('toggle', function () {
+    if (!deckOn || quiet) return;
+    if (d.open) { deck = deckIds(); var i = deck.indexOf(d.parentElement); if (i >= 0) { dpos = i; more = true; deckShow(false); } }
+    else if (d === curD() && more) { more = false; deckShow(false); }
+  }); });
 
 
   /* ---- Record requests (14 Dec, Halley: "if someone in the family already asked for records, it should be noted").
@@ -853,7 +953,7 @@
     var qLive = document.createElement('span'); qLive.id = 'my-q-n'; qLive.className = 'my-sr'; qLive.setAttribute('role', 'status'); qIn.parentNode.appendChild(qLive);
     var qT = null;
     qIn.addEventListener('input', function () { clearTimeout(qT); qT = setTimeout(function () { findQ = qIn.value.trim().slice(0, 80); filter(); var o = $('details.my[open]'); saveState(o && !o.parentElement.hidden ? o.id : ''); if (deckOn) { dpos = 0; deckShow(false); } }, 180); });
-    qIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); var f = $('#my-list > li:not([hidden]):not(.dk-off) summary'); if (f) f.focus(); } });
+    qIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); var f = deckOn ? $('#stg-q') : $('#my-list > li:not([hidden]) summary'); if (f) f.focus(); } });
   }
   function setPerson(pid) {
     findP = pid && PEOPLE[pid] ? pid : '';
