@@ -367,7 +367,7 @@ ALBUM_JS = '''<script id="fa-album-js">(function () {
   // FQC-013: the forward control names the page it turns to (the tab / dot name of that spread)
   function theme(s) { var d = bar && bar.querySelector('.fa-dot[data-to="' + s.getAttribute('data-spread') + '"]'); return d ? d.getAttribute('aria-label').split(':')[0] : s.querySelector('h2').textContent; }
   function wideNext() {   // the same width on every page, so Previous, the dots and Next never move (the "fixed" rule)
-    var nb = bar && bar.querySelector('.fa-next'), nx = nb && nb.querySelector('.fa-nx'); if (!nx) return;
+    var nb = bar && bar.querySelector('.fa-next'), nx = nb && nb.querySelector('.fa-nx'); if (!nx || al.classList.contains('fa-covered')) return;   // measured once the cover is opened (06 F-al-a)
     var tall = innerWidth < 600, keep = nx.textContent, w = 0;   // phones: the button fills its row, so keep its height instead
     nb.style.minWidth = ''; nb.style.minHeight = '';
     ok.slice(1).map(theme).concat(['']).forEach(function (t) { nx.textContent = t ? 'Next: ' + t : 'Last page'; w = Math.max(w, tall ? nb.offsetHeight : nb.offsetWidth); });
@@ -444,7 +444,7 @@ ALBUM_JS = '''<script id="fa-album-js">(function () {
   }
   if (cover) {
     cover.querySelector('.fa-open').addEventListener('click', function () {
-      put(SEEN, '1', localStorage); openCover(false); even();
+      put(SEEN, '1', localStorage); openCover(false); even(); wideNext();
       var h = ok[at].querySelector('h2'); h.tabIndex = -1; h.focus();
     });
     if (!get(SEEN, localStorage) && !saved) openCover(true);
