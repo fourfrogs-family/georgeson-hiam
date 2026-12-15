@@ -692,14 +692,14 @@
      Previous / Skip. Everything else (records, notes, the full sharing form, who to ask) sits behind
      "More about this question". Swipe left for the next question, right for the one before; the arrow keys and the
      buttons do the same. A swipe only moves between questions: it never sends an answer, and a half-typed answer
-     is kept on this device (30 days at most) until it is sent or cleared. The page remembers the last question
+     is kept on this device (7 days at most; a shared family computer shouldn't show it for long) until it is sent or cleared. The page remembers the last question
      looked at, so a visitor who comes back carries on there. No scores, no counts on screen. ---- */
   var deckOn = false, deck = [], dpos = 0, more = false, listEl = $('#my-list'), dkEnd = $('#dk-end');
   $$('#dk-acts, #dk-count').forEach(function (x) { x.hidden = true; });
   var stage = document.createElement('div'); stage.id = 'my-stage'; stage.className = 'stg'; stage.hidden = true;
   listEl.parentNode.insertBefore(stage, listEl);
   var stLive = document.createElement('p'); stLive.className = 'my-sr'; stLive.setAttribute('aria-live', 'polite'); listEl.parentNode.insertBefore(stLive, stage);
-  var PATH = location.pathname, K_AT = 'ff-myst-at:' + PATH, K_ANS = 'ff-myst-ans:' + PATH + ':', K_DONE = 'ff-myst-sent:' + PATH, KEEP = 30 * 864e5;
+  var PATH = location.pathname, K_AT = 'ff-myst-at:' + PATH, K_ANS = 'ff-myst-ans:' + PATH + ':', K_DONE = 'ff-myst-sent:' + PATH, KEEP = 7 * 864e5;
   function ls() { try { var s = window.localStorage; s.getItem('x'); return s; } catch (e) { return null; } }
   function getAns(id) {
     var s = ls(); if (!s) return '';
