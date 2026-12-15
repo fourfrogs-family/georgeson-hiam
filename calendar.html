@@ -433,7 +433,7 @@ function renderGrid() {
 function relDay(m, d) { var t = new Date(); t.setHours(0, 0, 0, 0); var x = new Date(t.getFullYear(), m - 1, d); if (x < t) x.setFullYear(x.getFullYear() + 1); var n = Math.round((x - t) / 864e5); return n === 1 ? 'tomorrow, ' : (n > 1 && n < 7 ? ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][x.getDay()] + ', ' : ''); }
 function nearest(m, d) {
   const key = (e) => ((e.m - m + 12) % 12) * 40 + (e.d - d) + (e.m === m && e.d < d ? 480 : 0);
-  return EVENTS.filter(shown).slice().sort((a, b) => key(a) - key(b))[0];
+  return EVENTS.filter((e) => e.d && shown(e)).sort((a, b) => key(a) - key(b))[0];   /* FQC-017: month-only rows are not days */
 }
 function renderDay() {
   const ev = onDay(state.m, state.d);
