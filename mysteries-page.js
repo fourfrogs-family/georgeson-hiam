@@ -458,6 +458,8 @@
     if (!hasContent(f)) { err.textContent = $('.tg', f) ? 'Name someone in the photo, or write a few words first.' : 'Write a few words first, or tap what looks wrong.'; err.hidden = false; f.elements['note'].focus(); return; }
     var note = compose(f, d), name = f.elements['name'].value.trim(), contact = f.elements['contact'].value.trim();
     var page = location.href.split('#')[0];
+    // Signed in and allowed to add to this archive: the answer goes to the keepers' private review list (Frog Pond)
+    if (window.FFSuggest && !f._voice && f._sg !== 'off') { sendSigned(f, d, note, name, contact, page); return; }
     if (!ready) {
       location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('Family Mysteries: ' + $('.q', d).textContent) + '&body=' +
         encodeURIComponent(note + '\n\n' + (name ? 'From: ' + name + '\n' : '') + (contact ? 'Reach me at: ' + contact + '\n' : '') + 'Page: ' + page);
@@ -489,6 +491,33 @@
         err.innerHTML = 'That didn\'t send. Try again, or <a href="mailto:' + EMAIL + '?subject=' + encodeURIComponent('Family Mysteries') + '&body=' + encodeURIComponent(note) + '">send it by email</a>.';
         err.hidden = false;
       });
+  }
+
+  function sendSigned(f, d, note, name, contact, page) {
+    var err = $('.mf-err', f), go = $('.mf-go', f), was = go.textContent; go.disabled = true; go.textContent = 'Sending…';
+    FFSuggest.target().then(function (t) {
+      if (!t) { f._sg = 'off'; go.disabled = false; go.textContent = was; send(f, d); return; }
+      f._cid = f._cid || FFSuggest.newId();   // the same id on a retry: never a second copy
+      var fields = {}; $$('input[data-label]', f).forEach(function (i) { if (i.value.trim()) fields[i.getAttribute('data-label')] = i.value.trim(); });
+      var q = $('.q', d).textContent;
+      return FFSuggest.send('mystery_answer', { mystery_id: d.id, title: 'Answer: ' + q.slice(0, 280), question: q, form: f.getAttribute('data-kind'),
+        about: f._item ? { t: f._item.t, f: f._item.f } : null, fields: fields, tags: f._tags || [], what: picked(f, 'what'), how: picked(f, 'how')[0] || '',
+        who: picked(f, 'who')[0] || '', note: f.elements['note'].value.trim(), name: name, contact: contact, page: page, text: note }, f._cid).then(function (r) {
+        if (!r.ok && (r.error === 'not_allowed' || r.error === 'not_signed_in')) { f._sg = 'off'; go.disabled = false; go.textContent = was; send(f, d); return; }
+        if (!r.ok) throw new Error(r.error);
+        clearDraft(f, d); keepReceipt(r.receipt, d.id, r.batch_id);
+        var slot = f.parentNode;
+        slot.innerHTML = '<div class="mf-done" role="status" tabindex="-1"><p><b>Thank you' + (name ? ', ' + esc(name) : '') + '. It\'s in the keepers\' list now.</b></p>' +
+          '<p>' + ((f._tags || []).length ? 'Your names stay guesses until a keeper checks them. ' : '') + 'Nothing on the tree changes until one of them has looked at it.</p>' +
+          '<p class="mf-rc">Your reference: <b>' + esc(r.receipt) + '</b>.</p><p><button type="button" class="btn mf-cancel">Close</button></p></div>';
+        mine(d);
+        $('.mf-cancel', slot).addEventListener('click', function () { var b = $('.act[aria-expanded="true"]', d); closeSlot(d); if (b) b.focus(); });
+        $('.mf-done', slot).focus();
+      });
+    }).catch(function () {
+      go.disabled = false; go.textContent = 'Try again';
+      err.textContent = 'That didn\'t send. Please try again in a moment.'; err.hidden = false;
+    });
   }
 
   /* ---- Naming people in a photo: tap a face, start typing, pick from the family tree (or keep what you typed).
@@ -598,7 +627,7 @@
   var RKEY = 'ff-receipts:' + location.pathname.slice(0, location.pathname.lastIndexOf('/') + 1);
   function receipts() { try { var a = JSON.parse(localStorage.getItem(RKEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
   function setReceipts(a) { try { if (a.length) localStorage.setItem(RKEY, JSON.stringify(a.slice(-20))); else localStorage.removeItem(RKEY); } catch (e) {} }
-  function keepReceipt(r, q) { var a = receipts().filter(function (x) { return x.r !== r; }); a.push({ r: r, q: q, at: new Date().toISOString().slice(0, 10) }); setReceipts(a); }
+  function keepReceipt(r, q, b) { var a = receipts().filter(function (x) { return x.r !== r; }); var o = { r: r, q: q, at: new Date().toISOString().slice(0, 10) }; if (b) o.b = b; a.push(o); setReceipts(a); }
   var STATE = { waiting: 'Waiting for a keeper to look at it.', looking: 'A keeper is looking at it.', added: 'A keeper added it to the archive.',
     done: 'A keeper has dealt with it.', closed: 'A keeper looked at it and left the archive as it is.' };
   function dayText(iso) { var p = String(iso).split('-'); return p.length === 3 ? +p[2] + ' ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+p[1] - 1] : ''; }
@@ -617,6 +646,13 @@
     var li = e.target.closest('li[data-r]'), r = li.getAttribute('data-r'), d = li.closest('details');
     if (g) { setReceipts(receipts().filter(function (x) { return x.r !== r; })); mine(d); var s0 = $('summary', d); if (s0) s0.focus(); return; }
     var st = $('.mf-st', li); st.textContent = 'Checking…'; c.disabled = true;
+    var mineB = (receipts().filter(function (x) { return x.r === r; })[0] || {}).b;
+    if (mineB) {   // sent while signed in: the server's own receipt
+      (window.FFSuggest ? FFSuggest.receipt(mineB) : Promise.resolve(null)).then(function (j) {
+        st.textContent = j && j.receipt_code === r ? 'It arrived safely in the keepers\' list. Nothing on the tree changes until one of them has looked at it.' : 'Sign in on this device to check this one.';
+      }).catch(function () { st.textContent = 'We couldn\'t check just now. Please try again later.'; }).then(function () { c.disabled = false; });
+      return;
+    }
     fetch(ENDPOINT + '?receipt=' + encodeURIComponent(r), { method: 'GET' }).then(function (x) { return x.json(); }).then(function (j) {
       if (!j || !j.ok || j.found === undefined) throw new Error('server');
       if (!j.found) { st.textContent = 'We can\'t find that reference yet. Please try again later.'; return; }
