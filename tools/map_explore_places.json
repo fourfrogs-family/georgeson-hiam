@@ -1,0 +1,342 @@
+{
+ "BERGEN_DOUGLAS": {
+  "n": "Belle River Twp. (Osakis) (Douglas Co., Minnesota)",
+  "v": "ok"
+ },
+ "BERLIN_CHARLOTTENBURG": {
+  "n": "Berlin-Charlottenburg (Charlottenburg, Charlottenburg-Wilmersdorf, Berlin)",
+  "v": "ok"
+ },
+ "BETHEL_VT": {
+  "n": "Bethel (Windsor Co., Vermont)",
+  "v": "ok"
+ },
+ "BORGUND_AAL": {
+  "n": "Borgund (Ålesund) (Ålesund, Møre og Romsdal)",
+  "v": "ok"
+ },
+ "BRAINTREE_ESSEX": {
+  "n": "Braintree, Essex",
+  "v": "ok"
+ },
+ "BREGNINGE_LOL": {
+  "n": "Laagerup, Bregninge parish, Lolland (Bregninge (near Sakskøbing), Guldborgsund, Region Zealand)",
+  "v": "ok"
+ },
+ "BROOKFIELD_VT": {
+  "n": "Brookfield (Orange Co., Vermont)",
+  "v": "ok"
+ },
+ "BUENA_VISTA_WI": {
+  "n": "Town of Buena Vista, Portage Co. (Buena Vista, Portage Co., Wisconsin)",
+  "v": "ok"
+ },
+ "CENTERVILLE_NY": {
+  "n": "Centerville (Allegany Co., New York)",
+  "v": "ok"
+ },
+ "CHARLES_CITY": {
+  "n": "Charles City area (Floyd Co., Iowa)",
+  "v": "ok"
+ },
+ "CHICAGO": {
+  "n": "Chicago (Cook Co., Illinois)",
+  "v": "ok"
+ },
+ "CLAYDON": {
+  "n": "Claydon, Oxfordshire",
+  "v": "ok"
+ },
+ "CLAY_MN": {
+  "n": "Clay County (Moorhead) (Moorhead, Clay Co., Minnesota)",
+  "v": "ok"
+ },
+ "COON_RAPIDS": {
+  "n": "Morningside Memorial Gardens, Coon Rapids (Anoka Co., Minnesota)",
+  "v": "ok"
+ },
+ "DAMME": {
+  "n": "Damme (near Prenzlau) (Damme, Grünow (Amt Gramzow), Uckermark, Brandenburg)",
+  "v": "ok"
+ },
+ "DAVIK": {
+  "n": "Davik / Rugsund (Bremanger, Vestland)",
+  "v": "ok"
+ },
+ "DELAWARE_IA": {
+  "n": "Delaware County (Delaware Co., Iowa)",
+  "v": "ok"
+ },
+ "DEVILS_LAKE": {
+  "n": "Devils Lake (Ramsey Co., North Dakota)",
+  "v": "ok"
+ },
+ "DICK_CEM": {
+  "n": "Dick Cemetery, near Englevale (Ransom Co., North Dakota)",
+  "v": "ok"
+ },
+ "DOYON": {
+  "n": "Doyon / Bartlett Twp. (Ramsey Co., North Dakota)",
+  "v": "ok"
+ },
+ "ENGLEVALE": {
+  "n": "Englevale / Hanson Twp. (Ransom Co., North Dakota)",
+  "v": "ok"
+ },
+ "EPPING": {
+  "n": "Epping, Essex",
+  "v": "ok"
+ },
+ "FARMINGTON_CT": {
+  "n": "Farmington / Southington (Hartford Co., Connecticut)",
+  "v": "ok"
+ },
+ "FITCHBURG": {
+  "n": "Fitchburg (Worcester Co., Massachusetts)",
+  "v": "ok"
+ },
+ "FREDERSDORF_UM": {
+  "n": "Fredersdorf (near Zichow) (Fredersdorf, Zichow (Amt Gramzow), Uckermark, Brandenburg)",
+  "v": "ok"
+ },
+ "FREEMAN_WI": {
+  "n": "Freeman Township (Ferryville) (Crawford Co., Wisconsin)",
+  "v": "ok"
+ },
+ "FRIEDENAU": {
+  "n": "Berlin-Friedenau (Friedenau, Tempelhof-Schöneberg, Berlin)",
+  "v": "ok"
+ },
+ "GAR_CEM_DL": {
+  "n": "G.A.R. Cemetery, Devils Lake (Devils Lake, Ramsey Co., North Dakota)",
+  "v": "ok"
+ },
+ "GERMANY": {
+  "n": "Germany (place unknown) (Germany)",
+  "v": "ok"
+ },
+ "GLENCOE": {
+  "n": "Glencoe (McLeod Co., Minnesota)",
+  "v": "ok"
+ },
+ "GOL": {
+  "n": "Gol (Gol, Buskerud)",
+  "v": "ok"
+ },
+ "HADDAM": {
+  "n": "Haddam (Middlesex Co., Connecticut)",
+  "v": "ok"
+ },
+ "HAFSLO": {
+  "n": "Hafslo (Luster, Vestland)",
+  "v": "ok"
+ },
+ "HELEN_MCLEOD": {
+  "n": "Helen Township (McLeod Co., Minnesota (around Glencoe))",
+  "v": "ok"
+ },
+ "HELVETIA_WI": {
+  "n": "Town of Helvetia (RFD Manawa) (Waupaca Co., Wisconsin)",
+  "v": "ok"
+ },
+ "HEMSEDAL": {
+  "n": "Hemsedal church (Nes parish) (Hemsedal, Buskerud)",
+  "v": "ok"
+ },
+ "HILLSIDE_CEM_MH": {
+  "n": "Hillside Cemetery (Hillside Cemetery, 1280 10 Ave SW, Medicine Hat, Alberta)",
+  "v": "ok"
+ },
+ "HOLMEDAL": {
+  "n": "Holmedal, Värmland (Holmedal, Årjäng, Värmland)",
+  "v": "ok"
+ },
+ "HOYUM": {
+  "n": "Høyum farm, Luster (Luster, Vestland)",
+  "v": "ok"
+ },
+ "IOLA": {
+  "n": "Iola (Waupaca Co., Wisconsin)",
+  "v": "ok"
+ },
+ "IRELAND": {
+  "n": "Ireland (county unknown) (Ireland)",
+  "v": "ok"
+ },
+ "JANOWO_KROBEN": {
+  "n": "Janowo, Kreis Kröben (Janowo, Gmina Jutrosin, Rawicz County, Greater Poland)",
+  "v": "ok"
+ },
+ "JIMRAMOV": {
+  "n": "Jimramov, Moravia (Jimramov, Žďár nad Sázavou district)",
+  "v": "ok"
+ },
+ "KARLEBY_FALSTER": {
+  "n": "Karleby, Falster (Guldborgsund, Region Zealand)",
+  "v": "ok"
+ },
+ "KULEN": {
+  "n": "Kulen farm, Vågsøy (Vågsøy, Kinn, Vestland)",
+  "v": "ok"
+ },
+ "LACROSSE": {
+  "n": "La Crosse (La Crosse Co., Wisconsin)",
+  "v": "ok"
+ },
+ "LAKETOWN": {
+  "n": "Zoar Moravian Church, Laketown Twp. (Carver Co., Minnesota)",
+  "v": "ok"
+ },
+ "LANCASTER_MA": {
+  "n": "Lancaster (Worcester Co., Massachusetts)",
+  "v": "ok"
+ },
+ "LEIRMO": {
+  "n": "Leirmo farm, Gaupne (Gaupne, Luster, Vestland)",
+  "v": "ok"
+ },
+ "LIBLIN": {
+  "n": "Liblín (Liblín, Rokycany district)",
+  "v": "ok"
+ },
+ "LISBON_ND": {
+  "n": "Lisbon (Ransom Co., North Dakota)",
+  "v": "ok"
+ },
+ "LONG_PRAIRIE": {
+  "n": "Long Prairie (Todd Co., Minnesota)",
+  "v": "ok"
+ },
+ "LUSTER": {
+  "n": "Luster (Luster, Vestland)",
+  "v": "ok"
+ },
+ "MCLEOD": {
+  "n": "Bergen / Hale Twp., McLeod Co. (McLeod Co., Minnesota)",
+  "v": "ok"
+ },
+ "MIDGAARD": {
+  "n": "Midgaard farm, Vågsøy (Vågsøy, Kinn, Vestland)",
+  "v": "ok"
+ },
+ "MILWAUKEE": {
+  "n": "Milwaukee (Milwaukee Co., Wisconsin)",
+  "v": "ok"
+ },
+ "MOLDREM": {
+  "n": "Moldrem farm, Utvik (Innvik) (Utvik, Stryn, Vestland)",
+  "v": "ok"
+ },
+ "MORKRI": {
+  "n": "Mørkri farm (Mørkridsdalen), Luster (Mørkridsdalen near Skjolden, Luster, Vestland)",
+  "v": "ok"
+ },
+ "NES_HALLINGDAL": {
+  "n": "Nes i Hallingdal (Nesbyen, Buskerud)",
+  "v": "ok"
+ },
+ "NORWICH_CT": {
+  "n": "Norwich (New London Co., Connecticut)",
+  "v": "ok"
+ },
+ "OAKWOOD_LISBON": {
+  "n": "Oakwood Cemetery (Oakwood Cemetery, Lisbon, Ransom Co., North Dakota)",
+  "v": "ok"
+ },
+ "OUTAGAMIE_WI": {
+  "n": "Outagamie County (Appleton) (Outagamie Co., Wisconsin)",
+  "v": "ok"
+ },
+ "POLICE": {
+  "n": "Police nad Metují (Police nad Metují, Náchod district)",
+  "v": "ok"
+ },
+ "QUEBEC": {
+  "n": "Quebec City (Quebec)",
+  "v": "ok"
+ },
+ "RADNICE": {
+  "n": "Radnice, Bohemia (Radnice, Rokycany district)",
+  "v": "ok"
+ },
+ "RADSTED": {
+  "n": "Radsted, Lolland (Guldborgsund, Region Zealand)",
+  "v": "ok"
+ },
+ "RAND": {
+  "n": "Rand farm (Innvik) (Innvik, Stryn, Vestland)",
+  "v": "ok"
+ },
+ "RUTLAND_VT": {
+  "n": "Rutland (Rutland Co., Vermont)",
+  "v": "ok"
+ },
+ "SELJE": {
+  "n": "Selje parish (Vågsøy) (Selje / Kinn, Vestland)",
+  "v": "ok"
+ },
+ "SHALFORD": {
+  "n": "Shalford, Essex",
+  "v": "ok"
+ },
+ "SHERBURNE_VT": {
+  "n": "Sherburne (Killington) (Rutland Co., Vermont)",
+  "v": "ok"
+ },
+ "SKAAR": {
+  "n": "Skaar farm, Luster (Luster (Dale), Vestland)",
+  "v": "ok"
+ },
+ "SONDER_ALSLEV": {
+  "n": "Sønder Alslev, Falster (Guldborgsund, Region Zealand)",
+  "v": "ok"
+ },
+ "SPANAWAY": {
+  "n": "Fir Lane Memorial Park, Spanaway (Pierce Co., Washington)",
+  "v": "ok"
+ },
+ "ST_LAWRENCE_WI": {
+  "n": "Town of St. Lawrence (Ogdensburg) (Waupaca Co., Wisconsin)",
+  "v": "ok"
+ },
+ "ST_PAUL": {
+  "n": "St. Paul (Ramsey Co., Minnesota)",
+  "v": "ok"
+ },
+ "SZKARADOWO": {
+  "n": "Szkaradowo (Skaradowo) (Szkaradowo, Gmina Jutrosin, Rawicz County, Greater Poland)",
+  "v": "ok"
+ },
+ "VECOV": {
+  "n": "Věcov, Moravia (Věcov, Žďár nad Sázavou district)",
+  "v": "ok"
+ },
+ "WATERLOO_IA": {
+  "n": "Waterloo (Black Hawk Co., Iowa)",
+  "v": "ok"
+ },
+ "WAUPACA": {
+  "n": "Waupaca (Waupaca Co., Wisconsin)",
+  "v": "ok"
+ },
+ "WAUPACA_TOWN": {
+  "n": "Town of Waupaca (farm 4 mi north of the city) (Waupaca Co., Wisconsin)",
+  "v": "ok"
+ },
+ "WEISSWASSER": {
+  "n": "Weißwasser (Weißwasser, Saxony)",
+  "v": "ok"
+ },
+ "WETHERSFIELD": {
+  "n": "Wethersfield (Hartford Co., Connecticut)",
+  "v": "ok"
+ },
+ "WINDHAM_CT": {
+  "n": "Windham (Windham Co., Connecticut)",
+  "v": "ok"
+ },
+ "WINDSOR_CT": {
+  "n": "Windsor (Hartford Co., Connecticut)",
+  "v": "ok"
+ }
+}
