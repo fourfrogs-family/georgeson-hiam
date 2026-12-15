@@ -295,3 +295,23 @@
   window.addEventListener("resize", fit);
 })();
 /* /COUNCIL-14DEC */
+
+/* ADD-15DEC (Halley, 14 Dec 2026: "an immediately recognizable Add something action"). tools/add_something_15dec.py,
+   same in all three archives. Always shown, before My account (under it, full width, below 375 px). */
+(function () {
+  var ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  function add() {
+    if (document.querySelector(".ff-add")) return;
+    var acct = document.querySelector(".ff-acct-w"); if (!acct) return false;
+    var a = document.createElement("a"); a.className = "ff-add"; a.href = "/add/";
+    a.innerHTML = ICON + '<span>Add something</span>';
+    acct.insertAdjacentElement("beforebegin", a);
+    // keep it beside My account when the account button moves between the phone row and the menu bar
+    new MutationObserver(function () { if (a.nextElementSibling !== acct && acct.parentElement) acct.insertAdjacentElement("beforebegin", a); })
+      .observe(document.body, { childList: true, subtree: true });
+    return true;
+  }
+  function go() { if (add() === false) setTimeout(go, 50); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
+})();
+/* /ADD-15DEC */
