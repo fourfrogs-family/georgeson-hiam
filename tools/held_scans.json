@@ -1,5 +1,5 @@
 {
- "_about": "In-copyright newspaper scans kept off the public site; each shows its story in brief (sheet Images S) and citation (T). Read by tools/held_scans_15dec.py.",
+ "_about": "In-copyright newspaper scans kept off the public site; each shows its story in brief (sheet Images S) and citation (T). Read by tools/held_scans_15dec.py. 15 Dec: the 1931-62 clippings are listed too (Research: renewal status UNKNOWN, Counsel 14 Dec).",
  "files": {
   "img-ik2mbzc6ec.png": {
    "row": 374,
@@ -10,6 +10,31 @@
    "row": 375,
    "cap": "Another Wisconsin paper printed Walter Rosenow's obituary in February 1981, in different wording.",
    "cite": "Source: probably The Daily Tribune (Wisconsin Rapids), 18 February 1981, p. 2 (via Newspapers.com)."
+  },
+  "img-5c59iu4k6b.jpg": {
+   "cap": "\"Waupaca Farmer Dies, Age of 108\": the Associated Press carried Edward Dailey's death across Wisconsin. His age was exaggerated, but the story of the Irish-born pioneer was real.",
+   "cite": "Source: The Sheboygan Press (Sheboygan, Wis.), Thursday 8 January 1931, p. 10, \"Waupaca Farmer Dies, Age Of 108\" (Newspapers.com).",
+   "y": 1931
+  },
+  "img-az3wb7fxb9.jpg": {
+   "cap": "Two more newspaper versions of the wire story on Edward Dailey's death, each repeating the claim that he was 108.",
+   "cite": "Source: Newspaper clippings via Newspapers.com; paper names not shown on the clippings.",
+   "y": 1931
+  },
+  "img-fg84qji63q.jpg": {
+   "cap": "George H. Hoisington's obituary lists his sister Mrs. Mary Theisen of Ogdensburg, the record that ties Mary Catherine to Isaac Earl and Margaret.",
+   "cite": "Source: Newspaper clipping, May 1941 (paper not named on the clipping); shared by an Ancestry member.",
+   "y": 1941
+  },
+  "img-u494ujpkqm.jpg": {
+   "cap": "Agnes Lee's obituary closes a life that began in a fjord village and ended on a Minnesota farm ninety years later.",
+   "cite": "Source: Newspaper obituary, Peterson, Minn., May 1960",
+   "y": 1960
+  },
+  "img-hxmnpqr54a.jpg": {
+   "cap": "Wilhelmine Dorfert died at Waupaca. Her obituary traced a life that began in Radnice and ended in the farm country of central Wisconsin.",
+   "cite": "Source: Stevens Point Journal, 15 January 1962, p. 6 (Newspapers.com)",
+   "y": 1962
   }
  }
 }
