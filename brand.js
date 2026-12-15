@@ -304,7 +304,7 @@
     if (document.querySelector(".ff-add")) return;
     var acct = document.querySelector(".ff-acct-w"); if (!acct) return false;
     var a = document.createElement("a"); a.className = "ff-add"; a.href = "/add/";
-    a.innerHTML = ICON + '<span>Add something</span>';
+    a.innerHTML = ICON + '<span>Add something</span>'; a.title = 'Add something';
     acct.insertAdjacentElement("beforebegin", a);
     // keep it beside My account when the account button moves between the phone row and the menu bar
     new MutationObserver(function () { if (a.nextElementSibling !== acct && acct.parentElement) acct.insertAdjacentElement("beforebegin", a); })

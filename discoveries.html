@@ -1053,9 +1053,9 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
 </style>
 <script>try{if(localStorage.getItem("ff-bigger-text")==="1")document.documentElement.classList.add("ff-big")}catch(e){}</script>
 <style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
-<link rel="stylesheet" href="brand.css?v=86075404" />
+<link rel="stylesheet" href="brand.css?v=d606e54b" />
 <script src="pictures-web.js?v=dcedfc39"></script><script src="pictures.js?v=025cdd3f"></script>
-<script src="brand.js?v=2b8c2ee4" defer></script>
+<script src="brand.js?v=a4218ee9" defer></script>
 <script src="/assets/engine/v1.8.0/ff-footer.js" data-variant="archive" defer></script>
 <style id="hdr-one-row">
   /* one header row from 1152 px (Halley, 4 Dec 2026): "All" for "All branches", slimmer pills */
@@ -1107,7 +1107,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   /* Controls that fill a clipped frame: the ring sits just inside the edge. */
   html body :is(#zoom-in, #zoom-out, .leaflet-container, .leaflet-control-zoom a, .leaflet-control-attribution a):focus-visible { outline-offset: -4px !important; }
 </style>
-<script src="family-lines-data.js?v=1f3013b6"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=dad0721b"></script><script src="/assets/engine/explore/v1.1.2/explore.js"></script><script src="/assets/engine/explore/v1.1.2/nav-shell.js" defer></script><!-- /EXPLORE-NAV-14DEC -->
+<script src="family-lines-data.js?v=1f3013b6"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=dad0721b"></script><script src="/assets/engine/explore/v1.1.3/explore.js"></script><script src="/assets/engine/explore/v1.1.3/nav-shell.js" defer></script><!-- /EXPLORE-NAV-14DEC -->
 <style id="fl-host-css">#fl-host{display:flex;padding:8px 16px;border-bottom:1px solid var(--hair,#e4dccf)}#fl-host>#ff-lines{flex:1 1 0;min-width:0}</style>
 <style id="numbers-fix-13dec">
 /* 06 Numbers QA, 13 Dec 2026: same in all three archives */
@@ -1391,6 +1391,7 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
 @media (min-width: 1000px) { #viewer.np .vbox:has(> #v-tx[hidden]) #v-caption { grid-row: 2 / 4; max-height: none; } }
 /* /PAPERS-DAILY-15DEC */
 </style>
+<style id="tab-bar-fixed-15dec">/* TAB-BAR-FIXED-15DEC */ #pd-n { flex: none; min-width: 7.6em; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; } .pd-bar { flex-wrap: wrap; overflow: visible; row-gap: 6px; }</style>
 </head>
 <body>
 <!-- The same header as every other page: branch pills, the five-tab section switch, Home at the top left.
@@ -1419,7 +1420,7 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
   (function () {
     var sub = document.getElementById('disc-sub'), head = document.querySelector('header.top'), lead = head && head.querySelector('.lead');
     if (!sub || !head || !lead) return;
-    function place() { if (window.innerWidth < 900) { if (sub.parentNode !== head) head.insertBefore(sub, lead); } else if (sub.parentNode === head) head.insertAdjacentElement('afterend', sub); }
+    function place() { /* TAB-BAR-FIXED-15DEC */ if (window.innerWidth < 900 && !document.querySelector('script[src*="/assets/engine/explore/"]')) { if (sub.parentNode !== head) head.insertBefore(sub, lead); } else if (sub.parentNode === head) head.insertAdjacentElement('afterend', sub); }
     place(); window.addEventListener('resize', place);
   })();
   </script>
@@ -3826,7 +3827,7 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
   ppLand = function () {
     if (state.view !== 'papers') return;
     var b = document.querySelector('#pd .pd-bar'); if (!b) { pdLandBase(); return; }
-    var h = document.querySelector('header.top'), cover = 0; if (h) { var cs = getComputedStyle(h); if (cs.position === 'sticky' || cs.position === 'fixed') cover = Math.max(0, h.offsetHeight + (parseFloat(cs.top) || 0)); }
+    var h = document.querySelector('header.top'), cover = window.FFShell ? FFShell.cover() : 0; /* TAB-BAR-FIXED-15DEC */ if (h) { var cs = getComputedStyle(h); if (cs.position === 'sticky' || cs.position === 'fixed') cover = Math.max(cover, h.offsetHeight + (parseFloat(cs.top) || 0)); }
     var y = b.getBoundingClientRect().top + window.scrollY - cover - 6; if (y > window.scrollY || y < window.scrollY) window.scrollTo(0, Math.max(0, y));
   };
   document.getElementById('pd-cols').addEventListener('click', function (e) { var s = e.target.closest('button[data-pp]'); if (s) pdOpen(+s.getAttribute('data-pp'), s); });
@@ -4408,11 +4409,11 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
     state.draft = q.get('draft') === '1';   // F13 draft controls on the Bookshelf, for Halley to judge first
   }
   function go(view, push) { if (view === 'papers' && (state.paper === null || state.paper === undefined)) papers.mode = 'front';   // PAPERS-FRONT-14DEC: the Newspapers tab opens on the paper
-    state.view = view; if (push) history.pushState(null, '', url()); show(); window.scrollTo(0, 0); ppLand(); }
+    state.view = view; if (push) history.pushState(null, '', url()); show(); window.scrollTo(0, 0); }   /* TAB-BAR-FIXED-15DEC: every Finds page opens at the top, so the tab bar never moves */
   /* Newspapers opens on the clipping, with its tool bar at the top of the window (Halley, 7 Dec 2026, 3:56 pm). */
   function ppLand() { if (state.view !== 'papers') return; var b = document.querySelector('#view-papers .pp-bar'); if (!b) return;
     /* a sticky page header (phones) would cover the bar and the masthead, so land below what it leaves in view */
-    var h = document.querySelector('header.top'), cover = 0; if (h) { var cs = getComputedStyle(h); if (cs.position === 'sticky' || cs.position === 'fixed') cover = Math.max(0, h.offsetHeight + (parseFloat(cs.top) || 0)); }
+    var h = document.querySelector('header.top'), cover = window.FFShell ? FFShell.cover() : 0; /* TAB-BAR-FIXED-15DEC */ if (h) { var cs = getComputedStyle(h); if (cs.position === 'sticky' || cs.position === 'fixed') cover = Math.max(cover, h.offsetHeight + (parseFloat(cs.top) || 0)); }
     window.scrollTo(0, Math.max(0, b.getBoundingClientRect().top + window.scrollY - cover - 6)); }
 
   document.addEventListener('click', function (e) {
@@ -4505,7 +4506,7 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
     show();
     if (saved.y && !state.boat && state.book === null) window.scrollTo(0, saved.y);
   } else show();
-  ppLand(); window.addEventListener('load', ppLand);
+  /* TAB-BAR-FIXED-15DEC: no scroll on arrival; the Finds tab bar keeps the same place as on its peer pages */
 })();
 </script>
 <!-- PHOTO-TAGS-14DEC --><script src="photo-tags-data.js?v=72590cae"></script><script src="photo-tags.js?v=ba3005bd"></script><!-- /PHOTO-TAGS-14DEC -->
