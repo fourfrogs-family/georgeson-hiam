@@ -1,0 +1,177 @@
+{
+ "about": "History notes for the Map of moves History switch (tools/map_explore_15dec.js). An item with src takes its title, words and branch from that Timeline history note (storymap.html BRANCH_META); one with text carries its own words and branches. Each is pinned on its region by hand (ll = a point inside the region named, or the town the note is about); a note whose region is too wide to pin is left out. Research Desk checks the pins.",
+ "items": [
+  {
+   "y0": 1638,
+   "title": "The Great Migration to New England",
+   "region": "Connecticut and Massachusetts",
+   "ll": [
+    42.0,
+    -72.6
+   ],
+   "src": "The Great Migration to New England"
+  },
+  {
+   "y0": 1763,
+   "title": "Catherine the Great's Manifesto",
+   "region": "Volga Region, Russia",
+   "ll": [
+    51.5,
+    46.0
+   ],
+   "src": "Catherine the Great’s Manifesto"
+  },
+  {
+   "y0": 1776,
+   "title": "American Revolution and the Vermont frontier",
+   "region": "Vermont",
+   "ll": [
+    44.0,
+    -72.7
+   ],
+   "src": "American Revolution & Vermont Frontier"
+  },
+  {
+   "y0": 1788,
+   "title": "End of Adscription in Denmark",
+   "region": "Lolland and Falster, Denmark",
+   "ll": [
+    54.75,
+    11.6
+   ],
+   "src": "End of Adscription in Denmark"
+  },
+  {
+   "y0": 1814,
+   "title": "Norway's Constitution at Eidsvoll",
+   "region": "Eidsvoll, Norway",
+   "ll": [
+    60.33,
+    11.26
+   ],
+   "src": "Norway’s Constitution at Eidsvoll"
+  },
+  {
+   "y0": 1845,
+   "y1": 1852,
+   "title": "Irish Great Famine",
+   "region": "Ireland",
+   "ll": [
+    53.2,
+    -8.0
+   ],
+   "src": "Irish Great Famine (1845–1852)"
+  },
+  {
+   "y0": 1848,
+   "title": "End of Serfdom in Moravia and Bohemia",
+   "region": "Moravia",
+   "ll": [
+    49.4,
+    16.9
+   ],
+   "src": "End of Serfdom in Moravia & Bohemia"
+  },
+  {
+   "y0": 1848,
+   "title": "Revolutions of 1848 and the end of serfdom",
+   "region": "Berlin, Germany",
+   "ll": [
+    52.52,
+    13.405
+   ],
+   "src": "Revolutions of 1848 & End of Serfdom"
+  },
+  {
+   "y0": 1848,
+   "title": "Wisconsin Statehood",
+   "region": "Madison, Wisconsin",
+   "ll": [
+    43.074,
+    -89.384
+   ],
+   "src": "Wisconsin Statehood"
+  },
+  {
+   "y0": 1867,
+   "y1": 1869,
+   "title": "Swedish Famine Years",
+   "region": "Värmland, Sweden",
+   "ll": [
+    59.7,
+    13.2
+   ],
+   "src": "Swedish Famine Years (1867–1869)"
+  },
+  {
+   "y0": 1871,
+   "title": "Russia Ends Volga German Privileges",
+   "region": "Volga Region, Russia",
+   "ll": [
+    51.5,
+    46.0
+   ],
+   "src": "Russia Ends Volga German Privileges"
+  },
+  {
+   "y0": 1874,
+   "title": "Black Hills Gold Rush",
+   "region": "Black Hills, South Dakota",
+   "ll": [
+    43.96,
+    -103.5
+   ],
+   "src": "Black Hills Gold Rush"
+  },
+  {
+   "y0": 1894,
+   "title": "The Great Hinckley Fire",
+   "region": "Hinckley, Minnesota",
+   "ll": [
+    46.011,
+    -92.944
+   ],
+   "src": "The Great Hinckley Fire"
+  },
+  {
+   "y0": 1918,
+   "title": "End of WWI and the birth of Czechoslovakia",
+   "region": "Prague, Czech Republic",
+   "ll": [
+    50.08,
+    14.42
+   ],
+   "src": "End of WWI & Birth of Czechoslovakia"
+  },
+  {
+   "y0": 1923,
+   "title": "Weimar Hyperinflation",
+   "region": "Berlin, Germany",
+   "ll": [
+    52.52,
+    13.405
+   ],
+   "src": "Weimar Hyperinflation"
+  },
+  {
+   "y0": 1930,
+   "title": "Depression and drought on the Northern Plains",
+   "region": "North Dakota",
+   "ll": [
+    47.45,
+    -100.47
+   ],
+   "src": "Depression & Drought on the Northern Plains"
+  },
+  {
+   "y0": 1942,
+   "title": "Wartime move to Wisconsin farmland",
+   "region": "Portage County, Wisconsin",
+   "ll": [
+    44.48,
+    -89.5
+   ],
+   "src": "Wartime Move to Wisconsin Farmland"
+  }
+ ]
+}
