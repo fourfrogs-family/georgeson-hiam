@@ -8,7 +8,7 @@
 /* 14 Dec: the page header is one tight row: title, a few words, family lines, and the jump to record offices. */
 .my-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-height: 48px; }
 @media (min-width: 761px) { .my-head { flex-wrap: nowrap; } .my-head > h1, .my-head > .my-jump { flex: none; } }
-.my-head h1 { margin: 0; font: 700 24px/1.15 'Playfair Display', Georgia, serif; }
+.my-head h1 { margin: 0; font: 700 20px/1.2 'Playfair Display', Georgia, serif; }
 .my-head .fl-bar { max-width: none; margin: 0 0 0 auto; padding: 0; flex: 1 1 0; min-width: 0; overflow: hidden; }
 @media (max-width: 760px) { .my-head .fl-bar { order: 5; flex-basis: 100%; } }
 .my-head .fl-bar:empty { display: none; }
