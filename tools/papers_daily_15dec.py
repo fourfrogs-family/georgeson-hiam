@@ -140,7 +140,8 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
 #v-hl-btn[aria-pressed="true"] { background: #2a1a2c; color: #fff; }
 #viewer.np .zoom-btn[disabled] { opacity: .4; cursor: default; }
 #viewer .vbtns { display: contents; }
-@media (max-width: 999px) { #viewer.np #v-caption { height: 4.65em; overflow: auto; } }   /* the caption keeps one height, so the buttons under it never move */
+@media (max-width: 999px) { #viewer.np #v-caption { height: 7em; overflow: auto; } }
+@media (max-width: 999px) and (max-height: 700px) { #viewer.np #v-caption { height: 4.65em; } }   /* 06 F-pc-b: short phones keep main's scan height */   /* the caption keeps one height, so the buttons under it never move */
 @media (min-width: 1000px) {
   #viewer.np .vbox { display: grid; max-width: 1240px; grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto auto minmax(0, 1fr) auto; }
   #viewer.np .vtop { grid-column: 1 / -1; }
@@ -150,6 +151,17 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
   #viewer.np #v-tx { grid-column: 2; grid-row: 3; max-height: none; min-height: 0; }
   #viewer.np .vbtns { grid-column: 2; grid-row: 4; display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 20px 14px; border-top: 1px solid var(--hair); }
 }
+/* people and context under the caption (Halley 15 Dec 9:44 pm PT: articles and records need context and who the people are) */
+#v-caption .pc-who, #v-caption .pc-back { display: block; margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--hair, rgba(42,26,44,.14)); }
+#v-caption .pc-h { display: block; margin: 0 0 3px; font: 600 11px/1.4 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #4a4250; }
+#v-caption .pc-who > span:not(.pc-h) { display: block; margin: 0; padding: 4px 0; font-size: 13.5px; line-height: 1.45; }   /* 06 F-pc-a: each row at least 24 px (WCAG 2.5.8) */
+#v-caption .pc-who a { font-weight: 600; }
+#v-caption .pc-who i { font-style: normal; color: #4a4250; }
+#v-caption .pc-back .pc-t { display: block; font-size: 14px; line-height: 1.5; }
+#v-caption .pc-back .pc-s { display: block; margin-top: 3px; font-size: 12.5px; color: #4a4250; }
+#v-caption a.pc-n { color: inherit; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 2px; }
+#viewer:not(.np) #v-caption.pc { max-height: 10.5em; overflow: auto; }
+@media (min-width: 1000px) { #viewer.np .vbox:has(> #v-tx[hidden]) #v-caption { grid-row: 2 / 4; max-height: none; } }
 /* /PAPERS-DAILY-15DEC */
 </style>
 '''
@@ -413,6 +425,87 @@ JS = r'''
   document.getElementById('pd-yrs').addEventListener('change', function (e) { pd.dec = e.target.value; pd.pg = 0; pdRender(); });
   (function () { var per = pdPer(); window.addEventListener('resize', function () { var n = pdPer(); if (n !== per) { per = n; if (state.view === 'papers' && document.getElementById('viewer').hidden) pdRender(); } }); })();
   pdYears();
+  /* People and "Back then" under the caption of a newspaper article or a family record (Halley 15 Dec 2026, 9:44 pm PT):
+     the names in the caption link to the Wheel, then each person's years and one neutral tie (never relative to the viewer),
+     then a Research Desk-checked history note when there is one (tools/papers_text.json "context"). */
+  var PC_P = {}, PC_PAR = {}, PC_REC = {};
+  (window.DISCOVERY_PEOPLE || []).forEach(function (p) { PC_P[p.id] = p; });
+  (window.DISCOVERY_PEOPLE || []).forEach(function (p) { (p.ev || []).forEach(function (e) { if (e[1] === 'child' && PC_P[e[4]]) (PC_PAR[e[4]] = PC_PAR[e[4]] || []).push(p.id); }); });
+  (window.FF_RECORDS || []).forEach(function (r) { if (r.f) PC_REC[pdBase(r.f)] = 1; });
+  function pcOf(p, kind) { var o = []; (p.ev || []).forEach(function (e) { if (e[1] === kind && PC_P[e[4]] && o.indexOf(e[4]) < 0) o.push(e[4]); }); return o; }
+  function pcLink(id, cls) { return '<a' + (cls ? ' class="' + cls + '"' : '') + ' href="wheel.html?person=' + esc(id) + '">' + esc(PC_P[id].n) + '</a>'; }
+  function pcYears(p) {
+    var b = p.b && p.b.y, dd = p.d && p.d.y, ab = function (q) { return q && q.q === 'c' ? 'about ' : ''; };
+    return b && dd ? ab(p.b) + b + '–' + ab(p.d) + dd : b ? 'born ' + ab(p.b) + b : dd ? 'died ' + ab(p.d) + dd : '';
+  }
+  function pcWord(p, f, m, n) { return p.s === 'F' ? f : p.s === 'M' ? m : n; }
+  function pcTie(p, ids) {   // one neutral tie: to someone else here if possible, else parents, else spouse, else a child
+    var wed = pcOf(p, 'wed'), kids = pcOf(p, 'child'), par = PC_PAR[p.id] || [], others = ids.filter(function (q) { return q !== p.id; });
+    var inPar = par.filter(function (q) { return others.indexOf(q) >= 0; }), and = function (a) { return a.map(function (q) { return pcLink(q); }).join(' and '); };
+    if (inPar.length) return pcWord(p, 'daughter', 'son', 'child') + ' of ' + and(inPar);
+    for (var k = 0; k < others.length; k++) {
+      if (wed.indexOf(others[k]) >= 0) return pcWord(p, 'wife', 'husband', 'spouse') + ' of ' + pcLink(others[k]);
+      if (kids.indexOf(others[k]) >= 0) return pcWord(p, 'mother', 'father', 'parent') + ' of ' + pcLink(others[k]);
+    }
+    if (par.length) return pcWord(p, 'daughter', 'son', 'child') + ' of ' + and(par.slice(0, 2));
+    if (wed.length) return pcWord(p, 'wife', 'husband', 'spouse') + ' of ' + pcLink(wed[0]);
+    if (kids.length) return pcWord(p, 'mother', 'father', 'parent') + ' of ' + pcLink(kids[0]);
+    return '';
+  }
+  function pcForms(p) {   // ways a caption may write the name, longest first; a lone first name only if nobody else here shares it
+    var n = String(p.n), nick = n.match(/["(]([^")]+)[")]/), plain = n.replace(/\s*["(][^")]+[")]\s*/g, ' ').replace(/\s+/g, ' ').trim(), w = plain.split(' '), last = w[w.length - 1], out = [n, plain];
+    if (nick) out.push(nick[1] + ' ' + last);
+    if (w.length > 2) { out.push(w[0] + ' ' + last); out.push(w.slice(0, -1).join(' ')); }
+    if (nick) out.push(nick[1]);
+    if (w.length > 1 && /^[A-ZÀ-ɏ][a-zÀ-ɏ]{2,}$/.test(w[0])) out.push(w[0]);
+    return out.filter(function (f, k) { return f && out.indexOf(f) === k; });
+  }
+  function pcText(t, ids) {   // the caption, with the first mention of each person linked to their Wheel card
+    t = String(t || ''); var forms = [], owner = {};
+    ids.forEach(function (id) { pcForms(PC_P[id]).forEach(function (f) { owner[f] = owner[f] && owner[f] !== id ? '-' : id; forms.push(f); }); });
+    forms = forms.filter(function (f, k) { return owner[f] !== '-' && forms.indexOf(f) === k; }).sort(function (a, b) { return b.length - a.length; });
+    var hits = [], done = {};
+    forms.forEach(function (f) {
+      var id = owner[f]; if (done[id]) return;
+      var re = new RegExp('(^|[^A-Za-zÀ-ɏ])(' + f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![A-Za-zÀ-ɏ])', 'g'), m;
+      while ((m = re.exec(t)) && PC_P[id].s !== 'F' && /Mrs\.?\s$/.test(t.slice(Math.max(0, m.index + m[1].length - 5), m.index + m[1].length))) {}
+      if (!m) return;
+      var s0 = m.index + m[1].length, e0 = s0 + m[2].length;
+      if (hits.some(function (h) { return s0 < h[1] && e0 > h[0]; })) return;
+      hits.push([s0, e0, id]); done[id] = 1;
+    });
+    hits.sort(function (a, b) { return a[0] - b[0]; });
+    var html = '', at = 0;
+    hits.forEach(function (h) { html += esc(t.slice(at, h[0])) + '<a class="pc-n" href="wheel.html?person=' + esc(h[2]) + '">' + esc(t.slice(h[0], h[1])) + '</a>'; at = h[1]; });
+    return html + esc(t.slice(at));
+  }
+  function pcKey(d) { return d.np ? (d.x && d.x.img ? pdBase(d.x.img) : 'head:' + (d.x && d.x.head || '')) : pdBase(d.f); }
+  var PC_US = /^(United States|USA|Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming|Dakota Territory)$/;
+  function pcRecKey(d) {   // one checked note can serve every record of a kind, year and country: "rec:Census:1900:US"
+    var kd = String(d.kd || ''), y = (kd.match(/\b(1[5-9]\d\d|20\d\d)\b/) || [])[1] || '', pl = kd.split(' \u00b7 ').slice(1).join(', '), last = pl.split(/,\s*/).pop().trim();
+    var nat = PC_US.test(last) ? 'US' : last || PD_TX.nation || '';
+    return 'rec:' + (d.k || '') + ':' + y + ':' + nat;
+  }
+  function pcCaption(d) {
+    var ids = (d.pp || []).map(function (q) { return q[1]; }).filter(function (id, k, a) { return id && PC_P[id] && a.indexOf(id) === k; });
+    var rest = (d.pp || []).filter(function (q) { return q[0] && !(q[1] && PC_P[q[1]]); }).map(function (q) { return q[0]; }).filter(function (n, k, a) { return a.indexOf(n) === k; });
+    var who = ids.length || rest.length ? '<span class="pc-who"><span class="pc-h">' + (d.np ? 'People in this article' : 'People in this record') + '</span>' + ids.map(function (id) {
+      var p = PC_P[id], bits = [pcYears(p), pcTie(p, ids)].filter(Boolean).join(', ');
+      return '<span>' + pcLink(id) + (bits ? ' <i>(' + bits + ')</i>' : '') + '</span>';
+    }).join('') + rest.map(function (n) { return '<span>' + esc(n) + '</span>'; }).join('') + '</span>' : '';
+    var C = PD_TX.ctx || {}, c = C[pcKey(d)] || (!d.np && C[pcRecKey(d)]), back = c ? '<span class="pc-back"><span class="pc-h">Back then</span><span class="pc-t">' + esc(c.ctx) + '</span>' +
+      ((c.src || []).length ? '<span class="pc-s">Source: ' + c.src.map(function (q) { return q[1] ? '<a href="' + esc(q[1]) + '" target="_blank" rel="noopener">' + esc(q[0]) + '</a>' : esc(q[0]); }).join('; ') + '</span>' : '') + '</span>' : '';
+    return (d.c ? pcText(d.c, ids) : '') + who + back;
+  }
+  var pcShowBase = showInViewer;
+  showInViewer = function () {
+    pcShowBase();
+    var d = viewer.list[viewer.pos], cap = document.getElementById('v-caption'), on = !!(d && (d.np || (d.f && PC_REC[pdBase(d.f)])));
+    cap.classList.toggle('pc', on);
+    if (!on) return;
+    cap.innerHTML = pcCaption(d);
+    if (!d.np) { cap.setAttribute('tabindex', '0'); cap.setAttribute('role', 'region'); cap.setAttribute('aria-label', 'Caption'); }
+  };
   /* <!-- /PAPERS-DAILY-15DEC --> */
 '''
 
@@ -473,7 +566,9 @@ def masthead():
 
 def data_js():
     d = json.load(open(DATA, encoding='utf-8')) if os.path.exists(DATA) else {}
-    out = {'texts': d.get('texts', {}), 'boxes': d.get('boxes', {}), 'held': sorted(d.get('incopyright', {}).keys())}
+    out = {'texts': d.get('texts', {}), 'boxes': d.get('boxes', {}), 'held': sorted(d.get('incopyright', {}).keys()),
+           'ctx': {k: v for k, v in d.get('context', {}).items() if isinstance(v, dict) and v.get('ctx') and v.get('desk')},
+           'nation': d.get('nation', '')}   # "Back then": only notes the Research Desk checked
     return ('/* Newspapers transcripts and name boxes (Finds > Newspapers), from tools/papers_text.json by tools/papers_daily_15dec.py.\n'
             '   Do not edit by hand. A clipping from 1964 on, or listed in "held", is never shown as a scan or transcribed (copyright). */\n'
             'window.FF_PAPER_TEXT = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n')

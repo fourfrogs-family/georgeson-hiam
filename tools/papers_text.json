@@ -1274,5 +1274,540 @@
     0.015
    ]
   ]
- }
+ },
+ "context": {
+  "img-9twb4mridi.jpg": {
+   "ctx": "Before home delivery, letters waited at the post office until someone called for them, and the person receiving a letter often paid the postage. Papers printed lists of letters not yet collected. Letters still unclaimed were sent on to the General Post Office in Washington.",
+   "src": [
+    [
+     "Smithsonian National Postal Museum",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "G1"
+  },
+  "img-uznth69stz.jpg": {
+   "ctx": "In 1883 the Black Hills were part of Dakota Territory. South Dakota became a state in 1889. Small sawmills, run by water or steam power through long open belts, cut lumber for the mines and the new towns.",
+   "src": [
+    [
+     "South Dakota State Historical Society",
+     "https://history.sd.gov/preservation/docs/SDRailroad.pdf"
+    ]
+   ],
+   "desk": true,
+   "id": "G2"
+  },
+  "img-6zzsvpf4z8.jpg": {
+   "ctx": "Country correspondents sent neighbourhood columns such as \"Battle River Items\" to the town paper, and news from outlying settlements appeared whenever the correspondent next wrote in.",
+   "src": [
+    [
+     "As printed in the newspaper",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "G3"
+  },
+  "img-qvbrzsacrq.jpg": {
+   "ctx": "Gold was found in the Black Hills by Custer's 1874 expedition, and the rush of 1876–77 brought thousands of miners. Mines needed timber for shafts and flumes, and the new towns needed boards, so a working sawmill was a valuable business.",
+   "src": [
+    [
+     "South Dakota State Historical Society",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "G4"
+  },
+  "img-uew7in4nfn.jpg": {
+   "ctx": "Dakota counties paid local settlers for lumber, road work and bridge building. Every bill the commissioners allowed was printed in the local paper, which is how a $2.50 lumber bill survives.",
+   "src": [
+    [
+     "As printed in the newspaper",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "G5"
+  },
+  "img-ei7zgmpehm.jpg": {
+   "ctx": "Rapid City, founded in 1876 at the edge of the Black Hills, was a supply town for the mines. The first railroad, the Fremont, Elkhorn & Missouri Valley, reached it in 1886, the year before this item.",
+   "src": [
+    [
+     "South Dakota State Historical Society, “South Dakota’s Railroads”",
+     "https://history.sd.gov/preservation/docs/SDRailroad.pdf"
+    ]
+   ],
+   "desk": true,
+   "id": "G6"
+  },
+  "img-8psea9zybe.jpg": {
+   "ctx": "Settlers asked the county for a new road by petition. The commissioners then named viewers to look over the route, and landowners along it could claim damages.",
+   "src": [
+    [
+     "As printed in the newspaper",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "G7"
+  },
+  "img-fg8sbu858n.jpg": {
+   "ctx": "County fairs gave small cash \"premiums\" or ribbons for the best crops, livestock, flowers and needlework, and the paper printed the full list of winners.",
+   "src": [
+    [
+     "As printed in the newspaper",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "G8"
+  },
+  "img-vfjrngs3ud.jpg": {
+   "ctx": "In 1889 Dakota Territory was divided, and on 2 November North and South Dakota both became states.",
+   "src": [
+    [
+     "South Dakota State Historical Society",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "G9"
+  },
+  "img-uvdkda9cnw.jpg": {
+   "ctx": "Road districts hired local men and their teams by the day to build and mend roads. Settlers could also work off their road tax the same way.",
+   "src": [
+    [
+     "As printed in the newspaper",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "G10"
+  },
+  "img-3q4ggw3jx3.jpg": {
+   "ctx": "The Panic of 1893 began that spring. Banks failed and farm prices fell, and many mortgaged farms in the West were lost to foreclosure over the next few years.",
+   "src": [
+    [
+     "Federal Reserve History, “Banking Panics of the Gilded Age”",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "G11"
+  },
+  "img-skwts5fsqr.jpg": {
+   "ctx": "Under the Homestead Act of 1862, a settler had to live on and farm a claim for five years and then \"prove up\" before two witnesses. A widow could finish her late husband's claim in her own name.",
+   "src": [
+    [
+     "National Archives, “Homestead Act (1862)”",
+     ""
+    ],
+    [
+     "Homestead National Historical Park",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "G12"
+  },
+  "img-f7iz5ybz3t.jpg": {
+   "ctx": "The land patent, issued by the General Land Office in Washington, was the federal deed that gave the settler full ownership of the land.",
+   "src": [
+    [
+     "Bureau of Land Management, General Land Office Records",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "G13"
+  },
+  "img-swfk2rm5p7.jpg": {
+   "ctx": "County commissioners looked after roads, bridges, taxes and help for the poor. In small western counties they were usually local farmers or ranchers.",
+   "src": [
+    [
+     "As printed in the newspaper",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "G14"
+  },
+  "img-7gve7rm4pk.jpg": {
+   "ctx": "Local papers printed the marriage licences issued each week as news, often before the wedding date was known.",
+   "src": [
+    [
+     "As printed in the newspaper",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "G15"
+  },
+  "img-uui69vkuve.jpg": {
+   "ctx": "\"Lame Johnny\" (Cornelius Donahue) robbed stagecoaches in the Black Hills. In July 1879, masked vigilantes took him from a stagecoach near Buffalo Gap and hanged him.",
+   "src": [
+    [
+     "Wikipedia, “Cornelius Donahue”",
+     "https://en.wikipedia.org/wiki/Cornelius_Donahue"
+    ]
+   ],
+   "desk": true,
+   "id": "G16"
+  },
+  "img-uruhjj5vrn.jpg": {
+   "ctx": "Small papers often reprinted items from one another, so a mistaken report could travel through several papers within days.",
+   "src": [
+    [
+     "Library of Congress, Chronicling America",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "G17"
+  },
+  "img-7iae557ute.jpg": {
+   "ctx": "Keystone grew up around gold mines opened in the 1890s, among them the Holy Terror, found in 1894.",
+   "src": [
+    [
+     "South Dakota State Historical Society",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "G18"
+  },
+  "img-iet2yfamue.jpg": {
+   "ctx": "Before a will could take effect, the county court set a hearing and had the notice printed in the paper for several weeks, so heirs and creditors could come forward.",
+   "src": [
+    [
+     "As printed in the newspaper",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "G19"
+  },
+  "img-8ytk5dzv2v.jpg": {
+   "ctx": "Many Danish families settled in and around Waupaca County from the 1860s on.",
+   "src": [
+    [
+     "Wisconsin Historical Society",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "G20"
+  },
+  "img-snzgb7883v.jpg": {
+   "ctx": "On Dakota farms in 1907, horses and mules still pulled the plows and wagons; tractors were still rare.",
+   "src": [
+    [
+     "State Historical Society of North Dakota",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "G21"
+  },
+  "img-qjhj8hkx2n.jpg": {
+   "ctx": "In the 1870s a steamship crossing of the Atlantic took about ten days to two weeks, and many Bohemian emigrants sailed from Bremen or Hamburg.",
+   "src": [
+    [
+     "As printed in the newspaper",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "G22"
+  },
+  "img-mzu7v8saxg.jpg": {
+   "ctx": "Wisconsin counties kept up their highways with a patrol system: each patrolman looked after a set stretch of state or county trunk road through the season. The stock market crash of October 1929 had come five months before.",
+   "src": [
+    [
+     "As printed in the Appleton Post-Crescent, 6 March 1930",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "G23"
+  },
+  "head:January 1931: newspaper reports of Edward's death": {
+   "ctx": "Wire services like the Associated Press sent stories to member papers by telegraph, so one local item could run all over the state the next day. Claims of great age were common, and hard to check before birth records were kept.",
+   "src": [
+    [
+     "As printed in the newspaper",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "G24"
+  },
+  "head:January 1931: two more versions of the AP story": {
+   "ctx": "Wire services like the Associated Press sent stories to member papers by telegraph, so one local item could run all over the state the next day. Claims of great age were common, and hard to check before birth records were kept.",
+   "src": [
+    [
+     "As printed in the newspaper",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "G25"
+  },
+  "head:Obituary, Mrs. Agnes Lee": {
+   "ctx": "Between 1825 and 1925 more than 800,000 Norwegians emigrated to the United States, and many settled on farms in Minnesota, Wisconsin and the Dakotas.",
+   "src": [
+    [
+     "Norwegian-American Historical Association",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "G26"
+  },
+  "head:Obituary, Mrs. George Dorfert": {
+   "ctx": "Radnice is a small town in western Bohemia, now in the Czech Republic. Many Czech families emigrated to the American Midwest from the 1850s on.",
+   "src": [
+    [
+     "Czech and Slovak Museum & Library",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "G27"
+  },
+  "rec:Census:1850:US": {
+   "ctx": "1850 was the first United States census to list every free person in a household by name, with age, sex and place of birth. Enslaved people were counted on separate schedules, without names.",
+   "src": [
+    [
+     "US Census Bureau, “About the 1850 Decennial Census”",
+     "https://www.census.gov/programs-surveys/decennial-census/decade/1850/about-1850.html"
+    ]
+   ],
+   "desk": true,
+   "id": "R1"
+  },
+  "rec:Census:1860:US": {
+   "ctx": "The 1860 census, taken just before the Civil War, again named every free person in the household and asked the value of their real estate and personal property.",
+   "src": [
+    [
+     "US Census Bureau",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "R2"
+  },
+  "rec:Census:1870:US": {
+   "ctx": "The 1870 census was the first after the Civil War, and the first to name formerly enslaved people. It asked whether a person's parents were foreign-born.",
+   "src": [
+    [
+     "US Census Bureau",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "R3"
+  },
+  "rec:Census:1880:US": {
+   "ctx": "1880 was the first census to give each person's relationship to the head of the household, and the birthplaces of their father and mother.",
+   "src": [
+    [
+     "US Census Bureau",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "R4"
+  },
+  "rec:Census:1900:US": {
+   "ctx": "The 1900 census asked each person's month and year of birth, and for immigrants the year they arrived and whether they had naturalized. Almost all of the 1890 census was lost in a 1921 fire, so 1900 often follows 1880 directly.",
+   "src": [
+    [
+     "National Archives, “1890 Census”",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "R5"
+  },
+  "rec:Census:1910:US": {
+   "ctx": "The 1910 census asked each person's language and, for immigrants, their year of arrival. It also asked whether a man was a Civil War veteran.",
+   "src": [
+    [
+     "US Census Bureau",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "R6"
+  },
+  "rec:Census:1920:US": {
+   "ctx": "The 1920 census asked the year each immigrant naturalized and each person's \"mother tongue\". It was taken in January, with 1 January as the census day.",
+   "src": [
+    [
+     "US Census Bureau",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "R7"
+  },
+  "rec:Census:1930:US": {
+   "ctx": "The 1930 census, taken in April, a few months into the Depression, asked whether the household owned a radio set.",
+   "src": [
+    [
+     "US Census Bureau",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "R8"
+  },
+  "rec:Census:1940:US": {
+   "ctx": "The 1940 census asked each person's income in 1939 and where they had lived in 1935. Like every census, it was kept private for 72 years and released in 2012.",
+   "src": [
+    [
+     "National Archives",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "R9"
+  },
+  "rec:Census:1950:US": {
+   "ctx": "The 1950 census was released on 1 April 2022, after the 72-year privacy rule. Six people on each page were asked extra \"sample\" questions at the bottom of the form.",
+   "src": [
+    [
+     "National Archives, 1950 Census",
+     "https://1950census.archives.gov/about"
+    ]
+   ],
+   "desk": true,
+   "id": "R10"
+  },
+  "rec:Census:1801:Norway": {
+   "ctx": "The 1801 census was the first in Norway, then ruled from Copenhagen, to list every person by name.",
+   "src": [
+    [
+     "Digitalarkivet (Norwegian Digital Archives)",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "R11"
+  },
+  "rec:Census:1865:Norway": {
+   "ctx": "The 1865 Norwegian census named everyone in each household and counted the farm's livestock and seed sown.",
+   "src": [
+    [
+     "Digitalarkivet (Norwegian Digital Archives)",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "R12"
+  },
+  "rec:Census:1875:Norway": {
+   "ctx": "The 1875 Norwegian census gave each person's year and place of birth, and again counted the crops and animals on each farm.",
+   "src": [
+    [
+     "Digitalarkivet (Norwegian Digital Archives)",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "R13"
+  },
+  "rec:Census:1787:Denmark": {
+   "ctx": "The 1787 census was the first in Denmark to list every person by name.",
+   "src": [
+    [
+     "Rigsarkivet (Danish National Archives)",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "R14"
+  },
+  "rec:Census:1850:Denmark": {
+   "ctx": "The 1850 Danish census gave each person's age, marital status and place of birth.",
+   "src": [
+    [
+     "Rigsarkivet (Danish National Archives)",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "R15"
+  },
+  "rec:Census:1855:Denmark": {
+   "ctx": "The 1855 Danish census gave each person's age, marital status, place of birth and occupation, and had columns for faith and for anyone deaf or blind.",
+   "src": [
+    [
+     "Rigsarkivet (Danish National Archives)",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "R16"
+  },
+  "rec:Draft card:1917:US": {
+   "ctx": "In 1917–18 about 24 million American men filled in a World War I draft card. Not all of them served: registering was required by law.",
+   "src": [
+    [
+     "National Archives, WWI Draft Registration Cards",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "R17"
+  },
+  "rec:Draft card:1918:US": {
+   "ctx": "In 1917–18 about 24 million American men filled in a World War I draft card. Not all of them served: registering was required by law.",
+   "src": [
+    [
+     "National Archives, WWI Draft Registration Cards",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "R17"
+  },
+  "rec:Draft card:1940:US": {
+   "ctx": "The first peacetime draft registration in the United States was held on 16 October 1940, for men aged 21 to 35. A second registration in July 1941 added men who had turned 21.",
+   "src": [
+    [
+     "National Archives",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "R18"
+  },
+  "rec:Draft card:1941:US": {
+   "ctx": "The first peacetime draft registration in the United States was held on 16 October 1940, for men aged 21 to 35. A second registration in July 1941 added men who had turned 21.",
+   "src": [
+    [
+     "National Archives",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "R18"
+  },
+  "rec:Draft card:1942:US": {
+   "ctx": "The April 1942 registration, nicknamed the \"old man's draft\", recorded men aged 45 to 64. They were not meant for combat, but were listed in case their skills were needed.",
+   "src": [
+    [
+     "National Archives",
+     ""
+    ]
+   ],
+   "desk": true,
+   "id": "R19"
+  }
+ },
+ "_about_context": "\"Back then\" notes (Halley 15 Dec 2026): Research Desk verdicts in project file papers-daily-15dec/back-then-desk-verdicts.md; ship only Desk wording (desk:true). Key = image file, \"head:<headline>\", or \"rec:<kind>:<year>:<US|country>\"."
 }
