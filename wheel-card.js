@@ -119,8 +119,10 @@
     // ---------- §7 controls: one "Explore patterns" control, grouped apart from the everyday Wheel controls ----------
     '#lens-btn::before{content:"Explore patterns"!important}',
     '#wh-bar #lens-prev,#wh-bar #lens-next{display:none!important}',
-    '#wh-bar div.lens-pick{order:5;margin-left:4px;padding-left:12px;border-left:1px solid #e4dccf}',
-    '@media (max-width:700px){#wh-bar div.lens-pick{margin-left:0;padding-left:0;border-left:0}}'
+    // Fixed places (Halley 14 Dec 11:17 pm PT): Explore patterns first, then Depth; the "N older · Show" button, which only
+    // sometimes appears, comes after Depth, so neither of the two ever moves.
+    '#wh-bar div.lens-pick{order:-1;margin-right:4px;padding-right:12px;border-right:1px solid #e4dccf}',
+    '@media (max-width:700px){#wh-bar div.lens-pick{margin-right:0;padding-right:0;border-right:0}}'
   ].join('\n');
   document.head.appendChild(css);
 
