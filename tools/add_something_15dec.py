@@ -36,8 +36,14 @@ html body a.ff-add { display: inline-flex; align-items: center; justify-content:
 html body a.ff-add svg { width: 18px; height: 18px; flex: none; }
 html body a.ff-add:hover { background: #d7e45a; }
 html body a.ff-add:focus-visible { outline: 3px solid #351F38; outline-offset: 2px; }
-@media (min-width: 900px) { html body :is(header, .sitebar) a.ff-add { order: 4; } html body nav.site-nav > a.ff-add { order: 98; margin: 0 4px; } }
+@media (min-width: 900px) { html body :is(header, .sitebar) a.ff-add { order: 4; } html body nav.site-nav > a.ff-add { order: 98; margin: 0 4px; padding: 0 10px; gap: 4px; }
+  /* where the bar has no room left (about 900-960 px), it wraps inside itself rather than pushing the page sideways */
+  html body nav.site-nav:has(> a.ff-add) { flex-wrap: wrap; justify-content: flex-end; row-gap: 4px; min-width: 0; flex-shrink: 1 !important; } }
 @media (max-width: 899px) { html body :is(header, .sitebar) a.ff-add { order: -4 !important; } }
+/* 375 px and wider: "+ Add" (the full words stay for screen readers): on a phone it fits the Home / Bigger text / Account
+   row without moving Account; on a computer the menu bar keeps its one row (C5 FIX 1, 15 Dec) */
+@media (min-width: 375px) { html body a.ff-add { padding: 0 12px; } html body a.ff-add span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  html body a.ff-add::after { content: "Add"; } }
 /* the narrowest phones (under 375 px): Home, Bigger text and Account fill the row, so Add something takes the whole row
    under them, above the menu, on every page */
 @media (max-width: 374px) { html body :is(header, .sitebar) a.ff-add { order: -3 !important; flex: 1 1 100%; } }
