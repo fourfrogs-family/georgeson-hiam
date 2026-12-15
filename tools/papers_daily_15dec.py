@@ -53,6 +53,7 @@ CSS = r'''<style id="papers-daily-15dec">
 .pd-s { display: none; }
 @media (max-width: 430px) { .pd-secs .pd-l { display: none; } .pd-s { display: inline; } .pd-secs .pd-tb { padding: 0 4px; } }
 @media (max-width: 600px) { html.ff-big .pd-secs .pd-l { display: none; } html.ff-big .pd-s { display: inline; } html.ff-big .pd-secs .pd-tb { padding: 0 3px; font-size: 12px; } html.ff-big .pd-secs { gap: 0; } }
+@media (max-width: 360px) { html.ff-big .pd-secs { flex-wrap: wrap; border-radius: 22px; row-gap: 2px; } }   /* C7 F-gz-a: the tab row wraps rather than pan the page */
 .pd-tb svg { width: 18px; height: 18px; }
 #pd-n { flex: none; min-width: 7.6em; text-align: center; font: 600 13px/1 Inter, system-ui, sans-serif; color: #2a1a2c; }
 .pd-gap { flex: none; width: 1px; height: 26px; margin: 0 4px; background: #d9cfbd; }
