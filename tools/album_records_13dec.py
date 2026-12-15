@@ -352,6 +352,7 @@ CSS = """<style id="album-records-css">
 .ar-opts li.ar-zero { color:#5f5866; }
 .ar-opts li .ar-plus { margin-left:auto; flex:0 0 auto; display:inline-grid; place-items:center; width:28px; height:28px; border:1px dashed #8a8090; border-radius:50%; color:#5f5866; font:600 17px/1 Inter,system-ui,sans-serif; }
 .ar-opts li[aria-selected="true"], .ar-opts li:hover { background:var(--parch2); outline:2px solid var(--ink); outline-offset:-2px; }
+.ar-opts.ar-up { top:auto; bottom:calc(100% + 4px); }
 .ar-opts .ar-nohit { color:#5f5866; cursor:default; }
 .rc-list > li.ar-none { display:block; padding:0; border:0; }
 .ar-add { display:inline-flex; align-items:center; gap:6px; min-height:44px; margin-top:6px; padding:0 14px; border:1px dashed #8a8090; border-radius:8px; background:#fff; color:var(--ink); font:600 15px Inter,system-ui,sans-serif; text-decoration:none; }
@@ -531,8 +532,33 @@ JS = r"""
     }).join('') || '<li class="ar-nohit" role="presentation">No one in this family by that name.</li>';
     arPick.list.hidden = false;
     arPick.input.setAttribute('aria-expanded', 'true');
+    arPickRoom();
     arPickMark();
   }
+  /* Phones (06 F-ps-a, 15 Dec): keep the list clear of the fixed header, the bottom bar and the on-screen keyboard. */
+  function arFixedEdge(x, y) {
+    for (var el = document.elementFromPoint(x, y); el && el !== document.body; el = el.parentElement) {
+      var ps = getComputedStyle(el).position;
+      if (ps === 'fixed' || ps === 'sticky') return el.getBoundingClientRect();
+    }
+    return null;
+  }
+  function arPickView() { var v = window.visualViewport; return v ? v.height + v.offsetTop : window.innerHeight; }
+  function arPickRoom() {
+    if (arPick.list.hidden) return;
+    var h = arPickView(), bar = arFixedEdge(window.innerWidth / 2, h - 2), top = arFixedEdge(window.innerWidth / 2, 2);
+    var r = arPick.input.getBoundingClientRect(), below = (bar ? Math.min(bar.top, h) : h) - r.bottom - 8, above = r.top - (top ? top.bottom : 0) - 8;
+    var up = below < 160 && above > below;
+    arPick.list.classList.toggle('ar-up', up);
+    arPick.list.style.maxHeight = Math.max(120, Math.min(320, up ? above : below)) + 'px';
+  }
+  function arPickLift() {
+    if (!window.matchMedia('(max-width: 720px)').matches) return;
+    var top = arFixedEdge(window.innerWidth / 2, 2), r = arPick.input.getBoundingClientRect(), want = (top ? top.bottom : 0) + 8;
+    if (Math.abs(r.top - want) > 4) window.scrollBy(0, r.top - want);
+    arPickRoom();
+  }
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { if (!arPick.list.hidden) arPickLift(); });
   function arPickMark() {
     Array.prototype.forEach.call(arPick.list.querySelectorAll('[role=option]'), function (li) { li.setAttribute('aria-selected', String(+li.getAttribute('data-i') === arPick.at)); });
     var cur = arPick.at >= 0 && document.getElementById('rc-po-' + arPick.at);
@@ -547,7 +573,7 @@ JS = r"""
     arPick.input.focus();
   }
   arPick.input.addEventListener('input', function () { arPick.at = this.value.trim() ? 0 : -1; arPickDraw(); });
-  arPick.input.addEventListener('focus', function () { if (!arx.person) arPickDraw(); });
+  arPick.input.addEventListener('focus', function () { if (!arx.person) arPickDraw(); arPickLift(); });
   arPick.input.addEventListener('click', function () { if (arPick.list.hidden) { if (arx.person) this.select(); arPickDraw(); } });
   arPick.input.addEventListener('keydown', function (e) {
     var open = !arPick.list.hidden, n = arPick.shown.length;
