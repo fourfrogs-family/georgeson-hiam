@@ -717,6 +717,13 @@
   // never put on the card either.
   function shareOff(li) { var S = window.FFShare, k = li.getAttribute('data-b'); return !!(S && S.on && k && S.known.indexOf(k) >= 0 && S.keys.indexOf(k) < 0); }
   function deckIds() { return $$('#my-list > li').filter(function (li) { return !li.hidden && !shareOff(li); }); }
+  function cardFirst() {
+    try {
+      var base = PATH.replace(/[^/]*$/, ''), e = sessionStorage.getItem('ff-entry:' + base), k = 'ff-myst-entry:' + base;
+      if (!e || sessionStorage.getItem(k) === e) return false;
+      sessionStorage.setItem(k, e); return true;
+    } catch (x) { return false; }
+  }
   function curD() { var li = deck[dpos]; return li ? $('details', li) : null; }
   function recText(li) {
     var tx = $('.rec-tx', li); if (!tx) return null; var c = tx.cloneNode(true), b = $('b', c), t = b ? b.textContent : '';
@@ -824,7 +831,10 @@
         var s = ls(), at = s && s.getItem(K_AT), el = at && document.getElementById(at), i = el ? deck.indexOf(el.parentElement) : -1;
         // A first visit opens on the archive's chosen opening mystery (FF_MYST.first), if it is on the page.
         var f0 = CFG.first && document.getElementById(CFG.first), j = f0 ? deck.indexOf(f0.parentElement) : -1;
-        dpos = i >= 0 ? i : j >= 0 ? j : 0; more = false;
+        // 16 Dec (Council QC §1): a new card scan or family word (ff-entry, this tab only) opens on the opening mystery,
+        // or the first one in the visitor's branches, once per scan; a question saved from an earlier visit doesn't win.
+        // Later in the visit, and on any visit without a scan, the saved place is kept as before.
+        dpos = cardFirst() ? (j >= 0 ? j : 0) : i >= 0 ? i : j >= 0 ? j : 0; more = false;
       }
       deckShow(false);
     }
