@@ -9,7 +9,8 @@
    listed the first branch's lines, or a single swatch in that branch's colour, while the map drew every branch.
    Now the key is filled from what the map actually draws:
      - several branches: one swatch per branch (or per picked family line), in the colour of its line on the map
-     - one branch: its family lines in their tints, as before
+     - one branch: the family lines it draws, in their tints; a line whose moves are all drawn by another line (or that
+       has none) is left out (06 I-mk-a, 16 Dec); moves shared by several lines are drawn in the branch colour
      - the "Paler line" swatch is made of the same colours, faded, instead of one branch's colour
    With several colours the named swatches stand alone; the old "Their journeys, one colour per family line:" lead-in
    is dropped so the strip stays short. It is repainted whenever the map redraws its lines (ovDraw) and whenever the branch or line changes. */
@@ -36,6 +37,15 @@ const SCRIPT = `<script id="${TAG}-js">
     const real = meta.lineFilters.map((f) => f.key).filter((k) => k !== 'ALL');
     const keys = state.activeLine === 'MULTI' ? state.multiLines : (state.activeLine === 'ALL' ? real : [state.activeLine]);
     keys.forEach((k) => { const f = meta.lineFilters.find((x) => x.key === k); add(tints[k] || meta.color, f ? f.label : k); });
+    // only the colours the map actually draws: a line whose moves are all drawn by another line (or that has none) is left out
+    let drawn = null;
+    try { drawn = new Set(arcPolylines.map((q) => String((q._data || {}).color || '').toLowerCase()).filter(Boolean)); } catch (e) {}
+    if (drawn && drawn.size) {
+      const kept = out.filter((i) => drawn.has(i.col.toLowerCase()));
+      const have = new Set(kept.map((i) => i.col.toLowerCase()));
+      if (drawn.has(String(meta.color).toLowerCase()) && !have.has(String(meta.color).toLowerCase())) kept.unshift({ col: meta.color, label: ovName(state.branch) });
+      if (kept.length) return { items: kept, what: 'line' };
+    }
     return { items: out, what: 'line' };
   }
   function paint() {
@@ -59,6 +69,7 @@ const SCRIPT = `<script id="${TAG}-js">
     }
   }
   window.paintLegendLines = paint;
+  if (typeof buildArcsFrom === 'function') { const ba = window.buildArcsFrom; window.buildArcsFrom = function () { const r = ba.apply(this, arguments); setTimeout(paint, 0); return r; }; }
   if (typeof ovDraw === 'function') { const od = window.ovDraw; window.ovDraw = function () { const r = od.apply(this, arguments); paint(); return r; }; }
   ['ovShow', 'ovOpenBranch', 'ovEnter', 'ovExit'].forEach((n) => { if (typeof window[n] === 'function') { const f = window[n]; window[n] = function () { const r = f.apply(this, arguments); setTimeout(paint, 0); return r; }; } });
   const go = () => setTimeout(paint, 0);
