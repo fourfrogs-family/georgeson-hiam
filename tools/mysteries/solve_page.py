@@ -327,6 +327,7 @@ def build(repo):
                 by, dy = (pp.get('b') or {}).get('y'), (pp.get('d') or {}).get('y')
                 people.append([pp['id'], pp['n'], ('%s\u2013%s' % (by or '', dy or '')) if (by or dy) else ''])
     cfg = {'BR': BR, 'P': people, 'archive': data.get('archive') or '', 'demo': demo}
+    if data.get('first'): cfg['first'] = data['first']   # opening mystery (16 Dec, Council QC §1)
     body = '''
 <main class="my-wrap" id="main">
   <div class="my-head">
