@@ -649,7 +649,41 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
 </style>
 <script src="/assets/engine/v1.8.0/place-names.js"></script>
 <style id="moves-layout-14dec">@media (min-width:601px){html body:not(#ff-r4):not(.ff-r4) #mf-bar{padding:10px 24px 4px!important}html body:not(#ff-r4):not(.ff-r4) #mf-tools > #ff-lines{margin-left:0!important}}@media (max-width:600px){html body:not(#ff-r4):not(.ff-r4) #mf-bar{padding:4px 16px!important}html body:not(#ff-r4):not(.ff-r4) #mf-bar .mf-btn,html body:not(#ff-r4):not(.ff-r4) #legend-toggle-btn{padding:0 10px!important}}html body:not(#ff-r4):not(.ff-r4) #mf-bar .mf-maps{padding:0!important}html body:not(#ff-r4):not(.ff-r4) #mf-bar .mf-btn,html body:not(#ff-r4):not(.ff-r4) #mf-places,html body:not(#ff-r4):not(.ff-r4) #ffl-btn{min-height:44px!important}html body:not(#ff-r4):not(.ff-r4) .fl-more{width:44px!important}html body:not(#ff-r4):not(.ff-r4) #mf-tools > #ff-lines{order:-1!important}html body:not(#ff-r4):not(.ff-r4) #mf-side-lines{padding:6px 12px 0!important}html body:not(#ff-r4):not(.ff-r4) #ov-panel{padding:6px 12px 12px!important}html body:not(#ff-r4):not(.ff-r4) .ov-count.ff-counts{gap:8px!important;padding:0 8px!important;font-size:14px!important}@media (max-width:600px){html body:not(#ff-r4):not(.ff-r4) #reset-overview-btn{font-size:0!important;gap:0!important;width:44px;min-width:44px;justify-content:center;padding:0!important}html body:not(#ff-r4):not(.ff-r4) #reset-overview-btn svg{width:18px;height:18px}html body:not(#ff-r4):not(.ff-r4) #mf-tools{column-gap:6px!important}}@media (max-width:1023px){html body:not(#ff-r4):not(.ff-r4) #mf-tools .mf-maps .basemap-btn{flex:1 1 auto!important}}</style><!-- /moves-layout-14dec -->
-</head>
+<style>
+#mf-strip .mf-arrow:not(:disabled){background:#402945!important;color:white!important;min-width:44px;min-height:44px;border:2px solid white!important;box-shadow:0 0 0 1px #402945}
+#mf-strip .mf-arrow:focus-visible{outline:3px solid #ddaf39!important;outline-offset:3px}
+body #mf-side #mf-strip{grid-template-columns:44px minmax(0,1fr) 44px!important;align-items:center}
+body #mf-side #mf-strip #mf-card{grid-row:1!important;grid-column:1/-1;min-width:0;padding:0!important}
+body #mf-side #mf-strip #mf-card .mf-eyebrow{min-height:46px;display:flex;align-items:center;justify-content:center;padding-inline:51px;text-align:center;overflow-wrap:anywhere}
+body #mf-side #mf-strip #mf-prev,body #mf-side #mf-strip #mf-next{position:relative!important;inset:auto!important;transform:none!important;align-self:start;grid-row:1;z-index:2;width:44px!important;overflow:hidden;font-size:0!important;padding:0!important}
+body #mf-side #mf-strip #mf-prev{grid-column:1}body #mf-side #mf-strip #mf-next{grid-column:3}
+body #mf-side #mf-strip #mf-prev:before{content:'‹';font-size:28px}body #mf-side #mf-strip #mf-next:before{content:'›';font-size:28px}
+</style><style>
+html[data-opening-stop] #map-stage { visibility:hidden }
+html[data-opening-stop] #map-stage::after { content:"Opening this stop…";visibility:visible;position:absolute;inset:0;display:grid;place-items:center;color:#351f38;background:#f6efe0;z-index:1500 }
+</style>
+<script>
+if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(location.search)) {
+  document.documentElement.setAttribute('data-opening-stop','');
+  // Slow dependencies must not use up the settling window before the map exists.
+  window.addEventListener('load', function(){
+    var root=document.documentElement, prev='', steady=0, start=performance.now();
+    function sample(t){
+      if (!root.hasAttribute('data-opening-stop')) return;
+      var pop=Array.from(document.querySelectorAll('#map-stage .leaflet-popup')).find(function(p){return p.offsetWidth});
+      if (pop) {
+        var rect=pop.getBoundingClientRect(), key=[rect.x,rect.y,rect.width,rect.height].map(Math.round).join(',');
+        if (key!==prev) { prev=key; steady=t; }
+        if (t-steady>350) {root.removeAttribute('data-opening-stop');return;}
+      } else {prev='';steady=0;}
+      if (t-start<3500) requestAnimationFrame(sample);
+      else root.removeAttribute('data-opening-stop');
+    }
+    requestAnimationFrame(sample);
+    setTimeout(function(){root.removeAttribute('data-opening-stop')},3600);
+  },{once:true});
+}
+</script></head>
 <body class="h-screen flex flex-col overflow-hidden">
 
   <!-- TOP NAVIGATION BAR: 4-Branch Switcher + View Mode Tabs -->
@@ -949,7 +983,7 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
               <li><span class="sw sw-doc" aria-hidden="true"></span><span><b>Photos &amp; documents:</b> a photo or record you can open.</span></li>
               <li><span class="sw sw-loc" aria-hidden="true">Map &rarr;</span><span><b>Locate on Map:</b> shows the place on the map.</span></li>
             </ul>
-            <p style="margin:8px 0 0;font-size:13px;color:#4a4250">The switches above turn each kind on or off.</p>
+            <p style="margin:8px 0 0;font-size:13px;color:#4a4250">Use the Timeline toolbar to show or hide each kind of event.</p>
           </div>
         </span>
       </div>
@@ -1590,15 +1624,15 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
       if (!list || !list.length || !state.tlShowDocs) return '';
       const shown = list.slice(0, 5);
       return `
-        <div class="mt-3 pt-2.5 border-t border-hairline">
+        <div class="mt-1">
           <div class="flex flex-wrap gap-1.5">
             ${shown.map((di, k) => `
-              <button type="button" onclick="openDocs([${list.join(',')}], ${k})" title="${escAttr(DOCS[di].t)}" class="w-12 h-12 rounded-lg overflow-hidden border ${DOCS[di].h ? 'border-ink' : 'border-hairline'} hover:border-ink bg-parchmentDark shrink-0">
+              <button type="button" onclick="openDocs([${list.join(',')}], ${k})" aria-label="${escAttr(docWords(list) + ' · ' + DOCS[di].t)}" title="${escAttr(DOCS[di].t)}" class="w-12 h-12 rounded-lg overflow-hidden border ${DOCS[di].h ? 'border-ink' : 'border-hairline'} hover:border-ink bg-parchmentDark shrink-0">
                 <img src="${escAttr(DOCS[di].u)}" alt="${escAttr(DOCS[di].t)}" loading="lazy" class="w-full h-full object-cover" style="object-position: ${imgFocus(DOCS[di].u)}" />
               </button>`).join('')}
             ${list.length > shown.length ? `<button type="button" onclick="openDocs([${list.join(',')}], ${shown.length})" class="w-12 h-12 rounded-lg border border-hairline bg-parchmentDark text-[11px] font-semibold text-inkMuted hover:border-ink shrink-0">+${list.length - shown.length}</button>` : ''}
           </div>
-          <button type="button" onclick="openDocs([${list.join(',')}], 0)" class="mt-2 block text-xs font-semibold text-branch hover:underline">${docWords(list)} from here &rarr;</button>
+          
         </div>`;
     }
     // The picture at the top of a featured-document card.
@@ -2974,7 +3008,7 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
     }
 
     // source: 'scroll' (reader scrolled), 'card' (clicked a card), 'pin' (clicked a map pin)
-    function selectEra(localIdx, source = 'card') {
+    function selectEra(localIdx, source = 'card', animate = true) {
       const marker = eraMarkers[localIdx];
       if (!marker) return;
       if (source !== 'scroll') stopTimeline();
@@ -2998,7 +3032,7 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
       } else {
         applyFilters();
       }
-      moveCamera(era, pos >= 0 ? hopAtPos(pos) : null, true);
+      moveCamera(era, pos >= 0 ? hopAtPos(pos) : null, animate);
 
       if (source === 'card') {
         const target = state.mapLayout === 'compact' ? compactEraMarkers[localIdx] : marker;
@@ -3185,7 +3219,7 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
       const one = keys.length < 2, sw = main.querySelector('.lgd-sw');
       sw.style.display = one ? '' : 'none';
       sw.style.background = one ? (tints[keys[0]] || meta.color) : '';
-      main.querySelector('.lgd-tx').textContent = one ? 'Their journey' : 'Their journeys, one colour per family line:';
+      main.querySelector('.lgd-tx').textContent = one ? 'Their journey' : '';
       box.classList.toggle('hidden', one);
       box.innerHTML = one ? '' : keys.map((k) => {
         const f = meta.lineFilters.find((x) => x.key === k);
@@ -3667,6 +3701,16 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
       return FAMILY_LORE.map((lo, i) => (lo.b === state.branch && (keys.includes('ALL') || keys.includes(lo.lk))) ? i : -1).filter((i) => i >= 0);
     }
     function applyLore() {
+      // The chip supplies its own markers. Do not also mount legacy book targets.
+      if (window.FF_MAP_LAYERS && window.FF_MAP_LAYERS.chips) {
+        ['sm-lore-switch','legend-lore-row'].forEach(function (id) {
+          var el = document.getElementById(id); if (el) el.style.display = 'none';
+        });
+        if (loreMarkers) loreMarkers.forEach(function (pair) {
+          [pair.one,pair.split].forEach(function (m) { if (m._group.hasLayer(m)) m._group.removeLayer(m); });
+        });
+        return;
+      }
       if (!loreMarkers) { try { buildLoreMarkers(); } catch (e) { return; } }
       const mine = new Set(loreForSelection());
       const sw = document.getElementById('sm-lore-switch');
@@ -3880,7 +3924,7 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
     }
     // Open the StoryMap on a line, with one stop selected: its card scrolled into view on
     // the left and the map framed the same way as when you scroll to that card.
-    function goToStop(branch, line, g) {
+    function goToStop(branch, line, g, opening = false) {
       state.tlHold = true;
       try {
         if (branch !== state.branch) buildBranchExperience(branch);
@@ -3891,14 +3935,16 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
       [map, americasMap, europeMap].forEach((m) => m.closePopup());
       setTimeout(() => {
         const li = g == null ? -1 : eraMarkers.findIndex((mk) => mk._data.gIdx === g);
-        if (li < 0) { if (state.mapLayout === 'compact') refitToActiveLine(); return; }
-        selectEra(li, 'locate');
+        if (li < 0) { document.documentElement.removeAttribute('data-opening-stop'); if (state.mapLayout === 'compact') refitToActiveLine(); return; }
+        if (opening) [map, americasMap, europeMap].forEach(m => m && m.invalidateSize({animate:false, pan:false}));
+        selectEra(li, 'locate', !opening);
         highlightEra(li, false);
         // the pop-up tells this stop's story, so the column goes back to its top instead of repeating it
         const scTop = document.getElementById('sidecar-scroll-container');
         if (scTop) { state.scrollGuardUntil = Date.now() + 1500; scTop.scrollTop = 0; }
         const pin = state.mapLayout === 'compact' ? compactEraMarkers[li] : eraMarkers[li];
-        setTimeout(() => { if (pin && state.activeEraIndex === li && !state.isPlaying && state.view === 'storymap') pin.openPopup(); }, 1100);
+        setTimeout(() => { if (pin && state.activeEraIndex === li && !state.isPlaying && state.view === 'storymap') pin.openPopup();
+        }, 1100);
       }, 450);
     }
     window.tlGo = function (kind, idx, ev) {
@@ -4691,7 +4737,7 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
       state.tlLines = new Set(); renderTimeline();
     } else if (urlLine && BRANCH_META[startBranch].lineFilters.some((f) => f.key === urlLine)) {
       // a Locate on Map link opened in a new tab
-      goToStop(startBranch, urlLine, Number.isFinite(urlStop) ? urlStop : null);
+      goToStop(startBranch, urlLine, Number.isFinite(urlStop) ? urlStop : null, Number.isFinite(urlStop));
     } else if (urlBranches.length >= 2) {
       // several lines highlighted on the Wheel
       state.tlBranches = new Set(urlBranches); state.tlLines = new Set(); renderTimeline();
@@ -5198,10 +5244,8 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
       return `<div role="group" aria-label="What the map shows" style="display:flex;gap:4px;padding:4px;border:1px solid #e4dccf;border-radius:999px;background:#F3EFE6">${seg('journeys', 'Journeys')}${seg('everyone', 'Everyone')}</div>
         ${every ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><span style="font:500 12px Inter,system-ui,sans-serif;color:#4a4250">Zoom to</span>${chip('midwest', 'Midwest')}${chip('europe', 'Europe')}${chip('all', 'Whole map')}</div>` : ''}
         <div class="bg-parchmentDark/70 border border-hairline rounded-xl p-4">
-          <div style="font:600 11px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#4a4250">On the map, ${OV.min}–${OV.max}</div>
-          <h2 style="margin:4px 0 8px;font:700 24px/1.2 'Playfair Display',Georgia,serif;color:#2a1a2c;display:flex;align-items:center;gap:8px">${all && !(window.FFShare && FFShare.on) ? 'All four branches' : (lk.length ? lk.map(ovLineLabel).join(' + ') : ovList().map(ovName).join(' + '))} <button type="button" id="ov-info" aria-label="More about these journeys" aria-expanded="false" title="${escAttr(note)}" style="width:20px;height:20px;flex:none;border:1px solid #B9B2A3;border-radius:999px;background:transparent;color:#4a4250;font:italic 600 12px Georgia,serif;line-height:1;cursor:pointer;padding:0">i</button></h2>
-          <p style="margin:0;font:400 14.5px/1.6 Inter,system-ui,sans-serif;color:#2a1a2c">${all && !(window.FFShare && FFShare.on) ? OV_LINE : (lk.length ? (lk.length === 1 ? 'The journeys of this family line, oldest first.' : 'The journeys of these family lines, oldest first.') : 'The ocean crossings in these branches, oldest first. <button type="button" data-ov-allon style="padding:0;border:0;background:none;color:#2a1a2c;font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer">Switch all four branches on</button> for the whole story.')}</p>
-          <p id="ov-info-text" hidden style="margin:8px 0 0;font:400 12.5px/1.5 Inter,system-ui,sans-serif;color:#4a4250">${all && !(window.FFShare && FFShare.on) ? `<span style="display:block;margin:0 0 8px;font-size:14.5px;line-height:1.6;color:#2a1a2c">${OV_SUMMARY}</span>` : ''}${note}</p>
+          <h2 style="margin:0;font:700 20px/1.2 Georgia,serif;display:flex;align-items:center;gap:8px">Ocean crossings · ${OV.min}–${OV.max} <button type="button" id="ov-info" aria-label="More about these journeys" aria-expanded="false" title="${escAttr(note)}" style="width:44px;height:44px;flex:none;border:1px solid #B9B2A3;border-radius:999px;background:transparent;color:#4a4250;font:italic 600 12px Georgia,serif;line-height:1;cursor:pointer;padding:0">i</button></h2>
+          <p id="ov-info-text" hidden style="margin:8px 0 0;font:400 12.5px/1.5 Inter,system-ui,sans-serif;color:#4a4250">Crossings are shown oldest first. ${all && !(window.FFShare && FFShare.on) ? `<span style="display:block;margin:0 0 8px;font-size:14.5px;line-height:1.6;color:#2a1a2c">${OV_SUMMARY}</span>` : ''}${note}</p>
           ${every ? `<div id="ov-count" style="margin-top:10px;font:600 12.5px Inter,system-ui,sans-serif;color:#2a1a2c"></div>` : ''}
         </div>
         ${rows ? `<div style="padding:4px 2px 0;font:600 11px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#4a4250">${waves.length === 1 ? 'One wave' : waves.length + ' waves'}, oldest first &middot; tap one to see it</div>${rows}
@@ -6134,8 +6178,8 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
 <script src="map-layers-data.js?v=702412b6"></script>
 <script src="map-stories-data.js?v=d732e7f0"></script>
 <script src="map-explore-data.js?v=a60e85f8"></script>
-<script src="/assets/engine/v1.8.0/map-layers.js"></script>
-<script>if (window.FFMapLayers) FFMapLayers.attach({ map: map, sets: [basemaps, americasBasemaps, europeBasemaps] });</script>
+<script src="/assets/engine/map-layers-1.8.1.js"></script>
+<script>if (window.FFMapLayers) FFMapLayers.attach({ map: map, sets: [basemaps, americasBasemaps, europeBasemaps] }); if (document.getElementById('ffx-bar') && typeof applyLore === 'function') applyLore();</script>
 <!-- /BIG-JOURNEYS-13DEC -->
 <script id="map-repairs-14dec">
 /* Council map review, 14 Dec 2026 (tools/map_repairs_14dec.py): a link to All or to two or three branches opens that shared map;
