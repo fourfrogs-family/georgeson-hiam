@@ -355,7 +355,7 @@ html body:not(#ff-r4):not(.ff-r4) .monthhead > div { flex-wrap: wrap; row-gap: 6
 <main id="calmain">
   <section aria-label="Month">
     <div class="monthhead">
-      <h1 id="month-title"></h1>
+      <h1 id="month-title" aria-live="polite"></h1>
       <div style="display:flex;gap:8px">
         <button class="navbtn" id="prev"><span aria-hidden="true">&lsaquo;</span> <span class="nm">Previous</span></button>
         <button class="navbtn" id="today">Today</button>
@@ -396,7 +396,7 @@ const MN = ['January','February','March','April','May','June','July','August','S
 const now = new Date();
 const state = { y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate(), sel: new Set() };
 if (window.FFLines) { const sb = FFLines.branches().filter((k) => BR[k]); if (sb.length) state.sel = new Set(sb); }   // the branches last picked on any page
-{ const q = /[?&]d=(\d{1,2})-(\d{1,2})/.exec(location.search); if (q && +q[1] >= 1 && +q[1] <= 12 && +q[2] >= 1 && +q[2] <= 31) { state.m = +q[1]; state.d = +q[2]; } }
+{ const q = /[?&]d=(\d{1,2})-(\d{1,2})(?:&|$)/.exec(location.search); if (q && +q[1] >= 1 && +q[1] <= 12 && +q[2] >= 1 && +q[2] <= new Date(2024, +q[1], 0).getDate()) { state.m = +q[1]; state.d = +q[2]; } }
 const esc = (t) => String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const shown = (e) => (!state.sel.size || state.sel.has(e.b) || !e.b) && (!window.FFLines || FFLines.keep((e.p || []).map((x) => x[1]), e.b));   // Family lines row (12 Dec 2026)
 const onDay = (m, d) => EVENTS.filter((e) => e.m === m && e.d === d && shown(e));
@@ -552,6 +552,8 @@ function render() {
   const yrs = state.view === 'years';
   document.getElementById('years').hidden = !yrs; document.getElementById('calmain').style.display = yrs ? 'none' : '';
   document.getElementById('v-cal').classList.toggle('on', !yrs); document.getElementById('v-yrs').classList.toggle('on', yrs);
+  document.getElementById('v-cal').setAttribute('aria-pressed', String(!yrs));
+  document.getElementById('v-yrs').setAttribute('aria-pressed', String(yrs));
   if (yrs) renderYears(); else { renderGrid(); renderDay(); }
 }
 document.getElementById('v-cal').addEventListener('click', () => { state.view = 'cal'; render(); });

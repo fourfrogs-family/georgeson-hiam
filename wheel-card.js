@@ -66,6 +66,14 @@
   })();
   // Stay within the current share. Never join two people by display name.
   var trail = [], following = false;
+  // Only use a single visible child as the anchor for a parent label or a correction.
+  function visibleChild(ahn) {
+    var a = Math.floor(ahn / 2);
+    if (!readable(a)) return null;
+    var child = ANCESTORS[a];
+    if (a === 1 && /\s(?:&|and)\s|\bsiblings\b/i.test(child.name)) return null;
+    return child;
+  }
   function readable(a) {
     var q = ANCESTORS[a];
     return a > 0 && q && q.name && !q.private && (typeof underHome !== 'function' || underHome(a));
@@ -374,21 +382,32 @@
     return s;
   }
 
-  function preview(p, x) {
-    var body = String(x.d || '').trim();
-    var first = String(p.name || '').split(/\s+/)[0];
-    if (!first || body.toLowerCase().indexOf(first.toLowerCase() + ' ') === 0) return body;
-    if (/^Mildred Gibson\b/i.test(p.name) && /married Mildred Gibson in Manchester, Kentucky, on 27 August 1955/i.test(body))
-      return 'Mildred Gibson married in Manchester, Kentucky, on August 27, 1955.';
-    var direct = body.split(/(?<=[.!?])\s+/).find(function (sentence) {
-      return sentence.toLowerCase().startsWith(first.toLowerCase() + ' ') && !/^(he|she|they) /i.test(sentence);
+  function preview(p, x, title) {
+    var body = String(x.d || '').trim(), full = String(p.name || '').trim();
+    if (!full || !body) return '';
+    var lower = function (s) { return s.normalize('NFC').toLowerCase(); };
+    var first = lower(full).split(/\s+/)[0];
+    var others = Object.values(ANCESTORS).filter(function(q) {
+      return q.pid !== p.pid && (STORY_PEOPLE[q.pid] || []).includes(title);
     });
-    return direct || '';
+    var sentences = body.split(/(?<=[.!?]["”’]?)\s+/);
+    var starts = function(s,name) {
+      var text = lower(s), key = lower(name);
+      return text.startsWith(key) && /^[\s,.:;!?‘’']/.test(text.slice(key.length));
+    };
+    var exact = sentences.find(function(s) {
+      return starts(s,full) && !others.some(function(q) { return q.name && starts(s,q.name) && q.name.length >= full.length; });
+    });
+    if (exact) return exact;
+    if (/^Mildred Gibson\b/i.test(full) && /married Mildred Gibson in Manchester, Kentucky, on 27 August 1955/i.test(body))
+      return 'Mildred Gibson married in Manchester, Kentucky, on August 27, 1955.';
+    if (others.some(function(q){return !q.name || q.private || lower(q.name).split(/\s+/)[0] === first;})) return '';
+    return sentences.find(function(s) {return starts(s,first) && !/^(he|she|they) /i.test(s);}) || '';
   }
   function pickStory(p, titles) {
     // Council §6 owns the featured-content rule. Until then: the story most about this person (fewest people in it), then the oldest.
     var n = function (t) { var c = 0; for (var k in STORY_PEOPLE) if ((STORY_PEOPLE[k] || []).indexOf(t) >= 0) c++; return c; };
-    return titles.slice().sort(function (a, b) { return Number(!!preview(p,STORY_TEXT[b])) - Number(!!preview(p,STORY_TEXT[a])) || (n(a) - n(b)) || ((STORY_TEXT[a].y || 0) - (STORY_TEXT[b].y || 0)); })[0];
+    return titles.slice().sort(function (a, b) { return Number(!!preview(p,STORY_TEXT[b],b)) - Number(!!preview(p,STORY_TEXT[a],a)) || (n(a) - n(b)) || ((STORY_TEXT[a].y || 0) - (STORY_TEXT[b].y || 0)); })[0];
   }
 
   var lastTile = null;
@@ -423,7 +442,7 @@
 
     // Unknown ancestor: say whose parent is missing, in plain words (no slot numbers)
     if (!p) {
-      var child = ANCESTORS[Math.floor(ahn / 2)];
+      var child = visibleChild(ahn);
       var gap = root.querySelector('.border-dashed');
       if (gap) {
         var role = ahn % 2 === 0 ? 'father' : 'mother';
@@ -431,7 +450,7 @@
         gap.innerHTML = '<h2 id="wc-name" tabindex="-1">Not found yet</h2><p style="margin:0">' + (child && !child.private
           ? 'The ' + role + ' of <button type="button" class="wc-link" style="min-height:0;padding:0" onclick="selectAncestor(' + Math.floor(ahn / 2) + ', true)">' + esc(child.name) + '</button> has not been found yet.'
           : 'This ' + role + ' has not been found yet.') + '</p>' +
-          (child && !child.private && child.pid ? '<div class="wc-acts"><a class="wc-btn wc-dash" href="share.html?person=' + encodeURIComponent(child.pid) + '&kind=fix">Know who this is? Tell the family</a></div>' : '');
+          (child && !child.private && child.pid ? '<div class="wc-acts"><a class="wc-btn wc-dash" href="/add/?archive=GH&amp;person=' + encodeURIComponent(child.pid) + '&amp;kind=fix&amp;parent=' + role + '">Tell the family about this ' + role + '</a></div>' : '');
       }
       (by.meta || []).forEach(function (m) { m.remove(); });
       root.classList.add('wc-card', 'wc-plain');
@@ -540,7 +559,7 @@
     var surname = String(p.surname || '').trim();
     var line = br ? (br.name + ' branch' + (surname && surname !== br.name ? ' · ' + surname + ' line' : '')) : (surname ? surname + ' line' : '');
     // Who they are, without describing them relative to a viewer (visitor-text rule): parent of their child on this line
-    var kid = ahn > 1 ? ANCESTORS[Math.floor(ahn / 2)] : null;
+    var kid = visibleChild(ahn);
     var anchor = kid && !kid.private && kid.name ? (p.sex === 'M' ? 'Father' : p.sex === 'F' ? 'Mother' : 'Parent') + ' of ' + kid.name : '';
     var rel = p.occupation || '';
     var sum = [];
@@ -554,7 +573,7 @@
     var feat = '';
     if (titles.length) {
       var t = pickStory(p, titles), x = STORY_TEXT[t];
-      feat = '<div class="wc-feat"><h3>' + esc(t) + '</h3>' + (preview(p,x) ? '<p>' + esc(preview(p,x)) + '</p>' : '') +
+      feat = '<div class="wc-feat"><h3>' + esc(t) + '</h3>' + (preview(p,x,t) ? '<p>' + esc(preview(p,x,t)) + '</p>' : '') +
         '<button type="button" class="wc-link" data-wc-story="' + esc(t) + '">Read ' + (titles.length > 1 ? 'the family stories (' + titles.length + ')' : 'the story') + '</button></div>';
     }
     var tiles = [];
@@ -576,8 +595,8 @@
         return '<button type="button" class="wc-tile" data-wc-go="' + t[0] + '">' + esc(t[1]) + '<small>' + esc(t[2]) + '</small></button>'; }).join('') + '</div>' : '') +
       '<div class="wc-acts"></div>' +
       (p.pid ? '<div class="wc-help"><p>Know something about ' + esc(who) + '?</p><div>' +
-        '<a class="wc-btn wc-dash" data-wc-leave="1" href="share.html?person=' + encodeURIComponent(p.pid) + '&kind=memory">Share a memory or photo</a>' +
-        '<a class="wc-btn wc-dash" data-wc-leave="1" href="share.html?person=' + encodeURIComponent(p.pid) + '&kind=fix">Suggest a correction</a></div></div>' : '');
+        '<a class="wc-btn wc-dash" data-wc-leave="1" href="/add/?archive=GH&amp;person=' + encodeURIComponent(p.pid) + '&kind=memory">Share a memory or photo</a>' +
+        '<a class="wc-btn wc-dash" data-wc-leave="1" href="/add/?archive=GH&amp;person=' + encodeURIComponent(p.pid) + '&kind=fix">Suggest a correction</a></div></div>' : '');
     if (portrait) l1.querySelector('.wc-pic').replaceWith(portrait); else l1.querySelector('.wc-pic').remove();
     if (cousin) l1.querySelector('.wc-cousin').replaceWith(cousin); else l1.querySelector('.wc-cousin').remove();
     if (badge) {
