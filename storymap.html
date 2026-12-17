@@ -5,7 +5,7 @@
 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script src="/assets/feedback/ff-feedback.js" defer></script>
+  <script src="/assets/feedback/ff-feedback.js?v=e5cb07f7" defer></script>
   <title>Four-Branch Family Ancestry StoryMap — Berg, Georgeson, Rosenow &amp; Hiam</title>
   <meta name="robots" content="noindex" />
   <link rel="icon" href="favicon.ico" sizes="48x48" />
@@ -24,7 +24,7 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=a0522903" />
 
   <!-- Tailwind (compiled, self-hosted) -->
-<script src="/assets/engine/v1.8.0/branch-share.js" data-branches="georgeson:Georgeson,rosenow:Rosenow,hiam:Hiam,berg:Berg"></script><!-- EXPLORE-NAV-14DEC --><script src="family-lines-data.js?v=1f3013b6"></script><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=dad0721b"></script><script src="/assets/engine/explore/v1.1.2/explore.js"></script><script src="/assets/engine/explore/v1.1.2/nav-shell.js" defer></script><!-- /EXPLORE-NAV-14DEC -->
+<script src="/assets/engine/v1.8.0/branch-share.js" data-branches="georgeson:Georgeson,rosenow:Rosenow,hiam:Hiam,berg:Berg"></script><!-- EXPLORE-NAV-14DEC --><script src="family-lines-data.js?v=1f3013b6"></script><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=dad0721b"></script><script src="/assets/engine/explore/v1.1.6/explore.js"></script><script src="/assets/engine/explore/v1.1.6/nav-shell.js" defer></script><!-- /EXPLORE-NAV-14DEC -->
 <script src="pictures-web.js?v=dcedfc39"></script><script src="pictures.js?v=025cdd3f"></script>
 <link rel="stylesheet" href="vendor/tailwind-storymap.css?v=4e04ce73" />
   
@@ -349,9 +349,9 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
 </style>
 <script>try{if(localStorage.getItem("ff-bigger-text")==="1")document.documentElement.classList.add("ff-big")}catch(e){}</script>
 <style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
-<link rel="stylesheet" href="brand.css?v=86075404" />
-<script src="brand.js?v=2b8c2ee4" defer></script>
-<script src="/assets/engine/v1.8.0/ff-footer.js" data-variant="archive" defer></script>
+<link rel="stylesheet" href="brand.css?v=3808e8c2" />
+<script src="brand.js?v=18650d77" defer></script>
+<script src="/assets/engine/v1.9.0/ff-footer.js" data-variant="archive" defer></script>
 <style id="pills-1024-css">
   /* 900-1199 px: pills on the second row, level with the Calendar's (owner, 3 Dec 2026) */
   @media (min-width:900px) and (max-width:1151px) {
@@ -485,6 +485,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
   /* phones and small tablets: the page scrolls. Map first (about half the screen), then the play bar and the stop card. */
   @media (max-width: 1023px) {
     html, html body { height: auto !important; min-height: 100% !important; overflow-y: auto !important; }
+    html.ff-big body.h-screen { height: auto !important; }   /* TAB-BAR-FIXED-15DEC */
     html body #view-storymap { flex: none !important; overflow: visible !important; }
     html body #map-stage { flex: none !important; height: 52dvh !important; min-height: 260px !important; }
     html body #mf-below { flex: none !important; overflow: visible !important; }
@@ -5986,9 +5987,10 @@ window.addEventListener('load', () => setTimeout(() => {
   document.addEventListener('click', (ev) => { if (ev.target.closest && ev.target.closest('.branch-tab, #all-branches-tab, #ff-lines button, #tab-timeline, #tab-storymap, [data-ov-branch], .line-pill')) touched = true; }, true);
   function save() {
     if (!touched) return;
-    try { localStorage.setItem(KEY, JSON.stringify({ branches: fams(), lines: picks() })); } catch (e) {}
+    try { const v = JSON.stringify({ branches: fams(), lines: picks() }); if (visit()) sessionStorage.setItem('ff-visit:' + KEY, v); else localStorage.setItem(KEY, v); } catch (e) {}
   }
-  function saved() { try { return JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(OLDKEY) || 'null'); } catch (e) { return null; } }
+  function visit() { try { return sessionStorage.getItem('ff-visit:' + KEY); } catch (e) { return null; } }   // a card's starting view, this visit only (C1, 15 Dec 2026)
+  function saved() { try { return JSON.parse(visit() || localStorage.getItem(KEY) || localStorage.getItem(OLDKEY) || 'null'); } catch (e) { return null; } }
   function hidden() { try { return localStorage.getItem(HKEY) === '1'; } catch (e) { return false; } }
   function summary(p) {
     if (!p.length) return 'All';
@@ -6439,6 +6441,63 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
     new MutationObserver(soon).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });   // Bigger text
   }
   if (document.readyState === 'complete') setTimeout(place, 1500); else window.addEventListener('load', () => setTimeout(place, 1500));
+})();
+</script>
+<script id="map-key-colours-16dec-js">
+/* Map key colours (tools/map_key_colours_16dec.js): the key's swatches are the colours of the lines on the map */
+(function () {
+  if (typeof paintLegendLines !== 'function' || typeof BRANCH_META === 'undefined') return;
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // what the map is drawing now: [{ col, label }], in the order drawn, one per colour
+  function shown() {
+    const out = [], seen = {};
+    const add = (col, label) => { const k = col + '|' + label; if (col && !seen[k]) { seen[k] = 1; out.push({ col, label }); } };
+    if (state.overview && typeof OV !== 'undefined') {
+      if (OV.mode === 'everyone') ovList().forEach((b) => add(BRANCH_META[b].color, ovName(b)));
+      else ovSelChains().forEach((c) => add(c.col || BRANCH_META[c.b].color, c.label || ovName(c.b)));
+      return { items: out, what: ovLineKeys().length ? 'line' : 'branch' };
+    }
+    const meta = BRANCH_META[state.branch], tints = lineTintsFor(state.branch);
+    const real = meta.lineFilters.map((f) => f.key).filter((k) => k !== 'ALL');
+    const keys = state.activeLine === 'MULTI' ? state.multiLines : (state.activeLine === 'ALL' ? real : [state.activeLine]);
+    keys.forEach((k) => { const f = meta.lineFilters.find((x) => x.key === k); add(tints[k] || meta.color, f ? f.label : k); });
+    // only the colours the map actually draws: a line whose moves are all drawn by another line (or that has none) is left out
+    let drawn = null;
+    try { drawn = new Set(arcPolylines.map((q) => String((q._data || {}).color || '').toLowerCase()).filter(Boolean)); } catch (e) {}
+    if (drawn && drawn.size) {
+      const kept = out.filter((i) => drawn.has(i.col.toLowerCase()));
+      const have = new Set(kept.map((i) => i.col.toLowerCase()));
+      if (drawn.has(String(meta.color).toLowerCase()) && !have.has(String(meta.color).toLowerCase())) kept.unshift({ col: meta.color, label: ovName(state.branch) });
+      if (kept.length) return { items: kept, what: 'line' };
+    }
+    return { items: out, what: 'line' };
+  }
+  function paint() {
+    const box = document.getElementById('legend-line-keys'), main = document.getElementById('legend-journey-row');
+    if (!box || !main) return;
+    let s; try { s = shown(); } catch (e) { return; }
+    const items = s.items, one = items.length < 2, sw = main.querySelector('.lgd-sw'), tx = main.querySelector('.lgd-tx');
+    const fallback = (BRANCH_META[state.branch] || {}).color;
+    const cols = items.length ? items.map((i) => i.col) : [fallback];
+    sw.style.display = one ? '' : 'none';
+    sw.style.background = cols[0];
+    tx.textContent = 'Their journey';
+    main.style.display = one ? '' : 'none';   // several: the named swatches say it, so the key stays short (visitor-text rule)
+    box.classList.toggle('hidden', one);
+    box.innerHTML = one ? '' : items.map((i) => '<div class="flex items-center gap-2 pl-1"><span class="w-5 inline-block rounded" style="height:3px;background:' + esc(i.col) + '"></span><span>' + esc(i.label) + '</span></div>').join('');
+    // the faded swatch is made of the same colours as the lines it describes
+    const pale = [].find.call(document.querySelectorAll('#map-legend span'), (el) => el.nextElementSibling && /^Paler line/.test(el.nextElementSibling.textContent || ''));
+    if (pale) {
+      const n = cols.length, stops = cols.map((c, k) => c + ' ' + Math.round(k / n * 100) + '% ' + Math.round((k + 1) / n * 100) + '%').join(', ');
+      pale.style.setProperty('background', n === 1 ? cols[0] : 'linear-gradient(90deg, ' + stops + ')', 'important');
+    }
+  }
+  window.paintLegendLines = paint;
+  if (typeof buildArcsFrom === 'function') { const ba = window.buildArcsFrom; window.buildArcsFrom = function () { const r = ba.apply(this, arguments); setTimeout(paint, 0); return r; }; }
+  if (typeof ovDraw === 'function') { const od = window.ovDraw; window.ovDraw = function () { const r = od.apply(this, arguments); paint(); return r; }; }
+  ['ovShow', 'ovOpenBranch', 'ovEnter', 'ovExit'].forEach((n) => { if (typeof window[n] === 'function') { const f = window[n]; window[n] = function () { const r = f.apply(this, arguments); setTimeout(paint, 0); return r; }; } });
+  const go = () => setTimeout(paint, 0);
+  if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
 })();
 </script>
 </body>

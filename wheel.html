@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <script src="/assets/feedback/ff-feedback.js" defer></script>
+  <script src="/assets/feedback/ff-feedback.js?v=e5cb07f7" defer></script>
   <title>Family Ancestry — Radial Fan Chart</title>
   <meta name="robots" content="noindex" />
   <link rel="icon" href="favicon.ico" sizes="48x48" />
@@ -36,19 +36,19 @@
       overflow: hidden;
     }
 
-    /* Custom subtle archival scrollbars */
-    ::-webkit-scrollbar {
+    /* Custom subtle archival scrollbars (TAB-BAR-FIXED-15DEC: inside the page only; the window keeps its own) */
+    body *::-webkit-scrollbar {
       width: 6px;
       height: 6px;
     }
-    ::-webkit-scrollbar-track {
+    body *::-webkit-scrollbar-track {
       background: #f8f5ee;
     }
-    ::-webkit-scrollbar-thumb {
+    body *::-webkit-scrollbar-thumb {
       background: #D5CEBF;
       border-radius: 3px;
     }
-    ::-webkit-scrollbar-thumb:hover {
+    body *::-webkit-scrollbar-thumb:hover {
       background: #B8AF9E;
     }
 
@@ -255,9 +255,9 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
 </style>
 <script>try{if(localStorage.getItem("ff-bigger-text")==="1")document.documentElement.classList.add("ff-big")}catch(e){}</script>
 <style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
-<link rel="stylesheet" href="brand.css?v=86075404" />
-<script src="brand.js?v=2b8c2ee4" defer></script>
-<script src="/assets/engine/v1.8.0/ff-footer.js" data-variant="archive" defer></script>
+<link rel="stylesheet" href="brand.css?v=3808e8c2" />
+<script src="brand.js?v=18650d77" defer></script>
+<script src="/assets/engine/v1.9.0/ff-footer.js" data-variant="archive" defer></script>
 <style id="pills-1024-css">
   /* 900-1199 px: pills on the second row, level with the Calendar's (owner, 3 Dec 2026) */
   @media (min-width:900px) and (max-width:1151px) {
@@ -341,7 +341,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     #chart-container { padding-bottom: 112px; }
   }
 </style>
-<script src="family-lines-data.js?v=1f3013b6"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=dad0721b"></script><script src="/assets/engine/explore/v1.1.2/explore.js"></script><script src="/assets/engine/explore/v1.1.2/nav-shell.js" defer></script><!-- /EXPLORE-NAV-14DEC -->
+<script src="family-lines-data.js?v=1f3013b6"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=dad0721b"></script><script src="/assets/engine/explore/v1.1.6/explore.js"></script><script src="/assets/engine/explore/v1.1.6/nav-shell.js" defer></script><!-- /EXPLORE-NAV-14DEC -->
 <script src="/assets/engine/v1.8.0/place-names.js"></script>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden bg-parchment text-ink">
@@ -2509,7 +2509,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
               <span class="font-semibold text-ink">Research Note (${escapeHtml(p.uncertainty)}):</span> ${ffNoteHtml(window.FFPlace ? FFPlace.prose(p.proofNote) : p.proofNote)}
             </div>
           ` : ''}
-          <!-- FF-MYST-SOLVE -->${({P007:1,P010:1,P011:2,P012:1,P013:2,P015:1,P020:1,P023:3,P024:1,P025:1,P026:1,P027:1,P034:1,P035:1,P036:1,P037:1,P048:2,P100:1,P101:1,P125:1,P126:1,P139:1,P140:1,P141:2,P142:1,P143:1,P900:1,P901:1})[p.pid] ? `<a class="ff-myst-link" href="mysteries.html?person=${p.pid}&amp;from=${p.pid}" style="display:inline-flex;align-items:center;gap:6px;min-height:44px;font:600 15px Inter,system-ui,sans-serif;color:#2a1a2c;text-decoration:underline;text-underline-offset:.3em"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>${({P007:1,P010:1,P011:2,P012:1,P013:2,P015:1,P020:1,P023:3,P024:1,P025:1,P026:1,P027:1,P034:1,P035:1,P036:1,P037:1,P048:2,P100:1,P101:1,P125:1,P126:1,P139:1,P140:1,P141:2,P142:1,P143:1,P900:1,P901:1})[p.pid] > 1 ? `Solve ${({P007:1,P010:1,P011:2,P012:1,P013:2,P015:1,P020:1,P023:3,P024:1,P025:1,P026:1,P027:1,P034:1,P035:1,P036:1,P037:1,P048:2,P100:1,P101:1,P125:1,P126:1,P139:1,P140:1,P141:2,P142:1,P143:1,P900:1,P901:1})[p.pid]} mysteries` : `Solve a mystery`}</a>` : ''}
+          <!-- FF-MYST-SOLVE -->${({P007:1,P010:1,P011:2,P012:1,P013:2,P015:1,P020:1,P021:1,P023:4,P024:1,P025:1,P026:1,P027:1,P034:1,P035:1,P036:1,P037:1,P048:2,P100:1,P101:1,P125:3,P126:2,P139:1,P140:1,P141:2,P142:1,P143:1,P900:1,P901:1})[p.pid] ? `<a class="ff-myst-link" href="mysteries.html?person=${p.pid}&amp;from=${p.pid}" style="display:inline-flex;align-items:center;gap:6px;min-height:44px;font:600 15px Inter,system-ui,sans-serif;color:#2a1a2c;text-decoration:underline;text-underline-offset:.3em"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>${({P007:1,P010:1,P011:2,P012:1,P013:2,P015:1,P020:1,P021:1,P023:4,P024:1,P025:1,P026:1,P027:1,P034:1,P035:1,P036:1,P037:1,P048:2,P100:1,P101:1,P125:3,P126:2,P139:1,P140:1,P141:2,P142:1,P143:1,P900:1,P901:1})[p.pid] > 1 ? `Solve ${({P007:1,P010:1,P011:2,P012:1,P013:2,P015:1,P020:1,P021:1,P023:4,P024:1,P025:1,P026:1,P027:1,P034:1,P035:1,P036:1,P037:1,P048:2,P100:1,P101:1,P125:3,P126:2,P139:1,P140:1,P141:2,P142:1,P143:1,P900:1,P901:1})[p.pid]} mysteries` : `Solve a mystery`}</a>` : ''}
 
           <!-- Archival GitHub Images -->
           ${imagesHtml}
@@ -3752,7 +3752,7 @@ function ffRecentBand(p) { const n = ffRecentAge(p); return n === null || n > 30
 })();
 </script>
 <script type="application/json" id="card-children-data">{"families": [{"children": [{"n": "Tammie"}, {"n": "Richard"}, {"pid": "P003"}, {"n": "Rebecca"}], "parents": ["P006", "P007"]}], "people": {"P003": {"name": "Shelby Ann Hiam"}}}</script>
-<script id="wheel-card-14dec" src="wheel-card.js?v=6721e2fa"></script>
+<script id="wheel-card-14dec" src="wheel-card.js?v=4b65bd29"></script>
 <script id="wheel-edit-15dec" src="/ff-wheel-edit.js?v=15dec-1"></script>
 </body>
 </html>
