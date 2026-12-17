@@ -518,11 +518,19 @@ html body #wh-bar :is(#wh-lens-row, #wh-country-row.is-shown, .ff-keyrow) { heig
   html body #wh-bar :is(#cty-prev, #cty-next) { display: inline-flex !important; align-items: center; }
 }
 html body #wh-bar .ff-keyrow:has(> #wh-lens-row[style*="none"]) { display: none !important; }
-html body #ff-branch-note { display: none; align-items: center; min-height: 46px; margin: 0; font: 400 14px/1.3 Inter, system-ui, sans-serif; color: #4a4250; }
+html body #ff-branch-note { display: none; align-items: center; gap: 8px; min-height: 46px; margin: 0; min-width: 0; font: 400 14px/1.3 Inter, system-ui, sans-serif; color: #4a4250; }
 html body #wh-keys:has(#wh-lens-row[style*="none"]):not(:has(#wh-country-row.is-shown)) #ff-branch-note { display: flex; }
-html body #ff-branch-note { flex-wrap: wrap; gap: 4px 14px; }
-html body #ff-branch-note .ff-key-i { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
-html body #ff-branch-note .ff-key-i i { width: 10px; height: 10px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px rgba(42,26,44,.25); }
+/* the branch pills (Halley, 15 Dec 2026): the Origin pattern's pills and arrows, the same size and place */
+html body #ff-branch-note .ff-bp-row { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-behavior: smooth; }
+html body #ff-branch-note .ff-bp-row::-webkit-scrollbar { display: none; }
+html body #ff-branch-note .ff-bp-row.more { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
+html body #ff-branch-note .ff-bp { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font: 600 12px/1.3 Inter, system-ui, sans-serif; border: 1px solid #E2DDD3; background: #fff; color: #1E2421; cursor: pointer; white-space: nowrap; transition: background-color .15s, border-color .15s; }
+html body #ff-branch-note .ff-bp[aria-pressed="true"] { background: var(--ff-purple); border-color: var(--ff-purple); color: #fff; }
+html body #ff-branch-note .ff-bp-sw { width: 18px; height: 18px; border-radius: 5px; border: 1px solid rgba(30,36,33,.25); flex-shrink: 0; }
+html body #ff-branch-note .ff-bp[aria-pressed="true"] .ff-bp-sw { box-shadow: 0 0 0 1.5px #fff; }
+html body #ff-branch-note .ff-bp-arr { display: inline-flex; align-items: center; }
+html body #ff-branch-note .ff-bp-arr[aria-disabled="true"] { opacity: .35; cursor: default; }
+@media (prefers-reduced-motion: reduce) { html body #ff-branch-note .ff-bp-row { scroll-behavior: auto; } html body #ff-branch-note .ff-bp { transition: none; } }
 /* /HDR-13DEC */
 /* COUNCIL-14DEC: the My account menu never runs off a short screen (phone landscape, Bigger text); it scrolls inside
    itself instead (Council review 13 Dec, Grandma First item 3). */
@@ -655,7 +663,15 @@ html body a.ff-add:focus-visible { outline: 3px solid #351F38; outline-offset: 2
    row without moving Account; on a computer the menu bar keeps its one row (C5 FIX 1, 15 Dec) */
 @media (min-width: 375px) { html body a.ff-add { padding: 0 12px; } html body a.ff-add span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   html body a.ff-add::after { content: "Add"; } }
-/* the narrowest phones (under 375 px): Home, Bigger text and Account fill the row, so Add something takes the whole row
-   under them, above the menu, on every page */
-@media (max-width: 374px) { html body :is(header, .sitebar) a.ff-add { order: -3 !important; flex: 1 1 100%; } }
+/* the narrowest phones (under 375 px). In the one-row header (.ffs-end: Bigger text, Add, Account; it never wraps) the
+   short "+ Add" stays, so My account is never pushed off the screen, Bigger text included (06 F-as-a, 15 Dec).
+   An older header that can wrap gives Add something its own whole row under Home, Bigger text and Account. */
+@media (max-width: 374px) { html body .ffs-end > a.ff-add { padding: 0 12px; }
+  html body .ffs-end > a.ff-add span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  html body .ffs-end > a.ff-add::after { content: "Add"; }
+  html body :is(header, .sitebar) a.ff-add:not(.ffs-end > *) { order: -3 !important; flex: 1 1 100%; } }
+/* computers 900-1099 px with Bigger text: the menu bar and the one-row header share the width, so Add something shows
+   its + alone (a 44 px round button, full words for screen readers and as a tooltip) and My account stays on screen (06 F-as-b) */
+@media (min-width: 900px) and (max-width: 1099px) { html.ff-big body .ffs-end > a.ff-add { width: 44px; padding: 0; gap: 0; }
+  html.ff-big body .ffs-end > a.ff-add::after { content: none; } }
 /* /ADD-15DEC */
