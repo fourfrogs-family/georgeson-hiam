@@ -477,6 +477,11 @@
   #v-img { max-width:100%; max-height:65vh; object-fit:contain; border-radius:4px; cursor:zoom-in; box-shadow:0 6px 18px rgba(0,0,0,.4); }
   #v-img.is-zoomed { cursor:zoom-out; max-width:none; max-height:none; width:240%; }
   #viewer .varrow { position:absolute; top:50%; transform:translateY(-50%); width:46px; height:46px; border-radius:999px; border:1px solid rgba(255,255,255,.5); background:rgba(24,28,26,.72); color:#fff; font-size:28px; line-height:1; cursor:pointer; }
+  #viewer .viewer-frame { position:relative; min-height:0; min-width:0; flex:1 1 auto; height:65vh; overflow:hidden; }
+  #viewer .viewer-frame .zoom-box { position:absolute; inset:0; min-height:0; }
+  #viewer .viewer-frame .varrow { z-index:4; }
+  #viewer.np .viewer-frame { height:auto; }
+  @media(max-width:999px){#viewer .viewer-frame,#viewer.np .viewer-frame{height:52dvh}}
   #v-prev { left:14px; } #v-next { right:14px; }
   #viewer .vbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:8px; padding:12px 20px; border-top:1px solid var(--hair); flex:none; }
   #v-caption { flex:1 1 100%; margin:0 0 4px; font:400 14px/1.55 Inter,sans-serif; }
@@ -1368,7 +1373,7 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
 @media (min-width: 1000px) {
   #viewer.np .vbox { display: grid; max-width: 1240px; grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: auto auto minmax(0, 1fr) auto; }
   #viewer.np .vtop { grid-column: 1 / -1; }
-  #viewer.np .zoom-box { grid-column: 1; grid-row: 2 / 5; border-right: 1px solid var(--hair); }
+  #viewer.np .viewer-frame { grid-column: 1; grid-row: 2 / 5; border-right: 1px solid var(--hair); }
   #viewer.np .vbar { display: contents; }   /* caption on top, the buttons pinned to the foot of the column (Halley 15 Dec) */
   #viewer.np #v-caption { grid-column: 2; grid-row: 2; margin: 0; padding: 14px 20px 10px; max-height: 40vh; overflow: auto; }
   #viewer.np #v-tx { grid-column: 2; grid-row: 3; max-height: none; min-height: 0; }
@@ -1644,9 +1649,9 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
       <span id="v-count"></span>
       <button type="button" id="v-close" aria-label="Close"><span class="x">&times;</span><span class="bk">&larr;&nbsp;Back</span></button>
     </div>
-    <div class="zoom-box">
+    <div class="viewer-frame"><div class="zoom-box">
       <img id="v-img" alt=""><div id="v-art" class="v-art" hidden tabindex="0"></div><div id="v-marks" class="v-marks" hidden aria-hidden="true"></div><!-- /PAPERS-DAILY-15DEC viewer -->
-      <button type="button" class="varrow" id="v-prev" aria-label="Previous picture">&lsaquo;</button>
+      </div><button type="button" class="varrow" id="v-prev" aria-label="Previous picture">&lsaquo;</button>
       <button type="button" class="varrow" id="v-next" aria-label="Next picture">&rsaquo;</button>
     </div>
     <div class="vbar">
@@ -2308,7 +2313,14 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
   }
   function closeViewer() {
     document.getElementById('viewer').hidden = true; document.body.style.overflow = '';
-    if (viewer.back && viewer.back.isConnected) viewer.back.focus();
+    // The results grid may be redrawn while the photo is open.
+    var back = viewer.back, key = back && back.getAttribute('data-fr');
+    if (key && !back.isConnected) {
+      back = Array.prototype.find.call(document.querySelectorAll('[data-fr]'), function (el) {
+        return el.getAttribute('data-fr') === key && el.getClientRects().length;
+      }) || document.getElementById('fr-q');
+    }
+    if (back && back.isConnected) back.focus();
   }
   function stepViewer(by) { var n = viewer.list.length; if (n < 2) return; viewer.pos = (viewer.pos + by + n) % n; showInViewer(); }
   document.getElementById('v-close').addEventListener('click', closeViewer);
@@ -4290,6 +4302,10 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
     var s = q.toString(); return location.pathname + (s ? '?' + s : '') + location.hash;
   }
   function jyN(f) { return String(f || '').replace(/^\.\//, ''); }
+  function jyOpen(hit, back) {
+    var file = hit[0][hit[1]], list = hit[0].filter(arSeen), index = list.indexOf(file);
+    if (index >= 0) arOpen(list, index, back);
+  }
   function jyFind(f) {   // [list, index] of an album photo or record this visit may see
     var hit = null, by = [], base = function (v) { return v.split('/').pop(); }; f = jyN(f);
     [ALBUM, RECORDS].forEach(function (L) { if (!hit) L.forEach(function (x, k) { if (!hit && jyN(x.f) === f && arSeen(x)) hit = [L, k]; }); });
@@ -4323,7 +4339,7 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
   }
   document.getElementById('viewer').addEventListener('click', function (e) {
     var b = e.target.closest('[data-jy-f]'); if (!b) return;
-    var hit = jyFind(b.getAttribute('data-jy-f')); if (hit) arOpen(hit[0], hit[1], null);
+    var hit = jyFind(b.getAttribute('data-jy-f')); if (hit) jyOpen(hit, viewer.back);
   });
   function jySync() {
     var open = !document.getElementById('viewer').hidden, f = open ? jyCur() : '';
@@ -4355,7 +4371,7 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
     var q = new URLSearchParams(location.search), f = q.get('photo'); if (!f) return;
     var hit = jyFind(f);
     if (!hit) { try { history.replaceState(history.state, '', jyParams('', false)); } catch (e) {} return; }
-    arOpen(hit[0], hit[1], null);
+    jyOpen(hit, null);
     if (q.get('zoom') === '1') setZoom(true);
   }, 0);
   /* <!-- /JOURNEY-14DEC --> */
