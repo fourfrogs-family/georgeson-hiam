@@ -10,7 +10,7 @@ VERSION changes when /ff-wheel-edit.js changes (cache stamp).
 """
 import glob, re, sys
 
-VERSION = '15dec-1'
+VERSION = '1c8f7a0e5b'
 TAG = '<script id="wheel-edit-15dec" src="/ff-wheel-edit.js?v=' + VERSION + '"></script>'
 OLD = re.compile(r'\n?<script id="wheel-edit-15dec" src="/ff-wheel-edit\.js(?:\?v=[^"]*)?"></script>')
 CARD = re.compile(r'<script id="wheel-card-14dec" src="wheel-card\.js(?:\?v=[^"]*)?"></script>')
