@@ -278,6 +278,10 @@ def build(repo):
     m = re.search(r'const BR = (\{[^\n]*?\});', cal)
     BR = json.loads(re.sub(r"(\w+):\[", r'"\1":[', m.group(1)).replace("'", '"'))
     demo = bool(data.get('demo'))
+    # Retain the Christmas deep-link adapter when rebuilding from the calendar header.
+    if '__ffOpenHash' not in head:
+        head = head.replace('<script src="explore-people-data.js', '<script>(function(){var o=new URLSearchParams(location.search).get("open");if(o&&location.hash.length<2){window.__ffOpenHash=1;history.replaceState(history.state,"","#"+encodeURIComponent(o));}})();</script><script src="explore-people-data.js', 1)
+        head = head.replace('/explore.js"></script>', '/explore.js"></script><script>if(window.__ffOpenHash)history.replaceState(history.state,"",location.pathname+location.search);</script>', 1)
     title = (data['archive'] + ': ' if data.get('archive') else '') + 'Family Mysteries'
     head = re.sub(r'<title>.*?</title>', '<title>%s</title>' % e(title), head, count=1)
     head = re.sub(r'(<meta property="og:title" content=")[^"]*(")', lambda mm: mm.group(1) + e(title) + mm.group(2), head, count=1)
@@ -326,8 +330,8 @@ def build(repo):
             for pp in json.JSONDecoder().raw_decode(src, mm.end())[0]:
                 by, dy = (pp.get('b') or {}).get('y'), (pp.get('d') or {}).get('y')
                 people.append([pp['id'], pp['n'], ('%s\u2013%s' % (by or '', dy or '')) if (by or dy) else ''])
-    cfg = {'BR': BR, 'P': people, 'archive': data.get('archive') or '', 'demo': demo}
-    if data.get('first'): cfg['first'] = data['first']   # opening mystery (16 Dec, Council QC §1)
+    cfg = {'first': data['first']} if data.get('first') else {}
+    cfg.update({'BR': BR, 'P': people, 'archive': data.get('archive') or '', 'demo': demo})
     body = '''
 <main class="my-wrap" id="main">
   <div class="my-head">
