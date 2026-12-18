@@ -1477,6 +1477,13 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
 #fr-sur .ff-evidence{display:block;margin-top:8px}
 #fr-sur #ff-answer details{margin-top:8px}
 </style>
+<style id="ff-counter-style">
+#fr-sur .ff-counter-action{flex:0 0 100%;display:flex;justify-content:flex-end;min-height:48px}
+#fr-sur .ff-counter-action :is(a,button){width:max-content;max-width:100%;min-height:44px;padding:6px 14px;color:#2d1a2a;background:#f4cb69;border:1px solid #efb742;border-radius:9px;text-decoration:none;font:700 16px/1.3 system-ui}
+#fr-sur .ff-counter-action [hidden]{display:none!important}
+@media(max-width:680px){#fr-sur .ff-counter-action{justify-content:center}}
+</style>
+<script src="/assets/engine/find-counter-v1.js"></script>
 <script id="ff-reveal-js">
 (function(){
 "use strict";
@@ -1619,10 +1626,12 @@ window.FFReveal=function(opts){
  const unit = document.createElement('span');
  unit.id = 'ff-unit'; unit.hidden = true; unit.setAttribute('aria-hidden', 'true');
  const detail = document.createElement('div');
- answer.append(detail, el('read'));
- copy.append(reveal, answer);
+ answer.append(detail);
+ copy.append(answer);
  el('jump').after(unit);
  const board=el('board'),caption=el('caption'),input=el('pos'),read=el('read'),jump=el('jump'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ const counter = window.FFFindCounter(root, input, el('total'), el('prev'), el('next'),
+   root.querySelector('#fr-sur-next'), read);
  let run=0,seed=Number.isInteger(saved.seed)?saved.seed:Math.random()*4294967296>>>0,deck=[],index=0;
  const half=(d,lower)=>'<i class="'+(lower?'l':'')+'"><b>'+d+'</b></i>';
 const face=d=>half(d,false)+half(d,true);
@@ -1644,16 +1653,15 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
  function deal(){
    deck=round(pool,seed);
    deck[deck.length-2].t=opts.one;
-   el('total').textContent=deck.length;
-   input.setAttribute('aria-label','Find number, 1 to '+deck.length+'. Press Enter to go.');
-   input.maxLength=String(deck.length).length+1;
-
+   counter.deal(deck.length, show);
  }
  function show(i){
    index=i;run++;const f=deck[i],num=number(f);
-   input.value=String(i+1);el('prev').disabled=i===0;el('next').disabled=i===deck.length-1;
+   counter.show(i);
    caption.textContent = num + ' · ' + (f.clue || 'What does this number tell us about the family?');
-   caption.firstChild.replaceWith(Object.assign(document.createElement('span'), {className:'sr',textContent:num+' '}), document.createTextNode(f.clue || 'What does this number tell us about the family?'));
+   if(i === deck.length - 1) caption.textContent = '0 · ' + f.t;
+   else caption.firstChild.replaceWith(Object.assign(document.createElement('span'), {className:'sr',textContent:num+' '}), document.createTextNode(f.clue || 'What does this number tell us about the family?'));
+   counter.clue(reveal); reveal.hidden = i === deck.length - 1;
    reveal.textContent = 'Reveal the story';
    reveal.setAttribute('aria-expanded', 'false');
    answer.hidden = true; unit.hidden = true;
@@ -1666,12 +1674,13 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
      reveal.textContent = open ? 'Hide the story' : 'Reveal the story';
      answer.hidden = !open;
      unit.hidden = !open || !f.unit;
-     if (!open) { detail.replaceChildren(); read.removeAttribute('href'); return; }
+     if (!open) { detail.replaceChildren(); counter.clue(reveal); return; }
      unit.textContent = f.unit || '';
      detail.innerHTML = '<div>' + (f.unit ? '<span class="sr">' + opts.esc(num + ' ' + f.unit) + '. </span>' : opts.esc((f.money?'$':'') + num + ' ')) +
        (f.html || opts.esc(f.text || f.t)) + '</div>';
-     read.textContent = f.label || '';
-     if (f.href) { read.href = f.href; if (f.book != null) read.dataset.fr = 'story:' + f.book; }
+     const main = document.createElement('a');
+     if (f.href) { main.href = f.href; main.textContent = f.label || ''; if (f.book != null) main.dataset.fr = 'story:' + f.book; }
+     counter.target([main, ...detail.querySelectorAll('a')]);
    };
    const chars=num.padStart(7,' ');
    slots.forEach((slot,k)=>roll(slot,chars[k],k,run));
@@ -1681,18 +1690,6 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
    if(index===deck.length-1){seed=Math.random()*4294967296>>>0;deal();show(0)}
    else show(index+1);
  }
- function submit(){
-   const n=Number(input.value);
-   if(/^\d+$/.test(input.value)&&n>=1&&n<=deck.length){if(n!==index+1)show(n-1);input.value=String(index+1);return true}
-   input.setCustomValidity('Enter a number from 1 to '+deck.length+'.');input.reportValidity();return false;
- }
- input.onfocus=()=>input.select();
- input.oninput=()=>input.setCustomValidity('');
- input.onkeydown=e=>{
-   if(e.key==='Enter'){e.preventDefault();if(submit())input.blur()}
-   if(e.key==='Escape'){input.value=String(index+1);input.setCustomValidity('');input.blur()}
- };
- input.onblur=()=>{if(/^\d+$/.test(input.value)&&+input.value>=1&&+input.value<=deck.length)submit();input.value=String(index+1);input.setCustomValidity('')};
  el('prev').onclick=()=>show(Math.max(0,index-1));
  el('next').onclick=next;
  current={next};deal();
@@ -1947,7 +1944,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 <script src="calendar-data.js?v=fd7e26b7"></script>
 <script src="discoveries-data.js?v=context-links-18dec"></script><script src="archive-name-counts.js?v=10d3ec23"></script>
 <script src="charts-14dec.js?v=78076663"></script>
-<script src="papers-data.js?v=context-clips-18dec"></script>
+<script src="papers-data.js?v=public-delivery-1"></script>
 <script src="papers-text.js?v=d4d3bb92"></script>
 <script src="album-records-data.js?v=64f33875"></script>
 <script>if (window.FFPlace) FFPlace.tidyData();</script>
@@ -4864,5 +4861,5 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 </script>
 <!-- PHOTO-TAGS-14DEC --><script src="photo-tags-data.js?v=72590cae"></script><script src="photo-tags.js?v=ba3005bd"></script><!-- /PHOTO-TAGS-14DEC -->
 <script id="picker-arrows-15dec" src="picker-arrows.js?v=a6bc6d31"></script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6bd33e28c253f0c',t:'MTc5NzU4Njc5MA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6bd33e28c253f0c',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6bd33e28c253f0c',t:'MTc5NzU4Njc5MA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6bd33e28c253f0c',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6bffc225f5817c1',t:'MTc5NzYxNTk2NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6bffc225f5817c1',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
