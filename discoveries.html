@@ -1900,7 +1900,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 </div>
 
 <script src="calendar-data.js?v=fd7e26b7"></script>
-<script src="discoveries-data.js?v=5d41f92d"></script><script src="archive-name-counts.js?v=10d3ec23"></script>
+<script src="discoveries-data.js?v=cd5a98ca"></script><script src="archive-name-counts.js?v=10d3ec23"></script>
 <script src="charts-14dec.js?v=78076663"></script>
 <script src="papers-data.js?v=4fd791a1"></script>
 <script src="papers-text.js?v=d4d3bb92"></script>
@@ -2385,7 +2385,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   /*STORY-SOURCE-JS: a plain "Source" button on every open book (tools/stories/story_sources.py) */
   var SS_DEFAULT = "From the family's records and research notes.";
   function ssList(x) {
-    if (x.so && x.so.length) return x.so.map(function (s) { return { t: s[0], u: s[1] || '' }; });
+    if (x.so && x.so.length) return x.so.map(function (s) { return { t: s[0], u: s[1] || '', label: s[2] || 'See the record' }; });
     var out = [], seen = {};
     (x.f || []).forEach(function (f, n) {
       var sx = String(f.sx || '').replace(/^Source:\s*/, '').trim(); if (!sx) return;
@@ -2397,7 +2397,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   function ssHtml(x) {
     return '<button type="button" class="ss-btn" aria-expanded="false" aria-controls="ss-pop">Source</button>' +
       '<div class="ss-pop" id="ss-pop" role="region" aria-label="Where this story comes from" hidden><h4>Where this story comes from</h4>' + ssList(x).map(function (s) {
-        return '<p>' + esc(s.t) + (s.u ? ' <a href="' + esc(s.u) + '">See the record</a>' : '') +
+        return '<p>' + esc(s.t) + (s.u ? ' <a href="' + esc(s.u) + '">' + esc(s.label || 'See the record') + '</a>' : '') +
           (s.pic != null ? ' <button type="button" class="ss-see" data-view-pic="' + s.pic + '">See the record</button>' : '') + '</p>';
       }).join('') + '</div>';
   }
@@ -3186,10 +3186,6 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     }
     if (P.some(function (person) { return person.id === 'P070'; })) {
       f(22, 'of James Luddington Dean’s birthdays after his birth fell on February 29. The year 1800 had no leap day.');
-    }
-    if (has('berg') && !(window.FFLines && FFLines.active().length &&
-        !FFLines.keep(['P024', 'P025'], 'berg'))) {
-      f(7, 'daughters became teachers, according to their siblings’ account. <a href="discoveries.html?view=stories&amp;branch=berg&amp;book=83" data-book="83">Read the story</a>.');
     }
     // from the family stories: only what the story says, with a way to the book
     var tales = []; (window.DISCOVERY_STORIES || []).forEach(function (x, k) {
