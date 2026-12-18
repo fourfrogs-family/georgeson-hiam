@@ -6622,7 +6622,11 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
   wrapper.append(toggle, panel);
   const pins = L.layerGroup();
   let available = null;
-  let pending = new URLSearchParams(location.search).get('context');
+  const incoming = new URLSearchParams(location.search);
+  let pending = incoming.get('context');
+  const requested = incoming.get('branches') ||
+    (incoming.get('branch') === 'all' ? 'georgeson,rosenow,hiam,berg' : incoming.get('branch'));
+  let firstScope = requested ? requested.split(',').filter(b => experiences[b] && b !== 'all') : [];
   let activeMarker = null;
   function close() {
     panel.hidden = true;
@@ -6678,6 +6682,11 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
     if (!wrapper.isConnected) tools.after(wrapper);
     const effective = (state.overview ? ovList() : [state.branch])
       .filter(b => !window.FFShare?.on || FFShare.has(b));
+    if (firstScope.length) {
+      const allowed = firstScope.filter(b => !window.FFShare?.on || FFShare.has(b));
+      if (allowed.length !== effective.length || !allowed.every(b => effective.includes(b))) return;
+      firstScope = [];
+    }
     const scope = effective.length === 4 ? 'all' : effective.length === 1 ? effective[0] : '';
     const next = state.view === 'storymap' ? experiences[scope] : null;
     if ((next || null) !== available) {
@@ -6693,6 +6702,7 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
     if (event.key === 'Escape' && !panel.hidden) { close(); toggle.focus(); }
   });
   document.addEventListener('ff-map-scope-change', update);
+  document.addEventListener('click', () => { firstScope = []; }, {once:true, capture:true});
   window.addEventListener('pageshow', update);
   update();
 })();
