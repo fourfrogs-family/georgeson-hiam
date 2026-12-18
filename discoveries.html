@@ -1870,7 +1870,8 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     <p><b>How to read this page.</b> Every figure comes from the dates on that person's page on the Wheel; tap a name to see the records behind it.</p>
     <p>&ldquo;About&rdquo; means the records give an estimated year, not an exact date. &ldquo;5 or 6&rdquo; means a record gives only the year, so the age could be either.</p>
     <p></p>
-    <p id="num-missing"></p>
+    <details id="archive-name-counts" hidden><summary>Given names and surnames across the archive</summary><div id="archive-name-tables"></div></details>
+<p id="num-missing"></p>
   </div>
 </main>
 
@@ -1899,7 +1900,8 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 </div>
 
 <script src="calendar-data.js?v=fd7e26b7"></script>
-<script src="discoveries-data.js?v=9b6e42f7"></script><script src="charts-14dec.js?v=78076663"></script>
+<script src="discoveries-data.js?v=9b6e42f7"></script><script src="archive-name-counts.js?v=10d3ec23"></script>
+<script src="charts-14dec.js?v=78076663"></script>
 <script src="papers-data.js?v=4fd791a1"></script>
 <script src="papers-text.js?v=d4d3bb92"></script>
 <script src="album-records-data.js?v=64f33875"></script>
@@ -3113,7 +3115,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     var wb = P.filter(function (p) { return p.b && p.b.q !== 'a' && p.b.q !== 'b'; }).sort(function (a, b) { return a.b.y - b.b.y; })[0];
     if (wb) add(wb.b.y, 'is the earliest birth year on the Wheel: ' + link(wb) + '.', wb.b.q === 'c' ? 'about' : '', true);
     var St = (window.DISCOVERY_STORIES || []).filter(function (x) { return has(x.b); });
-    if (St.length) add(St.length, 'family stories on the <a href="discoveries.html?view=stories" data-view="stories">Bookshelf</a>. The oldest is from ' + St[0].y + '.');
+    if (St.length) add(St.length, 'family stories on the <a href="discoveries.html?view=stories" data-view="stories">Bookshelf</a>. The oldest is from ' + Math.min.apply(null, St.map(function (x) { return x.y; })) + '.');
     var old = L.slice().sort(function (a, b) { return b.a - a.a; })[0];
     if (old) add(old.a, 'birthdays for ' + link(old.p) + ', more than anyone else on the Wheel.', old.p.b.q === 'c' || old.p.d.q === 'c' ? 'about' : '');
 
@@ -3160,7 +3162,11 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (St.length > 3) {
       var sy = {}; St.forEach(function (x) { sy[x.y] = (sy[x.y] || 0) + 1; }); var syk = Object.keys(sy).sort(function (a, b) { return sy[b] - sy[a]; });
       if (sy[syk[0]] > 1) f(sy[syk[0]], 'family stories come from ' + syk[0] + ' alone, the busiest year on the Bookshelf.');
-      f(St[St.length - 1].y - St[0].y, 'years of storytelling on the shelf, from ' + St[0].y + ' to ' + St[St.length - 1].y + '.');
+      var yearsOnShelf = St.map(function (x) { return Number(x.y); }).filter(Number.isFinite);
+      if (yearsOnShelf.length) {
+        var firstStory = Math.min.apply(null, yearsOnShelf), lastStory = Math.max.apply(null, yearsOnShelf);
+        f(lastStory - firstStory, 'years of storytelling on the shelf, from ' + firstStory + ' to ' + lastStory + '.');
+      }
     }
     if (EV.length > 20) {
       f(EV.length, 'dated family events on the <a href="calendar.html">Calendar</a>: births, weddings and more.');
@@ -3170,6 +3176,17 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     var gens2 = P.reduce(function (m, p) { return Math.max(m, p.g || 0); }, 0); if (gens2 > 5) f(gens2 - 3, '“greats” in front of “grandparents” for the farthest ancestors we can name.');
     var fw = EV.filter(function (e) { return e.e === 'Marriage' && e.y; }).sort(function (a, b) { return a.y - b.y; })[0];
     if (fw) f(fw.y, 'is the earliest wedding we can put a date on: ' + who(fw) + ', ' + fw.d + ' ' + MN[fw.m - 1] + '.', '', true);
+    var wholeArchive = isAll() && P.length === PEOPLE.length && !(window.FFShare && FFShare.on);
+    if (wholeArchive) {
+      f(31, 'days separated the births of Richard Ernst Rosenow and William Friedlin Zbytovsky. They served on opposing sides of World War I.');
+      f(271, 'calendar years separate the Loomis arrival in Boston in 1638 and the Wunder family arrival in Quebec in 1909.');
+      f(439, 'calendar years separate Christopher Boreman’s baptism in 1581 and Darleen Mae Georgeson’s death in 2020.');
+      f(4, 'deaths are recorded in the family’s 1872 records.');
+      f(96, 'of 99 recorded moves have coordinates at both ends. Their straight-line distances total about 160,801 miles. This includes moves held off the map and may count one journey for multiple relatives.');
+    }
+    if (P.some(function (person) { return person.id === 'P070'; })) {
+      f(22, 'of James Luddington Dean’s birthdays after his birth fell on February 29. The year 1800 had no leap day.');
+    }
     // from the family stories: only what the story says, with a way to the book
     var tales = []; (window.DISCOVERY_STORIES || []).forEach(function (x, k) {
       if (x.fact && has(x.b)) tales.push({ n: x.fact.n, pre: x.fact.pre || '', year: !!x.fact.year, t: esc(x.fact.t) + ' <a href="discoveries.html?view=stories&amp;book=' + k + '" data-book="' + k + '">Read the story</a>.' });
@@ -3696,9 +3713,24 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   var numResize = null; window.addEventListener('resize', function () { clearTimeout(numResize); numResize = setTimeout(function () {
     if (document.getElementById('age-chart') && ageS.E) { drawAgeChart(); setAge(ageS.a); }
     if (document.getElementById('mi-chart') && mil.M) { drawMiles(); setMiles(mil.y); } }, 150); });
+  function renderArchiveNameCounts(P) {
+    var panel = document.getElementById('archive-name-counts');
+    var counts = window.GH_PUBLIC_NAME_COUNTS;
+    panel.hidden = !counts || !isAll() || P.length !== PEOPLE.length || !!(window.FFShare && FFShare.on);
+    if (panel.hidden || panel.dataset.ready) return;
+    function nameTable(rows, label) {
+      return '<table><caption>' + rows.length + ' ' + label + '</caption><thead><tr><th scope="col">Name</th><th scope="col">People</th></tr></thead><tbody>' +
+        rows.map(function (row) { return '<tr><th scope="row">' + esc(row[0]) + '</th><td>' + esc(row[1]) + '</td></tr>'; }).join('') +
+        '</tbody></table>';
+    }
+    document.getElementById('archive-name-tables').innerHTML = '<p>Counts include people whose records are cleared for public sharing.</p><div class="two">' +
+      nameTable(counts.given, 'given names') + nameTable(counts.surnames, 'surnames and farm names') + '</div>';
+    panel.dataset.ready = 'yes';
+  }
   function renderNumbers() {
     var P = pick();
     showChart(false);
+    renderArchiveNameCounts(P);
     var noB = P.length - P.filter(function (p) { return p.b; }).length;
     document.getElementById('num-missing').innerHTML = (noB ? noB + ' of these ' + P.length + ' ancestors have no birth year yet, so they are not in charts that need one.' : '');   // no '0 of these' (06 N-11)
   }
