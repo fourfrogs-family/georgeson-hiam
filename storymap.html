@@ -4758,6 +4758,28 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
       renderAtlanticBridge();
     }, 450);
 
+    // Discoveries year links use the visible Timeline only, within the chosen branches.
+    const findYear = Number(urlParams.get('year'));
+    if (state.view === 'timeline' && Number.isInteger(findYear) && findYear >= 1000 && findYear <= 2100) {
+      const seekFindYear = () => requestAnimationFrame(() => {
+        const sc = document.getElementById('timeline-scroll');
+        const items = [...document.querySelectorAll('#timeline-content [data-year]')].filter(e => e.offsetHeight);
+        if (!sc || !items.length) return;
+        const target = items.reduce((a,b) => Math.abs(+b.dataset.year-findYear) < Math.abs(+a.dataset.year-findYear) ? b : a);
+        if (+target.dataset.year !== findYear) {
+          const note=document.createElement('p');
+          note.textContent='No entry for '+findYear+' in this view. Nearest year shown below is '+target.dataset.year+'.';
+          note.style.cssText='background:#fff5d5;padding:12px;color:#302034;position:relative;z-index:1';
+          target.before(note);
+          sc.scrollTop+=note.getBoundingClientRect().top-sc.getBoundingClientRect().top-8;
+        } else sc.scrollTop+=target.getBoundingClientRect().top-sc.getBoundingClientRect().top-8;
+        target.style.outline='2px solid #986510';
+        target.style.outlineOffset='-2px';
+      });
+      if(document.readyState==='complete') seekFindYear();
+      else window.addEventListener('load',seekFindYear,{once:true});
+    }
+
     document.getElementById('all-branches-tab').addEventListener('click', () => { if (state.view === 'timeline') tlAllBranches(); else ovToggle(); });
     const shareShort = (b) => BRANCH_META[b].name.split(' ')[0];
     const shareLabel = (b, k) => ((BRANCH_META[b].lineFilters.find((f) => f.key === k) || {}).label || k);
@@ -5757,6 +5779,13 @@ window.addEventListener('load', () => setTimeout(() => {
       layer.addLayer(p.m);
     });
     btn.addEventListener('click', () => (on ? stop() : start()));
+    // Discoveries links can open a known family place directly.
+    const wanted = new URLSearchParams(location.search).get('place');
+    const j = wanted ? PH.findIndex(p => p.id === wanted) : -1;
+    if (j >= 0 && state.view !== 'timeline' && scoped().includes(j)) {
+      start();
+      setTimeout(() => { if(on) show(j); }, 70);
+    }
   }
 
   function start() {
