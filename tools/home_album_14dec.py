@@ -447,7 +447,9 @@ ALBUM_JS = '''<script id="fa-album-js">(function () {
       put(SEEN, '1', localStorage); openCover(false); even(); wideNext();
       var h = ok[at].querySelector('h2'); h.tabIndex = -1; h.focus();
     });
-    if (!get(SEEN, localStorage) && !saved) openCover(true);
+    // FQC-058: a new arrival at Home starts at the cover. Keep the saved spread for opening the album.
+    var navigation = performance.getEntriesByType('navigation')[0];
+    if (!navigation || navigation.type === 'navigate' || (!get(SEEN, localStorage) && !saved)) openCover(true);
     var vc = document.querySelector('.fa-view-cover');
     if (vc) { vc.hidden = false; vc.addEventListener('click', function (e) { e.preventDefault(); openCover(true); al.scrollIntoView({ block: 'nearest' }); }); }
   }
