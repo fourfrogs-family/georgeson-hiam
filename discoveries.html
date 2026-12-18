@@ -1900,7 +1900,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 </div>
 
 <script src="calendar-data.js?v=fd7e26b7"></script>
-<script src="discoveries-data.js?v=327cdf06"></script><script src="archive-name-counts.js?v=10d3ec23"></script>
+<script src="discoveries-data.js?v=5d41f92d"></script><script src="archive-name-counts.js?v=10d3ec23"></script>
 <script src="charts-14dec.js?v=78076663"></script>
 <script src="papers-data.js?v=4fd791a1"></script>
 <script src="papers-text.js?v=d4d3bb92"></script>
@@ -2053,7 +2053,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
       h += '<div class="mlabs" aria-hidden="true">' + MN.map(function (x) { return '<span>' + x.charAt(0) + '</span>'; }).join('') + '</div>';
       if (n <= 14) {   // few enough to name each one: when it was, and whose
         h += '<ul class="when">' + L.slice().sort(function (a, b) { return (a.y || 0) - (b.y || 0) || a.m - b.m || a.d - b.d; }).map(function (e) {
-          return '<li style="--c:' + col(e.b) + '"><i></i><b>' + e.d + ' ' + MN[e.m - 1] + (e.y ? ' ' + e.y : '') + '</b> ' + e.p.map(function (q) { return q[1] ? '<a href="wheel.html?person=' + esc(q[1]) + '">' + esc(q[0]) + '</a>' : esc(q[0]); }).join(' &amp; ') + '</li>';
+          return '<li style="--c:' + col(e.b) + '"><i></i><b>' + e.d + ' ' + MN[e.m - 1] + (e.y ? ' ' + e.y : '') + '</b> ' + e.p.map(function (q) { return q[1] && !["P223", "P643", "P645", "P132", "P639"].includes(q[1]) ? '<a href="wheel.html?person=' + esc(q[1]) + '">' + esc(q[0]) + '</a>' : esc(q[0]); }).join(' &amp; ') + '</li>';
         }).join('') + '</ul>';
       }
       h += '</div>';
@@ -2080,7 +2080,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   }
   /* Ways to sort the shelf: [button label, group name for a story]. A century with more than 20 stories is split in half. */
   var SORTS = {
-    time: ['Oldest first', function (x, S) { var c = Math.floor(x.y / 100) * 100, n = S.filter(function (o) { return Math.floor(o.y / 100) * 100 === c; }).length; return n > 20 ? (x.y < c + 50 ? c + ' to ' + (c + 49) : (c + 50) + ' to ' + (c + 99)) : c + 's'; }],
+    time: ['Oldest first', function (x, S) { if (!x.y) return 'Date not recorded'; var c = Math.floor(x.y / 100) * 100, n = S.filter(function (o) { return Math.floor(o.y / 100) * 100 === c; }).length; return n > 20 ? (x.y < c + 50 ? c + ' to ' + (c + 49) : (c + 50) + ' to ' + (c + 99)) : c + 's'; }],
     place: ['By place', function (x) { var parts = String(x.pl || '').split(','); return parts[parts.length - 1].trim() || 'Place unknown'; }],
     topic: ['By topic', function (x) { return x.tp || 'Not sorted yet'; }],
     gen: ['Generation', function (x) { return genLabel(storyGen(x)); }]
@@ -2182,7 +2182,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
       return '<div class="shelfrow"' + (shelf.hmax ? ' style="height:' + (shelf.hmax + 16) + 'px"' : '') + '>' + (state.draft && ri === 0 ? GOLDBOOK : '') + r.map(function (i) {
         var x = S[i], z = bookSize(x), h = 0; for (var c = 0; c < x.t.length; c++) h = (h * 31 + x.t.charCodeAt(c)) % 9973;   // steady per title, so a book looks the same however the shelf is sorted
         return (shelf.label[i] ? '<div class="divider"><span>' + esc(shelf.label[i]) + '</span></div>' : '') +
-          '<button type="button" class="book s' + (h % 3) + '" data-b="' + esc(x.b) + '" data-book="' + i + '" aria-expanded="false" aria-label="' + esc(x.t + ', ' + x.y + ', ' + BRNAME[x.b] + ' branch') + '" style="--c:' + col(x.b) + ';--dk:' + [0, 6, 12, 3, 9][h % 5] + '%;width:' + (z.w + [0, 2, 4][h % 3]) + 'px;height:' + z.h + 'px"><span class="ttl" style="' + 'height:' + (z.h - 50) + 'px">'  + esc(x.t) + '</span><span class="yr">' + esc(x.y) + '</span></button>';
+          '<button type="button" class="book s' + (h % 3) + '" data-b="' + esc(x.b) + '" data-book="' + i + '" aria-expanded="false" aria-label="' + esc(x.t + ', ' + (x.y || 'date not recorded') + ', ' + BRNAME[x.b] + ' branch') + '" style="--c:' + col(x.b) + ';--dk:' + [0, 6, 12, 3, 9][h % 5] + '%;width:' + (z.w + [0, 2, 4][h % 3]) + 'px;height:' + z.h + 'px"><span class="ttl" style="' + 'height:' + (z.h - 50) + 'px">'  + esc(x.t) + '</span><span class="yr">' + esc(x.y || 'Date not recorded') + '</span></button>';
       }).join('') + '</div>';
     }).join('');
     shelf.width = box.clientWidth; shelf.vh = window.innerHeight;
@@ -2434,14 +2434,14 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     el.style.setProperty('--c', col(x.b)); el.setAttribute('data-b', x.b);
     var src = function (f) { return encodeURI(f).replace(/#/g, '%23').replace(/\?/g, '%3F'); };
     // A cloth-bound cover: spine on the left, gilt frame, title stamped in gold. Its inside face is a marbled endpaper.
-    el.innerHTML = '<div class="cover" aria-hidden="true"><div class="cv-front"><div class="cv-frame"><i class="cv-orn">&#10086;</i><span class="cv-t">' + esc(x.t) + '</span><i class="cv-rule"></i><small>' + esc(x.y) + ' &middot; ' + esc(BRNAME[x.b]) + '</small></div></div><div class="cv-back"></div></div>' +
+    el.innerHTML = '<div class="cover" aria-hidden="true"><div class="cv-front"><div class="cv-frame"><i class="cv-orn">&#10086;</i><span class="cv-t">' + esc(x.t) + '</span><i class="cv-rule"></i><small>' + esc(x.y || 'Date not recorded') + ' &middot; ' + esc(BRNAME[x.b]) + '</small></div></div><div class="cv-back"></div></div>' +
       '<div class="flyleaf" aria-hidden="true"></div>' +
       '<div class="page"><h3 tabindex="-1">' + esc(x.t) + '</h3>' +
-      '<div class="where">' + (x.pl ? PIN + '<span>' + esc(x.pl) + '</span>' : '') + ssHtml(x) + '</div>' + '<p>' + spText(x) + '</p>' + spWho(x) + spBack(x) + '<div class="pfoot k">' + esc(x.y) + ' &middot; ' + esc(BRNAME[x.b]) + ' branch</div></div>' +
+      '<div class="where">' + (x.pl ? PIN + '<span>' + esc(x.pl) + '</span>' : '') + ssHtml(x) + '</div>' + '<p>' + spText(x) + '</p>' + spWho(x) + spBack(x) + '<div class="pfoot k">' + esc(x.y || 'Date not recorded') + ' &middot; ' + esc(BRNAME[x.b]) + ' branch</div></div>' +
       (x.f ? '<div class="pic">' + x.f.map(function (f, n) { return '<button type="button" class="open" data-view-pic="' + n + '" aria-label="' + esc('Open in the viewer: ' + f.t) + '"><img alt="' + esc(f.t) + '" src="' + src(f.f) + '"></button>'; }).join('') +
         '<div class="pfoot">' + x.f.map(function (f) { return esc([f.t, f.k, f.kd].filter(Boolean).join(' \u00B7 ')); }).join('<br>') + '</div></div>'
         // A story with no picture still opens as two pages: the right-hand page shows the year and asks for a picture.
-        : '<div class="pic blank"><div class="by">' + esc(x.y) + '</div><p>No picture goes with this story yet.</p><a class="btn" href="share.html">Share a photo or document</a></div>');
+        : '<div class="pic blank"><div class="by">' + esc(x.y || 'Date not recorded') + '</div><p>No picture goes with this story yet.</p><a class="btn" href="share.html">Share a photo or document</a></div>');
     // The book comes off the shelf: it flies from its place to the middle of the screen, then its cover swings open.
     // Stepping to the next book, a resize, or "reduce motion" skips the flight and just shows the open book.
     var stage = document.getElementById('bookstage');
@@ -2519,7 +2519,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     var html = '';
     if (viewer.open === 'read') html = txHtml(d.tx);
     if (viewer.open === 'src') html = '<h4>Where this comes from</h4><p class="plain">' + esc(src) + '</p>';
-    if (viewer.open === 'ppl') html = '<h4>People in this record</h4><p class="people">' + ppl.map(function (q) { return q[1] ? '<a href="wheel.html?person=' + esc(q[1]) + '">' + esc(q[0]) + '</a>' : '<span>' + esc(q[0]) + '</span>'; }).join('') + '</p>';
+    if (viewer.open === 'ppl') html = '<h4>People in this record</h4><p class="people">' + ppl.map(function (q) { return q[1] && !["P223", "P643", "P645", "P132", "P639"].includes(q[1]) ? '<a href="wheel.html?person=' + esc(q[1]) + '">' + esc(q[0]) + '</a>' : '<span>' + esc(q[0]) + '</span>'; }).join('') + '</p>';
     panel.hidden = !viewer.open; panel.innerHTML = html; panel.scrollTop = 0;
     ['read', 'src', 'ppl'].forEach(function (j) { document.getElementById('v-' + j + '-btn').setAttribute('aria-expanded', String(viewer.open === j)); });
   }
@@ -3115,14 +3115,14 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     var wb = P.filter(function (p) { return p.b && p.b.q !== 'a' && p.b.q !== 'b'; }).sort(function (a, b) { return a.b.y - b.b.y; })[0];
     if (wb) add(wb.b.y, 'is the earliest birth year on the Wheel: ' + link(wb) + '.', wb.b.q === 'c' ? 'about' : '', true);
     var St = (window.DISCOVERY_STORIES || []).filter(function (x) { return has(x.b); });
-    if (St.length) add(St.length, 'family stories on the <a href="discoveries.html?view=stories" data-view="stories">Bookshelf</a>. The oldest is from ' + Math.min.apply(null, St.map(function (x) { return x.y; })) + '.');
+    if (St.length) add(St.length, 'family stories on the <a href="discoveries.html?view=stories" data-view="stories">Bookshelf</a>. The oldest is from ' + Math.min.apply(null, St.map(function (x) { return x.y; }).filter(Boolean)) + '.');
     var old = L.slice().sort(function (a, b) { return b.a - a.a; })[0];
     if (old) add(old.a, 'birthdays for ' + link(old.p) + ', more than anyone else on the Wheel.', old.p.b.q === 'c' || old.p.d.q === 'c' ? 'about' : '');
 
     /* --- the playful ones; these go to the front of the list --- */
     var fun = [], f = function (n, text, pre, year) { fun.push({ n: n, t: text, pre: pre || '', year: !!year }); };
     var EV = (window.FAMILY_EVENTS || []).filter(function (e) { return e.m && e.d && has(e.b); });
-    var who = function (e) { return e.p.map(function (q) { return q[1] ? '<a href="wheel.html?person=' + esc(q[1]) + '">' + esc(q[0]) + '</a>' : esc(q[0]); }).join(' and '); };
+    var who = function (e) { return e.p.map(function (q) { return q[1] && !["P223", "P643", "P645", "P132", "P639"].includes(q[1]) ? '<a href="wheel.html?person=' + esc(q[1]) + '">' + esc(q[0]) + '</a>' : esc(q[0]); }).join(' and '); };
     // birthdays shared on the Wheel
     var bd = {}; P.forEach(function (p) { if (p.b && p.b.m && p.b.d && p.b.q !== 'c') (bd[p.b.m + '-' + p.b.d] = bd[p.b.m + '-' + p.b.d] || []).push(p); });
     var shared = Object.keys(bd).filter(function (k) { return bd[k].length > 1; }).sort(function (a, b) { return bd[b].length - bd[a].length; });
@@ -3162,7 +3162,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (St.length > 3) {
       var sy = {}; St.forEach(function (x) { sy[x.y] = (sy[x.y] || 0) + 1; }); var syk = Object.keys(sy).sort(function (a, b) { return sy[b] - sy[a]; });
       if (sy[syk[0]] > 1) f(sy[syk[0]], 'family stories come from ' + syk[0] + ' alone, the busiest year on the Bookshelf.');
-      var yearsOnShelf = St.map(function (x) { return Number(x.y); }).filter(Number.isFinite);
+      var yearsOnShelf = St.map(function (x) { return x.y; }).filter(Number.isFinite);
       if (yearsOnShelf.length) {
         var firstStory = Math.min.apply(null, yearsOnShelf), lastStory = Math.max.apply(null, yearsOnShelf);
         f(lastStory - firstStory, 'years of storytelling on the shelf, from ' + firstStory + ' to ' + lastStory + '.');
@@ -3186,6 +3186,10 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     }
     if (P.some(function (person) { return person.id === 'P070'; })) {
       f(22, 'of James Luddington Dean’s birthdays after his birth fell on February 29. The year 1800 had no leap day.');
+    }
+    if (has('berg') && !(window.FFLines && FFLines.active().length &&
+        !FFLines.keep(['P024', 'P025'], 'berg'))) {
+      f(7, 'daughters became teachers, according to their siblings’ account. <a href="discoveries.html?view=stories&amp;branch=berg&amp;book=83" data-book="83">Read the story</a>.');
     }
     // from the family stories: only what the story says, with a way to the book
     var tales = []; (window.DISCOVERY_STORIES || []).forEach(function (x, k) {
