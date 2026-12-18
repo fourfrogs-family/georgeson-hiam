@@ -2391,6 +2391,7 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
       all.style.backgroundColor = on ? '#351f38' : '#FFFFFF';   // brand purple, like every page
       all.style.borderColor = on ? '#351f38' : '#e4dccf';
       all.style.color = on ? '#FFFFFF' : '#2a1a2c'; all.setAttribute('aria-pressed', String(on));
+      document.dispatchEvent(new Event('ff-map-scope-change'));
     }
     // The Wheel link carries the branch only when the visitor picked one.
     function syncWheelLink() {
@@ -6571,6 +6572,127 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
   ['ovShow', 'ovOpenBranch', 'ovEnter', 'ovExit'].forEach((n) => { if (typeof window[n] === 'function') { const f = window[n]; window[n] = function () { const r = f.apply(this, arguments); setTimeout(paint, 0); return r; }; } });
   const go = () => setTimeout(paint, 0);
   if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
+})();
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6bd33e28f66015c',t:'MTc5NzU4Njc5MA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6bd33e28f66015c',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
+<style>
+#map-context{background:#fffdf8;padding:4px 16px 8px;color:#351f38;flex:none}
+#map-context[hidden],#map-context-panel[hidden]{display:none}
+#map-context button{min-height:44px;border:1px solid #a99aab;border-radius:8px;padding:4px 10px;margin:3px;background:white;color:inherit}
+#map-context button[aria-expanded=true],#map-context button[aria-pressed=true]{background:#351f38;color:#fff}
+#map-context :focus-visible{outline:3px solid #79578a;outline-offset:2px}
+#map-context-panel p{margin:2px 0}
+#map-context-panel a{text-decoration:underline}
+</style>
+<script>
+(() => {
+  const radnice = [49.857,13.606,'Radnice, Bohemia','Five records trace three Raimann generations, from an 1841 wedding to an 1899 school report. The records do not establish uninterrupted residence.', 'wheel.html?branch=rosenow&person=P034'];
+  const experiences = {
+    all:['generations','Generations in One Place',[radnice,
+      [44.452,-89.032,'Town of St. Lawrence, Wisconsin','The 1920 census recorded Edward Dailey in the household of his son Frank, Frank’s wife Lucy and their daughter Mary.','wheel.html?branch=georgeson&person=P016']]],
+    rosenow:['radnice','The Raimanns of Radnice',[radnice]],
+    berg:['peggy-school','Peggy’s School Years',[
+      [42.484,-91.455,'Manchester, Iowa','Peggy’s kindergarten records name Manchester.'],
+      [46.877,-96.79,'Fargo, North Dakota','Peggy’s elementary school records name Fargo. Her eighth-grade and freshman schools are still unidentified.'],
+      [46.442,-97.681,'Lisbon, North Dakota','Peggy’s last three high-school years are documented in Lisbon.']]],
+    hiam:['norway-dakotas','From Norway to the Dakota Prairies',[
+      [60.567,9.106,'Nes i Hallingdal, Norway','The Lee family’s Norwegian origins.'],
+      [61.43,7.35,'Luster, Norway','A separate Norwegian origin for the Hiam family.'],
+      [42.88,-89.65,'Primrose Township, Wisconsin','Lee family records place them in Dane County.'],
+      [43.35,-91.09,'Freeman Township, Wisconsin','The Lees and Hiams appear on the same page of the 1860 census.'],
+      [46.442,-97.681,'Ransom County, North Dakota','Later Hiam records document the family in Ransom County.']]],
+    georgeson:['black-hills','The Black Hills Years',[
+      [43.957,-103.356,'Rockerville, South Dakota','Isaac Earl and Margaret Hoisington appear in mining records here in 1880. This is a regional reference point.'],
+      [43.767,-103.599,'Custer County, South Dakota','Local newspaper accounts list bridge lumber under Joseph Bobier’s name. Separate census pages put Margaret and Ella in the same school district without locating their households.','mysteries.html#school-district-17']]]
+  };
+  const wrapper = document.createElement('div');
+  wrapper.id = 'map-context';
+  wrapper.hidden = true;
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  const panel = document.createElement('div');
+  panel.id = 'map-context-panel';
+  panel.hidden = true;
+  toggle.setAttribute('aria-controls', panel.id);
+  const places = document.createElement('div');
+  const preview = document.createElement('div');
+  preview.setAttribute('aria-live', 'polite');
+  panel.append(places, preview);
+  wrapper.append(toggle, panel);
+  const pins = L.layerGroup();
+  let available = null;
+  let pending = new URLSearchParams(location.search).get('context');
+  let activeMarker = null;
+  function close() {
+    panel.hidden = true;
+    toggle.setAttribute('aria-expanded', 'false');
+    if (activeMarker) activeMarker.closeTooltip();
+    activeMarker = null;
+    pins.clearLayers();
+    pins.remove();
+    places.replaceChildren();
+    preview.replaceChildren();
+  }
+  function open() {
+    if (!available) return;
+    panel.hidden = false;
+    toggle.setAttribute('aria-expanded', 'true');
+    pins.addTo(map);
+    const choices = [];
+    available[2].forEach(([lat,lng,name,body,href], index) => {
+      const marker = L.marker([lat,lng], {title:name, alt:name}).addTo(pins);
+      marker.bindTooltip(name);
+      function select(move) {
+        choices.forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)));
+        const title = document.createElement('strong');
+        title.textContent = name;
+        const text = document.createElement('p');
+        text.textContent = body;
+        preview.replaceChildren(title, text);
+        if (href) {
+          const link = document.createElement('a');
+          link.href = href;
+          link.textContent = href.startsWith('wheel') ? 'Explore on the Wheel' : 'Open the mystery';
+          preview.append(link);
+        }
+        if (activeMarker && activeMarker !== marker) activeMarker.closeTooltip();
+        activeMarker = marker;
+        if (move) map.setView([lat,lng], 9, {animate:false});
+        marker.openTooltip();
+      }
+      marker.on('click', () => select(false));
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = name;
+      button.onclick = () => select(true);
+      choices.push(button);
+      places.append(button);
+    });
+    choices[0].click();
+  }
+  function update() {
+    const tools = document.getElementById('mf-bar');
+    if (!tools) return;
+    if (!wrapper.isConnected) tools.after(wrapper);
+    const effective = (state.overview ? ovList() : [state.branch])
+      .filter(b => !window.FFShare?.on || FFShare.has(b));
+    const scope = effective.length === 4 ? 'all' : effective.length === 1 ? effective[0] : '';
+    const next = state.view === 'storymap' ? experiences[scope] : null;
+    if ((next || null) !== available) {
+      close();
+      available = next || null;
+      wrapper.hidden = !available;
+      toggle.textContent = available?.[1] || '';
+    }
+    if (available?.[0] === pending) { pending = null; open(); }
+  }
+  toggle.onclick = () => panel.hidden ? open() : close();
+  wrapper.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !panel.hidden) { close(); toggle.focus(); }
+  });
+  document.addEventListener('ff-map-scope-change', update);
+  window.addEventListener('pageshow', update);
+  update();
 })();
 </script>
 </body>

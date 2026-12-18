@@ -1470,6 +1470,12 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
 #fr-sur .ff-copy,#fr-sur .stack{min-width:0}#fr-sur .stack{grid-template-columns:minmax(0,1fr)}#fr-sur .ff-nav input{width:5ch}#fr-sur #ff-read{min-height:46px}#fr-sur .ff-nav{gap:6px}#fr-sur .ff-nav input:invalid{border-color:#ffda8a}
 
 #fr-sur .ff-copy{width:100%}#fr-sur #ff-jump{font-size:inherit;line-height:1}#fr-sur .d{display:block}#fr-sur #ff-board i{width:100%;margin:0;border-radius:0}#fr-sur .ff-nav input{min-width:4ch}#fr-sur .ff-row{color:#fffbef}#fr-sur #ff-read{min-width:0;overflow-wrap:anywhere}
+
+#fr-sur #ff-reveal{min-height:44px;margin:6px 0}
+#fr-sur #ff-answer[hidden],#fr-sur #ff-unit[hidden]{display:none!important}
+#fr-sur #ff-unit{font:700 15px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#ffda8a;text-align:center;display:block;margin-top:6px}
+#fr-sur .ff-evidence{display:block;margin-top:8px}
+#fr-sur #ff-answer details{margin-top:8px}
 </style>
 <script id="ff-reveal-js">
 (function(){
@@ -1494,7 +1500,7 @@ function order(pool,random=Math.random){
    out.push(draw(big,out.at(-1)));
    if(j<gaps && k===3+Math.floor(j*(count-3)/gaps)){out.push(draw(small,out.at(-1)));j++}
  }
- return out.concat(tail,{n:1,t:'fabulous Halley, who gathered every bit of this.'},{n:0,t:'finds left in this round. Choose Another surprise to start a new mix.'});
+ return out.concat(small,tail,{n:1,t:'fabulous Halley, who gathered every bit of this.'},{n:0,t:'finds left in this round. Choose Another surprise to start a new mix.'});
 }
 function hash(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return (h>>>0).toString(36)}
 function number(f){
@@ -1508,6 +1514,8 @@ function round(pool,seed){
  let n=seed;
  return order(pool,()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296));
 }
+
+const featuredFinds = [["dain-22000",22000,"days",["georgeson"],"What milestone fell on Lucy’s wedding day?","Using the probable birth date in the 1931 Dain family book, James Addison Dain turned 22,000 days old on May 21, 1905, when his daughter Lucy married Frank Dailey.",["P030","P017","P016"],[["Wedding on the Timeline","storymap.html?view=timeline&branch=georgeson&year=1905"]]],["berg-1950",1950,"weeks",["berg"],"What connects the Fridays when Justin and Elmo were born?","The Friday births of Justin and Elmo Berg were 13,650 days apart, using Justin’s official June 7, 1867 date and Elmo’s October 21, 1904 birth. Another source gives 1863 for Justin.",["P024","P014"],[["Doyon on the map","storymap.html?branch=berg&place=DOYON"]]],["bobier-4080",4080,"feet of lumber",["georgeson"],"Why does Joseph Bobier appear twice in the county accounts?","The Custer Weekly Chronicle of January 21, 1893, page 4, lists 2,030 feet in District 10 and 2,050 in District 14. The entries probably refer to Ella Hoisington’s husband. The accounts list two bridge-fund entries without establishing payment or how many bridges were finished.",["P052","P053"],[["Bridge accounts in the Gazette","discoveries.html?view=papers&branch=georgeson&paper=34"],["The Black Hills Years","storymap.html?branch=georgeson&context=black-hills"]]],["rosenow-10185",10185,"days",["rosenow"],"What connects three Saturday weddings?","The reported date of Jenny and Walter’s Chicago wedding was 10,185 days before Irene’s. Marian and Irene stood beside one another at their own weddings, also on Saturdays and 245 days apart.",["P010","P011","P005","P004","P512"],[["Chicago on the map","storymap.html?branch=rosenow&place=CHICAGO"]]],["hiam-27393",27393,"days",["hiam"],"Whose birthday fell on George’s wedding day?","George Hiam married Thea Lee on October 5, 1909, 27,393 days after his mother Liv Jørgensdatter’s birth. It would have been her 75th birthday.",["P037","P021","P022"],[["Wedding on the Timeline","storymap.html?view=timeline&branch=hiam&year=1909"]]],["october-3652",3652,"days",["hiam","berg"],"Why does October 5 appear on both sides of the family?","George Hiam and Thea Lee married on October 5, 1909. Emily Zbytovsky was born on October 5, 1919, on the Berg side of the family.",["P021","P022","P015"],[["Wedding on the Timeline","storymap.html?view=timeline&branch=hiam&year=1909"]]],["berg-2640",2640,"feet, approximately",["berg"],"How far was the Berg children’s first school from home?","Justin and Anna Berg’s children remembered that their first one-room school was about half a mile from the farm. Their recollection appears in Ramsey County, North Dakota 1883–1983, volume 1, pages 62–63.",["P024","P025"],[["Thirty-one years of school lunches","discoveries.html?view=stories&branch=berg&book=83"],["School memories mystery","mysteries.html#berg-school-lunches"]]],["antonia-237",237,"thalers",["berg"],"Can you balance Antonia’s wedding figures?","The translation gives this total for the marriage contract signed August 18, 1851, before the later wedding. Try adding the four amounts: 60, 140, 16 and 7.",["P125","P126"],[["The missing fourteen","mysteries.html#missing-fourteen"]]]];
 
 function prepare({facts,stories,branches,people,spText,esc,lines,places}){
  const pool=[], ids=new Set(people.map(p=>p.id));
@@ -1574,6 +1582,17 @@ function prepare({facts,stories,branches,people,spText,esc,lines,places}){
   if(lines.length&&!/letters in the longest|birthdays for|ancestors on the Wheel|earliest birth year|women named|men named|generations deep/.test(f.t))continue;
   add(f);
  }
+ const active = featuredFinds.filter(f => f[3].every(b => branches.includes(b)) &&
+   (!lines.length || f[6].some(id => ids.has(id))));
+ for (const [key, n, unit, bs, clue, story, who, links] of active) {
+   const body = spText({d: story, who});
+   const evidence = links.map(([label, href]) =>
+     '<a href="' + esc(href) + '">' + esc(label) + '</a>').join(' · ');
+   const puzzle = key === 'antonia-237' ?
+     '<details><summary>Check the sum</summary><p>The amounts total 223. The difference of 14 leaves a question about the translation or how the amounts were entered.</p></details>' : '';
+   pool.push({key, n, unit, clue, weight: 30, group: bs.join(',') + '|' + who[0],
+     html: body + ' <span class="ff-evidence">' + evidence + '</span>' + puzzle});
+ }
  return pool;
 }
 
@@ -1583,12 +1602,26 @@ window.FFReveal=function(opts){
  if(!root)return;
  if(!opts){current?.next();return}
  const pool=prepare(opts);
- if(!pool.some(x=>+x.n>=10)){root.hidden=true;current=null;return}
+ if(!pool.some(x=>+x.n>=10)){root.hidden=true;root.replaceChildren();current=null;return}
+ root.hidden=false;
  const key='ff-find-v1:'+location.pathname+':'+hash(JSON.stringify([opts.branches.slice().sort(),opts.lines.slice().sort()]));
  let saved={};
  try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{}
  const el=id=>document.getElementById('ff-'+id);
  root.innerHTML="<div class=\"ff-head\"><h2 id=\"fr-sur-h\"><svg class=\"frog\" aria-hidden=\"true\" viewBox=\"0 0 80 72\"><defs><linearGradient id=\"ff-gold\" x2=\"0\" y2=\"1\"><stop stop-color=\"#ffed9b\"/><stop offset=\".58\" stop-color=\"#f6c24d\"/><stop offset=\"1\" stop-color=\"#d8922f\"/></linearGradient></defs>\n<g fill=\"url(#ff-gold)\" stroke=\"#341c31\" stroke-width=\"2.4\" stroke-linejoin=\"round\"><path d=\"M30 56C21 30 2 34 6 49Q8 56 17 59L7 62Q3 68 12 67L33 65M50 56C59 30 78 34 74 49Q72 56 63 59L73 62Q77 68 68 67L47 65\"/><ellipse cx=\"40\" cy=\"46\" rx=\"22\" ry=\"19\"/><path d=\"M11 27Q10 21 16 18C13 2 32 0 35 13Q40 12 45 13C48 0 67 2 64 18Q70 21 69 27C69 48 11 48 11 27Z\"/><path d=\"M22 43L26 60L20 66L29 64L34 68L34 58L31 47M58 43L54 60L60 66L51 64L46 68L46 58L49 47\"/></g><g fill=\"#321d34\"><circle cx=\"26\" cy=\"16\" r=\"5\"/><circle cx=\"54\" cy=\"16\" r=\"5\"/></g><g fill=\"white\"><circle cx=\"24.5\" cy=\"14\" r=\"1.6\"/><circle cx=\"52.5\" cy=\"14\" r=\"1.6\"/></g><path d=\"M21 27Q40 39 59 27\" stroke=\"#532f24\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\"/></svg>A surprising find</h2><div class=\"ff-nav\" role=\"group\" aria-label=\"Find navigation\"><button type=\"button\" id=\"ff-prev\" aria-label=\"Previous find\">‹</button><input id=\"ff-pos\" aria-label=\"Find number\" inputmode=\"numeric\" pattern=\"[0-9]*\" enterkeyhint=\"go\" autocomplete=\"off\"> of <span id=\"ff-total\"></span><button type=\"button\" id=\"ff-next\" aria-label=\"Next find\">›</button></div></div><div class=\"ff-row\"><div class=\"ff-reels\"><span class=\"ff-prefix\" aria-hidden=\"true\"></span><a id=\"ff-jump\"><span id=\"ff-board\" aria-hidden=\"true\"></span></a></div><div class=\"ff-copy\"><div class=\"stack\"><p id=\"ff-caption\" role=\"status\" aria-atomic=\"true\"></p></div><a id=\"ff-read\"></a></div>\n<button type=\"button\" id=\"fr-sur-next\"><svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 10a8 8 0 1 0-2 8M20 4v6h-6\"/></svg>Another surprise</button></div>\n";root.hidden=false;
+ const copy = root.querySelector('.ff-copy');
+ const reveal = document.createElement('button');
+ reveal.type = 'button'; reveal.id = 'ff-reveal';
+ reveal.setAttribute('aria-controls', 'ff-answer');
+ const answer = document.createElement('div');
+ answer.id = 'ff-answer'; answer.hidden = true;
+ answer.setAttribute('role', 'region'); answer.setAttribute('aria-label', 'The story');
+ const unit = document.createElement('span');
+ unit.id = 'ff-unit'; unit.hidden = true; unit.setAttribute('aria-hidden', 'true');
+ const detail = document.createElement('div');
+ answer.append(detail, el('read'));
+ copy.append(reveal, answer);
+ el('jump').after(unit);
  const board=el('board'),caption=el('caption'),input=el('pos'),read=el('read'),jump=el('jump'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
  let run=0,seed=Number.isInteger(saved.seed)?saved.seed:Math.random()*4294967296>>>0,deck=[],index=0;
  const half=(d,lower)=>'<i class="'+(lower?'l':'')+'"><b>'+d+'</b></i>';
@@ -1614,22 +1647,32 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
    el('total').textContent=deck.length;
    input.setAttribute('aria-label','Find number, 1 to '+deck.length+'. Press Enter to go.');
    input.maxLength=String(deck.length).length+1;
-   root.querySelectorAll('.reserve').forEach(p=>p.remove());
-   for(const f of deck){
-     const p=document.createElement('p');p.className='reserve';p.setAttribute('aria-hidden','true');
-     p.textContent=f.text||f.t;caption.parentElement.append(p);
-   }
+
  }
  function show(i){
    index=i;run++;const f=deck[i],num=number(f);
    input.value=String(i+1);el('prev').disabled=i===0;el('next').disabled=i===deck.length-1;
-   root.querySelector('.ff-prefix').textContent=f.pre||'';
-   if(f.jump){jump.href=f.jump;jump.setAttribute('aria-label',num+' on the Timeline')}
-   else{jump.removeAttribute('href');jump.removeAttribute('aria-label')}
-   caption.innerHTML='<span class="sr">'+(f.pre?opts.esc(f.pre)+' ':'')+num+' </span>'+(f.html||opts.esc(f.t));
-   read.textContent=f.label||'';read.removeAttribute('data-fr');
-   if(f.href){read.href=f.href;if(f.book!=null)read.dataset.fr='story:'+f.book}
-   else read.removeAttribute('href');
+   caption.textContent = num + ' · ' + (f.clue || 'What does this number tell us about the family?');
+   caption.firstChild.replaceWith(Object.assign(document.createElement('span'), {className:'sr',textContent:num+' '}), document.createTextNode(f.clue || 'What does this number tell us about the family?'));
+   reveal.textContent = 'Reveal the story';
+   reveal.setAttribute('aria-expanded', 'false');
+   answer.hidden = true; unit.hidden = true;
+   unit.textContent = ''; detail.replaceChildren(); read.removeAttribute('href');
+   read.textContent = ''; read.removeAttribute('data-fr');
+   jump.removeAttribute('href'); jump.removeAttribute('aria-label');
+   reveal.onclick = () => {
+     const open = answer.hidden;
+     reveal.setAttribute('aria-expanded', String(open));
+     reveal.textContent = open ? 'Hide the story' : 'Reveal the story';
+     answer.hidden = !open;
+     unit.hidden = !open || !f.unit;
+     if (!open) { detail.replaceChildren(); read.removeAttribute('href'); return; }
+     unit.textContent = f.unit || '';
+     detail.innerHTML = '<div>' + (f.unit ? '<span class="sr">' + opts.esc(num + ' ' + f.unit) + '. </span>' : opts.esc((f.money?'$':'') + num + ' ')) +
+       (f.html || opts.esc(f.text || f.t)) + '</div>';
+     read.textContent = f.label || '';
+     if (f.href) { read.href = f.href; if (f.book != null) read.dataset.fr = 'story:' + f.book; }
+   };
    const chars=num.padStart(7,' ');
    slots.forEach((slot,k)=>roll(slot,chars[k],k,run));
    try{localStorage.setItem(key,JSON.stringify({seed,index,id:f.key}))}catch{}
@@ -1653,7 +1696,9 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
  el('prev').onclick=()=>show(Math.max(0,index-1));
  el('next').onclick=next;
  current={next};deal();
- const pos=saved.id?deck.findIndex(f=>f.key===saved.id):-1;
+ const requested = new URLSearchParams(location.search).get('find');
+ const direct = deck.findIndex(f => f.key === requested);
+ const pos = direct >= 0 ? direct : saved.id ? deck.findIndex(f=>f.key===saved.id) : -1;
  show(pos>=0?pos:Number.isInteger(saved.index)&&saved.index>=0&&saved.index<deck.length?saved.index:0);
 };
 })();
@@ -1900,9 +1945,9 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 </div>
 
 <script src="calendar-data.js?v=fd7e26b7"></script>
-<script src="discoveries-data.js?v=cd5a98ca"></script><script src="archive-name-counts.js?v=10d3ec23"></script>
+<script src="discoveries-data.js?v=context-18dec"></script><script src="archive-name-counts.js?v=10d3ec23"></script>
 <script src="charts-14dec.js?v=78076663"></script>
-<script src="papers-data.js?v=4fd791a1"></script>
+<script src="papers-data.js?v=context-18dec"></script>
 <script src="papers-text.js?v=d4d3bb92"></script>
 <script src="album-records-data.js?v=64f33875"></script>
 <script>if (window.FFPlace) FFPlace.tidyData();</script>
@@ -2437,7 +2482,8 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     el.innerHTML = '<div class="cover" aria-hidden="true"><div class="cv-front"><div class="cv-frame"><i class="cv-orn">&#10086;</i><span class="cv-t">' + esc(x.t) + '</span><i class="cv-rule"></i><small>' + esc(x.y || 'Date not recorded') + ' &middot; ' + esc(BRNAME[x.b]) + '</small></div></div><div class="cv-back"></div></div>' +
       '<div class="flyleaf" aria-hidden="true"></div>' +
       '<div class="page"><h3 tabindex="-1">' + esc(x.t) + '</h3>' +
-      '<div class="where">' + (x.pl ? PIN + '<span>' + esc(x.pl) + '</span>' : '') + ssHtml(x) + '</div>' + '<p>' + spText(x) + '</p>' + spWho(x) + spBack(x) + '<div class="pfoot k">' + esc(x.y || 'Date not recorded') + ' &middot; ' + esc(BRNAME[x.b]) + ' branch</div></div>' +
+      '<div class="where">' + (x.pl ? PIN + '<span>' + esc(x.pl) + '</span>' : '') + ssHtml(x) + '</div>' + '<p>' + spText(x) + '</p>' + (state.book === 20 || x === window.DISCOVERY_STORIES[20] ?
+    '<p><a href="discoveries.html?view=papers&amp;branch=georgeson&amp;paper=0">1823 Rutland notice</a> · <a href="discoveries.html?view=papers&amp;branch=georgeson&amp;paper=33">1881 Deadwood notice</a></p>' : '') + spWho(x) + spBack(x) + '<div class="pfoot k">' + esc(x.y || 'Date not recorded') + ' &middot; ' + esc(BRNAME[x.b]) + ' branch</div></div>' +
       (x.f ? '<div class="pic">' + x.f.map(function (f, n) { return '<button type="button" class="open" data-view-pic="' + n + '" aria-label="' + esc('Open in the viewer: ' + f.t) + '"><img alt="' + esc(f.t) + '" src="' + src(f.f) + '"></button>'; }).join('') +
         '<div class="pfoot">' + x.f.map(function (f) { return esc([f.t, f.k, f.kd].filter(Boolean).join(' \u00B7 ')); }).join('<br>') + '</div></div>'
         // A story with no picture still opens as two pages: the right-hand page shows the year and asks for a picture.
@@ -4818,5 +4864,5 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 </script>
 <!-- PHOTO-TAGS-14DEC --><script src="photo-tags-data.js?v=72590cae"></script><script src="photo-tags.js?v=ba3005bd"></script><!-- /PHOTO-TAGS-14DEC -->
 <script id="picker-arrows-15dec" src="picker-arrows.js?v=a6bc6d31"></script>
-</body>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6bd33e28c253f0c',t:'MTc5NzU4Njc5MA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6bd33e28c253f0c',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>
