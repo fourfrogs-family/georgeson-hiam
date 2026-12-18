@@ -5593,6 +5593,7 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
     const view = $('view-storymap');
     const bar = document.createElement('div'); bar.id = 'mf-bar';
     view.parentElement.insertBefore(bar, view);
+    document.dispatchEvent(new Event('ff-map-scope-change'));
     bar.appendChild($('line-filters'));
     const tools = document.createElement('div'); tools.id = 'mf-tools'; bar.appendChild(tools);
     // The row belongs to the map: on the Timeline view it hides with the map (site chat, 3 Dec 2026).
@@ -6586,10 +6587,10 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
 </style>
 <script>
 (() => {
-  const radnice = [49.857,13.606,'Radnice, Bohemia','Five records trace three Raimann generations, from an 1841 wedding to an 1899 school report. The records do not establish uninterrupted residence.', 'wheel.html?branch=rosenow&person=P034'];
+  const radnice = [49.857,13.606,'Radnice, Bohemia','Five records trace three Raimann generations, from an 1841 wedding to an 1899 school report. The records do not establish uninterrupted residence.', 'discoveries.html?view=stories&branch=rosenow&book=90'];
   const experiences = {
     all:['generations','Generations in One Place',[radnice,
-      [44.452,-89.032,'Town of St. Lawrence, Wisconsin','The 1920 census recorded Edward Dailey in the household of his son Frank, Frank’s wife Lucy and their daughter Mary.','wheel.html?branch=georgeson&person=P016']]],
+      [44.452,-89.032,'Town of St. Lawrence, Wisconsin','The 1920 census recorded Edward Dailey in the household of his son Frank, Frank’s wife Lucy and their daughter Mary.','discoveries.html?view=stories&branch=georgeson&book=89']]],
     rosenow:['radnice','The Raimanns of Radnice',[radnice]],
     berg:['peggy-school','Peggy’s School Years',[
       [42.484,-91.455,'Manchester, Iowa','Peggy’s kindergarten records name Manchester.'],
@@ -6635,6 +6636,7 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
   }
   function open() {
     if (!available) return;
+    if (state.mapLayout === 'compact') setMapLayout('single');
     panel.hidden = false;
     toggle.setAttribute('aria-expanded', 'true');
     pins.addTo(map);
@@ -6652,7 +6654,7 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
         if (href) {
           const link = document.createElement('a');
           link.href = href;
-          link.textContent = href.startsWith('wheel') ? 'Explore on the Wheel' : 'Open the mystery';
+          link.textContent = href.startsWith('discoveries') ? 'Read the family story' : 'Open the mystery';
           preview.append(link);
         }
         if (activeMarker && activeMarker !== marker) activeMarker.closeTooltip();
