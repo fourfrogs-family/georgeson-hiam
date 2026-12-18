@@ -1900,7 +1900,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 </div>
 
 <script src="calendar-data.js?v=fd7e26b7"></script>
-<script src="discoveries-data.js?v=9b6e42f7"></script><script src="archive-name-counts.js?v=10d3ec23"></script>
+<script src="discoveries-data.js?v=327cdf06"></script><script src="archive-name-counts.js?v=10d3ec23"></script>
 <script src="charts-14dec.js?v=78076663"></script>
 <script src="papers-data.js?v=4fd791a1"></script>
 <script src="papers-text.js?v=d4d3bb92"></script>
@@ -3713,10 +3713,12 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   var numResize = null; window.addEventListener('resize', function () { clearTimeout(numResize); numResize = setTimeout(function () {
     if (document.getElementById('age-chart') && ageS.E) { drawAgeChart(); setAge(ageS.a); }
     if (document.getElementById('mi-chart') && mil.M) { drawMiles(); setMiles(mil.y); } }, 150); });
-  function renderArchiveNameCounts(P) {
+  function renderArchiveNameCounts() {
     var panel = document.getElementById('archive-name-counts');
     var counts = window.GH_PUBLIC_NAME_COUNTS;
-    panel.hidden = !counts || !isAll() || P.length !== PEOPLE.length || !!(window.FFShare && FFShare.on);
+    var explore = window.FFExplore;
+    var whole = explore ? !explore.person() && !explore.branches().length && !explore.lines().length : isAll();
+    panel.hidden = !counts || !whole || !!(window.FFShare && FFShare.on);
     if (panel.hidden || panel.dataset.ready) return;
     function nameTable(rows, label) {
       return '<table><caption>' + rows.length + ' ' + label + '</caption><thead><tr><th scope="col">Name</th><th scope="col">People</th></tr></thead><tbody>' +
@@ -3727,10 +3729,13 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
       nameTable(counts.given, 'given names') + nameTable(counts.surnames, 'surnames and farm names') + '</div>';
     panel.dataset.ready = 'yes';
   }
+  document.addEventListener('ff-family-change', function () {
+    if (state.view === 'numbers') renderArchiveNameCounts();
+  });
   function renderNumbers() {
     var P = pick();
     showChart(false);
-    renderArchiveNameCounts(P);
+    renderArchiveNameCounts();
     var noB = P.length - P.filter(function (p) { return p.b; }).length;
     document.getElementById('num-missing').innerHTML = (noB ? noB + ' of these ' + P.length + ' ancestors have no birth year yet, so they are not in charts that need one.' : '');   // no '0 of these' (06 N-11)
   }
