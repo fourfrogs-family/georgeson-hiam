@@ -1,20 +1,39 @@
 import json,re
 tabs=json.load(open('sheet_tabs.json')); ev=tabs['Events']; h=ev[0]
 rows=[dict(zip(h,r+['']*(len(h)-len(r)))) for r in ev[1:] if any(r)]
-# Publish gate (02, 5 Dec 2026): Publication decides, not the legacy Share column; a living person holds the row back.
-if 'Publication' not in h: raise SystemExit('Events has no "Publication" column (found by header): nothing built.')
-def is_public(r): return r.get('Publication','').strip() in ('Public','Family site') and r.get('Includes a living person?','').strip()!='Yes'  # family site: sheet §17, merge 12
 w=open('site/wheel.html',encoding='utf-8').read()
 A=json.loads(re.search(r'const ANCESTORS = (\{.*?\});\n',w,flags=re.S).group(1))
 onwheel={v['pid'] for v in A.values() if not v.get('private')}
 ph=tabs['Places'][0]; PL={r[0]:dict(zip(ph,r+['']*(len(ph)-len(r)))) for r in tabs['Places'][1:] if r}
 pp=tabs['People'][0]; PEO={r[0]:dict(zip(pp,r+['']*(len(pp)-len(r)))) for r in tabs['People'][1:] if r}
+
+def pids(row):
+    return [pid.strip() for pid in row['Person ID(s)'].split(',') if pid.strip()]
+
+
+def is_public(row):
+    if row.get('Publication', '').strip() != 'Public':
+        return False
+    if row.get('Includes a living person?', '').strip() == 'Yes':
+        return False
+    participants = pids(row)
+    return bool(participants) and all(
+        PEO.get(pid, {}).get('Share publicly?', '').strip() == 'Yes'
+        and PEO.get(pid, {}).get('Living?', '').strip() == 'No'
+        for pid in participants
+    )
+
+
+if 'Publication' not in h:
+    raise SystemExit('Events has no Publication column: nothing built.')
+if not {'Share publicly?', 'Living?'} <= set(pp):
+    raise SystemExit('People is missing publication eligibility columns: nothing built.')
+
 BR={'Hiam':'hiam','Georgeson':'georgeson','Berg':'berg','Rosenow':'rosenow'}
 MN=['','January','February','March','April','May','June','July','August','September','October','November','December']
 MA={m[:3].lower():i for i,m in enumerate(MN) if m}
 pub=[r for r in rows if is_public(r) and r['Month'].isdigit() and r['Day'].isdigit()]
 def dstr(r,ref=None): return f"{int(r['Day'])} {MN[int(r['Month'])]}"+(f" {r['Year']}" if (ref is None or r['Year']!=ref['Year']) and r['Year'] else '')
-def pids(r): return [p.strip() for p in r['Person ID(s)'].split(',') if p.strip()]
 # pair births with baptisms, deaths with burials: each card names the other date
 PAIR={'Birth':('Baptism','Baptized','Born'),'Death':('Burial','Buried','Died')}
 idx={}
