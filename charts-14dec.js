@@ -226,6 +226,10 @@
     h += '</div><div><h3 class="ffc-h3">' + esc(S.name) + ' &middot; ' + W.length + '</h3><p class="ffc-how">When they were born. Open circles are estimated birth years.' + (W.length > D.length ? ' ' + plural(W.length - D.length, 'has', 'have') + ' no birth year on record, so ' + (W.length - D.length === 1 ? 'isn&rsquo;t' : 'aren&rsquo;t') + ' placed.' : '') + '</p>' + dec +
       (rel.length ? '<p class="ffc-box">Also in the records: ' + rel.map(function (n) { return '<button type="button" class="ffc-btn" data-ffc-name="' + esc(n) + '">' + esc(n) + ' ' + c[n] + '</button>'; }).join(' ') + '<br><small>Shown beside ' + esc(S.name) + ', not merged. The records don&rsquo;t say these are the same name.</small></p>' : '') +
       '<ul class="ffc-ul">' + W.map(function (p) { return '<li>' + link(p) + ' <small>' + esc(yrs(p)) + '</small></li>'; }).join('') + '</ul></div></div>';
+    if (['P029','P016','P009'].every(inScope)) h += '<details class="ffc-box"><summary>Two Marys, one generation between them</summary>' +
+      '<ol><li>Grandmother · ' + link(BY.P029) + '</li><li>Son · ' + link(BY.P016) + '</li><li>Granddaughter · ' + link(BY.P009) + '</li></ol>' +
+      '<p>The two Marys were born 71 years and 14 days apart. Their records do not explain the naming choice.</p>' +
+      '<a href="discoveries.html?view=stories&amp;branch=georgeson&amp;book=105">Read the family story</a></details>';
     return h;
   }
 
@@ -259,6 +263,12 @@
       h += '</div>';
     }
     if (twins.length) h += '<p class="ffc-box"><b>Birthday twins in ' + MN[m] + ':</b> ' + twins.map(function (d) { return d + ' ' + MN[m] + ', ' + byday[d].filter(function (e) { return e.k === 'B'; }).map(function (e) { return who(e) + (e.y ? ' (' + e.y + ')' : ''); }).join(' and '); }).join('; ') + '.</p>';
+    if (S.cal.B && m === 1 && C.E.some(function (e) { return e.b === 'hiam'; }) &&
+        C.E.some(function (e) { return e.b === 'georgeson'; }) && inScope('P070') &&
+        (!window.FFLines || !window.FFLines.active().length)) {
+      h += '<details class="ffc-box"><summary>140</summary><p>Years between James Luddington Dean’s and Russell Bertram Lee’s February 29 birthdays.</p>' +
+        '<a href="discoveries.html?view=stories&amp;branch=georgeson,hiam&amp;book=104">Read the family story</a></details>';
+    }
     return h;
   }
 

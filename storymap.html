@@ -6707,5 +6707,101 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
   update();
 })();
 </script>
+<script>
+(() => {
+  const colors = {georgeson:'#3b5b8c', rosenow:'#7a3e5c', hiam:'#2e5e4e', berg:'#8c5a2b'};
+  const appleton = {branches:['georgeson','rosenow'], lat:44.26, lng:-88.415, name:'Appleton, Wisconsin',
+    text:'Both lived in Appleton before their wedding there on September 17, 1955. Their wedding announcement and a 1958 newspaper notice also connect them to Appleton. Donald worked in Menasha.',
+    href:'discoveries.html?view=stories&branch=georgeson,rosenow&book=101'};
+  const lisbon = {branches:['hiam','berg'], lat:46.442, lng:-97.681, name:'Lisbon, North Dakota',
+    text:'A 1952 newspaper described Clifford as a Lisbon man. Peggy’s report cards document Lisbon High School attendance from 1956 to 1959. Their records do not establish where Tom and Peggy met.',
+    href:'mysteries.html?branch=hiam,berg&open=tom-peggy-lisbon'};
+  const options = [
+    {id:'two-branches-one-town', label:'Two Branches, One Town', places:[appleton,lisbon]},
+    {id:'back-to-englevale', label:'Places We Came Back To', places:[
+      {branches:['hiam'],lat:46.393,lng:-97.913,name:'Englevale, North Dakota',text:'Clifford Hiam was born here in 1910 and spent his final two years back here in business. The business records do not establish his residence.',href:'discoveries.html?view=stories&branch=hiam&book=100'},
+      {branches:['hiam'],lat:46.442,lng:-97.681,name:'Lisbon, North Dakota',text:'Newspaper coverage associated him with Lisbon in 1952. The records establish a connection with the town without locating the place where he found the balloon.',href:'mysteries.html?branch=hiam&open=clifford-balloon'}]},
+    {id:'leap-day-births',label:'Two Leap-Day Birthplaces', places:[
+      {branches:['georgeson','hiam'],colorBranches:['georgeson'],lat:41.7,lng:-72.157,name:'Windham, Connecticut',text:'James Luddington Dean was born here on February 29, 1764.',href:'wheel.html?person=P070'},
+      {branches:['georgeson','hiam'],colorBranches:['hiam'],lat:43.801,lng:-91.24,name:'La Crosse, Wisconsin',text:'Russell Bertram Lee was born here on February 29, 1904.',href:'discoveries.html?view=stories&branch=georgeson,hiam&book=104'}]},
+    {id:'st-lawrence-marys',label:'Two Marys in St. Lawrence',places:[
+      {branches:['georgeson'],lat:44.452,lng:-89.032,name:'Town of St. Lawrence, Wisconsin',text:'The 1880 and 1920 census households connect three generations. The reason for naming the younger Mary remains open.',href:'mysteries.html?branch=georgeson&open=two-marys-name'}]}
+  ];
+  const sections = document.createElement('div');
+  sections.id = 'gh-story-context';
+  sections.hidden = true;
+  sections.style.padding = '4px 16px 8px';
+  const pins = L.layerGroup();
+  const query = new URLSearchParams(location.search);
+  const pending = query.get('context');
+  const requested = (query.get('branches') || (query.get('branch') === 'all' ? Object.keys(colors).join(',') : query.get('branch')) || '').split(',').filter(b => colors[b]);
+  let initial = requested.length > 0;
+  let current = '', lastScope = '', tried = false;
+  function hidePins() { pins.clearLayers(); pins.remove(); }
+  function feature(option, places, panel) {
+    hidePins();
+    pins.addTo(map);
+    panel.replaceChildren();
+    places.forEach(place => {
+      // Paired colors mark documented connections at a single town. Pins are not travel paths.
+      const icon = L.divIcon({className:'gh-context-marker',html:(place.colorBranches || place.branches).map(branch =>
+        '<span style="display:inline-block;width:10px;height:10px;border:1px solid white;border-radius:50%;background:' +
+        colors[branch] + '"></span>').join(''), iconSize:[24,14]});
+      const marker = L.marker([place.lat,place.lng],{title:place.name,alt:place.name,icon}).addTo(pins);
+      marker.bindTooltip(place.name);
+      const row = document.createElement('p');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = place.name;
+      button.style.minHeight = '44px';
+      button.onclick = () => { map.setView([place.lat,place.lng],9,{animate:false}); marker.openTooltip(); };
+      const link = document.createElement('a');
+      link.href = place.href;
+      link.textContent = place.href.startsWith('mysteries') ? 'Read the question' : place.href.startsWith('wheel') ? 'Open the Wheel profile' : 'Read the story';
+      row.append(button,document.createTextNode(' ' + place.text + ' '),link);
+      panel.append(row);
+    });
+    if (places.length === 1) map.setView([places[0].lat,places[0].lng],9,{animate:false});
+    else map.fitBounds(places.map(p => [p.lat,p.lng]),{padding:[30,30],maxZoom:9,animate:false});
+    current = option.id;
+  }
+  function render() {
+    const tools = document.getElementById('mf-bar');
+    if (!tools) return;
+    if (!sections.isConnected) tools.after(sections);
+    const selected = state.view === 'storymap' ? (state.overview ? ovList() : [state.branch])
+      .filter(b => !window.FFShare?.on || FFShare.has(b)) : [];
+    if (initial && state.view === 'storymap') {
+      if (selected.length !== requested.length || !requested.every(b => selected.includes(b))) return;
+      initial = false;
+    }
+    const key = selected.join(',');
+    if (key === lastScope) return;
+    lastScope = key;
+    hidePins();
+    current = '';
+    sections.replaceChildren();
+    options.forEach(option => {
+      const places = option.places.filter(place => place.branches.every(b => selected.includes(b)));
+      if (!places.length) return;
+      const details = document.createElement('details'), label = document.createElement('summary'), panel = document.createElement('div');
+      label.textContent = option.label;
+      label.style.minHeight = '32px';
+      details.append(label,panel);
+      sections.append(details);
+      details.addEventListener('toggle',() => {
+        if (!details.open) { if (current === option.id) { hidePins(); current = ''; } return; }
+        [...sections.children].forEach(other => { if (other !== details) other.open = false; });
+        feature(option, places, panel);
+      });
+      if (!tried && pending === option.id) { tried = true; details.open = true; }
+    });
+    sections.hidden = sections.childElementCount === 0;
+  }
+  document.addEventListener('ff-map-scope-change',render);
+  window.addEventListener('pageshow',render);
+  render();
+})();
+</script>
 </body>
 </html>
