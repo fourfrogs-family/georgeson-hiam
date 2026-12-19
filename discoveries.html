@@ -1539,6 +1539,7 @@ function prepare({facts,stories,storySeen,branches,people,spText,esc,lines,place
   const a={n:f.n,pre:money&&f.pre==='$'?'':f.pre||'',money,year:!!f.year,group:x?x.b+'|'+(x.who?.[0]||k):'counts'};
   if(+a.n===+x?.y && +a.n>1000)a.year=true;
   if(!number(a)||+a.n<=0)return;
+  if(+a.n===1&&!a.year&&!a.money)return;   // Halley 19 Dec: a 1 on the counter says nothing surprising
   const body=document.createElement('div');
   let raw=money?f.t.replace(/^dollars?,?\s*/i,''):f.t;   // FQC-031: no stray comma after the amount
   if(x && +f.n===2675 && raw.includes('Hangman Creek') && x.who?.includes("P032") && x.b==="harris")raw='bought John William Stenson 160 acres on Hangman Creek near Spokane in 1889.';
@@ -1686,6 +1687,14 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
      if (f.href) { main.href = f.href; main.textContent = f.label || ''; if (f.book != null) main.dataset.fr = 'story:' + f.book; }
      counter.target([main, ...detail.querySelectorAll('.ff-evidence a'), ...detail.querySelectorAll('a')]);
    };
+   if (!f.clue && i !== deck.length - 1) {   // Halley 19 Dec: a find without its own question says what it is, as it did before (no generic question)
+     reveal.hidden = true;
+     const pre = root.querySelector('.ff-prefix'); if (pre) pre.textContent = f.pre || '';
+     caption.innerHTML = '<span class="sr">' + (f.pre ? opts.esc(f.pre) + ' ' : '') + opts.esc(num) + ' </span>' + (f.html || opts.esc(f.text || f.t));
+     const main = document.createElement('a');
+     if (f.href) { main.href = f.href; main.textContent = f.label || ''; if (f.book != null) main.dataset.fr = 'story:' + f.book; }
+     counter.target([main, ...caption.querySelectorAll('a')]);
+   } else { const pre = root.querySelector('.ff-prefix'); if (pre) pre.textContent = ''; }
    const chars=num.padStart(7,' ');
    slots.forEach((slot,k)=>roll(slot,chars[k],k,run));
    try{localStorage.setItem(key,JSON.stringify({seed,index,id:f.key}))}catch{}
