@@ -1252,6 +1252,80 @@
    }
   },
   {
+   "id": "raimann-spelling",
+   "short": "Raimann, Raymann or Rajman?",
+   "b": "rosenow",
+   "q": "How did Jenny's family spell their name: Raimann, Raymann or Rajman?",
+   "tree": "Raimann for the family line; each person keeps the spelling on their own records",
+   "sure": "Records disagree",
+   "records": [
+    {
+     "b": "Radnice registers, 1813–1869",
+     "t": "Jenny's Czech forebears, František and Jan Antonín, are written Raimann."
+    },
+    {
+     "b": "Her mother's records",
+     "t": "Wilhelmine is written Rajman, and also Rayman and Raymann."
+    },
+    {
+     "b": "Weißwasser birth register, 1909",
+     "t": "Jenny is written Raymann."
+    }
+   ],
+   "suggests": "Raimann, Rajman and Raymann look like one name, written different ways by different clerks. We use Raimann for the family line because it is on the oldest records.",
+   "missing": "A record where the family wrote the name themselves.",
+   "where": [
+    "Family letters, or Wilhelmine's own signature.",
+    "Wilhelmine's 1925 passenger list and her naturalization papers."
+   ],
+   "clue": {
+    "legend": "Which records spell it Raimann?",
+    "opts": [
+     {
+      "k": "y",
+      "t": "The oldest Czech registers"
+     },
+     {
+      "k": "n",
+      "t": "Jenny's 1909 birth record"
+     },
+     {
+      "k": "u",
+      "t": "Not sure yet"
+     }
+    ],
+    "say": {
+     "y": "Right. The Radnice registers from 1813 to 1869 write Raimann.",
+     "n": "Jenny's 1909 birth record says Raymann. The older Czech registers say Raimann.",
+     "u": "The Radnice registers from 1813 to 1869 say Raimann. Jenny's 1909 birth record says Raymann."
+    }
+   },
+   "links": [
+    {
+     "href": "wheel.html?person=P011",
+     "t": "Jenny on the Family Wheel"
+    },
+    {
+     "href": "wheel.html?person=P020",
+     "t": "Wilhelmine"
+    },
+    {
+     "href": "wheel.html?person=P034",
+     "t": "Jan Antonín"
+    }
+   ],
+   "help": {
+    "ask": "Have you seen the name written by the family?",
+    "fields": [
+     {
+      "k": "note",
+      "label": "What you know"
+     }
+    ],
+    "need": "A record in the family's own hand"
+   }
+  },
+  {
    "id": "johan-wedding-day",
    "short": "Johan and Gjertrud's wedding day",
    "b": "georgeson",
