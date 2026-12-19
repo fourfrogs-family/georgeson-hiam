@@ -5172,7 +5172,8 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
     function ovPad(wide) {
       const tl = OV.phone ? [14, 34] : [30, 40], br = OV.phone ? [22, 84] : [wide ? 150 : 30, 90];
       const z = map.zoomControl && map.zoomControl.getContainer();
-      if (z && z.offsetWidth) { const m = map.getContainer().getBoundingClientRect(), r = z.getBoundingClientRect(); tl[0] = Math.max(tl[0], Math.round(r.right - m.left) + 14); }
+      // only while the + / - box sits ON the map: since 14 Dec it lives in the toolbar row above it, and measuring it there squeezed Play's frame to a world view (founder, 19 Dec)
+      if (z && z.offsetWidth && map.getContainer().contains(z)) { const m = map.getContainer().getBoundingClientRect(), r = z.getBoundingClientRect(); tl[0] = Math.max(tl[0], Math.round(r.right - m.left) + 14); }
       return { paddingTopLeft: tl, paddingBottomRight: br };
     }
     function ovFollow(year) {
