@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<script src="family-media-list.js?v=33efe8f2"></script><script src="ff-family-media.js?v=2c5399f2"></script>
 <script src="/assets/feedback/ff-feedback.js?v=e5cb07f7" defer></script>
 <title>Family Ancestry Archive: Georgeson, Rosenow, Hiam &amp; Berg</title>
 <meta name="robots" content="noindex" />
@@ -582,7 +583,7 @@ html body:has(.fa-album) .fam-phone { display: none !important; } /* the header'
 </style>
 <script id="fa-album-js">(function () {
   var al = document.querySelector('.fa-album'); if (!al || al.classList.contains('fa-none')) return;
-  var KEY = 'ff-album:' + location.pathname, SEEN = 'ff-album-cover:' + location.pathname;
+  var ALBUM_PATH = location.pathname.replace(/index\.html$/, ''), KEY = 'ff-album:' + ALBUM_PATH, SEEN = 'ff-album-cover:' + ALBUM_PATH;   // / and /index.html are the same Home (C7 FQC-058 smoke)
   var all = [].slice.call(al.querySelectorAll('.fa-spread')), bar = al.querySelector('.fa-bar'), nav = al.querySelector('.fa-tabs');
   var live = al.querySelector('.fa-live'), cover = al.querySelector('.fa-cover');
   var ok = all.filter(function (s) { return getComputedStyle(s).display !== 'none'; });
