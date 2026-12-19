@@ -583,7 +583,10 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   function treeDiff(e, year) {
     if (!year || (e !== 'Born' && e !== 'Died')) return [];
     return picked.filter(function (it) { return it.p && it.p[2]; }).map(function (it) {
-      var m = String(it.p[2]).match(/^\s*(\d{4})?\s*(?:[–-]\s*(\d{4})?)?\s*$/) || [], t = e === 'Born' ? m[1] : m[2];
+      // "1880", "b. 1880", "d. 1950", "1880 – 1950", "1880 – ?", "c. 1880 – 1950": years marked c./abt. are guesses and never trigger the note
+      var s = String(it.p[2]), parts = s.split(/[–—-]/), part = parts.length > 1 ? (e === 'Born' ? parts[0] : parts.slice(1).join(' ')) : (/^\s*d\./i.test(s) === (e === 'Died') ? s : '');
+      if (/\b(c|ca|abt)\.|\babout\b|\bcirca\b/i.test(part)) return null;
+      var m = part.match(/\b(\d{4})\b/), t = m && m[1];
       return t && +t !== +year ? { name: it.p[1], tree: t } : null;
     }).filter(Boolean);
   }
