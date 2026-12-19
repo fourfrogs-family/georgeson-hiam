@@ -278,7 +278,7 @@ def row_html(sp, a, demo):
     pid = a['pid']
     h = sp.ask_html(dict(a, who=a['who']), demo, [])
     h = h.replace('<li data-q="" data-for="[]">', '<li data-rec="1" data-b="%s" data-p="%s">' % (e(a['b']), e(' '.join([pid] + ([a['also'][0]] if a.get('also') else [])))), 1)
-    h = h.replace('</span></span><span class="tog">', '</span><span class="s3">%s</span></span><span class="tog">' % e(a['office']), 1)
+    h = h.replace('</span></span><span class="tog">', '</span><span class="s3">%s</span></span><span class="tog">' % e(a.get('short') or a['office']), 1)
     # A link to the person, so the person search finds the row and the visitor can see who it is.
     link = '<a href="wheel.html?person=%s">%s on the Family Wheel</a>' % (e(pid), e(a['pname']))
     if a.get('also'):
@@ -305,6 +305,7 @@ def section(repo, page):
     <p>%s</p>%s
     <ul class="ask-list">%s%s
     </ul>
+    <button type="button" class="btn ask-more" hidden>Show all records</button>
     <p class="ask-none" hidden>%s</p>
     <p class="my-sr" id="ask-live" aria-live="polite"></p>
   </section>''' % (e(INTRO), me, qrows, rrows, e(NONE)))
