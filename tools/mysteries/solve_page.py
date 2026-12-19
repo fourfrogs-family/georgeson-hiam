@@ -372,6 +372,12 @@ def main():
     if os.path.exists(fp):
         FACES.update({k: v for k, v in json.load(open(fp, encoding='utf-8')).items() if not k.startswith('_')})
     out = build(repo)
+    # Who to ask for records lists every record the archive doesn't have (record_requests.py, 19 Dec 2026).
+    _rr = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'record_requests.py')
+    if os.path.exists(_rr):
+        _sp = _ilu.spec_from_file_location('ff_record_requests', _rr)
+        _rm = _ilu.module_from_spec(_sp); _sp.loader.exec_module(_rm)
+        out = _rm.inject(out, repo)
     # Family Wheel naming (Halley's card 14 Dec): a link that opens the Wheel never says "family tree".
     out = re.sub(r'(<a [^>]*href="wheel\.html[^"]*"[^>]*>[^<]*?) on the family tree', r'\1 on the Family Wheel', out)
     path = os.path.join(repo, 'mysteries.html')
