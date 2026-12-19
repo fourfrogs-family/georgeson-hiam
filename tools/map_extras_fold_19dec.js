@@ -38,7 +38,10 @@ const STYLE = `<style id="${TAG}">
   html body #mf-tools.mxf-icons #ffs-fit, html body #mf-tools.mxf-icons #ffs-style { min-width: 44px; padding-left: 0 !important; padding-right: 0 !important; justify-content: center; }
   /* one Explore patterns control: ‹ [pattern ▾] › (as on the Wheel), the family's patterns inside its menu */
   html body #mf-tools .mxp-wrap { display: flex; align-items: center; gap: 4px; flex: none; order: -1; }
-  html body #mf-tools .mxp-wrap #map-pick, html body #mf-tools #map-pick.mxp-fixed { flex: 0 0 190px !important; order: 0 !important; width: 190px; max-width: 190px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html body #mf-tools .mxp-wrap #map-pick, html body #mf-tools #map-pick.mxp-fixed { flex: 0 0 190px !important; order: 0 !important; width: 190px; max-width: 190px;
+    display: inline-flex !important; align-items: center; height: 44px !important; min-height: 44px; padding: 0 10px !important; box-sizing: border-box;
+    font: 600 14px/1.2 Inter, system-ui, sans-serif !important; text-align: left; white-space: normal !important; overflow: hidden; word-break: normal; overflow-wrap: normal; hyphens: none; }
+  /* a long pattern name wraps onto a second line at a space, centred in the same 44 px pill; never cut mid-word (Halley 19 Dec) */
   @media (max-width: 1279px) { html body #mf-tools .mxp-wrap #map-pick, html body #mf-tools #map-pick.mxp-fixed { flex-basis: 150px !important; width: 150px; max-width: 150px; } }
   html body #mf-tools .mxp-arrow { flex: none; width: 44px; height: 44px; border: 1px solid #e4dccf; border-radius: 10px; background: #fff; color: #2a1a2c; font: 600 20px/1 Inter, system-ui, sans-serif; cursor: pointer; }
   html body #mf-tools .mxp-arrow[hidden] { display: none; }
