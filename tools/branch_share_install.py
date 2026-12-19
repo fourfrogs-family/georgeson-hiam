@@ -274,6 +274,18 @@ SIDES_HOOK = r'''<script id="branch-share-sides">
   const known = []; FFShare.known.forEach((k) => { known.push(k); const x = out.find((o, n) => n % 2 && out[n - 1].key === k); if (x) known.push(x.key); });
   FFShare.known = known;   // the Branch key lists each side's two lines together, in the archive's order
   window.FF_SIDE = { home: home, lines: lines };
+  // Halley, 19 Dec 2026 (postcard scan showed only Hiam and Berg coloured): a side view opens on all four families. A family
+  // choice saved on the full archive (localStorage) must not narrow it, so this tab gets its own starting choice, Everyone,
+  // unless the visitor already picked something in this side view. A choice of exactly the two sides also means Everyone here.
+  try {
+    const base = location.pathname.replace(/[^/]*$/, ''), vk = 'ff-visit:ff-explore:' + base;
+    let v = null; try { v = JSON.parse(sessionStorage.getItem(vk) || 'null'); } catch (e) { v = null; }
+    const both = v && Array.isArray(v.cmp) && v.cmp.length === 2 && FFShare.keys.every((k) => v.cmp.indexOf(k) >= 0);
+    if (!v || both) {
+      sessionStorage.setItem(vk, '{}');
+      sessionStorage.setItem('ff-visit:ff-family-lines:' + base, JSON.stringify({ branches: known.slice(), lines: [] }));
+    }
+  } catch (e) { /* storage off: nothing saved to narrow it either */ }
   }
 })();
 </script>
