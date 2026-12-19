@@ -164,14 +164,14 @@ WHEEL_HOOK = r'''<script id="branch-share-wheel">
       rel: (pair.length ? pair.join(' and ') + "'s children" : 'Their children') + (kids.length > 1 ? ': ' + kids.slice(0, -1).join(', ') + ' and ' + kids[kids.length - 1] : '') });
     delete FAMILY[home];
     [2 * home, 2 * home + 1].forEach((a) => { if (FAMILY[a] && FAMILY[a].k) FAMILY[a].k.forEach((c) => { if (c.a === home) delete c.a; }); });
-    // the Branch key: each side's pill shows its two grandparent lines
+    // the Branch key: each side's pill keeps its name and its swatch shows its two grandparent lines' colours
     const pills = () => [2 * home, 2 * home + 1].forEach((a, j) => {
       const k = sideKey(a); if (!k) return;
       const b = document.querySelector('#ff-branch-note .ff-bp[data-k="' + k.toLowerCase() + '"]'); if (!b) return;
       const L = [4 * home + 2 * j, 4 * home + 2 * j + 1].map((x) => LINE[x]).filter(Boolean); if (L.length < 2) return;
-      const sw = b.querySelector('.ff-bp-sw'), t = b.querySelector('span:not(.ff-bp-sw)');
+      const sw = b.querySelector('.ff-bp-sw');
       if (sw) sw.style.background = 'linear-gradient(90deg,' + L[0].color + ' 50%,' + L[1].color + ' 50%)';
-      if (t && t.textContent !== L[0].name + ' & ' + L[1].name) t.textContent = L[0].name + ' & ' + L[1].name;
+      b.title = L[0].name + ' and ' + L[1].name + ' lines';   // the pill keeps the side's name (Halley 19 Dec: Wunder stays under Hiam)
     });
     let tries = 0; const again = () => { pills(); if (++tries < 40 && !document.querySelector('#ff-branch-note .ff-bp[data-k]')) setTimeout(again, 150); };
     document.addEventListener('DOMContentLoaded', again); window.addEventListener('load', pills); document.addEventListener('ff-family-change', () => setTimeout(pills, 0));
