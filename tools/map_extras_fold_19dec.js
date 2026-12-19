@@ -38,7 +38,8 @@ const STYLE = `<style id="${TAG}">
   html body #mf-tools.mxf-icons #ffs-fit, html body #mf-tools.mxf-icons #ffs-style { min-width: 44px; padding-left: 0 !important; padding-right: 0 !important; justify-content: center; }
   /* one Explore patterns control: ‹ [pattern ▾] › (as on the Wheel), the family's patterns inside its menu */
   html body #mf-tools .mxp-wrap { display: flex; align-items: center; gap: 4px; flex: none; order: -1; }
-  html body #mf-tools .mxp-wrap #map-pick { order: 0 !important; width: 190px; max-width: 190px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html body #mf-tools .mxp-wrap #map-pick, html body #mf-tools #map-pick.mxp-fixed { flex: 0 0 190px !important; order: 0 !important; width: 190px; max-width: 190px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 1279px) { html body #mf-tools .mxp-wrap #map-pick, html body #mf-tools #map-pick.mxp-fixed { flex-basis: 150px !important; width: 150px; max-width: 150px; } }
   html body #mf-tools .mxp-arrow { flex: none; width: 44px; height: 44px; border: 1px solid #e4dccf; border-radius: 10px; background: #fff; color: #2a1a2c; font: 600 20px/1 Inter, system-ui, sans-serif; cursor: pointer; }
   html body #mf-tools .mxp-arrow[hidden] { display: none; }
   html body #mf-tools .mxp-arrow:focus-visible { outline: 3px solid #b79fba; outline-offset: 2px; }
@@ -135,7 +136,7 @@ const SCRIPT = `<script id="${TAG}-js">
         const mk = (cls, txt, aria, d) => { const a = document.createElement('button'); a.type = 'button'; a.className = 'mxp-arrow ' + cls; a.textContent = txt; a.setAttribute('aria-label', aria);
           a.addEventListener('click', () => show(cur < 0 ? (d > 0 ? 0 : -1) : cur + d, pick, live)); return a; };
         const live = document.createElement('span'); live.className = 'mxp-live'; live.setAttribute('aria-live', 'polite');
-        wrap.append(mk('mxp-prev', '\u2039', 'Previous pattern', -1), pick, mk('mxp-next', '\u203a', 'Next pattern', 1), live);
+        pick.classList.add('mxp-fixed'); wrap.append(mk('mxp-prev', '\u2039', 'Previous pattern', -1), pick, mk('mxp-next', '\u203a', 'Next pattern', 1), live);
       }
       const n = patterns().length; [].forEach.call(wrap.querySelectorAll('.mxp-arrow'), (a) => { a.hidden = n < 2; });
     }
@@ -194,7 +195,11 @@ const SCRIPT = `<script id="${TAG}-js">
     const sb = document.getElementById('ffs-style'), tools = document.getElementById('mf-tools'), row = tools && tools.querySelector(':scope > .mc-row');
     if (!sb || !row) { if (++ctlTries < 60) setTimeout(ctlRow, 150); return; }
     const ctl = sb.closest('.ffs-ctl'), pick = document.getElementById('map-pick');
-    if (pick && pick.parentElement === row) { const places = document.getElementById('mf-places'); if (places && places.parentElement === tools) places.after(pick); else tools.insertBefore(pick, row); }
+    const wrap = tools.querySelector('.mxp-wrap'), places = document.getElementById('mf-places');
+    if (pick && wrap) {   // the picker lives between its arrows; the controls-row script may have moved it (it carries .ffs-ctl too)
+      if (pick.parentElement !== wrap) { const nx = wrap.querySelector('.mxp-next'); wrap.insertBefore(pick, nx); }
+      if (wrap.parentElement === row) { if (places && places.parentElement === tools) places.after(wrap); else tools.insertBefore(wrap, row); }
+    } else if (pick && pick.parentElement === row) { if (places && places.parentElement === tools) places.after(pick); else tools.insertBefore(pick, row); }
     if (ctl && ctl.parentElement !== row) { ctl.classList.remove('ffs-tight'); row.appendChild(ctl); try { map.invalidateSize(); } catch (e) {} icons(tools); }
     if (ctl && !tools.dataset.mxfIcons) { tools.dataset.mxfIcons = '1'; const re = () => setTimeout(() => icons(tools), 60);
       window.addEventListener('resize', re); new MutationObserver(re).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); }
