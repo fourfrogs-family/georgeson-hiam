@@ -337,14 +337,44 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     #wh-toggle { font: 600 12px/1 Inter, system-ui, sans-serif; color: #2a1a2c; background: #fff;
                  border: 1px solid #e4dccf; border-radius: 999px; padding: 6px 12px; }
     #wh-toggle[aria-expanded="true"] { background: #351F38; border-color: #351F38; color: #fff; }
-    /* the floating zoom controls sit at the bottom left of the stage: keep the fan above them */
-    #chart-container { padding-bottom: 112px; }
+  }
+  @media (max-width: 640px), (max-width: 899px) and (max-height: 640px) {
+    /* Let the page scroll when wrapping controls and larger text use the viewport. */
+    html:has(body.wheel-page), html body.wheel-page.h-screen {
+      height: auto !important;
+      overflow: visible;
+    }
+    html body.wheel-page.h-screen { min-height: 100dvh; }
+    .wheel-workspace { flex: 1 0 auto; overflow: visible; }
+    /* Reserve drawing space above the floating zoom controls. */
+    #chart-container { flex: 1 0 auto; min-height: 20rem; padding-bottom: 112px; }
+    #fan-svg { height: 13rem; }
   }
 </style>
 <script src="family-lines-data.js?v=1f3013b6"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=f3b39dc9"></script><script src="/assets/engine/explore/v1.1.6/explore.js"></script><script src="/assets/engine/explore/v1.1.6/nav-shell.js" defer></script><!-- /EXPLORE-NAV-14DEC -->
 <script src="/assets/engine/v1.8.0/place-names.js"></script>
+<style id="wheel-readable-names-style">
+#diagram-names{flex:none;max-width:100%;padding:0 12px;background:#fbfaf6;border-block-end:1px solid #d6cabd;color:#2a1a2c}
+#diagram-names[hidden]{display:none}
+#diagram-names summary{min-height:44px;padding:10px 4px;font:700 1rem/1.4 Inter,system-ui,sans-serif;cursor:pointer}
+#diagram-names ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:3px 8px;max-height:clamp(48px,18vh,144px);overflow:auto;margin:0;padding:2px 2px 6px;list-style:none}
+#diagram-names button{display:block;min-height:44px;width:100%;padding:8px;text-align:left;font:600 1rem/1.35 Inter,system-ui,sans-serif;overflow-wrap:anywhere}
+#diagram-names :focus-visible{outline:2px solid #59395e;outline-offset:-2px}
+#fit-name-surface[aria-hidden="true"]{display:none}
+#fit-svg-names{box-sizing:border-box;width:100%;height:100%;overflow:auto;padding:2px 2px 6px;background:#fbfaf6;border:1px solid #d6cabd;border-radius:7px;overscroll-behavior:contain;cursor:auto}
+#fit-svg-names[hidden],#diagram-names ul[hidden]{display:none}
+#fit-svg-names svg{display:block;width:100%;overflow:hidden}
+#fit-svg-names [role="button"]{cursor:pointer}
+#fit-svg-names [role="button"]:focus-visible rect,
+#fit-svg-names [role="button"]:hover rect{stroke:#59395e;stroke-width:2}
+#fit-svg-names text{font:600 16px Inter,system-ui,sans-serif;fill:#2a1a2c;pointer-events:none}
+#fan-svg.fit-name-key .wedge-label text,#fan-svg.fit-name-key text.wedge-label {
+  visibility:hidden;
+}
+#fan-svg path.fit-name-active{stroke:#302035;stroke-width:3;stroke-dasharray:none}
+</style>
 </head>
-<body class="flex flex-col h-screen w-screen overflow-hidden bg-parchment text-ink">
+<body class="wheel-page flex flex-col h-screen w-screen overflow-hidden bg-parchment text-ink">
 
   <!-- TOP EDITORIAL HEADER & CONTROLS -->
   <header class="shrink-0 border-b px-4 lg:px-6 py-2.5 z-40 relative" style="background:#f8f5ee;border-color:#e4dccf">
@@ -457,8 +487,13 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     </div>
   </div>
 
+  <details id="diagram-names" open hidden>
+    <summary aria-controls="fit-name-surface">Names on this Wheel</summary>
+    <ul></ul>
+  </details>
+
   <!-- MAIN WORKSPACE: CHART STAGE + RIGHT DOSSIER PANEL -->
-  <div class="flex-1 flex min-h-0 overflow-hidden relative">
+  <div class="wheel-workspace flex-1 flex min-h-0 overflow-hidden relative">
 
     <!-- LEFT: RADIAL FAN CHART STAGE -->
     <main class="flex-1 flex flex-col min-w-0 relative bg-parchment">
@@ -470,7 +505,13 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
           <span id="root-banner-text"></span>
           <button onclick="centreWheelOn(1)" class="font-semibold text-ink underline">Show the whole family</button>
         </div>
-        <svg id="fan-svg" class="w-full h-full block"></svg>
+        <svg id="fan-svg" class="w-full h-full block">
+          <foreignObject id="fit-name-surface" aria-hidden="true" width="0" height="0">
+            <div xmlns="http://www.w3.org/1999/xhtml" id="fit-svg-names" hidden>
+              <svg xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Readable labels for the fitted Wheel"></svg>
+            </div>
+          </foreignObject>
+        </svg>
 
         <!-- Floating Zoom Controls -->
         <div class="absolute bottom-4 left-4 flex flex-col bg-paper border border-hairline rounded-md shadow-sm overflow-hidden z-10">
@@ -1197,13 +1238,21 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     const svg = d3.select('#fan-svg');
     const zoomRoot = svg.append('g').attr('class', 'zoom-root');
     const chartGroup = zoomRoot.append('g').attr('class', 'chart-group');
+    const fitNameSurface = svg.select('#fit-name-surface').raise();
 
     let zoomBehavior = null;
     let currentTransform = d3.zoomIdentity;
 
+    function updateFittedLabelVisibility() {
+      const labels = document.getElementById('fit-svg-names');
+      const panel = document.getElementById('diagram-names');
+      svg.classed('fit-name-key', !labels.hidden && panel.open && currentTransform.k * ffDeepPx() < 12);
+    }
+
     function initZoom() {
       zoomBehavior = d3.zoom()
         .filter((event) => {
+          if (event.target.closest?.('#fit-svg-names')) return false;
           if (state.geometry === '360' && event.shiftKey && event.type !== 'wheel') return false;
           return (!event.ctrlKey || event.type === 'wheel') && !event.button;
         })
@@ -1211,6 +1260,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         .on('zoom', (event) => {
           currentTransform = event.transform;
           zoomRoot.attr('transform', event.transform);
+          updateFittedLabelVisibility();
         });
       svg.call(zoomBehavior);
     }
@@ -1268,7 +1318,8 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       const container = document.getElementById('chart-container');
       const panel = document.getElementById('dossier-panel');
       const w = container.clientWidth || 800;
-      const h = container.clientHeight || 600;
+      const drawing = document.getElementById('fan-svg');
+      const h = drawing.clientHeight || container.clientHeight || 600;
       const beside = !!panel && getComputedStyle(panel).position !== 'absolute' && window.matchMedia('(min-width: 640px)').matches;
       if (!beside) return { w, h, cx: w / 2 };
       const open = !panel.classList.contains('dossier-closed');
@@ -1288,8 +1339,10 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     function fitChartToViewport(animate = true) {
       watchWheelHeight();
       const box = wheelFitBox();
-      const w = box.w;
+      const rail = fitNameSurface.attr('aria-hidden') === 'false' ? Number(fitNameSurface.attr('width')) + 12 : 0;
+      const w = Math.max(160, box.w - rail);
       const h = box.h;
+      const centre = box.cx - rail / 2;
       const outerR = 460;
 
       let scale, tx, ty;
@@ -1298,17 +1351,18 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         const availW = w - 48;
         const availH = h - 56;
         scale = Math.min(availW / (outerR * 2.02), availH / (outerR * 1.32), 1.15);
-        tx = box.cx;
+        tx = centre;
         // Center vertically with slight upward bias since arch extends 15° below center
         ty = (h / 2) + (outerR * 0.34 * scale);
       } else {
         const availW = w - 48;
         const availH = h - 48;
         scale = Math.min(availW / (outerR * 2.08), availH / (outerR * 2.08), 1.05);
-        tx = box.cx;
+        tx = centre;
         ty = h / 2;
       }
 
+      updateReadableNames();
       const t = d3.zoomIdentity.translate(tx, ty).scale(scale);
       if (animate) {
         svg.transition().duration(450).ease(d3.easeCubicOut).call(zoomBehavior.transform, t);
@@ -1870,7 +1924,150 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     // =========================================================================
     let hoveredAhn = null;
 
+    function outsideWheelScope(ahn, branch, person, wholeBranches) {
+      if (getGen(ahn) < 3) return false;
+      const key = String(branch || '').toLowerCase();
+      // A comparison of whole branches follows the Wheel slots. Named line membership is narrower.
+      if (wholeBranches) return !wholeBranches.has(key);
+      if (state.multiFilter.size && !state.multiFilter.has(branch)) return true;
+      return window.FFLines && !FFLines.keep(person && !person.private ? [person.pid] : [], key);
+    }
+
+    let readableNamesKey = '';
+    let readableNameTrigger = null;
+    let readableFrame;
+
+    function renderFitSvgNames(slots, host, focusSlot) {
+      const width = Math.floor(host.clientWidth);
+      const key = d3.select(host.querySelector('svg'));
+      if (!width) return;
+      const columns = Math.max(1, Math.min(4, Math.floor(width / 250)));
+      const cell = width / columns;
+      const context = document.createElement('canvas').getContext('2d');
+      context.font = '600 16px Inter, system-ui, sans-serif';
+
+      const layout = slots.map(d => {
+        const lines = [];
+        let line = '';
+        for (const word of d.person.name.split(/\s+/)) {
+          const next = line ? line + ' ' + word : word;
+          if (line && context.measureText(next).width > cell - 40) {
+            lines.push(line);
+            line = '';
+          }
+          for (const character of (line ? ' ' : '') + word) {
+            if (line && context.measureText(line + character).width > cell - 40) {
+              lines.push(line);
+              line = '';
+            }
+            line += character;
+          }
+        }
+        lines.push(line);
+        return { d, lines };
+      });
+
+      let y = 2;
+      layout.forEach((item, i) => {
+        if (i % columns === 0) {
+          const rows = layout.slice(i, i + columns);
+          const height = Math.max(44, Math.max(...rows.map(row => row.lines.length)) * 20 + 16);
+          rows.forEach(row => Object.assign(row, {y, height}));
+          y += height + 4;
+        }
+      });
+
+      key.attr('height', y);
+      const names = key.selectAll('g.fit-svg-name').data(layout, x => x.d.ahn).join(enter => {
+        const g = enter.append('g').attr('class', 'fit-svg-name')
+          .attr('role', 'button').attr('tabindex', 0);
+        g.append('rect').attr('rx', 5).attr('fill', '#fffdf7').attr('stroke', '#d6cabd');
+        g.append('circle').attr('r', 5);
+        g.append('text');
+        return g;
+      }).attr('transform', (x, i) => 'translate(' + (i % columns * cell + 2) + ',' + x.y + ')')
+        .attr('aria-label', x => x.d.person.name).attr('data-slot', x => x.d.ahn);
+      names.select('rect').attr('width', cell - 8).attr('height', x => x.height);
+      names.select('circle').attr('cx', 14).attr('cy', 21)
+        .attr('fill', x => BRANCHES[x.d.branch]?.color || '#59395e');
+      names.select('text').attr('x', 26).attr('y', 26).selectAll('tspan')
+        .data(x => x.lines).join('tspan').attr('x', 26).attr('dy', (_, i) => i ? 20 : 0).text(line => line);
+      const highlight = (x, on) => chartGroup.select('path.wedge-path[data-ahn="' + x.d.ahn + '"]')
+        .classed('fit-name-active', on);
+      const open = x => {
+        readableNameTrigger = String(x.d.ahn);
+        selectAncestor(x.d.ahn, true);
+      };
+      names.on('focus pointerenter', (_, x) => highlight(x, true))
+        .on('blur pointerleave', (_, x) => highlight(x, false))
+        .on('click', (_, x) => open(x))
+        .on('keydown', (event, x) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            open(x);
+          }
+        });
+      if (focusSlot) host.querySelector('[data-slot="' + focusSlot + '"]')?.focus();
+    }
+
+    function drawingWidth() { return svg.node().clientWidth; }
+
+    function updateReadableNames() {
+      cancelAnimationFrame(readableFrame);
+      readableFrame = requestAnimationFrame(() => {
+        const panel = document.getElementById('diagram-names');
+        const list = panel.querySelector('ul');
+        const svgNames = document.getElementById('fit-svg-names');
+        const covered = document.getElementById('tree-list')?.hidden === false;
+        const slots = chartGroup.selectAll('path.wedge-path:not(.dimmed)').data()
+          // A named-line centre can be the only highlighted person. Omit only the archive home slot.
+          .filter(d => d.person && !d.person.private && d.person.name && d.ahn !== WHEEL_HOME);
+        // Geometric overview labels can fall below the existing 12 px phone target at the fitted scale.
+        const scale = a11yFitScale();
+        const needsReadableNames = scale * ffDeepPx() < 12;
+        panel.hidden = covered || !slots.length || !needsReadableNames;
+        const sixGenerationFit = !panel.hidden && shownGen() === 6 && drawingWidth() >= 360;
+        const usingSvg = sixGenerationFit && panel.open;
+        const width = usingSvg ? Math.min(320, Math.max(196, Math.floor(drawingWidth() * 0.36))) : 0;
+        const railChanged = width !== Number(fitNameSurface.attr('width'));
+        fitNameSurface.attr('x', drawingWidth() - width - 8).attr('y', 8)
+          .attr('width', width).attr('height', Math.max(0, svg.node().clientHeight - 16))
+          .attr('aria-hidden', String(!usingSvg));
+        svgNames.hidden = !usingSvg;
+        list.hidden = sixGenerationFit;
+        if (railChanged && zoomBehavior) fitChartToViewport(false);   // not before the zoom exists (first paint)
+        updateFittedLabelVisibility();
+        const active = document.activeElement;
+        const focused = (panel.contains(active) || svgNames.contains(active)) ? active.dataset.slot : null;
+        const key = [usingSvg, svgNames.clientWidth, ...slots.map(d => d.ahn + ':' + d.person.name)].join('|');
+        if (key === readableNamesKey) return;
+        readableNamesKey = key;
+        if (usingSvg) {
+          list.replaceChildren();
+          renderFitSvgNames(slots, svgNames, focused);
+          return;
+        }
+        list.replaceChildren(...slots.map(d => {
+          const li = document.createElement('li');
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.dataset.slot = d.ahn;
+          button.textContent = d.person.name;
+          button.onclick = () => {
+            readableNameTrigger = button.dataset.slot;
+            selectAncestor(d.ahn, true);
+          };
+          li.append(button);
+          return li;
+        }));
+        if (focused) (list.querySelector('[data-slot="' + focused + '"]') || panel.querySelector('summary')).focus();
+      });
+    }
+
     function applyVisualStates() {
+      const scope = window.FFExplore?.state();
+      const wholeBranches = scope?.cmp?.length && scope.cmp.every((key) => !key.includes('|'))
+        ? new Set(scope.cmp) : null;
       const selectedAnchor = state.selectedAhn ? getVisibleAnchorAhn(state.selectedAhn) : null;
       const lineageSet = hoveredAhn ? getLineageToCenter(hoveredAhn) : null;
       const hasSearch = state.searchQuery.trim().length > 0;
@@ -1881,16 +2078,13 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
 
         // 1. Active legend filter
         if (state.colorMode === 'branch') {
-          if (state.activeFilter && getGen(d.ahn) >= 3 && d.branch !== state.activeFilter) dimmed = true;
+          if (!wholeBranches && state.activeFilter && getGen(d.ahn) >= 3 && d.branch !== state.activeFilter) dimmed = true;
         } else if (state.countrySel.size || state.countryNone) {
           const cKey = d.person ? (d.person.country || 'Unknown') : null;
           if (!d.person || !state.countrySel.has(cKey)) dimmed = true;
         }
 
-        // 1b. Several family lines picked together
-        if (state.multiFilter.size && getGen(d.ahn) >= 3 && !state.multiFilter.has(d.branch)) dimmed = true;
-        // 1c. Family lines picked in the row: people off them are dimmed (12 Dec 2026)
-        if (window.FFLines && getGen(d.ahn) >= 3 && !FFLines.keep(d.person && !d.person.private ? [d.person.pid] : [], String(d.branch || '').toLowerCase())) dimmed = true;
+        if (outsideWheelScope(d.ahn, d.branch, d.person, wholeBranches)) dimmed = true;
 
         // 2. Search filter dimming
         if (hasSearch && !state.searchMatches.has(d.ahn)) {
@@ -1914,18 +2108,18 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         let dimmed = false;
 
         if (state.colorMode === 'branch') {
-          if (state.activeFilter && getGen(ahn) >= 3 && getBranchForSlot(ahn) !== state.activeFilter) dimmed = true;
+          if (!wholeBranches && state.activeFilter && getGen(ahn) >= 3 && getBranchForSlot(ahn) !== state.activeFilter) dimmed = true;
         } else if (state.countrySel.size || state.countryNone) {
           const p = ANCESTORS[ahn];
           if (!p || !state.countrySel.has(p.country || 'Unknown')) dimmed = true;
         }
-        if (state.multiFilter.size && getGen(ahn) >= 3 && !state.multiFilter.has(getBranchForSlot(ahn))) dimmed = true;
-        if (window.FFLines && getGen(ahn) >= 3 && !FFLines.keep(ANCESTORS[ahn] && !ANCESTORS[ahn].private ? [ANCESTORS[ahn].pid] : [], String(getBranchForSlot(ahn) || '').toLowerCase())) dimmed = true;
+        if (outsideWheelScope(ahn, getBranchForSlot(ahn), ANCESTORS[ahn], wholeBranches)) dimmed = true;
         if (hasSearch && !state.searchMatches.has(ahn)) dimmed = true;
         if (lineageSet && !lineageSet.has(ahn)) dimmed = true;
 
         el.classed('dimmed', dimmed);
       });
+      if (hoveredAhn === null) updateReadableNames();
     }
 
     function handleWedgeHover(d, event) {
@@ -2089,6 +2283,14 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       }
       applyVisualStates();
       syncSectionLinks();
+      if (readableNameTrigger) {
+        const target = readableNameTrigger;
+        readableNameTrigger = null;
+        requestAnimationFrame(() => {
+          const button = document.querySelector('#diagram-names [data-slot="' + target + '"]');
+          if (button?.getClientRects().length) button.focus({preventScroll: true});
+        });
+      }
     }
     // The four family lines start at the four grandparents.
     const BRANCH_ROOT = { Georgeson: 4, Rosenow: 5, Hiam: 6, Berg: 7 };
@@ -3624,6 +3826,33 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
   btn.addEventListener('click', () => { bar.classList.toggle('wh-open'); sync(); });
   sync();
 })();
+</script>
+<script>
+window.addEventListener('load', () => {
+  const tree = document.getElementById('tree-list');
+  if (tree) new MutationObserver(updateReadableNames).observe(tree, {attributes: true, attributeFilter: ['hidden']});
+  const panel = document.getElementById('diagram-names');
+  panel.addEventListener('toggle', () => {
+    updateFittedLabelVisibility();
+    updateReadableNames();
+  });
+  if (window.ResizeObserver) new ResizeObserver(updateReadableNames).observe(document.getElementById('fan-svg'));
+  // The shared picker can adopt a direct link without emitting ff-family-change.
+  // Repaint when its rendered scope changes, even if the chart geometry stays the same.
+  const scopeKey = () => JSON.stringify(window.FFExplore?.state());
+  let renderedScope = scopeKey();
+  const syncScope = () => {
+    const next = scopeKey();
+    if (next === renderedScope) return;
+    renderedScope = next;
+    applyVisualStates();
+  };
+  document.addEventListener('ff-family-change', syncScope);
+  const exploreBar = document.getElementById('ffx');
+  if (exploreBar) new MutationObserver(syncScope).observe(exploreBar, {childList: true, subtree: true});
+
+  updateReadableNames();
+});
 </script>
 <script id="ff-key-arrows">
 /* Wheel colour key on a phone: one row with arrows at both ends that fade at the end (Halley's pick A, 4 Dec 2026;
