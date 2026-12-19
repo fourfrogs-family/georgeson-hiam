@@ -2897,6 +2897,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
   </script>
 
   <!-- More ways to colour the wheel. One entry per lens: remove an entry to drop that option. -->
+<script id="wheel-patterns-19dec" src="wheel-patterns.js?v=eedbfa92"></script>
   <script>
     const LENS_BLANK = '#EFEBE2';   // nothing known, or a living person
     // a birth year only when the date is not an estimate (c., about, before, after ...)
@@ -3044,6 +3045,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     // A colouring with two ways of grouping (Star signs: signs or elements) carries both in "sets"; the switch in the key picks one.
     function lensUseSet(l, i) { l.setAt = i; l.bands = l.sets[i].bands; l.band = l.sets[i].band; }
     WHEEL_LENSES.forEach((l) => { if (l.sets) lensUseSet(l, 0); if (l.key === 'signs' && !Object.keys(STAR_SUN).length) l.hidden = true; });
+    if (window.FFPatterns) FFPatterns.install();   // PATTERNS-19DEC: tools/wheel_patterns_19dec.py
     // Could have met: tapping a person on the wheel opens their card as usual and also makes them the one everyone is measured against.
     { const inner = selectAncestor;
       selectAncestor = function (ahn) {
