@@ -82,9 +82,10 @@ function write(f, s, o) { if (o === s) return; if (CHECK) { console.error(f + ':
   const a = s.indexOf('    function lineTintsFor(branchKey) {'), b = s.indexOf('    function lineColorFor(', a);
   if (a < 0 || b < 0) { console.error(f + ': lineTintsFor/lineColorFor not found'); process.exit(1); }
   let o = s.slice(0, a) + '    ' + TINTS + s.slice(b);
-  o = o.replace(/<style id="line-colours-19dec">[\s\S]*?<\/style>\n<script id="line-colours-19dec-js">[\s\S]*?<\/script>\n/, '');
-  const at = o.lastIndexOf('</body>'); if (at < 0) { console.error(f + ': no </body>'); process.exit(1); }
-  o = o.slice(0, at) + STRIP + o.slice(at);
+  // rewritten where it stands (other tools keep their own block last before </body>); a new one goes before </body>
+  const old = /<style id="line-colours-19dec">[\s\S]*?<\/style>\n<script id="line-colours-19dec-js">[\s\S]*?<\/script>\n/;
+  if (old.test(o)) o = o.replace(old, () => STRIP);
+  else { const at = o.lastIndexOf('</body>'); if (at < 0) { console.error(f + ': no </body>'); process.exit(1); } o = o.slice(0, at) + STRIP + o.slice(at); }
   write(f, s, o);
 }
 // 2. family-lines-data.js
