@@ -1,0 +1,93 @@
+#!/usr/bin/env node
+/* Map stays above the fold (Halley, 19 Dec 2026: "the map page got all messed up"). Safe to rerun.
+
+     node tools/map_extras_fold_19dec.js           # apply
+     node tools/map_extras_fold_19dec.js --check   # exit 1 if storymap.html is out of date
+
+   Two blocks added on 18 Dec (#map-context "Generations in One Place" and #gh-story-context, the "Two Branches, One
+   Town" … list) were placed as full-width rows between the toolbar and the map, pushing the map about 200 px down.
+   They now sit in the toolbar row as two buttons, and what they hold opens as a panel that drops down over the map,
+   the same way the Map style menu does. Nothing they say or link to changes; the map starts right under the toolbar
+   again ("fixed" rule: the map never moves when these open). Escape or the button closes a panel. */
+const fs = require('fs'), path = require('path');
+const ROOT = path.resolve(__dirname, '..');
+const CHECK = process.argv.includes('--check');
+const TAG = 'map-extras-fold-19dec';
+
+const STYLE = `<style id="${TAG}">
+  /* the map's extra stories sit in the toolbar row; their contents drop down over the map (tools/map_extras_fold_19dec.js) */
+  html body #mf-tools > .mxf { position: relative; flex: none; display: flex; align-items: center; order: 5; }
+  html body #mf-tools > .mxf[hidden] { display: none !important; }
+  html body #mf-tools > .mxf > .mxf-btn { min-height: 44px; padding: 0 12px; border: 1px solid #e4dccf; border-radius: 10px; background: #fff; color: #2a1a2c;
+    font: 500 15px/1.2 Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+  html body #mf-tools > .mxf > .mxf-btn[aria-expanded="true"] { background: #351f38; color: #fff; border-color: #351f38; }
+  html body #mf-tools > .mxf > .mxf-btn:focus-visible { outline: 3px solid #b79fba; outline-offset: 2px; }
+  html body #mf-tools > .mxf > .mxf-pop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 1200; width: min(440px, calc(100vw - 24px));
+    max-height: min(60vh, 520px); overflow: auto; background: #fffdf8; border: 1px solid #e4dccf; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.18); padding: 6px 4px; }
+  html body #mf-tools > .mxf > .mxf-pop[hidden] { display: none !important; }
+  html body #mf-tools > .mxf #gh-story-context, html body #mf-tools > .mxf #map-context { display: block; padding: 4px 10px 8px !important; background: transparent !important; }
+  html body #mf-tools > .mxf #gh-story-context[hidden], html body #mf-tools > .mxf #map-context[hidden] { display: block !important; }
+  html body #mf-tools > .mxf #gh-story-context summary { min-height: 44px !important; display: flex; align-items: center; cursor: pointer; font: 500 15px/1.3 Inter, system-ui, sans-serif; }
+  html body #mf-tools > .mxf #gh-story-context details > div p, html body #mf-tools > .mxf #map-context p { font: 400 14px/1.45 Inter, system-ui, sans-serif; margin: 4px 0 8px; white-space: normal; }
+  html body #mf-tools > .mxf #map-context-panel { position: static !important; }
+  html body #mf-tools > .mxf #gh-story-context a { text-decoration: underline; color: #5a3d6b; font-weight: 600; }
+  html body #mf-tools > .mxf #gh-story-context p > button { display: block; min-height: 44px; padding: 0; border: 0; background: none; color: #351f38; font: 600 15px/1.3 Inter, system-ui, sans-serif; text-decoration: underline; text-align: left; cursor: pointer; }
+  @media (max-width: 600px) { html body #mf-tools > .mxf > .mxf-pop { position: fixed; left: 12px; right: 12px; width: auto; top: auto; bottom: 12px; max-height: 70vh; } }
+</style>
+`;
+const SCRIPT = `<script id="${TAG}-js">
+/* Map extras fold (tools/map_extras_fold_19dec.js): move #gh-story-context and #map-context into the toolbar row as drop-down buttons */
+(function () {
+  const all = [];
+  function closeAll(except) { all.forEach((o) => { if (o !== except && !o.pop.hidden) { o.pop.hidden = true; o.btn.setAttribute('aria-expanded', 'false'); } }); }
+  function fold(id, label) {
+    const tools = document.getElementById('mf-tools'), el = document.getElementById(id);
+    if (!tools || !el) return false;
+    if (el.closest('.mxf')) return true;
+    const wrap = document.createElement('div'); wrap.className = 'mxf'; wrap.dataset.for = id;
+    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'mxf-btn'; btn.setAttribute('aria-expanded', 'false');
+    const pop = document.createElement('div'); pop.className = 'mxf-pop'; pop.hidden = true; pop.id = 'mxf-' + id;
+    btn.setAttribute('aria-controls', pop.id);
+    const o = { wrap, btn, pop, el }; all.push(o);
+    const name = () => { const t = typeof label === 'function' ? label(el) : label; if (btn.textContent !== t + ' \\u25be') btn.textContent = t + ' \\u25be'; };
+    const clamp = () => {   // keep the panel on screen (archives zoom the page for Bigger text, so work in its own px)
+      if (pop.hidden || matchMedia('(max-width: 600px)').matches) return;
+      pop.style.left = '0px';
+      const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1, vw = document.documentElement.clientWidth, r = pop.getBoundingClientRect();
+      if (r.right > vw - 8) pop.style.left = Math.round(-(r.right - (vw - 8)) / z) + 'px'; };
+    btn.addEventListener('click', () => { const open = pop.hidden; closeAll(o); pop.hidden = !open; btn.setAttribute('aria-expanded', String(open)); clamp(); });
+    window.addEventListener('resize', clamp);
+    wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pop.hidden) { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); btn.focus(); } });
+    wrap.append(btn, pop); pop.append(el);
+    const legend = document.getElementById('legend-toggle-btn');
+    if (legend && legend.parentElement === tools) tools.insertBefore(wrap, legend); else tools.append(wrap);
+    // the block keeps its own rules for when it has something to show; the button follows them
+    const sync = () => { const empty = el.hidden || !el.childElementCount; wrap.hidden = empty; if (empty) { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); } name(); };
+    new MutationObserver(sync).observe(el, { attributes: true, attributeFilter: ['hidden'], childList: true, subtree: true });
+    sync();
+    return true;
+  }
+  document.addEventListener('click', (e) => { if (!e.target.closest || !e.target.closest('.mxf')) closeAll(null); });
+  let tries = 0;
+  function go() {
+    const a = fold('gh-story-context', 'Family patterns');
+    const b = fold('map-context', (el) => { const t = el.querySelector('button'); return (t && t.textContent.replace(/\\s*\\u25be$/, '').trim()) || 'Family places'; });
+    if ((!a || !b) && ++tries < 40) setTimeout(go, 150);
+  }
+  if (document.readyState === 'complete') setTimeout(go, 0); else window.addEventListener('load', () => setTimeout(go, 0));
+})();
+</script>
+`;
+function put(out, tag, kind, text) {
+  const open = `<${kind} id="${tag}">`, start = out.indexOf(open);
+  if (start < 0) { const i = out.lastIndexOf('</body>'); return out.slice(0, i) + text + out.slice(i); }
+  const end = out.indexOf(`</${kind}>\n`, start) + `</${kind}>\n`.length;
+  return out.slice(0, start) + text + out.slice(end);
+}
+const file = path.join(ROOT, 'storymap.html');
+const sm = fs.readFileSync(file, 'utf8');
+let out = put(sm, TAG, 'style', STYLE);
+out = put(out, TAG + '-js', 'script', SCRIPT);
+if (CHECK) { if (out !== sm) { console.error('storymap.html is out of date: run node tools/map_extras_fold_19dec.js'); process.exit(1); } console.log('ok'); process.exit(0); }
+if (out !== sm) fs.writeFileSync(file, out);
+console.log('storymap.html: map extras fold ' + (out === sm ? '(no change)' : 'written'));
