@@ -3097,7 +3097,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     var card = document.getElementById('x-keycard'), k = null; SHIPKEY.forEach(function (x) { if (x[0] === kind) k = x; });
     document.querySelectorAll('#x-keyrow button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-ship') === kind)); });
     if (!k) { card.hidden = true; return; }
-    var fam = []; race.list.forEach(function (c, i) { if (c.ship.k === kind) fam.push('<button type="button" data-x-open="' + i + '" style="--c:' + col(c.b) + '">' + esc(c.who) + ' (' + c.yL + ')</button>' + (c.ship.n ? '' : ' probably')); });
+    var fam = []; race.list.forEach(function (c, i) { if (c.ship.k === kind) fam.push('<button type="button" data-x-open="' + i + '" style="--c:' + col(c.b) + '">' + esc(c.who) + ' (' + c.yL + ')</button>' + (c.ship.n ? '' : ' (ship of the time)')); });
     card.hidden = false;
     card.innerHTML = '<b>' + k[1] + ', ' + k[2] + '.</b> ' + esc(k[3]) + '<div class="fam"><b>In our family:</b> ' + (fam.length ? fam.join('; ') + '.' : 'none' + selIn() + '.') + '</div>' + (fam.length ? '<div class="tx-note">Tap a family to open their crossing. "Probably" marks an educated guess; the others are named in a record.</div>' : '');
   }
@@ -3184,7 +3184,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
       var a = ageBetween(p.b, { y: p.em, q: '' });
       return link(p) + (a ? ', age ' + esc(a.text) : '');
     });
-    var t = []; if (c.st) t.push(c.st); if (c.pk === 'probable') t.push('Ports: probable'); if (c.pk === 'perhaps') t.push('Ports: a possibility'); if (c.ship.t && !c.ship.n) t.push('Ship: educated guess');
+    var t = []; if (c.st) t.push(c.st); if (c.pk === 'probable') t.push('Ports: probable'); if (c.pk === 'perhaps') t.push('Ports: a possibility'); if (c.ship.t && !c.ship.n) t.push('Ship of the time');
     lane.classList.add('out'); lane.setAttribute('aria-expanded', 'true');
     var el = document.createElement('div');
     el.className = 'xopen'; el.style.setProperty('--c', col(c.b));
@@ -3194,7 +3194,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
       '<div class="route">' + esc(c.from) + ' to ' + esc(c.to) + '</div>' +
       (c.note ? '<p>' + esc(c.note) + '</p>' : '') +
       (c.pt ? '<p class="ports"><b>' + (c.pk === 'doc' ? 'From the records:' : 'Ports:') + '</b> ' + esc(c.pt) + '</p>' : '') +
-      (c.ship.t ? '<p class="ports"><b>The ship:</b> ' + esc(c.ship.t) + '</p>' : '') +
+      (c.ship.t ? '<p class="ports"><b>' + (c.ship.n ? 'The ship' : 'Ship of the time') + ':</b> ' + esc(c.ship.t) + '</p>' : '') +
       (ppl.length ? '<div class="wheel">On the Wheel: ' + ppl.join('; ') + '</div>' : '') +
       (t.length ? '<div class="tags">' + t.map(function (x) { return '<span class="tag">' + esc(x) + '</span>'; }).join('') + '</div>' : '') +
       '</div><div class="mapcol">' + crossingMap(c) + '<div class="hint">The open circle is the old home, the filled one the new.</div></div>';
