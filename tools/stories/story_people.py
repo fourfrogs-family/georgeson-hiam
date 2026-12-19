@@ -158,7 +158,7 @@ JS = r'''  /*STORY-PEOPLE-JS: names link to the Wheel, "People in this story", "
     // each person's FIRST mention in the text, whichever of their forms it uses (06 F-b2-a: "Elizabeth" won over an earlier "Rose"); longer wins a tie
     var best = {};
     forms.forEach(function (f) {
-      var id = owner[f], at = find(f, function (s) { return spSkip(t, s, f, SP_BY[id]); });
+      var id = owner[f], at = find(f, function (s) { return spSkip(t, s, f, SP_BY[id]) || (f.indexOf(' ') < 0 && /^ farms?\b/i.test(t.slice(s + f.length))); });   // "the Skaar farm" is a place, not Thor (Skaar) (06 L-b4-b)
       if (!at) return;
       // a first name followed by one of the person's surnames, even spelled another way ("Elmer Georgsen"): link both words
       var nx = t.slice(at[1]).match(/^ (?:[A-Z][A-Za-zÀ-ɏ-]*\.? ){0,2}([A-Z][A-Za-zÀ-ɏ-]+)/);   // "Clitus Josef Georgsen", "Clinton B. Harris" too
