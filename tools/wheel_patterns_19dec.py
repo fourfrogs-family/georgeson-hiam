@@ -3,6 +3,8 @@
 
 Adds two things to each wheel*.html that has the lens script (wheel.html, secret share pages; not *trial* pages):
   1. <script id="wheel-patterns-19dec" src="wheel-patterns.js"> just before the lens script;
+  1b. <script id="households-19dec" src="households-data.js"> before it, when the archive has that file
+      (Research Desk-verified households for the One household pattern);
   2. one line after the lens set-up, `if (window.FFPatterns) FFPatterns.install();`, which reorders the stepper
      and replaces the key row with the pattern's choice row.
 wheel-patterns.js itself is identical in georgeson-hiam, harris-ledford-archive and mustermann-vandersample.
@@ -17,6 +19,9 @@ import glob, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TAG = '<script id="wheel-patterns-19dec" src="wheel-patterns.js"></script>\n'
 TAG_RE = re.compile(r'<script id="wheel-patterns-19dec" src="wheel-patterns\.js(?:\?v=[^"]*)?"></script>\n')
+# One household: an archive with Research Desk-verified households keeps them in households-data.js (FF_HOUSEHOLDS)
+HH = '<script id="households-19dec" src="households-data.js"></script>\n'
+HH_RE = re.compile(r'<script id="households-19dec" src="households-data\.js(?:\?v=[^"]*)?"></script>\n')
 LENS_OPEN = re.compile(r'(  <!-- More ways to colour the wheel\.[^\n]*\n)?(  <script>\n    const LENS_BLANK = )')
 HOOK_AFTER = "WHEEL_LENSES.forEach((l) => { if (l.sets) lensUseSet(l, 0); if (l.key === 'signs' && !Object.keys(STAR_SUN).length) l.hidden = true; });\n"
 HOOK = "    if (window.FFPatterns) FFPatterns.install();   // PATTERNS-19DEC: tools/wheel_patterns_19dec.py\n"
@@ -32,16 +37,24 @@ def pages():
 
 
 def remove(t):
-    return TAG_RE.sub('', t).replace(HOOK, '')
+    return HH_RE.sub('', TAG_RE.sub('', t)).replace(HOOK, '')
+
+
+def has_hh():
+    return os.path.isfile(os.path.join(ROOT, 'households-data.js'))
+
+
+def done(t):
+    return bool(TAG_RE.search(t)) and (HOOK_AFTER + HOOK) in t and bool(HH_RE.search(t)) == has_hh()
 
 
 def install(t):
-    if TAG_RE.search(t) and (HOOK_AFTER + HOOK) in t:
+    if done(t):
         return t   # already in (keeps version_tags.py's ?v= stamp)
     t = remove(t)
     if not LENS_OPEN.search(t) or HOOK_AFTER not in t:
         return None
-    t = LENS_OPEN.sub(lambda m: (m.group(1) or '') + TAG + m.group(2), t, count=1)
+    t = LENS_OPEN.sub(lambda m: (m.group(1) or '') + (HH if has_hh() else '') + TAG + m.group(2), t, count=1)
     return t.replace(HOOK_AFTER, HOOK_AFTER + HOOK, 1)
 
 
@@ -56,7 +69,7 @@ def main():
         if n is None:
             print(f'{name}: anchors not found'); bad += 1; continue
         if mode == 'check':
-            if TAG_RE.search(t) and (HOOK_AFTER + HOOK) in t:
+            if done(t):
                 print(f'{name}: ok')
             else:
                 print(f'{name}: needs install'); bad += 1
