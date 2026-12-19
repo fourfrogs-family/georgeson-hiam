@@ -187,16 +187,42 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     Object.keys(d.groups).forEach((k) => { if (!g[k] && fkeys.indexOf(k) < 0) g[k] = d.groups[k]; });
     d.groups = g; d.ffSides = 1; return d;
   };
-  (function () {
-    const dsc = Object.getOwnPropertyDescriptor(window, 'JM_DATA');
-    if (dsc && 'value' in dsc) { maps(dsc.value); return; }
+  // run fn on window[name] once its data file sets it (after branch-share.js has cut it)
+  const after = (name, fn) => {
+    const dsc = Object.getOwnPropertyDescriptor(window, name);
+    if (dsc && 'value' in dsc) { fn(dsc.value); return; }
     if (dsc && !dsc.configurable) return;
     let v;
-    Object.defineProperty(window, 'JM_DATA', { configurable: true, enumerable: true,
+    Object.defineProperty(window, name, { configurable: true, enumerable: true,
       get: () => (dsc && dsc.get ? dsc.get() : v),
-      set: (x) => { if (dsc && dsc.set) { dsc.set(x); maps(dsc.get()); } else v = maps(x); } });
-    if (dsc && dsc.get && dsc.get()) maps(dsc.get());
-  })();
+      set: (x) => { if (dsc && dsc.set) { dsc.set(x); fn(dsc.get()); } else { v = x; fn(v); } } });
+    if (dsc && dsc.get && dsc.get()) fn(dsc.get());
+  };
+  after('JM_DATA', maps);
+  // Discoveries (Halley 19 Dec: "carried onto the other pages"): its records name a side; each takes the family of its
+  // people (or, with none, of its surnames), and the page's own family list gains the two new families.
+  const one = (f, b) => (f.length && fkeys.indexOf(f[0]) >= 0 ? f[0] : b);
+  const reKey = (x, b, ids, text) => { if (sides.indexOf(b) < 0) return b; const f = ids && ids.length ? fams(ids, b).filter((k) => fkeys.indexOf(k) >= 0) : []; return one(f.length ? f : byName(text), b); };
+  after('DISCOVERY_PEOPLE', (d) => (d || []).forEach((p) => { if (p && p.br) p.br = reKey(p, p.br, [p.id], p.n); }));
+  after('DISCOVERY_CROSSINGS', (d) => (d || []).forEach((c) => { if (c && c.b) c.b = reKey(c, c.b, null, c.who); }));
+  after('DISCOVERY_STORIES', (d) => (d || []).forEach((x) => { if (x && x.b) { const n = reKey(x, x.b, x.who, x.t + ' ' + x.d); if (Array.isArray(x.branches)) x.branches = x.branches.map((k) => (k === x.b ? n : k)); x.b = n; } }));
+  after('DISCOVERY_MOVES', (d) => (d || []).forEach((m) => { if (Array.isArray(m) && sides.indexOf(m[0]) >= 0) m[0] = reKey(m, m[0], null, m[5]); }));
+  after('FAMILY_FUN_FACTS', (d) => (d || []).forEach((x) => { if (x && x.b) x.b = reKey(x, x.b, null, x.t + ' ' + (x.pre || '')); }));
+  const only = FFShare.only;   // a page's own family table ([key, name] pairs, as Discoveries has) gains Wunder after Hiam etc.
+  FFShare.only = function (list, key) {
+    const r = only.apply(this, arguments);
+    if (Array.isArray(list) && list.length && Array.isArray(list[0]) && typeof list[0][0] === 'string' && typeof list[0][1] === 'string' && !list.ffSides) {
+      const o = list.slice(); list.length = 0;
+      o.forEach((x) => { list.push(x); const n = out.findIndex((y) => y.key === x[0]); if (n >= 0 && n % 2 === 0 && out[n + 1]) list.push([out[n + 1].key, out[n + 1].name].concat(x.slice(2))); });
+      list.ffSides = 1;
+    }
+    return r;
+  };
+  try {   // their colours, for pages that colour by var(--family)
+    const st = document.createElement('style'); st.id = 'branch-share-sides-colours';
+    st.textContent = ':root{' + out.map((o) => '--' + o.key + ':' + o.color).join(';') + '}';
+    (document.head || document.documentElement).appendChild(st);
+  } catch (e) {}
   // Halley, 19 Dec 2026 (postcard scan showed only Hiam and Berg coloured): a side view opens on all four families. A family
   // choice saved on the full archive (localStorage) must not narrow it, so this tab gets its own starting choice, Everyone,
   // unless the visitor already picked something in this side view. A choice of exactly the two sides also means Everyone here.
