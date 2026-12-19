@@ -31,7 +31,8 @@ EDITS.append(("function place() { if (window.innerWidth < 900) {",
 # The paper's own bar (page < > Page N of M, sections, years): the page count is a fixed width, so changing section
 # (Page 1 of 10 -> Page 1 of 3) never slides or rewraps the tabs; when it does not fit the bar wraps instead of panning
 # sideways to the pressed tab.
-EDITS.append(("</head>", "<style id=\"tab-bar-fixed-15dec\">/* " + MARK + " */ #pd-n { flex: none; min-width: 7.6em; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; } .pd-bar { flex-wrap: wrap; overflow: visible; row-gap: 6px; }</style>\n</head>"))
+# (19 Dec) The paper's old bar style (#pd-n fixed width, .pd-bar wrap) was retired by the Newspapers index redesign
+# (Halley 15 Dec 11:56 am PT): its dateline now keeps its own place, so this tool no longer adds it.
 # The Discoveries tab row is a navigation landmark of its own (06 L-nv-a: on phones it sat outside every landmark).
 EDITS.append(('<div class="bar" id="disc-sub">',
               '<div class="bar" id="disc-sub" role="navigation" aria-label="Discoveries pages"><!-- ' + MARK + ' -->'))
@@ -125,22 +126,23 @@ def main():
     check = '--check' in sys.argv
     hok = home(check) and storymap(check) and cards(check) and wheel(check)
     s = PAGE.read_text(encoding='utf-8')
-    todo = [(a, b) for a, b in EDITS if a in s and b not in s]
-    want = len(EDITS) + 2
+    todo = [(a, b) for a, b in EDITS if b not in s]
+    # every paper-bar landing allows for the header row (how many there are depends on the paper's version)
+    want = len(EDITS)
     if check:
-        bad = len(todo) or COVER_A in s or s.count(MARK) != want or not hok
-        print(('FAIL' if bad else 'OK') + ': ' + str(s.count(MARK)) + '/' + str(want) + ' Discoveries fixes in place, Home + Map ' + ('ok' if hok else 'not fixed'))
+        done = len(EDITS) - len(todo) + (1 if COVER_B in s and COVER_A not in s else 0)
+        bad = len(todo) or COVER_A in s or COVER_B not in s or not hok
+        print(('FAIL' if bad else 'OK') + ': ' + str(done) + '/' + str(want + 1) + ' Discoveries fixes in place, Home + Map ' + ('ok' if hok else 'not fixed'))
         sys.exit(1 if bad else 0)
+    if any(a not in s for a, b in todo):
+        sys.exit('discoveries.html has changed where a fix goes; check by hand')
     for a, b in todo:
         if s.count(a) != 1:
             sys.exit('expected one match for: ' + a[:60])
         s = s.replace(a, b)
-    if COVER_A in s:
-        if s.count(COVER_A) != 2:
-            sys.exit('expected two paper-bar landings')
-        s = s.replace(COVER_A, COVER_B)
-    if s.count(MARK) != want:
-        sys.exit('marker count wrong; page has changed, check by hand')
+    s = s.replace(COVER_A, COVER_B)
+    if COVER_B not in s:
+        sys.exit('no paper-bar landing found; page has changed, check by hand')
     PAGE.write_text(s, encoding='utf-8')
     print('applied ' + str(len(todo)) + ', ' + str(len(EDITS) - len(todo)) + ' already in place')
 
