@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=a0522903" />
 
   <!-- Tailwind (compiled, self-hosted) -->
-<script src="/assets/engine/v1.8.0/branch-share.js" data-branches="georgeson:Georgeson,rosenow:Rosenow,hiam:Hiam,berg:Berg"></script><!-- EXPLORE-NAV-14DEC --><script src="family-lines-data.js?v=1f3013b6"></script><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=f3b39dc9"></script><script src="/assets/engine/explore/v1.1.11/explore.js"></script><script src="/assets/engine/explore/v1.1.11/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC -->
+<script src="/assets/engine/v1.8.0/branch-share.js" data-branches="georgeson:Georgeson,rosenow:Rosenow,hiam:Hiam,berg:Berg"></script><!-- EXPLORE-NAV-14DEC --><script src="family-lines-data.js?v=fd586989"></script><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=f3b39dc9"></script><script src="/assets/engine/explore/v1.1.11/explore.js"></script><script src="/assets/engine/explore/v1.1.11/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC -->
 <script src="pictures-web.js?v=dcedfc39"></script><script src="pictures.js?v=025cdd3f"></script>
 <link rel="stylesheet" href="vendor/tailwind-storymap.css?v=4e04ce73" />
   
@@ -2047,24 +2047,29 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
       const L = lum(x), D = lum('2a1a2c');
       return Math.max(1.05 / (L + 0.05), (L + 0.05) / (D + 0.05));
     }
-    function lineTintsFor(branchKey) {
+    function lineTintsFor(branchKey) {   // tools/line_colours_19dec.js (Halley 19 Dec 2026: "the greens are too similar")
       if (LINE_TINTS_CACHE[branchKey]) return LINE_TINTS_CACHE[branchKey];
-      const meta = BRANCH_META[branchKey];
-      const keys = meta.lineFilters.filter((f) => f.key !== 'ALL');
-      const [h, sat, l] = hexToHsl(meta.color);
-      const lightOffsets = [0, 20, -15, 30, -22, 9];
-      const hueLean = [0, 12, -10, -18, 16, 6];     // degrees: keeps the family, separates the members
-      const map = {};
-      keys.forEach((f, i) => {
-        const nl = Math.max(18, Math.min(66, l + lightOffsets[i % lightOffsets.length]));
-        const ns = Math.max(30, Math.min(80, sat + (i % 2 ? 8 : 0)));
-        // a picked chip is filled with this colour, so its name needs 4.5:1 in white or the brand dark: a mid-tone steps darker until it has it
-        let tl = nl, hex = hslToHex((h + hueLean[i % hueLean.length] + 360) % 360, ns, tl);
-        while (tl > 18 && chipContrast(hex) < 4.5) { tl -= 2; hex = hslToHex((h + hueLean[i % hueLean.length] + 360) % 360, ns, tl); }
-        map[f.key] = hex;
-      });
+      const keys = BRANCH_META[branchKey].lineFilters.filter((f) => f.key !== 'ALL'), cols = ffLinePalette(BRANCH_META[branchKey].color, keys.length), map = {};
+      keys.forEach((f, i) => { map[f.key] = cols[i]; });
       LINE_TINTS_CACHE[branchKey] = map;
       return map;
+    }
+    function ffLinePalette(base, n) {   // tools/line_colours_19dec.js: the family colour, then the most distinct colour-blind-safe colours
+      const TOL = ['#44AA99', '#117733', '#999933', '#D06A7A', '#AA4499', '#6699CC', '#DDAA33'], BG = ['#688243', '#351f38', '#e0e0e0', '#1a1a1a'];
+      const rgb = (h) => [0, 2, 4].map((i) => parseInt(String(h).replace('#', '').slice(i, i + 2), 16) / 255);
+      const lin = (v) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)), gam = (v) => (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055);
+      const SIM = [null, [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.01182, 0.04294, 0.968881]], [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]], [[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602], [0.004733, 0.691367, 0.3039]]];
+      const lab = (c, M) => { let L = c.map(lin); if (M) L = M.map((r) => lin(gam(Math.min(1, Math.max(0, r[0] * L[0] + r[1] * L[1] + r[2] * L[2])))));
+        const l = Math.cbrt(0.4122214708 * L[0] + 0.5363325363 * L[1] + 0.0514459929 * L[2]), m = Math.cbrt(0.2119034982 * L[0] + 0.6806995451 * L[1] + 0.1073969566 * L[2]), s = Math.cbrt(0.0883024619 * L[0] + 0.2817188376 * L[1] + 0.6299787005 * L[2]);
+        return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s]; };
+      const dist = (a, b) => Math.min.apply(null, SIM.map((M, i) => { const A = lab(rgb(a), M), B = lab(rgb(b), M); return Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]) * (i === 3 ? 1.3 : 1); }));
+      const out = [base];
+      while (out.length < n) {
+        let best = null, score = -1;
+        TOL.forEach((c) => { if (out.indexOf(c) >= 0) return; let m = 9; out.forEach((o) => { m = Math.min(m, dist(c, o)); }); BG.forEach((g) => { m = Math.min(m, dist(c, g) * 1.5); }); if (m > score) { score = m; best = c; } });
+        if (!best) best = out[out.length % Math.max(1, out.length)]; out.push(best);
+      }
+      return out.slice(0, n);
     }
 
     function lineColorFor(branchKey, linesStr) {
@@ -7074,5 +7079,29 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
 })();
 </script>
 <!-- PHOTO-TAGS-14DEC --><script src="photo-tags-data.js?v=cf876c48"></script><script src="photo-tags.js?v=c3ef9e02"></script><!-- /PHOTO-TAGS-14DEC -->
+<style id="line-colours-19dec">
+  /* the Map key strip lands on whole items and fades the edge that has more (tools/line_colours_19dec.js) */
+  html body #mf-tools #map-legend { scroll-snap-type: x mandatory; scroll-padding-inline: 14px; }
+  html body #mf-tools #map-legend > *, html body #mf-tools #map-legend #legend-line-keys > * { scroll-snap-align: start; }
+  html body #mf-tools #map-legend.lc-more-r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent calc(100% - 4px)); mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent calc(100% - 4px)); }
+  html body #mf-tools #map-legend.lc-more-l { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 56px), transparent calc(100% - 4px)); mask-image: linear-gradient(to left, #000 calc(100% - 56px), transparent calc(100% - 4px)); }
+  html body #mf-tools #map-legend.lc-more-l.lc-more-r { -webkit-mask-image: linear-gradient(to right, transparent 4px, #000 56px, #000 calc(100% - 56px), transparent calc(100% - 4px)); mask-image: linear-gradient(to right, transparent 4px, #000 56px, #000 calc(100% - 56px), transparent calc(100% - 4px)); }
+</style>
+<script id="line-colours-19dec-js">
+/* tools/line_colours_19dec.js: mark which edges of the Map key strip have more to scroll to */
+(function () {
+  function hook() {
+    const k = document.getElementById('map-legend'); if (!k) return setTimeout(hook, 300);
+    if (k.dataset.lc) return; k.dataset.lc = '1';
+    const sync = () => { const over = k.scrollWidth > k.clientWidth + 2;
+      k.classList.toggle('lc-more-l', over && k.scrollLeft > 2); k.classList.toggle('lc-more-r', over && k.scrollLeft + k.clientWidth < k.scrollWidth - 2); };
+    k.addEventListener('scroll', sync, { passive: true }); window.addEventListener('resize', sync);
+    new MutationObserver(() => setTimeout(sync, 0)).observe(k, { attributes: true, childList: true, subtree: true, attributeFilter: ['class', 'style'] });
+    if (window.ResizeObserver) new ResizeObserver(sync).observe(k);
+    sync();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook); else hook();
+})();
+</script>
 </body>
 </html>
