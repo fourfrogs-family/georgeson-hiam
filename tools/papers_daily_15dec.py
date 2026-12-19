@@ -459,24 +459,8 @@ JS = r'''
     if (w.length > 1 && /^[A-ZÀ-ɏ][a-zÀ-ɏ]{2,}$/.test(w[0])) out.push(w[0]);
     return out.filter(function (f, k) { return f && out.indexOf(f) === k; });
   }
-  function pcText(t, ids) {   // the caption, with the first mention of each person linked to their Wheel card
-    t = String(t || ''); var forms = [], owner = {};
-    ids.forEach(function (id) { pcForms(PC_P[id]).forEach(function (f) { owner[f] = owner[f] && owner[f] !== id ? '-' : id; forms.push(f); }); });
-    forms = forms.filter(function (f, k) { return owner[f] !== '-' && forms.indexOf(f) === k; }).sort(function (a, b) { return b.length - a.length; });
-    var hits = [], done = {};
-    forms.forEach(function (f) {
-      var id = owner[f]; if (done[id]) return;
-      var re = new RegExp('(^|[^A-Za-zÀ-ɏ])(' + f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![A-Za-zÀ-ɏ])', 'g'), m;
-      while ((m = re.exec(t)) && PC_P[id].s !== 'F' && /Mrs\.?\s$/.test(t.slice(Math.max(0, m.index + m[1].length - 5), m.index + m[1].length))) {}
-      if (!m) return;
-      var s0 = m.index + m[1].length, e0 = s0 + m[2].length;
-      if (hits.some(function (h) { return s0 < h[1] && e0 > h[0]; })) return;
-      hits.push([s0, e0, id]); done[id] = 1;
-    });
-    hits.sort(function (a, b) { return a[0] - b[0]; });
-    var html = '', at = 0;
-    hits.forEach(function (h) { html += esc(t.slice(at, h[0])) + '<a class="pc-n" href="wheel.html?person=' + esc(h[2]) + '">' + esc(t.slice(h[0], h[1])) + '</a>'; at = h[1]; });
-    return html + esc(t.slice(at));
+  function pcText(t, ids) {   // the caption, linked by the archive's one name linker (spText: married names, variants, places; sitewide QC 19 Dec)
+    return spText({ d: String(t || ''), who: ids || [] }).replace(/<a class="who" href="wheel\.html/g, '<a class="pc-n" href="wheel.html');
   }
   function pcKey(d) { return d.np ? (d.x && d.x.img ? pdBase(d.x.img) : 'head:' + (d.x && (d.x.head0 || d.x.head) || '')) : pdBase(d.f); }
   var PC_US = /^(United States|USA|Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming|Dakota Territory)$/;
