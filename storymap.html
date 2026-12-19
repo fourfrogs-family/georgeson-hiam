@@ -6791,14 +6791,14 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
 </style>
 <script>
 (() => {
-  const radnice = [49.857,13.606,'Radnice, Bohemia','Five records trace three Raimann generations, from an 1841 wedding to an 1899 school report. The records do not establish uninterrupted residence.', 'discoveries.html?view=stories&branch=rosenow&book=90'];
+  const radnice = [49.857,13.606,'Radnice, Bohemia','Five records from Radnice trace three Raimann generations, from an 1841 wedding to an 1899 school report.', 'discoveries.html?view=stories&branch=rosenow&book=90'];
   const experiences = {
     all:['generations','Generations in One Place',[radnice,
       [44.452,-89.032,'Town of St. Lawrence, Wisconsin','The 1920 census recorded Edward Dailey in the household of his son Frank, Frank’s wife Lucy and their daughter Mary.','discoveries.html?view=stories&branch=georgeson&book=89']]],
     rosenow:['radnice','The Raimanns of Radnice',[radnice]],
     berg:['peggy-school','Peggy’s School Years',[
       [42.484,-91.455,'Manchester, Iowa','Peggy’s kindergarten records name Manchester.'],
-      [46.877,-96.79,'Fargo, North Dakota','Peggy’s elementary school records name Fargo. Her eighth-grade and freshman schools are still unidentified.'],
+      [46.877,-96.79,'Fargo, North Dakota','Peggy’s elementary school records name Fargo.'],
       [46.442,-97.681,'Lisbon, North Dakota','Peggy’s last three high-school years are documented in Lisbon.']]],
     hiam:['norway-dakotas','From Norway to the Dakota Prairies',[
       [60.567,9.106,'Nes i Hallingdal, Norway','The Lee family’s Norwegian origins.'],
@@ -6808,7 +6808,7 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
       [46.442,-97.681,'Ransom County, North Dakota','Later Hiam records document the family in Ransom County.']]],
     georgeson:['black-hills','The Black Hills Years',[
       [43.957,-103.356,'Rockerville, South Dakota','Isaac Earl and Margaret Hoisington appear in mining records here in 1880. This is a regional reference point.'],
-      [43.767,-103.599,'Custer County, South Dakota','Local newspaper accounts list bridge lumber under Joseph Bobier’s name. Separate census pages put Margaret and Ella in the same school district without locating their households.','mysteries.html#school-district-17']]]
+      [43.767,-103.599,'Custer County, South Dakota','Local newspapers list bridge lumber under Joseph Bobier’s name, and census pages put Margaret and Ella in the same school district.','mysteries.html#school-district-17']]]
   };
   const wrapper = document.createElement('div');
   wrapper.id = 'map-context';
@@ -6862,7 +6862,7 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
         if (href) {
           const link = document.createElement('a');
           link.href = href;
-          link.textContent = href.startsWith('discoveries') ? 'Read the family story' : 'Open the mystery';
+          link.textContent = href.startsWith('discoveries') ? 'Read the family story' : 'Help solve it';
           preview.append(link);
         }
         if (activeMarker && activeMarker !== marker) activeMarker.closeTooltip();
@@ -6915,21 +6915,21 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
 (() => {
   const colors = {georgeson:'#3b5b8c', rosenow:'#7a3e5c', hiam:'#2e5e4e', berg:'#8c5a2b'};
   const appleton = {branches:['georgeson','rosenow'], lat:44.26, lng:-88.415, name:'Appleton, Wisconsin',
-    text:'Both lived in Appleton before their wedding there on September 17, 1955. Their wedding announcement and a 1958 newspaper notice also connect them to Appleton. Donald worked in Menasha.',
+    text:'The Georgeson and Rosenow sides meet in Appleton. Both lived there before their wedding on September 17, 1955. Their wedding announcement and a 1958 newspaper notice also connect them to Appleton. Donald worked in Menasha.',
     href:'discoveries.html?view=stories&branch=georgeson,rosenow&book=101'};
   const lisbon = {branches:['hiam','berg'], lat:46.442, lng:-97.681, name:'Lisbon, North Dakota',
-    text:'A 1952 newspaper described Clifford as a Lisbon man. Peggy’s report cards document Lisbon High School attendance from 1956 to 1959. Their records do not establish where Tom and Peggy met.',
+    text:'The Hiam and Berg sides both lead to Lisbon. A 1952 newspaper called Clifford a Lisbon man, and Peggy went to Lisbon High School from 1956 to 1959. How did Tom and Peggy meet?',
     href:'mysteries.html?branch=hiam,berg&open=tom-peggy-lisbon'};
   const options = [
     {id:'two-branches-one-town', label:'Two Branches, One Town', places:[appleton,lisbon]},
     {id:'back-to-englevale', label:'Places We Came Back To', places:[
-      {branches:['hiam'],lat:46.393,lng:-97.913,name:'Englevale, North Dakota',text:'Clifford Hiam was born here in 1910 and spent his final two years back here in business. The business records do not establish his residence.',href:'discoveries.html?view=stories&branch=hiam&book=100'},
-      {branches:['hiam'],lat:46.442,lng:-97.681,name:'Lisbon, North Dakota',text:'Newspaper coverage associated him with Lisbon in 1952. The records establish a connection with the town without locating the place where he found the balloon.',href:'mysteries.html?branch=hiam&open=clifford-balloon'}]},
+      {branches:['hiam'],lat:46.393,lng:-97.913,name:'Englevale, North Dakota',text:'Clifford Hiam was born here in 1910, and came back to do business here in his last two years.',href:'discoveries.html?view=stories&branch=hiam&book=100'},
+      {branches:['hiam'],lat:46.442,lng:-97.681,name:'Lisbon, North Dakota',text:'Newspapers tied him to Lisbon in 1952. Where did he find the balloon?',href:'mysteries.html?branch=hiam&open=clifford-balloon'}]},
     {id:'leap-day-births',label:'Two Leap-Day Birthplaces', places:[
       {branches:['georgeson','hiam'],colorBranches:['georgeson'],lat:41.7,lng:-72.157,name:'Windham, Connecticut',text:'James Luddington Dean was born here on February 29, 1764.',href:'wheel.html?person=P070'},
       {branches:['georgeson','hiam'],colorBranches:['hiam'],lat:43.801,lng:-91.24,name:'La Crosse, Wisconsin',text:'Russell Bertram Lee was born here on February 29, 1904.',href:'discoveries.html?view=stories&branch=georgeson,hiam&book=104'}]},
     {id:'st-lawrence-marys',label:'Two Marys in St. Lawrence',places:[
-      {branches:['georgeson'],lat:44.452,lng:-89.032,name:'Town of St. Lawrence, Wisconsin',text:'The 1880 and 1920 census households connect three generations. The reason for naming the younger Mary remains open.',href:'mysteries.html?branch=georgeson&open=two-marys-name'}]}
+      {branches:['georgeson'],lat:44.452,lng:-89.032,name:'Town of St. Lawrence, Wisconsin',text:'The 1880 and 1920 census households connect three generations here. Why was the younger Mary given that name?',href:'mysteries.html?branch=georgeson&open=two-marys-name'}]}
   ];
   const sections = document.createElement('div');
   sections.id = 'gh-story-context';
@@ -6961,7 +6961,7 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
       button.onclick = () => { map.setView([place.lat,place.lng],9,{animate:false}); marker.openTooltip(); };
       const link = document.createElement('a');
       link.href = place.href;
-      link.textContent = place.href.startsWith('mysteries') ? 'Read the question' : place.href.startsWith('wheel') ? 'Open the Wheel profile' : 'Read the story';
+      link.textContent = place.href.startsWith('mysteries') ? 'Help solve it' : place.href.startsWith('wheel') ? 'Open the Wheel profile' : 'Read the story';
       row.append(button,document.createTextNode(' ' + place.text + ' '),link);
       panel.append(row);
     });
@@ -7316,6 +7316,95 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
     sync();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook); else hook();
+})();
+</script>
+<style id="map-patterns-side-19dec">
+  /* a family pattern is explained beside the map (tools/map_patterns_side_19dec.js) */
+  #mxp-card { flex: none; margin: 12px 16px 4px; padding: 10px 14px 12px; background: #fff; border: 1px solid #e4dccf; border-left: 4px solid #5a3d6b; border-radius: 12px;
+    max-height: 46%; overflow: auto; font: 400 15px/1.45 Inter, system-ui, sans-serif; color: #2a1a2c; }
+  #mxp-card[hidden] { display: none !important; }
+  #mxp-card .mxp-card-top { display: flex; align-items: flex-start; gap: 8px; }
+  #mxp-card .mxp-card-eb { margin: 0; font: 700 11px/1.3 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #5a3d6b; }
+  #mxp-card h2 { margin: 2px 0 6px; font: 700 18px/1.25 'Playfair Display', Georgia, serif; }
+  #mxp-card .mxp-card-x { margin-left: auto; flex: none; width: 44px; height: 44px; margin-top: -6px; margin-right: -8px; border: 0; border-radius: 50%; background: transparent; color: #2a1a2c; font: 400 26px/1 Inter, system-ui, sans-serif; cursor: pointer; }
+  #mxp-card .mxp-card-x:hover { background: #f3eee4; }
+  #mxp-card .mxp-card-x:focus-visible, #mxp-card button:focus-visible, #mxp-card a:focus-visible { outline: 3px solid #b79fba; outline-offset: 2px; }
+  #mxp-card .mxp-card-body > * { display: block !important; position: static !important; margin: 0 !important; padding: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; max-height: none !important; }
+  #mxp-card .mxp-card-body p { margin: 0 0 10px !important; }
+  #mxp-card .mxp-card-body button { display: block; min-height: 44px; padding: 0 !important; border: 0; background: none; color: #2a1a2c; font: 700 15px/1.3 Inter, system-ui, sans-serif; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  #mxp-card .mxp-card-body button[aria-pressed="true"] { color: #5a3d6b; }
+  #mxp-card .mxp-card-body a { color: #5a3d6b; font-weight: 600; text-decoration: underline; }
+  #mxp-card .mxp-card-body strong { display: block; margin-top: 6px; }
+</style>
+<script id="map-patterns-side-19dec-js">
+/* tools/map_patterns_side_19dec.js: the pattern that is on the map is explained in a card at the top of the right-hand panel */
+(function () {
+  let home = null;   // where the explanation came from, so it goes back when the pattern is taken off
+  function card() {
+    const side = document.getElementById('mf-side'); if (!side) return null;
+    let c = document.getElementById('mxp-card');
+    if (!c) {
+      c = document.createElement('section'); c.id = 'mxp-card'; c.hidden = true; c.setAttribute('aria-labelledby', 'mxp-card-h');
+      c.innerHTML = '<div class="mxp-card-top"><div><p class="mxp-card-eb">A pattern in the family</p><h2 id="mxp-card-h"></h2></div>' +
+        '<button type="button" class="mxp-card-x" aria-label="Take this pattern off the map">\u00d7</button></div><div class="mxp-card-body" aria-live="polite"></div>';
+      c.querySelector('.mxp-card-x').addEventListener('click', off);
+      side.prepend(c);
+    }
+    return c;
+  }
+  function showing() {
+    const d = document.querySelector('#gh-story-context > details[open]');
+    if (d) { d._mxpBody = d._mxpBody || d.querySelector(':scope > div'); return d._mxpBody && { node: d._mxpBody, home: d, title: d.querySelector('summary').textContent.trim() }; }
+    const t = document.querySelector('#map-context > button[aria-expanded="true"]'), pn = document.getElementById('map-context-panel');
+    if (t && pn) return { node: pn, home: document.getElementById('map-context'), title: t.textContent.replace(/\s*\u25be\s*$/, '').trim() };
+    return null;
+  }
+  function putBack() { if (home && home.node.parentElement && home.node.parentElement.classList.contains('mxp-card-body')) home.home.appendChild(home.node); home = null; }
+  function sync() {
+    const c = card(); if (!c) return;
+    const s = showing();
+    if (!s) { putBack(); c.hidden = true; return; }
+    if (!home || home.node !== s.node) { putBack(); c.querySelector('.mxp-card-body').replaceChildren(s.node); home = s; }
+    s.node.hidden = false;
+    const h = c.querySelector('#mxp-card-h'), was = c.hidden ? '' : h.textContent;
+    h.textContent = s.title; c.hidden = false;
+    const side = document.getElementById('mf-side'); if (side) side.scrollTop = 0;
+    // after the visitor's own pick (not a link or a page load): focus goes to the card's heading (06 L-pt-b), and on a
+    // phone, where the panel is under the map, the card is brought into sight (06 M-pt-a); a desktop card is already there
+    if (was !== s.title && Date.now() - picked < 2000) {
+      picked = 0; h.setAttribute('tabindex', '-1');
+      try { h.focus({ preventScroll: true }); } catch (e) {}
+      const r = c.getBoundingClientRect(), low = window.innerHeight - (document.querySelector('.ffs-tabs') ? document.querySelector('.ffs-tabs').getBoundingClientRect().height : 0);
+      if (r.top < 0 || r.top > low - 80) try { c.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } catch (e) {}
+    }
+  }
+  let picked = 0;   // time of the visitor's last pattern pick
+  document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.mxp-chips .mxp-chip, .mxp-arrow, .mpr-steps button')) picked = Date.now(); }, true);
+  function off() {   // the same as pressing the pattern's pill again
+    const on = document.querySelector('.mxp-chips .mxp-chip[aria-pressed="true"]');
+    if (on) on.click();
+    else { const d = document.querySelector('#gh-story-context > details[open]'); if (d) d.open = false;
+      const t = document.querySelector('#map-context > button[aria-expanded="true"]'); if (t) t.click(); }
+    setTimeout(sync, 0);
+    const pick = document.getElementById('map-pick'); if (pick) pick.focus();
+  }
+  let t = 0; const later = () => { clearTimeout(t); t = setTimeout(sync, 40); };
+  document.addEventListener('toggle', later, true);
+  document.addEventListener('click', (e) => {
+    const chip = e.target.closest && e.target.closest('.mxp-chips .mxp-chip');
+    if (chip) setTimeout(() => {   // a pattern was picked: close the menu so the map shows it
+      const bar = document.getElementById('ffx-bar'), done = bar && bar.querySelector('.pick-close');
+      if (bar && !bar.hidden && done && chip.getAttribute('aria-pressed') === 'true') done.click();
+    }, 60);
+    later();
+  }, true);
+  function watch() {
+    const mc = document.getElementById('map-context');
+    if (mc && !mc.dataset.mxpSide) { mc.dataset.mxpSide = '1'; new MutationObserver(later).observe(mc, { subtree: true, attributes: true, attributeFilter: ['aria-expanded', 'hidden'] }); }
+    sync();
+  }
+  if (document.readyState === 'complete') setTimeout(watch, 300); else window.addEventListener('load', () => setTimeout(watch, 300));
+  document.addEventListener('ff-map-scope-change', () => setTimeout(watch, 200));
 })();
 </script>
 </body>
