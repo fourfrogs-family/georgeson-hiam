@@ -94,30 +94,32 @@
     }).sort(function (x,y) { return x-y; });
     var i = ring.indexOf(+a);
     if (i < 0 || ring.length < 2) return '';
+    // Compact card (Halley 19 Dec): two small arrows that always sit in the same spot; the name is in the label and tooltip
     function arrow(n, prev) {
-      if (!n) return '<span></span>';
+      var dir = prev ? 'Previous' : 'Next';
+      if (!n) return '<button type="button" disabled aria-label="' + dir + ' in this generation: none">' + (prev ? '‹' : '›') + '</button>';
       var name = esc(ANCESTORS[n].name);
-      return '<button type="button" data-wc-sel="' + n + '" aria-label="' +
-        (prev ? 'Previous' : 'Next') + ' in this generation, ' + name + '">' +
-        (prev ? '‹ ' + name : name + ' ›') + '</button>';
+      return '<button type="button" data-wc-sel="' + n + '" aria-label="' + dir + ' in this generation, ' + name + '" title="' +
+        dir + ': ' + name + '">' + (prev ? '‹' : '›') + '</button>';
     }
     return '<nav class="wc-ring" aria-label="Same generation">' + arrow(ring[i-1],true) + arrow(ring[i+1],false) + '</nav>';
   }
   function familyRows(a, extras) {
     var f = typeof FAMILY !== 'undefined' && FAMILY[a] || {};
     function person(n) { return readable(n) ? {a:n,n:ANCESTORS[n].name} : null; }
-    function row(title, entries) {
+    function row(title, entries, order) {
       var list = (entries || []).filter(function (c) {
         return c && c.n && !c.private && (!c.a || (+c.a !== a && readable(+c.a)));
       });
       if (!list.length) return '';
+      if (order) list = byBirth(list);
       var names = list.map(function (c) {
         var attr = c.a ? 'data-wc-sel="' + (+c.a) + '"' : 'data-wc-extra="' +
           (extras.push({name:c.n, years:c.y, group:title})-1) + '"';
         return '<button type="button" class="wc-kid" ' + attr + '>' + esc(c.n) + '</button>';
       }).join('');
-      if (list.length > 2) return '<details class="wc-many"><summary>' + title + ' (' + list.length + ')</summary>' + names + '</details>';
-      return '<div class="wc-row"><strong>' + title + '</strong><div>' + names + '</div></div>';
+      // Halley 19 Dec: a long list sits in 2-3 columns (read down, then across) in birth order, never one long scroll
+      return '<div class="wc-row' + (list.length > 3 ? ' wc-long' : '') + '"><strong>' + title + '</strong><div>' + names + '</div></div>';
     }
     var child = Math.floor(a/2), other = a%2 ? a-1 : a+1;
     var children = (f.k || []).slice();
@@ -126,8 +128,32 @@
     var rows = row('Parents',[person(a*2),person(a*2+1)]) +
       row(spouses.length > 1 ? 'Spouses' : 'Spouse',spouses.map(function(n){return person(n.a);})) +
       (a > 1 && !spouses.some(function(n){return n.a === other;}) ? row('Co-parent',[person(other)]) : '') +
-      row('Siblings',f.s) + row('Half-siblings',f.h) + row('Children',children);
+      row('Children',children,1) + row('Siblings',f.s,1) + row('Half-siblings',f.h,1);
     return rows ? '<section class="wc-family" aria-label="Family">' + rows + '</section>' : '';
+  }
+  // Birth order: the year in the list entry ("b. 1895", "1900–1931"), else the person's own birth date on the Wheel.
+  // Undated people keep their recorded order and go after the dated ones.
+  function byBirth(list) {
+    var yr = function (c) {
+      var m = /(\d{4})/.exec(String(c.y || '')) || (c.a && ANCESTORS[c.a] ? /(\d{4})/.exec(String(ANCESTORS[c.a].birthDate || ANCESTORS[c.a].lifespan || '')) : null);
+      return m ? +m[1] : Infinity;
+    };
+    return list.map(function (c, i) { return { c: c, i: i, y: yr(c) }; })
+      .sort(function (x, y) { return (x.y - y.y) || (x.i - y.i); }).map(function (x) { return x.c; });
+  }
+  // Level 2 lists (Siblings, Children): birth order, and the "your line" tag gives way to the years (visitor-text rule)
+  function tidyL2Lists(root) {
+    [].slice.call(root.querySelectorAll('.wc-l2 div[style*="columns"]')).forEach(function (box) {
+      var items = [].slice.call(box.children);
+      items.forEach(function (it) {
+        [].slice.call(it.querySelectorAll('span')).forEach(function (sp) { if (/^\s*your line\s*$/i.test(sp.textContent)) sp.remove(); });
+      });
+      var yr = function (it) { var t = it.querySelector('.text-muted'), m = t && /(\d{4})/.exec(t.textContent); return m ? +m[1] : Infinity; };
+      items.map(function (it, i) { return { it: it, i: i, y: yr(it) }; })
+        .sort(function (x, y) { return (x.y - y.y) || (x.i - y.i); })
+        .forEach(function (x) { box.appendChild(x.it); });
+      box.classList.add('wc-l2-cols');
+    });
   }
   // Only dated spouse links already recorded in this archive, checked against current IDs.
   var marriages = {};
@@ -264,7 +290,43 @@
     'html body:not(#ff-x):not(#ff-y) #wh-bar #lens-btn>span{display:block!important;flex:none!important;width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;line-height:1.2!important;-webkit-line-clamp:none!important}',
     '@media (min-width:641px){html body:not(#ff-x):not(#ff-y) #wh-bar .lens-pick>#lens-btn{width:218px!important}}',
     '@media (min-width:1200px){html body:not(#ff-x):not(#ff-y) #wh-bar .lens-pick>#lens-btn{width:262px!important}}',
-    '@media (max-width:700px){#wh-bar div.lens-pick{margin-right:0;padding-right:0;border-right:0}}'
+    '@media (max-width:700px){#wh-bar div.lens-pick{margin-right:0;padding-right:0;border-right:0}}',
+    // ---------- compact card (Halley 19 Dec 2026: "bad bad use of space on the cards. total redo needed") ----------
+    // Name, years and places sit beside the photo; the story is one line; Parents, Spouse and Children and an Explore row
+    // share one narrow label column, names run along the line. Every control keeps a 44px tap height.
+    '#dossier-panel.wc-on #dossier-content{padding:6px 14px 14px}',
+    '.wc-top{display:flex;align-items:center;gap:6px;min-height:44px;margin:0 46px 2px 0}',
+    '.wc-top .wc-eyebrow{margin:0;flex:1;min-width:0}.wc-top .wc-eyebrow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+    '.wc-nav{display:flex;align-items:center;gap:2px;flex:none}',
+    '.wc-nav .wc-prev{min-height:44px;padding:0 6px;border:0;background:none;font:600 13px Inter,system-ui,sans-serif;color:#38203b;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}',
+    '.wc-ring{display:flex;gap:2px;margin:0}',
+    '.wc-ring button{width:44px;min-height:44px;padding:0;border:1px solid #ddd7cb;border-radius:999px;background:#f6f4ed;font:600 20px/1 Inter,system-ui,sans-serif;text-align:center!important;color:#38203b}',
+    '.wc-ring button:disabled{opacity:.35;cursor:default}',
+    '.wc-ring button:focus-visible,.wc-prev:focus-visible,.wc-story:focus-visible{outline:3px solid #cad942;outline-offset:2px}',
+    '.wc-id{gap:12px}.wc-id>.shrink-0{width:64px!important;height:80px!important}',
+    '.wc-id h2{font-size:20px;line-height:1.15}',
+    '.wc-l1 .wc-sum{margin:3px 0 0;font-size:14px;line-height:1.4;color:#3A423E}',
+    '.wc-l1 .wc-sum span{display:inline}.wc-l1 .wc-sum span+span::before{content:" · ";color:#8a8090}',
+    '.wc-l1 .wc-life{margin:2px 0 0}.wc-l1 .wc-anchor{margin:2px 0 0;font-size:13px;color:#594c57}',
+    '.wc-story{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:8px 0 0;padding:0 10px;border:1px solid #e4dccf;border-left:4px solid var(--wc-c,#B8860B);border-radius:8px;background:#fff;cursor:pointer;color:#2a1a2c;text-align:left;font:600 14px/1.2 "Playfair Display",Georgia,serif}',
+    '.wc-story svg{flex:none;color:#8A5A00}.wc-story span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline;text-decoration-color:#B9B1A2;text-underline-offset:3px}',
+    '.wc-story small{flex:none;font:600 12px Inter,system-ui,sans-serif;color:#594c57}.wc-story:hover{border-color:#2a1a2c}',
+    '.wc-l1 .wc-family{margin:8px 0 0;padding-top:2px;border-top:1px solid #e4dccf;border-bottom:0}.wc-l1 .wc-row{border-top:0}',
+    '.wc-l1 .wc-row{grid-template-columns:76px minmax(0,1fr);padding:1px 0}',
+    '.wc-l1 .wc-row strong{font-size:13px;color:#4a4250;padding-top:14px;line-height:1.2}',
+    '.wc-l1 .wc-row>div{display:flex;flex-wrap:wrap;column-gap:14px;align-items:center;padding:0}',
+    '.wc-l1 .wc-family .wc-kid{display:inline-flex;margin:0;padding:0;font-size:14px}',
+    // a long list: its label on top, the names in 2-3 columns across the whole card, one 44px tap line per name
+    '.wc-l1 .wc-row.wc-long{grid-template-columns:1fr}.wc-l1 .wc-long strong{padding-top:4px}',
+    '.wc-l1 .wc-long>div{display:block;columns:3 124px;column-gap:12px}',
+    '.wc-l1 .wc-long .wc-kid{display:flex;margin:0;min-height:44px;width:fit-content;max-width:100%;break-inside:avoid;font-size:13.5px}',
+    '.wc-l2-cols>div{break-inside:avoid}.wc-l2-cols>div>span.text-muted{white-space:nowrap}',
+    '.wc-l1 .wc-rest{display:contents}.wc-l1 .wc-rest[hidden]{display:none}',
+    '.wc-l1 .wc-more-k{color:#594c57}',
+    '.wc-l1 .wc-go .wc-kid{font-weight:500}',
+    '.wc-l1 .wc-acts{gap:4px;margin-top:8px}.wc-l1 .wc-btn{padding:0 11px;font-size:13px}',
+    '.wc-l1 .wc-help{margin-top:6px;padding-top:6px}',
+    '@media(max-width:480px){.wc-id>.shrink-0{width:56px!important;height:70px!important}.wc-id h2{font-size:19px}.wc-l1 .wc-row{grid-template-columns:68px minmax(0,1fr)}}'
   ].join('\n');
   document.head.appendChild(css);
 
@@ -568,33 +630,38 @@
     var extras = [], kidsHtml = familyRows(+ahn,extras), previous = trail[trail.length-1];
     var allowMemory = true;
     var browse = (readable(previous) ? '<button type="button" class="wc-prev" data-wc-return>‹ Back to ' + esc(firstName(ANCESTORS[previous])) + '</button>' : '') +
-      neighbours(+ahn) + (!slice(+ahn) && typeof relOf === 'function' && relOf(+ahn) === null ? '<button type="button" class="wc-prev" data-wc-show>Show on Wheel</button>' : '');
-    if (hasFamily && by.family) kidsHtml += '<button type="button" class="wc-link" data-wc-go="family">More family details</button>';
+      (!slice(+ahn) && typeof relOf === 'function' && relOf(+ahn) === null ? '<button type="button" class="wc-prev" data-wc-show>Show on Wheel</button>' : '') + neighbours(+ahn);
+    // The story is one line: its title is the link (Halley 19 Dec, "bad use of space")
     var feat = '';
     if (titles.length) {
-      var t = pickStory(p, titles), x = STORY_TEXT[t];
-      feat = '<div class="wc-feat"><h3>' + esc(t) + '</h3>' + (preview(p,x,t) ? '<p>' + esc(preview(p,x,t)) + '</p>' : '') +
-        '<button type="button" class="wc-link" data-wc-story="' + esc(t) + '">Read ' + (titles.length > 1 ? 'the family stories (' + titles.length + ')' : 'the story') + '</button></div>';
+      var t = pickStory(p, titles);
+      feat = '<button type="button" class="wc-story" data-wc-story="' + esc(t) + '"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg><span>' +
+        esc(t) + '</span>' + (titles.length > 1 ? '<small>+ ' + (titles.length - 1) + ' more</small>' : '') + '</button>';
     }
+    // "Explore" is one row of plain links in the same label column as the family rows
     var tiles = [];
-    if (titles.length) tiles.push(['stories', 'Stories', titles.length + (titles.length === 1 ? ' family story' : ' family stories')]);
-    if (nPhotos) tiles.push(['records', 'Photographs', nPhotos + (nPhotos === 1 ? ' photograph' : ' photographs')]);
-    if (nRecords) tiles.push(['records', 'Records', nRecords + (nRecords === 1 ? ' record' : ' records')]);
-    if (stops.length) tiles.push(['places', 'Places', stops.length + (stops.length === 1 ? ' place' : ' places') + ' in ' + his + ' life']);
-    if (aboutNodes.length && tiles.length < 4) tiles.push(['about', 'About ' + who, 'Dates, places and notes']);
+    if (titles.length > 1) tiles.push(['stories', titles.length + ' stories']);
+    if (nPhotos) tiles.push(['records', nPhotos + (nPhotos === 1 ? ' photo' : ' photos')]);
+    if (nRecords) tiles.push(['records', nRecords + (nRecords === 1 ? ' record' : ' records')]);
+    if (stops.length) tiles.push(['places', stops.length + (stops.length === 1 ? ' place' : ' places')]);
+    if (hasFamily && by.family) tiles.push(['family', 'Family details']);
+    if (aboutNodes.length) tiles.push(['about', 'Life details']);
     var centreBtn = '';
     if (ahn > 1 && state.rootAhn === ahn) centreBtn = '<button type="button" class="wc-btn" onclick="centreWheelOn(1)">Return to the whole family Wheel</button>';
     else if (ahn > 1 && (ANCESTORS[ahn * 2] || ANCESTORS[ahn * 2 + 1])) centreBtn = '<button type="button" class="wc-btn" data-wc-centre="1" title="Redraw the Wheel with ' + esc(p.name) + ' in the middle">See ' + esc(who) + '’s ancestors</button>';
-    l1.innerHTML =       '<div class="wc-eyebrow">' + (br ? '<i style="background:' + esc(br.color) + '"></i>' : '') + esc(line) + '</div>' +
-      browse + '<div class="wc-id"><div class="wc-pic"></div><div style="min-width:0;flex:1"><h2 id="wc-name" tabindex="-1">' + esc(p.name) + '</h2>' +
+    var exploreRow = tiles.length ? '<div class="wc-row wc-go"><strong>Explore</strong><div>' + tiles.map(function (t) {
+      return '<button type="button" class="wc-kid wc-gol" data-wc-go="' + t[0] + '">' + esc(t[1]) + '</button>'; }).join('') + '</div></div>' : '';
+    if (exploreRow) kidsHtml = kidsHtml ? kidsHtml.replace(/<\/section>$/, exploreRow + '</section>') : '<section class="wc-family" aria-label="Explore">' + exploreRow + '</section>';
+    l1.innerHTML = '<div class="wc-top"><div class="wc-eyebrow">' + (br ? '<i style="background:' + esc(br.color) + '"></i>' : '') + '<span>' + esc(line) + '</span></div>' +
+      (browse ? '<div class="wc-nav">' + browse + '</div>' : '') + '</div>' +
+      '<div class="wc-id"><div class="wc-pic"></div><div style="min-width:0;flex:1"><h2 id="wc-name" tabindex="-1">' + esc(p.name) + '</h2>' +
       (p.lifespan && !(yearOf(p.birthDate) && yearOf(p.deathDate)) ? '<p class="wc-life">' + esc(String(p.lifespan).replace(/\s*[–-]\s*/, '–')) + '</p>' : '') +
-      (rel ? '<p class="wc-rel">' + esc(rel) + '</p>' : '') + (anchor ? '<p class="wc-anchor">' + esc(anchor) + '</p>' : '') + '<div class="wc-cousin"></div>' +
+      (sum.length ? '<p class="wc-sum">' + sum.map(function (v) { return '<span>' + esc(v) + '</span>'; }).join('') + '</p>' : '') +
+      (anchor || rel ? '<p class="wc-anchor">' + esc([anchor, rel].filter(Boolean).join(' · ')) + '</p>' : '') + '<div class="wc-cousin"></div>' +
       (badge ? '<div class="wc-badge"></div>' : '') + '</div></div>' +
-      (sum.length ? '<div class="wc-sum">' + sum.map(function (v) { return '<div>' + esc(v) + '</div>'; }).join('') + '</div>' : '') + feat + kidsHtml +
-      (tiles.length ? '<h3 class="wc-h">Explore ' + esc(who) + '’s life</h3><div class="wc-tiles">' + tiles.map(function (t) {
-        return '<button type="button" class="wc-tile" data-wc-go="' + t[0] + '">' + esc(t[1]) + '<small>' + esc(t[2]) + '</small></button>'; }).join('') + '</div>' : '') +
+      feat + kidsHtml +
       '<div class="wc-acts"></div>' +
-      (p.pid ? '<div class="wc-help"><p>Know something about ' + esc(who) + '?</p><div>' +
+      (p.pid ? '<div class="wc-help" role="group" aria-label="Know something about ' + esc(who) + '?"><div>' +
         '<a class="wc-btn wc-dash" data-wc-leave="1" href="/add/?archive=GH&amp;person=' + encodeURIComponent(p.pid) + '&kind=memory">Share a memory or photo</a>' +
         '<a class="wc-btn wc-dash" data-wc-leave="1" href="/add/?archive=GH&amp;person=' + encodeURIComponent(p.pid) + '&kind=fix">Suggest a correction</a></div></div>' : '');
     if (portrait) l1.querySelector('.wc-pic').replaceWith(portrait); else l1.querySelector('.wc-pic').remove();
@@ -607,7 +674,7 @@
     var myst = by.mystery ? (by.mystery[0].matches('a') ? by.mystery[0] : by.mystery[0].querySelector('a.ff-myst-link')) : null;
     if (myst) { myst.classList.add('wc-btn'); myst.style.cssText = ''; acts.appendChild(myst); if (by.mystery[0] !== myst) by.mystery[0].remove(); }
     if (centreBtn) acts.insertAdjacentHTML('beforeend', centreBtn);
-    if (copyBtn) { copyBtn.className = 'wc-btn'; copyBtn.textContent = 'Copy link to profile'; copyBtn.setAttribute('aria-label', 'Copy link to profile for ' + p.name); copyBtn.setAttribute('aria-live', 'polite'); acts.appendChild(copyBtn); }
+    if (copyBtn) { copyBtn.className = 'wc-btn'; copyBtn.textContent = 'Copy link'; copyBtn.setAttribute('aria-label', 'Copy link to profile for ' + p.name); copyBtn.setAttribute('aria-live', 'polite'); acts.appendChild(copyBtn); }
     if (!acts.children.length) acts.remove();
     (by.identity || []).forEach(function (n) { n.remove(); });
     (by.meta || []).forEach(function (n) { n.remove(); });
@@ -615,11 +682,12 @@
     root.innerHTML = '';
     root.className = 'wc-card';
     root.appendChild(l1); root.appendChild(l2);
+    tidyL2Lists(root);
     if (typeof fixTurns === 'function') fixTurns(root);
 
     root.addEventListener('click', function (e) {
       var go = e.target.closest('[data-wc-go]');
-      if (go) { e.preventDefault(); if (go.classList.contains('wc-tile')) lastTile = go; showL2(root, go.getAttribute('data-wc-go')); return; }
+      if (go) { e.preventDefault(); if (go.classList.contains('wc-tile') || go.classList.contains('wc-gol')) lastTile = go; showL2(root, go.getAttribute('data-wc-go')); return; }
       var st = e.target.closest('[data-wc-story]');
       if (st) {
         lastTile = st; showL2(root, 'stories');
@@ -628,6 +696,8 @@
         return;
       }
       if (e.target.closest('.wc-back')) { showL1(root); return; }
+      var moreK = e.target.closest('.wc-more-k');
+      if (moreK) { var rest = moreK.previousElementSibling; rest.hidden = false; moreK.remove(); var nb = rest.querySelector('button'); if (nb) nb.focus(); return; }
       var extra = e.target.closest('[data-wc-extra]');
       if (extra) {
         var info = extras[+extra.dataset.wcExtra], detail = document.createElement('div');
