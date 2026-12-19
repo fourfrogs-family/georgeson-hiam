@@ -14,7 +14,7 @@ import importlib.util as _ilu, os as _os
 _vts = _ilu.spec_from_file_location('ff_version_tags', _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'version_tags.py'))
 _vtm = _ilu.module_from_spec(_vts); _vts.loader.exec_module(_vtm); stamp = _vtm.stamp
 root = pathlib.Path(__file__).resolve().parent.parent
-ENGINE = '/assets/engine/explore/v1.1.9/'
+ENGINE = '/assets/engine/explore/v1.1.10/'
 A, B = '<!-- EXPLORE-NAV-14DEC -->', '<!-- /EXPLORE-NAV-14DEC -->'
 FLC_A, FLC_B = '<!-- EXPLORE-NAV-FL ', ' EXPLORE-NAV-FL -->'
 FL = re.compile(r'<script src="/assets/engine/v[0-9.]+/family-lines\.js"></script>')
@@ -72,7 +72,7 @@ for f in sorted(root.glob('*.html')):
                + ('<script>(function(){var o=new URLSearchParams(location.search).get("open");if(o&&location.hash.length<2){window.__ffOpenHash=1;history.replaceState(history.state,"","#"+encodeURIComponent(o));}})();</script>' if f.name.startswith('mysteries') else '')   # C7 14 Dec: ?open= is a direct link, so explore.js shows Everyone + "Back to X"
                + '<script src="explore-people-data.js"></script><script src="' + ENGINE + 'explore.js"></script>'
                + ('<script>if(window.__ffOpenHash)history.replaceState(history.state,"",location.pathname+location.search);</script>' if f.name.startswith('mysteries') else '')
-               + '<script src="' + ENGINE + 'nav-shell.js" defer></script>' + B)
+               + '<script src="' + ENGINE + 'nav-shell.js"></script>' + B)   # v1.1.10: no defer, so the bar is built before the page paints (Halley 19 Dec: pages jumping)
         s = s[:at] + blk + s[at:]
     if 'trial' not in f.name: s = stamp(s, str(root))
     if s != o:
