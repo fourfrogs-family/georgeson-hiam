@@ -438,3 +438,16 @@ body.my-cards.stg-more #my-list > li.dk-on > details.my > summary { display: non
 .stg.stg-in-l .stg-card { animation: stg-in-l .18s ease-out; }
 @media (prefers-reduced-motion: reduce) { .stg.stg-in-r .stg-card, .stg.stg-in-l .stg-card { animation: none; } }
 @media (max-width: 420px) { .stg-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } .stg-q { font-size: 20px; } }
+
+/* Who to ask for records, one row per record (19 Dec 2026): the office sits in the third slot; the person links to the Wheel. */
+.ask .meta .s3 { color: var(--muted); }
+.ask-who { margin: 0 0 8px; font-size: 15px; }
+.ask-list > li[data-rec] details.ask > summary { padding: 6px 14px; gap: 2px 12px; }
+.ask-list > li[data-rec] .who { font-size: 16px; }
+/* Phones (06 F-wa-a): the record rows' toggle shrinks to its arrow, so the title and the facts get the width. */
+@media (max-width: 640px) {
+  .ask-list > li[data-rec] .tog { min-width: 44px; text-align: center; }
+  .ask-list > li[data-rec] .tog .o, .ask-list > li[data-rec] .tog .c { font-size: 0; }
+  .ask-list > li[data-rec] .ask .meta.slots { display: flex; flex-wrap: wrap; gap: 0 10px; }
+}
+.ask-more { margin-top: 8px; }
