@@ -723,7 +723,9 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     let WHEEL_HOME = 1;   // where the wheel comes back to: 1, or where a share link's branches meet (branch-share.js)
     function underHome(a) { while (a > WHEEL_HOME) a = Math.floor(a / 2); return a === WHEEL_HOME; }
     const state = {
-      maxGen: (window.innerWidth < 640 ? 4 : 6),   // a11y B2: a phone opens on 4 generations, so names can be 12 px
+      // a11y B2: a phone opens on 4 generations, so names can be 12 px. A card or family-word arrival (ff-entry, Halley 19 Dec
+      // final QC: named links open to at least five generations) opens on 6 at every width; the readable-names rail carries the names.
+      maxGen: (window.innerWidth < 640 && !(function () { try { return sessionStorage.getItem('ff-entry:' + location.pathname.replace(/[^/]*$/, '')); } catch (e) { return null; } })() ? 4 : 6),
       geometry: '210',       // '210' or '360'
       colorMode: 'branch',   // 'branch' or 'country'
       lens: null,            // a key from WHEEL_LENSES when the wheel is coloured by something else
@@ -3595,6 +3597,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
           #wh-dock .seg-btn { white-space:nowrap; padding-left:8px; padding-right:8px; }
           #wh-reset { white-space:nowrap; padding:0 10px; }
         }
+        @media (max-width:360px) { #wh-dock { flex-wrap:wrap; } }   /* 320 px + Bigger text: Reset wheel wraps instead of running 8 px off screen */
         #wh-bar #wh-country-row #legend-items.more { -webkit-mask-image:linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image:linear-gradient(to right, #000 calc(100% - 36px), transparent); }
         #lens-btn { display:inline-flex; align-items:center; gap:8px; height:32px; padding:0 10px; width:252px; border:1px solid #e4dccf; border-radius:8px; background:#fff; cursor:pointer; font:600 12px/1 Inter,system-ui,sans-serif; color:#2a1a2c; }
         #lens-btn::before { content:'Colour by'; font:600 10px/1 Inter,system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#6a5f6d; }
