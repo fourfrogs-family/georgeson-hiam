@@ -984,6 +984,7 @@ button, a, .pill, input, select, label { touch-action:manipulation; }
 .book::before { top:8px; border-color:var(--gilt); }
 .book::after { bottom:28px; border-top-color:var(--gilt); }
 .book .ttl, .book-probe { font:600 15px/1.2 Inter,sans-serif; writing-mode:vertical-rl; padding:6px 0; box-sizing:border-box; white-space:normal; }
+.book .ttl, .book-probe, .goldbook .ttl, .divider span { text-orientation:sideways; }   /* FQC-066: punctuation turns with the letters, so Dave’s reads as one word on the spine */
 .book .ttl { overflow:visible; }
 .book .yr { font:700 15px/1 Inter,sans-serif; color:#F2C75C; letter-spacing:.02em; }
 .book:hover { transform:translateY(-5px); }
