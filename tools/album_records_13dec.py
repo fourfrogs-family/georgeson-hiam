@@ -422,7 +422,7 @@ JS = r"""
   var arx = { mode: 'grid', kind: 'all', person: '', dec: '' };
   function arPlace(pl) { return !pl ? '' : window.FFPlace ? FFPlace.short(pl) : pl.replace(/\s*\/[^,]*/, ''); }   // place-names rule (13 Dec): one name
   function arShare() { return !!(window.FFShare && FFShare.on); }
-  function arSeen(x) { return x.bs.some(has); }
+  function arSeen(x) { return x.bs.some(has) && matchesPerson(arPeople(x).map(function (q) { return q[1]; })); }
   function arPeople(x) { return x.pp.filter(function (q) { return !arShare() || has(q[2]); }); }
   function arWho(x) { return arPeople(x).map(function (q) { return '<a href="wheel.html?person=' + encodeURIComponent(q[1]) + '">' + esc(q[0]) + '</a>'; }).join(', '); }
   function arView(x) { return { f: x.f, k: x.k, kd: [x.yl, arPlace(x.pl)].filter(Boolean).join(' · '), t: x.t, c: x.c, sx: x.sx, pp: arPeople(x).map(function (q) { return [q[0], q[1]]; }) }; }
@@ -457,11 +457,11 @@ JS = r"""
     var ppl = {}, decs = {}, all = {};
     byKind.forEach(function (x) { var d = arDec(x); if (d) decs[d] = 1; });
     if (arx.dec && !decs[arx.dec]) arx.dec = '';
-    base.forEach(function (x) { arPeople(x).forEach(function (q) { all[q[1]] = q[0]; }); });
+    base.forEach(function (x) { arPeople(x).forEach(function (q) { if (matchesPerson([q[1]], q[2])) all[q[1]] = q[0]; }); });
     byKind.forEach(function (x) { if (!arx.dec || arDec(x) === +arx.dec) arPeople(x).forEach(function (q) { ppl[q[1]] = (ppl[q[1]] || 0) + 1; }); });
     // Everyone we may show can be found (DISCOVERY_PEOPLE leaves out private and possibly living people; a share link names only its branches).
     var names = {};
-    PEOPLE.forEach(function (p) { if (has(p.br)) names[p.id] = p.n; });
+    PEOPLE.forEach(function (p) { if (has(p.br) && matchesPerson([p.id], p.br)) names[p.id] = p.n; });
     Object.keys(all).forEach(function (id) { names[id] = all[id]; });
     if (arx.person && !names[arx.person]) arx.person = '';
     var yrs = function (id) { var p = PEOPLE.find(function (z) { return z.id === id; }); return p && p.b && p.b.y ? ' (born ' + (p.b.q === 'c' ? 'about ' : '') + p.b.y + ')' : ''; };

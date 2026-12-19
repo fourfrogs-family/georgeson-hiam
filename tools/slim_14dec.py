@@ -130,11 +130,13 @@ WHEEL = [
      "      if (b.previousElementSibling !== nav.nextElementSibling) nav.nextElementSibling.after(b);\n"
      "      b.classList.remove('ff-more-row');\n"
      "      const fl = document.getElementById('ff-lines'), kr = document.getElementById('wh-lens-row');\n"
-     "      if (b.getBoundingClientRect().top <= (document.querySelector('#wh-bar .lens-pick') || nav).getBoundingClientRect().top + 4) return;\n"
+     "      const top0 = (document.querySelector('#wh-bar .lens-pick') || nav).getBoundingClientRect().top + 20;   // a wrapped row sits ~45 px lower; centred items differ by a few px\n"
+     "      if (b.getBoundingClientRect().top <= top0 && ![].some.call((b.closest('.tlb-row') || b.parentElement).querySelectorAll(':scope > *, :scope > * > *'), (c) => c !== b && c.offsetParent && !/absolute|fixed/.test(getComputedStyle(c).position) && c.getBoundingClientRect().top > top0)) return;   // Halley 19 Dec: nothing else in the row (Edit Wheel) may wrap because of it\n"
      "      if (fl && fl.offsetParent) { fl.appendChild(b); b.classList.add('ff-more-row'); }   // end of the Family lines row\n"
      "      else if (kr && kr.offsetParent) { kr.prepend(b); kr.scrollLeft = 0; b.classList.add('ff-more-row'); }   // no Family lines row (Family Home navigation): first in the key row\n"
      "    }\n"
      "    window.addEventListener('resize', () => ffMoreFit());\n"
+     "    window.ffMoreFit = ffMoreFit;   // ff-wheel-edit.js calls this after it adds Edit Wheel to the row\n"
      "    function lensKey() {\n"),
 ]
 
