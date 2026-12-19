@@ -511,6 +511,10 @@ html body:not(#ff-r4):not(.ff-r4) #tl-docs-badge { min-height: 44px; }
 html body:not(#ff-r4):not(.ff-r4) #tl-bar .tlb-switch { min-height: 44px; font-size: 15px !important; box-sizing: border-box; }
 html body:not(#ff-r4):not(.ff-r4) #tl-bar .tlb-switch span { font-size: 15px !important; }
 html body:not(#ff-r4):not(.ff-r4) #tl-bar .tlb-switch input:checked + div { background: var(--ff-purple) !important; }
+/* Halley 19 Dec: each switch lights up in its own colour when on, so you know which colour is which kind of event */
+html body:not(#ff-r4):not(.ff-r4) #tl-bar #tl-history-toggle:checked + div { background: #B47B2B !important; }
+html body:not(#ff-r4):not(.ff-r4) #tl-bar #tl-lore-toggle:checked + div { background: #3E7C73 !important; }
+html body:not(#ff-r4):not(.ff-r4) #tl-bar #tl-docs-toggle:checked + div { background: #6B4E9B !important; }
 html body:not(#ff-r4):not(.ff-r4) .tl-layout-btn { min-height: 40px; font-size: 15px !important; }
 html body:not(#ff-r4):not(.ff-r4) #tl-opts-btn { min-height: 44px; font-size: 15px !important; }
 /* Timeline entries: the words at reading size; a long run reads as a ledger (one slim block each) */
