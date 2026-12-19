@@ -1964,7 +1964,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 <script src="calendar-data.js?v=7da87a50"></script>
 <script src="discoveries-data.js?v=b1cb29d0"></script><script src="archive-name-counts.js?v=1e5031de"></script>
 <script src="charts-14dec.js?v=2adfa2ab"></script>
-<script src="papers-data.js?v=930c65ef"></script>
+<script src="papers-data.js?v=f80257e1"></script>
 <script src="papers-text.js?v=a2c5e8a1"></script>
 <script src="album-records-data.js?v=edc367ff"></script>
 <script>if (window.FFPlace) FFPlace.tidyData();</script>
@@ -4086,7 +4086,8 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
       d.art += '<p class="ct">' + esc(x.cite || '') + ' <a href="' + esc(x.sourceUrl) + '">View the original newspaper page</a></p>';
     }
     if (Number.isInteger(x.storyIndex) && (window.DISCOVERY_STORIES || [])[x.storyIndex]) {
-      d.art += '<p><a href="discoveries.html?view=stories&amp;branch=georgeson&amp;book=' + x.storyIndex + '">Read the related family story</a></p>';
+      d.story = 'discoveries.html?view=stories&amp;branch=georgeson&amp;book=' + x.storyIndex;
+      if (d.art) d.art += '<p><a href="' + d.story + '">Read the related family story</a></p>';   // a scan keeps its picture: the link goes under the caption instead
     }
     return d;
   }
@@ -4276,7 +4277,8 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     }).join('') + rest.map(function (n) { return '<span>' + esc(n) + '</span>'; }).join('') + '</span>' : '';
     var C = PD_TX.ctx || {}, c = C[pcKey(d)] || (!d.np && C[pcRecKey(d)]), back = c ? '<span class="pc-back"><span class="pc-h">Back then</span><span class="pc-t">' + esc(c.ctx) + '</span>' +
       ((c.src || []).length ? '<span class="pc-s">Source: ' + c.src.map(function (q) { return q[1] ? '<a href="' + esc(q[1]) + '" target="_blank" rel="noopener">' + esc(q[0]) + '</a>' : esc(q[0]); }).join('; ') + '</span>' : '') + '</span>' : '';
-    return (d.c ? pcText(d.c, ids) : '') + who + back;
+    var story = d.story && !d.art ? '<span class="pc-back pc-story"><a href="' + d.story + '">Read the related family story</a></span>' : '';   // a scan with a story: the link sits under the caption, the picture stays
+    return (d.c ? pcText(d.c, ids) : '') + who + back + story;
   }
   var pcShowBase = showInViewer;
   showInViewer = function () {
