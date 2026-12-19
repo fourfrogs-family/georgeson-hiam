@@ -99,6 +99,8 @@ def kind_of(f, rec, k):
     parts = stem.split('_')
     token = parts[2] if len(parts) >= 3 and re.match(r'p\d{3}', parts[0]) else stem
     if stem.startswith('standin'): return 'Picture of the place'
+    # 19 Dec 2026: a birthday is a photo, not a birth record (Kirsten's 90th birthday read "Birth record · June 1946")
+    token, rec = re.sub(r'birthday', 'bday', token), re.sub(r'(?i)birthday', 'bday', rec)
     for hay in (token, rec.lower()):   # the file name's record type first; the sheet's Record text only if it says nothing
         for words, label in KINDS:
             if any(w in hay for w in words): return label
