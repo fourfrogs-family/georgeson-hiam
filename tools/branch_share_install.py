@@ -225,13 +225,14 @@ SIDES_HOOK = r'''<script id="branch-share-sides">
    grandparent lines, so the children's four grandparents are four families of their own (Hiam, Wunder, Berg, Zbytovsky).
    Runs before explore.js reads the families. Nothing runs without such a share link. Same people and ids. */
 (function () {
-  if (!window.FFShare || !FFShare.on || FFShare.keys.length !== 2) return;
   // runs the moment explore-people-data.js sets FF_PEOPLE (this script sits before the EXPLORE-NAV blocks, which
   // explore_nav_14dec.py owns and rewrites), so the split is done before explore.js reads the families
+  // (on pages without the Family lines comment it sits before branch-share.js, so the share is read only then)
   if (!window.FF_PEOPLE) { let v; Object.defineProperty(window, 'FF_PEOPLE', { configurable: true, enumerable: true, get: () => v,
     set: (x) => { Object.defineProperty(window, 'FF_PEOPLE', { configurable: true, enumerable: true, writable: true, value: x }); try { split(); } catch (e) {} } }); return; }
   split();
   function split() {
+  if (!window.FFShare || !FFShare.on || FFShare.keys.length !== 2) return;
   if (!window.FF_LINES_DATA || !Array.isArray(FF_LINES_DATA.branches)) return;
   const COLOURS = __COLOURS__;   // the archive's branch colours, in its order
   const P = window.FF_PEOPLE || [], A = {}; P.forEach((p) => { if (p && p.id && p.a) A[p.id] = +p.a; });
@@ -274,6 +275,73 @@ SIDES_HOOK = r'''<script id="branch-share-sides">
   const known = []; FFShare.known.forEach((k) => { known.push(k); const x = out.find((o, n) => n % 2 && out[n - 1].key === k); if (x) known.push(x.key); });
   FFShare.known = known;   // the Branch key lists each side's two lines together, in the archive's order
   window.FF_SIDE = { home: home, lines: lines };
+  // Every page (Halley, 19 Dec 2026: "make sure it is carried onto the other pages, too"): a page's records still carry the
+  // side's key (a Wunder birth says hiam), so the keep() that pages ask goes by the people in the record: a record counts for
+  // each of the four families its people belong to.
+  const fam = {}, inLines = {};   // a relative off the Wheel (a sibling, a child) goes by the one family whose lines name them
+  out.forEach((o) => o.lines.forEach((l) => (l.pids || []).forEach((id) => { (inLines[id] = inLines[id] || {})[o.key] = 1; })));
+  Object.keys(inLines).forEach((id) => { const k = Object.keys(inLines[id]); if (k.length === 1) fam[id] = k[0]; });
+  P.forEach((p) => { if (p && p.id && p.b && (moved[p.id] || !fam[p.id])) fam[p.id] = p.b; });
+  const sides = FFShare.keys.slice();
+  const fkeys = out.map((o) => o.key);
+  const fams = (list, b) => { const f = []; (list || []).forEach((id) => { const k = fam[id]; if (k && fkeys.indexOf(k) >= 0 && f.indexOf(k) < 0) f.push(k); }); return f.length ? f : [b]; };
+  const wrap = (keep) => function (list, b) {
+    if (!b || sides.indexOf(b) < 0) return keep.apply(this, arguments);
+    const f = fams(list, b); return f.some((k) => keep.call(this, list, k));
+  };
+  // A page that asks keep() only while lines are picked (the journey maps) is told the picked families' lines, so
+  // picking Hiam, Wunder, Berg or Zbytovsky narrows it to that family's people too.
+  const famLines = () => {
+    const st = window.FFExplore && FFExplore.state ? FFExplore.state() : null; if (!st || st.p || st.l) return [];
+    const ks = st.cmp ? st.cmp : (st.b ? [st.b] : []);
+    if (!ks.length || !ks.every((k) => fkeys.indexOf(k) >= 0)) return [];
+    const r = []; ks.forEach((k) => (out.find((o) => o.key === k).lines || []).forEach((l) => r.push(k + '|' + l.key))); return r;
+  };
+  ['FFLines', 'FFExplore'].forEach((name) => {
+    let v = window[name];
+    const fix = (x) => {
+      if (x && typeof x.keep === 'function' && !x.keep.ffSides) { x.keep = wrap(x.keep); x.keep.ffSides = 1; }
+      if (x && name === 'FFLines' && typeof x.active === 'function' && !x.active.ffSides) { const a = x.active; x.active = function () { const r = a.apply(this, arguments); return r && r.length ? r : famLines(); }; x.active.ffSides = 1; }
+      return x;
+    };
+    if (v) { fix(v); return; }
+    Object.defineProperty(window, name, { configurable: true, enumerable: true, get: () => v, set: (x) => { v = fix(x); } });
+  });
+  window.FF_SIDE.fams = fams;
+  // The journey maps (Map of moves layers: JM_DATA) colour and filter by family: each journey takes the family of its
+  // people, or, with no people listed, the one family its surnames belong to; the map key gets all four families.
+  const sur = {}, note = (w, k) => { w = String(w || '').toLowerCase().normalize('NFD').replace(/[^a-z]/g, ''); if (w.length > 2) (sur[w] = sur[w] || {})[k] = 1; };
+  P.forEach((p) => { if (p && p.n && fkeys.indexOf(fam[p.id]) >= 0) note(last(p.n), fam[p.id]); });
+  out.forEach((o) => o.lines.forEach((l) => String(l.label || '').split(/[^A-Za-zÀ-ž]+/).forEach((w) => note(w, o.key))));
+  const byName = (t) => { const f = []; String(t || '').split(/[^A-Za-zÀ-ž]+/).forEach((w) => { const m = sur[w.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '')]; const k = m && Object.keys(m); if (k && k.length === 1 && f.indexOf(k[0]) < 0) f.push(k[0]); }); return f; };
+  const maps = (d) => {
+    if (!d || !Array.isArray(d.journeys) || !d.groups || Array.isArray(d.groups) || d.ffSides) return d;
+    const set = (j, k) => { if (k === j.group) return; const o = j.group; j.group = k; if (typeof j.groups === 'string') j.groups = k; else if (Array.isArray(j.groups)) j.groups = j.groups.map((x) => (x === o ? k : x)); };
+    const open = [], tally = {};
+    d.journeys.forEach((j) => {
+      if (!j || sides.indexOf(j.group) < 0) return;
+      let f = (j.pids || []).length ? fams(j.pids, j.group).filter((k) => fkeys.indexOf(k) >= 0) : [];
+      if (!(j.pids || []).length) f = byName(j.title + ' ' + (Array.isArray(j.people) ? j.people.map((x) => (x && (x.n || x.name)) || x).join(' ') : (j.people || '')));
+      if (f.length === 1) { (tally[j.group] = tally[j.group] || {})[f[0]] = (tally[j.group][f[0]] || 0) + 1; set(j, f[0]); }
+      else if (!f.length && !(j.pids || []).length) open.push([j, j.group]);
+    });
+    // a journey that names nobody in the tree (early settlers on a Volga map) goes with the family that most of this map's
+    // journeys from the same side went to
+    open.forEach(([j, g]) => { const t = tally[g] || {}, k = Object.keys(t).sort((a, b) => t[b] - t[a])[0]; if (k) set(j, k); });
+    const g = {}; out.forEach((o) => { if (d.groups[o.key] || d.journeys.some((j) => j && j.group === o.key)) g[o.key] = [o.name, o.color]; });
+    Object.keys(d.groups).forEach((k) => { if (!g[k] && fkeys.indexOf(k) < 0) g[k] = d.groups[k]; });
+    d.groups = g; d.ffSides = 1; return d;
+  };
+  (function () {
+    const dsc = Object.getOwnPropertyDescriptor(window, 'JM_DATA');
+    if (dsc && 'value' in dsc) { maps(dsc.value); return; }
+    if (dsc && !dsc.configurable) return;
+    let v;
+    Object.defineProperty(window, 'JM_DATA', { configurable: true, enumerable: true,
+      get: () => (dsc && dsc.get ? dsc.get() : v),
+      set: (x) => { if (dsc && dsc.set) { dsc.set(x); maps(dsc.get()); } else v = maps(x); } });
+    if (dsc && dsc.get && dsc.get()) maps(dsc.get());
+  })();
   // Halley, 19 Dec 2026 (postcard scan showed only Hiam and Berg coloured): a side view opens on all four families. A family
   // choice saved on the full archive (localStorage) must not narrow it, so this tab gets its own starting choice, Everyone,
   // unless the visitor already picked something in this side view. A choice of exactly the two sides also means Everyone here.
@@ -335,6 +403,44 @@ def wheel_generation(s, p):
              "            FF_HUB_NAME.split(' ').forEach((w, i, a) => hubT.append('tspan').attr('x', 0).attr('dy', i ? '1.15em' : (-(a.length - 1) * 0.575) + 'em').text(w));\n"
              "          }\n", p, 'wheel hub two lines')
     return s
+
+
+def sides_page(s, cols_from):
+    """Any other page of a side view (Halley 19 Dec 2026: "make sure it is carried onto the other pages, too"): the same
+    split, so the family picker, the colour key and every page's filters show the four families. Placed like the Wheel's."""
+    s = re.sub(r'<script id="branch-share-sides">.*?</script>\n', '', s, count=1, flags=re.S)
+    m = re.search(r'<script src="[^"]*branch-share\.js"[^>]*></script>', s)   # before it: outside every block explore_nav owns
+    if not m:
+        return s
+    return s[:m.start()] + sides_hook(cols_from) + s[m.start():]
+
+
+SIDES_SKIP = re.compile(r'^(wheel|share|share-branches)\.html$|^wheel-[0-9a-f]{12}\.html$')
+
+
+def refresh_sides():
+    """--sides: refresh the Wheel hook and put the sides script on every page that has the family picker. Leaves the other
+    hooks alone (a full run stops on index.html's wn-log, a pre-existing drift)."""
+    w = ROOT / 'wheel.html'
+    ws = w.read_text(encoding='utf-8')
+    ws2 = re.sub(r'<script id="branch-share-wheel">.*?</script>\n', lambda m: wheel_hook(), ws, count=1, flags=re.S)
+    ws2 = wheel_generation(ws2, 'wheel.html')
+    changed = [(w, ws2)] if ws2 != ws else []
+    for page in sorted(ROOT.glob('*.html')):
+        if SIDES_SKIP.search(page.name):
+            continue
+        s = page.read_text(encoding='utf-8')
+        if '<!-- EXPLORE-NAV-14DEC -->' not in s or 'branch-share.js' not in s:
+            continue
+        t = sides_page(s, ws2)
+        if t != s:
+            changed.append((page, t))
+    if not CHECK:
+        for page, t in changed:
+            page.write_text(t, encoding='utf-8')
+    print(('would change' if CHECK else 'changed'), len(changed), 'pages:', ', '.join(p.name for p, _ in changed) or '-')
+    if CHECK and changed:
+        sys.exit(1)
 
 
 def wheel_hook():
@@ -451,4 +557,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    refresh_sides() if '--sides' in sys.argv else main()
