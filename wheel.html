@@ -3352,8 +3352,8 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       if (p.pid === t.pid) return 0;
       const [b, d] = lensSpan(p), [tb, td] = lensSpan(t);
       if (b === null || tb === null) return 5;
-      if ((d !== null ? d : b + 100) < tb) return 3;
-      if (b > (td !== null ? td : tb + 100)) return 4;
+      if ((d !== null ? d : b + 120) < tb) return 3;
+      if (b > (td !== null ? td : tb + 120)) return 4;
       // sure when one was born during the other's known lifetime; only "perhaps" when it hangs on a death year we do not have
       if ((d !== null && tb >= b && tb <= d) || (td !== null && b >= tb && b <= td) || (d !== null && td !== null)) return 1;
       return 2;
@@ -3376,8 +3376,9 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         bands: [['1500s', '#3A2E5E'], ['1600s', '#5E4E90'], ['1700s', '#8D7DB9'], ['1800s', '#BFB4DA'], ['1900s', '#E4DFF0'], ['Not known', LENS_BLANK]],
         band: (p) => { const y = lensYear(p); return y === null ? 5 : Math.max(0, Math.min(4, Math.floor(y / 100) - 15)); } },
       { key: 'alive', group: 'when', litBands: [0], label: 'Alive in a year', note: 'Slide the year, or press play, to see who was living then.', year: true,
-        bands: [['Alive', '#2E5E4E'], ['Not born yet', '#BCD2E8'], ['Had died', '#8F877B'], ['No dates', LENS_BLANK]],
-        band: (p) => { const [b, d] = lensSpan(p); if (b === null) return 3; const y = state.lensYear; return y < b ? 1 : (d !== null ? y > d : y > b + 100) ? 2 : 0; } },
+        bands: [['Alive', '#2E5E4E'], ['Not born yet', '#BCD2E8'], ['Had died', '#8F877B'], ['Death year not on record', '#D8D2C6'], ['No dates', LENS_BLANK]],
+        // INTEGRITY-19DEC: no death year = not shown as alive; past 120 years (longer than anyone has lived) = had died
+        band: (p) => { const [b, d] = lensSpan(p); if (b === null) return 4; const y = state.lensYear; if (y < b) return 1; if (d !== null) return y > d ? 2 : 0; return y > b + 120 ? 2 : 3; } },
       { key: 'met', group: 'when', litBands: [0, 1, 2], label: 'Could have met', note: 'Tap anyone on the wheel to see who was alive at the same time as them.',
         dyn: () => { const t = state.lensMeet ? ANCESTORS[state.lensMeet] : null; return t ? t.name : ''; },
         bands: [['The person you tapped', '#2a1a2c'], ['Alive at the same time', '#2E7D6B'], ['Perhaps: no death year on record', '#A9D3C5'], ['Died before they were born', '#B9B2A6'], ['Born after they died', '#C9D3E6'], ['No dates', LENS_BLANK], ['Tap anyone on the wheel', '#DDE7E2']],
@@ -3419,9 +3420,9 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       { key: 'dates', group: 'know', hidden: true, label: 'Exact date, year only, or estimate', note: 'How exactly each ancestor\'s birth is known.',
         bands: [['Exact day', '#2A6652'], ['Month and year', '#5F9A84'], ['Year only', '#9DC4B2'], ['Estimate', '#E0C272'], ['No birth date', LENS_BLANK]],
         band: (p) => { const b = String(p.birthDate || '').trim(); return !b ? 4 : /^(c\.|ca\.?|about|abt\.?|circa|before|after|bef\.?|aft\.?|~)/i.test(b) ? 3 : /^\d{1,2} \S+ \d{4}$/.test(b) ? 0 : /^[A-Za-z]+ \d{4}$/.test(b) ? 1 : /^\d{4}$/.test(b) ? 2 : 3; } },
-      { key: 'proof', group: 'know', quiet: -1, label: 'Proof', note: 'How sure the link to today\'s family is.',
-        bands: [['Proven by records', '#3F6B57'], ['Probable', '#DDBB5C'], ['Working theory', '#D58A5A'], ['Educated guess', '#B5544A']],
-        band: (p) => ({ 'Probable': 1, 'Working Theory': 2, 'Educated Guess': 3 })[p.uncertainty] || 0 },
+      { key: 'proof', hidden: true, group: 'know', quiet: -1, label: 'Proof', note: 'How sure the link to today\'s family is.',
+        bands: [['Proven by records', '#3F6B57'], ['Probable', '#DDBB5C'], ['Working theory', '#D58A5A'], ['Educated guess', '#B5544A'], ['Not rated yet', LENS_BLANK]],
+        band: (p) => ({ 'Proven': 0, 'Proven by records': 0, 'Probable': 1, 'Working Theory': 2, 'Educated Guess': 3 })[p.uncertainty] ?? 4 },
       { key: 'twice', sparse: true, group: 'know', hidden: true, label: 'Twice in the tree', note: 'The family descends from these ancestors by two different lines, so they fill two places on the wheel.',
         bands: [['In the tree twice', '#7A3E5C'], ['In the tree once', '#E9E4DA']],
         band: (p) => LENS_TWICE.has(p.pid) ? 0 : 1 },
@@ -3506,7 +3507,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         if (!(state.lensYear >= lo && state.lensYear <= hi)) {
           // open on the first year when at least 60% of the most ever alive at once are alive: never on an empty wheel
           const deep = typeof shownGen === 'function' ? shownGen() : 99;   // judged on the generations the wheel is showing
-          const alive = (y) => LENS_PEOPLE().filter((p) => { const ring = lensRing(p); if (ring === null || ring > deep) return false; const [b, d] = lensSpan(p); return b !== null && y >= b && (d !== null ? y <= d : y <= b + 100); }).length;
+          const alive = (y) => LENS_PEOPLE().filter((p) => { const ring = lensRing(p); if (ring === null || ring > deep) return false; const [b, d] = lensSpan(p); return b !== null && d !== null && y >= b && y <= d; }).length;
           let peak = 0; for (let y = lo; y <= hi; y += 5) peak = Math.max(peak, alive(y));
           let pick = lo; for (let y = Math.ceil(lo / 10) * 10; y <= hi; y += 10) { if (alive(y) >= peak * 0.6) { pick = y; break; } }
           state.lensYear = pick;
