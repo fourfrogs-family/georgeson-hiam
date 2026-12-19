@@ -20,7 +20,7 @@
    "costShort": "$20",
    "cost": "$20 for each search, which includes one copy if they find the record. Extra copies of the same record are $3.",
    "time": "About 10 working days after it arrives, plus post.",
-   "holds": "Wisconsin births, marriages and deaths, from the earliest ones filed to today.",
+   "holds": "Wisconsin births, marriages and deaths from October 1907, and older ones where the county sent them in.",
    "post": {
     "form": {
      "Born": [
@@ -132,9 +132,9 @@
    "kind": "post",
    "costShort": "$15",
    "cost": "$15 for the first copy. Extra copies of a death record ordered at the same time are $10.",
-   "holds": "North Dakota births and deaths. Births before about 1920 are not all there.",
+   "holds": "North Dakota births and deaths.",
    "who_can": {
-    "Born": "Only close relatives can order a birth record, for example a child or grandchild of the person. If that isn't you, ask a relative who is.",
+    "Born": "Only a parent, child, grandparent or grandchild of the person can order a birth record. If that isn't you, ask a relative who is.",
     "Died": "Anyone can order the \"informational\" copy of a death record. It gives the names and dates, but not the cause of death."
    },
    "post": {
@@ -183,7 +183,7 @@
      "types": [
       "Died"
      ],
-     "from": 1967,
+     "from": 1966,
      "to": 2100
     },
     {
@@ -198,7 +198,7 @@
    "kind": "post",
    "costShort": "$6 or $10",
    "cost": "$6 for a death or marriage record, $10 for a birth record. It pays for the search, so it isn't refunded if they don't find it.",
-   "holds": "Kentucky births and deaths from 1911, and marriages from 1958.",
+   "holds": "Kentucky births from 1911, deaths from 1966, and marriages from 1958.",
    "post": {
     "form": {
      "Born": [
@@ -240,9 +240,28 @@
     {
      "place": "Kentucky",
      "types": [
-      "Born"
+      "Born",
+      "Died"
      ],
      "from": 1852,
+     "to": 1862
+    },
+    {
+     "place": "Kentucky",
+     "types": [
+      "Born",
+      "Died"
+     ],
+     "from": 1874,
+     "to": 1878
+    },
+    {
+     "place": "Kentucky",
+     "types": [
+      "Born",
+      "Died"
+     ],
+     "from": 1891,
      "to": 1910
     },
     {
@@ -250,8 +269,8 @@
      "types": [
       "Died"
      ],
-     "from": 1852,
-     "to": 1966
+     "from": 1911,
+     "to": 1965
     },
     {
      "place": "Kentucky",
@@ -266,7 +285,7 @@
    "costShort": "$25",
    "cost": "$25 from outside Kentucky ($20 inside Kentucky). It pays for the search and is not refunded.",
    "time": "Allow 4 to 6 weeks, sometimes 8.",
-   "holds": "Kentucky births and deaths from 1852 to 1910, deaths to 1966, and old county marriage records. Kentucky didn't record every birth and death in those early years.",
+   "holds": "Kentucky births and deaths from the years the state kept them (1852 to 1862, 1874 to 1878 and 1891 to 1910), deaths from 1911 to 1965, and county marriage records from before 1958 on microfilm.",
    "post": {
     "form": {
      "Died": [
@@ -301,7 +320,7 @@
     "types": [
      "Died"
     ],
-    "from": 1909,
+    "from": 1908,
     "to": 1953
    },
    "kind": "form",
@@ -414,7 +433,7 @@
    "kind": "email",
    "costShort": "Cost not listed",
    "cost": "Not listed. Ask them when you write.",
-   "holds": "Ohio death certificates from 1954 to 1970. They can be seen only on the computers in their Reading Room in Columbus, so you write to ask how to get a copy.",
+   "holds": "Ohio death certificates from 1954 to 1970, shown only on screen in their Reading Room in Columbus. Copies come from the health department of the county where the person died, so ask that office first. This email asks the History Connection how else to get one.",
    "email": {
     "to": "reference@ohiohistory.org",
     "subject": "Looking up a {year} Ohio death certificate: {name}",

@@ -164,7 +164,7 @@ def short_name(p):
     return re.sub(r'\s*\(.*?\)', '', p['name']).replace('  ', ' ').strip()
 
 
-def make_ask(rec, off, A, BR, checked):
+def make_ask(rec, off, A, BR, checked, notes=None):
     """One row: an office's steps with this record's facts filled in."""
     p, t = rec['p'], rec['type']
     word, kindword = TYPES[t][0], TYPES[t][1]
@@ -206,6 +206,10 @@ def make_ask(rec, off, A, BR, checked):
     who_can = (off.get('who_can') or {}).get(t, '')
     if who_can:
         a['why'] += ' ' + who_can
+    # A keeper's note for one record, e.g. a second marriage filed under an earlier married name.
+    note = (notes or {}).get('%s:%s:%d' % (p['pid'], t, rec['year']))
+    if note:
+        a['why'] += ' ' + note
     a['fields'] = [{'label': k, 'value': v} for k, v in facts]
     a['facts_text'] = '\n'.join('%s: %s' % kv for kv in facts)
     if a['kind'] == 'post':
@@ -257,7 +261,7 @@ def build_asks(repo):
     for rec in missing(A, S, PL, have):
         off = office_for(rec, offices['offices'])
         if off:
-            rows.append(make_ask(rec, off, A, BR, checked))
+            rows.append(make_ask(rec, off, A, BR, checked, extras.get('searchAs')))
         else:
             nooffice.append(rec)
     for x in extras.get('records') or []:
