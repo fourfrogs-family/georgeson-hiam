@@ -474,6 +474,7 @@
   #v-close:hover { background:var(--hair); }
   #v-close .bk { display:none; }
   #viewer .zoom-box { position:relative; flex:1 1 auto; min-height:260px; display:flex; align-items:center; justify-content:center; overflow:auto; padding:18px; background:#181C1A; }
+  @media (min-width:641px){ #viewer:not(.np) .zoom-box { height:calc(65vh + 36px); flex:0 1 auto; } }   /* FQC-050: the picture area keeps one size, so Previous and Next don't move as pictures change */
   #v-img { max-width:100%; max-height:65vh; object-fit:contain; border-radius:4px; cursor:zoom-in; box-shadow:0 6px 18px rgba(0,0,0,.4); }
   #v-img.is-zoomed { cursor:zoom-out; max-width:none; max-height:none; width:240%; }
   #viewer .varrow { position:absolute; top:50%; transform:translateY(-50%); width:46px; height:46px; border-radius:999px; border:1px solid rgba(255,255,255,.5); background:rgba(24,28,26,.72); color:#fff; font-size:28px; line-height:1; cursor:pointer; }
@@ -506,6 +507,7 @@
     #v-count { order:9; margin-left:10px; }
     #v-title { font-size:15px; }
     #viewer .zoom-box { min-height:0; flex:1 1 0; padding:6px; }
+    #viewer:not(.np) .varrow { position:fixed; top:50dvh; }   /* FQC-050: arrows stay put on phones when a caption or title is longer */
     #v-img:not(.is-zoomed) { max-height:100%; }
     #viewer .vbar { padding:10px 14px; }
   }
@@ -1061,7 +1063,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
 <style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
 <link rel="stylesheet" href="brand.css?v=3808e8c2" />
 <script src="pictures-web.js?v=dcedfc39"></script><script src="pictures.js?v=025cdd3f"></script>
-<script src="brand.js?v=18650d77" defer></script>
+<script src="brand.js?v=54e774a6" defer></script>
 <script src="/assets/engine/v1.9.0/ff-footer.js" data-variant="archive" defer></script>
 <style id="hdr-one-row">
   /* one header row from 1152 px (Halley, 4 Dec 2026): "All" for "All branches", slimmer pills */

@@ -388,3 +388,23 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
 })();
 /* /ADD-15DEC */
+
+/* VIEWER-FRESH-19DEC (FQC-050, same in all three archives): when a viewer turns to the next picture, the old
+   picture is hidden until the new one has loaded, so a title and caption never sit over someone else's photo. */
+(function () {
+  var IDS = ["v-img", "lb-img", "lightbox-img"];
+  var css = document.createElement("style");
+  css.textContent = "img.ff-img-wait{visibility:hidden}";
+  document.head.appendChild(css);
+  function watch(im) {
+    if (!im || im.dataset.ffFresh) return; im.dataset.ffFresh = "1";
+    function done() { im.classList.remove("ff-img-wait"); }
+    im.addEventListener("load", done); im.addEventListener("error", done);
+    new MutationObserver(function () {
+      if (im.getAttribute("src") && !im.complete) im.classList.add("ff-img-wait"); else done();
+    }).observe(im, { attributes: true, attributeFilter: ["src"] });
+  }
+  function go() { IDS.forEach(function (id) { watch(document.getElementById(id)); }); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
+})();
+/* /VIEWER-FRESH-19DEC */
