@@ -408,3 +408,24 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
 })();
 /* /VIEWER-FRESH-19DEC */
+
+/* FAMILY-ONLY-PHOTO-19DEC (same in all three archives): a few photos are kept for signed-in family only (family-media.html).
+   On the open site their picture can't load, so show a quiet note where the picture would be, never a broken image. */
+(function () {
+  var css = document.createElement("style");
+  css.textContent = ".ff-img-family{position:relative;background:#efe8da!important}.ff-img-family>img.ff-img-gone{visibility:hidden!important}" +
+    ".ff-img-family::after{content:attr(data-ff-note);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;font:600 12px/1.35 Inter,system-ui,sans-serif;color:#4a4250;pointer-events:none}";
+  document.head.appendChild(css);
+  document.addEventListener("error", function (e) {
+    var im = e.target;
+    if (!im || im.tagName !== "IMG" || !/(^|\/)(thumbs|frames|web|images)\/img-[a-z0-9]{10}\.jpg(\?|$)/.test(im.getAttribute("src") || "")) return;
+    var box = im.parentElement; if (!box) return;
+    im.classList.add("ff-img-gone"); im.classList.remove("ff-img-wait");
+    box.classList.add("ff-img-family"); box.setAttribute("data-ff-note", "Family photo: sign in to see it");
+  }, true);
+  document.addEventListener("load", function (e) {   // the next picture in a viewer loaded: take the note away
+    var im = e.target; if (!im || im.tagName !== "IMG" || !im.classList.contains("ff-img-gone")) return;
+    im.classList.remove("ff-img-gone"); if (im.parentElement) im.parentElement.classList.remove("ff-img-family");
+  }, true);
+})();
+/* /FAMILY-ONLY-PHOTO-19DEC */
