@@ -413,9 +413,11 @@ JS = r'''
   document.getElementById('pd-prev').addEventListener('click', function () { turnPaper(-1); });
   document.getElementById('pd-next').addEventListener('click', function () { turnPaper(1); });
   document.querySelectorAll('#pd .pd-tb[data-sec]').forEach(function (b) { b.addEventListener('click', function () {
-    var s = b.getAttribute('data-sec'), w = -1; if (pd.all !== (s === 'all')) { pd.all = s === 'all'; pdBuild(); }
+    var s = b.getAttribute('data-sec'), w = -1; pd.want = s; pd.fell = false; if (pd.all !== (s === 'all')) { pd.all = s === 'all'; pdBuild(); }
     pd.pages.forEach(function (p, i) { if (w < 0 && p.sec === s) w = i; }); if (w >= 0) { pd.pg = w; pdRender(); pdTop(); } }); });
-  document.getElementById('pd-yrs').addEventListener('change', function (e) { pd.dec = e.target.value; pd.pg = 0; pdRender(); });
+  document.getElementById('pd-yrs').addEventListener('change', function (e) {   // FQC-062: changing Years keeps the section you were reading
+    var cur = pd.pages && pd.pages[pd.pg]; if (cur && !(pd.fell && pd.pg === 0)) pd.want = cur.sec;   // still on the stand-in page: keep wanting the old section
+    pd.dec = e.target.value; pdBuild(); var w = -1; pd.pages.forEach(function (p, i) { if (w < 0 && p.sec === pd.want) w = i; }); pd.pg = w >= 0 ? w : 0; pd.fell = w < 0; pdRender(); });
   (function () { var per = pdPer(); window.addEventListener('resize', function () { var n = pdPer(); if (n !== per) { per = n; if (state.view === 'papers' && document.getElementById('viewer').hidden) pdRender(); } }); })();
   pdYears();
   /* People and "Back then" under the caption of a newspaper article or a family record (Halley 15 Dec 2026, 9:44 pm PT):
