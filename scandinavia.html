@@ -982,6 +982,9 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   </div>
 </main>
 <script src="discoveries-data.js?v=b1cb29d0"></script>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=ec929f11" data-jsty="1" />
+<script src="vendor/leaflet/leaflet.js?v=5a640ff8" data-jsty="1"></script>
+<script src="/assets/engine/journey-styles-1.0.0.js" data-jsty="1"></script>
 <script>if (window.FFPlace) FFPlace.tidyData();</script>
 <script>
 window.ACROSS_CFG = { box: [-102, 26, 50, 70],
@@ -993,7 +996,7 @@ window.HISTORIC = {"box":[-115.3,14.35,40.38,64.542],"moves":[{"id":"M20","group
 /* Historic migration map: one journey per move, from the page's own data (tools/historic_routes.py). */
 (function () {
   var D = window.HISTORIC, L = window.DISCOVERY_LAND, CFG = window.ACROSS_CFG;
-  function ll(lat, lng) { return [(lng - L.lng0) * L.k, L.lat1 - lat]; }
+  function ll(lat, lng) { return L.merc ? [(lng - L.lng0) * L.k, (L.merc(L.lat1) - L.merc(lat)) * L.k] : [(lng - L.lng0) * L.k, L.lat1 - lat]; }   // L.merc: journey-styles (map styles, 19 Dec 2026)
   // A move is a straight line (the move, not the road), cut into short stretches so the engine can tell land from sea
   // along it (v1.5.0). How they travelled is not recorded, so it is the plain moving dot on land and at sea; walkers only
   // where walking is documented (Research Desk, 13 Dec 2026: the Volga colonists went mostly by water).
