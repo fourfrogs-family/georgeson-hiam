@@ -6,10 +6,11 @@
 
    Two blocks added on 18 Dec (#map-context "Generations in One Place" and #gh-story-context, the "Two Branches, One
    Town" … list) were placed as full-width rows between the toolbar and the map, pushing the map about 200 px down.
-   They now sit in the toolbar row as two buttons, and what they hold opens as a panel that drops down over the map,
+   They now sit in the toolbar row behind one "Family patterns" button, and what they hold opens as a panel that drops down over the map,
    the same way the Map style menu does. Nothing they say or link to changes; the map starts right under the toolbar
    again ("fixed" rule: the map never moves when these open). Escape or the button closes a panel.
-   Also (Halley 19 Dec, "you can't see satellite"): the Map style menu always fits inside the map, scrolling if it must. */
+   Also (Halley 19 Dec, "you can't see satellite"): the Map style menu always fits inside the map, scrolling if it must.
+   Also (Halley 19 Dec, "this is where terrain and fit were before"): Fit and Map style sit in the toolbar row again. */
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const CHECK = process.argv.includes('--check');
@@ -41,39 +42,44 @@ const SCRIPT = `<script id="${TAG}-js">
 (function () {
   const all = [];
   function closeAll(except) { all.forEach((o) => { if (o !== except && !o.pop.hidden) { o.pop.hidden = true; o.btn.setAttribute('aria-expanded', 'false'); } }); }
-  function fold(id, label) {
-    const tools = document.getElementById('mf-tools'), el = document.getElementById(id);
-    if (!tools || !el) return false;
-    if (el.closest('.mxf')) return true;
-    const wrap = document.createElement('div'); wrap.className = 'mxf'; wrap.dataset.for = id;
-    const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'mxf-btn'; btn.setAttribute('aria-expanded', 'false');
-    const pop = document.createElement('div'); pop.className = 'mxf-pop'; pop.hidden = true; pop.id = 'mxf-' + id;
-    btn.setAttribute('aria-controls', pop.id);
-    const o = { wrap, btn, pop, el }; all.push(o);
-    const name = () => { const t = typeof label === 'function' ? label(el) : label; if (btn.textContent !== t + ' \\u25be') btn.textContent = t + ' \\u25be'; };
-    const clamp = () => {   // keep the panel on screen (archives zoom the page for Bigger text, so work in its own px)
-      if (pop.hidden || matchMedia('(max-width: 600px)').matches) return;
-      pop.style.left = '0px';
-      const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1, vw = document.documentElement.clientWidth, r = pop.getBoundingClientRect();
-      if (r.right > vw - 8) pop.style.left = Math.round(-(r.right - (vw - 8)) / z) + 'px'; };
-    btn.addEventListener('click', () => { const open = pop.hidden; closeAll(o); pop.hidden = !open; btn.setAttribute('aria-expanded', String(open)); clamp(); });
-    window.addEventListener('resize', clamp);
-    wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pop.hidden) { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); btn.focus(); } });
-    wrap.append(btn, pop); pop.append(el);
-    const legend = document.getElementById('legend-toggle-btn');
-    if (legend && legend.parentElement === tools) tools.insertBefore(wrap, legend); else tools.append(wrap);
-    // the block keeps its own rules for when it has something to show; the button follows them
-    const sync = () => { const empty = el.hidden || !el.childElementCount; wrap.hidden = empty; if (empty) { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); } name(); };
-    new MutationObserver(sync).observe(el, { attributes: true, attributeFilter: ['hidden'], childList: true, subtree: true });
-    sync();
-    return true;
+  // one button for both blocks, so the toolbar keeps to one line where it did before
+  function fold(ids, label) {
+    const tools = document.getElementById('mf-tools'), els = ids.map((id) => document.getElementById(id)).filter(Boolean);
+    if (!tools || !els.length) return false;
+    let o = all[0];
+    if (!o) {
+      const wrap = document.createElement('div'); wrap.className = 'mxf'; wrap.dataset.for = 'family-patterns';
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'mxf-btn'; btn.setAttribute('aria-expanded', 'false'); btn.textContent = label + ' \\u25be';
+      const pop = document.createElement('div'); pop.className = 'mxf-pop'; pop.hidden = true; pop.id = 'mxf-family-patterns';
+      btn.setAttribute('aria-controls', pop.id);
+      o = { wrap, btn, pop, els: [] }; all.push(o);
+      const clamp = () => {   // keep the panel on screen (archives zoom the page for Bigger text, so work in its own px)
+        if (pop.hidden || matchMedia('(max-width: 600px)').matches) return;
+        pop.style.left = '0px';
+        const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1, vw = document.documentElement.clientWidth, r = pop.getBoundingClientRect();
+        if (r.right > vw - 8) pop.style.left = Math.round(-(r.right - (vw - 8)) / z) + 'px'; };
+      btn.addEventListener('click', () => { const open = pop.hidden; closeAll(o); pop.hidden = !open; btn.setAttribute('aria-expanded', String(open)); clamp(); });
+      window.addEventListener('resize', clamp);
+      wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pop.hidden) { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); btn.focus(); } });
+      wrap.append(btn, pop);
+      const legend = document.getElementById('legend-toggle-btn');
+      if (legend && legend.parentElement === tools) tools.insertBefore(wrap, legend); else tools.append(wrap);
+      o.sync = () => { const empty = o.els.every((el) => el.hidden || !el.childElementCount); wrap.hidden = empty; if (empty) { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); } };
+    }
+    els.forEach((el) => {
+      if (o.els.indexOf(el) >= 0) return;
+      // each block keeps its own rules for when it has something to show; the button follows them
+      o.els.push(el); o.els.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+      o.els.forEach((x) => o.pop.append(x));
+      new MutationObserver(o.sync).observe(el, { attributes: true, attributeFilter: ['hidden'], childList: true, subtree: true });
+    });
+    o.sync();
+    return els.length === ids.length;
   }
   document.addEventListener('click', (e) => { if (!e.target.closest || !e.target.closest('.mxf')) closeAll(null); });
   let tries = 0;
   function go() {
-    const a = fold('gh-story-context', 'Family patterns');
-    const b = fold('map-context', (el) => { const t = el.querySelector('button'); return (t && t.textContent.replace(/\\s*\\u25be$/, '').trim()) || 'Family places'; });
-    if ((!a || !b) && ++tries < 40) setTimeout(go, 150);
+    if (!fold(['gh-story-context', 'map-context'], 'Family patterns') && ++tries < 40) setTimeout(go, 150);
   }
   if (document.readyState === 'complete') setTimeout(go, 0); else window.addEventListener('load', () => setTimeout(go, 0));
   // Map style menu (Halley 19 Dec: "you can't see satellite"): on a short map the menu ran past the map's bottom edge and
@@ -86,7 +92,12 @@ const SCRIPT = `<script id="${TAG}-js">
       if (menu.hidden) { menu.style.removeProperty('max-height'); return; }
       menu.style.removeProperty('max-height');
       const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1, m = mapEl.getBoundingClientRect(), r = menu.getBoundingClientRect();
-      const bottom = Math.min(m.bottom, window.innerHeight) - 8;
+      let edge = Math.min(m.bottom, window.innerHeight);
+      // a bar fixed to the bottom of the window (the phone tab bar, the site info bar) covers the map too (06 F-mf-a)
+      [].forEach.call(document.querySelectorAll('nav, footer, [class*="bar"], [id*="bar"], [class*="tab"], [id*="tab"]'), (e) => {
+        if (e.contains(menu)) return; const st = getComputedStyle(e); if (st.position !== 'fixed' && st.position !== 'sticky') return;
+        const q = e.getBoundingClientRect(); if (q.height && q.bottom >= window.innerHeight - 2 && q.top > r.top && q.top < edge) edge = q.top; });
+      const bottom = edge - 8;
       if (r.bottom > bottom) { menu.style.setProperty('max-height', Math.max(96, Math.floor((bottom - r.top) / z)) + 'px', 'important'); menu.style.setProperty('overflow-y', 'auto', 'important'); }
       const on = menu.querySelector('.ffs-on'); if (on && on.scrollIntoView) try { on.scrollIntoView({ block: 'nearest' }); } catch (e) {}
     };
@@ -94,6 +105,20 @@ const SCRIPT = `<script id="${TAG}-js">
     window.addEventListener('resize', () => setTimeout(fit, 0));
   }
   fitStyleMenu();
+  // Fit and Map style back in the toolbar row (Halley 19 Dec: "this is where terrain and fit were before and i like it").
+  // The Explore patterns button (#map-pick) also carries the class .ffs-ctl, so the controls-row script moved it instead of
+  // the real Fit / Map style control, which stayed on the map. Put each where it belongs: the picker beside Places, the
+  // Fit / Map style control in the controls row after zoom.
+  let ctlTries = 0;
+  function ctlRow() {
+    const sb = document.getElementById('ffs-style'), tools = document.getElementById('mf-tools'), row = tools && tools.querySelector(':scope > .mc-row');
+    if (!sb || !row) { if (++ctlTries < 60) setTimeout(ctlRow, 150); return; }
+    const ctl = sb.closest('.ffs-ctl'), pick = document.getElementById('map-pick');
+    if (pick && pick.parentElement === row) { const places = document.getElementById('mf-places'); if (places && places.parentElement === tools) places.after(pick); else tools.insertBefore(pick, row); }
+    if (ctl && ctl.parentElement !== row) { ctl.classList.remove('ffs-tight'); row.appendChild(ctl); try { map.invalidateSize(); } catch (e) {} }
+    if (++ctlTries < 60) setTimeout(ctlRow, 250);   // the controls-row script may move things again while the page settles
+  }
+  if (document.readyState === 'complete') setTimeout(ctlRow, 0); else window.addEventListener('load', () => setTimeout(ctlRow, 0));
 })();
 </script>
 `;
