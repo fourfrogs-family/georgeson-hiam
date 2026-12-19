@@ -1476,7 +1476,7 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
 
 #fr-sur #ff-reveal{min-height:44px;margin:6px 0}
 #fr-sur #ff-answer[hidden],#fr-sur #ff-unit[hidden]{display:none!important}
-#fr-sur #ff-unit{font:700 15px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#ffda8a;text-align:center;display:block;margin-top:6px}
+#fr-sur #ff-unit{min-height:1.3em;font:700 15px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#ffda8a;text-align:center;display:block;margin-top:6px}
 #fr-sur .ff-evidence{display:block;margin-top:8px}
 #fr-sur #ff-answer details{margin-top:8px}
 </style>
@@ -1665,12 +1665,13 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
    counter.show(i);
    caption.textContent = num + ' · ' + (f.clue || 'What does this number tell us about the family?');
    if(i === deck.length - 1) caption.textContent = '0 · ' + f.t;
-   else caption.firstChild.replaceWith(Object.assign(document.createElement('span'), {className:'sr',textContent:num+' '}), document.createTextNode(f.clue || 'What does this number tell us about the family?'));
+   else caption.firstChild.replaceWith(Object.assign(document.createElement('span'), {className:'sr',textContent:num+(f.unit?' '+f.unit:'')+'. '}), document.createTextNode(f.clue || 'What does this number tell us about the family?'));
    counter.clue(reveal); reveal.hidden = i === deck.length - 1;
    reveal.textContent = 'Reveal the story';
    reveal.setAttribute('aria-expanded', 'false');
-   answer.hidden = true; unit.hidden = true;
-   unit.textContent = ''; detail.replaceChildren(); read.removeAttribute('href');
+   answer.hidden = true;
+   unit.textContent = f.unit && i !== deck.length - 1 ? f.unit : ''; unit.hidden = false;   // the line is always there, so the card never changes height. Halley 19 Dec "super broken": the number always says what it counts (27,393 DAYS)
+   detail.replaceChildren(); read.removeAttribute('href');
    read.textContent = ''; read.removeAttribute('data-fr');
    jump.removeAttribute('href'); jump.removeAttribute('aria-label');
    reveal.onclick = () => {
@@ -1678,9 +1679,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
      reveal.setAttribute('aria-expanded', String(open));
      reveal.textContent = open ? 'Hide the story' : 'Reveal the story';
      answer.hidden = !open;
-     unit.hidden = !open || !f.unit;
      if (!open) { detail.replaceChildren(); counter.clue(reveal); return; }
-     unit.textContent = f.unit || '';
      detail.innerHTML = '<div>' + (f.unit ? '<span class="sr">' + opts.esc(num + ' ' + f.unit) + '. </span>' : opts.esc((f.money?'$':'') + num + ' ')) +
        (f.html || opts.esc(f.text || f.t)) + '</div>';
      const main = document.createElement('a');
