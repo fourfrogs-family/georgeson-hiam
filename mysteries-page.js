@@ -268,8 +268,11 @@
      transcripts (papers-text.js) gets the same Highlight names button as the Newspapers viewer. */
   var HL = false;
   function boxesFor(d) { var T = window.FF_PAPER_TEXT || {}, f = String(d && d.f || ''); f = f.slice(f.lastIndexOf('/') + 1).split('?')[0]; return (T.boxes || {})[f] || []; }
+  function isTile() { return /^data:/.test($('#v-img').getAttribute('src') || ''); }   // 06 L-ms-a: the "Family clipping, sign in" tile has no names to mark
+  function hlButton() { var b = $('#v-hl-btn'); b.hidden = !boxesFor(V.list[V.pos]).length || isTile(); b.setAttribute('aria-pressed', String(HL && !b.hidden)); }
   function placeMarks() {
-    var d = V.list[V.pos], mk = $('#v-marks'), img = $('#v-img'), bx = boxesFor(d), on = HL && bx.length && !vEl.hidden;
+    var d = V.list[V.pos], mk = $('#v-marks'), img = $('#v-img'), bx = boxesFor(d), on = HL && bx.length && !vEl.hidden && !isTile();
+    hlButton();
     mk.hidden = !on; if (!on) return;
     mk.style.left = img.offsetLeft + 'px'; mk.style.top = img.offsetTop + 'px'; mk.style.width = img.offsetWidth + 'px'; mk.style.height = img.offsetHeight + 'px';
     if (mk.getAttribute('data-for') !== d.f) { mk.setAttribute('data-for', d.f); mk.innerHTML = bx.map(function (b) { return '<i style="left:' + (b[0] * 100) + '%;top:' + (b[1] * 100) + '%;width:' + (b[2] * 100) + '%;height:' + (b[3] * 100) + '%"></i>'; }).join(''); }
@@ -300,8 +303,7 @@
     $('#v-src-btn').hidden = !d.sx;
     $('#v-ppl-btn').hidden = !(d.pp && d.pp.length);
     $('#v-ppl-btn').lastChild.textContent = ' People ' + ((d.pp && d.pp.length) || '');
-    $('#v-hl-btn').hidden = !boxesFor(d).length; $('#v-hl-btn').setAttribute('aria-pressed', String(HL && !$('#v-hl-btn').hidden));
-    $('#v-marks').removeAttribute('data-for'); placeMarks(); if (!$('#v-img').complete) $('#v-img').addEventListener('load', placeMarks, { once: true });
+    $('#v-marks').removeAttribute('data-for'); placeMarks();
     V.open = null; $('#v-tx').hidden = true;
     ['src', 'ppl'].forEach(function (j) { $('#v-' + j + '-btn').setAttribute('aria-expanded', 'false'); });
   }
@@ -319,6 +321,7 @@
   $('#v-zoom-btn').addEventListener('click', function () { toggleZoom(); });
   $('#v-hl-btn').addEventListener('click', function () { HL = !HL; this.setAttribute('aria-pressed', String(HL)); placeMarks(); });
   window.addEventListener('resize', function () { if (!vEl.hidden) placeMarks(); });
+  $('#v-img').addEventListener('load', function () { if (!vEl.hidden) placeMarks(); });   // the scan, or the family tile that stands in for it
   $('#v-src-btn').addEventListener('click', function () { showPanel('src'); });
   $('#v-ppl-btn').addEventListener('click', function () { showPanel('ppl'); });
   vEl.addEventListener('click', function (e) { if (e.target === vEl) closeViewer(); });
