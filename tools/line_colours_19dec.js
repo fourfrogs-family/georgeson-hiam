@@ -16,7 +16,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), CHECK = process.argv.includes('--check');
 let bad = 0;
 const PALETTE = `function ffLinePalette(base, n) {   // tools/line_colours_19dec.js: the family colour, then the most distinct colour-blind-safe colours
-      const TOL = ['#44AA99', '#117733', '#999933', '#CC6677', '#AA4499', '#6699CC', '#DDAA33'], BG = ['#688243', '#351f38', '#e0e0e0', '#1a1a1a'];
+      const TOL = ['#44AA99', '#117733', '#999933', '#D06A7A', '#AA4499', '#6699CC', '#DDAA33'], BG = ['#688243', '#351f38', '#e0e0e0', '#1a1a1a'];
       const rgb = (h) => [0, 2, 4].map((i) => parseInt(String(h).replace('#', '').slice(i, i + 2), 16) / 255);
       const lin = (v) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)), gam = (v) => (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055);
       const SIM = [null, [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.01182, 0.04294, 0.968881]], [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]], [[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602], [0.004733, 0.691367, 0.3039]]];
@@ -44,7 +44,7 @@ const TINTS = `function lineTintsFor(branchKey) {   // tools/line_colours_19dec.
 `;
 const STRIP = `<style id="line-colours-19dec">
   /* the Map key strip lands on whole items and fades the edge that has more (tools/line_colours_19dec.js) */
-  html body #mf-tools #map-legend { scroll-snap-type: x proximity; scroll-padding-inline: 14px; }
+  html body #mf-tools #map-legend { scroll-snap-type: x mandatory; scroll-padding-inline: 14px; }
   html body #mf-tools #map-legend > *, html body #mf-tools #map-legend #legend-line-keys > * { scroll-snap-align: start; }
   html body #mf-tools #map-legend.lc-more-r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent calc(100% - 4px)); mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent calc(100% - 4px)); }
   html body #mf-tools #map-legend.lc-more-l { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 56px), transparent calc(100% - 4px)); mask-image: linear-gradient(to left, #000 calc(100% - 56px), transparent calc(100% - 4px)); }
