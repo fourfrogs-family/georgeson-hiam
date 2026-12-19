@@ -13,8 +13,12 @@ let bad = 0, done = [];
 fs.readdirSync(ROOT).filter((f) => f.endsWith('.html')).sort().forEach((f) => {
   const p = path.join(ROOT, f); let s = fs.readFileSync(p, 'utf8');
   if (!/\/journeys\.js/.test(s) || !s.includes('DISCOVERY_LAND')) return;
-  let o = s.replace(/<link rel="stylesheet" href="vendor\/leaflet\/leaflet\.css" data-jsty="1" \/>\n<script src="vendor\/leaflet\/leaflet\.js" data-jsty="1"><\/script>\n<script src="[^"]*" data-jsty="1"><\/script>\n/g, '');
-  o = o.replace(/(<script src="discoveries-data\.js[^"]*"><\/script>\n)/, '$1' + TAGS);
+  // the three tags sit right after discoveries-data.js; version_tags.py may have stamped ?v= on them, which is kept
+  const BLOCK = /<link rel="stylesheet" href="vendor\/leaflet\/leaflet\.css(?:\?v=[\w.-]*)?" data-jsty="1" \/>\n<script src="vendor\/leaflet\/leaflet\.js(?:\?v=[\w.-]*)?" data-jsty="1"><\/script>\n<script src="([^"]*)" data-jsty="1"><\/script>\n/;
+  const AFTER = /(<script src="discoveries-data\.js[^"]*"><\/script>\n)/;
+  let o = s, m = o.match(AFTER), have = o.match(BLOCK);
+  const placed = m && have && o.indexOf(have[0]) === o.indexOf(m[0]) + m[0].length && have[1].split('?')[0] === ENGINE;
+  if (!placed) { o = o.split('\n').filter((l) => !/ data-jsty="1"/.test(l)).join('\n'); o = o.replace(AFTER, '$1' + TAGS); }
   if (!o.includes(ENGINE)) { console.error(f + ': no discoveries-data.js tag'); bad++; return; }
   if (o.includes(OLD_LL)) o = o.split(OLD_LL).join(NEW_LL);
   if (!o.includes(NEW_LL)) { console.error(f + ': ll() not found'); bad++; return; }
