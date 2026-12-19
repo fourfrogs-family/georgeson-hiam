@@ -819,11 +819,13 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         const o = document.createElement('option'); o.value = String(v);
         o.textContent = v === WHEEL_DEEPEST ? `All ${v} generations` : `${v} Generations`; g.appendChild(o);
       } }
+    function cardArrival() { try { return !!sessionStorage.getItem('ff-entry:' + location.pathname.replace(/[^/]*$/, '')); } catch (e) { return false; } }
     function shownGen() {
       if (state.depthPickedFor !== state.rootAhn) { try { const d = JSON.parse(sessionStorage.getItem('ff-wheel-depth') || 'null'); if (d && d.root === state.rootAhn && d.gen >= 3) { state.maxGen = d.gen; state.depthPickedFor = d.root; } } catch (e) {} }   // map-repairs-14dec M04: back in the same visit
       if (state.depthPickedFor === state.rootAhn) return state.maxGen;
       // a re-centred fan stops one ring past the last recorded generation (never fewer than three rings)
-      if (state.rootAhn > 1) return Math.min(state.maxGen, Math.max(3, knownDepthAbove(state.rootAhn) + 2));
+      // a card or family-word arrival shows at least five rings even when a family's records stop sooner (Halley, 19 Dec final QC)
+      if (state.rootAhn > 1) return Math.min(state.maxGen, Math.max(cardArrival() ? 5 : 3, knownDepthAbove(state.rootAhn) + 2));
       return state.maxGen;
     }
     // N23: how many rings the wheel needs to show this person (null when they are not behind the person in the centre,
