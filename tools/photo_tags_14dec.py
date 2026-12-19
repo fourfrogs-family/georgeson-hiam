@@ -116,13 +116,40 @@ for t in TAGS.get('approved', []):
         good.append((f, pid))
 
 # ---------------- 1. photo-tags.js + data ----------------
+# Other names a person went by (19 Dec, "Known nicknames should surface the right people"): the Wheel's otherNames
+# (married names, spellings in records), without notes in brackets and without names the tree marks as wrong.
+_W0 = rd('wheel.html'); _m0 = re.search(r'const ANCESTORS = ', _W0)
+_A0 = json.JSONDecoder().raw_decode(_W0, _m0.end())[0] if _m0 else {}
+AKA = {}
+for _a in (_A0.values() if isinstance(_A0, dict) else []):
+    if isinstance(_a, dict) and _a.get('pid') and _a.get('otherNames') and not _a.get('private'):
+        names = []
+        for o in re.split(r'[;\n]', str(_a['otherNames'])):
+            if re.search(r'\bwrong\b', o, re.I):
+                continue
+            o = re.sub(r'\([^)]*\)|\[[^\]]*\]', ' ', o)
+            o = re.sub(r'\s+', ' ', o).strip(' ,.')
+            if o and o not in names:
+                names.append(o)
+        if names:
+            AKA[_a['pid']] = names
+# Photos with people nobody has named yet: each has a "Who else is in this photo?" question. Pages without the album
+# (Family Mysteries, the Wheel, StoryMap) offer Tag only on these.
+_SD = json.load(open(p('tools/mysteries/solve-data.json'), encoding='utf-8'))
+UNK = []
+for _q in _SD.get('questions', []):
+    _f = re.sub(r'^\./', '', str((_q.get('photo') or {}).get('src') or '')) if _q.get('auto') == 'photo' else ''
+    if _f in ALBUM_F and not any(u['f'] == _f for u in UNK):
+        _al = ALBUM_F[_f]
+        UNK.append({'f': _f, 't': _al.get('t', ''), 'y': _al.get('y'), 'bs': _al.get('bs') or [], 'pp': _al.get('pp') or []})
 JS = open(p('tools/photo_tags/photo-tags.js'), encoding='utf-8').read()
 wr('photo-tags.js', JS)
 data = {'ep': EP, 'demo': DEMO,
-        'P': [[q['id'], q['n'], yrs(q), q.get('br', ''), (q.get('b') or {}).get('y'), (q.get('d') or {}).get('y')] for q in PEOPLE],   # birth/death years: who could be in a photo of that year
-        'col': BRCOL, 'faces': FACES, 'q': {k: v for k, v in JY_Q.items() if k in ALBUM_F}, 'ok': ok}
+        'P': [[q['id'], q['n'], yrs(q), q.get('br', ''), (q.get('b') or {}).get('y'), (q.get('d') or {}).get('y'), AKA.get(q['id'], [])] for q in PEOPLE],   # birth/death years: who could be in a photo of that year; other names
+        'col': BRCOL, 'faces': FACES, 'q': {k: v for k, v in JY_Q.items() if k in ALBUM_F}, 'ok': ok, 'unk': UNK}
 DATA = ('/* Tag people in photos (tools/photo_tags_14dec.py). Do not edit by hand.\n'
-        '   P = people a visitor may pick [id, name, years, branch, born, died] (public, not possibly living); ok = keeper-approved tags [pid, x%, y%]. */\n'
+        '   P = people a visitor may pick [id, name, years, branch, born, died, other names] (public, not possibly living); ok = keeper-approved tags [pid, x%, y%];\n'
+        '   unk = photos with people nobody has named yet (tagging on pages without the album). */\n'
         'window.FF_TAGS = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + ';\n')
 wr('photo-tags-data.js', DATA)
 h = hashlib.md5((JS + DATA).encode()).hexdigest()[:8]
@@ -132,6 +159,19 @@ if d2.count('</body>') != 1:
     raise SystemExit('photo_tags: expected one </body> in discoveries.html')
 d2 = d2.replace('</body>', block + '</body>')
 wr('discoveries.html', d2)
+
+
+def with_block(html, name):   # the same block before </body>; never inside another tool's marker block
+    h2 = re.sub(r'<!-- PHOTO-TAGS-14DEC -->.*?<!-- /PHOTO-TAGS-14DEC -->\n', '', html, flags=re.S)
+    if h2.count('</body>') != 1:
+        raise SystemExit('photo_tags: expected one </body> in %s' % name)
+    return h2.replace('</body>', block + '</body>')
+
+
+# 19 Dec: the picture viewers on Family Mysteries and StoryMap too (the Wheel is done after its pictures below)
+for _pg in ('mysteries.html', 'storymap.html'):
+    if os.path.exists(p(_pg)):
+        wr(_pg, with_block(rd(_pg), _pg))
 
 # ---------------- 3. approved tags onto the Wheel (a picture only) ----------------
 W = rd('wheel.html')
@@ -191,7 +231,7 @@ for a in ANC.values():
             raise SystemExit('photo_tags: a tagged picture carries an event field; nothing written')
 if json.dumps(ANC, sort_keys=True) != before:
     W = W[:m.end()] + json.dumps(ANC, ensure_ascii=fmt[0], separators=fmt[1]) + W[end:]
-    wr('wheel.html', W)
+wr('wheel.html', with_block(W, 'wheel.html'))   # the Wheel's picture viewer gets Tag on unnamed-people photos (19 Dec)
 
 print('photo_tags: %d people to pick from, %d photos with numbered faces, %d approved tags shown' % (len(data['P']), len(FACES), sum(len(v) for v in ok.values())))
 for n in notes:
