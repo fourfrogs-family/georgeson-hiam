@@ -107,23 +107,19 @@
   function familyRows(a, extras) {
     var f = typeof FAMILY !== 'undefined' && FAMILY[a] || {};
     function person(n) { return readable(n) ? {a:n,n:ANCESTORS[n].name} : null; }
-    function row(title, entries, keep) {
+    function row(title, entries, order) {
       var list = (entries || []).filter(function (c) {
         return c && c.n && !c.private && (!c.a || (+c.a !== a && readable(+c.a)));
       });
       if (!list.length) return '';
+      if (order) list = byBirth(list);
       var names = list.map(function (c) {
         var attr = c.a ? 'data-wc-sel="' + (+c.a) + '"' : 'data-wc-extra="' +
           (extras.push({name:c.n, years:c.y, group:title})-1) + '"';
         return '<button type="button" class="wc-kid" ' + attr + '>' + esc(c.n) + '</button>';
       }).join('');
-      keep = keep || 5;
-      if (list.length > keep + 1) {
-        var cut = names.split('</button>');
-        names = cut.slice(0, keep).join('</button>') + '</button><span class="wc-rest" hidden>' + cut.slice(keep).join('</button>') +
-          '</span><button type="button" class="wc-kid wc-more-k" aria-label="Show ' + (list.length - keep) + ' more ' + title.toLowerCase() + '">+ ' + (list.length - keep) + ' more</button>';
-      }
-      return '<div class="wc-row"><strong>' + title + '</strong><div>' + names + '</div></div>';
+      // Halley 19 Dec: a long list sits in 2-3 columns (read down, then across) in birth order, never one long scroll
+      return '<div class="wc-row' + (list.length > 3 ? ' wc-long' : '') + '"><strong>' + title + '</strong><div>' + names + '</div></div>';
     }
     var child = Math.floor(a/2), other = a%2 ? a-1 : a+1;
     var children = (f.k || []).slice();
@@ -132,8 +128,32 @@
     var rows = row('Parents',[person(a*2),person(a*2+1)]) +
       row(spouses.length > 1 ? 'Spouses' : 'Spouse',spouses.map(function(n){return person(n.a);})) +
       (a > 1 && !spouses.some(function(n){return n.a === other;}) ? row('Co-parent',[person(other)]) : '') +
-      row('Children',children) + row('Siblings',f.s,2) + row('Half-siblings',f.h,2);
+      row('Children',children,1) + row('Siblings',f.s,1) + row('Half-siblings',f.h,1);
     return rows ? '<section class="wc-family" aria-label="Family">' + rows + '</section>' : '';
+  }
+  // Birth order: the year in the list entry ("b. 1895", "1900–1931"), else the person's own birth date on the Wheel.
+  // Undated people keep their recorded order and go after the dated ones.
+  function byBirth(list) {
+    var yr = function (c) {
+      var m = /(\d{4})/.exec(String(c.y || '')) || (c.a && ANCESTORS[c.a] ? /(\d{4})/.exec(String(ANCESTORS[c.a].birthDate || ANCESTORS[c.a].lifespan || '')) : null);
+      return m ? +m[1] : Infinity;
+    };
+    return list.map(function (c, i) { return { c: c, i: i, y: yr(c) }; })
+      .sort(function (x, y) { return (x.y - y.y) || (x.i - y.i); }).map(function (x) { return x.c; });
+  }
+  // Level 2 lists (Siblings, Children): birth order, and the "your line" tag gives way to the years (visitor-text rule)
+  function tidyL2Lists(root) {
+    [].slice.call(root.querySelectorAll('.wc-l2 div[style*="columns"]')).forEach(function (box) {
+      var items = [].slice.call(box.children);
+      items.forEach(function (it) {
+        [].slice.call(it.querySelectorAll('span')).forEach(function (sp) { if (/^\s*your line\s*$/i.test(sp.textContent)) sp.remove(); });
+      });
+      var yr = function (it) { var t = it.querySelector('.text-muted'), m = t && /(\d{4})/.exec(t.textContent); return m ? +m[1] : Infinity; };
+      items.map(function (it, i) { return { it: it, i: i, y: yr(it) }; })
+        .sort(function (x, y) { return (x.y - y.y) || (x.i - y.i); })
+        .forEach(function (x) { box.appendChild(x.it); });
+      box.classList.add('wc-l2-cols');
+    });
   }
   // Only dated spouse links already recorded in this archive, checked against current IDs.
   var marriages = {};
@@ -293,9 +313,14 @@
     '.wc-story small{flex:none;font:600 12px Inter,system-ui,sans-serif;color:#594c57}.wc-story:hover{border-color:#2a1a2c}',
     '.wc-l1 .wc-family{margin:8px 0 0;padding-top:2px;border-top:1px solid #e4dccf;border-bottom:0}.wc-l1 .wc-row{border-top:0}',
     '.wc-l1 .wc-row{grid-template-columns:76px minmax(0,1fr);padding:1px 0}',
-    '.wc-l1 .wc-row strong{font-size:13px;color:#4a4250;padding-top:10px;line-height:1.2}',
+    '.wc-l1 .wc-row strong{font-size:13px;color:#4a4250;padding-top:14px;line-height:1.2}',
     '.wc-l1 .wc-row>div{display:flex;flex-wrap:wrap;column-gap:14px;align-items:center;padding:0}',
-    '.wc-l1 .wc-family .wc-kid{display:inline-flex;margin:-4px 0;padding:0;font-size:14px}',
+    '.wc-l1 .wc-family .wc-kid{display:inline-flex;margin:0;padding:0;font-size:14px}',
+    // a long list: its label on top, the names in 2-3 columns across the whole card, one 44px tap line per name
+    '.wc-l1 .wc-row.wc-long{grid-template-columns:1fr}.wc-l1 .wc-long strong{padding-top:4px}',
+    '.wc-l1 .wc-long>div{display:block;columns:3 124px;column-gap:12px}',
+    '.wc-l1 .wc-long .wc-kid{display:flex;margin:0;min-height:44px;width:fit-content;max-width:100%;break-inside:avoid;font-size:13.5px}',
+    '.wc-l2-cols>div{break-inside:avoid}.wc-l2-cols>div>span.text-muted{white-space:nowrap}',
     '.wc-l1 .wc-rest{display:contents}.wc-l1 .wc-rest[hidden]{display:none}',
     '.wc-l1 .wc-more-k{color:#594c57}',
     '.wc-l1 .wc-go .wc-kid{font-weight:500}',
@@ -657,6 +682,7 @@
     root.innerHTML = '';
     root.className = 'wc-card';
     root.appendChild(l1); root.appendChild(l2);
+    tidyL2Lists(root);
     if (typeof fixTurns === 'function') fixTurns(root);
 
     root.addEventListener('click', function (e) {
