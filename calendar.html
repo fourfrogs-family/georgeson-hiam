@@ -330,7 +330,7 @@ html body:not(#ff-r4):not(.ff-r4) .monthhead > div { flex-wrap: wrap; row-gap: 6
   html.ff-big body:not(#ff-r4):not(.ff-r4) .dow::first-letter { font-size: 15px; }
 }
 </style>
-<script src="family-lines-data.js?v=1f3013b6"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=f3b39dc9"></script><script src="/assets/engine/explore/v1.1.6/explore.js"></script><script src="/assets/engine/explore/v1.1.6/nav-shell.js" defer></script><!-- /EXPLORE-NAV-14DEC -->
+<script src="family-lines-data.js?v=1f3013b6"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=f3b39dc9"></script><script src="/assets/engine/explore/v1.1.8/explore.js"></script><script src="/assets/engine/explore/v1.1.8/nav-shell.js" defer></script><!-- /EXPLORE-NAV-14DEC -->
 <script src="/assets/engine/v1.8.0/place-names.js"></script>
 </head>
 <body>
@@ -398,6 +398,17 @@ const now = new Date();
 const state = { y: now.getFullYear(), m: now.getMonth() + 1, d: now.getDate(), sel: new Set() };
 if (window.FFLines) { const sb = FFLines.branches().filter((k) => BR[k]); if (sb.length) state.sel = new Set(sb); }   // the branches last picked on any page
 { const q = /[?&]d=(\d{1,2})-(\d{1,2})(?:&|$)/.exec(location.search); if (q && +q[1] >= 1 && +q[1] <= 12 && +q[2] >= 1 && +q[2] <= new Date(2024, +q[1], 0).getDate()) { state.m = +q[1]; state.d = +q[2]; } }
+// Keep the day in this browser history entry, including across a reload.
+const savedDay = history.state?.calendarDay;
+if (savedDay && Number.isInteger(savedDay.y) && Number.isInteger(savedDay.m) &&
+    savedDay.m >= 1 && savedDay.m <= 12 && Number.isInteger(savedDay.d) &&
+    savedDay.d >= 1 && savedDay.d <= new Date(2024, savedDay.m, 0).getDate()) {
+  ({ y: state.y, m: state.m, d: state.d } = savedDay);
+}
+function rememberDay(profileHref = '') {
+  const { y, m, d } = state;
+  history.replaceState({ ...history.state, calendarDay: { y, m, d, profileHref } }, '');
+}
 const esc = (t) => String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const shown = (e) => (!state.sel.size || state.sel.has(e.b) || !e.b) && (!window.FFLines || FFLines.keep((e.p || []).map((x) => x[1]), e.b));   // Family lines row (12 Dec 2026)
 const onDay = (m, d) => EVENTS.filter((e) => e.m === m && e.d === d && shown(e));
@@ -426,10 +437,10 @@ function renderGrid() {
     const ev = onDay(state.m, d);
     const isToday = state.m === now.getMonth() + 1 && d === now.getDate();
     const dots = ev.slice(0, 5).map((e) => `<i style="--c:${(BR[e.b] || ['', '#4a4250'])[1]}"></i>`).join('') + (ev.length > 5 ? `<b>+${ev.length - 5}</b>` : '');
-    h += `<button class="day ${ev.length ? '' : 'none'} ${isToday ? 'today' : ''} ${d === state.d ? 'sel' : ''}" data-d="${d}" aria-label="${d} ${MN[state.m - 1]}, ${ev.length} ${ev.length === 1 ? 'event' : 'events'}"><span class="n">${d}</span><span class="dots">${dots}</span></button>`;
+    h += `<button class="day ${ev.length ? '' : 'none'} ${isToday ? 'today' : ''} ${d === state.d ? 'sel' : ''}" data-d="${d}" aria-pressed="${d === state.d}" aria-label="${d} ${MN[state.m - 1]}, ${ev.length} ${ev.length === 1 ? 'event' : 'events'}"><span class="n">${d}</span><span class="dots">${dots}</span></button>`;
   }
   const g = document.getElementById('grid'); g.innerHTML = h;
-  g.querySelectorAll('.day[data-d]').forEach((b) => b.addEventListener('click', () => { state.d = +b.dataset.d; render(); if (window.matchMedia('(max-width:900px)').matches) document.getElementById('day-title').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }));
+  g.querySelectorAll('.day[data-d]').forEach((b) => b.addEventListener('click', () => { state.d = +b.dataset.d; rememberDay(); render(); document.querySelector('#grid .day.sel').focus({ preventScroll: true }); if (window.matchMedia('(max-width:900px)').matches) document.getElementById('day-title').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }));
 }
 function relDay(m, d) { var t = new Date(); t.setHours(0, 0, 0, 0); var x = new Date(t.getFullYear(), m - 1, d); if (x < t) x.setFullYear(x.getFullYear() + 1); var n = Math.round((x - t) / 864e5); return n === 1 ? 'tomorrow, ' : (n > 1 && n < 7 ? ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][x.getDay()] + ', ' : ''); }
 function nearest(m, d) {
@@ -444,10 +455,10 @@ function renderDay() {
   if (!ev.length) {
     const n = nearest(state.m, state.d);
     box.innerHTML = `<div class="none-msg">Nothing is recorded for this day yet.${n ? ` The next date with something on it is ${relDay(n.m, n.d)}<button class="linkbtn" id="jump">${n.d} ${MN[n.m - 1]}</button>.` : ''}</div>`;
-    const j = document.getElementById('jump'); if (j) j.addEventListener('click', () => { state.m = n.m; state.d = n.d; render(); });
+    const j = document.getElementById('jump'); if (j) j.addEventListener('click', () => { state.m = n.m; state.d = n.d; rememberDay(); render(); });
   } else box.innerHTML = ev.map((e) => card(e, false)).join('');
   // Every day offers to add a date for it (the form fills in the day and month).
-  box.insertAdjacentHTML('beforeend', `<p class="day-add"><a href="add-date.html?month=${state.m}&amp;day=${state.d}">+ Add a date for ${state.d} ${MN[state.m - 1]}</a></p>`);
+  box.insertAdjacentHTML('beforeend', `<p class="day-add"><a id="calendar-add-date" href="add-date.html?from=calendar-day&amp;month=${state.m}&amp;day=${state.d}">+ Add a date for ${state.d} ${MN[state.m - 1]}</a></p>`);
 }
 function card(e, full) {
     const c = (BR[e.b] || ['', '#4a4250'])[1];
@@ -559,9 +570,43 @@ function render() {
 }
 document.getElementById('v-cal').addEventListener('click', () => { state.view = 'cal'; render(); });
 document.getElementById('v-yrs').addEventListener('click', () => { state.view = 'years'; render(); });
-document.getElementById('prev').addEventListener('click', () => { if (state.m === 1) { state.m = 12; state.y--; } else state.m--; state.d = 1; render(); });
-document.getElementById('next').addEventListener('click', () => { if (state.m === 12) { state.m = 1; state.y++; } else state.m++; state.d = 1; render(); });
-document.getElementById('today').addEventListener('click', () => { state.y = now.getFullYear(); state.m = now.getMonth() + 1; state.d = now.getDate(); render(); });
+document.getElementById('prev').addEventListener('click', () => { if (state.m === 1) { state.m = 12; state.y--; } else state.m--; state.d = 1; rememberDay(); render(); });
+document.getElementById('next').addEventListener('click', () => { if (state.m === 12) { state.m = 1; state.y++; } else state.m++; state.d = 1; rememberDay(); render(); });
+document.getElementById('today').addEventListener('click', () => { state.y = now.getFullYear(); state.m = now.getMonth() + 1; state.d = now.getDate(); rememberDay(); render(); });
+document.getElementById('day-list').addEventListener('click', (event) => {
+  const link = event.target.closest('a[href^="wheel.html?person="]');
+  if (link && !event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+    rememberDay(link.getAttribute('href'));
+  }
+});
+// F-057-a: the family-lines row can rebuild the day list after we focus it (no back/forward cache).
+// For a short while after a return, put focus back on the same link whenever the list is rebuilt.
+function holdReturnFocus(find) {
+  const apply = () => { const t = find(); if (t?.getClientRects().length && document.activeElement !== t) t.focus({ preventScroll: true }); return t; };
+  requestAnimationFrame(apply);
+  const list = document.getElementById('day-list');
+  if (!list || !window.MutationObserver) return;
+  const lost = () => { const a = document.activeElement; return !a || a === document.body || !a.isConnected; };
+  const mo = new MutationObserver(() => { if (lost()) apply(); });
+  mo.observe(list, { childList: true, subtree: true });
+  const stop = () => { mo.disconnect(); ['keydown', 'pointerdown'].forEach((t) => removeEventListener(t, stop, true)); };
+  ['keydown', 'pointerdown'].forEach((t) => addEventListener(t, stop, true));
+  setTimeout(stop, 3000);
+}
+window.addEventListener('pageshow', (event) => {
+  if (location.hash === '#calendar-add-date') {
+    holdReturnFocus(() => document.getElementById('calendar-add-date'));
+    return;
+  }
+  const navigation = performance.getEntriesByType('navigation')[0];
+  const profileHref = history.state?.calendarDay?.profileHref;
+  if (!profileHref || (!event.persisted && navigation?.type !== 'back_forward')) return;
+  holdReturnFocus(() => {
+    const links = document.querySelectorAll('#day-list a[href^="wheel.html?person="]');
+    return Array.from(links).find((item) => item.getAttribute('href') === profileHref) || document.querySelector('#grid .day.sel');
+  });
+  rememberDay();
+});
 render();
 </script>
 <script id="fl-calendar">
