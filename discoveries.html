@@ -2252,7 +2252,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
       return '<div class="shelfrow"' + (shelf.hmax ? ' style="height:' + (shelf.hmax + 16) + 'px"' : '') + '>' + (state.draft && ri === 0 ? GOLDBOOK : '') + r.map(function (i) {
         var x = S[i], z = bookSize(x), h = 0; for (var c = 0; c < x.t.length; c++) h = (h * 31 + x.t.charCodeAt(c)) % 9973;   // steady per title, so a book looks the same however the shelf is sorted
         return (shelf.label[i] ? '<div class="divider"><span>' + esc(shelf.label[i]) + '</span></div>' : '') +
-          '<button type="button" class="book s' + (h % 3) + '" data-b="' + esc(x.b) + '" data-book="' + i + '" aria-expanded="false" aria-label="' + esc(x.t + ', ' + (x.y || 'date not recorded') + ', ' + BRNAME[x.b] + ' branch') + '" style="--c:' + col(x.b) + ';--dk:' + [0, 6, 12, 3, 9][h % 5] + '%;width:' + (z.w + [0, 2, 4][h % 3]) + 'px;height:' + z.h + 'px"><span class="ttl" style="' + 'height:' + (z.h - 50) + 'px">'  + esc(x.t) + '</span><span class="yr">' + esc(x.y || 'Date not recorded') + '</span></button>';
+          '<button type="button" class="book s' + (h % 3) + '" data-b="' + esc(x.b) + '" data-book="' + i + '" aria-expanded="false" aria-label="' + esc(x.t + ', ' + (x.y || 'date not recorded') + ', ' + BRNAME[x.b] + ' branch') + '" style="--c:' + col(x.b) + ';--dk:' + [0, 6, 12, 3, 9][h % 5] + '%;width:' + (z.w + [0, 2, 4][h % 3]) + 'px;height:' + z.h + 'px"><span class="ttl" style="' + 'height:' + (z.h - 50) + 'px">'  + esc(x.t) + '</span><span class="yr">' + esc(x.y || '\u2014') + '</span></button>';
       }).join('') + '</div>';
     }).join('');
     shelf.width = box.clientWidth; shelf.vh = window.innerHeight;
@@ -2563,12 +2563,29 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (e.key === 'Escape' && p && !p.hidden) { e.stopPropagation(); e.preventDefault(); ssShow(false); var b = document.querySelector('#bookstage .ss-btn'); if (b) b.focus(); }
   }, true);
   /*STORY-SOURCE-JS-END*/
+  // STORY-DOCS: a story with no picture of its own shows the archive's own record for it, when Family records holds one:
+  // same year, one of the story's people, and a shared plain word (patent, census, draft, will...) in the two texts.
+  function storyDocs(x) {
+    if (x.f && x.f.length) return x.f;
+    if (x.docs !== undefined) return x.docs;
+    var low = function (s) { var o = {}; (String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').match(/(^|[^A-Za-z])[a-z]{5,}/g) || []).forEach(function (w) { o[w.replace(/^[^a-z]/, '')] = 1; }); return o; };
+    var SW = { their: 1, there: 1, which: 1, would: 1, about: 1, after: 1, before: 1, where: 1, while: 1, these: 1, those: 1, other: 1, being: 1, family: 1, years: 1, first: 1, again: 1, under: 1, still: 1 };
+    var ids = (x.who || []).map(function (w) { return Array.isArray(w) ? w[1] : w; }), sw = low(x.t + ' ' + x.d);
+    x.docs = (window.FF_RECORDS || []).filter(function (r) {
+      if (!r.f || r.y !== x.y || !(r.pp || []).some(function (p) { return ids.indexOf(p[1]) >= 0; })) return false;
+      var rw = low(r.t + ' ' + r.c + ' ' + r.k); return Object.keys(rw).some(function (w) { return sw[w] && !SW[w]; });
+    }).slice(0, 2).map(function (r) { return { f: r.f, t: r.t, k: r.k, kd: r.yl || String(r.y || ''), c: r.c, sx: r.sx, tx: r.tx, pp: r.pp }; });
+    if (!x.docs.length) x.docs = null;
+    return x.docs;
+  }
+  /*STORY-DOCS-END*/
   function openBook(i, quiet) {
     var same = shelf.open === i;
     closeBook(false);
     if (same) return;
     var x = shelf.list[i], btn = document.querySelector('.book[data-book="' + i + '"]');
     if (!x || !btn) return;
+    if (!x.f) { var docs = storyDocs(x); if (docs) x.f = docs; }
     btn.classList.add('out'); btn.setAttribute('aria-expanded', 'true');
     var el = document.createElement('div');
     el.className = 'openbook';
