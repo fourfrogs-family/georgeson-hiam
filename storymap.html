@@ -25,6 +25,170 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=a0522903" />
 
   <!-- Tailwind (compiled, self-hosted) -->
+<script id="branch-share-sides">
+/* A couple's two sides shared together (Halley, 19 Dec 2026: "when i'm in the hiam-berg view only, wunder and hiam
+   would appear under different lines instead of grouped under hiam"): on this page each side splits into its two
+   grandparent lines, so the children's four grandparents are four families of their own (Hiam, Wunder, Berg, Zbytovsky).
+   Runs before explore.js reads the families. Nothing runs without such a share link. Same people and ids. */
+(function () {
+  // runs the moment explore-people-data.js sets FF_PEOPLE (this script sits before the EXPLORE-NAV blocks, which
+  // explore_nav_14dec.py owns and rewrites), so the split is done before explore.js reads the families
+  // (on pages without the Family lines comment it sits before branch-share.js, so the share is read only then)
+  if (!window.FF_PEOPLE) { let v; Object.defineProperty(window, 'FF_PEOPLE', { configurable: true, enumerable: true, get: () => v,
+    set: (x) => { Object.defineProperty(window, 'FF_PEOPLE', { configurable: true, enumerable: true, writable: true, value: x }); try { split(); } catch (e) {} } }); return; }
+  split();
+  function split() {
+  if (!window.FFShare || !FFShare.on || FFShare.keys.length !== 2) return;
+  if (!window.FF_LINES_DATA || !Array.isArray(FF_LINES_DATA.branches)) return;
+  const COLOURS = {"georgeson": "#3B5B8C", "rosenow": "#7A3E5C", "hiam": "#2E5E4E", "berg": "#8C5A2B"};   // the archive's branch colours, in its order
+  const P = window.FF_PEOPLE || [], A = {}; P.forEach((p) => { if (p && p.id && p.a) A[p.id] = +p.a; });
+  const B = FF_LINES_DATA.branches, root = {};
+  B.forEach((b) => P.forEach((p) => { if (p.b === b.key && p.a && (!root[b.key] || p.a < root[b.key])) root[b.key] = +p.a; }));
+  const r = FFShare.keys.map((k) => root[k]).sort((x, y) => x - y);
+  if (r.length !== 2 || !r[0] || r[1] !== r[0] + 1 || r[0] % 2) return;
+  const home = r[0] / 2, top = (a) => { while (a > 4 * home + 3) a = Math.floor(a / 2); return a; };
+  const spare = Object.keys(COLOURS).filter((k) => FFShare.keys.indexOf(k) < 0).map((k) => COLOURS[k]);
+  const lines = {}, out = [], moved = {}, sub = {};
+  P.forEach((p) => { if (p.a && +p.a >= 4 * home) { const g = top(+p.a); if (g <= 4 * home + 3) (sub[g] = sub[g] || []).push(p); } });
+  const last = (n) => String(n || '').replace(/\s*\(.*?\)|,.*$/g, '').trim().split(/\s+/).filter((w) => !/^(jr|sr|ii|iii|iv)\.?$/i.test(w)).pop() || '';
+  [2 * home, 2 * home + 1].forEach((sideA, j) => {
+    const b = B.find((x) => root[x.key] === sideA); if (!b) return;
+    const by = {};   // grandparent slot -> its lines, each cut to that grandparent's people
+    (b.lines || []).forEach((l) => {
+      const as = (l.pids || []).map((i) => A[i]).filter((a) => a && a >= 4 * home); if (!as.length) return;
+      const g = top(Math.min.apply(null, as));
+      const pids = (l.pids || []).filter((i) => !A[i] || A[i] < 4 * home || top(A[i]) === g);
+      (by[g] = by[g] || []).push(Object.assign({}, l, { pids: pids }));
+    });
+    [2 * sideA, 2 * sideA + 1].forEach((g, i) => {
+      const who = (sub[g] || []).find((p) => +p.a === g);
+      let ls = by[g] || [];
+      const name = i === 0 ? b.name : (ls[0] ? (ls[0].label || ls[0].key) : last(who && who.n));
+      if (!name) return;
+      const key = i === 0 ? b.key : name.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '');
+      const color = i === 0 ? b.color : (spare[j] || b.color);
+      if (!ls.length) ls = [{ key: name.replace(/[^A-Za-z]/g, '') || 'Line', label: name, color: color, text: '#FFFFFF', pids: (sub[g] || []).map((p) => p.id) }];
+      lines[g] = { key: key, name: name, color: color, surnames: ls.map((l) => l.label).join(' • ') };
+      out.push({ key: key, name: name, color: color, lines: ls });
+      if (i) (sub[g] || []).forEach((p) => { moved[p.id] = key; });
+    });
+  });
+  if (out.length !== 4) return;
+  B.length = 0; out.forEach((x) => B.push(x));
+  P.forEach((p) => { if (moved[p.id]) p.b = moved[p.id]; });
+  const extra = out.map((x) => x.key), has = FFShare.has;
+  FFShare.has = (b) => (typeof b === 'string' && extra.indexOf(b.toLowerCase()) >= 0) || has(b);
+  const known = []; FFShare.known.forEach((k) => { known.push(k); const x = out.find((o, n) => n % 2 && out[n - 1].key === k); if (x) known.push(x.key); });
+  FFShare.known = known;   // the Branch key lists each side's two lines together, in the archive's order
+  window.FF_SIDE = { home: home, lines: lines };
+  // Every page (Halley, 19 Dec 2026: "make sure it is carried onto the other pages, too"): a page's records still carry the
+  // side's key (a Wunder birth says hiam), so the keep() that pages ask goes by the people in the record: a record counts for
+  // each of the four families its people belong to.
+  const fam = {}, inLines = {};   // a relative off the Wheel (a sibling, a child) goes by the one family whose lines name them
+  out.forEach((o) => o.lines.forEach((l) => (l.pids || []).forEach((id) => { (inLines[id] = inLines[id] || {})[o.key] = 1; })));
+  Object.keys(inLines).forEach((id) => { const k = Object.keys(inLines[id]); if (k.length === 1) fam[id] = k[0]; });
+  P.forEach((p) => { if (p && p.id && p.b && (moved[p.id] || !fam[p.id])) fam[p.id] = p.b; });
+  const sides = FFShare.keys.slice();
+  const fkeys = out.map((o) => o.key);
+  const fams = (list, b) => { const f = []; (list || []).forEach((id) => { const k = fam[id]; if (k && fkeys.indexOf(k) >= 0 && f.indexOf(k) < 0) f.push(k); }); return f.length ? f : [b]; };
+  const wrap = (keep) => function (list, b) {
+    if (!b || sides.indexOf(b) < 0) return keep.apply(this, arguments);
+    const f = fams(list, b); return f.some((k) => keep.call(this, list, k));
+  };
+  // A page that asks keep() only while lines are picked (the journey maps) is told the picked families' lines, so
+  // picking Hiam, Wunder, Berg or Zbytovsky narrows it to that family's people too.
+  const famLines = () => {
+    const st = window.FFExplore && FFExplore.state ? FFExplore.state() : null; if (!st || st.p || st.l) return [];
+    const ks = st.cmp ? st.cmp : (st.b ? [st.b] : []);
+    if (!ks.length || !ks.every((k) => fkeys.indexOf(k) >= 0)) return [];
+    const r = []; ks.forEach((k) => (out.find((o) => o.key === k).lines || []).forEach((l) => r.push(k + '|' + l.key))); return r;
+  };
+  ['FFLines', 'FFExplore'].forEach((name) => {
+    let v = window[name];
+    const fix = (x) => {
+      if (x && typeof x.keep === 'function' && !x.keep.ffSides) { x.keep = wrap(x.keep); x.keep.ffSides = 1; }
+      if (x && name === 'FFLines' && typeof x.active === 'function' && !x.active.ffSides) { const a = x.active; x.active = function () { const r = a.apply(this, arguments); return r && r.length ? r : famLines(); }; x.active.ffSides = 1; }
+      return x;
+    };
+    if (v) { fix(v); return; }
+    Object.defineProperty(window, name, { configurable: true, enumerable: true, get: () => v, set: (x) => { v = fix(x); } });
+  });
+  window.FF_SIDE.fams = fams;
+  // The journey maps (Map of moves layers: JM_DATA) colour and filter by family: each journey takes the family of its
+  // people, or, with no people listed, the one family its surnames belong to; the map key gets all four families.
+  const sur = {}, note = (w, k) => { w = String(w || '').toLowerCase().normalize('NFD').replace(/[^a-z]/g, ''); if (w.length > 2) (sur[w] = sur[w] || {})[k] = 1; };
+  P.forEach((p) => { if (p && p.n && fkeys.indexOf(fam[p.id]) >= 0) note(last(p.n), fam[p.id]); });
+  out.forEach((o) => o.lines.forEach((l) => String(l.label || '').split(/[^A-Za-zÀ-ž]+/).forEach((w) => note(w, o.key))));
+  const byName = (t) => { const f = []; String(t || '').split(/[^A-Za-zÀ-ž]+/).forEach((w) => { const m = sur[w.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '')]; const k = m && Object.keys(m); if (k && k.length === 1 && f.indexOf(k[0]) < 0) f.push(k[0]); }); return f; };
+  const maps = (d) => {
+    if (!d || !Array.isArray(d.journeys) || !d.groups || Array.isArray(d.groups) || d.ffSides) return d;
+    const set = (j, k) => { if (k === j.group) return; const o = j.group; j.group = k; if (typeof j.groups === 'string') j.groups = k; else if (Array.isArray(j.groups)) j.groups = j.groups.map((x) => (x === o ? k : x)); };
+    const open = [], tally = {};
+    d.journeys.forEach((j) => {
+      if (!j || sides.indexOf(j.group) < 0) return;
+      let f = (j.pids || []).length ? fams(j.pids, j.group).filter((k) => fkeys.indexOf(k) >= 0) : [];
+      if (!(j.pids || []).length) f = byName(j.title + ' ' + (Array.isArray(j.people) ? j.people.map((x) => (x && (x.n || x.name)) || x).join(' ') : (j.people || '')));
+      if (f.length === 1) { (tally[j.group] = tally[j.group] || {})[f[0]] = (tally[j.group][f[0]] || 0) + 1; set(j, f[0]); }
+      else if (!f.length && !(j.pids || []).length) open.push([j, j.group]);
+    });
+    // a journey that names nobody in the tree (early settlers on a Volga map) goes with the family that most of this map's
+    // journeys from the same side went to
+    open.forEach(([j, g]) => { const t = tally[g] || {}, k = Object.keys(t).sort((a, b) => t[b] - t[a])[0]; if (k) set(j, k); });
+    const g = {}; out.forEach((o) => { if (d.groups[o.key] || d.journeys.some((j) => j && j.group === o.key)) g[o.key] = [o.name, o.color]; });
+    Object.keys(d.groups).forEach((k) => { if (!g[k] && fkeys.indexOf(k) < 0) g[k] = d.groups[k]; });
+    d.groups = g; d.ffSides = 1; return d;
+  };
+  // run fn on window[name] once its data file sets it (after branch-share.js has cut it)
+  const after = (name, fn) => {
+    const dsc = Object.getOwnPropertyDescriptor(window, name);
+    if (dsc && 'value' in dsc) { fn(dsc.value); return; }
+    if (dsc && !dsc.configurable) return;
+    let v;
+    Object.defineProperty(window, name, { configurable: true, enumerable: true,
+      get: () => (dsc && dsc.get ? dsc.get() : v),
+      set: (x) => { if (dsc && dsc.set) { dsc.set(x); fn(dsc.get()); } else { v = x; fn(v); } } });
+    if (dsc && dsc.get && dsc.get()) fn(dsc.get());
+  };
+  after('JM_DATA', maps);
+  // Discoveries (Halley 19 Dec: "carried onto the other pages"): its records name a side; each takes the family of its
+  // people (or, with none, of its surnames), and the page's own family list gains the two new families.
+  const one = (f, b) => (f.length && fkeys.indexOf(f[0]) >= 0 ? f[0] : b);
+  const reKey = (x, b, ids, text) => { if (sides.indexOf(b) < 0) return b; const f = ids && ids.length ? fams(ids, b).filter((k) => fkeys.indexOf(k) >= 0) : []; return one(f.length ? f : byName(text), b); };
+  after('DISCOVERY_PEOPLE', (d) => (d || []).forEach((p) => { if (p && p.br) p.br = reKey(p, p.br, [p.id], p.n); }));
+  // (DISCOVERY_CROSSINGS stay keyed by side: Across the ocean builds its map from them and the map step above re-keys it)
+  after('DISCOVERY_STORIES', (d) => (d || []).forEach((x) => { if (x && x.b) { const n = reKey(x, x.b, x.who, x.t + ' ' + x.d); if (Array.isArray(x.branches)) x.branches = x.branches.map((k) => (k === x.b ? n : k)); x.b = n; } }));
+  after('DISCOVERY_MOVES', (d) => (d || []).forEach((m) => { if (Array.isArray(m) && sides.indexOf(m[0]) >= 0) m[0] = reKey(m, m[0], null, m[5]); }));
+  after('FAMILY_FUN_FACTS', (d) => (d || []).forEach((x) => { if (x && x.b) x.b = reKey(x, x.b, null, x.t + ' ' + (x.pre || '')); }));
+  const only = FFShare.only;   // a page's own family table ([key, name] pairs, as Discoveries has) gains Wunder after Hiam etc.
+  FFShare.only = function (list, key) {
+    const r = only.apply(this, arguments);
+    if (Array.isArray(list) && list.length && Array.isArray(list[0]) && typeof list[0][0] === 'string' && typeof list[0][1] === 'string' && !list.ffSides) {
+      const o = list.slice(); list.length = 0;
+      o.forEach((x) => { list.push(x); const n = out.findIndex((y) => y.key === x[0]); if (n >= 0 && n % 2 === 0 && out[n + 1]) list.push([out[n + 1].key, out[n + 1].name].concat(x.slice(2))); });
+      list.ffSides = 1;
+    }
+    return r;
+  };
+  try {   // their colours, for pages that colour by var(--family)
+    const st = document.createElement('style'); st.id = 'branch-share-sides-colours';
+    st.textContent = ':root{' + out.map((o) => '--' + o.key + ':' + o.color).join(';') + '}';
+    (document.head || document.documentElement).appendChild(st);
+  } catch (e) {}
+  // Halley, 19 Dec 2026 (postcard scan showed only Hiam and Berg coloured): a side view opens on all four families. A family
+  // choice saved on the full archive (localStorage) must not narrow it, so this tab gets its own starting choice, Everyone,
+  // unless the visitor already picked something in this side view. A choice of exactly the two sides also means Everyone here.
+  try {
+    const base = location.pathname.replace(/[^/]*$/, ''), vk = 'ff-visit:ff-explore:' + base;
+    let v = null; try { v = JSON.parse(sessionStorage.getItem(vk) || 'null'); } catch (e) { v = null; }
+    const both = v && Array.isArray(v.cmp) && v.cmp.length === 2 && FFShare.keys.every((k) => v.cmp.indexOf(k) >= 0);
+    if (!v || both) {
+      sessionStorage.setItem(vk, '{}');
+      sessionStorage.setItem('ff-visit:ff-family-lines:' + base, JSON.stringify({ branches: known.slice(), lines: [] }));
+    }
+  } catch (e) { /* storage off: nothing saved to narrow it either */ }
+  }
+})();
+</script>
 <script src="/assets/engine/v1.8.0/branch-share.js" data-branches="georgeson:Georgeson,rosenow:Rosenow,hiam:Hiam,berg:Berg"></script><!-- EXPLORE-NAV-14DEC --><script src="family-lines-data.js?v=fd586989"></script><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=f3b39dc9"></script><script src="/assets/engine/explore/v1.1.11/explore.js"></script><script src="/assets/engine/explore/v1.1.11/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC -->
 <script src="pictures-web.js?v=dcedfc39"></script><script src="pictures.js?v=025cdd3f"></script>
 <link rel="stylesheet" href="vendor/tailwind-storymap.css?v=4e04ce73" />
@@ -6499,6 +6663,10 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
       sb.dataset.mcRow = '1';
       const under = () => {   // under its button, kept on screen; set only when it changes, so the observer never loops
         const set = (k, v) => { if (menu.style.getPropertyValue(k) !== v) menu.style.setProperty(k, v, 'important'); };
+        // phones stand the controls in a column on the map (tools/map_phone_room_19dec.js): the menu opens to its left,
+        // level with the top of the column, so it stays on the map and on screen
+        if (getComputedStyle(row).flexDirection === 'column') { set('top', -ctl.offsetTop + 'px'); set('left', 'auto'); set('right', 'calc(100% + 6px)'); return; }
+        if (menu.style.getPropertyValue('right')) menu.style.removeProperty('right');
         set('top', 'calc(100% + 6px)');
         const r = menu.getBoundingClientRect(), vw = document.documentElement.clientWidth, z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
         let left = sb.offsetLeft; const cur = parseFloat(menu.style.getPropertyValue('left'));
@@ -6627,14 +6795,14 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
 </style>
 <script>
 (() => {
-  const radnice = [49.857,13.606,'Radnice, Bohemia','Five records trace three Raimann generations, from an 1841 wedding to an 1899 school report. The records do not establish uninterrupted residence.', 'discoveries.html?view=stories&branch=rosenow&book=90'];
+  const radnice = [49.857,13.606,'Radnice, Bohemia','Five records from Radnice trace three Raimann generations, from an 1841 wedding to an 1899 school report.', 'discoveries.html?view=stories&branch=rosenow&book=90'];
   const experiences = {
     all:['generations','Generations in One Place',[radnice,
       [44.452,-89.032,'Town of St. Lawrence, Wisconsin','The 1920 census recorded Edward Dailey in the household of his son Frank, Frank’s wife Lucy and their daughter Mary.','discoveries.html?view=stories&branch=georgeson&book=89']]],
     rosenow:['radnice','The Raimanns of Radnice',[radnice]],
     berg:['peggy-school','Peggy’s School Years',[
       [42.484,-91.455,'Manchester, Iowa','Peggy’s kindergarten records name Manchester.'],
-      [46.877,-96.79,'Fargo, North Dakota','Peggy’s elementary school records name Fargo. Her eighth-grade and freshman schools are still unidentified.'],
+      [46.877,-96.79,'Fargo, North Dakota','Peggy’s elementary school records name Fargo.'],
       [46.442,-97.681,'Lisbon, North Dakota','Peggy’s last three high-school years are documented in Lisbon.']]],
     hiam:['norway-dakotas','From Norway to the Dakota Prairies',[
       [60.567,9.106,'Nes i Hallingdal, Norway','The Lee family’s Norwegian origins.'],
@@ -6644,7 +6812,7 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
       [46.442,-97.681,'Ransom County, North Dakota','Later Hiam records document the family in Ransom County.']]],
     georgeson:['black-hills','The Black Hills Years',[
       [43.957,-103.356,'Rockerville, South Dakota','Isaac Earl and Margaret Hoisington appear in mining records here in 1880. This is a regional reference point.'],
-      [43.767,-103.599,'Custer County, South Dakota','Local newspaper accounts list bridge lumber under Joseph Bobier’s name. Separate census pages put Margaret and Ella in the same school district without locating their households.','mysteries.html#school-district-17']]]
+      [43.767,-103.599,'Custer County, South Dakota','Local newspapers list bridge lumber under Joseph Bobier’s name, and census pages put Margaret and Ella in the same school district.','mysteries.html#school-district-17']]]
   };
   const wrapper = document.createElement('div');
   wrapper.id = 'map-context';
@@ -6698,7 +6866,7 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
         if (href) {
           const link = document.createElement('a');
           link.href = href;
-          link.textContent = href.startsWith('discoveries') ? 'Read the family story' : 'Open the mystery';
+          link.textContent = href.startsWith('discoveries') ? 'Read the family story' : 'Help solve it';
           preview.append(link);
         }
         if (activeMarker && activeMarker !== marker) activeMarker.closeTooltip();
@@ -6751,21 +6919,21 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
 (() => {
   const colors = {georgeson:'#3b5b8c', rosenow:'#7a3e5c', hiam:'#2e5e4e', berg:'#8c5a2b'};
   const appleton = {branches:['georgeson','rosenow'], lat:44.26, lng:-88.415, name:'Appleton, Wisconsin',
-    text:'Both lived in Appleton before their wedding there on September 17, 1955. Their wedding announcement and a 1958 newspaper notice also connect them to Appleton. Donald worked in Menasha.',
+    text:'The Georgeson and Rosenow sides meet in Appleton. Both lived there before their wedding on September 17, 1955. Their wedding announcement and a 1958 newspaper notice also connect them to Appleton. Donald worked in Menasha.',
     href:'discoveries.html?view=stories&branch=georgeson,rosenow&book=101'};
   const lisbon = {branches:['hiam','berg'], lat:46.442, lng:-97.681, name:'Lisbon, North Dakota',
-    text:'A 1952 newspaper described Clifford as a Lisbon man. Peggy’s report cards document Lisbon High School attendance from 1956 to 1959. Their records do not establish where Tom and Peggy met.',
+    text:'The Hiam and Berg sides both lead to Lisbon. A 1952 newspaper called Clifford a Lisbon man, and Peggy went to Lisbon High School from 1956 to 1959. How did Tom and Peggy meet?',
     href:'mysteries.html?branch=hiam,berg&open=tom-peggy-lisbon'};
   const options = [
     {id:'two-branches-one-town', label:'Two Branches, One Town', places:[appleton,lisbon]},
     {id:'back-to-englevale', label:'Places We Came Back To', places:[
-      {branches:['hiam'],lat:46.393,lng:-97.913,name:'Englevale, North Dakota',text:'Clifford Hiam was born here in 1910 and spent his final two years back here in business. The business records do not establish his residence.',href:'discoveries.html?view=stories&branch=hiam&book=100'},
-      {branches:['hiam'],lat:46.442,lng:-97.681,name:'Lisbon, North Dakota',text:'Newspaper coverage associated him with Lisbon in 1952. The records establish a connection with the town without locating the place where he found the balloon.',href:'mysteries.html?branch=hiam&open=clifford-balloon'}]},
+      {branches:['hiam'],lat:46.393,lng:-97.913,name:'Englevale, North Dakota',text:'Clifford Hiam was born here in 1910, and came back to do business here in his last two years.',href:'discoveries.html?view=stories&branch=hiam&book=100'},
+      {branches:['hiam'],lat:46.442,lng:-97.681,name:'Lisbon, North Dakota',text:'Newspapers tied him to Lisbon in 1952. Where did he find the balloon?',href:'mysteries.html?branch=hiam&open=clifford-balloon'}]},
     {id:'leap-day-births',label:'Two Leap-Day Birthplaces', places:[
       {branches:['georgeson','hiam'],colorBranches:['georgeson'],lat:41.7,lng:-72.157,name:'Windham, Connecticut',text:'James Luddington Dean was born here on February 29, 1764.',href:'wheel.html?person=P070'},
       {branches:['georgeson','hiam'],colorBranches:['hiam'],lat:43.801,lng:-91.24,name:'La Crosse, Wisconsin',text:'Russell Bertram Lee was born here on February 29, 1904.',href:'discoveries.html?view=stories&branch=georgeson,hiam&book=104'}]},
     {id:'st-lawrence-marys',label:'Two Marys in St. Lawrence',places:[
-      {branches:['georgeson'],lat:44.452,lng:-89.032,name:'Town of St. Lawrence, Wisconsin',text:'The 1880 and 1920 census households connect three generations. The reason for naming the younger Mary remains open.',href:'mysteries.html?branch=georgeson&open=two-marys-name'}]}
+      {branches:['georgeson'],lat:44.452,lng:-89.032,name:'Town of St. Lawrence, Wisconsin',text:'The 1880 and 1920 census households connect three generations here. Why was the younger Mary given that name?',href:'mysteries.html?branch=georgeson&open=two-marys-name'}]}
   ];
   const sections = document.createElement('div');
   sections.id = 'gh-story-context';
@@ -6797,7 +6965,7 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
       button.onclick = () => { map.setView([place.lat,place.lng],9,{animate:false}); marker.openTooltip(); };
       const link = document.createElement('a');
       link.href = place.href;
-      link.textContent = place.href.startsWith('mysteries') ? 'Read the question' : place.href.startsWith('wheel') ? 'Open the Wheel profile' : 'Read the story';
+      link.textContent = place.href.startsWith('mysteries') ? 'Help solve it' : place.href.startsWith('wheel') ? 'Open the Wheel profile' : 'Read the story';
       row.append(button,document.createTextNode(' ' + place.text + ' '),link);
       panel.append(row);
     });
@@ -6843,6 +7011,105 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
   render();
 })();
 </script>
+<style id="map-phone-room-19dec">
+  /* phones: one row of four labels, map controls on the map (tools/map_phone_room_19dec.js) */
+  #mf-tools > .mpr-title { display: none; }
+  #mxp-card .mpr-steps { display: none; }
+  #ffx-bar .mpr-birth { display: none; }
+  @media (max-width: 759px) {
+    html body:not(#mpr-x):not(#mpr-y) #line-filters .ov-counts, html body:not(#mpr-x):not(#mpr-y) #line-filters .ff-counts { display: none !important; }
+    html body:not(#mpr-x):not(#mpr-y) #line-filters:not(:has(> :not(.ov-counts):not(.ff-counts):not([hidden]))) { display: none !important; }
+    html body:not(#mpr-x):not(#mpr-y) #mf-bar { position: relative !important; z-index: 450; padding: 4px 6px 6px !important; }
+    html body:not(#mpr-x):not(#mpr-y) #mf-tools { position: static !important; display: flex !important; flex-wrap: wrap !important; align-items: center !important; column-gap: 5px !important; row-gap: 6px !important; }
+    html body:not(#mpr-x):not(#mpr-y) #mf-tools > .mpr-title.mpr-tight { display: none !important; }
+    html body:not(#mpr-x):not(#mpr-y) #mf-tools > .mpr-title { display: block; order: -10 !important; margin: 0 2px 0 0; font: 700 17px/44px 'Playfair Display', Georgia, serif; color: #2a1a2c; white-space: nowrap; }
+    html body:not(#mpr-x):not(#mpr-y) #mf-tools > .mxp-wrap, html body:not(#mpr-x):not(#mpr-y) #mf-tools > #map-pick { order: 1 !important; flex: none !important; width: auto !important; }
+    html body:not(#mpr-x):not(#mpr-y) #mf-tools > #mf-birth { display: none !important; }
+    html body:not(#mpr-x):not(#mpr-y) #ffx-bar .mpr-birth { display: inline-flex !important; }
+    html body:not(#mpr-x):not(#mpr-y) #mf-tools .mxp-arrow { display: none !important; }
+    html body:not(#mpr-x):not(#mpr-y) #mf-tools #map-pick { flex: none !important; margin: 0 !important; display: inline-flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important; width: auto !important; min-width: 44px !important; max-width: none !important; height: 44px !important; padding: 0 8px !important; font-size: 0 !important; }
+    html body:not(#mpr-x):not(#mpr-y) #mf-tools #map-pick::before { content: "Show \25be"; font: 600 15px/1 Inter, system-ui, sans-serif; white-space: nowrap; }
+    html body:not(#mpr-x):not(#mpr-y) #mf-tools #mf-places, html body:not(#mpr-x):not(#mpr-y) #mf-tools #legend-toggle-btn { flex: none !important; min-width: 44px !important; height: 44px !important; padding: 0 8px !important; font-size: 0 !important; gap: 0 !important; justify-content: center !important; }
+    html body:not(#mpr-x):not(#mpr-y) #mf-tools #mf-places { order: 2 !important; }
+    html body:not(#mpr-x):not(#mpr-y) #mf-tools #legend-toggle-btn { order: 3 !important; }
+    html body:not(#mpr-x):not(#mpr-y) #mf-tools #mf-places > *, html body:not(#mpr-x):not(#mpr-y) #mf-tools #legend-toggle-btn > * { display: none !important; }
+    html body:not(#mpr-x):not(#mpr-y) #mf-tools #mf-places::before { content: "Find"; font: 600 15px/1 Inter, system-ui, sans-serif; }
+    html body:not(#mpr-x):not(#mpr-y) #mf-tools #legend-toggle-btn::before { content: "Key"; font: 600 15px/1 Inter, system-ui, sans-serif; }
+    html body:not(#mpr-x):not(#mpr-y) #mf-tools > :not(.mpr-title):not(.mxp-wrap):not(#map-pick):not(#mf-birth):not(#mf-places):not(#legend-toggle-btn):not(.mc-row) { order: 5 !important; flex-basis: 100% !important; }
+    /* zoom in, zoom out, Fit, Map style: a column on the map's top right corner (the map starts where the bar ends) */
+    html body:not(#mpr-x):not(#mpr-y) #mf-tools > .mc-row { position: absolute !important; top: calc(100% + 10px) !important; right: 10px !important; left: auto !important;
+      display: flex !important; flex-direction: column !important; align-items: flex-end !important; gap: 6px !important; width: auto !important; margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; z-index: 2; }
+    html body:not(#mpr-x):not(#mpr-y) #mf-tools > .mc-row > * { margin: 0 !important; }
+    html body:not(#mpr-x):not(#mpr-y) #mf-tools > .mc-row .leaflet-control-zoom, html body:not(#mpr-x):not(#mpr-y) #mf-tools > .mc-row .ffs-ctl { display: flex !important; flex-direction: column !important; gap: 0 !important; box-shadow: 0 1px 4px rgba(0,0,0,.25) !important; border-radius: 10px !important; overflow: visible !important; background: #fff !important; }
+    html body:not(#mpr-x):not(#mpr-y) #mf-tools > .mc-row .leaflet-control-zoom a, html body:not(#mpr-x):not(#mpr-y) #mf-tools > .mc-row .ffs-ctl > button { width: 44px !important; height: 44px !important; border-radius: 0 !important; }
+    html body:not(#mpr-x):not(#mpr-y) #mf-tools > .mc-row .leaflet-control-zoom a:first-child, html body:not(#mpr-x):not(#mpr-y) #mf-tools > .mc-row .ffs-ctl > button:first-child { border-radius: 10px 10px 0 0 !important; }
+    html body:not(#mpr-x):not(#mpr-y) #mf-tools > .mc-row .leaflet-control-zoom a:last-child, html body:not(#mpr-x):not(#mpr-y) #mf-tools > .mc-row .ffs-ctl > button:last-child { border-radius: 0 0 10px 10px !important; }
+    #mxp-card .mpr-steps { display: flex; gap: 6px; margin-top: 8px; }
+    #mxp-card .mpr-steps button { flex: 1 1 0; min-height: 44px; border: 1px solid #e4dccf; border-radius: 10px; background: #fff; color: #2a1a2c; font: 600 15px/1.2 Inter, system-ui, sans-serif; cursor: pointer; }
+    #mxp-card .mpr-steps button[hidden] { display: none; }
+    #mxp-card .mpr-steps button:focus-visible { outline: 3px solid #b79fba; outline-offset: 2px; }
+  }
+</style>
+<script id="map-phone-room-19dec-js">
+/* tools/map_phone_room_19dec.js: phone labels keep the visible word in their accessible names; pattern steps in the card */
+(function () {
+  const mq = window.matchMedia('(max-width: 759px)');
+  const NAMES = { 'mf-places': 'Find a place', 'legend-toggle-btn': 'Map key' };
+  function pickName(pick) {
+    if (!mq.matches) { if (pick.dataset.mprName) { const o = pick.dataset.mprOld; delete pick.dataset.mprName; delete pick.dataset.mprOld; if (o) pick.setAttribute('aria-label', o); else pick.removeAttribute('aria-label'); } return; }
+    const cur = pick.getAttribute('aria-label') || '';
+    if (cur === pick.dataset.mprName) return;
+    pick.dataset.mprOld = cur;   // what the menu script last set ("Explore patterns: <name>" while a pattern is on the map)
+    const p = cur.replace(/^Explore patterns:?\s*/, '');
+    pick.dataset.mprName = 'Show on map' + (p ? ': ' + p : '');
+    pick.setAttribute('aria-label', pick.dataset.mprName);
+  }
+  function label() {
+    const tools = document.getElementById('mf-tools'); if (!tools) return false;
+    if (!tools.querySelector(':scope > .mpr-title')) { const t = document.createElement('span'); t.className = 'mpr-title'; t.setAttribute('aria-hidden', 'true'); t.textContent = 'Map'; tools.prepend(t); }
+    Object.keys(NAMES).forEach((id) => { const b = document.getElementById(id); if (!b) return;
+      if (mq.matches) { if (!b.hasAttribute('data-mpr')) { b.setAttribute('data-mpr', b.getAttribute('aria-label') || ''); b.setAttribute('aria-label', NAMES[id]); } }
+      else if (b.hasAttribute('data-mpr')) { const o = b.getAttribute('data-mpr'); b.removeAttribute('data-mpr'); if (o) b.setAttribute('aria-label', o); else b.removeAttribute('aria-label'); } });
+    const pick = document.getElementById('map-pick');
+    if (pick) { pickName(pick); if (!pick.dataset.mprObs) { pick.dataset.mprObs = '1'; new MutationObserver(() => pickName(pick)).observe(pick, { attributes: true, attributeFilter: ['aria-label'] }); } }
+    return !!pick;
+  }
+  function steps() {
+    const c = document.getElementById('mxp-card'); if (!c) return false;
+    if (c.querySelector('.mpr-steps')) return true;
+    const s = document.createElement('div'); s.className = 'mpr-steps';
+    const mk = (txt, cls) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt;
+      b.addEventListener('click', () => { const a = document.querySelector('#mf-tools .' + cls); if (a) a.click(); }); return b; };
+    s.append(mk('\u2039 Previous pattern', 'mxp-prev'), mk('Next pattern \u203a', 'mxp-next'));
+    const sync = () => { const a = document.querySelector('#mf-tools .mxp-prev'); s.querySelectorAll('button').forEach((b) => { b.hidden = !a || a.hidden; }); };
+    c.append(s); sync();
+    const w = document.querySelector('#mf-tools .mxp-wrap'); if (w) new MutationObserver(sync).observe(w, { attributes: true, subtree: true, attributeFilter: ['hidden'] });
+    return true;
+  }
+  // Clint's "Birthplaces by generation" view (a button of its own in the row on wider screens) is a choice in Show on phones
+  function birth() {
+    const b = document.getElementById('mf-birth'); if (!b) return true;
+    const row = document.querySelector('#ffx-bar .ffx-row'); if (!row) return false;
+    if (row.querySelector('.mpr-birth')) return true;
+    const c = document.createElement('button'); c.type = 'button'; c.className = 'ffx-chip mpr-birth'; c.textContent = 'Birthplaces by generation';
+    c.addEventListener('click', () => { const d = document.querySelector('#ffx-bar .pick-close'); if (d) d.click(); b.click(); });
+    row.append(c); return true;
+  }
+  // the page name "Map" gives way when the four would not fit on one line (very large text, narrow fonts)
+  function tight() {
+    const t = document.querySelector('#mf-tools > .mpr-title'), k = document.getElementById('legend-toggle-btn'); if (!t || !k) return;
+    t.classList.remove('mpr-tight');
+    if (!mq.matches) return;
+    const p = document.getElementById('map-pick');
+    if (p && k.getBoundingClientRect().top > p.getBoundingClientRect().top + 4) t.classList.add('mpr-tight');
+  }
+  window.addEventListener('resize', tight);
+  let n = 0;
+  function go() { const a = label(), b = steps(), c = birth(); tight(); if (!(a && b && c) && ++n < 60) setTimeout(go, 150); }
+  if (document.readyState === 'complete') setTimeout(go, 0); else window.addEventListener('load', () => setTimeout(go, 0));
+  (mq.addEventListener ? mq.addEventListener('change', label) : mq.addListener(label));
+})();
+</script>
 <style id="map-extras-fold-19dec">
   /* the map's extra stories sit in the toolbar row; their contents drop down over the map (tools/map_extras_fold_19dec.js) */
   html body #mf-tools > .mxf { position: relative; flex: none; display: flex; align-items: center; order: 5; }
@@ -6870,6 +7137,8 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
     font: 600 14px/1.2 Inter, system-ui, sans-serif !important; text-align: left; white-space: normal !important; overflow: hidden; word-break: normal; overflow-wrap: normal; hyphens: none; }
   /* a long pattern name wraps onto a second line at a space, centred in the same 44 px pill; never cut mid-word (Halley 19 Dec) */
   /* the On the map panel offers Play only when something picked can play (a journey); Stories, Graveyards and other places have nothing to play (Halley 19 Dec: "why crowd up the screen?") */
+  /* the label sits in the middle of its pill wherever the button stands (in the row of one line it has no arrows; 06 F-hf-a) */
+  html body #mf-tools #map-pick.ffs-ctl, html body #mf-tools #map-pick { display: inline-flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important; }
   html body .ffl-play:disabled, html body .ffl-play[disabled] { display: none !important; }
   html body .ffl-play:disabled + .ffl-off, html body .ffl-play[disabled] + .ffl-off { flex: 1 1 100%; }
   @media (max-width: 1279px) { html body #mf-tools .mxp-wrap #map-pick, html body #mf-tools #map-pick.mxp-fixed { flex-basis: 150px !important; width: 150px; max-width: 150px; } }
@@ -7214,6 +7483,95 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
     sync();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hook); else hook();
+})();
+</script>
+<style id="map-patterns-side-19dec">
+  /* a family pattern is explained beside the map (tools/map_patterns_side_19dec.js) */
+  #mxp-card { flex: none; margin: 12px 16px 4px; padding: 10px 14px 12px; background: #fff; border: 1px solid #e4dccf; border-left: 4px solid #5a3d6b; border-radius: 12px;
+    max-height: 46%; overflow: auto; font: 400 15px/1.45 Inter, system-ui, sans-serif; color: #2a1a2c; }
+  #mxp-card[hidden] { display: none !important; }
+  #mxp-card .mxp-card-top { display: flex; align-items: flex-start; gap: 8px; }
+  #mxp-card .mxp-card-eb { margin: 0; font: 700 11px/1.3 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #5a3d6b; }
+  #mxp-card h2 { margin: 2px 0 6px; font: 700 18px/1.25 'Playfair Display', Georgia, serif; }
+  #mxp-card .mxp-card-x { margin-left: auto; flex: none; width: 44px; height: 44px; margin-top: -6px; margin-right: -8px; border: 0; border-radius: 50%; background: transparent; color: #2a1a2c; font: 400 26px/1 Inter, system-ui, sans-serif; cursor: pointer; }
+  #mxp-card .mxp-card-x:hover { background: #f3eee4; }
+  #mxp-card .mxp-card-x:focus-visible, #mxp-card button:focus-visible, #mxp-card a:focus-visible { outline: 3px solid #b79fba; outline-offset: 2px; }
+  #mxp-card .mxp-card-body > * { display: block !important; position: static !important; margin: 0 !important; padding: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; max-height: none !important; }
+  #mxp-card .mxp-card-body p { margin: 0 0 10px !important; }
+  #mxp-card .mxp-card-body button { display: block; min-height: 44px; padding: 0 !important; border: 0; background: none; color: #2a1a2c; font: 700 15px/1.3 Inter, system-ui, sans-serif; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  #mxp-card .mxp-card-body button[aria-pressed="true"] { color: #5a3d6b; }
+  #mxp-card .mxp-card-body a { color: #5a3d6b; font-weight: 600; text-decoration: underline; }
+  #mxp-card .mxp-card-body strong { display: block; margin-top: 6px; }
+</style>
+<script id="map-patterns-side-19dec-js">
+/* tools/map_patterns_side_19dec.js: the pattern that is on the map is explained in a card at the top of the right-hand panel */
+(function () {
+  let home = null;   // where the explanation came from, so it goes back when the pattern is taken off
+  function card() {
+    const side = document.getElementById('mf-side'); if (!side) return null;
+    let c = document.getElementById('mxp-card');
+    if (!c) {
+      c = document.createElement('section'); c.id = 'mxp-card'; c.hidden = true; c.setAttribute('aria-labelledby', 'mxp-card-h');
+      c.innerHTML = '<div class="mxp-card-top"><div><p class="mxp-card-eb">A pattern in the family</p><h2 id="mxp-card-h"></h2></div>' +
+        '<button type="button" class="mxp-card-x" aria-label="Take this pattern off the map">\u00d7</button></div><div class="mxp-card-body" aria-live="polite"></div>';
+      c.querySelector('.mxp-card-x').addEventListener('click', off);
+      side.prepend(c);
+    }
+    return c;
+  }
+  function showing() {
+    const d = document.querySelector('#gh-story-context > details[open]');
+    if (d) { d._mxpBody = d._mxpBody || d.querySelector(':scope > div'); return d._mxpBody && { node: d._mxpBody, home: d, title: d.querySelector('summary').textContent.trim() }; }
+    const t = document.querySelector('#map-context > button[aria-expanded="true"]'), pn = document.getElementById('map-context-panel');
+    if (t && pn) return { node: pn, home: document.getElementById('map-context'), title: t.textContent.replace(/\s*\u25be\s*$/, '').trim() };
+    return null;
+  }
+  function putBack() { if (home && home.node.parentElement && home.node.parentElement.classList.contains('mxp-card-body')) home.home.appendChild(home.node); home = null; }
+  function sync() {
+    const c = card(); if (!c) return;
+    const s = showing();
+    if (!s) { putBack(); c.hidden = true; return; }
+    if (!home || home.node !== s.node) { putBack(); c.querySelector('.mxp-card-body').replaceChildren(s.node); home = s; }
+    s.node.hidden = false;
+    const h = c.querySelector('#mxp-card-h'), was = c.hidden ? '' : h.textContent;
+    h.textContent = s.title; c.hidden = false;
+    const side = document.getElementById('mf-side'); if (side) side.scrollTop = 0;
+    // after the visitor's own pick (not a link or a page load): focus goes to the card's heading (06 L-pt-b), and on a
+    // phone, where the panel is under the map, the card is brought into sight (06 M-pt-a); a desktop card is already there
+    if (was !== s.title && Date.now() - picked < 2000) {
+      picked = 0; h.setAttribute('tabindex', '-1');
+      try { h.focus({ preventScroll: true }); } catch (e) {}
+      const r = c.getBoundingClientRect(), low = window.innerHeight - (document.querySelector('.ffs-tabs') ? document.querySelector('.ffs-tabs').getBoundingClientRect().height : 0);
+      if (r.top < 0 || r.top > low - 80) try { c.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } catch (e) {}
+    }
+  }
+  let picked = 0;   // time of the visitor's last pattern pick
+  document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.mxp-chips .mxp-chip, .mxp-arrow, .mpr-steps button')) picked = Date.now(); }, true);
+  function off() {   // the same as pressing the pattern's pill again
+    const on = document.querySelector('.mxp-chips .mxp-chip[aria-pressed="true"]');
+    if (on) on.click();
+    else { const d = document.querySelector('#gh-story-context > details[open]'); if (d) d.open = false;
+      const t = document.querySelector('#map-context > button[aria-expanded="true"]'); if (t) t.click(); }
+    setTimeout(sync, 0);
+    const pick = document.getElementById('map-pick'); if (pick) pick.focus();
+  }
+  let t = 0; const later = () => { clearTimeout(t); t = setTimeout(sync, 40); };
+  document.addEventListener('toggle', later, true);
+  document.addEventListener('click', (e) => {
+    const chip = e.target.closest && e.target.closest('.mxp-chips .mxp-chip');
+    if (chip) setTimeout(() => {   // a pattern was picked: close the menu so the map shows it
+      const bar = document.getElementById('ffx-bar'), done = bar && bar.querySelector('.pick-close');
+      if (bar && !bar.hidden && done && chip.getAttribute('aria-pressed') === 'true') done.click();
+    }, 60);
+    later();
+  }, true);
+  function watch() {
+    const mc = document.getElementById('map-context');
+    if (mc && !mc.dataset.mxpSide) { mc.dataset.mxpSide = '1'; new MutationObserver(later).observe(mc, { subtree: true, attributes: true, attributeFilter: ['aria-expanded', 'hidden'] }); }
+    sync();
+  }
+  if (document.readyState === 'complete') setTimeout(watch, 300); else window.addEventListener('load', () => setTimeout(watch, 300));
+  document.addEventListener('ff-map-scope-change', () => setTimeout(watch, 200));
 })();
 </script>
 </body>
