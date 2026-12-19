@@ -38,12 +38,13 @@
     return li._txt;
   }
   function liPids(li) { return $$('a[href*="person="]', li).map(function (a) { return ((/person=(P\d+)/i.exec(a.getAttribute('href')) || [])[1] || '').toUpperCase(); }).filter(Boolean); }
-  var findQ = '', findP = '';
+  var findQ = '', findP = '', askAll = false;
   function found(li) {
     if (findP && liPids(li).indexOf(findP) < 0) return false;
     if (!findQ) return true;
     var t = liText(li); return norm(findQ).split(/\s+/).filter(Boolean).every(function (w) { return t.indexOf(w) >= 0; });
   }
+  document.addEventListener('click', function (ev) { var b = ev.target.closest && ev.target.closest('.ask-more'); if (!b) return; askAll = true; filter(); var l = $$('.ask-list > li[data-rec]:not([hidden])'); var n = l[8]; if (n) $('summary', n).focus(); });
   function filter() {
     var shown = 0, finding = !!(findQ || findP);
     $$('#my-list > li').forEach(function (li) { var on = finding ? found(li) : (!sel.size || sel.has(li.dataset.b)) && onLines(li); li.hidden = !on; if (on) shown++; });
@@ -57,7 +58,18 @@
       li.hidden = !vis.length; if (vis.length) asksShown++;
       var s3 = $('.s3', li); if (s3 && vis.length) s3.textContent = 'For: ' + vis.map(function (x) { return x[1]; }).join(', ');
     });
-    var an = $('.ask-none'); if (an) an.hidden = asksShown > 0 || !$$('.ask-list > li[data-q]').length;
+    /* Every record the archive doesn't have (19 Dec, Halley): one row each, shown for the branches picked, or for the
+       person searched for. */
+    var recN = 0, recCut = 8;
+    $$('.ask-list > li[data-rec]').forEach(function (li) {
+      var on = finding ? found(li) : (!sel.size || sel.has(li.dataset.b)) && (!window.FFLines || FFLines.keep(li.dataset.p.split(' '), li.dataset.b));
+      if (on) recN++;
+      /* The first few show; "Show all" brings the rest (06 F-wa-a: a long list on phones). An open row always stays. */
+      var d = $('details', li);
+      li.hidden = !on || (!askAll && recN > recCut && !(d && d.open)); if (on) asksShown++;
+    });
+    var more = $('.ask-more'); if (more) { more.hidden = askAll || recN <= recCut; more.textContent = 'Show all ' + recN + ' records'; }
+    var an = $('.ask-none'); if (an) an.hidden = asksShown > 0 || !$$('.ask-list > li[data-q], .ask-list > li[data-rec]').length;
     if (typeof deckSync === 'function') setTimeout(deckSync, 0);
     var none = $('#my-none'); if (!none) return; none.hidden = shown > 0;
     if (!none.dataset.t) none.dataset.t = none.textContent;

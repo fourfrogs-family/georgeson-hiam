@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="fonts/fonts.css?v=a0522903" />
 
   <!-- Tailwind (compiled, self-hosted) -->
-<script src="/assets/engine/v1.8.0/branch-share.js" data-branches="georgeson:Georgeson,rosenow:Rosenow,hiam:Hiam,berg:Berg"></script><!-- EXPLORE-NAV-14DEC --><script src="family-lines-data.js?v=1f3013b6"></script><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=f3b39dc9"></script><script src="/assets/engine/explore/v1.1.6/explore.js"></script><script src="/assets/engine/explore/v1.1.6/nav-shell.js" defer></script><!-- /EXPLORE-NAV-14DEC -->
+<script src="/assets/engine/v1.8.0/branch-share.js" data-branches="georgeson:Georgeson,rosenow:Rosenow,hiam:Hiam,berg:Berg"></script><!-- EXPLORE-NAV-14DEC --><script src="family-lines-data.js?v=1f3013b6"></script><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=f3b39dc9"></script><script src="/assets/engine/explore/v1.1.9/explore.js"></script><script src="/assets/engine/explore/v1.1.9/nav-shell.js" defer></script><!-- /EXPLORE-NAV-14DEC -->
 <script src="pictures-web.js?v=dcedfc39"></script><script src="pictures.js?v=025cdd3f"></script>
 <link rel="stylesheet" href="vendor/tailwind-storymap.css?v=4e04ce73" />
   
@@ -5176,7 +5176,8 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
     function ovPad(wide) {
       const tl = OV.phone ? [14, 34] : [30, 40], br = OV.phone ? [22, 84] : [wide ? 150 : 30, 90];
       const z = map.zoomControl && map.zoomControl.getContainer();
-      if (z && z.offsetWidth) { const m = map.getContainer().getBoundingClientRect(), r = z.getBoundingClientRect(); tl[0] = Math.max(tl[0], Math.round(r.right - m.left) + 14); }
+      // only while the + / - box sits ON the map: since 14 Dec it lives in the toolbar row above it, and measuring it there squeezed Play's frame to a world view (founder, 19 Dec)
+      if (z && z.offsetWidth && map.getContainer().contains(z)) { const m = map.getContainer().getBoundingClientRect(), r = z.getBoundingClientRect(); tl[0] = Math.max(tl[0], Math.round(r.right - m.left) + 14); }
       return { paddingTopLeft: tl, paddingBottomRight: br };
     }
     function ovFollow(year) {
@@ -6609,7 +6610,7 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
   if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
 })();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6bd33e28f66015c',t:'MTc5NzU4Njc5MA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6bd33e28f66015c',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
+
 <style>
 #map-context{background:#fffdf8;padding:4px 16px 8px;color:#351f38;flex:none}
 #map-context[hidden],#map-context-panel[hidden]{display:none}
