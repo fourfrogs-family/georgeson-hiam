@@ -349,7 +349,6 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     .wheel-workspace { flex: 1 0 auto; overflow: visible; }
     /* Reserve drawing space above the floating zoom controls. */
     #chart-container { flex: 1 0 auto; min-height: 20rem; padding-bottom: 112px; }
-    #fan-svg { height: 13rem; }
   }
 </style>
 <script src="family-lines-data.js?v=1f3013b6"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=f3b39dc9"></script><script src="/assets/engine/explore/v1.1.10/explore.js"></script><script src="/assets/engine/explore/v1.1.10/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC -->
@@ -726,7 +725,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     const state = {
       // a11y B2: a phone opens on 4 generations, so names can be 12 px. A card or family-word arrival (ff-entry, Halley 19 Dec
       // final QC: named links open to at least five generations) opens on 6 at every width; the readable-names rail carries the names.
-      maxGen: (window.innerWidth < 640 && !(function () { try { return sessionStorage.getItem('ff-entry:' + location.pathname.replace(/[^/]*$/, '')); } catch (e) { return null; } })() ? 4 : 6),
+      maxGen: (window.innerWidth < 640 && !(function () { try { var b = location.pathname.replace(/[^/]*$/, ''); return sessionStorage.getItem('ff-entry:' + b) || sessionStorage.getItem('ff-arrival:' + b); } catch (e) { return null; } })() ? 4 : 6),
       geometry: '210',       // '210' or '360'
       colorMode: 'branch',   // 'branch' or 'country'
       lens: null,            // a key from WHEEL_LENSES when the wheel is coloured by something else
@@ -820,7 +819,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         const o = document.createElement('option'); o.value = String(v);
         o.textContent = v === WHEEL_DEEPEST ? `All ${v} generations` : `${v} Generations`; g.appendChild(o);
       } }
-    function cardArrival() { try { return !!sessionStorage.getItem('ff-entry:' + location.pathname.replace(/[^/]*$/, '')); } catch (e) { return false; } }
+    function cardArrival() { try { const b = location.pathname.replace(/[^/]*$/, ''); return !!(sessionStorage.getItem('ff-entry:' + b) || sessionStorage.getItem('ff-arrival:' + b)); } catch (e) { return false; } }   // ff-arrival: a postcard QR that opens a side view (brand ff-entry page routes)
     function shownGen() {
       if (state.depthPickedFor !== state.rootAhn) { try { const d = JSON.parse(sessionStorage.getItem('ff-wheel-depth') || 'null'); if (d && d.root === state.rootAhn && d.gen >= 3) { state.maxGen = d.gen; state.depthPickedFor = d.root; } } catch (e) {} }   // map-repairs-14dec M04: back in the same visit
       if (state.depthPickedFor === state.rootAhn) return state.maxGen;
@@ -2033,7 +2032,8 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
           .filter(d => d.person && !d.person.private && d.person.name && d.ahn !== WHEEL_HOME);
         // Geometric overview labels can fall below the existing 12 px phone target at the fitted scale.
         const scale = a11yFitScale();
-        const needsReadableNames = scale * ffDeepPx() < 12;
+        // HOT-FIX 19 Dec: names rail switched off (it hid every slice name on live and pushed the Wheel down). Slice labels show as before.
+        const needsReadableNames = false && scale * ffDeepPx() < 12;
         panel.hidden = covered || !slots.length || !needsReadableNames;
         const sixGenerationFit = !panel.hidden && shownGen() === 6 && drawingWidth() >= 360;
         const usingSvg = sixGenerationFit && panel.open;
