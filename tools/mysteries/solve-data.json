@@ -1618,6 +1618,204 @@
      "t": "Know who is in it? Share a memory"
     }
    ]
+  },
+  {
+   "id": "dailey-sisters-georgeson-brothers",
+   "short": "Two sisters, two brothers",
+   "b": "georgeson",
+   "q": "Did two Dailey sisters marry two Georgeson brothers?",
+   "tree": "Working theory",
+   "sure": "Two records agree",
+   "records": [
+    {
+     "b": "Lucy Dailey's obituary, 1964",
+     "t": "Lists her daughters as Mrs. Clitus Georgeson of Waupaca and Mrs. Harry Georgeson of Ogdensburg."
+    },
+    {
+     "b": "Clitus Georgeson's obituary, 1978",
+     "t": "Names his brother, Harry of Ogdensburg."
+    }
+   ],
+   "suggests": "Two Dailey sisters very likely married the brothers Clitus and Harry Georgeson. Their children would be double first cousins, sharing all four grandparents.",
+   "where": [
+    "Harry Georgeson's marriage record.",
+    "The Dailey sisters' birth or baptism records."
+   ],
+   "links": [
+    {
+     "href": "wheel.html?person=P008",
+     "t": "Clitus on the Family Wheel"
+    },
+    {
+     "href": "discoveries.html?view=stories&book=75",
+     "t": "Read the story"
+    }
+   ],
+   "help": {
+    "ask": "Does the family remember Harry Georgeson and his wife, or their children?",
+    "fields": [
+     {
+      "k": "note",
+      "label": "What you remember"
+     }
+    ],
+    "need": "Harry's marriage record"
+   }
+  },
+  {
+   "id": "raimann-journeyman",
+   "short": "The journeyman tinsmith",
+   "b": "rosenow",
+   "q": "How did František Raimann come to Radnice?",
+   "tree": "Proven by records",
+   "sure": "One record",
+   "records": [
+    {
+     "b": "Marriage record, Radnice, January 1841",
+     "t": "František Raimann, born in Police nad Metují, about 125 miles away, married Marie Plechatá in Radnice."
+    }
+   ],
+   "suggests": "He probably arrived as a travelling journeyman tinsmith, a trained craftsman who moved from town to town for work, and stayed.",
+   "where": [
+    "A journeyman's book or guild papers naming the towns he worked in.",
+    "Radnice town records from the late 1830s."
+   ],
+   "links": [
+    {
+     "href": "wheel.html?person=P056",
+     "t": "František on the Family Wheel"
+    },
+    {
+     "href": "discoveries.html?view=stories&book=24",
+     "t": "Read the story"
+    }
+   ],
+   "help": {
+    "ask": "Does anyone know how František came to Radnice, or have his papers?",
+    "fields": [
+     {
+      "k": "note",
+      "label": "What you know"
+     }
+    ],
+    "need": "His journeyman's papers"
+   }
+  },
+  {
+   "id": "isaac-letters",
+   "short": "Two letters waiting",
+   "b": "georgeson",
+   "q": "Which Isaac Hoisington was the second letter for?",
+   "tree": "Proven by records",
+   "sure": "Two records",
+   "records": [
+    {
+     "b": "Rutland Herald, October 1823",
+     "t": "Lists a letter waiting for “Isaac Hossington, Sherburne.”"
+    },
+    {
+     "b": "Deadwood letter list, August 1881",
+     "t": "Includes “Horsington I.”"
+    }
+   ],
+   "suggests": "The 1881 letter may have been for Isaac's grandson, Isaac Earl Hoisington, who was in the Black Hills by 1880.",
+   "where": [
+    "Later Deadwood letter lists.",
+    "Black Hills papers from 1881 that name Isaac Earl Hoisington."
+   ],
+   "links": [
+    {
+     "href": "wheel.html?person=P076",
+     "t": "Isaac on the Family Wheel"
+    },
+    {
+     "href": "wheel.html?person=P052",
+     "t": "Isaac Earl"
+    }
+   ],
+   "help": {
+    "ask": "Do you know whether either letter was ever collected?",
+    "fields": [
+     {
+      "k": "note",
+      "label": "What you know"
+     }
+    ],
+    "need": "Who the 1881 letter was for"
+   }
+  },
+  {
+   "id": "bobier-bridge-lumber",
+   "short": "Lumber in the county accounts",
+   "b": "georgeson",
+   "q": "Is the Joseph Bobier in the 1893 county accounts Ella Hoisington's husband?",
+   "tree": "Probable",
+   "sure": "One record",
+   "records": [
+    {
+     "b": "Custer Weekly Chronicle, 21 January 1893, page 4",
+     "t": "The county accounts list 2,030 feet of lumber in District 10 and 2,050 feet in District 14 under Joseph Bobier, both from the bridge fund."
+    }
+   ],
+   "suggests": "The entries probably refer to Ella Hoisington's husband. The accounts don't say whether he was paid or how many bridges were finished.",
+   "where": [
+    "Custer County commissioners' minutes for 1892 and 1893."
+   ],
+   "links": [
+    {
+     "href": "wheel.html?person=P053",
+     "t": "Margaret Hoisington on the Family Wheel"
+    },
+    {
+     "href": "discoveries.html?view=stories&branch=georgeson&book=93",
+     "t": "Read the story"
+    }
+   ],
+   "help": {
+    "ask": "Does anyone know whether Joseph Bobier built bridges in Custer County?",
+    "fields": [
+     {
+      "k": "note",
+      "label": "What you know"
+     }
+    ],
+    "need": "A record that names him again"
+   }
+  },
+  {
+   "id": "dain-birth-date",
+   "short": "James Dain's birth date",
+   "b": "georgeson",
+   "q": "Was James Addison Dain born on 24 February 1845?",
+   "tree": "Probable",
+   "sure": "One record",
+   "records": [
+    {
+     "b": "The Dain family book, 1931",
+     "t": "Gives 24 February 1845 as his birth date."
+    }
+   ],
+   "suggests": "If the book is right, he turned 22,000 days old on 21 May 1905, the day his daughter Lucy married Frank Dailey.",
+   "where": [
+    "A birth or baptism record from 1845.",
+    "His death record from 1925, which may give his age in years, months and days."
+   ],
+   "links": [
+    {
+     "href": "wheel.html?person=P030",
+     "t": "James on the Family Wheel"
+    }
+   ],
+   "help": {
+    "ask": "Does the family have James Dain's birth date from a Bible or another record?",
+    "fields": [
+     {
+      "k": "note",
+      "label": "What you know"
+     }
+    ],
+    "need": "His birth record"
+   }
   }
  ],
  "asks": [
