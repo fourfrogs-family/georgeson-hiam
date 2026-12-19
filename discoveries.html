@@ -1348,6 +1348,7 @@ html.ff-big .pd-page { --c: 3; }
   .pd-line .pd-where { flex-direction: column; align-items: center; min-height: 2.7em; letter-spacing: .02em; } }   /* section over count: two lines on every page, so the arrows never move */
 @media (max-width: 600px) { html.ff-big .pd-secs .pd-l { display: none; } html.ff-big .pd-s { display: inline; } html.ff-big .pd-secs .pd-tb { padding: 0 5px; letter-spacing: .02em; } }   /* the index wraps, never pans (C7 F-gz-a) */
 @media (max-width: 900px) { html.ff-big .pd-page { --c: 1; } html.ff-big .pd-st.lead { grid-column: span 1; } }
+html.ff-big .pd-secs .pd-l { display: none; } html.ff-big .pd-s { display: inline; } html.ff-big .pd-secs .pd-tb { padding-left: 11px; padding-right: 11px; }   /* 06 L-np-a: Bigger text keeps the seven sections on one row on a desktop */
 /* the shared viewer in paper mode: one size for every clipping */
 #viewer .v-art, #viewer .v-marks[hidden] { display: none; }
 #viewer.np .vbox { height: min(92vh, 860px); }
