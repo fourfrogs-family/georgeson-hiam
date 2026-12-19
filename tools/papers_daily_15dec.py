@@ -166,7 +166,7 @@ HTML = '''  <!-- PAPERS-DAILY-15DEC page -->
     <article class="pd-page" id="pd-page" aria-labelledby="pd-name">
       <header class="pd-mast">
         <p class="pd-ear l" id="pd-earl"></p><h2 class="pd-name" id="pd-name">@@MASTHEAD@@</h2><p class="pd-ear r" id="pd-earr">Every story is about your family</p>
-        <nav class="pd-secs" aria-label="Sections of the paper"><button type="button" class="pd-tb" data-sec="front" aria-pressed="false"><span class="pd-l">Front page</span><span class="pd-s">Front</span> <span class="pd-c" data-n="front">0</span><span class="sr-pd" data-w="1"> articles</span></button><button type="button" class="pd-tb" data-sec="news" aria-pressed="false"><span class="pd-l">Family news</span><span class="pd-s">News</span> <span class="pd-c" data-n="news">0</span><span class="sr-pd" data-w="1"> articles</span></button><button type="button" class="pd-tb" data-sec="wed" aria-pressed="false">Weddings <span class="pd-c" data-n="wed">0</span><span class="sr-pd" data-w="1"> articles</span></button><button type="button" class="pd-tb" data-sec="obit" aria-pressed="false"><span class="pd-l">Obituaries</span><span class="pd-s">Obits</span> <span class="pd-c" data-n="obit">0</span><span class="sr-pd" data-w="1"> articles</span></button><button type="button" class="pd-tb" data-sec="all" aria-pressed="false"><span class="pd-l">All articles</span><span class="pd-s">All</span> <span class="pd-c" data-n="all">0</span><span class="sr-pd" data-w="1"> articles</span></button></nav>
+        <nav class="pd-secs" aria-label="Sections of the paper"><button type="button" class="pd-tb" data-sec="front" aria-pressed="false"><span class="pd-l">Front page</span><span class="pd-s">Front</span> <span class="pd-c" data-n="front">0</span><span class="sr-pd" data-w="1"> articles</span></button><button type="button" class="pd-tb" data-sec="news" aria-pressed="false"><span class="pd-l">Family news</span><span class="pd-s">News</span> <span class="pd-c" data-n="news">0</span><span class="sr-pd" data-w="1"> articles</span></button><button type="button" class="pd-tb" data-sec="wed" aria-pressed="false">Weddings <span class="pd-c" data-n="wed">0</span><span class="sr-pd" data-w="1"> articles</span></button><button type="button" class="pd-tb" data-sec="obit" aria-pressed="false"><span class="pd-l">Obituaries</span><span class="pd-s">Obits</span> <span class="pd-c" data-n="obit">0</span><span class="sr-pd" data-w="1"> articles</span></button><button type="button" class="pd-tb" data-sec="cook" aria-pressed="false">Cooking <span class="pd-c" data-n="cook">0</span><span class="sr-pd" data-w="1"> articles</span></button><button type="button" class="pd-tb" data-sec="travel" aria-pressed="false">Travel <span class="pd-c" data-n="travel">0</span><span class="sr-pd" data-w="1"> articles</span></button><button type="button" class="pd-tb" data-sec="all" aria-pressed="false"><span class="pd-l">All articles</span><span class="pd-s">All</span> <span class="pd-c" data-n="all">0</span><span class="sr-pd" data-w="1"> articles</span></button></nav>
         <div class="pd-line" role="group" aria-label="Turn the paper"><button type="button" class="pd-tb rd" id="pd-prev" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><p class="pd-where" style="margin:0"><span id="pd-sec"></span><span id="pd-n" aria-live="polite"></span><span id="pd-date"></span><span id="pd-pg"></span></p><select class="pd-sel" id="pd-yrs" aria-label="Years"><option value="">All years</option></select><button type="button" class="pd-tb rd" id="pd-next" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
       </header>
       <div class="pd-cols" id="pd-cols" role="list"></div>
@@ -183,9 +183,11 @@ JS = r'''
      story about this family, and each story opened in the shared picture viewer at one fixed size. Built by
      tools/papers_daily_15dec.py; do not edit by hand. */
   var PD_TX = window.FF_PAPER_TEXT || { texts: {}, boxes: {}, held: [] };
-  var PD_SEC = [['front', 'Front page'], ['news', 'Family news'], ['wed', 'Weddings'], ['obit', 'Obituaries'], ['all', 'All articles']];
-  var PD_KIND = { news: 'Family news', wed: 'Wedding', obit: 'Obituary' };
-  var pdSecBase = ppSec; ppSec = function (x) { return pdSecBase(x && x.head0 ? { head: x.head0, deck: x.deck } : x); };   // sections follow the clipping's own headline
+  var PD_SEC = [['front', 'Front page'], ['news', 'Family news'], ['wed', 'Weddings'], ['obit', 'Obituaries'], ['cook', 'Cooking'], ['travel', 'Travel'], ['all', 'All articles']];
+  var PD_KIND = { news: 'Family news', wed: 'Wedding', obit: 'Obituary', cook: 'Cooking', travel: 'Travel' };
+  var pdSecBase = ppSec; ppSec = function (x) {   // sections follow the clipping's own headline, unless the keeper put the story in one ("secs")
+    var S = (window.FF_PAPER_TEXT || {}).secs || {}, f = x && x.img ? String(x.img).split('?')[0].slice(String(x.img).split('?')[0].lastIndexOf('/') + 1) : '', k = x && (S[f] || S['head:' + (x.head0 || x.head)]);
+    return PD_KIND[k] ? k : pdSecBase(x && x.head0 ? { head: x.head0, deck: x.deck } : x); };
   var PD_BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
   var pd = { pg: 0, dec: '', pages: [], keep: null, hl: false, at: null, all: false, has: {} };
   function pdBase(f) { f = String(f || ''); return f.slice(f.lastIndexOf('/') + 1); }
@@ -232,24 +234,24 @@ JS = r'''
   function pdFrontN() { return window.matchMedia('(max-width: 600px)').matches ? 2 : 4; }
   function pdList() { return ppListAll().filter(function (x) { return !pd.dec || ppDec(x) === pd.dec; }); }
   function pdBuild() {
-    var L = pdList(), per = pdPer(), pages = [], by = { news: [], wed: [], obit: [] };
+    var L = pdList(), per = pdPer(), pages = [], by = { news: [], wed: [], obit: [], cook: [], travel: [] };
     L.forEach(function (x) { by[ppSec(x)].push(x); });
-    var order = by.news.concat(by.wed, by.obit);
+    var order = by.news.concat(by.wed, by.obit, by.cook, by.travel);
     if (L.length) {   // the front page: the story with the most family in it leads, then the best of each section
       var score = function (x) { return pdWho(x).length * 10 + (pdScan(x) || !x.img ? 3 : 0) + (x.y ? 1 : 0); };
       var best = function (a) { return a.slice().sort(function (p, q) { return score(q) - score(p) || (p.y || 9999) - (q.y || 9999); }); };
       var lead = best(order)[0], front = [lead], want = pdFrontN();
-      ['obit', 'wed', 'news'].forEach(function (s) { var c = best(by[s]).filter(function (x) { return front.indexOf(x) < 0; })[0]; if (c && front.length <= want) front.push(c); });
+      ['obit', 'wed', 'news', 'cook', 'travel'].forEach(function (s) { var c = best(by[s]).filter(function (x) { return front.indexOf(x) < 0; })[0]; if (c && front.length <= want) front.push(c); });
       best(order).forEach(function (x) { if (front.length <= want && front.indexOf(x) < 0) front.push(x); });
       pages.push({ sec: 'front', items: front, from: 1 });
     }
-    ['news', 'wed', 'obit'].forEach(function (s) { for (var i = 0; i < by[s].length; i += per) pages.push({ sec: s, items: by[s].slice(i, i + per), n: i / per + 1, of: Math.ceil(by[s].length / per), from: i + 1, tot: by[s].length }); });
+    ['news', 'wed', 'obit', 'cook', 'travel'].forEach(function (s) { for (var i = 0; i < by[s].length; i += per) pages.push({ sec: s, items: by[s].slice(i, i + per), n: i / per + 1, of: Math.ceil(by[s].length / per), from: i + 1, tot: by[s].length }); });
     if (pd.all) {   // Halley 15 Dec: an "All" filter, every article in date order
       var A = L.slice().sort(function (p, q) { return (p.y || 9999) - (q.y || 9999); }); pages = [];
       for (var j = 0; j < A.length; j += per) pages.push({ sec: 'all', items: A.slice(j, j + per), from: j + 1, tot: A.length });
     }
-    pd.pages = pages; pd.order = order; pd.cnt = { front: pages.length && !pd.all ? pages[0].items.length : Math.min(L.length, pdFrontN() + 1), news: by.news.length, wed: by.wed.length, obit: by.obit.length, all: L.length };
-    pd.has = { front: !!L.length, news: !!by.news.length, wed: !!by.wed.length, obit: !!by.obit.length, all: !!L.length };
+    pd.pages = pages; pd.order = order; pd.cnt = { front: pages.length && !pd.all ? pages[0].items.length : Math.min(L.length, pdFrontN() + 1), news: by.news.length, wed: by.wed.length, obit: by.obit.length, cook: by.cook.length, travel: by.travel.length, all: L.length };
+    pd.has = { front: !!L.length, news: !!by.news.length, wed: !!by.wed.length, obit: !!by.obit.length, cook: !!by.cook.length, travel: !!by.travel.length, all: !!L.length };
   }
   function pdPic(x) {
     if (pdScan(x)) { var th = (typeof frThumb === 'function' && frThumb(x.img)) || x.img; return '<img data-ffpic src="' + esc(th) + '" alt="" loading="lazy" decoding="async">'; }
@@ -582,7 +584,7 @@ def data_js():
     d = json.load(open(DATA, encoding='utf-8')) if os.path.exists(DATA) else {}
     out = {'texts': d.get('texts', {}), 'boxes': d.get('boxes', {}), 'held': sorted(d.get('incopyright', {}).keys()),
            'ctx': {k: v for k, v in d.get('context', {}).items() if isinstance(v, dict) and v.get('ctx') and v.get('desk')},
-           'nation': d.get('nation', ''), 'heads': d.get('heads', {})}   # "Back then": only notes the Research Desk checked
+           'nation': d.get('nation', ''), 'heads': d.get('heads', {}), 'secs': d.get('secs', {})}   # "Back then": only notes the Research Desk checked
     return ('/* Newspapers transcripts and name boxes (Finds > Newspapers), from tools/papers_text.json by tools/papers_daily_15dec.py.\n'
             '   Do not edit by hand. A clipping from 1964 on, or listed in "held", is never shown as a scan or transcribed (copyright). */\n'
             'window.FF_PAPER_TEXT = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n' + HEADS_JS)

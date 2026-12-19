@@ -96,7 +96,7 @@ FRONT_BAR = ('    <!-- ' + M + ' bar -->\n'
              '    <button type="button" class="tb pp-f" id="pp-fprev" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>\n'
              '    <span class="pp-f" id="pp-fn" aria-live="polite"></span>\n'
              '    <button type="button" class="tb pp-f" id="pp-fnext" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>\n'
-             '    <label class="pp-f lab" for="pp-sec"><span class="lb">Section</span><select id="pp-sec" aria-label="Section"><option value="">All sections</option><option value="obit">Obituaries</option><option value="wed">Weddings</option><option value="news">Family news</option></select></label>\n'
+             '    <label class="pp-f lab" for="pp-sec"><span class="lb">Section</span><select id="pp-sec" aria-label="Section"><option value="">All sections</option><option value="obit">Obituaries</option><option value="wed">Weddings</option><option value="news">Family news</option><option value="cook">Cooking</option><option value="travel">Travel</option></select></label>\n'
              '    <label class="pp-f lab" for="pp-yrs"><span class="lb">Years</span><select id="pp-yrs" aria-label="Years"><option value="">All years</option></select></label>\n'
              '    <!-- /' + M + ' bar -->\n')
 FRONT_DIV = ('  <!-- ' + M + ' page -->\n'
@@ -114,6 +114,8 @@ JS = r'''  /* <!-- PAPERS-FRONT-14DEC --> Newspapers opens on a whole paper (Hal
     if (/\bfalse report\b|\bown obituary\b/i.test(h)) return 'news';
     if (/obituar|\bdies\b|\bdied\b|\bdeath\b|\bfuneral\b/i.test(h)) return 'obit';
     if (/wedding|\bmarri|anniversar|licen[cs]e\b/i.test(h)) return 'wed';
+    if (/recipe|\bcook|\bbak(?:e|ed|er|ing)\b|\bcanning\b|kitchen|potluck|\bpies?\b|\bcakes?\b|\bpreserves\b|\bmenus?\b|\bcafe\b/i.test(h)) return 'cook';   // Halley 19 Dec: a Cooking section
+    if (/\btrip\b|\bvisit(?:s|ed|ing|ors?)?\b|vacation|\btour(?:s|ed|ing)?\b|journey|travel|\babroad\b|\bvoyage\b|\bhomecoming\b/i.test(h)) return 'travel';   // and a Travel section
     return 'news'; }
   function ppDec(x) { return x.y ? String(Math.floor(x.y / 10) * 10) : ''; }
   function ppPass(x) { return (!papers.sec || ppSec(x) === papers.sec) && (!papers.dec || ppDec(x) === papers.dec); }
