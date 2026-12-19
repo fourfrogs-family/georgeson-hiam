@@ -88,7 +88,6 @@
   {"text": "Richland Center", "kind": "place", "search": "Richland Center, Wisconsin"},
   {"text": "Newport News", "kind": "place", "search": "Newport News, Virginia"},
   {"text": "West Grove", "kind": "place", "search": "West Grove, Davis County, Iowa"},
-  {"text": "New York", "kind": "place", "search": "New York City, New York"},
   {"text": "Sacramento Avenue", "kind": "place", "search": "Sacramento Avenue, Chicago, Illinois"},
   {"text": "Medicine Hat", "kind": "place", "search": "Medicine Hat, Alberta"},
   {"text": "South Lawndale", "kind": "place", "search": "South Lawndale, Chicago, Illinois"},
@@ -105,6 +104,7 @@
   {"text": "Woodstock", "kind": "place", "search": "Woodstock, Vermont"}
  ],
  "plain": [
+  {"text": "New York", "why": "a state and a city: left plain so a state is never sent to the city map (06 F-b2-b)"},
   {"text": "Tom Hiam", "why": "not on the public Wheel (living-person rule): not linked"},
   {"text": "Mae Jensen", "why": "family-account contributor, may be living"},
   {"text": "Myrtle Mann", "why": "family-account contributor, may be living"},

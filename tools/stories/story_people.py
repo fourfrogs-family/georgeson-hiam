@@ -102,12 +102,18 @@ JS = r'''  /*STORY-PEOPLE-JS: names link to the Wheel, "People in this story", "
     return out.filter(function (f, k) { return f && out.indexOf(f) === k; });
   }
   function spFull(p) { return String(p.n).replace(/\s*["(][^")]+[")]\s*/g, ' ').replace(/\s+/g, ' ').trim(); }
-  function spOwn(map, f, id, full) {   // who a written form belongs to; a person's exact full name beats a short form of someone else's
-    var o = map[f];
-    if (!o) { map[f] = { id: id, full: full }; return; }
-    if (o.id === id) { o.full = o.full || full; return; }
-    if (full && !o.full) map[f] = { id: id, full: true };
-    else if (full === o.full) map[f] = { id: '-', full: full };
+  function spOwn(map, f, id, full) {   // who a written form belongs to: an exact full name (2) beats a first or known-as name (1), which beats a middle name alone (0); a tie is no one's
+    var r = full === true ? 2 : full === false ? 1 : full, o = map[f];
+    if (!o) { map[f] = { id: id, full: r }; return; }
+    if (o.id === id) { o.full = Math.max(o.full, r); return; }
+    if (r > o.full) map[f] = { id: id, full: r };
+    else if (r === o.full) map[f] = { id: '-', full: r };
+  }
+  function spRank(p, f) {   // 2 = the full name, 0 = a middle name written alone ("Addison" for James Addison Dain), 1 = anything else
+    if (f === spFull(p) || f === String(p.n)) return 2;
+    if (f.indexOf(' ') >= 0) return 1;
+    var w = spFull(p).split(' '), nick = String(p.n).match(/["(]([^")]+)[")]/);
+    return f === w[0] || (nick && f === nick[1]) || (SP_AKA[p.id] || []).indexOf(f) >= 0 ? 1 : 0;
   }
   var SP_ALL = null;   // every name with a surname in it (or a listed alias) that belongs to one person in this archive
   function spAll() {
@@ -119,6 +125,7 @@ JS = r'''  /*STORY-PEOPLE-JS: names link to the Wheel, "People in this story", "
         if (f.indexOf(' ') < 0) return;
         var lw = f.split(' ').pop();
         if (aka.indexOf(f) < 0 && !sn.some(function (x) { return x === lw; })) return;   // "John W." alone could be anyone
+        if (aka.indexOf(f) < 0 && /^[A-Z]\.? /.test(f)) return;   // "B. Harris" could be Clinton B. Harris as well as Leonard B. Harris (06 L-b2-c)
         spOwn(m, f, p.id, f === spFull(p) || f === String(p.n) || aka.indexOf(f) >= 0);
       });
     });
@@ -135,7 +142,7 @@ JS = r'''  /*STORY-PEOPLE-JS: names link to the Wheel, "People in this story", "
   function spText(x) {   // the story text, with the first mention of each person linked to their Wheel card
     var t = String(x.d || ''), ids = (x.who || []).filter(function (id) { return SP_BY[id]; }), forms = [], owner = {};
     var own = {};
-    ids.forEach(function (id) { var p = SP_BY[id]; spForms(p).forEach(function (f) { spOwn(own, f, id, f === spFull(p) || f === String(p.n)); forms.push(f); }); });
+    ids.forEach(function (id) { var p = SP_BY[id]; spForms(p).forEach(function (f) { spOwn(own, f, id, spRank(p, f)); forms.push(f); }); });
     Object.keys(own).forEach(function (f) { owner[f] = own[f].id; });
     forms = forms.filter(function (f, k) { return owner[f] !== '-' && forms.indexOf(f) === k; });
     // anyone else in the archive written with a full name that is theirs alone (sitewide QC 19 Dec: names outside "who" stayed plain)
@@ -148,13 +155,26 @@ JS = r'''  /*STORY-PEOPLE-JS: names link to the Wheel, "People in this story", "
       while ((m = re.exec(t)) && skip && skip(m.index + m[1].length)) {}
       return m ? [m.index + m[1].length, m.index + m[1].length + m[2].length] : null;
     };
-    forms.sort(function (a, b) { return b.length - a.length; }).forEach(function (f) {
-      var id = owner[f]; if (done[id]) return;
-      var at = find(f, function (s) { return spSkip(t, s, f, SP_BY[id]); });
+    // each person's FIRST mention in the text, whichever of their forms it uses (06 F-b2-a: "Elizabeth" won over an earlier "Rose"); longer wins a tie
+    var best = {};
+    forms.forEach(function (f) {
+      var id = owner[f], at = find(f, function (s) { return spSkip(t, s, f, SP_BY[id]); });
+      if (!at) return;
       // a first name followed by one of the person's surnames, even spelled another way ("Elmer Georgsen"): link both words
-      var nx = at && t.slice(at[1]).match(/^ (?:[A-Z][A-Za-zÀ-ɏ-]+\.? )?([A-Z][A-Za-zÀ-ɏ-]+)/);   // "Clitus Josef Georgsen" too
+      var nx = t.slice(at[1]).match(/^ (?:[A-Z][A-Za-zÀ-ɏ-]*\.? ){0,2}([A-Z][A-Za-zÀ-ɏ-]+)/);   // "Clitus Josef Georgsen", "Clinton B. Harris" too
       if (nx && spSurnames(SP_BY[id]).some(function (sn) { return sn.slice(0, 4) === nx[1].slice(0, 4); })) at[1] += nx[0].length;
-      if (at && add(at[0], at[1], 'wheel.html?person=' + id, 'who')) done[id] = 1;
+      // ...and a given name or initial of theirs just before a shorter form ("L. B. Harris", "Niels Johannesen", "Anna Jonsdatter Rand"): link it too (06 L-b2-c)
+      var pv = t.slice(0, at[0]).match(/([A-Z][A-Za-zÀ-ɏ-]*)(\.?) $/), gw = spFull(SP_BY[id]).split(' ').slice(0, -1);
+      var near = function (x, y) {   // the same given name, or one letter off ("Niels"/"Nils", "Anna"/"Anne")
+        if (x === y) return true; if (x.length < 4 || y.length < 4 || x.charAt(0) !== y.charAt(0) || Math.abs(x.length - y.length) > 1) return false;
+        var i = 0; while (i < x.length && x.charAt(i) === y.charAt(i)) i++;
+        return x.slice(i + 1) === y.slice(i + 1) || x.slice(i) === y.slice(i + 1) || x.slice(i + 1) === y.slice(i);
+      };
+      if (pv && gw.some(function (g) { return pv[2] ? g.charAt(0) === pv[1] && pv[1].length === 1 : near(g, pv[1]); })) at[0] -= pv[0].length;
+      var b = best[id]; if (!b || at[0] < b[0] || (at[0] === b[0] && at[1] > b[1])) best[id] = at;
+    });
+    Object.keys(best).sort(function (a, b) { return (best[b][1] - best[b][0]) - (best[a][1] - best[a][0]); }).forEach(function (id) {
+      if (add(best[id][0], best[id][1], 'wheel.html?person=' + id, 'who')) done[id] = 1;
     });
     // proper nouns with no Wheel card (keeper list, tools/stories/name_links.json): a person not on the Wheel or an event
     // goes to the Timeline search, a place or home to the map search; first mention only
