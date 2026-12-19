@@ -3243,11 +3243,13 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       if (b.previousElementSibling !== nav.nextElementSibling) nav.nextElementSibling.after(b);
       b.classList.remove('ff-more-row');
       const fl = document.getElementById('ff-lines'), kr = document.getElementById('wh-lens-row');
-      if (b.getBoundingClientRect().top <= (document.querySelector('#wh-bar .lens-pick') || nav).getBoundingClientRect().top + 4) return;
+      const top0 = (document.querySelector('#wh-bar .lens-pick') || nav).getBoundingClientRect().top + 20;   // a wrapped row sits ~45 px lower; centred items differ by a few px
+      if (b.getBoundingClientRect().top <= top0 && ![].some.call((b.closest('.tlb-row') || b.parentElement).querySelectorAll(':scope > *, :scope > * > *'), (c) => c !== b && c.offsetParent && !/absolute|fixed/.test(getComputedStyle(c).position) && c.getBoundingClientRect().top > top0)) return;   // Halley 19 Dec: nothing else in the row (Edit Wheel) may wrap because of it
       if (fl && fl.offsetParent) { fl.appendChild(b); b.classList.add('ff-more-row'); }   // end of the Family lines row
       else if (kr && kr.offsetParent) { kr.prepend(b); kr.scrollLeft = 0; b.classList.add('ff-more-row'); }   // no Family lines row (Family Home navigation): first in the key row
     }
     window.addEventListener('resize', () => ffMoreFit());
+    window.ffMoreFit = ffMoreFit;   // ff-wheel-edit.js calls this after it adds Edit Wheel to the row
     function lensKey() {
       let row = document.getElementById('wh-lens-row');
       if (!row) { row = document.createElement('div'); row.id = 'wh-lens-row'; row.className = 'tlb-row'; (document.getElementById('wh-keys') || document.getElementById('wh-bar')).appendChild(row); }
@@ -3753,6 +3755,6 @@ function ffRecentBand(p) { const n = ffRecentAge(p); return n === null || n > 30
 </script>
 <script type="application/json" id="card-children-data">{"families": [{"children": [{"n": "Tammie"}, {"n": "Richard"}, {"pid": "P003"}, {"n": "Rebecca"}], "parents": ["P006", "P007"]}], "people": {"P003": {"name": "Shelby Ann Hiam"}}}</script>
 <script id="wheel-card-14dec" src="wheel-card.js?v=360412cc"></script>
-<script id="wheel-edit-15dec" src="/ff-wheel-edit.js?v=7e92039146"></script>
+<script id="wheel-edit-15dec" src="/ff-wheel-edit.js?v=fab88236f4"></script>
 </body>
 </html>
