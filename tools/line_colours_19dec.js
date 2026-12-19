@@ -44,8 +44,13 @@ const TINTS = `function lineTintsFor(branchKey) {   // tools/line_colours_19dec.
 `;
 const STRIP = `<style id="line-colours-19dec">
   /* the Map key strip lands on whole items and fades the edge that has more (tools/line_colours_19dec.js) */
-  html body #mf-tools #map-legend { scroll-snap-type: x mandatory; scroll-padding-inline: 14px; }
+  html body #mf-tools #map-legend { scroll-padding-inline: 14px; }
+  html body #mf-tools #map-legend.lc-snap { scroll-snap-type: x mandatory; }   /* only when every item fits in the strip: an item wider than the strip scrolls freely, so none of it is out of reach */
   html body #mf-tools #map-legend > *, html body #mf-tools #map-legend #legend-line-keys > * { scroll-snap-align: start; }
+  /* a note longer than the strip (\"Paler line: …\", \"Tap any place …\" at 320 + Bigger text) wraps onto at most two lines (never taller than the strip), and the last item snaps to the end, so nothing is out of reach and the last item can be reached (C7, 19 Dec) */
+  html body #mf-tools #map-legend > div:not(#legend-line-keys):not(:first-child) { white-space: normal !important; max-width: max(calc(100% - 8px), 13em); line-height: 1.25; }
+  html body #mf-tools #map-legend > div:not(#legend-line-keys):not(:first-child) > span:not(:last-child) { flex: none; }
+  html body #mf-tools #map-legend > :last-child { scroll-snap-align: end; }
   html body #mf-tools #map-legend.lc-more-r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent calc(100% - 4px)); mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent calc(100% - 4px)); }
   html body #mf-tools #map-legend.lc-more-l { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 56px), transparent calc(100% - 4px)); mask-image: linear-gradient(to left, #000 calc(100% - 56px), transparent calc(100% - 4px)); }
   html body #mf-tools #map-legend.lc-more-l.lc-more-r { -webkit-mask-image: linear-gradient(to right, transparent 4px, #000 56px, #000 calc(100% - 56px), transparent calc(100% - 4px)); mask-image: linear-gradient(to right, transparent 4px, #000 56px, #000 calc(100% - 56px), transparent calc(100% - 4px)); }
@@ -57,6 +62,8 @@ const STRIP = `<style id="line-colours-19dec">
     const k = document.getElementById('map-legend'); if (!k) return setTimeout(hook, 300);
     if (k.dataset.lc) return; k.dataset.lc = '1';
     const sync = () => { const over = k.scrollWidth > k.clientWidth + 2;
+      const fit = [].every.call(k.querySelectorAll(':scope > div:not(:first-child):not(#legend-line-keys), #legend-line-keys > *'), (x) => !x.offsetParent || x.offsetWidth <= k.clientWidth - 28);
+      k.classList.toggle('lc-snap', fit);
       k.classList.toggle('lc-more-l', over && k.scrollLeft > 2); k.classList.toggle('lc-more-r', over && k.scrollLeft + k.clientWidth < k.scrollWidth - 2); };
     k.addEventListener('scroll', sync, { passive: true }); window.addEventListener('resize', sync);
     new MutationObserver(() => setTimeout(sync, 0)).observe(k, { attributes: true, childList: true, subtree: true, attributeFilter: ['class', 'style'] });
