@@ -67,6 +67,10 @@ const SCRIPT = `<script id="${TAG}-js">
       sb.dataset.mcRow = '1';
       const under = () => {   // under its button, kept on screen; set only when it changes, so the observer never loops
         const set = (k, v) => { if (menu.style.getPropertyValue(k) !== v) menu.style.setProperty(k, v, 'important'); };
+        // phones stand the controls in a column on the map (tools/map_phone_room_19dec.js): the menu opens to its left,
+        // level with the top of the column, so it stays on the map and on screen
+        if (getComputedStyle(row).flexDirection === 'column') { set('top', -ctl.offsetTop + 'px'); set('left', 'auto'); set('right', 'calc(100% + 6px)'); return; }
+        if (menu.style.getPropertyValue('right')) menu.style.removeProperty('right');
         set('top', 'calc(100% + 6px)');
         const r = menu.getBoundingClientRect(), vw = document.documentElement.clientWidth, z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
         let left = sb.offsetLeft; const cur = parseFloat(menu.style.getPropertyValue('left'));
