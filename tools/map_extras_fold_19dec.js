@@ -56,6 +56,7 @@ const STYLE = `<style id="${TAG}">
      sections get the same small heading, and the family's patterns are the same pills as the map layers */
   html body .mxp-h, html body .mxp-sec > h3 { margin: 2px 4px 6px; font: 600 11px/1.3 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #6b5c6e; }
   html body .mxp-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 2px; }
+  html body #ffx-bar .mxp-chips .mxp-chip { max-width: 100% !important; height: auto !important; min-height: 44px; white-space: normal !important; text-align: left; line-height: 1.25; }
   html body .mxp-sec #gh-story-context > details > summary, html body .mxp-sec #map-context > button { display: none !important; }
   html body .mxp-sec #gh-story-context > details:not([open]) { display: none; }
   html body .mxp-sec #gh-story-context > details[open] > div, html body .mxp-sec #map-context-panel:not([hidden]) { display: block; margin: 8px 0 2px; padding: 4px 12px; background: #f6f0e6; border-radius: 12px; }
