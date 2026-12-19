@@ -101,6 +101,7 @@ WHEEL_HOOK = r'''<script id="branch-share-wheel">
   let home = slots[0]; while (home > 1 && !slots.every((x) => under(x, home))) home = Math.floor(home / 2);
   const path = []; for (let a = home; a >= 1; a = Math.floor(a / 2)) path.push(a);
   Object.keys(ANCESTORS).forEach((k) => { const a = +k; if (!path.includes(a) && !slots.some((x) => under(a, x))) delete ANCESTORS[k]; });
+  const ALLB = Object.keys(BRANCHES).map((k) => [k, BRANCHES[k].color]);   // the archive's colours, before the cut
   Object.keys(BRANCHES).forEach((k) => { if (!keep.includes(k)) delete BRANCHES[k]; });
   Object.keys(BRANCH_ROOT).forEach((k) => { if (!keep.includes(k)) delete BRANCH_ROOT[k]; });
   // living relatives below the meeting point stay private; their brothers and sisters are not listed
@@ -130,6 +131,49 @@ WHEEL_HOOK = r'''<script id="branch-share-wheel">
   if (h && h.private) {
     const g = [2 * home, 2 * home + 1].map((a) => ANCESTORS[a]).filter((p) => p && !p.private).map((p) => p.given || p.name);
     h.name = 'Family'; h.given = 'Family'; h.rel = g.length ? g.join(' and ') + "'s family" : 'Their family'; h.images = []; h.src = [];
+  }
+  /* A generation of its own (Halley, 19 Dec 2026: "a site for my mom's generation ... four colors instead of two"):
+     when the shared branches are a couple's two sides, the centre is their children together (not one living child),
+     and the Wheel colours by the children's four grandparents, one colour per grandparent line. Same people, ids and
+     pictures as the whole archive; only what is drawn changes. */
+  const sides = keep.map((k) => BRANCH_ROOT[k]).sort((a, b) => a - b);
+  if (sides.length === 2 && sides[0] === 2 * home && sides[1] === 2 * home + 1) {
+    const dad = ANCESTORS[2 * home], mum = ANCESTORS[2 * home + 1];
+    const sideKey = (a) => keep.find((k) => BRANCH_ROOT[k] === a);
+    const SIDE = window.FF_SIDE && window.FF_SIDE.home === home ? window.FF_SIDE.lines : {};   // set by branch-share-sides
+    const LINE = {};   // grandparent slot -> {key, name, color}
+    const spare = ALLB.filter((x) => !keep.includes(x[0])).map((x) => x[1]);
+    [4 * home, 4 * home + 1, 4 * home + 2, 4 * home + 3].forEach((a, i) => {
+      const p = ANCESTORS[a]; if (!p || p.private) return;
+      if (SIDE[a]) { LINE[a] = SIDE[a]; return; }
+      const side = BRANCHES[sideKey(i < 2 ? 2 * home : 2 * home + 1)];   // colours only (no family split on this page)
+      LINE[a] = { name: p.surname || p.name, color: i % 2 === 0 ? side.color : (spare[i >> 1] || side.color) };
+    });
+    const lineOf = (ahn) => { let a = +ahn; while (a > 4 * home + 3) a = Math.floor(a / 2); return a; };
+    window.FF_WHEEL_COLOUR = (ahn) => { const a = lineOf(ahn); return LINE[a] ? LINE[a].color : null; };
+    // the Branch colouring (a Wheel lens): four bands, a grandparent's line each; their children go with the father's line
+    const ORDER = [4 * home, 4 * home + 1, 4 * home + 2, 4 * home + 3].filter((a) => LINE[a]);
+    if (ORDER.length === 4) {
+      window.FF_WHEEL_BANDS = ORDER.map((a) => [LINE[a].name, LINE[a].color]);
+      window.FF_WHEEL_BAND = (p) => { const a = lineOf(p.ahn); const i = ORDER.indexOf(a < 4 * home ? 2 * a : a); return i < 0 ? 0 : i; };
+    }
+    if (ORDER.length === 4 && ORDER.every((a) => LINE[a].key)) {
+      const cap = (k) => k.charAt(0).toUpperCase() + k.slice(1);
+      const old = Object.assign({}, BRANCHES);
+      Object.keys(BRANCHES).forEach((k) => delete BRANCHES[k]); Object.keys(BRANCH_ROOT).forEach((k) => delete BRANCH_ROOT[k]);
+      ORDER.forEach((a) => { const K = cap(LINE[a].key); BRANCHES[K] = Object.assign({}, old[K] || {}, { name: LINE[a].name, color: LINE[a].color, surnames: LINE[a].surnames || LINE[a].name }); BRANCH_ROOT[K] = a; });
+      const was = getBranchForSlot;
+      getBranchForSlot = function (ahn) { const a = lineOf(ahn); return a >= 4 * home && LINE[a] ? cap(LINE[a].key) : was(ahn); };
+    }
+    const fam = dad && !dad.private && dad.surname ? dad.surname + ' children' : 'Their children';
+    window.FF_HUB_NAME = fam;
+    const kids = ((FAMILY[2 * home] || FAMILY[2 * home + 1] || {}).k || []).map((c) => c.n.split(' ')[0]);
+    const pair = [dad, mum].filter((p) => p && !p.private).map((p) => p.given || p.name);
+    h.private = true; h.living = true;
+    Object.assign(h, { name: fam, given: fam, surname: '', images: [], src: [], notes: '', proofNote: '',
+      rel: (pair.length ? pair.join(' and ') + "'s children" : 'Their children') + (kids.length > 1 ? ': ' + kids.slice(0, -1).join(', ') + ' and ' + kids[kids.length - 1] : '') });
+    delete FAMILY[home];
+    [2 * home, 2 * home + 1].forEach((a) => { if (FAMILY[a] && FAMILY[a].k) FAMILY[a].k.forEach((c) => { if (c.a === home) delete c.a; }); });
   }
   WHEEL_HOME = home; state.rootAhn = home;
   document.addEventListener('DOMContentLoaded', () => setTimeout(() => { try { updateRootBanner(); } catch (e) {} }, 0));   // the badge names the shared branches
@@ -171,7 +215,102 @@ def wheel(s, p):
         sys.exit(f'{p}: wheel whole-family test not found')
     s = s.replace("&& state.rootAhn === 1", "&& state.rootAhn === WHEEL_HOME")
     # the hook runs after the main script (its consts are set) and before the lens script reads ANCESTORS
-    return resub(s, r"(\n    const BRANCH_ROOT = .*?\n  </script>\n)", lambda m: m.group(1) + wheel_hook(), p, 'wheel hook place', re.S)
+    s = resub(s, r"(\n    const BRANCH_ROOT = .*?\n  </script>\n)", lambda m: m.group(1) + wheel_hook(), p, 'wheel hook place', re.S)
+    return wheel_generation(s, p)
+
+
+SIDES_HOOK = r'''<script id="branch-share-sides">
+/* A couple's two sides shared together (Halley, 19 Dec 2026: "when i'm in the hiam-berg view only, wunder and hiam
+   would appear under different lines instead of grouped under hiam"): on this page each side splits into its two
+   grandparent lines, so the children's four grandparents are four families of their own (Hiam, Wunder, Berg, Zbytovsky).
+   Runs before explore.js reads the families. Nothing runs without such a share link. Same people and ids. */
+(function () {
+  if (!window.FFShare || !FFShare.on || FFShare.keys.length !== 2 || !window.FF_LINES_DATA || !Array.isArray(FF_LINES_DATA.branches)) return;
+  const COLOURS = __COLOURS__;   // the archive's branch colours, in its order
+  const P = window.FF_PEOPLE || [], A = {}; P.forEach((p) => { if (p && p.id && p.a) A[p.id] = +p.a; });
+  const B = FF_LINES_DATA.branches, root = {};
+  B.forEach((b) => P.forEach((p) => { if (p.b === b.key && p.a && (!root[b.key] || p.a < root[b.key])) root[b.key] = +p.a; }));
+  const r = FFShare.keys.map((k) => root[k]).sort((x, y) => x - y);
+  if (r.length !== 2 || !r[0] || r[1] !== r[0] + 1 || r[0] % 2) return;
+  const home = r[0] / 2, top = (a) => { while (a > 4 * home + 3) a = Math.floor(a / 2); return a; };
+  const spare = Object.keys(COLOURS).filter((k) => FFShare.keys.indexOf(k) < 0).map((k) => COLOURS[k]);
+  const lines = {}, out = [], moved = {}, sub = {};
+  P.forEach((p) => { if (p.a && +p.a >= 4 * home) { const g = top(+p.a); if (g <= 4 * home + 3) (sub[g] = sub[g] || []).push(p); } });
+  const last = (n) => String(n || '').replace(/\s*\(.*?\)|,.*$/g, '').trim().split(/\s+/).filter((w) => !/^(jr|sr|ii|iii|iv)\.?$/i.test(w)).pop() || '';
+  [2 * home, 2 * home + 1].forEach((sideA, j) => {
+    const b = B.find((x) => root[x.key] === sideA); if (!b) return;
+    const by = {};   // grandparent slot -> its lines, each cut to that grandparent's people
+    (b.lines || []).forEach((l) => {
+      const as = (l.pids || []).map((i) => A[i]).filter((a) => a && a >= 4 * home); if (!as.length) return;
+      const g = top(Math.min.apply(null, as));
+      const pids = (l.pids || []).filter((i) => !A[i] || A[i] < 4 * home || top(A[i]) === g);
+      (by[g] = by[g] || []).push(Object.assign({}, l, { pids: pids }));
+    });
+    [2 * sideA, 2 * sideA + 1].forEach((g, i) => {
+      const who = (sub[g] || []).find((p) => +p.a === g);
+      let ls = by[g] || [];
+      const name = i === 0 ? b.name : (ls[0] ? (ls[0].label || ls[0].key) : last(who && who.n));
+      if (!name) return;
+      const key = i === 0 ? b.key : name.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '');
+      const color = i === 0 ? b.color : (spare[j] || b.color);
+      if (!ls.length) ls = [{ key: name.replace(/[^A-Za-z]/g, '') || 'Line', label: name, color: color, text: '#FFFFFF', pids: (sub[g] || []).map((p) => p.id) }];
+      lines[g] = { key: key, name: name, color: color, surnames: ls.map((l) => l.label).join(' • ') };
+      out.push({ key: key, name: name, color: color, lines: ls });
+      if (i) (sub[g] || []).forEach((p) => { moved[p.id] = key; });
+    });
+  });
+  if (out.length !== 4) return;
+  B.length = 0; out.forEach((x) => B.push(x));
+  P.forEach((p) => { if (moved[p.id]) p.b = moved[p.id]; });
+  const extra = out.map((x) => x.key), has = FFShare.has;
+  FFShare.has = (b) => (typeof b === 'string' && extra.indexOf(b.toLowerCase()) >= 0) || has(b);
+  const known = []; FFShare.known.forEach((k) => { known.push(k); const x = out.find((o, n) => n % 2 && out[n - 1].key === k); if (x) known.push(x.key); });
+  FFShare.known = known;   // the Branch key lists each side's two lines together, in the archive's order
+  window.FF_SIDE = { home: home, lines: lines };
+})();
+</script>
+'''
+
+
+def sides_hook(s):
+    cols = {}
+    m = re.search(r"const BRANCHES = \{(.*?)\n    \};", s, re.S)
+    if m:
+        for k, c in re.findall(r"(\w+): \{\s*name: ['\"][^'\"]*['\"],\s*color: ['\"](#[0-9A-Fa-f]{6})['\"]", m.group(1)):
+            cols[k.lower()] = c
+    return SIDES_HOOK.replace('__COLOURS__', json.dumps(cols))
+
+
+def wheel_generation(s, p):
+    """Hooks the generation view needs in the Wheel page: a colour per grandparent line and the centre's name.
+    With no share link (or no generation view) nothing is set and the page draws exactly as before."""
+    s = re.sub(r'<script id="branch-share-sides">.*?</script>\n', '', s, count=1, flags=re.S)
+    i = s.find('<script src="/assets/engine/explore/')
+    if i < 0:
+        sys.exit(f'{p}: explore.js tag not found')
+    s = s[:i] + sides_hook(s) + s[i:]
+    if 'FF_WHEEL_BANDS' in s.split('<script id="branch-share-wheel">')[-1].split('</script>', 1)[-1]:
+        return s
+    s = once(s, "        const base = (BRANCHES[bKey] && BRANCHES[bKey].color) || '#6B7280';",
+             "        const base = (window.FF_WHEEL_COLOUR && FF_WHEEL_COLOUR(slot.ahn)) || (BRANCHES[bKey] && BRANCHES[bKey].color) || '#6B7280';", p, 'wheel line colour')
+    s = once(s, ".text(p.private ? (+p.ahn === WHEEL_HOME && WHEEL_HOME > 1 ? 'Family' : 'Private') : '');",
+             ".text(p.private ? (+p.ahn === WHEEL_HOME && WHEEL_HOME > 1 ? (window.FF_HUB_NAME || 'Family') : 'Private') : '');", p, 'wheel hub name')
+    s = once(s, "(+targetAhn === WHEEL_HOME && WHEEL_HOME > 1 ? 'Their family' : 'Private')",
+             "(+targetAhn === WHEEL_HOME && WHEEL_HOME > 1 ? (window.FF_HUB_NAME || 'Their family') : 'Private')", p, 'wheel nav hub name')
+    s = once(s, "        bands: Object.keys(BRANCHES).map((k) => [BRANCHES[k].name, BRANCHES[k].color]),\n        band: (p) => Math.max(0, Object.keys(BRANCHES).indexOf(getBranchForSlot(p.ahn))) },",
+             "        bands: window.FF_WHEEL_BANDS || Object.keys(BRANCHES).map((k) => [BRANCHES[k].name, BRANCHES[k].color]),\n"
+             "        band: (p) => window.FF_WHEEL_BAND ? FF_WHEEL_BAND(p) : Math.max(0, Object.keys(BRANCHES).indexOf(getBranchForSlot(p.ahn))) },", p, 'wheel branch lens')
+    s = once(s, '<h2 class="font-serif text-2xl font-semibold text-ink mt-1.5">Private</h2>',
+             '<h2 class="font-serif text-2xl font-semibold text-ink mt-1.5">${+ahn === WHEEL_HOME && window.FF_HUB_NAME ? escapeHtml(FF_HUB_NAME) : \'Private\'}</h2>'
+             '${+ahn === WHEEL_HOME && window.FF_HUB_NAME && p.rel ? `<p class="text-sm text-ink mt-1">${escapeHtml(p.rel)}</p>` : \'\'}', p, 'wheel centre card name')
+    # a two-word centre name ("Hiam children") goes on two lines so it fits the small centre on a phone
+    s = once(s, "            .text(p.private ? (+p.ahn === WHEEL_HOME && WHEEL_HOME > 1 ? (window.FF_HUB_NAME || 'Family') : 'Private') : '');\n",
+             "            .text(p.private ? (+p.ahn === WHEEL_HOME && WHEEL_HOME > 1 ? (window.FF_HUB_NAME || 'Family') : 'Private') : '');\n"
+             "          if (p.private && +p.ahn === WHEEL_HOME && WHEEL_HOME > 1 && / /.test(window.FF_HUB_NAME || '')) {\n"
+             "            const hubT = labelG.select('text.wedge-label[data-ahn=\"' + d.ahn + '\"]').text('');\n"
+             "            FF_HUB_NAME.split(' ').forEach((w, i, a) => hubT.append('tspan').attr('x', 0).attr('dy', i ? '1.15em' : (-(a.length - 1) * 0.575) + 'em').text(w));\n"
+             "          }\n", p, 'wheel hub two lines')
+    return s
 
 
 def wheel_hook():
@@ -277,6 +416,7 @@ def main():
             s = HOOKS[name](s, name)
         elif name == 'wheel.html' and '<script id="branch-share-wheel">' in s:   # refresh the Wheel hook (names file, hook changes)
             s = re.sub(r'<script id="branch-share-wheel">.*?</script>\n', lambda m: wheel_hook(), s, count=1, flags=re.S)
+            s = wheel_generation(s, name)
         if s != t:
             changed.append((page, s))
     if not CHECK:   # nothing is written unless every page went through
