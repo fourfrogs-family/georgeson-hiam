@@ -114,8 +114,10 @@ const BLOCK = `<style id="${TAG}">
 const file = path.join(ROOT, 'storymap.html'), sm = fs.readFileSync(file, 'utf8');
 let out = sm, n = 0;
 COPY.forEach(([a, b]) => { if (out.includes(a)) { out = out.split(a).join(b); n++; } });
-out = out.replace(new RegExp('<style id="' + TAG + '">[\\s\\S]*?</style>\\n<script id="' + TAG + '-js">[\\s\\S]*?</script>\\n'), '');
-const at = out.lastIndexOf('</body>'); out = out.slice(0, at) + BLOCK + out.slice(at);
+// rewritten where it stands (other tools keep their own block last before </body>); a new one goes before </body>
+const OLD = new RegExp('<style id="' + TAG + '">[\\s\\S]*?</style>\\n<script id="' + TAG + '-js">[\\s\\S]*?</script>\\n');
+if (OLD.test(out)) out = out.replace(OLD, () => BLOCK);
+else { const at = out.lastIndexOf('</body>'); out = out.slice(0, at) + BLOCK + out.slice(at); }
 if (CHECK) { if (out !== sm) { console.error('storymap.html is out of date: run node tools/map_patterns_side_19dec.js'); process.exit(1); } console.log('ok'); process.exit(0); }
 if (out !== sm) fs.writeFileSync(file, out);
 console.log('storymap.html: patterns beside the map' + (n ? ', ' + n + ' text changes' : '') + (out === sm ? ' (no change)' : ''));
