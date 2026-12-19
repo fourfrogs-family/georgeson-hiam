@@ -4635,6 +4635,31 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
       state.tlSearch = e.target.value;
       renderTimeline();
     });
+    // FQC-064 (Founder QC 17 Dec): the Timeline search, its results and the link you followed survive a trip to a
+    // profile and browser Back. The query rides in ?tlq= (the other address writers keep unknown keys); the link is
+    // remembered for this tab only and refocused on a back/forward return.
+    (function () {
+      const inp = document.getElementById('tl-search-input'), box = document.getElementById('view-timeline'), KEY = 'ff-tl-from:' + location.pathname;
+      inp.addEventListener('input', () => {
+        try { const q = new URLSearchParams(location.search); if (state.tlSearch) q.set('tlq', state.tlSearch); else q.delete('tlq'); history.replaceState(history.state, '', location.pathname + '?' + q.toString() + location.hash); } catch (e) {}
+      });
+      if (box) box.addEventListener('click', (e) => { const a = e.target.closest('a[href]'); if (a) try { sessionStorage.setItem(KEY, a.getAttribute('href')); } catch (x) {} }, true);
+      function restore(back, tries) {
+        if (state.view !== 'timeline') { if (tries < 20) setTimeout(() => restore(back, tries + 1), 100); return; }
+        const q = new URLSearchParams(location.search).get('tlq') || '';
+        if (q && state.tlSearch !== q) { inp.value = q; state.tlSearch = q; renderTimeline(); }
+        let from = null; try { from = sessionStorage.getItem(KEY); sessionStorage.removeItem(KEY); } catch (x) {}
+        if (!back || !from) return;
+        requestAnimationFrame(() => {
+          const a = Array.from(box.querySelectorAll('a[href]')).find((x) => x.getAttribute('href') === from);
+          if (a && a.getClientRects().length) { a.scrollIntoView({ block: 'center' }); a.focus({ preventScroll: true }); }
+        });
+      }
+      window.addEventListener('pageshow', (e) => {
+        const nav = performance.getEntriesByType('navigation')[0];
+        setTimeout(() => restore(e.persisted || (nav && nav.type === 'back_forward'), 0), 0);
+      });
+    })();
 
     window.addEventListener('resize', () => {
       if (state.mapLayout === 'compact') {
