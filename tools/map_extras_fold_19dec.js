@@ -8,7 +8,8 @@
    Town" … list) were placed as full-width rows between the toolbar and the map, pushing the map about 200 px down.
    They now sit in the toolbar row as two buttons, and what they hold opens as a panel that drops down over the map,
    the same way the Map style menu does. Nothing they say or link to changes; the map starts right under the toolbar
-   again ("fixed" rule: the map never moves when these open). Escape or the button closes a panel. */
+   again ("fixed" rule: the map never moves when these open). Escape or the button closes a panel.
+   Also (Halley 19 Dec, "you can't see satellite"): the Map style menu always fits inside the map, scrolling if it must. */
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const CHECK = process.argv.includes('--check');
@@ -75,6 +76,24 @@ const SCRIPT = `<script id="${TAG}-js">
     if ((!a || !b) && ++tries < 40) setTimeout(go, 150);
   }
   if (document.readyState === 'complete') setTimeout(go, 0); else window.addEventListener('load', () => setTimeout(go, 0));
+  // Map style menu (Halley 19 Dec: "you can't see satellite"): on a short map the menu ran past the map's bottom edge and
+  // its last choice was cut off. It now always fits inside the map; when there is not room for every choice it scrolls.
+  function fitStyleMenu() {
+    const menu = document.getElementById('ffs-menu'), mapEl = document.getElementById('map');
+    if (!menu || !mapEl) return setTimeout(fitStyleMenu, 200);
+    if (menu.dataset.mxfFit) return; menu.dataset.mxfFit = '1';
+    const fit = () => {
+      if (menu.hidden) { menu.style.removeProperty('max-height'); return; }
+      menu.style.removeProperty('max-height');
+      const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1, m = mapEl.getBoundingClientRect(), r = menu.getBoundingClientRect();
+      const bottom = Math.min(m.bottom, window.innerHeight) - 8;
+      if (r.bottom > bottom) { menu.style.setProperty('max-height', Math.max(96, Math.floor((bottom - r.top) / z)) + 'px', 'important'); menu.style.setProperty('overflow-y', 'auto', 'important'); }
+      const on = menu.querySelector('.ffs-on'); if (on && on.scrollIntoView) try { on.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+    };
+    new MutationObserver(() => setTimeout(fit, 0)).observe(menu, { attributes: true, attributeFilter: ['hidden'] });
+    window.addEventListener('resize', () => setTimeout(fit, 0));
+  }
+  fitStyleMenu();
 })();
 </script>
 `;
