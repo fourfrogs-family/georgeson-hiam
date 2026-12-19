@@ -1478,7 +1478,7 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
 #fr-sur .ff-copy{width:100%}#fr-sur #ff-jump{font-size:inherit;line-height:1}#fr-sur .d{display:block}#fr-sur #ff-board i{width:100%;margin:0;border-radius:0}#fr-sur .ff-nav input{min-width:4ch}#fr-sur .ff-row{color:#fffbef}#fr-sur #ff-read{min-width:0;overflow-wrap:anywhere}
 
 #fr-sur #ff-reveal{min-height:44px;margin:6px 0}
-#fr-sur #ff-answer[hidden],#fr-sur #ff-unit[hidden]{display:none!important}
+#fr-sur .ff-n{font-weight:700;color:#ffda8a}#fr-sur #ff-answer[hidden],#fr-sur #ff-unit[hidden]{display:none!important}
 #fr-sur #ff-unit{min-height:1.3em;font:700 15px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#ffda8a;text-align:center;display:block;margin-top:6px}
 #fr-sur .ff-evidence{display:block;margin-top:8px}
 #fr-sur #ff-answer details{margin-top:8px}
@@ -1495,7 +1495,7 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
 @media(max-width:680px){#fr-sur .ff-counter-action{justify-content:center}}
 #fr-sur .ff-copy .ff-counter-action{flex:none;justify-content:flex-start;min-height:0;margin-top:12px}   /* under the question (Halley 19 Dec) */
 </style>
-<script src="/assets/engine/find-counter-v1.js"></script>
+<script src="/assets/engine/find-counter-v1.js?v=98328ad78a"></script>
 <script id="ff-reveal-js">
 (function(){
 "use strict";
@@ -1675,7 +1675,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
    if(i === deck.length - 1) caption.textContent = '0 · ' + f.t;
    else caption.firstChild.replaceWith(Object.assign(document.createElement('span'), {className:'sr',textContent:num+(f.unit?' '+f.unit:'')+'. '}), document.createTextNode(f.clue || 'What does this number tell us about the family?'));
    counter.clue(reveal); reveal.hidden = i === deck.length - 1;
-   reveal.textContent = 'Reveal the story';
+   reveal.textContent = 'Show the answer';
    reveal.setAttribute('aria-expanded', 'false');
    answer.hidden = true;
    unit.textContent = f.unit && i !== deck.length - 1 ? f.unit : ''; unit.hidden = false;   // the line is always there, so the card never changes height. Halley 19 Dec "super broken": the number always says what it counts (27,393 DAYS)
@@ -1685,7 +1685,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
    reveal.onclick = () => {
      const open = answer.hidden;
      reveal.setAttribute('aria-expanded', String(open));
-     reveal.textContent = open ? 'Hide the story' : 'Reveal the story';
+     reveal.textContent = open ? 'Hide the answer' : 'Show the answer';
      answer.hidden = !open;
      if (!open) { detail.replaceChildren(); counter.clue(reveal); return; }
      detail.innerHTML = '<div>' + (f.unit ? '<span class="sr">' + opts.esc(num + ' ' + f.unit) + '. </span>' : opts.esc((f.money?'$':'') + num + ' ')) +
@@ -1697,7 +1697,8 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
    if (!f.clue && i !== deck.length - 1) {   // Halley 19 Dec: a find without its own question says what it is, as it did before (no generic question)
      reveal.hidden = true;
      const pre = root.querySelector('.ff-prefix'); if (pre) pre.textContent = f.pre || '';
-     caption.innerHTML = '<span class="sr">' + (f.pre ? opts.esc(f.pre) + ' ' : '') + opts.esc(num) + ' </span>' + (f.html || opts.esc(f.text || f.t));
+     const body = f.html || opts.esc(f.text || f.t), lower = /^(<[^>]+>)*\s*[a-z]/.test(body);   // Halley 19 Dec 1 pm: a sentence that carries on from the number starts with it ("58 calendar years…")
+     caption.innerHTML = (lower ? '<b class="ff-n">' : '<span class="sr">') + (f.pre ? opts.esc(lower ? f.pre[0].toUpperCase() + f.pre.slice(1) : f.pre) + ' ' : '') + opts.esc(num) + (lower ? '</b> ' : ' </span>') + body;
      const main = document.createElement('a');
      if (f.href) { main.href = f.href; main.textContent = f.label || ''; if (f.book != null) main.dataset.fr = 'story:' + f.book; }
      counter.target([main, ...caption.querySelectorAll('a')]);
