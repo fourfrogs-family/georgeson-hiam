@@ -225,7 +225,14 @@ SIDES_HOOK = r'''<script id="branch-share-sides">
    grandparent lines, so the children's four grandparents are four families of their own (Hiam, Wunder, Berg, Zbytovsky).
    Runs before explore.js reads the families. Nothing runs without such a share link. Same people and ids. */
 (function () {
-  if (!window.FFShare || !FFShare.on || FFShare.keys.length !== 2 || !window.FF_LINES_DATA || !Array.isArray(FF_LINES_DATA.branches)) return;
+  if (!window.FFShare || !FFShare.on || FFShare.keys.length !== 2) return;
+  // runs the moment explore-people-data.js sets FF_PEOPLE (this script sits before the EXPLORE-NAV blocks, which
+  // explore_nav_14dec.py owns and rewrites), so the split is done before explore.js reads the families
+  if (!window.FF_PEOPLE) { let v; Object.defineProperty(window, 'FF_PEOPLE', { configurable: true, enumerable: true, get: () => v,
+    set: (x) => { Object.defineProperty(window, 'FF_PEOPLE', { configurable: true, enumerable: true, writable: true, value: x }); try { split(); } catch (e) {} } }); return; }
+  split();
+  function split() {
+  if (!window.FF_LINES_DATA || !Array.isArray(FF_LINES_DATA.branches)) return;
   const COLOURS = __COLOURS__;   // the archive's branch colours, in its order
   const P = window.FF_PEOPLE || [], A = {}; P.forEach((p) => { if (p && p.id && p.a) A[p.id] = +p.a; });
   const B = FF_LINES_DATA.branches, root = {};
@@ -267,6 +274,7 @@ SIDES_HOOK = r'''<script id="branch-share-sides">
   const known = []; FFShare.known.forEach((k) => { known.push(k); const x = out.find((o, n) => n % 2 && out[n - 1].key === k); if (x) known.push(x.key); });
   FFShare.known = known;   // the Branch key lists each side's two lines together, in the archive's order
   window.FF_SIDE = { home: home, lines: lines };
+  }
 })();
 </script>
 '''
@@ -285,7 +293,11 @@ def wheel_generation(s, p):
     """Hooks the generation view needs in the Wheel page: a colour per grandparent line and the centre's name.
     With no share link (or no generation view) nothing is set and the page draws exactly as before."""
     s = re.sub(r'<script id="branch-share-sides">.*?</script>\n', '', s, count=1, flags=re.S)
-    i = s.find('<script src="/assets/engine/explore/')
+    # before the blocks explore_nav_14dec.py owns (it puts its EXPLORE-NAV-14DEC block right after the EXPLORE-NAV-FL
+    # comment), never inside or between them, so that tool's --check stays clean
+    i = min([x for x in (s.find('<!-- EXPLORE-NAV-FL '), s.find('<!-- EXPLORE-NAV-14DEC -->')) if x >= 0] or [-1])
+    if i < 0:
+        i = s.find('<script src="/assets/engine/explore/')
     if i < 0:
         sys.exit(f'{p}: explore.js tag not found')
     s = s[:i] + sides_hook(s) + s[i:]
