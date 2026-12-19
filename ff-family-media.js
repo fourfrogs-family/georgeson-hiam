@@ -1,0 +1,138 @@
+/* Family-only pictures on archive pages (Wheel, secret-link Wheels, Finds).
+   A picture whose file is in FF_FAMILY_MEDIA (family-media-list.js) is not in the public site.
+   Signed in as a member of this archive: the picture is fetched from the private store and shown.
+   Anyone else: a plain "family clipping" tile is shown instead, never the file.
+   The database decides who is a member; this script only asks. 19 Dec 2026. */
+(function () {
+  var M = window.FF_FAMILY_MEDIA;
+  if (!M || !M.keys || !M.keys.length || !window.MutationObserver) return;
+  var KEYS = {}; M.keys.forEach(function (k) { KEYS[k] = 1; });
+  var RE = /(?:^|\/)(?:(thumbs|frames|web)\/)?img-([a-z0-9]{10})\.jpg(?:[?#].*)?$/;
+  var STORE = 'fff-signin';
+  var cache = {};          // object name -> Promise<blob URL | null>
+  var auth = null;         // Promise<FFF | null>
+
+  function match(src) {
+    var path = String(src || '').split('#')[0];
+    try { path = new URL(path, location.href).pathname; } catch (e) { return null; }
+    var m = RE.exec(path);
+    return m && KEYS[m[2]] ? { kind: m[1] || '', name: 'img-' + m[2] + '.jpg' } : null;
+  }
+
+  function hasStoredSession() {
+    try { return !!(localStorage.getItem(STORE) || sessionStorage.getItem(STORE)); } catch (e) { return false; }
+  }
+
+  function load(src) {
+    return new Promise(function (ok, no) {
+      var s = document.createElement('script');
+      s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s);
+    });
+  }
+
+  // Only someone who has signed in on this site loads the sign-in library at all.
+  function getAuth() {
+    if (auth) return auth;
+    if (!hasStoredSession()) return (auth = Promise.resolve(null));
+    auth = (window.supabase ? Promise.resolve() : load('/keeper/vendor/supabase-2.45.4.js'))
+      .then(function () { return window.FFF ? null : load('/fff-auth.js'); })
+      .then(function () {
+        var F = window.FFF;
+        if (F && F.sb && F.sb.auth.onAuthStateChange) {
+          F.sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT') forget(); });
+        }
+        return F || null;
+      })
+      .catch(function () { return null; });
+    return auth;
+  }
+
+  function forget() {
+    Object.keys(cache).forEach(function (k) {
+      cache[k].then(function (u) { if (u) URL.revokeObjectURL(u); });
+    });
+    cache = {};
+    auth = Promise.resolve(null);
+    document.querySelectorAll('img[data-ff-family]').forEach(function (img) { img.src = tile(img); });
+  }
+
+  function fetchObject(F, session, object) {
+    return fetch(F.url + '/storage/v1/object/authenticated/' + M.bucket + '/' + encodeURIComponent(object), {
+      headers: { apikey: F.key, Authorization: 'Bearer ' + session.access_token },
+      cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer'
+    }).then(function (r) { return r.ok ? r.blob() : null; })
+      .then(function (b) { return b && b.type === 'image/jpeg' ? URL.createObjectURL(b) : null; })
+      .catch(function () { return null; });
+  }
+
+  // thumbs/frames/web copies are stored as "thumbs--img-….jpg"; fall back to the full file.
+  function get(hit) {
+    var key = (hit.kind ? hit.kind + '--' : '') + hit.name;
+    if (cache[key]) return cache[key];
+    cache[key] = getAuth().then(function (F) {
+      if (!F) return null;
+      return F.sb.auth.getSession().then(function (res) {
+        var session = res && res.data && res.data.session;
+        if (!session) return null;
+        return fetchObject(F, session, key).then(function (u) {
+          return u || (hit.kind ? fetchObject(F, session, hit.name) : null);
+        });
+      });
+    }).catch(function () { return null; });
+    return cache[key];
+  }
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  var TILE = null;
+  function tile() {
+    if (TILE) return TILE;
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">' +
+      '<rect width="600" height="400" fill="#f4efe3"/>' +
+      '<rect x="24" y="24" width="552" height="352" fill="none" stroke="#b9ad93" stroke-width="2" stroke-dasharray="8 6"/>' +
+      '<g fill="#d9cfb8"><rect x="70" y="80" width="460" height="14"/><rect x="70" y="112" width="200" height="10"/>' +
+      '<rect x="290" y="112" width="240" height="10"/><rect x="70" y="134" width="200" height="10"/><rect x="290" y="134" width="240" height="10"/></g>' +
+      '<text x="300" y="235" text-anchor="middle" font-family="Georgia,serif" font-size="30" fill="#351f38">' + esc('Family clipping') + '</text>' +
+      '<text x="300" y="280" text-anchor="middle" font-family="system-ui,sans-serif" font-size="22" fill="#4a514d">' + esc('Sign in with your family account to see it') + '</text></svg>';
+    TILE = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    return TILE;
+  }
+
+  function handle(img) {
+    var raw = img.getAttribute('src');
+    if (!raw || /^(data:|blob:)/.test(raw)) return;
+    var hit = match(raw);
+    if (!hit) return;
+    var token = String(Math.random());
+    img.setAttribute('data-ff-family', hit.name);
+    img.setAttribute('data-ff-family-req', token);
+    img.removeAttribute('srcset');
+    if (img.alt && !/family account/.test(img.alt)) img.setAttribute('data-ff-family-alt', img.alt);
+    img.src = tile();
+    get(hit).then(function (url) {
+      if (img.getAttribute('data-ff-family-req') !== token) return;
+      if (url) {
+        img.src = url;
+        var a = img.getAttribute('data-ff-family-alt'); if (a) img.alt = a;
+      } else {
+        img.alt = 'Family clipping. Sign in with your family account to see it.';
+      }
+    });
+  }
+
+  function scan(root) {
+    if (!root || root.nodeType !== 1) return;
+    if (root.tagName === 'IMG') handle(root);
+    else if (root.querySelectorAll) root.querySelectorAll('img[src]').forEach(handle);
+  }
+
+  new MutationObserver(function (list) {
+    list.forEach(function (m) {
+      if (m.type === 'attributes') { if (m.target.tagName === 'IMG') handle(m.target); }
+      else m.addedNodes.forEach(scan);
+    });
+  }).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ['src'] });
+
+  if (document.body) scan(document.body);
+  document.addEventListener('DOMContentLoaded', function () { scan(document.body); });
+  window.FFFamilyMedia = { match: match, refresh: function () { scan(document.body); } };
+})();
