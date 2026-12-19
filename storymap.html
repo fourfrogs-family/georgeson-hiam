@@ -6890,7 +6890,7 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
   html body #ffx-bar.qc-picker .ffx-row, html body #ffx-bar.qc-picker .mxp-chips { gap: 10px 6px; }
   html body #ffx-bar.qc-picker button.ffx-chip, html body #ffx-bar.qc-picker #ffl-btn { position: relative; height: 34px !important; min-height: 34px !important; padding: 0 12px 0 5px !important; gap: 6px !important;
     font: 600 14px/1.15 Inter, system-ui, sans-serif !important; box-shadow: none !important; }
-  html body #ffx-bar.qc-picker button.ffx-chip::after, html body #ffx-bar.qc-picker #ffl-btn::after { content: ''; position: absolute; left: 0; right: 0; top: -5px; bottom: -5px; }
+  html body #ffx-bar.qc-picker button.ffx-chip::after, html body #ffx-bar.qc-picker #ffl-btn::after { content: ''; position: absolute; left: 0; right: 0; top: -7px; bottom: -7px; }   /* 46 px tap area round a 34 px pill (C7, 19 Dec) */
   html body #ffx-bar.qc-picker .ffx-ic { width: 24px !important; height: 24px !important; }
   html body #ffx-bar.qc-picker .ffx-ic svg { width: 14px !important; height: 14px !important; }
   html body #ffx-bar .mxp-chips .mxp-chip { max-width: 100% !important; height: auto !important; min-height: 34px !important; white-space: normal !important; text-align: left; line-height: 1.25; }
@@ -7122,8 +7122,13 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
 <!-- PHOTO-TAGS-14DEC --><script src="photo-tags-data.js?v=cf876c48"></script><script src="photo-tags.js?v=c3ef9e02"></script><!-- /PHOTO-TAGS-14DEC -->
 <style id="line-colours-19dec">
   /* the Map key strip lands on whole items and fades the edge that has more (tools/line_colours_19dec.js) */
-  html body #mf-tools #map-legend { scroll-snap-type: x mandatory; scroll-padding-inline: 14px; }
+  html body #mf-tools #map-legend { scroll-padding-inline: 14px; }
+  html body #mf-tools #map-legend.lc-snap { scroll-snap-type: x mandatory; }   /* only when every item fits in the strip: an item wider than the strip scrolls freely, so none of it is out of reach */
   html body #mf-tools #map-legend > *, html body #mf-tools #map-legend #legend-line-keys > * { scroll-snap-align: start; }
+  /* a note longer than the strip ("Paler line: …", "Tap any place …" at 320 + Bigger text) wraps onto at most two lines (never taller than the strip), and the last item snaps to the end, so nothing is out of reach and the last item can be reached (C7, 19 Dec) */
+  html body #mf-tools #map-legend > div:not(#legend-line-keys):not(:first-child) { white-space: normal !important; max-width: max(calc(100% - 8px), 13em); line-height: 1.25; }
+  html body #mf-tools #map-legend > div:not(#legend-line-keys):not(:first-child) > span:not(:last-child) { flex: none; }
+  html body #mf-tools #map-legend > :last-child { scroll-snap-align: end; }
   html body #mf-tools #map-legend.lc-more-r { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent calc(100% - 4px)); mask-image: linear-gradient(to right, #000 calc(100% - 56px), transparent calc(100% - 4px)); }
   html body #mf-tools #map-legend.lc-more-l { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 56px), transparent calc(100% - 4px)); mask-image: linear-gradient(to left, #000 calc(100% - 56px), transparent calc(100% - 4px)); }
   html body #mf-tools #map-legend.lc-more-l.lc-more-r { -webkit-mask-image: linear-gradient(to right, transparent 4px, #000 56px, #000 calc(100% - 56px), transparent calc(100% - 4px)); mask-image: linear-gradient(to right, transparent 4px, #000 56px, #000 calc(100% - 56px), transparent calc(100% - 4px)); }
@@ -7135,6 +7140,8 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
     const k = document.getElementById('map-legend'); if (!k) return setTimeout(hook, 300);
     if (k.dataset.lc) return; k.dataset.lc = '1';
     const sync = () => { const over = k.scrollWidth > k.clientWidth + 2;
+      const fit = [].every.call(k.querySelectorAll(':scope > div:not(:first-child):not(#legend-line-keys), #legend-line-keys > *'), (x) => !x.offsetParent || x.offsetWidth <= k.clientWidth - 28);
+      k.classList.toggle('lc-snap', fit);
       k.classList.toggle('lc-more-l', over && k.scrollLeft > 2); k.classList.toggle('lc-more-r', over && k.scrollLeft + k.clientWidth < k.scrollWidth - 2); };
     k.addEventListener('scroll', sync, { passive: true }); window.addEventListener('resize', sync);
     new MutationObserver(() => setTimeout(sync, 0)).observe(k, { attributes: true, childList: true, subtree: true, attributeFilter: ['class', 'style'] });

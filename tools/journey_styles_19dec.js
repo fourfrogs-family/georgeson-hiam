@@ -5,7 +5,7 @@
    Usage: node tools/journey_styles_19dec.js [--check] */
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), CHECK = process.argv.includes('--check');
-const ENGINE = '/assets/engine/journey-styles-1.0.0.js';
+const ENGINE = '/assets/engine/journey-styles-1.0.1.js';
 const TAGS = `<link rel="stylesheet" href="vendor/leaflet/leaflet.css" data-jsty="1" />\n<script src="vendor/leaflet/leaflet.js" data-jsty="1"></script>\n<script src="${ENGINE}" data-jsty="1"></script>\n`;
 const OLD_LL = 'function ll(lat, lng) { return [(lng - L.lng0) * L.k, L.lat1 - lat]; }';
 const NEW_LL = 'function ll(lat, lng) { return L.merc ? [(lng - L.lng0) * L.k, (L.merc(L.lat1) - L.merc(lat)) * L.k] : [(lng - L.lng0) * L.k, L.lat1 - lat]; }   // L.merc: journey-styles (map styles, 19 Dec 2026)';

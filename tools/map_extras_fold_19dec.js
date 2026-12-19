@@ -63,7 +63,7 @@ const STYLE = `<style id="${TAG}">
   html body #ffx-bar.qc-picker .ffx-row, html body #ffx-bar.qc-picker .mxp-chips { gap: 10px 6px; }
   html body #ffx-bar.qc-picker button.ffx-chip, html body #ffx-bar.qc-picker #ffl-btn { position: relative; height: 34px !important; min-height: 34px !important; padding: 0 12px 0 5px !important; gap: 6px !important;
     font: 600 14px/1.15 Inter, system-ui, sans-serif !important; box-shadow: none !important; }
-  html body #ffx-bar.qc-picker button.ffx-chip::after, html body #ffx-bar.qc-picker #ffl-btn::after { content: ''; position: absolute; left: 0; right: 0; top: -5px; bottom: -5px; }
+  html body #ffx-bar.qc-picker button.ffx-chip::after, html body #ffx-bar.qc-picker #ffl-btn::after { content: ''; position: absolute; left: 0; right: 0; top: -7px; bottom: -7px; }   /* 46 px tap area round a 34 px pill (C7, 19 Dec) */
   html body #ffx-bar.qc-picker .ffx-ic { width: 24px !important; height: 24px !important; }
   html body #ffx-bar.qc-picker .ffx-ic svg { width: 14px !important; height: 14px !important; }
   html body #ffx-bar .mxp-chips .mxp-chip { max-width: 100% !important; height: auto !important; min-height: 34px !important; white-space: normal !important; text-align: left; line-height: 1.25; }
