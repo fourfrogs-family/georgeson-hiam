@@ -965,6 +965,9 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   </div>
 </main>
 <script src="discoveries-data.js?v=b1cb29d0"></script>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=ec929f11" data-jsty="1" />
+<script src="vendor/leaflet/leaflet.js?v=5a640ff8" data-jsty="1"></script>
+<script src="/assets/engine/journey-styles-1.0.0.js" data-jsty="1"></script>
 <script>if (window.FFPlace) FFPlace.tidyData();</script>
 <script src="graveyards-data.js?v=b9e4be41"></script>
 <script>
@@ -977,7 +980,7 @@ window.ACROSS_CFG.box = window.GRAVEYARDS.box;
 /* Family graveyards: one stop per place and branch, from graveyards-data.js (tools/graveyards.py). */
 (function () {
   var D = window.GRAVEYARDS, L = window.DISCOVERY_LAND, CFG = window.ACROSS_CFG;
-  function ll(lat, lng) { return [(lng - L.lng0) * L.k, L.lat1 - lat]; }
+  function ll(lat, lng) { return L.merc ? [(lng - L.lng0) * L.k, (L.merc(L.lat1) - L.merc(lat)) * L.k] : [(lng - L.lng0) * L.k, L.lat1 - lat]; }   // L.merc: journey-styles (map styles, 19 Dec 2026)
   var SURE = { 'Working Theory': 'From a family tree', 'Probable': 'Probable' };
   var seen = {}; D.stops.forEach(function (s) { seen[s.place] = (seen[s.place] || 0) + 1; });
   var J = D.stops.map(function (s) {

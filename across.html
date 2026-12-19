@@ -982,6 +982,9 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   </div>
 </main>
 <script src="discoveries-data.js?v=b1cb29d0"></script>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=ec929f11" data-jsty="1" />
+<script src="vendor/leaflet/leaflet.js?v=5a640ff8" data-jsty="1"></script>
+<script src="/assets/engine/journey-styles-1.0.0.js" data-jsty="1"></script>
 <script>if (window.FFPlace) FFPlace.tidyData();</script>
 <script>
 window.ACROSS_CFG = { box: [-102, 26, 50, 70],
@@ -1005,7 +1008,7 @@ if (window.FFShare) FFShare.drop(window.ACROSS_CFG.groups);   // branch-share.js
     return y < 1860 ? { steam: 'w17' } : y < 1890 ? { steam: 'w18' } : y >= 1905 ? { steam: 'w20' } : null;
   }
   function eq(a, b) { return a && b && a[0] === b[0] && a[1] === b[1]; }
-  function ll(lat, lng) { return [(lng - L.lng0) * L.k, L.lat1 - lat]; }
+  function ll(lat, lng) { return L.merc ? [(lng - L.lng0) * L.k, (L.merc(L.lat1) - L.merc(lat)) * L.k] : [(lng - L.lng0) * L.k, L.lat1 - lat]; }   // L.merc: journey-styles (map styles, 19 Dec 2026)
   var CFG = window.ACROSS_CFG;
   var J = C.map(function (c) {
     var dots = c.dots || [], i = dots.length ? c.path.findIndex(function (p) { return eq(p, dots[0]); }) : -1, j = dots.length ? c.path.findIndex(function (p) { return eq(p, dots[dots.length - 1]); }) : c.path.length;
