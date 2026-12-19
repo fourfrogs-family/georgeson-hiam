@@ -49,9 +49,9 @@ TOPICS = {'Weddings': ['Kept so quiet', 'A wife and an office', 'A third wedding
 STARS = ['The liveliest corpse', 'A wife and an office']
 FACTS = {
  'Two sisters, two brothers': (4, 'grandparents in common: the children of two Dailey sisters who very likely married two Georgeson brothers would be double first cousins.', '', False),
- 'A wife and an office': (75, 'was Nelson Neal\'s age, by the paper\'s count, when he married the widowed Margaret Hoisington on Christmas Eve 1896.', '', False),
+ 'A wife and an office': (75, 'years old, by the paper\'s count, when Nelson Neal married the widowed Margaret Hoisington on Christmas Eve 1896.', '', False),
  'Eleven children, nine living': (9, 'of Margaret Hoisington\'s eleven children were living in 1900.', '', False),
- 'Kept so quiet': (15, 'was Ella Hoisington\'s age when she married Joseph Bobier in 1884, in a wedding "kept so quiet" the paper heard of it late.', 'about', False),
+ 'Kept so quiet': (15, 'years old when Ella Hoisington married Joseph Bobier in 1884, in a wedding "kept so quiet" the paper heard of it late.', 'about', False),
  'First prize for cut flowers': (7, 'months after Isaac died, Margaret Hoisington took first prize for her cut flowers at the 1888 county fair.', '', False),
  'The liveliest corpse': (1, 'month after the papers reported him dead, Nelson Neal walked into Custer on business: "the liveliest corpse we ever saw."', '', False),
 }

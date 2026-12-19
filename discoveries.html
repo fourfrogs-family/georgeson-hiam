@@ -1540,7 +1540,7 @@ function prepare({facts,stories,storySeen,branches,people,spText,esc,lines,place
   if(+a.n===+x?.y && +a.n>1000)a.year=true;
   if(!number(a)||+a.n<=0)return;
   const body=document.createElement('div');
-  let raw=money?f.t.replace(/^dollars?\s*/i,''):f.t;
+  let raw=money?f.t.replace(/^dollars?,?\s*/i,''):f.t;   // FQC-031: no stray comma after the amount
   if(x && +f.n===2675 && raw.includes('Hangman Creek') && x.who?.includes("P032") && x.b==="harris")raw='bought John William Stenson 160 acres on Hangman Creek near Spokane in 1889.';
   if(x){
    body.innerHTML=spText({d:raw,who:x.who});
@@ -1946,7 +1946,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 </div>
 
 <script src="calendar-data.js?v=7da87a50"></script>
-<script src="discoveries-data.js?v=f24aebee"></script><script src="archive-name-counts.js?v=1e5031de"></script>
+<script src="discoveries-data.js?v=b1cb29d0"></script><script src="archive-name-counts.js?v=1e5031de"></script>
 <script src="charts-14dec.js?v=2adfa2ab"></script>
 <script src="papers-data.js?v=0f0970c2"></script>
 <script src="papers-text.js?v=a5974e3e"></script>
