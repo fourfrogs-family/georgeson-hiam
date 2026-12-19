@@ -96,6 +96,8 @@ JS = r'''  /*STORY-PEOPLE-JS: names link to the Wheel, "People in this story", "
       while ((m = re.exec(t)) && spSkip(t, m.index + m[1].length, f, SP_BY[id])) {}
       if (!m) return;
       var s = m.index + m[1].length, e = s + m[2].length;
+      var nx = f.indexOf(' ') < 0 && t.slice(e).match(/^ ([A-Z\u00C0-\u024F][a-z\u00C0-\u024F'\u2019-]+)/);   // Halley 19 Dec: a first name followed by a family surname from this story links as the whole name ("Margaret Hoisington")
+      if (nx && ids.some(function (j) { return String(SP_BY[j].n).replace(/\s*["(][^")]+[")]\s*/g, ' ').trim().split(' ').pop() === nx[1]; })) e += nx[0].length;
       if (hits.some(function (h) { return s < h[1] && e > h[0]; })) return;
       hits.push([s, e, id]); done[id] = 1;
     });
