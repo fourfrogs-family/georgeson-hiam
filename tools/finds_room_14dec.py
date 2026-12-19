@@ -262,10 +262,10 @@ JS = r'''  /* <!-- FINDS-ROOM-14DEC --> */
     var out = [], S = window.DISCOVERY_STORIES || [], PP = window.DISCOVERY_PAPERS || [];
     ALBUM.forEach(function (x, i) { if (arSeen(x) && !frHeld(x.f)) out.push({ kind: 'photo', i: i, x: x, b: x.bs.filter(has)[0] || x.bs[0], t: x.t, y: x.y, th: x.th, k: 'Photograph', s: [x.t, x.c, x.pl, x.yl].concat(arPeople(x).map(function (q) { return q[0]; })).join(' ') }); });
     RECORDS.forEach(function (x, i) { if (arSeen(x) && !frHeld(x.f)) out.push({ kind: 'record', i: i, x: x, b: x.bs.filter(has)[0] || x.bs[0], t: x.t, y: x.y, th: x.th, k: x.k || 'Record', s: [x.t, x.c, x.pl, x.yl, x.k].concat(arPeople(x).map(function (q) { return q[0]; })).join(' ') }); });
-    S.forEach(function (x, i) { if (!has(x.b)) return; var pic = (x.f || []).filter(function (f) { return !frHeld(f.f) && frThumb(f.f); })[0];
+    S.forEach(function (x, i) { if (!storySeen(x)) return; var pic = (x.f || []).filter(function (f) { return !frHeld(f.f) && frThumb(f.f); })[0];
       var names = (x.who || []).map(function (id) { var p = PEOPLE.find(function (z) { return z.id === id; }); return p ? p.n : ''; });
       out.push({ kind: 'story', i: i, x: x, b: x.b, t: x.t, y: x.y, th: pic ? frThumb(pic.f) : null, k: 'Story', d: x.d, s: [x.t, x.d, x.pl, x.y].concat(names).join(' ') }); });
-    PP.forEach(function (x, i) { var bs = x.bs || (x.b ? [x.b] : []); if (!bs.some(has) || frHeld(x.img)) return;
+    PP.forEach(function (x, i) { var bs = x.bs || (x.b ? [x.b] : []); if (!bs.some(has) || !matchesPerson((x.who || []).map(function (q) { return Array.isArray(q) ? q[1] : q; })) || frHeld(x.img)) return;
       out.push({ kind: 'paper', i: i, x: x, b: bs.filter(has)[0] || bs[0], t: x.head, y: x.y, th: x.img ? frThumb(x.img) : null, k: 'Newspaper', d: x.cap || x.deck, mast: x.mast,
         s: [x.head, x.cap, x.deck, x.mast, x.cite, x.y].concat((x.who || []).map(function (w) { return Array.isArray(w) ? w[0] : ((PEOPLE.find(function (z) { return z.id === w; }) || {}).n || ''); }), x.body || []).join(' ') }); });
     out.forEach(function (o) { o.s = frNorm(o.s); o.key = o.kind + ':' + o.i; });

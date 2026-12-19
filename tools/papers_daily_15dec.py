@@ -80,7 +80,7 @@ CSS = r'''<style id="papers-daily-15dec">
 .pd-mini .bd { display: block; margin-top: 8px; font-size: 12px; line-height: 1.4; text-align: justify; hyphens: auto; }
 .pd-st:not(.lead) .pd-mini .bd { display: none; }
 .pd-t { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; height: 5.6em; font-size: 14px; line-height: 1.4; text-align: justify; hyphens: auto; }
-.pd-t::first-letter { font-weight: 700; }
+.pd-t::first-letter { font-weight: 700; font-size: 1.15em; line-height: 0; }   /* FQC-029 (18 Dec): the bold first letter a little taller, on the same baseline; line spacing unchanged */
 .pd-m { margin-top: auto; display: flex; justify-content: space-between; gap: 8px; height: 1.35em; overflow: hidden; font: 500 11px/1.35 Inter, system-ui, sans-serif; color: #4a4250; white-space: nowrap; }
 .pd-m .pp { flex: none; display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: #2a1a2c; }
 .pd-m .pp svg { width: 12px; height: 12px; }

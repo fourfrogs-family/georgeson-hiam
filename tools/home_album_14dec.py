@@ -632,8 +632,8 @@ CSS = '<style id="home-album-14dec-css">\n/* Home as the Living Family Album (Co
 .fa-cover[hidden] { display: none; }
 .fa-covered .fa-book, .fa-covered .fa-bar { display: none; }
 .fa-cover-in { text-align: center; border: 2px solid rgba(217, 164, 65, .6); border-radius: 8px; padding: 26px 34px; max-width: 580px; }
-.fa-cover-pic { display: inline-block; background: #fffdf6; padding: 6px; transform: rotate(-1.5deg); margin-bottom: 14px; }
-.fa-cover-pic img { display: block; width: 180px; height: 120px; object-fit: cover; }
+.fa-cover-pic { display: block; position: relative; box-sizing: border-box; width: min(192px, 100%); height: 132px; margin-inline: auto; background: #fffdf6; padding: 6px; transform: rotate(-1.5deg); margin-bottom: 14px; }
+.fa-cover-pic img { display: block; width: 100%; height: 100%; object-fit: contain; }   /* Halley 19 Dec "bad cropping": the whole photo, never a cut-off head */
 .fa-cover-k { margin: 0; font: 600 12px/1.4 Inter, system-ui, sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #ecc97a; }
 .fa-cover-t { margin: 6px 0 18px; font: 700 clamp(1.5rem, 3.4vw, 2.3rem)/1.15 "Playfair Display", Georgia, serif; color: #f2d58f; text-shadow: 0 1px 0 rgba(0, 0, 0, .45), 0 -1px 0 rgba(255, 255, 255, .12); }
 .fa-open { min-height: 48px; padding: 0 24px; border-radius: 10px; border: 0; background: var(--fa-ochre); color: #2e1a0c; font: 700 16px/1 Inter, system-ui, sans-serif; cursor: pointer; }

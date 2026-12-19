@@ -475,6 +475,7 @@
   #v-close:hover { background:var(--hair); }
   #v-close .bk { display:none; }
   #viewer .zoom-box { position:relative; flex:1 1 auto; min-height:260px; display:flex; align-items:center; justify-content:center; overflow:auto; padding:18px; background:#181C1A; }
+  @media (min-width:641px){ #viewer:not(.np) .zoom-box { height:calc(65vh + 36px); flex:0 1 auto; } }   /* FQC-050: the picture area keeps one size, so Previous and Next don't move as pictures change */
   #v-img { max-width:100%; max-height:65vh; object-fit:contain; border-radius:4px; cursor:zoom-in; box-shadow:0 6px 18px rgba(0,0,0,.4); }
   #v-img.is-zoomed { cursor:zoom-out; max-width:none; max-height:none; width:240%; }
   #viewer .varrow { position:absolute; top:50%; transform:translateY(-50%); width:46px; height:46px; border-radius:999px; border:1px solid rgba(255,255,255,.5); background:rgba(24,28,26,.72); color:#fff; font-size:28px; line-height:1; cursor:pointer; }
@@ -507,6 +508,7 @@
     #v-count { order:9; margin-left:10px; }
     #v-title { font-size:15px; }
     #viewer .zoom-box { min-height:0; flex:1 1 0; padding:6px; }
+    #viewer:not(.np) .varrow { position:fixed; top:50dvh; }   /* FQC-050: arrows stay put on phones when a caption or title is longer */
     #v-img:not(.is-zoomed) { max-height:100%; }
     #viewer .vbar { padding:10px 14px; }
   }
@@ -1062,7 +1064,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
 <style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
 <link rel="stylesheet" href="brand.css?v=3808e8c2" />
 <script src="pictures-web.js?v=dcedfc39"></script><script src="pictures.js?v=025cdd3f"></script>
-<script src="brand.js?v=18650d77" defer></script>
+<script src="brand.js?v=f245450f" defer></script>
 <script src="/assets/engine/v1.9.0/ff-footer.js" data-variant="archive" defer></script>
 <style id="hdr-one-row">
   /* one header row from 1152 px (Halley, 4 Dec 2026): "All" for "All branches", slimmer pills */
@@ -1315,7 +1317,7 @@ html.ff-big .fr-grid { grid-template-columns:repeat(auto-fill, minmax(200px, 1fr
 .pd-mini .bd { display: block; margin-top: 8px; font-size: 12px; line-height: 1.4; text-align: justify; hyphens: auto; }
 .pd-st:not(.lead) .pd-mini .bd { display: none; }
 .pd-t { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; height: 5.6em; font-size: 14px; line-height: 1.4; text-align: justify; hyphens: auto; }
-.pd-t::first-letter { font-weight: 700; }
+.pd-t::first-letter { font-weight: 700; font-size: 1.15em; line-height: 0; }   /* FQC-029 (18 Dec): the bold first letter a little taller, on the same baseline; line spacing unchanged */
 .pd-m { margin-top: auto; display: flex; justify-content: space-between; gap: 8px; height: 1.35em; overflow: hidden; font: 500 11px/1.35 Inter, system-ui, sans-serif; color: #4a4250; white-space: nowrap; }
 .pd-m .pp { flex: none; display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: #2a1a2c; }
 .pd-m .pp svg { width: 12px; height: 12px; }
@@ -1477,7 +1479,7 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
 
 #fr-sur #ff-reveal{min-height:44px;margin:6px 0}
 #fr-sur #ff-answer[hidden],#fr-sur #ff-unit[hidden]{display:none!important}
-#fr-sur #ff-unit{font:700 15px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#ffda8a;text-align:center;display:block;margin-top:6px}
+#fr-sur #ff-unit{min-height:1.3em;font:700 15px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#ffda8a;text-align:center;display:block;margin-top:6px}
 #fr-sur .ff-evidence{display:block;margin-top:8px}
 #fr-sur #ff-answer details{margin-top:8px}
 </style>
@@ -1534,7 +1536,7 @@ function round(pool,seed){
 
 const featuredFinds = [["dain-22000",22000,"days",["georgeson"],"What milestone fell on Lucy’s wedding day?","Using the probable birth date in the 1931 Dain family book, James Addison Dain turned 22,000 days old on May 21, 1905, when his daughter Lucy married Frank Dailey.",["P030","P017","P016"],[["Read the family story","discoveries.html?view=stories&branch=georgeson&book=91"],["Wedding on the Timeline","storymap.html?view=timeline&branch=georgeson&year=1905"]]],["berg-1950",1950,"weeks",["berg"],"What connects the Fridays when Justin and Elmo were born?","The Friday births of Justin and Elmo Berg were 13,650 days apart, using Justin’s official June 7, 1867 date and Elmo’s October 21, 1904 birth. Another source gives 1863 for Justin.",["P024","P014"],[["Read the family story","discoveries.html?view=stories&branch=berg&book=92"],["Doyon on the map","storymap.html?branch=berg&place=DOYON"]]],["bobier-4080",4080,"feet of lumber",["georgeson"],"Why does Joseph Bobier appear twice in the county accounts?","The Custer Weekly Chronicle of January 21, 1893, page 4, lists 2,030 feet in District 10 and 2,050 in District 14. The entries probably refer to Ella Hoisington’s husband. The accounts list two bridge-fund entries without establishing payment or how many bridges were finished.",["P052","P053"],[["Read the family story","discoveries.html?view=stories&branch=georgeson&book=93"],["Bridge accounts in the Gazette","discoveries.html?view=papers&branch=georgeson&paper=34"],["The Black Hills Years","storymap.html?branch=georgeson&context=black-hills"]]],["rosenow-10185",10185,"days",["rosenow"],"What connects three Saturday weddings?","The reported date of Jenny and Walter’s Chicago wedding was 10,185 days before Irene’s. Marian and Irene stood beside one another at their own weddings, also on Saturdays and 245 days apart.",["P010","P011","P005","P004","P512"],[["Chicago on the map","storymap.html?branch=rosenow&place=CHICAGO"],["Read the family story","discoveries.html?view=stories&branch=rosenow&book=64"]]],["hiam-27393",27393,"days",["hiam"],"Whose birthday fell on George’s wedding day?","George Hiam married Thea Lee on October 5, 1909, 27,393 days after his mother Liv Jørgensdatter’s birth. It would have been her 75th birthday.",["P037","P021","P022"],[["Read the family story","discoveries.html?view=stories&branch=hiam&book=94"],["Wedding on the Timeline","storymap.html?view=timeline&branch=hiam&year=1909"]]],["october-3652",3652,"days",["hiam","berg"],"Why does October 5 appear on both sides of the family?","George Hiam and Thea Lee married on October 5, 1909. Emily Zbytovsky was born on October 5, 1919, on the Berg side of the family.",["P021","P022","P015"],[["Wedding on the Timeline","storymap.html?view=timeline&branch=hiam&year=1909"]]],["berg-2640",2640,"feet, approximately",["berg"],"How far was the Berg children’s first school from home?","Justin and Anna Berg’s children remembered that their first one-room school was about half a mile from the farm. Their recollection appears in Ramsey County, North Dakota 1883–1983, volume 1, pages 62–63.",["P024","P025"],[["Thirty-one years of school lunches","discoveries.html?view=stories&branch=berg&book=83"],["School memories mystery","mysteries.html#berg-school-lunches"]]],["antonia-237",237,"thalers",["berg"],"Can you balance Antonia’s wedding figures?","The translation gives this total for the marriage contract signed August 18, 1851, before the later wedding. Try adding the four amounts: 60, 140, 16 and 7.",["P125","P126"],[["The missing fourteen","mysteries.html#missing-fourteen"]]],["amelia-field-day-6",6,"points",["hiam"],"What put two rural-school competitors level at the field day?","The 1925 newspaper reports that Amelia Wunder won the potato race, placed third in the baseball throw, and tied Sarah Stroh with six points in the one-room school division.",["P134"],[["Read the newspaper article","discoveries.html?view=papers&branch=hiam&paper=41"],["Open the field-day mystery","mysteries.html?open=amelia-potato-race"]]],["appleton-two-days",2,"days",["georgeson","rosenow"],"How much time passed between the license notice and the wedding?","The license notice was published two days before Donald and Marian married in Appleton.",["P004","P005"],[["Read the story","discoveries.html?view=stories&branch=georgeson,rosenow&book=101"]]],["georgson-first-waltz",88,"years old",["georgeson"],"Who danced the first waltz at a 60th wedding anniversary?","At the anniversary celebration in 1902, the groom danced the first waltz at 88.",["P142","P143"],[["Read the story","discoveries.html?view=stories&branch=georgeson&book=103"]]],["georgson-three-spellings",3,"documented spellings",["georgeson"],"How many spellings identify one couple?","Gorgeson appears in the census, Yorkson in the newspaper and Georgson on the family gravestone.",["P142","P143"],[["Read the story","discoveries.html?view=stories&branch=georgeson&book=103"]]],["dean-lee-leap-140",140,"years apart",["georgeson","hiam"],"What connects two relatives born on the rarest birthday on the calendar?","James Luddington Dean and Russell Bertram Lee were both born on February 29: one in 1764 in Windham and the other in 1904 in La Crosse.",["P070"],[["Read the story","discoveries.html?view=stories&branch=georgeson,hiam&book=104"]]],["mary-quirk-dailey-71",71,"completed years",["georgeson"],"How far apart were the birthdays of a grandmother and granddaughter?","Mary Quirk and Mary E. Dailey were born 71 years and 14 days apart.",["P029","P009"],[["Read the story","discoveries.html?view=stories&branch=georgeson&book=105"]]],["dailey-census-40",40,"years between census snapshots",["georgeson"],"How long did it take for the story of one St. Lawrence household to come full circle?","The 1880 census recorded Frank with his mother Mary. In 1920, Frank was the father of a daughter named Mary in the same town.",["P016","P009"],[["Read the story","discoveries.html?view=stories&branch=georgeson&book=105"]]]];
 
-function prepare({facts,stories,branches,people,spText,esc,lines,places}){
+function prepare({facts,stories,storySeen,branches,people,spText,esc,lines,places}){
  const pool=[], ids=new Set(people.map(p=>p.id));
  const yearLink=(n,branch)=>'storymap.html?view=timeline&year='+n+(branch?'&branch='+encodeURIComponent(branch):branches.length===1?'&branch='+encodeURIComponent(branches[0]):'&branches='+encodeURIComponent(branches.join(',')));
  const placeNames=new Map();
@@ -1545,8 +1547,9 @@ function prepare({facts,stories,branches,people,spText,esc,lines,places}){
   const a={n:f.n,pre:money&&f.pre==='$'?'':f.pre||'',money,year:!!f.year,group:x?x.b+'|'+(x.who?.[0]||k):'counts'};
   if(+a.n===+x?.y && +a.n>1000)a.year=true;
   if(!number(a)||+a.n<=0)return;
+  if(+a.n===1&&!a.year&&!a.money)return;   // Halley 19 Dec: a 1 on the counter says nothing surprising
   const body=document.createElement('div');
-  let raw=money?f.t.replace(/^dollars?\s*/i,''):f.t;
+  let raw=money?f.t.replace(/^dollars?,?\s*/i,''):f.t;   // FQC-031: no stray comma after the amount
   if(x && +f.n===2675 && raw.includes('Hangman Creek') && x.who?.includes("P032") && x.b==="harris")raw='bought John William Stenson 160 acres on Hangman Creek near Spokane in 1889.';
   if(x){
    body.innerHTML=spText({d:raw,who:x.who});
@@ -1591,7 +1594,7 @@ function prepare({facts,stories,branches,people,spText,esc,lines,places}){
   a.key=hash([a.n,a.pre,a.text,x?.t,x?.b].join('|'));pool.push(a);
  }
  stories.forEach((x,k)=>{
-   if(!(x.branches||[x.b]).every(b=>branches.includes(b))||lines.length&&!(x.who||[]).some(id=>ids.has(id)))return;
+   if(!storySeen(x)||!(x.branches||[x.b]).every(b=>branches.includes(b))||lines.length&&!(x.who||[]).some(id=>ids.has(id)))return;
    for(const f of [x.fact,x.fact2,...(Array.isArray(x.facts)?x.facts:[])])if(f?.t)add(f,x,k);
  });
  for(const f of facts){
@@ -1621,7 +1624,7 @@ window.FFReveal=function(opts){
  const pool=prepare(opts);
  if(!pool.some(x=>+x.n>=10)){root.hidden=true;root.replaceChildren();current=null;return}
  root.hidden=false;
- const key='ff-find-v1:'+location.pathname+':'+hash(JSON.stringify([opts.branches.slice().sort(),opts.lines.slice().sort()]));
+ const key='ff-find-v1:'+location.pathname+':'+hash(JSON.stringify([opts.branches.slice().sort(),opts.lines.slice().sort(),opts.personScope||null]));
  let saved={};
  try{saved=JSON.parse(localStorage.getItem(key))||{}}catch{}
  const el=id=>document.getElementById('ff-'+id);
@@ -1670,12 +1673,13 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
    counter.show(i);
    caption.textContent = num + ' · ' + (f.clue || 'What does this number tell us about the family?');
    if(i === deck.length - 1) caption.textContent = '0 · ' + f.t;
-   else caption.firstChild.replaceWith(Object.assign(document.createElement('span'), {className:'sr',textContent:num+' '}), document.createTextNode(f.clue || 'What does this number tell us about the family?'));
+   else caption.firstChild.replaceWith(Object.assign(document.createElement('span'), {className:'sr',textContent:num+(f.unit?' '+f.unit:'')+'. '}), document.createTextNode(f.clue || 'What does this number tell us about the family?'));
    counter.clue(reveal); reveal.hidden = i === deck.length - 1;
    reveal.textContent = 'Reveal the story';
    reveal.setAttribute('aria-expanded', 'false');
-   answer.hidden = true; unit.hidden = true;
-   unit.textContent = ''; detail.replaceChildren(); read.removeAttribute('href');
+   answer.hidden = true;
+   unit.textContent = f.unit && i !== deck.length - 1 ? f.unit : ''; unit.hidden = false;   // the line is always there, so the card never changes height. Halley 19 Dec "super broken": the number always says what it counts (27,393 DAYS)
+   detail.replaceChildren(); read.removeAttribute('href');
    read.textContent = ''; read.removeAttribute('data-fr');
    jump.removeAttribute('href'); jump.removeAttribute('aria-label');
    reveal.onclick = () => {
@@ -1683,15 +1687,21 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
      reveal.setAttribute('aria-expanded', String(open));
      reveal.textContent = open ? 'Hide the story' : 'Reveal the story';
      answer.hidden = !open;
-     unit.hidden = !open || !f.unit;
      if (!open) { detail.replaceChildren(); counter.clue(reveal); return; }
-     unit.textContent = f.unit || '';
      detail.innerHTML = '<div>' + (f.unit ? '<span class="sr">' + opts.esc(num + ' ' + f.unit) + '. </span>' : opts.esc((f.money?'$':'') + num + ' ')) +
        (f.html || opts.esc(f.text || f.t)) + '</div>';
      const main = document.createElement('a');
      if (f.href) { main.href = f.href; main.textContent = f.label || ''; if (f.book != null) main.dataset.fr = 'story:' + f.book; }
      counter.target([main, ...detail.querySelectorAll('.ff-evidence a'), ...detail.querySelectorAll('a')]);
    };
+   if (!f.clue && i !== deck.length - 1) {   // Halley 19 Dec: a find without its own question says what it is, as it did before (no generic question)
+     reveal.hidden = true;
+     const pre = root.querySelector('.ff-prefix'); if (pre) pre.textContent = f.pre || '';
+     caption.innerHTML = '<span class="sr">' + (f.pre ? opts.esc(f.pre) + ' ' : '') + opts.esc(num) + ' </span>' + (f.html || opts.esc(f.text || f.t));
+     const main = document.createElement('a');
+     if (f.href) { main.href = f.href; main.textContent = f.label || ''; if (f.book != null) main.dataset.fr = 'story:' + f.book; }
+     counter.target([main, ...caption.querySelectorAll('a')]);
+   } else { const pre = root.querySelector('.ff-prefix'); if (pre) pre.textContent = ''; }
    const chars=num.padStart(7,' ');
    slots.forEach((slot,k)=>roll(slot,chars[k],k,run));
    try{localStorage.setItem(key,JSON.stringify({seed,index,id:f.key}))}catch{}
@@ -1952,7 +1962,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 </div>
 
 <script src="calendar-data.js?v=7da87a50"></script>
-<script src="discoveries-data.js?v=f24aebee"></script><script src="archive-name-counts.js?v=1e5031de"></script>
+<script src="discoveries-data.js?v=b1cb29d0"></script><script src="archive-name-counts.js?v=1e5031de"></script>
 <script src="charts-14dec.js?v=2adfa2ab"></script>
 <script src="papers-data.js?v=0f0970c2"></script>
 <script src="papers-text.js?v=a2c5e8a1"></script>
@@ -2020,6 +2030,14 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (!isAll()) { if (i >= 0) a.splice(i, 1); else a.push(b); }
     a = BR.map(function (x) { return x[0]; }).filter(function (k) { return a.indexOf(k) >= 0; });
     state.branch = !a.length || a.length === BR.length ? 'all' : a.join(',');
+  }
+  function selectedPerson() { return window.FFExplore?.person(); }
+  function matchesPerson(ids, branch) {
+    return !selectedPerson() || FFLines.keep(ids, branch);
+  }
+  function storySeen(x) { return (x.branches || [x.b]).every(has) && matchesPerson(x.who || [], x.b); }
+  function eventSeen(e) {
+    return has(e.b) && matchesPerson((e.p || []).map(function (q) { return q[1]; }), e.b);
   }
   function pick() { var P = isAll() ? PEOPLE : PEOPLE.filter(function (p) { return has(p.br); });
     return window.FFLines ? P.filter(function (p) { return FFLines.keep([p.id], p.br); }) : P; }   // and only people on the picked family lines (12 Dec 2026)
@@ -2185,7 +2203,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     var n = shelf.list.length; if (!n) return;
     var pool = []; shelf.list.forEach(function (x, k) { if (x.st) pool.push(k); });
     if (pool.length < 3) pool = shelf.list.map(function (x, k) { return k; });
-    var key = pool.join(',');
+    var key = pool.map(function (k) { return (window.DISCOVERY_STORIES || []).indexOf(shelf.list[k]); }).join(',');
     if (shelf.deckKey !== key || !shelf.deck || !shelf.deck.length) {
       shelf.deckKey = key; shelf.deck = pool.slice();
       for (var a = shelf.deck.length - 1; a > 0; a--) { var b = Math.floor(Math.random() * (a + 1)), t = shelf.deck[a]; shelf.deck[a] = shelf.deck[b]; shelf.deck[b] = t; }
@@ -2195,7 +2213,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   }
   function renderStories() {
     var wasOpen = shelf.open >= 0 && document.querySelector('#bookstage .openbook') ? shelf.list[shelf.open] : null;   // a re-render keeps the open book (06 F-ss-b: ?book= links)
-    shelf.list = (window.DISCOVERY_STORIES || []).filter(function (x) { return (x.branches || [x.b]).every(has); });
+    shelf.list = (window.DISCOVERY_STORIES || []).filter(storySeen);
     shelf.open = -1;
     var wantBook = state.book; state.book = null;
     var S = shelf.list;
@@ -3147,7 +3165,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     var tile = function (v, key, l, plain) { return '<div class="tile"' + c + '>' + num(v, 'h-' + key, plain ? ' data-plain' : '') + '<span>' + l + '</span></div>'; };
     return tile(P.length, 'n', 'ancestors on the Wheel') + tile(gens, 'g', 'generations deep') + tile(y1 && y0 ? y1 - y0 : 0, 'span', 'years of family on record') +
       tile(P.filter(function (p) { return p.em; }).length, 'em', 'crossed an ocean') + tile(Object.keys(countryCounts(P)).length, 'c', 'countries') +
-      tile((window.DISCOVERY_STORIES || []).filter(function (x) { return (x.branches || [x.b]).every(has); }).length, 'st', 'family stories');
+      tile((window.DISCOVERY_STORIES || []).filter(storySeen).length, 'st', 'family stories');
   }
   /* Family facts, one at a time: a single number on the left that rolls into place like a slot machine, and
      the words for it on the right. (The same list could feed a "fact of the day" on the home page.) */
@@ -3169,21 +3187,21 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     var E = P.filter(function (p) { return p.em; }), EA = E.map(function (p) { return { p: p, a: ageBetween(p.b, { y: p.em, q: '' }) }; }).filter(function (x) { return x.a; }).sort(function (a, b) { return a.a.n - b.a.n; });
     if (E.length > 1) { var ys = E.map(function (p) { return p.em; }); add(E.length, 'ancestors crossed an ocean, the first in ' + Math.min.apply(null, ys) + ' and the last in ' + Math.max.apply(null, ys) + '. <a href="across.html">See the crossings</a>.'); }
     if (EA.length > 1) add(EA[EA.length - 1].a.n - EA[0].a.n, 'years in age between the youngest to cross, ' + link(EA[0].p) + ', and the oldest, ' + link(EA[EA.length - 1].p) + '.');
-    var W = (window.FAMILY_EVENTS || []).filter(function (e) { return e.m && e.e === 'Marriage' && has(e.b); }), wc = [0,0,0,0,0,0,0,0,0,0,0,0]; W.forEach(function (e) { wc[e.m - 1]++; });
+    var W = (window.FAMILY_EVENTS || []).filter(function (e) { return e.m && e.e === 'Marriage' && eventSeen(e); }), wc = [0,0,0,0,0,0,0,0,0,0,0,0]; W.forEach(function (e) { wc[e.m - 1]++; });
     var wm = Math.max.apply(null, wc); if (W.length >= 12 && wc.filter(function (v) { return v === wm; }).length === 1) add(wm, 'of the ' + W.length + ' weddings we can date were in ' + MN[wc.indexOf(wm)] + ', the favourite month.');
     var cc = countryCounts(P), ck = Object.keys(cc).sort(function (a, b) { return cc[b] - cc[a]; });
     if (ck.length > 1) { add(ck.length, 'countries on the Wheel' + selIn() + '.'); add(cc[ck[0]], 'ancestors lived in ' + esc(ck[0]) + ', more than in any other country.'); }
     var gens = P.reduce(function (m, p) { return Math.max(m, p.g || 0); }, 0); if (gens) add(gens, 'generations deep: that is how far back the Wheel goes' + selIn() + '.');
     var wb = P.filter(function (p) { return p.b && p.b.q !== 'a' && p.b.q !== 'b'; }).sort(function (a, b) { return a.b.y - b.b.y; })[0];
     if (wb) add(wb.b.y, 'is the earliest birth year on the Wheel: ' + link(wb) + '.', wb.b.q === 'c' ? 'about' : '', true);
-    var St = (window.DISCOVERY_STORIES || []).filter(function (x) { return (x.branches || [x.b]).every(has); });
+    var St = (window.DISCOVERY_STORIES || []).filter(storySeen);
     if (St.length) add(St.length, 'family stories on the <a href="discoveries.html?view=stories" data-view="stories">Bookshelf</a>. The oldest is from ' + Math.min.apply(null, St.map(function (x) { return x.y; }).filter(Boolean)) + '.');
     var old = L.slice().sort(function (a, b) { return b.a - a.a; })[0];
     if (old) add(old.a, 'birthdays for ' + link(old.p) + ', more than anyone else on the Wheel.', old.p.b.q === 'c' || old.p.d.q === 'c' ? 'about' : '');
 
     /* --- the playful ones; these go to the front of the list --- */
     var fun = [], f = function (n, text, pre, year) { fun.push({ n: n, t: text, pre: pre || '', year: !!year }); };
-    var EV = (window.FAMILY_EVENTS || []).filter(function (e) { return e.m && e.d && has(e.b); });
+    var EV = (window.FAMILY_EVENTS || []).filter(function (e) { return e.m && e.d && eventSeen(e); });
     var who = function (e) { return e.p.map(function (q) { return q[1] && !["P223", "P643", "P645", "P132", "P639"].includes(q[1]) ? '<a href="wheel.html?person=' + esc(q[1]) + '">' + esc(q[0]) + '</a>' : esc(q[0]); }).join(' and '); };
     // birthdays shared on the Wheel
     var bd = {}; P.forEach(function (p) { if (p.b && p.b.m && p.b.d && p.b.q !== 'c') (bd[p.b.m + '-' + p.b.d] = bd[p.b.m + '-' + p.b.d] || []).push(p); });
@@ -3211,7 +3229,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     var dec = {}; E.forEach(function (p) { var d = Math.floor(p.em / 10) * 10; dec[d] = (dec[d] || 0) + 1; });
     var dk = Object.keys(dec).sort(function (a, b) { return dec[b] - dec[a]; }); if (dk.length > 1 && dec[dk[0]] > 2) f(dec[dk[0]], 'ancestors left for America in the ' + dk[0] + 's, the busiest decade for packing a trunk.');
     var teens = EA.filter(function (x) { return x.a.n >= 13 && x.a.n <= 19; }); if (teens.length) f(teens.length, (teens.length === 1 ? 'ancestor crossed the ocean as a teenager: ' : 'ancestors crossed the ocean as teenagers, among them ') + link(teens[0].p) + '.');
-    var X = (window.DISCOVERY_CROSSINGS || []).filter(function (c) { return has(c.b); });
+    var X = selectedPerson() ? [] : (window.DISCOVERY_CROSSINGS || []).filter(function (c) { return has(c.b); });
     if (X.length > 2) {
       f(X.length, 'boats on the <a href="across.html">Across the ocean</a> map, one for every family that sailed.');
       var gap = 0, ga = 0, gb = 0; for (var q = 1; q < X.length; q++) if (X[q].yL - X[q - 1].yL > gap) { gap = X[q].yL - X[q - 1].yL; ga = X[q - 1].yL; gb = X[q].yL; }
@@ -3219,7 +3237,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
       var named = X.filter(function (c) { return c.ship.n; }).length; if (named) f(named, (named === 1 ? 'ship' : 'ships') + ' we know by name. Every other boat on the Crossings page is an educated guess.');
     }
     // the longest single move (a big number for every branch, even one with few crossings)
-    var MV = (window.DISCOVERY_MOVES || []).filter(function (m) { return has(m[0]) && m[2] >= 100; }).sort(function (a, b) { return b[2] - a[2] || a[1] - b[1]; });
+    var MV = (selectedPerson() ? [] : (window.DISCOVERY_MOVES || [])).filter(function (m) { return has(m[0]) && m[2] >= 100; }).sort(function (a, b) { return b[2] - a[2] || a[1] - b[1]; });
     if (MV.length) f(MV[0][2], 'miles as the crow flies: ' + esc(MV[0][5]) + ' from ' + esc(MV[0][3]) + ' to ' + esc(MV[0][4]) + ' in ' + MV[0][1] + ', the longest single move' + (SEL().length === 1 ? ' in the ' + BRNAME[SEL()[0]] + ' branch' : ' in the family') + '. <a href="discoveries.html?view=numbers&amp;chart=miles" data-view="numbers">See every mile</a>.');
     if (St.length > 3) {
       var sy = {}; St.forEach(function (x) { sy[x.y] = (sy[x.y] || 0) + 1; }); var syk = Object.keys(sy).sort(function (a, b) { return sy[b] - sy[a]; });
@@ -3251,7 +3269,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     }
     // from the family stories: only what the story says, with a way to the book
     var tales = []; (window.DISCOVERY_STORIES || []).forEach(function (x, k) {
-      if (x.fact && (x.branches || [x.b]).every(has)) tales.push({ n: x.fact.n, pre: x.fact.pre || '', year: !!x.fact.year, t: esc(x.fact.t) + ' <a href="discoveries.html?view=stories&amp;book=' + k + '" data-book="' + k + '">Read the story</a>.' });
+      if (x.fact && storySeen(x)) tales.push({ n: x.fact.n, pre: x.fact.pre || '', year: !!x.fact.year, t: esc(x.fact.t) + ' <a href="discoveries.html?view=stories&amp;book=' + k + '" data-book="' + k + '">Read the story</a>.' });
     });
     // in uniform
     var wars = {}, cards = []; P.forEach(function (p) { (p.mil || []).forEach(function (m) { if (m[1]) (wars[m[0]] = wars[m[0]] || []).push(p); else if (cards.indexOf(p) < 0) cards.push(p); }); });
@@ -4277,7 +4295,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   var arx = { mode: 'grid', kind: 'all', person: '', dec: '' };
   function arPlace(pl) { return !pl ? '' : window.FFPlace ? FFPlace.short(pl) : pl.replace(/\s*\/[^,]*/, ''); }   // place-names rule (13 Dec): one name
   function arShare() { return !!(window.FFShare && FFShare.on); }
-  function arSeen(x) { return x.bs.some(has); }
+  function arSeen(x) { return x.bs.some(has) && matchesPerson(arPeople(x).map(function (q) { return q[1]; })); }
   function arPeople(x) { return x.pp.filter(function (q) { return !arShare() || has(q[2]); }); }
   function arWho(x) { return arPeople(x).map(function (q) { return '<a href="wheel.html?person=' + encodeURIComponent(q[1]) + '">' + esc(q[0]) + '</a>'; }).join(', '); }
   function arView(x) { return { f: x.f, k: x.k, kd: [x.yl, arPlace(x.pl)].filter(Boolean).join(' · '), t: x.t, c: x.c, sx: x.sx, pp: arPeople(x).map(function (q) { return [q[0], q[1]]; }) }; }
@@ -4312,11 +4330,11 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     var ppl = {}, decs = {}, all = {};
     byKind.forEach(function (x) { var d = arDec(x); if (d) decs[d] = 1; });
     if (arx.dec && !decs[arx.dec]) arx.dec = '';
-    base.forEach(function (x) { arPeople(x).forEach(function (q) { all[q[1]] = q[0]; }); });
+    base.forEach(function (x) { arPeople(x).forEach(function (q) { if (matchesPerson([q[1]], q[2])) all[q[1]] = q[0]; }); });
     byKind.forEach(function (x) { if (!arx.dec || arDec(x) === +arx.dec) arPeople(x).forEach(function (q) { ppl[q[1]] = (ppl[q[1]] || 0) + 1; }); });
     // Everyone we may show can be found (DISCOVERY_PEOPLE leaves out private and possibly living people; a share link names only its branches).
     var names = {};
-    PEOPLE.forEach(function (p) { if (has(p.br)) names[p.id] = p.n; });
+    PEOPLE.forEach(function (p) { if (has(p.br) && matchesPerson([p.id], p.br)) names[p.id] = p.n; });
     Object.keys(all).forEach(function (id) { names[id] = all[id]; });
     if (arx.person && !names[arx.person]) arx.person = '';
     var yrs = function (id) { var p = PEOPLE.find(function (z) { return z.id === id; }); return p && p.b && p.b.y ? ' (born ' + (p.b.q === 'c' ? 'about ' : '') + p.b.y + ')' : ''; };
@@ -4477,10 +4495,10 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     var out = [], S = window.DISCOVERY_STORIES || [], PP = window.DISCOVERY_PAPERS || [];
     ALBUM.forEach(function (x, i) { if (arSeen(x) && !frHeld(x.f)) out.push({ kind: 'photo', i: i, x: x, b: x.bs.filter(has)[0] || x.bs[0], t: x.t, y: x.y, th: x.th, k: 'Photograph', s: [x.t, x.c, x.pl, x.yl].concat(arPeople(x).map(function (q) { return q[0]; })).join(' ') }); });
     RECORDS.forEach(function (x, i) { if (arSeen(x) && !frHeld(x.f)) out.push({ kind: 'record', i: i, x: x, b: x.bs.filter(has)[0] || x.bs[0], t: x.t, y: x.y, th: x.th, k: x.k || 'Record', s: [x.t, x.c, x.pl, x.yl, x.k].concat(arPeople(x).map(function (q) { return q[0]; })).join(' ') }); });
-    S.forEach(function (x, i) { if (!(x.branches || [x.b]).every(has)) return; var pic = (x.f || []).filter(function (f) { return !frHeld(f.f) && frThumb(f.f); })[0];
+    S.forEach(function (x, i) { if (!storySeen(x)) return; var pic = (x.f || []).filter(function (f) { return !frHeld(f.f) && frThumb(f.f); })[0];
       var names = (x.who || []).map(function (id) { var p = PEOPLE.find(function (z) { return z.id === id; }); return p ? p.n : ''; });
       out.push({ kind: 'story', i: i, x: x, b: x.b, t: x.t, y: x.y, th: pic ? frThumb(pic.f) : null, k: 'Story', d: x.d, s: [x.t, x.d, x.pl, x.y].concat(names).join(' ') }); });
-    PP.forEach(function (x, i) { var bs = x.bs || (x.b ? [x.b] : []); if (!bs.some(has) || frHeld(x.img)) return;
+    PP.forEach(function (x, i) { var bs = x.bs || (x.b ? [x.b] : []); if (!bs.some(has) || !matchesPerson((x.who || []).map(function (q) { return Array.isArray(q) ? q[1] : q; })) || frHeld(x.img)) return;
       out.push({ kind: 'paper', i: i, x: x, b: bs.filter(has)[0] || bs[0], t: x.head, y: x.y, th: x.img ? frThumb(x.img) : null, k: 'Newspaper', d: x.cap || x.deck, mast: x.mast,
         s: [x.head, x.cap, x.deck, x.mast, x.cite, x.y].concat((x.who || []).map(function (w) { return Array.isArray(w) ? w[0] : ((PEOPLE.find(function (z) { return z.id === w; }) || {}).n || ''); }), x.body || []).join(' ') }); });
     out.forEach(function (o) { o.s = frNorm(o.s); o.key = o.kind + ':' + o.i; });
@@ -4646,7 +4664,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
       const lines=window.FFLines?.active?.()||[];
       const raw=facts(people);
       try{
-        window.FFReveal({people,branches:SEL().filter(has),lines,stories:window.DISCOVERY_STORIES||[],facts:raw,
+        window.FFReveal({people,branches:SEL().filter(has),lines,stories:window.DISCOVERY_STORIES||[],storySeen,personScope:selectedPerson()?FFExplore.state():null,facts:raw,
           one:raw[raw.length-1].t,spText,esc,places:[["Holmedal","HOLMEDAL",["berg"]],["Doyon","DOYON",["berg"]],["Luster","LUSTER",["hiam"]],["Radnice","RADNICE",["rosenow"]],["Waupaca","WAUPACA",["georgeson","rosenow"]],["Farmington","FARMINGTON_CT",["georgeson"]],["Town of St. Lawrence","ST_LAWRENCE_WI",["georgeson"]],["Lisbon","LISBON_ND",["berg","hiam"]],["Freeman Township","FREEMAN_WI",["hiam"]],["Belle River Township","BERGEN_DOUGLAS",["berg"]],["Bethel","BETHEL_VT",["georgeson"]],["Høyum farm","HOYUM",["hiam"]],["Wethersfield","WETHERSFIELD",["georgeson"]],["Berlin-Charlottenburg","BERLIN_CHARLOTTENBURG",["rosenow"]],["Chicago","CHICAGO",["rosenow"]],["Moor colony","MOOR",["hiam"]],["Devils Lake","DEVILS_LAKE",["berg"]],["Germany","GERMANY",["berg","hiam"]],["Karleby","KARLEBY_FALSTER",["georgeson"]],["Englevale","ENGLEVALE",["hiam"]],["Leirmo farm","LEIRMO",["hiam"]],["Midgaard farm","MIDGAARD",["hiam"]],["Selje parish","SELJE",["hiam"]],["Windham","WINDHAM_CT",["georgeson"]],["Fredersdorf","FREDERSDORF_UM",["rosenow"]],["Lancaster","LANCASTER_MA",["georgeson"]],["McLeod County","MCLEOD",["berg"]],["Mutterschied","MUTTERSCHIED",["hiam"]],["Simmern","SIMMERN",["hiam"]],["Nes i Hallingdal","NES_HALLINGDAL",["hiam"]],["New York City","NEW_YORK",["georgeson","rosenow"]],["Bregninge","BREGNINGE_LOL",["georgeson"]],["Claydon","CLAYDON",["georgeson"]],["Hemsedal church","HEMSEDAL",["hiam"]],["Ireland","IRELAND",["georgeson"]],["Jimramovské Paseky","JIMRAMOVSKE_PASEKY",["berg"]],["Windsor","WINDSOR_CT",["georgeson"]],["Delaware County","DELAWARE_IA",["georgeson"]],["Fitchburg","FITCHBURG",["georgeson"]],["Haddam","HADDAM",["georgeson"]],["Jimramov","JIMRAMOV",["berg"]],["La Crosse","LACROSSE",["hiam"]],["Minneapolis","MINNEAPOLIS",["berg","hiam"]],["Sweden","SWEDEN",["berg"]],["Sønder Alslev","SONDER_ALSLEV",["georgeson"]],["Town of Helvetia","HELVETIA_WI",["georgeson"]],["Glencoe","GLENCOE",["berg"]],["Gol","GOL",["hiam"]],["Kierlingdal farm","KIERLINGDAL",["hiam"]],["Kulen farm","KULEN",["hiam"]],["Mission Creek Township","MISSION_CREEK",["berg"]],["Mørkri farm","MORKRI",["hiam"]],["Outagamie County","OUTAGAMIE_WI",["georgeson"]],["Pine City","PINE_CITY",["berg"]],["Sherburne","SHERBURNE_VT",["georgeson"]],["Town of Buena Vista","BUENA_VISTA_WI",["rosenow"]],["Town of Sterling","STERLING_VERNON",["hiam"]],["Waconia","WACONIA",["berg"]],["Janowo","JANOWO_KROBEN",["rosenow"]],["Milwaukee","MILWAUKEE",["georgeson"]],["Moldrem farm","MOLDREM",["hiam"]],["Quebec City","QUEBEC",["hiam"]],["Beroun","BEROUN_MN",["berg"]],["Carver County","CARVER",["berg"]],["Coon Rapids","COON_RAPIDS",["berg"]],["Crary","CRARY_ND",["berg"]],["Damme","DAMME",["rosenow"]],["Dick Cemetery","DICK_CEM",["hiam"]],["Doyon Cemetery","DOYON_CEM",["berg"]],["Fargo","FARGO",["berg","hiam"]],["G.A.R. Cemetery","GAR_CEM_DL",["berg"]],["Grimm colony","GRIMM",["hiam"]],["Hafslo","HAFSLO",["hiam"]],["Hermosa","HERMOSA",["georgeson"]],["Jutrosin","JUTROSIN",["rosenow"]],["Kurpfalz","KURPFALZ",["hiam"]],["Norwich","NORWICH_CT",["georgeson"]],["Raagelunde","KETTINGE_RAAGELUNDE",["georgeson"]],["Rand farm","RAND",["hiam"]],["Rožnecké Paseky","ROZENECKE_PASEKY",["berg"]],["Shalford","SHALFORD",["georgeson"]],["Skaar farm","SKAAR",["hiam"]],["Stevens Point","STEVENS_POINT",["rosenow"]],["Town of Waupaca","WAUPACA_TOWN",["georgeson"]],["Tunderup","TUNDERUP",["georgeson"]],["Wartin","WARTIN",["rosenow"]],["Woodstock","WOODSTOCK_VT",["georgeson"]],["Berlin-Friedenau","FRIEDENAU",["rosenow"]],["Borgund","BORGUND_AAL",["hiam"]],["Bremen","BREMEN",["rosenow"]],["Brookfield","BROOKFIELD_VT",["georgeson"]],["Clay County","CLAY_MN",["hiam"]],["Long Prairie","LONG_PRAIRIE",["berg"]],["Primrose Township","PRIMROSE_WI",["hiam"]],["Sault Ste. Marie","SAULT_MI",["hiam"]],["St. Paul","ST_PAUL",["berg"]],["Akron","AKRON_OH",["berg"]],["Anaheim","ANAHEIM",["georgeson","rosenow"]],["Arendahl Township","ARENDAHL",["hiam"]],["Bale Township","BALE_ND",["hiam"]],["Bear Grove Township","GUTHRIE_IA",["berg"]],["Benton","BENTON_IL",["rosenow"]],["Berlin","BERLIN",["rosenow"]],["Bolton","BOLTON_CT",["georgeson"]],["Braintree","BRAINTREE_ESSEX",["georgeson"]],["Centerville","CENTERVILLE_NY",["georgeson"]],["Centralia","CENTRALIA_WA",["hiam"]],["Charles City area","CHARLES_CITY",["georgeson"]],["Conrad","CONRAD_MT",["berg"]],["Davik","DAVIK",["hiam"]],["Eau Claire","EAU_CLAIRE",["hiam"]],["Elliott","ELLIOTT_ND",["hiam"]],["Epping","EPPING",["georgeson"]],["Fairhaven Memorial Park","FAIRHAVEN_SANTA_ANA",["rosenow"]],["Fir Lane Memorial Park","SPANAWAY",["hiam"]],["Fort Wayne","FORT_WAYNE",["berg"]],["Guilford","GUILFORD_CT",["georgeson"]],["Hamburg","HAMBURG",["berg"]],["Hastings","HASTINGS_MN",["berg"]],["Helen Township","HELEN_MCLEOD",["berg"]],["Hillside Cemetery","HILLSIDE_CEM_MH",["hiam"]],["Holmdel","HOLMDEL",["georgeson"]],["Horn","HORN_HR",["hiam"]],["Hussenbach colony","HUSSENBACH",["hiam"]],["Iola","IOLA",["georgeson"]],["Jackson County","JACKSON_CO_OR",["berg"]],["Lanesboro","LANESBORO",["hiam"]],["Lester Prairie","LESTER_PRAIRIE",["berg"]],["Liblín","LIBLIN",["rosenow"]],["Lind Center Cemetery","LIND_CENTER_CEM_WI",["rosenow"]],["Medicine Hat","MEDICINE_HAT",["hiam"]],["Messing","MESSING",["georgeson"]],["Missoula","MISSOULA",["hiam"]],["Near Hayward","HAYWARD_WI",["rosenow"]],["Neustadtl","NOVE_MESTO_MOR",["berg"]],["Newbury","NEWBURY_VT",["georgeson"]],["Newport News","NEWPORT_NEWS",["berg"]],["Nysted","NYSTED",["georgeson"]],["Oakwood Cemetery","OAKWOOD_LISBON",["hiam"]],["Olympia","OLYMPIA",["hiam"]],["Osakis","OSAKIS",["berg"]],["Parstein","PARSTEIN",["rosenow"]],["Pasadena","PASADENA",["georgeson"]],["Police nad Metují","POLICE",["rosenow"]],["Ponědrážka","PONEDRAZKA",["berg"]],["Portage County","PORTAGE_CO_WI",["rosenow"]],["Puyallup","PUYALLUP",["hiam"]],["Radsted","RADSTED",["georgeson"]],["Ramsey County","RAMSEY_MN",["berg"]],["Richland Center","RICHLAND_CENTER",["georgeson"]],["Rochester","ROCHESTER_MN",["hiam"]],["Roseburg","ROSEBURG_OR",["georgeson"]],["Rushford","RUSHFORD",["hiam"]],["Rutland","RUTLAND_VT",["georgeson"]],["Saint-Pierre-Divion","SAINT_PIERRE_DIVION",["rosenow"]],["Silver Lake","SILVER_LAKE_MN",["berg"]],["Szkaradowo","SZKARADOWO",["rosenow"]],["Tacoma","TACOMA",["hiam"]],["Town of Almond","ALMOND_WI",["rosenow"]],["Town of Farmington","FARMINGTON_WI",["georgeson"]],["Tuller Township","TULLER_ND",["hiam"]],["Valhalla Cemetery","VALHALLA_MKE",["rosenow"]],["Valley City","VALLEY_CITY",["hiam"]],["Waterloo","WATERLOO_IA",["berg"]],["Weißwasser","WEISSWASSER",["rosenow"]],["West Allis","WEST_ALLIS_WI",["rosenow"]],["Williamstown","WILLIAMSTOWN_VT",["georgeson"]],["Wollin","WOLLIN",["rosenow"]],["Zoar Moravian Church","LAKETOWN",["berg"]],["Athelstane","ATHELSTANE_WI",[]],["Bridgewater","BRIDGEWATER_VT",[]],["Eureka municipality","EUREKA_AB",["hiam"]],["Hill City","HILL_CITY_SD",[]],["Hot Springs","HOT_SPRINGS_SD",[]],["Island Park Township","ISLAND_PARK_ND",[]],["Kaukauna","KAUKAUNA",["georgeson"]],["Le Roy Township","LEROY_TWP_IA",[]],["Lærdal","LAERDAL",[]],["Manchester","MANCHESTER_IA",["berg"]],["Mount Sterling","MT_STERLING",[]],["Protestant cemetery of Unčín and Strachujov","STRACHUJOV_CEM",[]],["Racine","RACINE_WI",["georgeson"]],["Rapid City","RAPID_CITY_SD",[]],["Richland County","RICHLAND_DT",["hiam"]],["Rockerville","ROCKERVILLE",["georgeson"]],["Santa Ana","SANTA_ANA_CA",["georgeson"]],["Shasta County","SHASTA_CO_CA",[]],["Sioux City","SIOUX_CITY_IA",[]],["Siren","SIREN_WI",[]],["Spilkevik","SPILKEVIK",["hiam"]],["Spokane","SPOKANE",[]],["West Grove","WEST_GROVE_IA",["rosenow"]]]});
         fr.sur=[true];
       }catch(error){
