@@ -34,6 +34,24 @@ const STYLE = `<style id="${TAG}">
   html body #mf-tools > .mxf #map-context-panel { position: static !important; }
   html body #mf-tools > .mxf #gh-story-context a { text-decoration: underline; color: #5a3d6b; font-weight: 600; }
   html body #mf-tools > .mxf #gh-story-context p > button { display: block; min-height: 44px; padding: 0; border: 0; background: none; color: #351f38; font: 600 15px/1.3 Inter, system-ui, sans-serif; text-decoration: underline; text-align: left; cursor: pointer; }
+  html body #mf-tools.mxf-icons #ffs-fit span, html body #mf-tools.mxf-icons #ffs-style .ffs-name { display: none !important; }
+  html body #mf-tools.mxf-icons #ffs-fit, html body #mf-tools.mxf-icons #ffs-style { min-width: 44px; padding-left: 0 !important; padding-right: 0 !important; justify-content: center; }
+  /* one Explore patterns control: ‹ [pattern ▾] › (as on the Wheel), the family's patterns inside its menu */
+  html body #mf-tools .mxp-wrap { display: flex; align-items: center; gap: 4px; flex: none; order: -1; }
+  html body #mf-tools .mxp-wrap #map-pick { order: 0 !important; width: 190px; max-width: 190px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html body #mf-tools .mxp-arrow { flex: none; width: 44px; height: 44px; border: 1px solid #e4dccf; border-radius: 10px; background: #fff; color: #2a1a2c; font: 600 20px/1 Inter, system-ui, sans-serif; cursor: pointer; }
+  html body #mf-tools .mxp-arrow[hidden] { display: none; }
+  html body #mf-tools .mxp-arrow:focus-visible { outline: 3px solid #b79fba; outline-offset: 2px; }
+  html body .mxp-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  html body .mxp-sec { border-top: 1px solid #e4dccf; margin-top: 8px; padding-top: 6px; }
+  html body .mxp-sec[hidden] { display: none !important; }
+  html body .mxp-sec > h3 { margin: 4px 6px; font: 600 11px/1.3 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #6b5c6e; }
+  html body .mxp-sec #gh-story-context, html body .mxp-sec #map-context { display: block; padding: 0 6px 4px !important; background: transparent !important; }
+  html body .mxp-sec #gh-story-context[hidden], html body .mxp-sec #map-context[hidden] { display: none !important; }
+  html body .mxp-sec #gh-story-context summary { min-height: 44px !important; display: flex; align-items: center; cursor: pointer; font: 500 15px/1.3 Inter, system-ui, sans-serif; }
+  html body .mxp-sec p { font: 400 14px/1.45 Inter, system-ui, sans-serif; margin: 4px 0 8px; white-space: normal; }
+  html body .mxp-sec #gh-story-context p > button { display: block; min-height: 44px; padding: 0; border: 0; background: none; color: #351f38; font: 600 15px/1.3 Inter, system-ui, sans-serif; text-decoration: underline; text-align: left; cursor: pointer; }
+  html body .mxp-sec a { text-decoration: underline; color: #5a3d6b; font-weight: 600; }
   @media (max-width: 600px) { html body #mf-tools > .mxf > .mxf-pop { position: fixed; left: 12px; right: 12px; width: auto; top: auto; bottom: 12px; max-height: 70vh; } }
 </style>
 `;
@@ -77,9 +95,58 @@ const SCRIPT = `<script id="${TAG}-js">
     return els.length === ids.length;
   }
   document.addEventListener('click', (e) => { if (!e.target.closest || !e.target.closest('.mxf')) closeAll(null); });
+  // One "Explore patterns" control for everything (Halley 19 Dec: "generations in one place and 'explore patterns' feel like
+  // they can live under the same world. learn from how we designed the wheel navigation"). As on the Wheel: ‹ [pattern ▾] ›.
+  // The family's own patterns (the gh story list and Generations in One Place) join the map layers inside the Explore
+  // patterns menu, and the arrows step from one pattern to the next without opening it.
+  function patterns() {
+    const out = [];
+    [].forEach.call(document.querySelectorAll('#gh-story-context > details'), (d) => out.push({ label: d.querySelector('summary').textContent.trim(), d }));
+    const mc = document.getElementById('map-context'), t = mc && !mc.hidden && mc.querySelector(':scope > button');
+    if (t) out.push({ label: t.textContent.replace(/\\s*\\u25be$/, '').trim(), t });
+    return out;
+  }
+  let cur = -1;
+  function show(k, pick, label) {
+    const list = patterns(); if (!list.length) return;
+    cur = (k + list.length) % list.length; const p = list[cur];
+    const mc = document.getElementById('map-context'), t = mc && mc.querySelector(':scope > button');
+    if (!p.t && t && t.getAttribute('aria-expanded') === 'true') t.click();             // only one pattern on the map at a time
+    [].forEach.call(document.querySelectorAll('#gh-story-context > details'), (d) => { if (d !== p.d) d.open = false; });
+    if (p.d) p.d.open = true; else if (p.t.getAttribute('aria-expanded') !== 'true') p.t.click();
+    pick.textContent = p.label + ' \u25be'; pick.setAttribute('aria-label', 'Explore patterns: ' + p.label);
+    label.textContent = 'Showing ' + p.label + ', pattern ' + (cur + 1) + ' of ' + list.length;
+  }
+  function unify() {
+    const pick = document.getElementById('map-pick'), bar = pick && document.getElementById(pick.getAttribute('aria-controls'));
+    const blocks = ['gh-story-context', 'map-context'].map((id) => document.getElementById(id)).filter(Boolean);
+    if (!pick || !bar || !blocks.length) return false;
+    let sec = bar.querySelector('.mxp-sec');
+    if (!sec) { sec = document.createElement('section'); sec.className = 'mxp-sec'; sec.setAttribute('aria-label', 'Patterns in the family');
+      const h = document.createElement('h3'); h.textContent = 'Patterns in the family'; sec.append(h);
+      const done = bar.querySelector('.pick-close'); if (done) bar.insertBefore(sec, done); else bar.append(sec); }
+    blocks.forEach((b) => { if (b.parentElement !== sec) sec.append(b); });
+    const syncSec = () => { const empty = blocks.every((b) => b.hidden || !b.childElementCount); sec.hidden = empty; arrows(); };
+    blocks.forEach((b) => { if (!b.dataset.mxp) { b.dataset.mxp = '1'; new MutationObserver(syncSec).observe(b, { attributes: true, attributeFilter: ['hidden'], childList: true }); } });
+    function arrows() {
+      let wrap = pick.closest('.mxp-wrap');
+      if (!wrap) {
+        wrap = document.createElement('div'); wrap.className = 'mxp-wrap'; pick.before(wrap);
+        const mk = (cls, txt, aria, d) => { const a = document.createElement('button'); a.type = 'button'; a.className = 'mxp-arrow ' + cls; a.textContent = txt; a.setAttribute('aria-label', aria);
+          a.addEventListener('click', () => show(cur < 0 ? (d > 0 ? 0 : -1) : cur + d, pick, live)); return a; };
+        const live = document.createElement('span'); live.className = 'mxp-live'; live.setAttribute('aria-live', 'polite');
+        wrap.append(mk('mxp-prev', '\u2039', 'Previous pattern', -1), pick, mk('mxp-next', '\u203a', 'Next pattern', 1), live);
+      }
+      const n = patterns().length; [].forEach.call(wrap.querySelectorAll('.mxp-arrow'), (a) => { a.hidden = n < 2; });
+    }
+    syncSec();
+    return true;
+  }
   let tries = 0;
   function go() {
-    if (!fold(['gh-story-context', 'map-context'], 'Family patterns') && ++tries < 40) setTimeout(go, 150);
+    if (unify()) return;
+    if (++tries < 40) return setTimeout(go, 150);
+    fold(['gh-story-context', 'map-context'], 'Family patterns');   // no Explore patterns menu on this page: one button of its own
   }
   if (document.readyState === 'complete') setTimeout(go, 0); else window.addEventListener('load', () => setTimeout(go, 0));
   // Map style menu (Halley 19 Dec: "you can't see satellite"): on a short map the menu ran past the map's bottom edge and
@@ -109,13 +176,28 @@ const SCRIPT = `<script id="${TAG}-js">
   // The Explore patterns button (#map-pick) also carries the class .ffs-ctl, so the controls-row script moved it instead of
   // the real Fit / Map style control, which stayed on the map. Put each where it belongs: the picker beside Places, the
   // Fit / Map style control in the controls row after zoom.
+  // Fit and Map style show their names only when that keeps the toolbar to as few lines as without them (06 F-mf-c): when
+  // the names would push the controls onto another line, they show their icons alone (their names stay as labels).
+  // the toolbar's height decides: the names stay unless hiding them saves a line (the row script re-decides on resize)
+  let iconBusy = false;
+  function icons(tools) {
+    const fit = document.getElementById('ffs-fit'); if (fit && !fit.getAttribute('aria-label')) fit.setAttribute('aria-label', 'Fit the map');
+    if (iconBusy) return; iconBusy = true;
+    const bar = document.getElementById('mf-bar') || tools, h = () => bar.getBoundingClientRect().height;
+    const wait = (f) => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(f)), 30);
+    tools.classList.remove('mxf-icons');
+    wait(() => { const full = h(); tools.classList.add('mxf-icons');
+      wait(() => { if (h() >= full - 4) tools.classList.remove('mxf-icons'); wait(() => { iconBusy = false; }); }); });
+  }
   let ctlTries = 0;
   function ctlRow() {
     const sb = document.getElementById('ffs-style'), tools = document.getElementById('mf-tools'), row = tools && tools.querySelector(':scope > .mc-row');
     if (!sb || !row) { if (++ctlTries < 60) setTimeout(ctlRow, 150); return; }
     const ctl = sb.closest('.ffs-ctl'), pick = document.getElementById('map-pick');
     if (pick && pick.parentElement === row) { const places = document.getElementById('mf-places'); if (places && places.parentElement === tools) places.after(pick); else tools.insertBefore(pick, row); }
-    if (ctl && ctl.parentElement !== row) { ctl.classList.remove('ffs-tight'); row.appendChild(ctl); try { map.invalidateSize(); } catch (e) {} }
+    if (ctl && ctl.parentElement !== row) { ctl.classList.remove('ffs-tight'); row.appendChild(ctl); try { map.invalidateSize(); } catch (e) {} icons(tools); }
+    if (ctl && !tools.dataset.mxfIcons) { tools.dataset.mxfIcons = '1'; const re = () => setTimeout(() => icons(tools), 60);
+      window.addEventListener('resize', re); new MutationObserver(re).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); }
     if (++ctlTries < 60) setTimeout(ctlRow, 250);   // the controls-row script may move things again while the page settles
   }
   if (document.readyState === 'complete') setTimeout(ctlRow, 0); else window.addEventListener('load', () => setTimeout(ctlRow, 0));
