@@ -87,6 +87,7 @@
     '#viewer .vbox{position:relative}',
     '#viewer .vbar .zoom-btn{min-height:44px}',
     '#v-tag-btn{position:absolute;z-index:6;display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.7);background:rgba(24,28,26,.78);color:#fff;font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer}',
+    '#v-tag-btn[hidden]{display:none!important}',   /* 06 F-tv-a: a page rule (the Wheel lightbox) must not show a hidden Tag */
     '#v-tag-btn:hover{background:rgba(24,28,26,.92)}',
     '#v-tag-btn[aria-pressed="true"]{background:#fff;color:#2a1a2c;border-color:#2a1a2c}',
     '#v-tag-btn:focus-visible{outline:3px solid #F2C14E;outline-offset:2px}',
