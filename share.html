@@ -155,7 +155,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
           <div class="tp-branches" id="tp-branches" role="group" aria-label="Side of the family"></div>
           <div id="tp-list"></div>
         </div>
-        <p class="note priv" id="living-note" hidden>Someone you picked is <b>living</b>. Only authorized reviewers could see this for now. Anything about a living person stays private unless they agree, and they can ask for it to be hidden.</p>
+        <p class="note priv" id="living-note" hidden>Someone you picked is <b>living</b>. Only the archive’s keepers could see this for now. Anything about a living person stays private unless they agree, and they can ask for it to be hidden.</p>
       </fieldset>
 
       <!-- 2. What -->
@@ -229,10 +229,10 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       <!-- 4. Privacy -->
       <fieldset class="q" id="q-see">
         <legend><span class="num" aria-hidden="true"></span>Who can see it?</legend>
-        <span class="hint">The archive’s caretakers review your contribution first. If they add it, who can see it depends on your sharing choice and the privacy settings for the people it includes.</span>
+        <span class="hint">The archive’s keepers review your contribution first. If they add it, who can see it depends on your sharing choice and the privacy settings for the people it includes.</span>
         <div class="choices" role="radiogroup" aria-label="Who can see it">
           <label class="choice"><input type="radio" name="see" value="family" checked /><span>Family members with access to this archive</span></label>
-          <label class="choice"><input type="radio" name="see" value="keepers" /><span>Only the archive's caretakers, for now<small>Good for something sensitive, or if you're not sure</small></span></label>
+          <label class="choice"><input type="radio" name="see" value="keepers" /><span>Only the archive's keepers, for now<small>Good for something sensitive, or if you're not sure</small></span></label>
         </div>
         <div class="sub">
           <p class="sub-h">Tick any that apply</p>
@@ -240,14 +240,14 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
             <label class="choice"><input type="checkbox" id="living" /><span>Someone in it is still living</span></label>
             <label class="choice"><input type="checkbox" id="minor" /><span>A child under 18 is in it</span></label>
           </div>
-          <p class="note priv" id="minor-note" role="status" hidden>Because a child is in it, only authorized reviewers could see it for now. A parent or guardian’s required permission must be confirmed before wider sharing.</p>
-          <p class="note priv" id="liv-note2" hidden>Only authorized reviewers could see this for now. Living people can ask for it to be hidden, and it is never shown outside the family.</p>
+          <p class="note priv" id="minor-note" role="status" hidden>Because a child is in it, only the archive’s keepers could see it for now. A parent or guardian’s required permission must be confirmed before wider sharing.</p>
+          <p class="note priv" id="liv-note2" hidden>Only the archive’s keepers could see this for now. Living people can ask for it to be hidden, and it is never shown outside the family.</p>
         </div>
         <div class="sub choices" id="q-ok" style="margin:10px -10px 0;padding-left:0">
           <label class="choice"><input type="checkbox" id="mine" aria-describedby="mine-hint mine-err" /><span>It's mine to share, or the person it belongs to has said yes
             <small id="mine-hint">Please share your own photos and papers, not screenshots from Ancestry or other paid sites.</small></span></label>
           <span class="err" id="mine-err" hidden style="margin:0 10px 6px"></span>
-          <label class="choice"><input type="checkbox" id="credit" /><span>Show my name as the person who shared this, if it is added<small>Either way, the reviewers know who shared it.</small></span></label>
+          <label class="choice"><input type="checkbox" id="credit" /><span>Show my name as the person who shared this, if it is added<small>Either way, the keepers know who shared it.</small></span></label>
           <p class="hint practice-only" style="margin:6px 10px 0">In a real archive, you can share while signed in, or use a valid invitation to share something without an account. A sharing invitation does not let you browse the private archive. This practice page never asks for your name, email or phone.</p>
         </div>
       </fieldset>
@@ -277,8 +277,8 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     <div class="q">
       <h2 class="qh" id="done-sh">What happens in a real family archive</h2>
       <ol class="steps" style="clear:both">
-        <li id="done-1">The archive's caretakers look at it first. Nothing appears until they add it.</li>
-        <li id="done-who">If the caretakers add your contribution, it will appear with the person it concerns. Your name will appear only if you chose to show it.</li>
+        <li id="done-1">The archive's keepers look at it first. Nothing appears until they add it.</li>
+        <li id="done-who">If the keepers add your contribution, it will appear with the person it concerns. Your name will appear only if you chose to show it.</li>
         <li id="done-3">Signed-in contributors can find their own contributions in what they’ve shared. If you share through an invitation without an account, keep your private receipt: it includes the way to request withdrawal.</li>
         <li id="done-4" class="practice-only">You can request withdrawal of your contribution. We will explain what can be restricted or removed. Copies already downloaded by others may not be recoverable.</li>
       </ol>
@@ -602,7 +602,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     var see = document.querySelector('input[name=see]:checked').value;
     return { known: known, minor: minor, living: living, restricted: minor || living || see === 'keepers' };
   }
-  // ---- 4. Privacy: a child in it means caretakers only (fail closed)
+  // ---- 4. Privacy: a child in it means keepers only (fail closed)
   function syncPrivacy() {
     var minor = $('minor').checked, fam = document.querySelector('input[name=see][value=family]'), keep = document.querySelector('input[name=see][value=keepers]');
     if (minor) { keep.checked = true; fam.disabled = true; } else fam.disabled = false;
@@ -664,22 +664,22 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     if (DET[k].when) { if (txt('when')) rows.push(['When', txt('when')]); if (txt('where')) rows.push(['Where', txt('where')]); }
     if (DET[k].note && txt('note')) rows.push(['Also', txt('note')]);
     var see = document.querySelector('input[name=see]:checked').value, r = restriction();
-    rows.push(['Reviewed first by', 'The archive’s authorized reviewers']);
-    rows.push(['After review', r.minor ? 'Only authorized reviewers, until a parent or guardian’s required permission is confirmed'
-      : r.living ? 'Only authorized reviewers, unless the living person agrees'
-      : see === 'keepers' ? 'Only authorized reviewers, for now'
+    rows.push(['Reviewed first by', 'The archive’s keepers']);
+    rows.push(['After review', r.minor ? 'Only the archive’s keepers, until a parent or guardian’s required permission is confirmed'
+      : r.living ? 'Only the archive’s keepers, unless the living person agrees'
+      : see === 'keepers' ? 'Only the archive’s keepers, for now'
       : 'Family members with access, if it is added and the permissions for the people in it allow']);
     var flags = [];
     if (r.living) flags.push(r.known ? 'Someone living is in it (from the family tree)' : 'Someone living is in it');
     if (r.minor) flags.push('A child under 18 is in it');
     if (flags.length) rows.push(['Privacy', flags.join('\n')]);
-    rows.push(['Credit for sharing', $('credit').checked ? 'Your name, if it is added' : 'Not shown to the family. The reviewers still know who shared it.']);
+    rows.push(['Credit for sharing', $('credit').checked ? 'Your name, if it is added' : 'Not shown to the family. The keepers still know who shared it.']);
     var dl = $('recap'); dl.textContent = '';
     rows.forEach(function (r) { dl.appendChild(el('dt', null, r[0])); dl.appendChild(el('dd', null, r[1])); });
     if (LIVE) $('done-who').textContent = r.restricted ? 'It will be reviewed privately.' : 'Once added, it shows with ' + (picked.length === 1 ? picked[0].name : 'the people it\u2019s about') + ' on the family site.' + ($('credit').checked ? ' Your name shows as the person who shared it.' : '');
     // Practice: the receipt says who could see it from the people and boxes together; a credit choice never widens it.
-    else $('done-who').textContent = r.minor ? 'Only authorized reviewers could see this for now. A parent or guardian’s required permission must be confirmed before wider sharing.'
-      : r.restricted ? 'Only authorized reviewers could see this for now.'
+    else $('done-who').textContent = r.minor ? 'Only the archive’s keepers could see this for now. A parent or guardian’s required permission must be confirmed before wider sharing.'
+      : r.restricted ? 'Only the archive’s keepers could see this for now.'
       : 'Who can see it after review depends on the permissions for this item and the people in it.';
     if (LIVE) {
       $('done-t').textContent = n === 2 ? 'Thank you. Both arrived.' : n > 1 ? 'Thank you. All ' + n + ' arrived.' : 'Thank you. It arrived.';
@@ -722,7 +722,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     var see = document.querySelector('input[name=see]:checked').value;
     var flags = [];
     if ($('minor').checked) flags.push('[Child under 18 in it: yes]');
-    if (see === 'keepers') flags.push('[Caretakers only for now]');
+    if (see === 'keepers') flags.push('[Keepers only for now]');
     flags.push('[Theirs to share: yes]');
     if ($('credit').checked) flags.push('[Credit me by name: yes]');
     var common = {
