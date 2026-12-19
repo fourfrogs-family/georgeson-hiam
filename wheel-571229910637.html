@@ -353,11 +353,57 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     #chart-container { flex: 1 0 auto; min-height: 20rem; padding-bottom: 112px; }
   }
 </style>
-<<<<<<< HEAD
-<script src="family-lines-data.js?v=1f3013b6"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=f3b39dc9"></script><script src="/assets/engine/explore/v1.1.11/explore.js"></script><script src="/assets/engine/explore/v1.1.11/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC -->
-=======
-<script src="family-lines-data.js?v=1f3013b6"></script><script src="/assets/engine/v1.8.0/family-lines.js"></script>
->>>>>>> origin/main
+<script src="family-lines-data.js?v=1f3013b6"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=f3b39dc9"></script><script id="branch-share-sides">
+/* A couple's two sides shared together (Halley, 19 Dec 2026: "when i'm in the hiam-berg view only, wunder and hiam
+   would appear under different lines instead of grouped under hiam"): on this page each side splits into its two
+   grandparent lines, so the children's four grandparents are four families of their own (Hiam, Wunder, Berg, Zbytovsky).
+   Runs before explore.js reads the families. Nothing runs without such a share link. Same people and ids. */
+(function () {
+  if (!window.FFShare || !FFShare.on || FFShare.keys.length !== 2 || !window.FF_LINES_DATA || !Array.isArray(FF_LINES_DATA.branches)) return;
+  const COLOURS = {"georgeson": "#3B5B8C", "rosenow": "#7A3E5C", "hiam": "#2E5E4E", "berg": "#8C5A2B"};   // the archive's branch colours, in its order
+  const P = window.FF_PEOPLE || [], A = {}; P.forEach((p) => { if (p && p.id && p.a) A[p.id] = +p.a; });
+  const B = FF_LINES_DATA.branches, root = {};
+  B.forEach((b) => P.forEach((p) => { if (p.b === b.key && p.a && (!root[b.key] || p.a < root[b.key])) root[b.key] = +p.a; }));
+  const r = FFShare.keys.map((k) => root[k]).sort((x, y) => x - y);
+  if (r.length !== 2 || !r[0] || r[1] !== r[0] + 1 || r[0] % 2) return;
+  const home = r[0] / 2, top = (a) => { while (a > 4 * home + 3) a = Math.floor(a / 2); return a; };
+  const spare = Object.keys(COLOURS).filter((k) => FFShare.keys.indexOf(k) < 0).map((k) => COLOURS[k]);
+  const lines = {}, out = [], moved = {}, sub = {};
+  P.forEach((p) => { if (p.a && +p.a >= 4 * home) { const g = top(+p.a); if (g <= 4 * home + 3) (sub[g] = sub[g] || []).push(p); } });
+  const last = (n) => String(n || '').replace(/\s*\(.*?\)|,.*$/g, '').trim().split(/\s+/).filter((w) => !/^(jr|sr|ii|iii|iv)\.?$/i.test(w)).pop() || '';
+  [2 * home, 2 * home + 1].forEach((sideA, j) => {
+    const b = B.find((x) => root[x.key] === sideA); if (!b) return;
+    const by = {};   // grandparent slot -> its lines, each cut to that grandparent's people
+    (b.lines || []).forEach((l) => {
+      const as = (l.pids || []).map((i) => A[i]).filter((a) => a && a >= 4 * home); if (!as.length) return;
+      const g = top(Math.min.apply(null, as));
+      const pids = (l.pids || []).filter((i) => !A[i] || A[i] < 4 * home || top(A[i]) === g);
+      (by[g] = by[g] || []).push(Object.assign({}, l, { pids: pids }));
+    });
+    [2 * sideA, 2 * sideA + 1].forEach((g, i) => {
+      const who = (sub[g] || []).find((p) => +p.a === g);
+      let ls = by[g] || [];
+      const name = i === 0 ? b.name : (ls[0] ? (ls[0].label || ls[0].key) : last(who && who.n));
+      if (!name) return;
+      const key = i === 0 ? b.key : name.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '');
+      const color = i === 0 ? b.color : (spare[j] || b.color);
+      if (!ls.length) ls = [{ key: name.replace(/[^A-Za-z]/g, '') || 'Line', label: name, color: color, text: '#FFFFFF', pids: (sub[g] || []).map((p) => p.id) }];
+      lines[g] = { key: key, name: name, color: color, surnames: ls.map((l) => l.label).join(' • ') };
+      out.push({ key: key, name: name, color: color, lines: ls });
+      if (i) (sub[g] || []).forEach((p) => { moved[p.id] = key; });
+    });
+  });
+  if (out.length !== 4) return;
+  B.length = 0; out.forEach((x) => B.push(x));
+  P.forEach((p) => { if (moved[p.id]) p.b = moved[p.id]; });
+  const extra = out.map((x) => x.key), has = FFShare.has;
+  FFShare.has = (b) => (typeof b === 'string' && extra.indexOf(b.toLowerCase()) >= 0) || has(b);
+  const known = []; FFShare.known.forEach((k) => { known.push(k); const x = out.find((o, n) => n % 2 && out[n - 1].key === k); if (x) known.push(x.key); });
+  FFShare.known = known;   // the Branch key lists each side's two lines together, in the archive's order
+  window.FF_SIDE = { home: home, lines: lines };
+})();
+</script>
+<script src="/assets/engine/explore/v1.1.11/explore.js"></script><script src="/assets/engine/explore/v1.1.11/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC -->
 <script src="/assets/engine/v1.8.0/place-names.js"></script>
 <style id="wheel-readable-names-style">
 #diagram-names{flex:none;max-width:100%;padding:0 12px;background:#fbfaf6;border-block-end:1px solid #d6cabd;color:#2a1a2c}
