@@ -1,12 +1,16 @@
 /* Family-only pictures on archive pages (Wheel, secret-link Wheels, Finds).
    A picture whose file is in FF_FAMILY_MEDIA (family-media-list.js) is not in the public site.
-   Signed in as a member of this archive: the picture is fetched from the private store and shown.
+   Clippings in FF_FAMILY_MEDIA.open (anyone with the archive link, code word or QR; Halley 19 Dec 2026):
+   shown through a 10-minute link from the gh-clipping-links function.
+   Other family-only files: signed in as a member of this archive, fetched from the private store and shown.
    Anyone else: a plain "family clipping" tile is shown instead, never the file.
    The database decides who is a member; this script only asks. 19 Dec 2026. */
 (function () {
   var M = window.FF_FAMILY_MEDIA;
   if (!M || !M.keys || !M.keys.length || !window.MutationObserver) return;
   var KEYS = {}; M.keys.forEach(function (k) { KEYS[k] = 1; });
+  var OPEN = {}; (M.open || []).forEach(function (k) { OPEN[k] = 1; });
+  var links = {}, wanted = {}, timer = null;   // name -> {url, at}; name -> [resolve]
   var RE = /(?:^|\/)(?:(thumbs|frames|web)\/)?img-([a-z0-9]{10})\.jpg(?:[?#].*)?$/;
   var STORE = 'fff-signin';
   var cache = {};          // object name -> Promise<blob URL | null>
@@ -14,7 +18,7 @@
 
   function match(src) {
     var path = String(src || '').split('#')[0];
-    try { path = new URL(path, location.href).pathname; } catch (e) { return null; }
+    try { var u = new URL(path, location.href); if (u.origin !== location.origin) return null; path = u.pathname; } catch (e) { return null; }
     var m = RE.exec(path);
     return m && KEYS[m[2]] ? { kind: m[1] || '', name: 'img-' + m[2] + '.jpg' } : null;
   }
@@ -53,7 +57,9 @@
     });
     cache = {};
     auth = Promise.resolve(null);
-    document.querySelectorAll('img[data-ff-family]').forEach(function (img) { img.src = tile(img); });
+    document.querySelectorAll('img[data-ff-family]').forEach(function (img) {
+      if (!OPEN[img.getAttribute('data-ff-family').slice(4, 14)]) img.src = tile();
+    });
   }
 
   function fetchObject(F, session, object) {
@@ -65,8 +71,33 @@
       .catch(function () { return null; });
   }
 
+  // Open clippings: one request for every clipping on screen, links reused for 8 of their 10 minutes.
+  function openLink(name) {
+    var have = links[name];
+    if (have && Date.now() - have.at < 480000) return Promise.resolve(have.url);
+    return new Promise(function (resolve) {
+      (wanted[name] = wanted[name] || []).push(resolve);
+      if (timer) return;
+      timer = setTimeout(function () {
+        var batch = wanted; wanted = {}; timer = null;
+        var names = Object.keys(batch);
+        fetch(M.links + '?n=' + names.map(encodeURIComponent).join(','), { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' })
+          .then(function (r) { return r.ok ? r.json() : {}; })
+          .catch(function () { return {}; })
+          .then(function (got) {
+            names.forEach(function (n) {
+              var u = got && typeof got[n] === 'string' && got[n].indexOf('https://') === 0 ? got[n] : null;
+              if (u) links[n] = { url: u, at: Date.now() };
+              batch[n].forEach(function (res) { res(u); });
+            });
+          });
+      }, 30);
+    });
+  }
+
   // thumbs/frames/web copies are stored as "thumbs--img-….jpg"; fall back to the full file.
   function get(hit) {
+    if (OPEN[hit.name.slice(4, 14)] && M.links) return openLink(hit.name);
     var key = (hit.kind ? hit.kind + '--' : '') + hit.name;
     if (cache[key]) return cache[key];
     cache[key] = getAuth().then(function (F) {
@@ -111,6 +142,7 @@
     get(hit).then(function (url) {
       if (img.getAttribute('data-ff-family-req') !== token) return;
       if (url) {
+        img.referrerPolicy = 'no-referrer';
         img.src = url;
         var a = img.getAttribute('data-ff-family-alt'); if (a) img.alt = a;
       } else {
