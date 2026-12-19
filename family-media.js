@@ -1,8 +1,8 @@
 /* A direct viewer for the scoped Georgeson–Hiam media transfer. */
 (() => {
-  const keys = new Set('aisu3fzmzq b8yvksch4e fv2s72pi9v pi8i6ke4c4 y86j3fn3d4 9twb4mridi ei7zgmpehm mkcjwp77bd n9t83cucnt qjhj8hkx2n snzgb7883v'.split(' '));
+  const keys = new Set((window.FF_FAMILY_MEDIA || {}).keys || []);
   const prefix = '/georgeson-hiam/';
-  const bucket = 'gh-family-media';
+  const bucket = (window.FF_FAMILY_MEDIA || {}).bucket || 'gh-family-media';
   const status = document.querySelector('#status');
   const content = document.querySelector('#content');
   const signIn = document.querySelector('#signin');
