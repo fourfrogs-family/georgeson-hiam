@@ -1,0 +1,481 @@
+{
+ "_about": "Record offices for Who to ask for records (19 Dec 2026). tools/mysteries/record_requests.py matches every birth, marriage and death record the archive doesn't have to the office below that holds it, by place and year. Only offices checked on their own pages are listed; a record with no office here is left off. Placeholders: {name} {first} {last} {date} {year} {place} {county} {father} {mother} {spouse} {spouse_full}. Same file in georgeson-hiam and harris-ledford-archive.",
+ "checked": "19 December 2026",
+ "offices": [
+  {
+   "id": "wi-vital",
+   "who": "Wisconsin State Vital Records Office",
+   "short": "Wisconsin Vital Records",
+   "match": {
+    "place": "Wisconsin",
+    "types": [
+     "Born",
+     "Married",
+     "Died"
+    ],
+    "from": 1840,
+    "to": 2100
+   },
+   "kind": "post",
+   "costShort": "$20",
+   "cost": "$20 for each search, which includes one copy if they find the record. Extra copies of the same record are $3.",
+   "time": "About 10 working days after it arrives, plus post.",
+   "holds": "Wisconsin births, marriages and deaths from October 1907, and older ones where the county sent them in.",
+   "post": {
+    "form": {
+     "Born": [
+      "https://www.dhs.wisconsin.gov/forms/f0/f05291.pdf",
+      "Birth Certificate Application"
+     ],
+     "Married": [
+      "https://www.dhs.wisconsin.gov/forms/f0/f05281.pdf",
+      "Marriage Certificate Application"
+     ],
+     "Died": [
+      "https://www.dhs.wisconsin.gov/forms/f0/f05280.pdf",
+      "Death Certificate Application"
+     ]
+    },
+    "formNote": "Print the state's {formName}. Where it asks why you want the copy, tick the reason that is true for you. If you aren't sure, ask for an uncertified copy: it shows the same names. Put a copy of your photo ID in the envelope with the form and your payment. Once sent, an order can't be cancelled.",
+    "payee": "State of Wis. Vital Records",
+    "amount": "$20.00",
+    "address": "Wisconsin Vital Records Office\nPO Box 309\nMadison, WI 53701"
+   },
+   "next": "They post the copy to you. The fee isn't refunded if they can't find the record.",
+   "sources": [
+    {
+     "t": "Wisconsin's page on requesting a vital record",
+     "url": "https://www.dhs.wisconsin.gov/vitalrecords/record.htm"
+    },
+    {
+     "t": "the application forms",
+     "url": "https://www.dhs.wisconsin.gov/vitalrecords/applications.htm"
+    }
+   ]
+  },
+  {
+   "id": "mnhs-death",
+   "who": "Minnesota Historical Society",
+   "short": "Minnesota Historical Society",
+   "match": {
+    "place": "Minnesota",
+    "types": [
+     "Died"
+    ],
+    "from": 1908,
+    "to": 2001
+   },
+   "kind": "form",
+   "costShort": "$9",
+   "cost": "$9 a copy, plus sales tax.",
+   "time": "Usually mailed within 15 working days.",
+   "holds": "Copies of Minnesota death certificates from 1908 to 2001.",
+   "form": {
+    "url": "https://archive.mnhs.org/people/deathrecords",
+    "label": "Open their death records search",
+    "open": "Search their death records, then press the blue \"Buy\" button beside the right one."
+   },
+   "pay": "Press \"Buy\" and pay $9 in their online store.",
+   "next": "They post a plain-paper copy to you. They don't send it by email.",
+   "sources": [
+    {
+     "t": "the Minnesota Historical Society's death records page",
+     "url": "https://archive.mnhs.org/people/deathrecords"
+    }
+   ]
+  },
+  {
+   "id": "clay-mn",
+   "who": "Clay County Recorder, Minnesota",
+   "short": "Clay County Recorder",
+   "match": {
+    "place": "Clay Co\\., Minnesota",
+    "types": [
+     "Married"
+    ],
+    "from": 1872,
+    "to": 2100
+   },
+   "kind": "post",
+   "costShort": "$9",
+   "cost": "$9 a copy, certified or not. Priority Mail is $13.90 more, if you want it.",
+   "holds": "Marriages licensed in Clay County, Minnesota (Moorhead).",
+   "post": {
+    "formUrl": "https://claycountymn.gov/DocumentCenter/View/4853",
+    "formLabel": "Open the request form to print",
+    "formNote": "Print the county's \"Request for Marriage Certificate\". Tick that the licence was applied for in Clay County. A non-certified copy is enough for family history.",
+    "payee": "Clay County Recorder",
+    "amount": "$9.00",
+    "address": "Clay County Recorder\nPO Box 280\n3510 12th Ave S\nMoorhead, MN 56561-0280"
+   },
+   "next": "They post the copy to you.",
+   "sources": [
+    {
+     "t": "Clay County's marriage certificate request form",
+     "url": "https://claycountymn.gov/DocumentCenter/View/4853"
+    }
+   ]
+  },
+  {
+   "id": "nd-vital",
+   "who": "North Dakota Vital Records",
+   "short": "North Dakota Vital Records",
+   "match": {
+    "place": "North Dakota",
+    "types": [
+     "Born",
+     "Died"
+    ],
+    "from": 1870,
+    "to": 2100
+   },
+   "kind": "post",
+   "costShort": "$15",
+   "cost": "$15 for the first copy. Extra copies of a death record ordered at the same time are $10.",
+   "holds": "North Dakota births and deaths.",
+   "who_can": {
+    "Born": "Only a parent, child, grandparent or grandchild of the person can order a birth record. If that isn't you, ask a relative who is.",
+    "Died": "Anyone can order the \"informational\" copy of a death record. It gives the names and dates, but not the cause of death."
+   },
+   "post": {
+    "form": {
+     "Born": [
+      "https://www.hhs.nd.gov/sites/www/files/documents/DOH%20Legacy/Vital/SFN%208140.pdf",
+      "Birth Request Form (SFN 8140)"
+     ],
+     "Died": [
+      "https://www.hhs.nd.gov/sites/www/files/documents/DOH%20Legacy/Vital/SFN%205531.pdf",
+      "Death Request Form (SFN 5531)"
+     ]
+    },
+    "formNote": "Print the state's {formName}. {whoCan} Put a copy of your photo ID in the envelope with the form and your payment.",
+    "payee": "ND DHHS",
+    "amount": "$15.00",
+    "address": "Vital Records\n600 E. Boulevard Ave. Dept 325\nBismarck, ND 58505-0250"
+   },
+   "next": "They post the copy to you. They don't make uncertified copies.",
+   "sources": [
+    {
+     "t": "North Dakota's death records page",
+     "url": "https://www.hhs.nd.gov/vital/death"
+    },
+    {
+     "t": "birth records page",
+     "url": "https://www.hhs.nd.gov/vital/birth"
+    }
+   ]
+  },
+  {
+   "id": "ky-vital",
+   "who": "Kentucky Office of Vital Statistics",
+   "short": "Kentucky Vital Statistics",
+   "match": [
+    {
+     "place": "Kentucky",
+     "types": [
+      "Born"
+     ],
+     "from": 1911,
+     "to": 2100
+    },
+    {
+     "place": "Kentucky",
+     "types": [
+      "Died"
+     ],
+     "from": 1966,
+     "to": 2100
+    },
+    {
+     "place": "Kentucky",
+     "types": [
+      "Married"
+     ],
+     "from": 1958,
+     "to": 2100
+    }
+   ],
+   "kind": "post",
+   "costShort": "$6 or $10",
+   "cost": "$6 for a death or marriage record, $10 for a birth record. It pays for the search, so it isn't refunded if they don't find it.",
+   "holds": "Kentucky births from 1911, deaths from 1966, and marriages from 1958.",
+   "post": {
+    "form": {
+     "Born": [
+      "https://chfs.ky.gov/agencies/dph/dehp/vsb/Forms/VS37BirthApp.pdf",
+      "Birth Certificate Application (VS-37)"
+     ],
+     "Died": [
+      "https://chfs.ky.gov/agencies/dph/dehp/vsb/Forms/VS31DeathApp.pdf",
+      "Death Certificate Application (VS-31)"
+     ]
+    },
+    "formNote": "Print the state's {formName}. It asks for the full name, the date and the county.",
+    "payee": "Kentucky State Treasurer",
+    "amount": {
+     "Born": "$10.00",
+     "Died": "$6.00",
+     "Married": "$6.00"
+    },
+    "address": "Office of Vital Statistics\n275 East Main Street, 1E-A\nFrankfort, KY 40621",
+    "letter": "To the Office of Vital Statistics\n\nPlease send me a copy of the {recordWord} below, for family history.\n\n{facts}\n\nI enclose a check for {amount}, payable to the Kentucky State Treasurer.\n\n[Your name]\n[Your postal address]"
+   },
+   "next": "They post the copy to you.",
+   "sources": [
+    {
+     "t": "Kentucky's death certificates page",
+     "url": "https://chfs.ky.gov/agencies/dph/dehp/vsb/Pages/death-certificates.aspx"
+    },
+    {
+     "t": "its fees",
+     "url": "https://chfs.ky.gov/agencies/dph/dehp/vsb/Pages/purchase.aspx"
+    }
+   ]
+  },
+  {
+   "id": "ky-archives",
+   "who": "Kentucky Department for Libraries and Archives",
+   "short": "Kentucky State Archives",
+   "match": [
+    {
+     "place": "Kentucky",
+     "types": [
+      "Born",
+      "Died"
+     ],
+     "from": 1852,
+     "to": 1862
+    },
+    {
+     "place": "Kentucky",
+     "types": [
+      "Born",
+      "Died"
+     ],
+     "from": 1874,
+     "to": 1878
+    },
+    {
+     "place": "Kentucky",
+     "types": [
+      "Born",
+      "Died"
+     ],
+     "from": 1891,
+     "to": 1910
+    },
+    {
+     "place": "Kentucky",
+     "types": [
+      "Died"
+     ],
+     "from": 1911,
+     "to": 1965
+    },
+    {
+     "place": "Kentucky",
+     "types": [
+      "Married"
+     ],
+     "from": 1852,
+     "to": 1957
+    }
+   ],
+   "kind": "post",
+   "costShort": "$25",
+   "cost": "$25 from outside Kentucky ($20 inside Kentucky). It pays for the search and is not refunded.",
+   "time": "Allow 4 to 6 weeks, sometimes 8.",
+   "holds": "Kentucky births and deaths from the years the state kept them (1852 to 1862, 1874 to 1878 and 1891 to 1910), deaths from 1911 to 1965, and county marriage records from before 1958 on microfilm.",
+   "post": {
+    "form": {
+     "Died": [
+      "https://kdla.ky.gov/Archives-and-Reference/Documents/death.pdf",
+      "Death Record Request Form"
+     ],
+     "Married": [
+      "https://kdla.ky.gov/Archives-and-Reference/Documents/Marriage.pdf",
+      "Marriage Record Request Form"
+     ]
+    },
+    "formNote": "Print the archives' {formName}. Send one form and one payment at a time.",
+    "payee": "Kentucky State Treasurer",
+    "amount": "$25.00",
+    "address": "Archives Research Room\nKentucky Department for Libraries and Archives\nP.O. Box 537\nFrankfort, KY 40602",
+    "letter": "To the Archives Research Room\n\nPlease search for the {recordWord} below and send me a copy, for family history.\n\n{facts}\n\nI enclose a check for $25.00, payable to the Kentucky State Treasurer.\n\n[Your name]\n[Your postal address]\n[Your email]"
+   },
+   "next": "They write back by email or post, whichever you picked on the form.",
+   "sources": [
+    {
+     "t": "the Archives' records requests page",
+     "url": "https://kdla.ky.gov/Archives-and-Reference/Pages/Records-Requests.aspx"
+    }
+   ]
+  },
+  {
+   "id": "ohio-history",
+   "who": "Ohio History Connection",
+   "short": "Ohio History Connection",
+   "match": {
+    "place": "Ohio",
+    "types": [
+     "Died"
+    ],
+    "from": 1908,
+    "to": 1953
+   },
+   "kind": "form",
+   "costShort": "$7",
+   "cost": "$7.00 a certificate from outside Ohio ($7.53 inside Ohio).",
+   "holds": "Ohio death certificates from 20 December 1908 to 1953.",
+   "form": {
+    "url": "https://resources.ohiohistory.org/death/request.php",
+    "label": "Open their request form",
+    "open": "Fill in their form, then pay in their online store, or print it and post it."
+   },
+   "next": "They send you the copy.",
+   "sources": [
+    {
+     "t": "the Ohio History Connection's request form",
+     "url": "https://resources.ohiohistory.org/death/request.php"
+    },
+    {
+     "t": "Ohio's list of its fees",
+     "url": "https://lsc.ohio.gov/assets/organizations/legislative-service-commission/files/2025-state-agency-fees-ohs.pdf"
+    }
+   ]
+  },
+  {
+   "id": "wa-doh",
+   "who": "Washington State Department of Health",
+   "short": "Washington Department of Health",
+   "match": {
+    "place": "Washington\\b(?!,? D)",
+    "types": [
+     "Died"
+    ],
+    "from": 1907,
+    "to": 2100
+   },
+   "kind": "post",
+   "costShort": "$25",
+   "cost": "$25 for an informational copy, which shows the same names and dates. It isn't refunded.",
+   "time": "About 8 to 10 weeks by post.",
+   "holds": "Washington State deaths.",
+   "post": {
+    "formUrl": "https://doh.wa.gov/sites/default/files/legacy/Documents/Pubs/422-185-InformationalOrderForm.pdf",
+    "formLabel": "Open the order form to print",
+    "formNote": "Print the state's \"Informational Order Form\" and fill in the death part. The address you give must be one where you get post.",
+    "payee": "DOH",
+    "amount": "$25.00",
+    "address": "Department of Health\nCenter for Health Statistics\nPO Box 9709\nOlympia, WA 98507-9709"
+   },
+   "next": "They post the copy to you.",
+   "sources": [
+    {
+     "t": "Washington's page on ordering a vital record",
+     "url": "https://doh.wa.gov/gu/node/5002"
+    },
+    {
+     "t": "the informational order form",
+     "url": "https://doh.wa.gov/sites/default/files/legacy/Documents/Pubs/422-185-InformationalOrderForm.pdf"
+    }
+   ]
+  },
+  {
+   "id": "cook-il",
+   "who": "Cook County Clerk, Illinois",
+   "short": "Cook County Clerk",
+   "match": {
+    "place": "Cook Co\\., Illinois",
+    "types": [
+     "Born",
+     "Married",
+     "Died"
+    ],
+    "from": 1871,
+    "to": 2100
+   },
+   "kind": "post",
+   "costShort": "$15 or $17",
+   "cost": "$15 for a birth or marriage record, $17 for a death record.",
+   "holds": "Births, marriages and deaths in Chicago and Cook County.",
+   "post": {
+    "letter": "To the Cook County Clerk, Bureau of Vital Records\n\nPlease send me a copy of the {recordWord} below, for family history.\n\n{facts}\n\nI enclose a copy of my photo ID, a check for {amount}, a stamped envelope with my address, and my phone number.\n\n[Your name]\n[Your postal address]",
+    "payee": "Cook County Clerk",
+    "amount": {
+     "Born": "$15.00",
+     "Married": "$15.00",
+     "Died": "$17.00"
+    },
+    "address": "Cook County Clerk's Office\nBureau of Vital Records\nP.O. Box 641070\nChicago, IL 60664-1070"
+   },
+   "extraNote": "Put in a copy of your photo ID, a stamped envelope with your own address on it, and your phone number.",
+   "next": "They post the copy to you.",
+   "sources": [
+    {
+     "t": "the Cook County Clerk's questions page",
+     "url": "https://cookcountyclerkil.gov/agency/frequently-asked-questions"
+    }
+   ]
+  },
+  {
+   "id": "ohio-history-1954",
+   "who": "Ohio History Connection, Archives & Library",
+   "short": "Ohio History Connection",
+   "match": {
+    "place": "Ohio",
+    "types": [
+     "Died"
+    ],
+    "from": 1954,
+    "to": 1970
+   },
+   "kind": "email",
+   "costShort": "Cost not listed",
+   "cost": "Not listed. Ask them when you write.",
+   "holds": "Ohio death certificates from 1954 to 1970, shown only on screen in their Reading Room in Columbus. Copies come from the health department of the county where the person died, so ask that office first. This email asks the History Connection how else to get one.",
+   "email": {
+    "to": "reference@ohiohistory.org",
+    "subject": "Looking up a {year} Ohio death certificate: {name}",
+    "body": "Hello,\n\nI am researching my family history. I understand {year} Ohio death certificates can be seen in your Reading Room. I can't visit. Is there a way to get a copy of this one, or someone who could look it up for me? What would it cost?\n\n{facts}\n\nThank you,\n[Your name]\n[Your email]"
+   },
+   "next": "They write back to say how you can get it and what it costs.",
+   "sources": [
+    {
+     "t": "Ohio History Connection's death records guide",
+     "url": "https://ohiohistory.libguides.com/vital/death"
+    }
+   ]
+  },
+  {
+   "id": "hamilton-oh-marriage",
+   "who": "Hamilton County Probate Court, Cincinnati",
+   "short": "Hamilton County marriage records",
+   "match": {
+    "place": "Hamilton County, Ohio|Cincinnati, Ohio",
+    "types": [
+     "Married"
+    ],
+    "from": 1808,
+    "to": 1973
+   },
+   "kind": "search",
+   "costShort": "Cost not listed",
+   "cost": "Search the court's online archive. Their page doesn't give a cost.",
+   "holds": "Hamilton County marriage licences from 1808 to 1973.",
+   "search": {
+    "url": "https://www.probatect.org/court-records",
+    "label": "Open the court's records search",
+    "open": "On their page, choose the Marriage License Archive Search, for 1808 to 1973.",
+    "look": "Names were often spelled more than one way, so try other spellings too."
+   },
+   "next": "If you find it, use \"Share a memory\" at the top of this page to send us what it says.",
+   "sources": [
+    {
+     "t": "Hamilton County Probate Court's records page",
+     "url": "https://www.probatect.org/court-records"
+    }
+   ]
+  }
+ ]
+}
