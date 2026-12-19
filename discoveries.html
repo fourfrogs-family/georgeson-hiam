@@ -1791,8 +1791,13 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   function deck(card, list, draw, start) {
     var i = Math.max(0, start || 0), pos = $('.dz-pos', card), pv = $('.dz-prev', card), nx = $('.dz-next', card);
     function show() { if (!list.length) return; i = (i + list.length) % list.length; pos.textContent = (i + 1) + ' of ' + list.length; pv.disabled = nx.disabled = list.length < 2; draw(list[i]); }
+    /* the block keeps the height of its tallest item, so the blocks below never move as you step (06 L-db-b, fixed rule) */
+    var row = $('.dz-row', card), rt = 0;
+    function reserve() { if (!list.length || !row.offsetParent) return; row.style.minHeight = ''; var h = 0; list.forEach(function (x) { draw(x); h = Math.max(h, Math.ceil(row.getBoundingClientRect().height)); }); row.style.minHeight = h + 'px'; draw(list[i]); }
+    addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(reserve, 150); });
+    if (window.ResizeObserver) new ResizeObserver(function () { clearTimeout(rt); rt = setTimeout(reserve, 150); }).observe(document.documentElement);
     pv.onclick = function () { i--; show(); }; nx.onclick = function () { i++; show(); };
-    show(); return { set: function (l, s) { list = l; i = Math.max(0, s || 0); show(); } };
+    show(); reserve(); return { set: function (l, s) { list = l; i = Math.max(0, s || 0); show(); reserve(); } };
   }
   /* Numbers and charts: one chart at a time */
   var num = $('#dz-num');
@@ -1802,7 +1807,9 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   var my = $('#dz-myst'), all = [], dk = null;
   function picked() { try { return (window.FFExplore && FFExplore.branches ? FFExplore.branches() : window.FFLines && FFLines.branches ? FFLines.branches() : []) || []; } catch (e) { return []; } }
   function fill() {
-    var b = picked(), l = all.filter(function (m) { return !b.length || !m.b || b.indexOf(m.b) >= 0; });
+    var b = picked(), S = window.FFShare, l = all.filter(function (m) {
+      if (S && S.on && m.b && S.known.indexOf(m.b) >= 0 && S.keys.indexOf(m.b) < 0) return false;   /* a branch share: same rule as mysteries.html (06 F-db-a) */
+      return !b.length || !m.b || b.indexOf(m.b) >= 0; });
     my.hidden = !l.length; if (!l.length) return;
     var s = 0; l.forEach(function (m, k) { if (m.id === FIRST) s = k; });
     if (!dk) dk = deck(my, l, function (m) { $('.q', my).textContent = m.q; $('.dz-fam', my).textContent = m.fam || 'Family Mysteries';
