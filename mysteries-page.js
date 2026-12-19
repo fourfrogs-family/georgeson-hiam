@@ -57,7 +57,13 @@
       li.hidden = !vis.length; if (vis.length) asksShown++;
       var s3 = $('.s3', li); if (s3 && vis.length) s3.textContent = 'For: ' + vis.map(function (x) { return x[1]; }).join(', ');
     });
-    var an = $('.ask-none'); if (an) an.hidden = asksShown > 0 || !$$('.ask-list > li[data-q]').length;
+    /* Every record the archive doesn't have (19 Dec, Halley): one row each, shown for the branches picked, or for the
+       person searched for. */
+    $$('.ask-list > li[data-rec]').forEach(function (li) {
+      var on = finding ? found(li) : (!sel.size || sel.has(li.dataset.b)) && (!window.FFLines || FFLines.keep(li.dataset.p.split(' '), li.dataset.b));
+      li.hidden = !on; if (on) asksShown++;
+    });
+    var an = $('.ask-none'); if (an) an.hidden = asksShown > 0 || !$$('.ask-list > li[data-q], .ask-list > li[data-rec]').length;
     if (typeof deckSync === 'function') setTimeout(deckSync, 0);
     var none = $('#my-none'); if (!none) return; none.hidden = shown > 0;
     if (!none.dataset.t) none.dataset.t = none.textContent;

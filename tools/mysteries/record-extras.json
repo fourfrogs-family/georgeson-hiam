@@ -1,0 +1,90 @@
+{
+  "_about": "Records this archive doesn't have that the tree alone can't find: births at sea, records in Russia, a colony's founding papers. Each names its own office. Read by tools/mysteries/record_requests.py.",
+  "have": [],
+  "asked": ["P139:Died:1958", "P048:Died:1945"],
+  "records": [
+    {
+      "id": "katherine-birth-at-sea",
+      "pid": "P013",
+      "title": "Katherine Wunder's birth at sea, 1909",
+      "who": "General Register Office, England",
+      "short": "General Register Office",
+      "kind": "email",
+      "costShort": "£12.50",
+      "cost": "£12.50 a certificate, if they find one. Asking costs nothing.",
+      "holds": "The marine register: births and deaths on British ships at sea, from 1837. The Lake Michigan was a British ship of the Canadian Pacific line.",
+      "why": "Katherine was born on 4 August 1909, nine days before the ship reached Quebec. If the captain recorded her birth, it is in this register.",
+      "email": {
+        "to": "certificate.services@gro.gov.uk",
+        "subject": "Marine register: birth at sea, August 1909",
+        "body": "Hello,\n\nI am looking for a birth at sea that may be in the marine register of births.\n\nBaby: Katherine Wunder (perhaps Katharina)\nBorn: about 4 August 1909, at sea\nShip: SS Lake Michigan, Canadian Pacific line, arriving at Quebec on 13 August 1909\nFather: Henry (Heinrich) Wunder\nMother: Marie Wunder\n\nCould you tell me if there is an entry, and how I can order a copy of the certificate?\n\nThank you,\n[Your name]\n[Your postal address]"
+      },
+      "next": "They write back by email. If there is an entry, they tell you how to pay for the certificate.",
+      "sources": [{"t": "the UK government's list of the General Register Office's records", "url": "https://www.gov.uk/government/publications/events-recorded-in-england-wales-and-overseas/events-recorded-in-england-and-wales"}, {"t": "its certificate prices", "url": "https://www.gov.uk/order-copy-birth-death-marriage-certificate"}]
+    },
+    {
+      "id": "katherine-ship-list",
+      "pid": "P013",
+      "title": "The Lake Michigan's arrival list, Quebec, 1909",
+      "who": "Library and Archives Canada",
+      "short": "Library and Archives Canada",
+      "kind": "search",
+      "costShort": "Free",
+      "cost": "Free to look at online.",
+      "holds": "The lists of passengers who landed at Quebec, with pictures of each page.",
+      "why": "The list may show a baby born on board, and the village the family left.",
+      "search": {
+        "url": "https://recherche-collection-search.bac-lac.gc.ca/eng/home/searchadvanced?DataSource=Genealogy%7CImmCit%7CPasLisAndBorEnt",
+        "label": "Open their passenger list search",
+        "open": "Search by name first. If nothing comes up, search by the ship and the date.",
+        "fields": [{"label": "Surname", "value": "Wunder"}, {"label": "Ship", "value": "Lake Michigan"}, {"label": "Arrival", "value": "13 August 1909, Quebec"}],
+        "look": "The page with Henry, Marie and their children. Look for a baby written in at the end of the family, or a note in the margin."
+      },
+      "next": "If you find the page, share it with the family on this page.",
+      "sources": [{"t": "Library and Archives Canada's passenger list guide", "url": "https://www.canada.ca/en/library-archives/collection/research-help/genealogy-family-history/immigration/passenger-lists-1865-1935.html"}]
+    },
+    {
+      "id": "henry-wunder-russia",
+      "pid": "P023",
+      "title": "Henry Wunder's birth and marriage records, Russia",
+      "who": "American Historical Society of Germans from Russia",
+      "short": "Germans from Russia society",
+      "kind": "form",
+      "costShort": "Your limit",
+      "cost": "You pay a base fee first, and you write a spending limit on the form. Their page doesn't list the amount.",
+      "time": "At least 3 to 4 weeks.",
+      "holds": "A research library in Lincoln, Nebraska, with copies of Volga German church books, census lists and family lists. They don't write to archives in Russia themselves.",
+      "why": "Henry was born on 22 December 1870 in Saratov province and married Marie about 1897. His father's name is still unknown, and his birth record would give it.",
+      "form": {
+        "url": "https://ahsgr.org/research-request-form/",
+        "label": "Open their research request form",
+        "open": "They ask for one surname on each request.",
+        "fields": [{"label": "Surname", "value": "Wunder"}, {"label": "Village", "value": "Hussenbach (Linevo Ozero), the family's last home"}, {"label": "Research question", "value": "Henry (Heinrich) Wunder, born 22 December 1870 in Saratov province, Lutheran. Married Marie Schiffner about 1897. Lived at Hussenbach until 1909, when the family left for Quebec. I am looking for his baptism and marriage, and his father's name. His mother may have been a Helwig."}]
+      },
+      "pay": "They ask for the base fee first, to hold your place.",
+      "next": "They write back with what they found.",
+      "sources": [{"t": "the society's research page", "url": "https://ahsgr.org/research"}, {"t": "its research request form", "url": "https://ahsgr.org/research-request-form/"}]
+    },
+    {
+      "id": "hussenbach-founding",
+      "pid": "P023",
+      "title": "Hussenbach's founding papers, 1767",
+      "who": "Volga German Institute",
+      "short": "Volga German Institute",
+      "kind": "search",
+      "costShort": "Free",
+      "cost": "Free to read online.",
+      "holds": "Hussenbach's page: founded on the Medvyeditsa River on 16 May 1767 as a Crown colony, with the first settlers listed in a rebuilt 1767 census.",
+      "why": "Hussenbach was the Wunder family's last home on the Volga. The Wunder and Schiffner names are not on its list of families, so they probably came from another colony.",
+      "search": {
+        "url": "https://volgagermaninstitute.org/colonies/hussenbach",
+        "label": "Open Hussenbach's page",
+        "open": "Scroll to Resources for the rebuilt 1767 census.",
+        "fields": [{"label": "Look for", "value": "Wunder, Schiffner, Helwig"}],
+        "look": "The 1767 lists are the colony's founding papers. The full lists for every colony are printed in Igor Pleve's books, \"Einwanderung in das Wolgagebiet 1764–1767\"."
+      },
+      "next": "If you find the family, share it with the family on this page.",
+      "sources": [{"t": "the Volga German Institute's Hussenbach page", "url": "https://volgagermaninstitute.org/colonies/hussenbach"}, {"t": "the Center for Volga German Studies on the first settlers lists", "url": "https://www.volgagermans.org/blog/first-settlers-lists"}]
+    }
+  ]
+}
