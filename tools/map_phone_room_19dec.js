@@ -116,6 +116,9 @@ const BLOCK = `<style id="${TAG}">
 const FILE = path.join(ROOT, 'storymap.html');
 let html = fs.readFileSync(FILE, 'utf8');
 const re = new RegExp(`<style id="${TAG}">[\\s\\S]*?<\\/script>\\n?`);
-const out = re.test(html) ? html.replace(re, BLOCK + '\n') : html.replace(/<\/body>/, BLOCK + '\n</body>');
+// placed before the map extras block, so the tools that keep their own block last before </body> stay as they are
+let out = html.replace(re, '');
+const anchor = out.indexOf('<style id="map-extras-fold-19dec">');
+out = anchor >= 0 ? out.slice(0, anchor) + BLOCK + '\n' + out.slice(anchor) : out.replace(/<\/body>/, BLOCK + '\n</body>');
 if (CHECK) { if (out !== html) { console.log('storymap.html: would change'); process.exit(1); } console.log('storymap.html: ok'); process.exit(0); }
 if (out !== html) { fs.writeFileSync(FILE, out); console.log('storymap.html: updated'); } else console.log('storymap.html: unchanged');
