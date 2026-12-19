@@ -746,6 +746,230 @@
     $$('b, .rec-none, .rec-see', c).forEach(function (x) { x.remove(); });
     return { b: t, t: c.textContent.replace(/\s+/g, ' ').trim() };
   }
+  /* ---- Tag people right on the photo of a "Who else is in this photo?" card (Halley, 19 Dec 2026: "i can't tag the
+     photos in the mystery like i'm supposed to be able to"). The same way of tagging as the Finds picture viewer
+     (photo-tags.js, her 14 Dec recording): "Tag" sits on the photo, top right; press it, then tap a person: a square
+     marks the spot and a "Type any name" box opens under it with names before typing (the people this question is
+     about first). Picking a name puts a label on the photo at once; your own labels are dashed and have an x.
+     Faces the keepers have marked get a numbered spot, so a keyboard can reach each one.
+     The names go with Submit, in the same answer as anything typed, and stay guesses until a keeper checks them.
+     Until then they stay in this browser tab only (sessionStorage), so moving between questions doesn't lose them. ---- */
+  (function () {
+    var s = document.createElement('style');
+    s.textContent = [
+      '.st-wrap{position:relative;display:inline-block;max-width:100%;vertical-align:top}',
+      '.st-wrap.wide{display:block;width:100%}',
+      '.st-btn{position:absolute;z-index:4;top:8px;right:8px;display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.7);background:rgba(24,28,26,.78);color:#fff;font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer;box-sizing:border-box}',
+      '.st-btn:hover{background:rgba(24,28,26,.92)}',
+      '.st-btn[aria-pressed="true"]{background:#fff;color:#2a1a2c;border-color:#2a1a2c}',
+      '.st-btn:focus-visible{outline:3px solid #F2C14E;outline-offset:2px}',
+      '.st-layer{position:absolute;z-index:3;pointer-events:none}',
+      '.st-wrap.on .st-layer{pointer-events:auto;cursor:crosshair;touch-action:manipulation}',
+      '.st-layer:focus-visible{outline:3px solid #F2C14E;outline-offset:-3px}',
+      '.st-face{position:absolute;display:none;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border:2px dashed #fff;border-radius:999px;background:rgba(24,28,26,.35);color:#fff;font:700 14px/40px Inter,system-ui,sans-serif;text-align:center;cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.5)}',
+      '.st-wrap.on .st-face{display:block}',
+      '.st-face.done{display:none!important}',
+      '.st-face:focus-visible{outline:3px solid #F2C14E;outline-offset:2px}',
+      '.st-face::after{content:"";position:absolute;inset:-4px;border-radius:999px}',
+      /* 06 L-pt-a/b: on phones a small open ring with the number tucked above it, so the face shows through and spots don't overlap */
+      '@media (max-width:640px){.st-face{width:28px;height:28px;margin:-14px 0 0 -14px;background:transparent;font-size:0;line-height:0}.st-face::before{content:attr(data-n);position:absolute;left:50%;top:-17px;width:16px;height:16px;margin-left:-8px;border-radius:999px;background:#2a1a2c;color:#fff;font:700 11px/16px Inter,sans-serif;text-align:center;pointer-events:none}.st-face::after{inset:-4px}}',
+      '.st-spot{position:absolute;width:64px;height:64px;transform:translate(-50%,-50%);border:3px solid #fff;border-radius:6px;box-shadow:0 0 0 1px rgba(0,0,0,.6),inset 0 0 0 1px rgba(0,0,0,.4);pointer-events:none}',
+      '.st-lab{position:absolute;z-index:2;transform:translate(-50%,14px);display:inline-flex;align-items:center;gap:2px;max-width:46%;padding:0 4px 0 12px;min-height:32px;border-radius:8px;border:2px dashed #2a1a2c;background:#FFFDF6;color:#2a1a2c;font:600 13px/1.2 Inter,system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.45);box-sizing:border-box;pointer-events:none}',
+      '.st-lab::before{content:"";position:absolute;left:var(--ax,50%);top:-8px;margin-left:-6px;border:6px solid transparent;border-top:0;border-bottom-color:#2a1a2c}',
+      '.st-lab span{overflow:hidden;text-overflow:ellipsis;padding-right:8px}',
+      '.st-lab .st-x{position:relative;flex:none;display:none;width:28px;height:28px;margin:0;padding:0;border:0;border-radius:999px;background:transparent;color:#2a1a2c;font:700 17px/28px Inter,sans-serif;cursor:pointer;pointer-events:auto}',
+      '.st-lab .st-x::after{content:"";position:absolute;inset:-8px}',
+      '.st-wrap.on .st-lab .st-x{display:block}',
+      '.st-lab .st-x:hover{background:#efe8dc}',
+      '.st-lab .st-x:focus-visible{outline:3px solid #8C2F39;outline-offset:1px}',
+      '.st-pop{position:absolute;z-index:20;width:280px;max-width:calc(100% - 16px);padding:10px;border-radius:10px;background:#fff;box-shadow:0 10px 28px rgba(0,0,0,.45);font:400 14px/1.4 Inter,system-ui,sans-serif;color:#2a1a2c;box-sizing:border-box;text-align:left}',
+      '.st-pop .st-q{position:relative}',
+      '.st-pop .st-q svg{position:absolute;left:10px;top:50%;margin-top:-8px;pointer-events:none}',
+      '.st-pop input[type=text]{display:block;width:100%;min-height:44px;padding:0 10px 0 34px;border:1px solid #8a8090;border-radius:8px;font:400 16px Inter,system-ui,sans-serif;color:#2a1a2c;background:#F7F4EE;box-sizing:border-box}',
+      '.st-pop input[type=text]:focus{outline:3px solid #8C2F39;outline-offset:1px;background:#fff}',
+      '.st-pop ul{margin:8px 0 0;padding:0;list-style:none;max-height:240px;overflow:auto}',
+      '.st-pop li{display:flex;align-items:center;gap:8px;min-height:44px;padding:2px 10px;border-radius:8px;cursor:pointer}',
+      '.st-pop li[aria-selected="true"]{box-shadow:inset 0 0 0 2px #2a1a2c;background:#F2EEE6}',
+      '.st-pop li:hover{background:#F2EEE6}',
+      '.st-pop li .st-av{flex:none;width:26px;height:26px;border-radius:999px;background:var(--c,#4a4250);color:#fff;font:700 11px/26px Inter,sans-serif;text-align:center}',
+      '.st-pop li .st-nm{flex:1;min-width:0}',
+      '.st-pop li .st-y{display:block;font-size:12px;color:#5b5360}',
+      '.st-pop li.typed{font-style:italic}',
+      '.st-pop label{display:block;margin-top:8px;font-weight:600}',
+      '.st-pop select{display:block;width:100%;min-height:44px;margin-top:4px;padding:0 8px;border:1px solid #8a8090;border-radius:8px;font:400 15px Inter,system-ui,sans-serif;background:#fff;color:#2a1a2c}',
+      '.st-pop .st-foot{margin:8px 2px 0;font-size:12px;color:#5b5360}',
+      '.st-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;margin:-4px 0 10px;min-height:24px}',
+      '.st-row .st-btn{position:static;flex:none;border-color:#2a1a2c;background:#2a1a2c}',
+      '.st-row .st-btn[aria-pressed="true"]{background:#fff}',
+      '.st-row .st-btn+.st-sum{flex:1 1 11em}',
+      '.st-sum{margin:0;font:400 14px/1.4 Inter,system-ui,sans-serif;color:#5b5360;text-align:left}',
+      '.st-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}',
+      'html.ff-big .st-pop{width:330px;font-size:17px}html.ff-big .st-lab{font-size:15px;min-height:36px}html.ff-big .st-btn{font-size:16px;min-height:48px}html.ff-big .st-sum{font-size:17px}',
+      '@media (max-width:640px){.st-pop{position:fixed;left:8px!important;right:8px;top:auto!important;bottom:8px;width:auto!important;max-width:none}.st-pop ul{max-height:34dvh}}'
+    ].join('');
+    document.head.appendChild(s);
+  })();
+  var ST_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>';
+  function stKey(id) { return 'ff-myst-tags:' + location.pathname + ':' + id; }
+  function stageTags(stage, d, data, f, id) {
+    var ph = (data.ev || [])[0], pb = $('.stg-ph', stage); if (!ph || !ph.f || !pb) return;
+    var img = $('img', pb), F = data.form || {}, FACES = ph.faces || [];
+    var tags = []; try { tags = JSON.parse(sessionStorage.getItem(stKey(id)) || '[]') || []; } catch (e) { tags = []; }
+    f._tags = tags;
+    f._tagsClear = function () { try { sessionStorage.removeItem(stKey(id)); } catch (e) {} setOn(false); btn.hidden = true; draw(); sum.textContent = ''; };
+    function save() { try { if (tags.length) sessionStorage.setItem(stKey(id), JSON.stringify(tags)); else sessionStorage.removeItem(stKey(id)); } catch (e) {} }
+    // People to pick from: the people this question is about first, then everyone else the page already shows.
+    var first = {}; if (F.person) first[F.person] = 1; (ph.pp || []).forEach(function (p) { if (p[1]) first[p[1]] = 1; });
+    // Then people alive at the same time as the person the photo is filed with, nearest their children's generation first.
+    function span(p) { var m = String(p[2] || '').match(/(\d{4})?\D*(\d{4})?$/) || []; return [m[1] ? +m[1] : null, m[2] ? +m[2] : null]; }
+    var anc = (CFG.P || []).filter(function (p) { return p[0] === F.person; })[0], as = anc ? span(anc) : [null, null], aim = as[0] != null ? as[0] + 25 : null;
+    function rank(p) {
+      if (first[p[0]]) return -1;
+      var sp = span(p); if (aim == null || sp[0] == null) return 9999;
+      if ((as[1] != null && sp[0] > as[1]) || (sp[1] != null && sp[1] < as[0])) return 5000 + Math.abs(sp[0] - aim);   // not alive at the same time
+      return Math.abs(sp[0] - aim);
+    }
+    var ALL = (CFG.P || []).slice().sort(function (a, b) { return rank(a) - rank(b) || String(a[1]).localeCompare(String(b[1])); });
+
+    var wrap = document.createElement('div'); wrap.className = 'st-wrap' + (pb.classList.contains('wide') ? ' wide' : '');
+    pb.parentNode.insertBefore(wrap, pb);
+    var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'st-btn'; btn.setAttribute('aria-pressed', 'false');
+    wrap.appendChild(btn); wrap.appendChild(pb);   // Tab order: Tag, then the photo
+    var layer = document.createElement('div'); layer.className = 'st-layer'; layer.tabIndex = -1; layer.setAttribute('role', 'group');
+    layer.setAttribute('aria-label', 'The photo. ' + (FACES.length ? 'Choose a numbered face, or press Enter to name someone else.' : 'Press Enter to name someone in it.'));
+    wrap.appendChild(layer);
+    var sum = document.createElement('p'); sum.className = 'st-sum'; sum.setAttribute('aria-live', 'polite');
+    // One row under the photo: what to do / how many names are ready. On phones the Tag button sits in it, so it never covers a face.
+    var row = document.createElement('div'); row.className = 'st-row'; row.appendChild(sum);
+    var fig = wrap.closest('.stg-fig') || wrap; fig.parentNode.insertBefore(row, fig.nextSibling);
+    var narrow = window.matchMedia('(max-width: 640px)');
+    function home() { if (narrow.matches) { if (btn.parentNode !== row) row.insertBefore(btn, sum); } else if (btn.parentNode !== wrap) wrap.insertBefore(btn, pb); }
+    home(); if (narrow.addEventListener) narrow.addEventListener('change', function () { if (wrap.isConnected) { home(); draw(); } });
+    var on = false, pop = null, spot = null, kbd = false;
+    stage.addEventListener('keydown', function () { kbd = true; }, true);
+    stage.addEventListener('pointerdown', function () { kbd = false; }, true);
+    function label() { btn.innerHTML = ST_ICON + '<span>' + (on ? 'Done tagging' : 'Tag') + '</span>'; btn.setAttribute('aria-label', on ? 'Done tagging' : 'Tag people in this photo'); }
+    function setOn(v) {
+      on = !!v; wrap.classList.toggle('on', on); btn.setAttribute('aria-pressed', String(on)); label(); closePop();
+      layer.tabIndex = on ? 0 : -1;
+      if (on) { pb.classList.remove('wide'); wrap.classList.remove('wide'); place(); }
+      summary();
+      $$('.st-face', layer).forEach(function (b) { b.tabIndex = on ? 0 : -1; });
+    }
+    function place() {   // the layer covers the picture itself, wherever it sits in the button
+      // offsets, not screen boxes: Bigger text zooms the page, and the layer's own sizes are in the page's units
+      layer.style.left = (pb.offsetLeft + img.offsetLeft) + 'px'; layer.style.top = (pb.offsetTop + img.offsetTop) + 'px';
+      layer.style.width = img.offsetWidth + 'px'; layer.style.height = img.offsetHeight + 'px';
+    }
+    function fit() { place(); draw(); }
+    if (!img.complete) img.addEventListener('load', fit);
+    if (window.ResizeObserver) new ResizeObserver(function () { if (wrap.isConnected) fit(); }).observe(img);   // the picture settles after fonts and Bigger text
+    else window.addEventListener('resize', function () { if (wrap.isConnected) fit(); }, { passive: true });
+    function summary() {
+      var n = tags.length;
+      sum.textContent = n ? n + (n === 1 ? ' name' : ' names') + ' ready. Press Submit to send ' + (n === 1 ? 'it.' : 'them.') : on ? 'Tap a person, then type their name.' : 'Know someone here? Press Tag, then tap them.';
+    }
+    function draw() {
+      $$('.st-lab, .st-spot', layer).forEach(function (x) { x.remove(); });
+      $$('.st-face', layer).forEach(function (x) { x.classList.toggle('done', tags.some(function (t) { return t.n === +x.getAttribute('data-n'); })); });
+      tags.forEach(function (t, i) {
+        if (t.x == null) return;
+        var l = document.createElement('div'); l.className = 'st-lab'; l.style.left = t.x + '%'; l.style.top = t.y + '%';
+        l.innerHTML = '<span>' + esc(t.name) + '</span><button type="button" class="st-x" data-i="' + i + '" tabindex="' + (on ? 0 : -1) + '" aria-label="Take off ' + esc(t.name) + '">\u00d7</button>';
+        layer.appendChild(l);
+        var lw = layer.clientWidth, w = l.offsetWidth, cx = lw * t.x / 100, left = Math.max(0, Math.min(lw - w, cx - w / 2));   // the label stays on the photo
+        l.style.left = left + 'px'; l.style.transform = 'translate(0,14px)'; l.style.setProperty('--ax', Math.max(10, Math.min(w - 10, cx - left)) + 'px');
+      });
+      if (spot) { var sq = document.createElement('div'); sq.className = 'st-spot'; sq.style.left = spot.x + '%'; sq.style.top = spot.y + '%'; layer.appendChild(sq); }
+      $$('.st-x', layer).forEach(function (b) { b.tabIndex = on ? 0 : -1; });
+      summary();
+    }
+    layer.innerHTML = FACES.map(function (fc, i) {
+      return '<button type="button" class="st-face" data-n="' + (i + 1) + '" tabindex="-1" style="left:' + fc.x + '%;top:' + fc.y + '%" aria-label="Person ' + (i + 1) + (fc.w ? ', ' + esc(fc.w) : '') + '">' + (i + 1) + '</button>';
+    }).join('');
+    function initials(n) { return String(n).replace(/["“”(].*?["“”)]/g, ' ').split(/\s+/).filter(Boolean).map(function (w) { return w[0]; }).filter(function (c, i, a) { return i === 0 || i === a.length - 1; }).join('').toUpperCase(); }
+    function closePop(keep) { if (pop) { pop.remove(); pop = null; } if (!keep) { spot = null; draw(); } }
+    function openPop(at) {
+      closePop(true); spot = at; draw();
+      pop = document.createElement('div'); pop.className = 'st-pop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Name this person');
+      var lid = id + '-st-list';
+      pop.innerHTML = '<div class="st-q">' + '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5b5360" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>' +
+        '<input type="text" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="' + lid + '" autocomplete="off" placeholder="Type any name" aria-label="Type any name" /></div>' +
+        '<ul role="listbox" id="' + lid + '" aria-label="Names"></ul>' +
+        (at.x == null ? '<label>Where are they? <select class="st-where"><option value="">Not saying</option>' + ['Front, left', 'Front, middle', 'Front, right', 'Back, left', 'Back, middle', 'Back, right', 'On their own'].map(function (w) { return '<option>' + w + '</option>'; }).join('') + '</select></label>' : '') +
+        '<p class="st-foot">Names stay guesses until a keeper checks them.</p>';
+      wrap.appendChild(pop);
+      var inp = $('input', pop), ul = $('ul', pop), hit = [], act = -1;
+      function list() {
+        var q = norm(inp.value.trim()), had = {}; tags.forEach(function (t) { if (t.id) had[t.id] = 1; });
+        hit = ALL.filter(function (p) { return !had[p[0]] && (!q || norm(p[1]).split(/\s+/).some(function (w) { return w.indexOf(q) === 0; }) || norm(p[1]).indexOf(q) >= 0); }).slice(0, q ? 8 : 6);
+        ul.innerHTML = hit.map(function (p, i) { return '<li role="option" id="' + lid + i + '" aria-selected="false" data-i="' + i + '"><span class="st-av" aria-hidden="true">' + esc(initials(p[1])) + '</span><span class="st-nm">' + esc(p[1]) + (p[2] ? '<span class="st-y">' + esc(p[2]) + '</span>' : '') + '</span></li>'; }).join('') +
+          (q ? '<li role="option" class="typed" id="' + lid + 't" aria-selected="false" data-i="-1">Use \u201c' + esc(inp.value.trim()) + '\u201d</li><li role="option" class="typed" id="' + lid + 'u" aria-selected="false" data-i="-2">\u201c' + esc(inp.value.trim()) + '\u201d, but I\u2019m not sure</li>' : '');
+        act = -1; inp.removeAttribute('aria-activedescendant');
+      }
+      function mark(i) { var o = $$('li', ul); o.forEach(function (x, j) { x.setAttribute('aria-selected', String(j === i)); }); act = i; if (o[i]) { inp.setAttribute('aria-activedescendant', o[i].id); o[i].scrollIntoView({ block: 'nearest' }); } }
+      function pick(i) {
+        var p = i >= 0 ? hit[i] : null, nm = p ? p[1] : inp.value.trim(); if (!nm) { inp.focus(); return; }
+        var t = p ? { id: p[0], name: p[1], yrs: p[2] || '' } : { id: '', name: nm, yrs: '' };
+        if (i === -2) t.unsure = true;
+        if (at.x != null) { t.x = at.x; t.y = at.y; } else { t.x = null; t.y = null; var ws = $('.st-where', pop); if (ws && ws.value) t.where = ws.value; }
+        if (at.n) t.n = at.n;
+        tags.push(t); save(); spot = null; closePop();
+        if (kbd) layer.focus();
+      }
+      inp.addEventListener('input', list);
+      inp.addEventListener('keydown', function (e) {
+        var n = $$('li', ul).length;
+        if (e.key === 'ArrowDown' && n) { e.preventDefault(); mark((act + 1) % n); }
+        else if (e.key === 'ArrowUp' && n) { e.preventDefault(); mark((act - 1 + n) % n); }
+        else if (e.key === 'Enter') { e.preventDefault(); if (act >= 0 && act < hit.length) pick(act); else if (act >= hit.length) pick(act === hit.length ? -1 : -2); else if (inp.value.trim()) pick(hit.length === 1 && norm(hit[0][1]) === norm(inp.value.trim()) ? 0 : -1); }
+        else if (e.key === 'Escape') { e.preventDefault(); closePop(); layer.focus(); }
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') e.stopPropagation();
+      });
+      ul.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      ul.addEventListener('click', function (e) { var li = e.target.closest('li'); if (li) pick(+li.getAttribute('data-i')); });
+      pop.addEventListener('click', function (e) { e.stopPropagation(); });
+      list();
+      if (at.x != null && window.innerWidth > 640) {   // right under the square, kept inside the photo's box
+        var lx = parseFloat(layer.style.left) || 0, ly = parseFloat(layer.style.top) || 0, lw = layer.offsetWidth, lh = layer.offsetHeight;
+        var x = lx + lw * at.x / 100 - pop.offsetWidth / 2, y = ly + lh * at.y / 100 + 38;
+        pop.style.left = Math.max(8, Math.min(wrap.offsetWidth - pop.offsetWidth - 8, x)) + 'px'; pop.style.top = y + 'px';
+        // 06 L-pt-c: no room under the spot in the window: open above it instead (Bigger text zooms, so scale screen sizes)
+        var wr = wrap.getBoundingClientRect(), z = wr.width / (wrap.offsetWidth || 1), above = ly + lh * at.y / 100 - 38 - pop.offsetHeight;
+        if (wr.top + (y + pop.offsetHeight) * z > window.innerHeight - 8 && above >= 0 && wr.top + above * z >= 0) pop.style.top = above + 'px';
+        else {   // shorten the list to fit under the spot; the page scrolls only if even that can't fit
+          var over = wr.top + (y + pop.offsetHeight) * z - (window.innerHeight - 8), ul0 = $('ul', pop);
+          if (over > 0 && ul0) ul0.style.maxHeight = Math.max(132, ul0.offsetHeight - over / z) + 'px';
+          if (pop.scrollIntoView) pop.scrollIntoView({ block: 'nearest' });
+        }
+      } else { pop.style.left = '8px'; pop.style.top = '8px'; }
+      inp.focus({ preventScroll: true });
+    }
+    btn.addEventListener('click', function () { setOn(!on); if (on && kbd) layer.focus(); });
+    layer.addEventListener('click', function (e) {
+      if (!on) return;
+      e.stopPropagation();   // a tap while tagging never opens the big viewer
+      var x = e.target.closest('.st-x');
+      if (x) { var t = tags.splice(+x.getAttribute('data-i'), 1)[0]; save(); draw(); layer.focus(); return; }
+      var fb = e.target.closest('.st-face');
+      if (fb) { var fc = FACES[+fb.getAttribute('data-n') - 1]; openPop({ x: fc.x, y: fc.y, n: +fb.getAttribute('data-n') }); return; }
+      if (e.target !== layer) return;
+      var r = layer.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * 100, py = (e.clientY - r.top) / r.height * 100;
+      // a tap close to a numbered face is that face
+      var near = -1, best = 9; FACES.forEach(function (fc, i) { var dd = Math.hypot(fc.x - px, (fc.y - py) * r.height / r.width); if (dd < best) { best = dd; near = i; } });
+      if (near >= 0 && !tags.some(function (t) { return t.n === near + 1; })) openPop({ x: FACES[near].x, y: FACES[near].y, n: near + 1 });
+      else openPop({ x: Math.max(0, Math.min(100, px)), y: Math.max(0, Math.min(100, py)) });
+    });
+    layer.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') e.stopPropagation();   // arrows don't change the question while tagging
+      if (e.target === layer && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openPop({ x: null, y: null }); }
+      if (e.key === 'Escape' && on) { e.preventDefault(); setOn(false); btn.focus(); }
+    });
+    // a tap anywhere else closes the name box
+    document.addEventListener('click', function (e) { if (pop && wrap.isConnected && !wrap.contains(e.target)) closePop(); });
+    label(); if (img.complete) fit(); else draw();
+  }
+
   function figHtml(d, data) {
     var ev = data.ev || [], imgs = [];
     ev.forEach(function (e, i) { if (e && e.f) imgs.push(i); });
@@ -794,14 +1018,15 @@
     $$('.stg-ph img', stage).forEach(function (im) { function wide() { if (im.naturalWidth > im.naturalHeight * 2.2) im.parentNode.classList.add('wide'); } if (im.complete) wide(); else im.addEventListener('load', wide); });
     var ta = $('#stg-a', stage); ta.value = getAns(id);
     ta.addEventListener('input', function () { putAns(id, ta.value); });
-    var f = $('.stg-ans', stage); probe();   // learn early whether answers can go straight to the keepers
+    var f = $('.stg-ans', stage); probe();
+    if (data.form && data.form.photo) stageTags(stage, d, data, f, id);   // 19 Dec: tag people right on the photo   // learn early whether answers can go straight to the keepers
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       var err = $('.mf-err', f); err.hidden = true;
-      if (!ta.value.trim()) { err.textContent = 'Type your answer first.'; err.hidden = false; ta.focus(); return; }
+      if (!ta.value.trim() && !(f._tags && f._tags.length)) { err.textContent = f._tagsClear ? 'Tag someone in the photo, or type your answer first.' : 'Type your answer first.'; err.hidden = false; ta.focus(); return; }
       putAns(id, ta.value); probe();
       var slot = f.parentNode, mo = new MutationObserver(function () {
-        if (!$('.mf-done', slot)) return; mo.disconnect(); putAns(id, ''); markSent(id);
+        if (!$('.mf-done', slot)) return; mo.disconnect(); putAns(id, ''); markSent(id); if (f._tagsClear) f._tagsClear();
         var nb = $('[data-stg="next"]', stage); if (nb) nb.firstChild.nodeValue = 'Next';
         var dn = $('.mf-done', slot); var row = document.createElement('p'); row.className = 'stg-row';
         row.innerHTML = '<button type="button" class="btn main" data-stg="next">Next question <span aria-hidden="true">&rsaquo;</span></button>';
