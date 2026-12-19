@@ -6238,7 +6238,7 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
 <script src="map-layers-data.js?v=702412b6"></script>
 <script src="map-stories-data.js?v=d732e7f0"></script>
 <script src="map-explore-data.js?v=7a466d0b"></script>
-<script src="/assets/engine/map-layers-1.8.1.js"></script>
+<script src="/assets/engine/map-layers-1.8.2.js"></script>
 <script>if (window.FFMapLayers) FFMapLayers.attach({ map: map, sets: [basemaps, americasBasemaps, europeBasemaps] }); if (document.getElementById('ffx-bar') && typeof applyLore === 'function') applyLore();</script>
 <!-- /BIG-JOURNEYS-13DEC -->
 <script id="map-repairs-14dec">
@@ -6836,33 +6836,108 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
   render();
 })();
 </script>
-<style id="fqc037-context">
-/* FQC-004/037 (19 Dec): the map stories and the branch story button share one line above the map, so the map stays in
-   view (a landscape phone showed no map at all). An opened story shows its places in a panel over the top of the map,
-   so opening one moves nothing. */
-#gh-map-extras{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 16px 6px;flex:none;position:relative;z-index:600;background:#fffdf8;border-bottom:1px solid #e4dccf}
-#gh-map-extras:not(:has(> :not([hidden]))){display:none}
-#gh-map-extras > #gh-story-context:not([hidden]){display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:0!important;flex:none}
-#gh-map-extras > #map-context{padding:0;flex:none;background:none;order:-1}
-#gh-map-extras > #map-context > button{min-height:36px;margin:0;border-radius:999px;white-space:nowrap}
-#gh-story-context details{flex:none}
-#gh-story-context summary{display:inline-flex;align-items:center;min-height:36px!important;padding:0 12px;border:1px solid #e4dccf;border-radius:999px;background:#fff;font:500 14px Inter,sans-serif;cursor:pointer;white-space:nowrap;list-style:none}
-#gh-story-context summary::-webkit-details-marker{display:none}
-#gh-story-context details[open] summary{background:#2a1a2c;color:#fff;border-color:#2a1a2c}
-#gh-story-context details > div,#gh-map-extras #map-context-panel{position:fixed;left:16px;right:16px;max-width:760px;max-height:30vh;overflow:auto;margin-top:6px;padding:8px 12px;background:#fffdf8;border:1px solid #e4dccf;border-radius:10px;box-shadow:0 8px 20px rgba(0,0,0,.18);font:400 14px/1.45 Inter,sans-serif;white-space:normal}
-#gh-map-extras #map-context-panel[hidden]{display:none}
+<style id="map-extras-fold-19dec">
+  /* the map's extra stories sit in the toolbar row; their contents drop down over the map (tools/map_extras_fold_19dec.js) */
+  html body #mf-tools > .mxf { position: relative; flex: none; display: flex; align-items: center; order: 5; }
+  html body #mf-tools > .mxf[hidden] { display: none !important; }
+  html body #mf-tools > .mxf > .mxf-btn { min-height: 44px; padding: 0 12px; border: 1px solid #e4dccf; border-radius: 10px; background: #fff; color: #2a1a2c;
+    font: 500 15px/1.2 Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+  html body #mf-tools > .mxf > .mxf-btn[aria-expanded="true"] { background: #351f38; color: #fff; border-color: #351f38; }
+  html body #mf-tools > .mxf > .mxf-btn:focus-visible { outline: 3px solid #b79fba; outline-offset: 2px; }
+  html body #mf-tools > .mxf > .mxf-pop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 1200; width: min(440px, calc(100vw - 24px));
+    max-height: min(60vh, 520px); overflow: auto; background: #fffdf8; border: 1px solid #e4dccf; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.18); padding: 6px 4px; }
+  html body #mf-tools > .mxf > .mxf-pop[hidden] { display: none !important; }
+  html body #mf-tools > .mxf #gh-story-context, html body #mf-tools > .mxf #map-context { display: block; padding: 4px 10px 8px !important; background: transparent !important; }
+  html body #mf-tools > .mxf #gh-story-context[hidden], html body #mf-tools > .mxf #map-context[hidden] { display: block !important; }
+  html body #mf-tools > .mxf #gh-story-context summary { min-height: 44px !important; display: flex; align-items: center; cursor: pointer; font: 500 15px/1.3 Inter, system-ui, sans-serif; }
+  html body #mf-tools > .mxf #gh-story-context details > div p, html body #mf-tools > .mxf #map-context p { font: 400 14px/1.45 Inter, system-ui, sans-serif; margin: 4px 0 8px; white-space: normal; }
+  html body #mf-tools > .mxf #map-context-panel { position: static !important; }
+  html body #mf-tools > .mxf #gh-story-context a { text-decoration: underline; color: #5a3d6b; font-weight: 600; }
+  html body #mf-tools > .mxf #gh-story-context p > button { display: block; min-height: 44px; padding: 0; border: 0; background: none; color: #351f38; font: 600 15px/1.3 Inter, system-ui, sans-serif; text-decoration: underline; text-align: left; cursor: pointer; }
+  @media (max-width: 600px) { html body #mf-tools > .mxf > .mxf-pop { position: fixed; left: 12px; right: 12px; width: auto; top: auto; bottom: 12px; max-height: 70vh; } }
 </style>
-<script id="fqc037-context-js">
-/* FQC-004/037: one row for both, made before they arrive */
+<script id="map-extras-fold-19dec-js">
+/* Map extras fold (tools/map_extras_fold_19dec.js): move #gh-story-context and #map-context into the toolbar row as drop-down buttons */
 (function () {
-  function go() {
-    var bar = document.getElementById('mf-bar'); if (!bar) return setTimeout(go, 100);
-    var row = document.getElementById('gh-map-extras');
-    if (!row) { row = document.createElement('div'); row.id = 'gh-map-extras'; bar.after(row); }
-    ['map-context', 'gh-story-context'].forEach(function (id) { var e = document.getElementById(id); if (e && e.parentElement !== row) row.appendChild(e); });
+  const all = [];
+  function closeAll(except) { all.forEach((o) => { if (o !== except && !o.pop.hidden) { o.pop.hidden = true; o.btn.setAttribute('aria-expanded', 'false'); } }); }
+  // one button for both blocks, so the toolbar keeps to one line where it did before
+  function fold(ids, label) {
+    const tools = document.getElementById('mf-tools'), els = ids.map((id) => document.getElementById(id)).filter(Boolean);
+    if (!tools || !els.length) return false;
+    let o = all[0];
+    if (!o) {
+      const wrap = document.createElement('div'); wrap.className = 'mxf'; wrap.dataset.for = 'family-patterns';
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'mxf-btn'; btn.setAttribute('aria-expanded', 'false'); btn.textContent = label + ' \u25be';
+      const pop = document.createElement('div'); pop.className = 'mxf-pop'; pop.hidden = true; pop.id = 'mxf-family-patterns';
+      btn.setAttribute('aria-controls', pop.id);
+      o = { wrap, btn, pop, els: [] }; all.push(o);
+      const clamp = () => {   // keep the panel on screen (archives zoom the page for Bigger text, so work in its own px)
+        if (pop.hidden || matchMedia('(max-width: 600px)').matches) return;
+        pop.style.left = '0px';
+        const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1, vw = document.documentElement.clientWidth, r = pop.getBoundingClientRect();
+        if (r.right > vw - 8) pop.style.left = Math.round(-(r.right - (vw - 8)) / z) + 'px'; };
+      btn.addEventListener('click', () => { const open = pop.hidden; closeAll(o); pop.hidden = !open; btn.setAttribute('aria-expanded', String(open)); clamp(); });
+      window.addEventListener('resize', clamp);
+      wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pop.hidden) { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); btn.focus(); } });
+      wrap.append(btn, pop);
+      const legend = document.getElementById('legend-toggle-btn');
+      if (legend && legend.parentElement === tools) tools.insertBefore(wrap, legend); else tools.append(wrap);
+      o.sync = () => { const empty = o.els.every((el) => el.hidden || !el.childElementCount); wrap.hidden = empty; if (empty) { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); } };
+    }
+    els.forEach((el) => {
+      if (o.els.indexOf(el) >= 0) return;
+      // each block keeps its own rules for when it has something to show; the button follows them
+      o.els.push(el); o.els.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+      o.els.forEach((x) => o.pop.append(x));
+      new MutationObserver(o.sync).observe(el, { attributes: true, attributeFilter: ['hidden'], childList: true, subtree: true });
+    });
+    o.sync();
+    return els.length === ids.length;
   }
-  go();
-  new MutationObserver(go).observe(document.body, { childList: true, subtree: true });
+  document.addEventListener('click', (e) => { if (!e.target.closest || !e.target.closest('.mxf')) closeAll(null); });
+  let tries = 0;
+  function go() {
+    if (!fold(['gh-story-context', 'map-context'], 'Family patterns') && ++tries < 40) setTimeout(go, 150);
+  }
+  if (document.readyState === 'complete') setTimeout(go, 0); else window.addEventListener('load', () => setTimeout(go, 0));
+  // Map style menu (Halley 19 Dec: "you can't see satellite"): on a short map the menu ran past the map's bottom edge and
+  // its last choice was cut off. It now always fits inside the map; when there is not room for every choice it scrolls.
+  function fitStyleMenu() {
+    const menu = document.getElementById('ffs-menu'), mapEl = document.getElementById('map');
+    if (!menu || !mapEl) return setTimeout(fitStyleMenu, 200);
+    if (menu.dataset.mxfFit) return; menu.dataset.mxfFit = '1';
+    const fit = () => {
+      if (menu.hidden) { menu.style.removeProperty('max-height'); return; }
+      menu.style.removeProperty('max-height');
+      const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1, m = mapEl.getBoundingClientRect(), r = menu.getBoundingClientRect();
+      let edge = Math.min(m.bottom, window.innerHeight);
+      // a bar fixed to the bottom of the window (the phone tab bar, the site info bar) covers the map too (06 F-mf-a)
+      [].forEach.call(document.querySelectorAll('nav, footer, [class*="bar"], [id*="bar"], [class*="tab"], [id*="tab"]'), (e) => {
+        if (e.contains(menu)) return; const st = getComputedStyle(e); if (st.position !== 'fixed' && st.position !== 'sticky') return;
+        const q = e.getBoundingClientRect(); if (q.height && q.bottom >= window.innerHeight - 2 && q.top > r.top && q.top < edge) edge = q.top; });
+      const bottom = edge - 8;
+      if (r.bottom > bottom) { menu.style.setProperty('max-height', Math.max(96, Math.floor((bottom - r.top) / z)) + 'px', 'important'); menu.style.setProperty('overflow-y', 'auto', 'important'); }
+      const on = menu.querySelector('.ffs-on'); if (on && on.scrollIntoView) try { on.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+    };
+    new MutationObserver(() => setTimeout(fit, 0)).observe(menu, { attributes: true, attributeFilter: ['hidden'] });
+    window.addEventListener('resize', () => setTimeout(fit, 0));
+  }
+  fitStyleMenu();
+  // Fit and Map style back in the toolbar row (Halley 19 Dec: "this is where terrain and fit were before and i like it").
+  // The Explore patterns button (#map-pick) also carries the class .ffs-ctl, so the controls-row script moved it instead of
+  // the real Fit / Map style control, which stayed on the map. Put each where it belongs: the picker beside Places, the
+  // Fit / Map style control in the controls row after zoom.
+  let ctlTries = 0;
+  function ctlRow() {
+    const sb = document.getElementById('ffs-style'), tools = document.getElementById('mf-tools'), row = tools && tools.querySelector(':scope > .mc-row');
+    if (!sb || !row) { if (++ctlTries < 60) setTimeout(ctlRow, 150); return; }
+    const ctl = sb.closest('.ffs-ctl'), pick = document.getElementById('map-pick');
+    if (pick && pick.parentElement === row) { const places = document.getElementById('mf-places'); if (places && places.parentElement === tools) places.after(pick); else tools.insertBefore(pick, row); }
+    if (ctl && ctl.parentElement !== row) { ctl.classList.remove('ffs-tight'); row.appendChild(ctl); try { map.invalidateSize(); } catch (e) {} }
+    if (++ctlTries < 60) setTimeout(ctlRow, 250);   // the controls-row script may move things again while the page settles
+  }
+  if (document.readyState === 'complete') setTimeout(ctlRow, 0); else window.addEventListener('load', () => setTimeout(ctlRow, 0));
 })();
 </script>
 </body>
