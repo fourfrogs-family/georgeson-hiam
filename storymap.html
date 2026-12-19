@@ -6467,6 +6467,7 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
   html body #mf-tools.mc-one > .mc-row { flex: none; margin-left: 0; flex-wrap: nowrap; order: 20; }
   html body #mf-tools.mc-one > #legend-toggle-btn { order: 30; }
   html body #mf-tools.mc-one > .mk-wrap { order: 31; flex: 1 1 0; min-width: 240px; flex-shrink: 1; }
+  @media (max-height: 500px) { html body #mf-tools.mc-one { flex-wrap: wrap !important; } html body #mf-tools.mc-one > .mk-wrap { flex-basis: 100%; } }   /* FQC-037: landscape phones, one line of buttons; the key strip opens below them */
   @media (max-width: 600px) { html body #mf-tools > .mc-row .ffs-ctl { flex-wrap: wrap !important; row-gap: 8px !important; } html body #mf-tools > .mc-row #ffs-fit span, html body #mf-tools > .mc-row #ffs-style .ffs-name { display: none; } html body #mf-tools > .mc-row, html body #mf-tools > .mc-row .ffs-ctl { column-gap: 4px !important; } html body #mf-tools > .mc-row { flex-wrap: nowrap !important; align-items: flex-start; } html body #mf-tools > .mc-row .ffs-ctl { flex: 1 1 0 !important; min-width: 0 !important; } html body #mf-tools > .mc-row #ffs-style { min-width: 44px; padding-left: 0; padding-right: 0; justify-content: center; } }
 </style>
 <script id="map-controls-row-14dec-js">
@@ -6528,7 +6529,8 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
         if (el.id === 'ff-lines') w = Math.min(w, 220);   // the line chips scroll sideways, so they can give up room
         need += w; n++;
       });
-      need += n * gap + 240;
+      const short = window.innerHeight <= 500;   // FQC-037 (19 Dec): a landscape phone keeps the map in view, so the Map key strip opens on its own line there
+      need += n * gap + (short ? 0 : 240);
       const one = window.innerWidth > 600 && need <= W;
       if (one !== last) { last = one; tools.classList.toggle('mc-one', one); try { map.invalidateSize(); } catch (e) {} }
       domOrder(tools, row, one);
@@ -6540,7 +6542,9 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
     if (window.ResizeObserver) { const ro = new ResizeObserver(soon); ro.observe(tools); [].forEach.call(tools.children, (c) => ro.observe(c)); [].forEach.call(row.children, (c) => ro.observe(c)); }
     new MutationObserver(soon).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });   // Bigger text
   }
-  if (document.readyState === 'complete') setTimeout(place, 1500); else window.addEventListener('load', () => setTimeout(place, 1500));
+  // FQC-004 (19 Dec): start as soon as the page is read; place() waits for the map's own controls. Waiting for load + 1.5 s
+  // moved the controls into the bar after the map was showing, and the map jumped down.
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', place); else place();
 })();
 </script>
 <script id="map-key-colours-16dec-js">
@@ -6826,6 +6830,35 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
   document.addEventListener('ff-map-scope-change',render);
   window.addEventListener('pageshow',render);
   render();
+})();
+</script>
+<style id="fqc037-context">
+/* FQC-004/037 (19 Dec): the map stories and the branch story button share one line above the map, so the map stays in
+   view (a landscape phone showed no map at all). An opened story shows its places in a panel over the top of the map,
+   so opening one moves nothing. */
+#gh-map-extras{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 16px 6px;flex:none;position:relative;z-index:600;background:#fffdf8;border-bottom:1px solid #e4dccf}
+#gh-map-extras:not(:has(> :not([hidden]))){display:none}
+#gh-map-extras > #gh-story-context:not([hidden]){display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:0!important;flex:none}
+#gh-map-extras > #map-context{padding:0;flex:none;background:none;order:-1}
+#gh-map-extras > #map-context > button{min-height:36px;margin:0;border-radius:999px;white-space:nowrap}
+#gh-story-context details{flex:none}
+#gh-story-context summary{display:inline-flex;align-items:center;min-height:36px!important;padding:0 12px;border:1px solid #e4dccf;border-radius:999px;background:#fff;font:500 14px Inter,sans-serif;cursor:pointer;white-space:nowrap;list-style:none}
+#gh-story-context summary::-webkit-details-marker{display:none}
+#gh-story-context details[open] summary{background:#2a1a2c;color:#fff;border-color:#2a1a2c}
+#gh-story-context details > div,#gh-map-extras #map-context-panel{position:fixed;left:16px;right:16px;max-width:760px;max-height:30vh;overflow:auto;margin-top:6px;padding:8px 12px;background:#fffdf8;border:1px solid #e4dccf;border-radius:10px;box-shadow:0 8px 20px rgba(0,0,0,.18);font:400 14px/1.45 Inter,sans-serif;white-space:normal}
+#gh-map-extras #map-context-panel[hidden]{display:none}
+</style>
+<script id="fqc037-context-js">
+/* FQC-004/037: one row for both, made before they arrive */
+(function () {
+  function go() {
+    var bar = document.getElementById('mf-bar'); if (!bar) return setTimeout(go, 100);
+    var row = document.getElementById('gh-map-extras');
+    if (!row) { row = document.createElement('div'); row.id = 'gh-map-extras'; bar.after(row); }
+    ['map-context', 'gh-story-context'].forEach(function (id) { var e = document.getElementById(id); if (e && e.parentElement !== row) row.appendChild(e); });
+  }
+  go();
+  new MutationObserver(go).observe(document.body, { childList: true, subtree: true });
 })();
 </script>
 </body>

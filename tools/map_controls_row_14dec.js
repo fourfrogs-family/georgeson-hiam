@@ -45,6 +45,7 @@ const STYLE = `<style id="${TAG}">
   html body #mf-tools.mc-one > .mc-row { flex: none; margin-left: 0; flex-wrap: nowrap; order: 20; }
   html body #mf-tools.mc-one > #legend-toggle-btn { order: 30; }
   html body #mf-tools.mc-one > .mk-wrap { order: 31; flex: 1 1 0; min-width: 240px; flex-shrink: 1; }
+  @media (max-height: 500px) { html body #mf-tools.mc-one { flex-wrap: wrap !important; } html body #mf-tools.mc-one > .mk-wrap { flex-basis: 100%; } }   /* FQC-037: landscape phones, one line of buttons; the key strip opens below them */
   @media (max-width: 600px) { html body #mf-tools > .mc-row .ffs-ctl { flex-wrap: wrap !important; row-gap: 8px !important; } html body #mf-tools > .mc-row #ffs-fit span, html body #mf-tools > .mc-row #ffs-style .ffs-name { display: none; } html body #mf-tools > .mc-row, html body #mf-tools > .mc-row .ffs-ctl { column-gap: 4px !important; } html body #mf-tools > .mc-row { flex-wrap: nowrap !important; align-items: flex-start; } html body #mf-tools > .mc-row .ffs-ctl { flex: 1 1 0 !important; min-width: 0 !important; } html body #mf-tools > .mc-row #ffs-style { min-width: 44px; padding-left: 0; padding-right: 0; justify-content: center; } }
 </style>
 `;
@@ -107,7 +108,8 @@ const SCRIPT = `<script id="${TAG}-js">
         if (el.id === 'ff-lines') w = Math.min(w, 220);   // the line chips scroll sideways, so they can give up room
         need += w; n++;
       });
-      need += n * gap + 240;
+      const short = window.innerHeight <= 500;   // FQC-037 (19 Dec): a landscape phone keeps the map in view, so the Map key strip opens on its own line there
+      need += n * gap + (short ? 0 : 240);
       const one = window.innerWidth > 600 && need <= W;
       if (one !== last) { last = one; tools.classList.toggle('mc-one', one); try { map.invalidateSize(); } catch (e) {} }
       domOrder(tools, row, one);
@@ -119,7 +121,9 @@ const SCRIPT = `<script id="${TAG}-js">
     if (window.ResizeObserver) { const ro = new ResizeObserver(soon); ro.observe(tools); [].forEach.call(tools.children, (c) => ro.observe(c)); [].forEach.call(row.children, (c) => ro.observe(c)); }
     new MutationObserver(soon).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });   // Bigger text
   }
-  if (document.readyState === 'complete') setTimeout(place, 1500); else window.addEventListener('load', () => setTimeout(place, 1500));
+  // FQC-004 (19 Dec): start as soon as the page is read; place() waits for the map's own controls. Waiting for load + 1.5 s
+  // moved the controls into the bar after the map was showing, and the map jumped down.
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', place); else place();
 })();
 </script>
 `;
