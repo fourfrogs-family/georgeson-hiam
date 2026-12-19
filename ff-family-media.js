@@ -97,7 +97,12 @@
 
   // thumbs/frames/web copies are stored as "thumbs--img-….jpg"; fall back to the full file.
   function get(hit) {
-    if (OPEN[hit.name.slice(4, 14)] && M.links) return openLink(hit.name);
+    if (OPEN[hit.name.slice(4, 14)] && M.links) {
+      // thumbs/web/frames copy when the store has one (frames are their own crops), else the full file
+      if (!hit.kind) return openLink(hit.name);
+      var both = [openLink(hit.kind + '--' + hit.name), openLink(hit.name)];
+      return both[0].then(function (u) { return u || both[1]; });
+    }
     var key = (hit.kind ? hit.kind + '--' : '') + hit.name;
     if (cache[key]) return cache[key];
     cache[key] = getAuth().then(function (F) {
