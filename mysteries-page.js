@@ -246,11 +246,12 @@
   vEl.id = 'viewer'; vEl.hidden = true; vEl.setAttribute('role', 'dialog'); vEl.setAttribute('aria-modal', 'true'); vEl.setAttribute('aria-labelledby', 'v-title');
   vEl.innerHTML = '<div class="vbox"><div class="vtop"><div class="vhead"><div id="v-meta"></div><h3 id="v-title"></h3></div><span id="v-count"></span>' +
     '<button type="button" id="v-close" aria-label="Close"><span class="x" aria-hidden="true">&times;</span><span class="bk"><span aria-hidden="true">&larr;</span>&nbsp;Back</span></button></div>' +
-    '<div class="zoom-box"><img id="v-img" alt=""><button type="button" class="varrow" id="v-prev" aria-label="Previous picture">&lsaquo;</button><button type="button" class="varrow" id="v-next" aria-label="Next picture">&rsaquo;</button></div>' +
+    '<div class="zoom-box"><img id="v-img" alt=""><div id="v-marks" class="v-marks" hidden aria-hidden="true"></div><button type="button" class="varrow" id="v-prev" aria-label="Previous picture">&lsaquo;</button><button type="button" class="varrow" id="v-next" aria-label="Next picture">&rsaquo;</button></div>' +
     '<div class="vbar"><p id="v-caption"></p>' +
     '<button type="button" class="zoom-btn" id="v-src-btn" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.5"/></svg><span> Source</span></button>' +
     '<button type="button" class="zoom-btn" id="v-ppl-btn" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-7 8-7s8 2.600 8 7"/></svg><span> People</span></button>' +
     '<button type="button" class="zoom-btn" id="v-wrong-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2.500 4L17 12H5"/></svg><span> Something wrong here?</span></button>' +
+    '<button type="button" class="zoom-btn" id="v-hl-btn" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h7M14.500 4.500l5 5L10 19H5v-5z"/></svg><span> Highlight names</span></button>' +
     '<button type="button" class="zoom-btn" id="v-zoom-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.300-4.300M11 8v6M8 11h6"/></svg><span> Zoom in</span></button></div>' +
     '<div id="v-tx" class="tx-panel" hidden></div></div>';
   document.body.appendChild(vEl);
@@ -261,6 +262,17 @@
     box.style.alignItems = on ? 'flex-start' : ''; box.style.justifyContent = on ? 'flex-start' : '';
     if (!on) { box.scrollTop = 0; box.scrollLeft = 0; }
     $('#v-zoom-btn').lastChild.textContent = on ? ' Fit to window' : ' Zoom in';
+    requestAnimationFrame(placeMarks);
+  }
+  /* 19 Dec (Halley: "i want to be able to see the newspaper image"): a clipping with name boxes from the Newspapers
+     transcripts (papers-text.js) gets the same Highlight names button as the Newspapers viewer. */
+  var HL = false;
+  function boxesFor(d) { var T = window.FF_PAPER_TEXT || {}, f = String(d && d.f || ''); f = f.slice(f.lastIndexOf('/') + 1).split('?')[0]; return (T.boxes || {})[f] || []; }
+  function placeMarks() {
+    var d = V.list[V.pos], mk = $('#v-marks'), img = $('#v-img'), bx = boxesFor(d), on = HL && bx.length && !vEl.hidden;
+    mk.hidden = !on; if (!on) return;
+    mk.style.left = img.offsetLeft + 'px'; mk.style.top = img.offsetTop + 'px'; mk.style.width = img.offsetWidth + 'px'; mk.style.height = img.offsetHeight + 'px';
+    if (mk.getAttribute('data-for') !== d.f) { mk.setAttribute('data-for', d.f); mk.innerHTML = bx.map(function (b) { return '<i style="left:' + (b[0] * 100) + '%;top:' + (b[1] * 100) + '%;width:' + (b[2] * 100) + '%;height:' + (b[3] * 100) + '%"></i>'; }).join(''); }
   }
   function toggleZoom(ev) {
     var img = $('#v-img'), on = !img.classList.contains('is-zoomed'), fx = .5, fy = .5;
@@ -288,6 +300,8 @@
     $('#v-src-btn').hidden = !d.sx;
     $('#v-ppl-btn').hidden = !(d.pp && d.pp.length);
     $('#v-ppl-btn').lastChild.textContent = ' People ' + ((d.pp && d.pp.length) || '');
+    $('#v-hl-btn').hidden = !boxesFor(d).length; $('#v-hl-btn').setAttribute('aria-pressed', String(HL && !$('#v-hl-btn').hidden));
+    $('#v-marks').removeAttribute('data-for'); placeMarks(); if (!$('#v-img').complete) $('#v-img').addEventListener('load', placeMarks, { once: true });
     V.open = null; $('#v-tx').hidden = true;
     ['src', 'ppl'].forEach(function (j) { $('#v-' + j + '-btn').setAttribute('aria-expanded', 'false'); });
   }
@@ -303,6 +317,8 @@
   $('#v-next').addEventListener('click', function () { stepViewer(1); });
   $('#v-img').addEventListener('click', toggleZoom);
   $('#v-zoom-btn').addEventListener('click', function () { toggleZoom(); });
+  $('#v-hl-btn').addEventListener('click', function () { HL = !HL; this.setAttribute('aria-pressed', String(HL)); placeMarks(); });
+  window.addEventListener('resize', function () { if (!vEl.hidden) placeMarks(); });
   $('#v-src-btn').addEventListener('click', function () { showPanel('src'); });
   $('#v-ppl-btn').addEventListener('click', function () { showPanel('ppl'); });
   vEl.addEventListener('click', function (e) { if (e.target === vEl) closeViewer(); });

@@ -83,7 +83,23 @@
    "records": [
     {
      "b": "Fargo Forum, 19 March 1907",
-     "t": "The Fairview news says: \"George Hiam has bought a team of mules.\""
+     "t": "The Fairview news says: \"George Hiam has bought a team of mules.\"",
+     "img": [
+      {
+       "f": "img-snzgb7883v.jpg",
+       "t": "Newspaper item: \"George Hiam has bought a team of mules\"",
+       "k": "Obituary",
+       "kd": "19 March 1907",
+       "c": "The Fairview column of 15 March noted that George Hiam had bought a team of mules, a glimpse of homestead farming in Ransom County.",
+       "sx": "Source: The Fargo Forum and Daily Republican, 19 March 1907, page 11",
+       "pp": [
+        [
+         "George C. Hiam",
+         "P021"
+        ]
+       ]
+      }
+     ]
     }
    ],
    "suggests": "He was farming near Fairview in 1907 and bought a mule team that March.",
@@ -119,7 +135,23 @@
    "records": [
     {
      "b": "The Bremerton Sun, 26 August 1965",
-     "t": "Lists Peggy Hiam among the blue-ribbon winners in handicrafts at the Kitsap County Fair. It doesn't say what she made."
+     "t": "Lists Peggy Hiam among the blue-ribbon winners in handicrafts at the Kitsap County Fair. It doesn't say what she made.",
+     "img": [
+      {
+       "f": "img-a39shphgkm.jpg",
+       "t": "A blue ribbon at the Kitsap County Fair, 1965",
+       "k": "Newspaper",
+       "kd": "26 August 1965",
+       "c": "A Kitsap County Fair list names Peggy Hiam among the handicraft winners. The name fits Margaret Berg Hiam, but the list leaves out what she made.",
+       "sx": "Source: The Bremerton Sun, 26 August 1965, p. 11 (via Newspapers.com)",
+       "pp": [
+        [
+         "Margaret Ann Berg",
+         "P007"
+        ]
+       ]
+      }
+     ]
     }
    ],
    "suggests": "This is probably our Peggy, Margaret Ann Berg Hiam, who went by Peggy.",
@@ -912,15 +944,87 @@
    "records": [
     {
      "b": "1900 census, Bartlett Township, North Dakota",
-     "t": "Says he came in 1893."
+     "t": "Says he came in 1893.",
+     "img": [
+      {
+       "f": "img-6uykf5pw7k.jpg",
+       "t": "1900 census: Fred Aronson and the Berg households",
+       "k": "Census",
+       "kd": "1900",
+       "c": "Justin and Mary Berg were farming in Bartlett Township, Ramsey County, with their first children. Her brother Fred Aronson and Justin's brother John lived on neighbouring farms.",
+       "sx": "Source: 1900 U.S. census, Bartlett Twp., Ramsey Co., North Dakota, ED 121, sheet 12A",
+       "pp": [
+        [
+         "Carl Justin Berg",
+         "P024"
+        ],
+        [
+         "Anna Maria Aronson",
+         "P025"
+        ],
+        [
+         "Erick Alfred Aronson",
+         ""
+        ],
+        [
+         "Johan Jansson (John Berg)",
+         ""
+        ]
+       ]
+      }
+     ]
     },
     {
      "b": "1910 census, Bartlett Township",
-     "t": "Says he came in 1886. On the same page, Anna Maria's line still says 1893."
+     "t": "Says he came in 1886. On the same page, Anna Maria's line still says 1893.",
+     "img": [
+      {
+       "f": "img-6x8dk9tkc9.jpg",
+       "t": "1910 census: Carl Justin and Anna Maria Berg and children, including Elmo",
+       "k": "Census",
+       "kd": "1910",
+       "c": "Carl Justin and Anna Maria Berg's growing family in Bartlett Township, including five-year-old Elmo.",
+       "sx": "Source: 1910 U.S. census, Bartlett Twp., Ramsey Co., North Dakota",
+       "pp": [
+        [
+         "Elmo Melford Berg",
+         "P014"
+        ],
+        [
+         "Carl Justin Berg",
+         "P024"
+        ],
+        [
+         "Anna Maria Aronson",
+         "P025"
+        ]
+       ]
+      }
+     ]
     },
     {
      "b": "1930 census, Bartlett Township",
-     "t": "Says he came in 1893 again."
+     "t": "Says he came in 1893 again.",
+     "img": [
+      {
+       "f": "img-zvde7ciw6j.jpg",
+       "t": "1930 census: Justin and Mary Berg with Stanley, Alice and Elva",
+       "k": "Census",
+       "kd": "1930",
+       "c": "Justin and Mary Berg were still on the Bartlett Township farm with their three youngest children.",
+       "sx": "Source: 1930 U.S. census, Bartlett Twp., Ramsey Co., North Dakota, ED 36-1, sheet 2A",
+       "pp": [
+        [
+         "Carl Justin Berg",
+         "P024"
+        ],
+        [
+         "Anna Maria Aronson",
+         "P025"
+        ]
+       ]
+      }
+     ]
     }
    ],
    "suggests": "We show 1893, because two of the three censuses say so. The 1910 census is the odd one out.",
@@ -978,19 +1082,90 @@
    "records": [
     {
      "b": "1900 census, Town of Waupaca",
-     "t": "Says she was the mother of ten living children. The number born is hard to read: 11 or 12."
+     "t": "Says she was the mother of ten living children. The number born is hard to read: 11 or 12.",
+     "img": [
+      {
+       "f": "img-dqx53xpcnn.jpg",
+       "t": "1900 census: Elmer with his parents Lars and Kate",
+       "k": "Census",
+       "kd": "1900",
+       "c": "Danish-born Lars and Kate (\"Yorkson\") on their Town of Waupaca farm with eight of their children, including 19-year-old Elmer. It is the record that names Elmer as their son.",
+       "sx": "Source: 1900 U.S. census, Waupaca Town, Waupaca Co., Wisconsin, ED 140, sheet 9 (p. 313A), enumerated 16 June",
+       "pp": [
+        [
+         "Lars Hendrik Johansen Georgsen",
+         "P140"
+        ],
+        [
+         "Kirsten \"Kate\" Rasmussen",
+         "P141"
+        ],
+        [
+         "Elmer Henry Georgeson",
+         "P138"
+        ]
+       ]
+      }
+     ]
     },
     {
      "b": "1910 census, Waupaca",
-     "t": "Says 11 children born and 11 living. The numbers are written on Lars's line."
+     "t": "Says 11 children born and 11 living. The numbers are written on Lars's line.",
+     "img": [
+      {
+       "f": "img-gcmvrre9qg.jpg",
+       "t": "1910 census: Lars and Kate Georgeson",
+       "k": "Census",
+       "kd": "1910",
+       "c": "Lars and Kate owned their Town of Waupaca farm outright, and Kate reported 11 children born, all 11 still living.",
+       "sx": "Source: 1910 U.S. census, Waupaca Town, Waupaca Co., Wisconsin, ED 95, sheet 1A, dwelling 9, enumerated 15 April 1910 by Ernest W. Smith.",
+       "pp": [
+        [
+         "Lars Hendrik Johansen Georgsen",
+         "P140"
+        ],
+        [
+         "Kirsten \"Kate\" Rasmussen",
+         "P141"
+        ]
+       ]
+      }
+     ]
     },
     {
      "b": "Her daughter Anna's obituary, 1930",
-     "t": "Pasadena Star-News, 11 September 1930. Names Anna's mother and the same nine brothers and sisters: ten children."
+     "t": "Pasadena Star-News, 11 September 1930. Names Anna's mother and the same nine brothers and sisters: ten children.",
+     "img": [
+      {
+       "f": "gazette-anna-rasmussen-1930.jpg",
+       "t": "Two newspapers report Anna Rasmussen’s death",
+       "k": "Newspaper",
+       "kd": "1930",
+       "c": "A Pasadena notice reported Anna Rasmussen’s death in September 1930. A later Waupaca item reported her death to readers in the Wisconsin community where she had previously lived.",
+       "sx": "Pasadena Star-News, September 11, 1930, p. 2, and The Oshkosh Daily Northwestern, September 23, 1930, p. 9 (Newspapers.com).",
+       "pp": []
+      }
+     ]
     },
     {
      "b": "Her 94th birthday, 1950",
-     "t": "Pasadena Star-News, 17 June 1950, says she and her husband had 10 children."
+     "t": "Pasadena Star-News, 17 June 1950, says she and her husband had 10 children.",
+     "img": [
+      {
+       "f": "img-qlzzrcebry.jpg",
+       "t": "The stories Kirsten planned to tell, 1950",
+       "k": "Newspaper",
+       "kd": "17 June 1950",
+       "c": "For her 94th birthday Kirsten planned to tell the family about Denmark and making butter on the Wisconsin farm. The paper expected 25 guests.",
+       "sx": "Source: Pasadena Star-News, 17 June 1950, p. 2 (via Newspapers.com)",
+       "pp": [
+        [
+         "Kirsten \"Kate\" Rasmussen",
+         "P141"
+        ]
+       ]
+      }
+     ]
     }
    ],
    "suggests": "We count ten who grew up and probably eleven born. The 1900 census already says ten were living, and the same ten are named in 1930, so one child probably died young before 1900. The 1910 figure of eleven living looks like a slip. The 1950 story's ten matches the ten who grew up.",
@@ -1052,15 +1227,79 @@
    "records": [
     {
      "b": "Her father's citizenship papers, 1916",
-     "t": "Give her birth as 4 August 1909 at Quebec, and the family's landing at Quebec as 13 August 1909, on the Lake Michigan."
+     "t": "Give her birth as 4 August 1909 at Quebec, and the family's landing at Quebec as 13 August 1909, on the Lake Michigan.",
+     "img": [
+      {
+       "f": "img-g24qc8wpxg.jpg",
+       "t": "Naturalization papers, Henry Wunder",
+       "k": "Ship/Migration",
+       "kd": "1916",
+       "c": "Issued in 1916 by the Ransom County court in Lisbon, listing his wife Marie and their children. Seven years after landing at Quebec, he became an American citizen.",
+       "sx": "Source: Naturalization records, Ransom Co. District Court, Lisbon, North Dakota",
+       "pp": [
+        [
+         "Henry Wunder",
+         "P023"
+        ],
+        [
+         "Mary (Marie) Elizabeth Schiffner",
+         "P127"
+        ],
+        [
+         "Katherine Wunder",
+         "P013"
+        ]
+       ]
+      }
+     ]
     },
     {
      "b": "1920 census",
-     "t": "Gives her birthplace as Canada."
+     "t": "Gives her birthplace as Canada.",
+     "img": [
+      {
+       "f": "img-mk4cb889j8.jpg",
+       "t": "1920 census, Island Park Township",
+       "k": "Census",
+       "kd": "1920",
+       "c": "The Wunders farming in Island Park Township near Lisbon. The census gives Henry's birthplace as Saratov province, and Marie's and her parents' as Samara province, across the Volga.",
+       "sx": "Source: 1920 U.S. census, Ransom Co., North Dakota, ED 119, sheet 8B",
+       "pp": [
+        [
+         "Henry Wunder",
+         "P023"
+        ],
+        [
+         "Mary (Marie) Elizabeth Schiffner",
+         "P127"
+        ],
+        [
+         "Katherine Wunder",
+         "P013"
+        ]
+       ]
+      }
+     ]
     },
     {
      "b": "Her marriage record, 1962",
-     "t": "Gives her birth as 4 August 1909 in Quebec, Canada."
+     "t": "Gives her birth as 4 August 1909 in Quebec, Canada.",
+     "img": [
+      {
+       "f": "img-t3eefqkra9.jpg",
+       "t": "Marriage return, Katherine Hiam and Frank R. Ladwig",
+       "k": "Vital/Church Record",
+       "kd": "1 March 1962",
+       "c": "Katherine Hiam married Frank R. Ladwig at Centralia, Washington, after moving west to the Puget Sound area.",
+       "sx": "Source: Washington Marriage Records, Lewis Co., license 25276",
+       "pp": [
+        [
+         "Katherine Wunder",
+         "P013"
+        ]
+       ]
+      }
+     ]
     }
    ],
    "suggests": "She was probably born during the crossing, nine days before the ship reached Quebec, and Quebec was written down as her birthplace because that was where the family landed.",
@@ -1121,7 +1360,27 @@
    "records": [
     {
      "b": "1930 census",
-     "t": "Gives the year he came to the United States as 1923."
+     "t": "Gives the year he came to the United States as 1923.",
+     "img": [
+      {
+       "f": "img-hnr93tyig6.jpg",
+       "t": "1930 U.S. census, Walter and Johanna Rosenow, 3110 Sunnyside Avenue",
+       "k": "Census",
+       "kd": "1930",
+       "c": "Two years after their wedding, Walter and Johanna Rosenow were living at 3110 Sunnyside Avenue on Chicago's North Side; Walter was a machinist. Both had come from Berlin, and they probably met through the city's German-speaking community.",
+       "sx": "Source: 1930 U.S. census, Chicago, Cook Co., Ill., ward 40, ED 16-1429, sheet 22A, lines 32–33",
+       "pp": [
+        [
+         "Walter Reinhold Rosenow",
+         "P010"
+        ],
+        [
+         "Johanna \"Jenny\" Margarete Raymann",
+         "P011"
+        ]
+       ]
+      }
+     ]
     },
     {
      "b": "Family story",
@@ -1191,7 +1450,27 @@
    "records": [
     {
      "b": "1930 census",
-     "t": "Gives the year she came as 1925."
+     "t": "Gives the year she came as 1925.",
+     "img": [
+      {
+       "f": "img-hnr93tyig6.jpg",
+       "t": "1930 U.S. census, Walter and Johanna Rosenow, 3110 Sunnyside Avenue",
+       "k": "Census",
+       "kd": "1930",
+       "c": "Two years after their wedding, Walter and Johanna Rosenow were living at 3110 Sunnyside Avenue on Chicago's North Side; Walter was a machinist. Both had come from Berlin, and they probably met through the city's German-speaking community.",
+       "sx": "Source: 1930 U.S. census, Chicago, Cook Co., Ill., ward 40, ED 16-1429, sheet 22A, lines 32–33",
+       "pp": [
+        [
+         "Walter Reinhold Rosenow",
+         "P010"
+        ],
+        [
+         "Johanna \"Jenny\" Margarete Raymann",
+         "P011"
+        ]
+       ]
+      }
+     ]
     },
     {
      "b": "Her obituary, 1997",
@@ -1339,7 +1618,23 @@
     },
     {
      "b": "A Waupaca newspaper, 1902",
-     "t": "The anniversary story gives the wedding as 5 May 1842, and says the party was held \"last Monday, May 5\"."
+     "t": "The anniversary story gives the wedding as 5 May 1842, and says the party was held \"last Monday, May 5\".",
+     "img": [
+      {
+       "f": "img-8ytk5dzv2v.jpg",
+       "t": "Sixtieth anniversary of John F. and Gertrude Yorkson, May 1902",
+       "k": "Newspaper",
+       "kd": "1902",
+       "c": "In May 1902 Waupaca celebrated John and Gertrude Yorkson's 60th wedding anniversary at the Danes Home Hall, where the 88-year-old groom surprised everyone by dancing the first waltz. All ten of their living children are named.",
+       "sx": "Source: Two Waupaca/Milwaukee newspaper clippings, May 1902 (\"Sixtieth Anniversary\" and \"Diamond Jubilee of Waupaca Couple\"), received 1979 from Lenord Yorkson, Waupaca (Ancestry member upload by li7068). Further reports: The Oshkosh Daily Northwestern, May 7, 1902, p. 4, and Milwaukee Daily News, May 7, 1902, p. 5.",
+       "pp": [
+        [
+         "Lars Hendrik Johansen Georgsen",
+         "P140"
+        ]
+       ]
+      }
+     ]
     },
     {
      "b": "Milwaukee Sentinel, 6 May 1902",
@@ -1347,7 +1642,27 @@
     },
     {
      "b": "Oshkosh paper, 7 May 1902",
-     "t": "Says the diamond wedding was celebrated on Tuesday, which was 6 May 1902."
+     "t": "Says the diamond wedding was celebrated on Tuesday, which was 6 May 1902.",
+     "img": [
+      {
+       "f": "img-ad1ruu61fq.jpg",
+       "t": "Sixty years together, 1902",
+       "k": "Newspaper",
+       "kd": "7 May 1902",
+       "c": "One Waupaca report puts the Yorksons' celebration on Tuesday. Another account places it on Monday. Neither changes the church record by itself.",
+       "sx": "Source: The Oshkosh Daily Northwestern, 7 May 1902, p. 4 (via Newspapers.com)",
+       "pp": [
+        [
+         "Johan Frederik Georgsen",
+         "P142"
+        ],
+        [
+         "Gjertrud Hansdatter",
+         "P143"
+        ]
+       ]
+      }
+     ]
     }
    ],
    "suggests": "We show 6 May 1842, from the church book. The 1902 papers also disagree about the party: one says Monday 5 May, two say 6 May. The party was probably on 6 May, the anniversary itself.",
@@ -1412,7 +1727,23 @@
     },
     {
      "b": "Her obituary, 1914",
-     "t": "Says 23 January 1824."
+     "t": "Says 23 January 1824.",
+     "img": [
+      {
+       "f": "img-qjhj8hkx2n.jpg",
+       "t": "Obituary of Antonia Zbytovsky, 'An Early Settler Dies'",
+       "k": "Obituary",
+       "kd": "1914",
+       "c": "Antonia Zbytovsky's 1914 obituary recalls her 1851 marriage, the family's 1875 voyage, and the five children who came with her.",
+       "sx": "Source: Carver Co. newspaper clipping, June 1914 (image posted by picklethingsdaycare)",
+       "pp": [
+        [
+         "Antonia Doležalová",
+         "P126"
+        ]
+       ]
+      }
+     ]
     }
    ],
    "suggests": "We show 22 January, from her baptism record.",
@@ -1473,7 +1804,23 @@
    "records": [
     {
      "b": "Grand Forks Herald, 5 September 1952",
-     "t": "An Associated Press story about cosmic-ray balloons sent up that summer. Only three of the last eleven had come back. One, sent up on 21 August, was returned by Clifford Hiam of Lisbon. Finders were promised $10 for instruments sent back unharmed."
+     "t": "An Associated Press story about cosmic-ray balloons sent up that summer. Only three of the last eleven had come back. One, sent up on 21 August, was returned by Clifford Hiam of Lisbon. Finders were promised $10 for instruments sent back unharmed.",
+     "img": [
+      {
+       "f": "img-cxh5hsr2pp.jpg",
+       "t": "The balloon that came back, 1952",
+       "k": "Newspaper",
+       "kd": "5 September 1952",
+       "c": "A cosmic-ray research team got back three of its last eleven flights. Clifford Hiam of Lisbon found one launched August 21. The $10 offer depended on returning the instruments intact.",
+       "sx": "Source: Grand Forks Herald, 5 September 1952, p. 3 (AP, via Newspapers.com)",
+       "pp": [
+        [
+         "Clifford Leonard Hiam",
+         "P012"
+        ]
+       ]
+      }
+     ]
     },
     {
      "b": "Morning Pioneer (Mandan), 4 September 1952",
