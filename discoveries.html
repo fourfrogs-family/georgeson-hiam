@@ -1116,7 +1116,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   /* Controls that fill a clipped frame: the ring sits just inside the edge. */
   html body :is(#zoom-in, #zoom-out, .leaflet-container, .leaflet-control-zoom a, .leaflet-control-attribution a):focus-visible { outline-offset: -4px !important; }
 </style>
-<script src="family-lines-data.js?v=1f3013b6"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=f3b39dc9"></script><script src="/assets/engine/explore/v1.1.11/explore.js"></script><script src="/assets/engine/explore/v1.1.11/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC -->
+<script src="family-lines-data.js?v=fd586989"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=f3b39dc9"></script><script src="/assets/engine/explore/v1.1.11/explore.js"></script><script src="/assets/engine/explore/v1.1.11/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC -->
 <style id="fl-host-css">#fl-host{display:flex;padding:8px 16px;border-bottom:1px solid var(--hair,#e4dccf)}#fl-host>#ff-lines{flex:1 1 0;min-width:0}</style>
 <style id="numbers-fix-13dec">
 /* 06 Numbers QA, 13 Dec 2026: same in all three archives */
@@ -1398,6 +1398,12 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
 @media (min-width: 1000px) { #viewer.np .vbox:has(> #v-tx[hidden]) #v-caption { grid-row: 2 / 4; max-height: none; } }
 /* /PAPERS-DAILY-15DEC */
 </style>
+<style id="viewer-fix-19dec-css">/* VIEWER-FIX-19DEC (Halley 19 Dec): the scan keeps its own room; the caption below never covers it */
+#viewer:not(.np) .viewer-frame .zoom-box { height:auto; }
+@media (min-width:641px) { #viewer:not(.np) .viewer-frame { max-height:calc(92vh - 300px); min-height:200px; } }
+#v-caption .pc-who.vf-flash { background:rgba(250,214,46,.28); border-radius:4px; transition:background .8s; }
+#v-caption mark { background:#fbe36a; color:inherit; padding:0 .08em; border-radius:2px; }
+</style>
 </head>
 <body>
 <!-- The same header as every other page: branch pills, the five-tab section switch, Home at the top left.
@@ -1482,6 +1488,34 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
 #fr-sur #ff-unit{min-height:1.3em;font:700 15px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#ffda8a;text-align:center;display:block;margin-top:6px}
 #fr-sur .ff-evidence{display:block;margin-top:8px}
 #fr-sur #ff-answer details{margin-top:8px}
+</style>
+<style id="disc-blocks-19dec">/* DISC-BLOCKS-19DEC: tools/discoveries_blocks_19dec.py. The frame copies #fr-sur so all blocks match. */
+#view-cards[data-part="disc"] .fr-myst,#view-cards[data-part="disc"] .fr-play{display:none!important}
+#view-cards[data-part="coll"] .dz{display:none!important}
+.dz{display:grid;gap:18px;margin:0 0 18px}
+.dz-card{position:relative;overflow:hidden;border-radius:20px;background:radial-gradient(ellipse at 20% -40%,#613950,transparent 68%),#2e1b32;color:#fffbef;padding:clamp(15px,2.3vw,30px);box-shadow:0 4px 9px #39243c19}
+.dz-card:after{content:"";position:absolute;inset:7px;border:1px solid #ffda8a45;border-radius:14px;pointer-events:none}
+.dz-card *{box-sizing:border-box}.dz-card h2,.dz-card p{margin:0}.dz-card[hidden]{display:none}
+.dz-head{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px}
+.dz-card h2{flex:1 0 auto;max-width:100%;display:flex;align-items:center;gap:9px;color:#ffda8a;font:700 14px/1.5 system-ui;letter-spacing:.13em;text-transform:uppercase}
+.dz-card h2 svg{width:41px;height:38px;flex:none}.dz-card h2:after{content:"";height:1px;flex:1;background:#ffda8a42;margin-left:9px}
+.dz-nav{display:flex;align-items:center;gap:6px;margin-left:auto;font:500 15px system-ui;font-variant-numeric:tabular-nums}
+.dz-nav button{padding:0;width:44px;min-height:44px;background:transparent;color:inherit;font-size:25px;border:0;cursor:pointer}
+.dz-nav button:disabled{opacity:.38;cursor:default}
+.dz-row{display:grid;grid-template-columns:34% minmax(0,1fr);gap:clamp(20px,2.6vw,34px);align-items:center;margin:10px 0 4px}
+.dz-board{position:relative;display:flex;align-items:center;justify-content:center;gap:14px;width:100%;aspect-ratio:5.07;min-height:88px;background:#171419;color:#ffda8a;box-shadow:0 0 0 2px #694831,0 4px 0 #91653d,0 9px 17px #16091680;border:5px solid #f2d095;border-radius:9px;overflow:hidden;padding:6px 12px}
+.dz-board svg{height:78%;width:auto;max-width:40%;flex:none}
+.dz-board b{font:700 clamp(15px,1.5vw,19px)/1.2 Georgia,serif;color:#fffdf4;text-align:left}
+.dz-copy{display:grid;align-content:start;justify-items:start;gap:8px;min-width:0}
+.dz-copy .q{font:normal clamp(19px,1.65vw,25px)/1.24 Georgia,serif;overflow-wrap:anywhere}
+.dz-copy .need{font:15px/1.4 system-ui;color:#eadcf0}
+.dz-copy .need b{color:#ffda8a;font-weight:650;margin-right:6px}
+.dz-acts{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;margin-top:4px}
+.dz-go{display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;color:#2d1a2a!important;background:#f4cb69;border:1px solid #efb742;border-radius:9px;text-decoration:none!important;font:700 16px/1.3 system-ui}
+.dz-go:hover{background:#ffda8a}
+.dz-more{color:#ffe0a4!important;font:650 15px system-ui;text-decoration:underline;text-underline-offset:4px}
+.dz-card :focus-visible{outline:3px solid #ffda8a;outline-offset:3px}
+@media(max-width:680px){.dz-row{display:flex;flex-direction:column;gap:14px;align-items:stretch}.dz-board{max-width:360px;align-self:center}.dz-card h2{font-size:12px;letter-spacing:.07em}.dz-nav{margin:auto}.dz-card h2 svg{width:35px}.dz-go{width:100%;justify-content:center}}
 </style>
 <style id="disc-split-19dec">/* DISC-SPLIT-19DEC: tools/disc_split_19dec.py. Discoveries and Collection share this file */
 #view-cards[data-part="disc"] .fr-top,#view-cards[data-part="disc"] .fr-col{display:none!important}
@@ -1744,6 +1778,64 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     <li><a href="discoveries.html?view=subway" data-view="subway"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 12h14l6 8h12M4 28h14l6-8" fill="none" stroke="#2E5E4E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="20" r="3.5" fill="#fff" stroke="#2a1a2c" stroke-width="2"/></svg><b>Subway map</b><small>Every family line as a train line</small></a></li>
   </ul></section>
 <!-- /FINDS-ROOM-14DEC -->
+<!-- DISC-BLOCKS-19DEC: tools/discoveries_blocks_19dec.py -->
+<div class="dz" id="dz">
+  <section class="dz-card" id="dz-myst" aria-labelledby="dz-myst-h" hidden><div class="dz-head"><h2 id="dz-myst-h"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="17" cy="17" r="10" fill="none" stroke="#ffda8a" stroke-width="3.5"/><path d="M25 25l9 9" stroke="#ffda8a" stroke-width="4" stroke-linecap="round"/><text x="17" y="22" text-anchor="middle" font-family="Georgia,serif" font-size="14" font-weight="700" fill="#ffda8a">?</text></svg>A family mystery</h2><span class="dz-nav"><button type="button" class="dz-prev" aria-label="Previous mystery">&#8249;</button><span class="dz-pos" aria-live="polite"></span><button type="button" class="dz-next" aria-label="Next mystery">&#8250;</button></span></div>
+    <div class="dz-row"><div class="dz-board" aria-hidden="true"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="17" cy="17" r="10" fill="none" stroke="#ffda8a" stroke-width="3.5"/><path d="M25 25l9 9" stroke="#ffda8a" stroke-width="4" stroke-linecap="round"/><text x="17" y="22" text-anchor="middle" font-family="Georgia,serif" font-size="14" font-weight="700" fill="#ffda8a">?</text></svg><b class="dz-fam"></b></div>
+      <div class="dz-copy"><p class="q"></p><p class="need"></p><p class="dz-acts"><a class="dz-go" href="mysteries.html">Solve this mystery</a><a class="dz-more" href="mysteries.html">See every mystery</a></p></div></div></section>
+  <section class="dz-card" id="dz-num" aria-labelledby="dz-num-h"><div class="dz-head"><h2 id="dz-num-h"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="20" width="7" height="14" rx="2" fill="#ffda8a"/><rect x="16" y="12" width="7" height="22" rx="2" fill="#f4cb69"/><rect x="27" y="6" width="7" height="28" rx="2" fill="#ffe9b8"/></svg>Numbers and charts</h2><span class="dz-nav"><button type="button" class="dz-prev" aria-label="Previous chart">&#8249;</button><span class="dz-pos" aria-live="polite"></span><button type="button" class="dz-next" aria-label="Next chart">&#8250;</button></span></div>
+    <div class="dz-row"><div class="dz-board" aria-hidden="true"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="20" width="7" height="14" rx="2" fill="#ffda8a"/><rect x="16" y="12" width="7" height="22" rx="2" fill="#f4cb69"/><rect x="27" y="6" width="7" height="28" rx="2" fill="#ffe9b8"/></svg><b class="dz-t"></b></div>
+      <div class="dz-copy"><p class="q"></p><p class="dz-acts"><a class="dz-go" href="discoveries.html?view=numbers">Open this chart</a><a class="dz-more" href="discoveries.html?view=numbers">See every chart</a></p></div></div></section>
+  <section class="dz-card" id="dz-boat" aria-labelledby="dz-boat-h"><div class="dz-head"><h2 id="dz-boat-h"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 30c6 3 12 3 16 0s10-3 16 0" fill="none" stroke="#ffda8a" stroke-width="2.4" stroke-linecap="round"/><path d="M11 25h18l-3 5H14z" fill="#ffda8a"/><path d="M20 7v17M20 8l9 12h-9" fill="none" stroke="#ffe9b8" stroke-width="2"/></svg>Boat race</h2></div>
+    <div class="dz-row"><div class="dz-board" aria-hidden="true"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 30c6 3 12 3 16 0s10-3 16 0" fill="none" stroke="#ffda8a" stroke-width="2.4" stroke-linecap="round"/><path d="M11 25h18l-3 5H14z" fill="#ffda8a"/><path d="M20 7v17M20 8l9 12h-9" fill="none" stroke="#ffe9b8" stroke-width="2"/></svg><b>Every ocean crossing</b></div>
+      <div class="dz-copy"><p class="q">Every ocean crossing in the family sets sail at once. Which ship reaches land first?</p><p class="dz-acts"><a class="dz-go" href="across.html">Start the race</a></p></div></div></section>
+</div>
+<script>/* DISC-BLOCKS-19DEC */
+(function () {
+  var FIRST = "peggy-ribbon", CHARTS = [["age", "At your age", "What were your ancestors doing at your age?"], ["world", "Same world", "Who shared the same world, and for how long?"], ["year", "Family in a year", "What did one year look like for the whole family?"], ["two", "Two lives", "How do two lives line up, side by side?"], ["names", "Name garden", "Which first names keep coming back?"], ["cal", "Family calendar", "Which days of the year are full of family dates?"], ["countries", "Countries", "Which countries does the family come from?"]];
+  function $(s, r) { return (r || document).querySelector(s); }
+  function deck(card, list, draw, start) {
+    var i = Math.max(0, start || 0), pos = $('.dz-pos', card), pv = $('.dz-prev', card), nx = $('.dz-next', card);
+    function show() { if (!list.length) return; i = (i + list.length) % list.length; pos.textContent = (i + 1) + ' of ' + list.length; pv.disabled = nx.disabled = list.length < 2; draw(list[i]); }
+    /* the block keeps the height of its tallest item, so the blocks below never move as you step (06 L-db-b, fixed rule) */
+    var row = $('.dz-row', card), rt = 0;
+    function reserve() { if (!list.length || !row.offsetParent) return; row.style.minHeight = ''; var h = 0; list.forEach(function (x) { draw(x); h = Math.max(h, Math.ceil(row.getBoundingClientRect().height)); }); row.style.minHeight = h + 'px'; draw(list[i]); }
+    addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(reserve, 150); });
+    if (window.ResizeObserver) new ResizeObserver(function () { clearTimeout(rt); rt = setTimeout(reserve, 150); }).observe(document.documentElement);
+    pv.onclick = function () { i--; show(); }; nx.onclick = function () { i++; show(); };
+    show(); reserve(); return { set: function (l, s) { list = l; i = Math.max(0, s || 0); show(); reserve(); } };
+  }
+  /* Numbers and charts: one chart at a time */
+  var num = $('#dz-num');
+  deck(num, CHARTS, function (c) { $('.dz-t', num).textContent = c[1]; $('.q', num).textContent = c[2];
+    $('.dz-go', num).href = 'discoveries.html?view=numbers&chart=' + c[0]; $('.dz-go', num).setAttribute('aria-label', 'Open this chart: ' + c[1]); });
+  /* A family mystery: read from the Mysteries page itself, so it is never out of date; the family picked on the page is respected */
+  var my = $('#dz-myst'), all = [], dk = null;
+  function picked() { try { return (window.FFExplore && FFExplore.branches ? FFExplore.branches() : window.FFLines && FFLines.branches ? FFLines.branches() : []) || []; } catch (e) { return []; } }
+  function fill() {
+    var b = picked(), S = window.FFShare, l = all.filter(function (m) {
+      if (S && S.on && m.b && S.known.indexOf(m.b) >= 0 && S.keys.indexOf(m.b) < 0) return false;   /* a branch share: same rule as mysteries.html (06 F-db-a) */
+      return !b.length || !m.b || b.indexOf(m.b) >= 0; });
+    my.hidden = !l.length; if (!l.length) return;
+    var s = 0; l.forEach(function (m, k) { if (m.id === FIRST) s = k; });
+    if (!dk) dk = deck(my, l, function (m) { $('.q', my).textContent = m.q; $('.dz-fam', my).textContent = m.fam || 'Family Mysteries';
+      var n = $('.need', my); n.innerHTML = ''; if (m.need) { var lb = document.createElement('b'); lb.textContent = 'What we need'; n.append(lb, document.createTextNode(m.need)); } n.hidden = !m.need;
+      $('.dz-go', my).href = 'mysteries.html?open=' + encodeURIComponent(m.id); $('.dz-go', my).setAttribute('aria-label', 'Solve this mystery: ' + m.q); }, s);
+    else dk.set(l, s);
+  }
+  fetch('mysteries.html', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+    var d = new DOMParser().parseFromString(t, 'text/html');
+    all = Array.prototype.map.call(d.querySelectorAll('li > details.my[id]'), function (x) {
+      var q = x.querySelector('summary .q'), need = x.querySelector('.my-need'), fam = x.querySelector('summary .s1');
+      var nt = need ? need.cloneNode(true) : null; if (nt) { var lab = nt.querySelector('.lab'); if (lab) lab.remove(); }
+      return { id: x.id, b: x.parentNode.getAttribute('data-b') || '', q: q ? q.textContent.trim() : '', need: nt ? nt.textContent.trim() : '', fam: fam ? fam.textContent.trim() : '' };
+    }).filter(function (m) { return m.q; });
+    fill();
+  }).catch(function () {});
+  document.addEventListener('ff-family-change', function () { if (all.length) fill(); });
+})();
+</script>
+<!-- /DISC-BLOCKS-19DEC -->
 </main>
 
 <main id="view-migrations" hidden>
@@ -1965,7 +2057,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 <script src="discoveries-data.js?v=b1cb29d0"></script><script src="archive-name-counts.js?v=1e5031de"></script>
 <script src="charts-14dec.js?v=2adfa2ab"></script>
 <script src="papers-data.js?v=ecf4c9a3"></script>
-<script src="papers-text.js?v=a2c5e8a1"></script>
+<script src="papers-text.js?v=b8ab9a60"></script>
 <script src="album-records-data.js?v=edc367ff"></script>
 <script>if (window.FFPlace) FFPlace.tidyData();</script>
 <script>
@@ -4291,6 +4383,44 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   };
   /* <!-- /PAPERS-DAILY-15DEC --> */
 
+  /* VIEWER-FIX-19DEC (Halley 19 Dec, "highlighter not an option"; one list of people): every record with people offers
+     Highlight names (the names in the caption are marked, and on the scan too where the page has marked names), and the
+     People button goes to the list already in the caption instead of opening a second one. */
+  function vfUnmark(root) { root.querySelectorAll('mark').forEach(function (m) { var p = m.parentNode; p.replaceChild(document.createTextNode(m.textContent), m); p.normalize(); }); }
+  function vfCaption() {
+    var d = viewer.list[viewer.pos], cap = document.getElementById('v-caption'); if (!d || d.np) return;
+    vfUnmark(cap); if (pd.hl && d.hlx && d.names && d.names.length) vfMark(cap, d.names);
+  }
+  function vfMark(root, names) {   // like pdMark, but a name ending in a letter such as á or ý still counts as a whole word
+    var alt = names.map(function (n) { return n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|');
+    var re = new RegExp('(?<![\\p{L}\\p{M}])(' + alt + ')(?![\\p{L}\\p{M}])', 'giu'), one = new RegExp(re.source, 'iu');
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), list = [], n;
+    while ((n = w.nextNode())) if (one.test(n.nodeValue) && !n.parentNode.closest('mark')) list.push(n);
+    list.forEach(function (t) { re.lastIndex = 0; var s = document.createElement('span'); s.innerHTML = esc(t.nodeValue).replace(re, '<mark>$1</mark>'); t.parentNode.replaceChild(s, t); });
+  }
+  var vfShowBase = showInViewer;
+  showInViewer = function () {
+    vfShowBase();
+    var d = viewer.list[viewer.pos]; if (!d || d.np) return;
+    if (d.pp && d.pp.length && !d.hlx) { if (!d.names) d.names = pdNames({ who: d.pp }); d.hlx = true; if (!d.bx) d.bx = []; }
+    VHL.hidden = !d.hlx; VHL.disabled = false; VHL.setAttribute('aria-pressed', String(!!(d.hlx && pd.hl)));
+    vfCaption();
+  };
+  VHL.addEventListener('click', vfCaption);
+  var vfPanelBase = showPanel;
+  showPanel = function (k) {
+    var d = viewer.list[viewer.pos], cap = document.getElementById('v-caption'), w = cap && cap.querySelector('.pc-who');
+    if (k === 'ppl' && w && d && !d.np) {
+      if (viewer.open) vfPanelBase(viewer.open);   // close Source or Transcript, so the list is in view
+      cap.scrollTop += w.getBoundingClientRect().top - cap.getBoundingClientRect().top - 4;
+      var a = w.querySelector('a'); (a || cap).focus({ preventScroll: true });
+      w.classList.add('vf-flash'); setTimeout(function () { w.classList.remove('vf-flash'); }, 1200);
+      return;
+    }
+    vfPanelBase(k);
+  };
+  /* /VIEWER-FIX-19DEC */
+
   /* <!-- ALBUM-RECORDS-13DEC --> */
   /* ---- Family photo album + Family records (ALBUM-RECORDS-13DEC, Halley 13 Dec 2026) ---- */
   var ALBUM = window.FF_ALBUM || [], RECORDS = window.FF_RECORDS || [], RKINDS = window.FF_RECORD_KINDS || [];
@@ -4909,6 +5039,6 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 })();
 </script>
 <script id="picker-arrows-15dec" src="picker-arrows.js?v=a6bc6d31"></script>
-<!-- PHOTO-TAGS-14DEC --><script src="photo-tags-data.js?v=cf876c48"></script><script src="photo-tags.js?v=5904f015"></script><!-- /PHOTO-TAGS-14DEC -->
+<!-- PHOTO-TAGS-14DEC --><script src="photo-tags-data.js?v=cf876c48"></script><script src="photo-tags.js?v=c3ef9e02"></script><!-- /PHOTO-TAGS-14DEC -->
 </body>
 </html>

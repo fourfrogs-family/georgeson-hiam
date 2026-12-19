@@ -52,8 +52,9 @@
   function nmKeys(name, aka) {
     var own = nmWords(name), first = nmWords(String(name).replace(/["\u201c\u201d(][^"\u201c\u201d)]*["\u201c\u201d)]/g, ' '))[0] || '', other = [];
     (FF_NICK[first] || []).forEach(function (w) { other.push(w); });
-    (aka || []).forEach(function (a) { nmWords(a).forEach(function (w) { other.push(w); }); });
-    return { own: own, other: other };
+    var ak = []; (aka || []).forEach(function (a) { nmWords(a).forEach(function (w) { other.push(w); ak.push(w); }); });
+    var called = [first].concat(FF_NICK[first] || [], nmWords((String(name).match(/["\u201c][^"\u201d]*["\u201d]/g) || []).join(' ')));   // the name they were called by
+    return { own: own, other: other, ak: ak, called: called };
   }
   function nmNear(a, b) {   // one letter added, left out or changed
     if (Math.abs(a.length - b.length) > 1) return false;
@@ -68,9 +69,10 @@
       var w = qs[i], pre = function (x) { return x.indexOf(w) === 0; };
       if (k.own.some(pre)) { s += 3; continue; }
       if (k.other.some(pre)) { s += 2; continue; }
-      if (w.length >= 5 && k.own.concat(k.other).some(function (x) { return nmNear(w, x) || nmNear(w, x.slice(0, w.length)) || nmNear(w, x.slice(0, w.length + 1)); })) { s += 1; continue; }
+      if (w.length >= 5 && k.own.concat(k.ak).some(function (x) { return nmNear(w, x) || nmNear(w, x.slice(0, w.length)) || nmNear(w, x.slice(0, w.length + 1)); })) { s += 1; continue; }
       return 0;
     }
+    if (k.called.some(function (x) { return x.indexOf(qs[0]) === 0 || (qs[0].length >= 5 && nmNear(qs[0], x)); })) s += 0.5;   // "margaret" finds a Margaret before a Lucy Margaret (06 L-ta-a)
     return s;
   }
   function fileOf(src) { try { src = decodeURIComponent(src); } catch (e) {} return src.split('?')[0].split('#')[0]; }
