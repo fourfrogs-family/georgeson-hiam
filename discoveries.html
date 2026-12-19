@@ -1112,7 +1112,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   /* Controls that fill a clipped frame: the ring sits just inside the edge. */
   html body :is(#zoom-in, #zoom-out, .leaflet-container, .leaflet-control-zoom a, .leaflet-control-attribution a):focus-visible { outline-offset: -4px !important; }
 </style>
-<script src="family-lines-data.js?v=1f3013b6"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=f3b39dc9"></script><script src="/assets/engine/explore/v1.1.8/explore.js"></script><script src="/assets/engine/explore/v1.1.8/nav-shell.js" defer></script><!-- /EXPLORE-NAV-14DEC -->
+<script src="family-lines-data.js?v=1f3013b6"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=f3b39dc9"></script><script src="/assets/engine/explore/v1.1.9/explore.js"></script><script src="/assets/engine/explore/v1.1.9/nav-shell.js" defer></script><!-- /EXPLORE-NAV-14DEC -->
 <style id="fl-host-css">#fl-host{display:flex;padding:8px 16px;border-bottom:1px solid var(--hair,#e4dccf)}#fl-host>#ff-lines{flex:1 1 0;min-width:0}</style>
 <style id="numbers-fix-13dec">
 /* 06 Numbers QA, 13 Dec 2026: same in all three archives */
@@ -1407,8 +1407,8 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
   </nav>
   <a class="site-home" href="index.html" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></a>
 </header>
-<div class="bar" id="disc-sub" role="navigation" aria-label="Discoveries pages"><!-- TAB-BAR-FIXED-15DEC --><span class="dseg" id="switch" role="group" aria-label="Discoveries collection">
-  <a href="discoveries.html" data-view="cards" class="site-tab">All<span class="ff-lg">&nbsp;finds</span></a>
+<div class="bar" id="disc-sub" role="navigation" aria-label="Collection"><!-- TAB-BAR-FIXED-15DEC --><span class="dseg" id="switch" role="group" aria-label="Collection: what to show">
+  <a href="discoveries.html?view=all" data-view="all" class="site-tab">All</a>
   <a href="discoveries.html?view=album" data-view="album" class="site-tab"><span class="ff-lg">Photographs</span><span class="ff-sm">Photos</span></a>
   <a href="discoveries.html?view=records" data-view="records" class="site-tab">Records</a>
   <a href="discoveries.html?view=stories" data-view="stories" class="site-tab">Stories</a>
@@ -1476,6 +1476,11 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
 #fr-sur #ff-unit{font:700 15px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#ffda8a;text-align:center;display:block;margin-top:6px}
 #fr-sur .ff-evidence{display:block;margin-top:8px}
 #fr-sur #ff-answer details{margin-top:8px}
+</style>
+<style id="disc-split-19dec">/* DISC-SPLIT-19DEC: tools/disc_split_19dec.py. Discoveries and Collection share this file */
+#view-cards[data-part="disc"] .fr-top,#view-cards[data-part="disc"] .fr-col{display:none!important}
+#view-cards[data-part="coll"] #fr-sur,#view-cards[data-part="coll"] .fr-sur,#view-cards[data-part="coll"] .fr-myst,#view-cards[data-part="coll"] .fr-play{display:none!important}
+#view-cards[data-part="disc"] .fr-play{margin-top:22px}
 </style>
 <style id="ff-counter-style">
 #fr-sur .ff-counter-action{flex:0 0 100%;display:flex;justify-content:flex-end;min-height:48px}
@@ -1704,7 +1709,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 <!-- FINDS-ROOM-14DEC: built by tools/finds_room_14dec.py (Council Finds review, 14 Dec 2026). Do not edit by hand. -->
   <h1 class="sronly">Discoveries</h1>
   <div class="fr-top">
-    <span class="fr-q" role="search"><label for="fr-q">Search the finds</label><span class="fr-wrap"><svg class="fr-mag" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input type="search" id="fr-q" autocomplete="off" placeholder="Name, place or year" aria-describedby="fr-scope"><button type="button" id="fr-qx" aria-label="Clear the search" hidden>&times;</button></span></span>
+    <span class="fr-q" role="search"><label for="fr-q">Search the collection</label><span class="fr-wrap"><svg class="fr-mag" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input type="search" id="fr-q" autocomplete="off" placeholder="Name, place or year" aria-describedby="fr-scope"><button type="button" id="fr-qx" aria-label="Clear the search" hidden>&times;</button></span></span>
     <p class="fr-scope" id="fr-scope" aria-live="polite"></p>
   </div>
   <section class="fr-col" aria-labelledby="fr-col-h"><h2 class="fr-h" id="fr-col-h">From the family collection</h2>
@@ -4594,11 +4599,11 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     var a = document.querySelector('#switch .site-tab[data-view="cards"]');   // Graphs, Subway: they live under All, in Explore & Play
     if (a) { a.classList.add('is-current'); a.setAttribute('aria-current', 'page'); }
   }
-  function frUrl(q) { if (state.view === 'cards' && fr.q.trim()) q.push('q=' + encodeURIComponent(fr.q.trim())); }
+  function frUrl(q) { if (state.view === 'all' && fr.q.trim()) q.push('q=' + encodeURIComponent(fr.q.trim())); }
   function frRead(q) { fr.q = q.get('q') || ''; var inp = document.getElementById('fr-q'); if (inp) inp.value = fr.q; }
   /* Back to the room: the same search, the same number of finds, the same place, focus on the item that was opened */
   function frRestore() {
-    var h = history.state && history.state.fr; if (!h || state.view !== 'cards') return;
+    var h = history.state && history.state.fr; if (!h || state.view !== 'all') return;
     fr.q = h.q || ''; document.getElementById('fr-q').value = fr.q; fr.shown = h.shown || fr.shown; renderRoom(true);
     requestAnimationFrame(function () { window.scrollTo(0, h.y || 0); var b = h.key && document.querySelector('.fr-it[data-fr="' + h.key + '"]'); if (b) b.focus({ preventScroll: true }); });
   }
@@ -4744,12 +4749,16 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   function shareLink(kind, id) { return 'discoveries.html?view=' + (kind === 'book' ? 'stories&book=' : 'crossings&boat=') + encodeURIComponent(id); }
   function url() { var q = []; if (state.view !== 'cards') q.push('view=' + state.view); if (state.branch !== 'all') q.push('branch=' + state.branch); if (state.view === 'numbers' && state.chart && state.chart !== 'age') q.push('chart=' + state.chart); if (state.draft) q.push('draft=1'); arUrl(q); frUrl(q); return 'discoveries.html' + (q.length ? '?' + q.join('&') : ''); }
   function show() {
-    var inside = state.view !== 'cards';
+    var inside = !!VIEWS[state.view];   /* DISC-SPLIT-19DEC: 'all' (Collection) and 'cards' (Discoveries) both show the room */
     Object.keys(VIEWS).concat('cards').forEach(function (v) { document.getElementById('view-' + v).hidden = v !== state.view; });
+    /* DISC-SPLIT-19DEC */ var vc = document.getElementById('view-cards'), coll = state.view === 'all' || /^(album|records|stories|papers)$/.test(state.view);
+    vc.hidden = !(state.view === 'cards' || state.view === 'all'); vc.setAttribute('data-part', state.view === 'all' ? 'coll' : 'disc');
+    var h1 = vc.querySelector('h1.sronly'); if (h1) h1.textContent = state.view === 'all' ? 'Collection' : 'Discoveries';
+    document.getElementById('disc-sub').hidden = !coll;
     Array.prototype.forEach.call(document.querySelectorAll('#switch .site-tab'), function (a) { var on = a.getAttribute('data-view') === state.view; a.classList.toggle('is-current', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     renderPills(); frTabs();
     if (!VIEWS[state.view]) renderRoom();   // FINDS-ROOM-14DEC: the room (its surprise drawer replaces the fun-fact counter)
-    document.title = inside ? VIEWS[state.view][0] + ': Discoveries' : 'Discoveries';
+    document.title = inside ? VIEWS[state.view][0] + (/^(album|records|stories|papers)$/.test(state.view) ? ': Collection' : ': Discoveries') : state.view === 'all' ? 'Collection' : 'Discoveries';   /* DISC-SPLIT-19DEC */
     if (inside) {
       VIEWS[state.view][1]();
     }
@@ -4757,7 +4766,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   function read() {
     var q = new URLSearchParams(location.search), v = q.get('view'), b = q.get('branch');
     if (v === 'migrations') { location.replace('storymap.html#journeys'); return; }   // FINDS-13DEC: old address; the big journeys live on the Map of moves
-    state.view = VIEWS[v] ? v : 'cards';
+    state.view = VIEWS[v] ? v : v === 'all' ? 'all' : 'cards';   /* DISC-SPLIT-19DEC */
     state.branch = 'all'; (b || '').split(',').forEach(function (k) { if (BRNAME[k]) toggleBranch(k); });
     if (!b && window.FFLines) FFLines.branches().forEach(function (k) { if (BRNAME[k]) toggleBranch(k); });   // the branches last picked on any page
     state.chart = q.get('chart') || state.chart || 'age';
