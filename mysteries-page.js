@@ -659,7 +659,11 @@
     var mineB = (receipts().filter(function (x) { return x.r === r; })[0] || {}).b;
     if (mineB) {   // sent while signed in: the server's own receipt
       (window.FFSuggest ? FFSuggest.receipt(mineB) : Promise.resolve(null)).then(function (j) {
-        st.textContent = j && j.receipt_code === r ? 'It arrived safely in the keepers\' list. Nothing on the tree changes until one of them has looked at it.' : 'Sign in on this device to check this one.';
+        if (!j || j.receipt_code !== r) { st.textContent = 'Sign in on this device to check this one.'; return; }
+        var it = (j.items || [])[0] || {}, SS = { needs_clarification: 'A keeper has a question for you.', accepted: 'A keeper accepted it. Nothing on the tree has changed yet.',
+          deferred: 'A keeper will come back to it later.', declined: 'A keeper looked at it and didn\'t add it.' };
+        st.innerHTML = esc(it.applied_at ? 'It was added to the archive.' : SS[it.status] || 'It arrived safely in the keepers\' list. Nothing on the tree changes until one of them has looked at it.') +
+          (it.status === 'needs_clarification' && it.status_note ? '<br><b>The keeper asks:</b> ' + esc(it.status_note) : '');
       }).catch(function () { st.textContent = 'We couldn\'t check just now. Please try again later.'; }).then(function () { c.disabled = false; });
       return;
     }

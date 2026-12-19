@@ -74,7 +74,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
 /* The home page's bar is one row: there, at the same widths, the pills move to the row under the bar and the switch sits at the right. */
 @media (min-width: 900px) and (max-width: 1151px) { .sitebar > .fam { display:none !important; } .sitebar > nav.site-nav { margin-left:auto; flex:none; } .fam-phone { display:flex !important; justify-content:flex-start; flex-wrap:wrap; gap:6px; padding:10px 24px 0 128px; } }
 </style>
-<script src="/assets/engine/v1.8.0/branch-share.js" data-branches="georgeson:Georgeson,rosenow:Rosenow,hiam:Hiam,berg:Berg"></script><!-- EXPLORE-NAV-14DEC --><script src="family-lines-data.js?v=1f3013b6"></script><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=dad0721b"></script><script src="/assets/engine/explore/v1.1.6/explore.js"></script><script src="/assets/engine/explore/v1.1.6/nav-shell.js" defer></script><!-- /EXPLORE-NAV-14DEC -->
+<script src="/assets/engine/v1.8.0/branch-share.js" data-branches="georgeson:Georgeson,rosenow:Rosenow,hiam:Hiam,berg:Berg"></script><!-- EXPLORE-NAV-14DEC --><script src="family-lines-data.js?v=1f3013b6"></script><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=f3b39dc9"></script><script src="/assets/engine/explore/v1.1.6/explore.js"></script><script src="/assets/engine/explore/v1.1.6/nav-shell.js" defer></script><!-- /EXPLORE-NAV-14DEC -->
 <script>try{if(localStorage.getItem("ff-bigger-text")==="1")document.documentElement.classList.add("ff-big")}catch(e){}</script>
 <style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
 <link rel="stylesheet" href="brand.css?v=3808e8c2" />
@@ -176,6 +176,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
           <div><label for="year">Year</label><input type="text" inputmode="numeric" id="year" maxlength="4" autocomplete="off" list="years" aria-describedby="when-err" /><datalist id="years"></datalist></div>
         </div>
         <span class="err" id="when-err" hidden></span>
+        <p class="hint diff" id="when-diff" role="status" hidden></p>
         <div class="choices" style="margin-top:6px">
           <label class="choice"><input type="checkbox" id="guess" /><span>This date is approximate</span></label>
         </div>
@@ -577,11 +578,33 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   // ---- Sending (only when ENDPOINT is set), in the shape the family's Google script expects (kind: 'date')
   var WHY = { busy: 'A lot has been sent today. Please try again tomorrow.', sender: 'You have sent a lot today. Please try again tomorrow.',
     name: 'Please add your name, then choose Send date again.', date: 'Please give the person, what happened, and at least a year or a month.' };
+  // A birth or death year that differs from the one on the Wheel: say so calmly, keep both, let a keeper decide
+  // (a conflict that can't be settled becomes a Family Mystery with both sources; never silently overwritten)
+  function treeDiff(e, year) {
+    if (!year || (e !== 'Born' && e !== 'Died')) return [];
+    return picked.filter(function (it) { return it.p && it.p[2]; }).map(function (it) {
+      // "1880", "b. 1880", "d. 1950", "1880 – 1950", "1880 – ?", "c. 1880 – 1950": years marked c./abt. are guesses and never trigger the note
+      var s = String(it.p[2]), parts = s.split(/[–—-]/), part = parts.length > 1 ? (e === 'Born' ? parts[0] : parts.slice(1).join(' ')) : (/^\s*d\./i.test(s) === (e === 'Died') ? s : '');
+      if (/\b(c|ca|abt)\.|\babout\b|\bcirca\b/i.test(part)) return null;
+      var m = part.match(/\b(\d{4})\b/), t = m && m[1];
+      return t && +t !== +year ? { name: it.p[1], tree: t } : null;
+    }).filter(Boolean);
+  }
+  function refreshDiff() {
+    var e = eventVal(), y = /^\d{4}$/.test(txt('year')) ? +txt('year') : 0, d = treeDiff(e, y), box = $('when-diff');
+    if (!d.length) { box.hidden = true; box.textContent = ''; return; }
+    box.textContent = d.map(function (x) { return 'The family tree says ' + x.name + ' was ' + (e === 'Born' ? 'born' : 'died') + ' in ' + x.tree + '.'; }).join(' ') +
+      ' You can still send ' + y + ': both dates are kept, and a keeper checks which is right. If it can’t be settled, it becomes a Family Mystery with both.';
+    box.hidden = false;
+  }
+  $('f').addEventListener('input', refreshDiff); $('f').addEventListener('change', refreshDiff);
+  new MutationObserver(refreshDiff).observe(chips, { childList: true });
   function sendDate(e, day, month, year) {
     var ids = picked.filter(function (it) { return it.p; });
     var who = picked.map(function (it) { return it.name; }).join(', ') + (ids.length ? '\n[On the Wheel: ' + ids.map(function (it) { return it.p[1] + (it.p[2] ? ' (' + it.p[2] + ')' : '') + ' ' + it.p[0]; }).join('; ') + ']' : '');
     var how = document.querySelector('input[name=how]:checked').value;
-    var howText = [how + (how === 'A record shows it' && txt('record') ? ': ' + txt('record') : ''), txt('aswritten') ? 'As written: ' + txt('aswritten') : '', $('credit').checked ? '[Credit me by name: yes]' : ''].filter(Boolean).join('\n');
+    var howText = [how + (how === 'A record shows it' && txt('record') ? ': ' + txt('record') : ''), txt('aswritten') ? 'As written: ' + txt('aswritten') : '', $('credit').checked ? '[Credit me by name: yes]' : '',
+      treeDiff(e, year).map(function (x) { return '[Differs from the tree: ' + x.name + ' ' + (e === 'Born' ? 'born' : 'died') + ' ' + x.tree + '; sent ' + year + ']'; }).join('\n')].filter(Boolean).join('\n');
     var body = { kind: 'date', event: e, eventOther: txt('other'), who: who, day: day || '', month: month || '', year: year || '', guess: $('guess').checked,
       where: placePick && txt('where') === placePick[1] ? txt('where') + ' [Place: ' + placePick[0] + ']' : txt('where'), how: howText,
       living: $('living').checked, name: txt('name'), contact: txt('contact'), website: $('website').value };
