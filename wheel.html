@@ -2033,7 +2033,8 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
           .filter(d => d.person && !d.person.private && d.person.name && d.ahn !== WHEEL_HOME);
         // Geometric overview labels can fall below the existing 12 px phone target at the fitted scale.
         const scale = a11yFitScale();
-        const needsReadableNames = scale * ffDeepPx() < 12;
+        // HOT-FIX 19 Dec: names rail switched off (it hid every slice name on live and pushed the Wheel down). Slice labels show as before.
+        const needsReadableNames = false && scale * ffDeepPx() < 12;
         panel.hidden = covered || !slots.length || !needsReadableNames;
         const sixGenerationFit = !panel.hidden && shownGen() === 6 && drawingWidth() >= 360;
         const usingSvg = sixGenerationFit && panel.open;
