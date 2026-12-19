@@ -24,7 +24,10 @@ const COPY = [
   ["text:'The 1880 and 1920 census households connect three generations. The reason for naming the younger Mary remains open.'",
    "text:'The 1880 and 1920 census households connect three generations here. Why was the younger Mary given that name?'"],
   ["'Five records trace three Raimann generations, from an 1841 wedding to an 1899 school report. The records do not establish uninterrupted residence.'",
-   "'Five records trace three Raimann generations here, from an 1841 wedding to an 1899 school report.'"],
+   "'Five records from Radnice trace three Raimann generations, from an 1841 wedding to an 1899 school report.'"],
+  // 06 L-pt-d: "here" read as living there; the place is named instead
+  ["'Five records trace three Raimann generations here, from an 1841 wedding to an 1899 school report.'",
+   "'Five records from Radnice trace three Raimann generations, from an 1841 wedding to an 1899 school report.'"],
   ["'Peggy’s elementary school records name Fargo. Her eighth-grade and freshman schools are still unidentified.'",
    "'Peggy’s elementary school records name Fargo.'"],
   ["'Local newspaper accounts list bridge lumber under Joseph Bobier’s name. Separate census pages put Margaret and Ella in the same school district without locating their households.'",
@@ -80,9 +83,20 @@ const BLOCK = `<style id="${TAG}">
     if (!s) { putBack(); c.hidden = true; return; }
     if (!home || home.node !== s.node) { putBack(); c.querySelector('.mxp-card-body').replaceChildren(s.node); home = s; }
     s.node.hidden = false;
-    c.querySelector('#mxp-card-h').textContent = s.title; c.hidden = false;
+    const h = c.querySelector('#mxp-card-h'), was = c.hidden ? '' : h.textContent;
+    h.textContent = s.title; c.hidden = false;
     const side = document.getElementById('mf-side'); if (side) side.scrollTop = 0;
+    // after the visitor's own pick (not a link or a page load): focus goes to the card's heading (06 L-pt-b), and on a
+    // phone, where the panel is under the map, the card is brought into sight (06 M-pt-a); a desktop card is already there
+    if (was !== s.title && Date.now() - picked < 2000) {
+      picked = 0; h.setAttribute('tabindex', '-1');
+      try { h.focus({ preventScroll: true }); } catch (e) {}
+      const r = c.getBoundingClientRect(), low = window.innerHeight - (document.querySelector('.ffs-tabs') ? document.querySelector('.ffs-tabs').getBoundingClientRect().height : 0);
+      if (r.top < 0 || r.top > low - 80) try { c.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); } catch (e) {}
+    }
   }
+  let picked = 0;   // time of the visitor's last pattern pick
+  document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.mxp-chips .mxp-chip, .mxp-arrow, .mpr-steps button')) picked = Date.now(); }, true);
   function off() {   // the same as pressing the pattern's pill again
     const on = document.querySelector('.mxp-chips .mxp-chip[aria-pressed="true"]');
     if (on) on.click();
