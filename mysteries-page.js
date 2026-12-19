@@ -770,6 +770,9 @@
       '.st-wrap.on .st-face{display:block}',
       '.st-face.done{display:none!important}',
       '.st-face:focus-visible{outline:3px solid #F2C14E;outline-offset:2px}',
+      '.st-face::after{content:"";position:absolute;inset:-4px;border-radius:999px}',
+      /* 06 L-pt-a/b: on phones a small open ring with the number tucked above it, so the face shows through and spots don't overlap */
+      '@media (max-width:640px){.st-face{width:28px;height:28px;margin:-14px 0 0 -14px;background:transparent;font-size:0;line-height:0}.st-face::before{content:attr(data-n);position:absolute;left:50%;top:-17px;width:16px;height:16px;margin-left:-8px;border-radius:999px;background:#2a1a2c;color:#fff;font:700 11px/16px Inter,sans-serif;text-align:center;pointer-events:none}.st-face::after{inset:-4px}}',
       '.st-spot{position:absolute;width:64px;height:64px;transform:translate(-50%,-50%);border:3px solid #fff;border-radius:6px;box-shadow:0 0 0 1px rgba(0,0,0,.6),inset 0 0 0 1px rgba(0,0,0,.4);pointer-events:none}',
       '.st-lab{position:absolute;z-index:2;transform:translate(-50%,14px);display:inline-flex;align-items:center;gap:2px;max-width:46%;padding:0 4px 0 12px;min-height:32px;border-radius:8px;border:2px dashed #2a1a2c;background:#FFFDF6;color:#2a1a2c;font:600 13px/1.2 Inter,system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.45);box-sizing:border-box;pointer-events:none}',
       '.st-lab::before{content:"";position:absolute;left:var(--ax,50%);top:-8px;margin-left:-6px;border:6px solid transparent;border-top:0;border-bottom-color:#2a1a2c}',
@@ -896,11 +899,6 @@
         (at.x == null ? '<label>Where are they? <select class="st-where"><option value="">Not saying</option>' + ['Front, left', 'Front, middle', 'Front, right', 'Back, left', 'Back, middle', 'Back, right', 'On their own'].map(function (w) { return '<option>' + w + '</option>'; }).join('') + '</select></label>' : '') +
         '<p class="st-foot">Names stay guesses until a keeper checks them.</p>';
       wrap.appendChild(pop);
-      if (at.x != null && window.innerWidth > 640) {   // right under the square, kept inside the photo's box
-        var lx = parseFloat(layer.style.left) || 0, ly = parseFloat(layer.style.top) || 0, lw = layer.offsetWidth, lh = layer.offsetHeight;
-        var x = lx + lw * at.x / 100 - pop.offsetWidth / 2, y = ly + lh * at.y / 100 + 38;
-        pop.style.left = Math.max(8, Math.min(wrap.offsetWidth - pop.offsetWidth - 8, x)) + 'px'; pop.style.top = y + 'px';
-      } else { pop.style.left = '8px'; pop.style.top = '8px'; }
       var inp = $('input', pop), ul = $('ul', pop), hit = [], act = -1;
       function list() {
         var q = norm(inp.value.trim()), had = {}; tags.forEach(function (t) { if (t.id) had[t.id] = 1; });
@@ -931,7 +929,21 @@
       ul.addEventListener('mousedown', function (e) { e.preventDefault(); });
       ul.addEventListener('click', function (e) { var li = e.target.closest('li'); if (li) pick(+li.getAttribute('data-i')); });
       pop.addEventListener('click', function (e) { e.stopPropagation(); });
-      list(); inp.focus({ preventScroll: true });
+      list();
+      if (at.x != null && window.innerWidth > 640) {   // right under the square, kept inside the photo's box
+        var lx = parseFloat(layer.style.left) || 0, ly = parseFloat(layer.style.top) || 0, lw = layer.offsetWidth, lh = layer.offsetHeight;
+        var x = lx + lw * at.x / 100 - pop.offsetWidth / 2, y = ly + lh * at.y / 100 + 38;
+        pop.style.left = Math.max(8, Math.min(wrap.offsetWidth - pop.offsetWidth - 8, x)) + 'px'; pop.style.top = y + 'px';
+        // 06 L-pt-c: no room under the spot in the window: open above it instead (Bigger text zooms, so scale screen sizes)
+        var wr = wrap.getBoundingClientRect(), z = wr.width / (wrap.offsetWidth || 1), above = ly + lh * at.y / 100 - 38 - pop.offsetHeight;
+        if (wr.top + (y + pop.offsetHeight) * z > window.innerHeight - 8 && above >= 0 && wr.top + above * z >= 0) pop.style.top = above + 'px';
+        else {   // shorten the list to fit under the spot; the page scrolls only if even that can't fit
+          var over = wr.top + (y + pop.offsetHeight) * z - (window.innerHeight - 8), ul0 = $('ul', pop);
+          if (over > 0 && ul0) ul0.style.maxHeight = Math.max(132, ul0.offsetHeight - over / z) + 'px';
+          if (pop.scrollIntoView) pop.scrollIntoView({ block: 'nearest' });
+        }
+      } else { pop.style.left = '8px'; pop.style.top = '8px'; }
+      inp.focus({ preventScroll: true });
     }
     btn.addEventListener('click', function () { setOn(!on); if (on && kbd) layer.focus(); });
     layer.addEventListener('click', function (e) {
