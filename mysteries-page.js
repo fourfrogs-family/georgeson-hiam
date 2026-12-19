@@ -586,7 +586,8 @@
     });
     function show() {
       var q = norm(inp.value.trim()); act = -1;
-      hit = q.length < 2 ? [] : P.filter(function (p) { return norm(p[1]).split(/\s+/).some(function (w) { return w.indexOf(q) === 0; }) || norm(p[1]).indexOf(q) >= 0; }).slice(0, 6);
+      hit = q.length < 2 ? [] : P.map(function (p) { return [p, nameScore(q, p[1], akaOf(p[0]))]; }).filter(function (x) { return x[1] > 0; })
+        .sort(function (a, b) { return b[1] - a[1]; }).map(function (x) { return x[0]; }).slice(0, 6);   // nicknames, other names, near spellings (19 Dec)
       list.innerHTML = hit.map(function (p, i) { return '<li role="option" id="' + inp.id + '-o' + i + '" aria-selected="false" data-i="' + i + '">' + esc(p[1]) + (p[2] ? ' <span class="tg-y">' + esc(p[2]) + '</span>' : '') + '</li>'; }).join('') +
         (q.length >= 2 ? '<li role="option" id="' + inp.id + '-o' + hit.length + '" aria-selected="false" data-i="-1" class="tg-typed">Use “' + esc(inp.value.trim()) + '” (not on the tree)</li>' +
           '<li role="option" id="' + inp.id + '-o' + (hit.length + 1) + '" aria-selected="false" data-i="-2" class="tg-typed">“' + esc(inp.value.trim()) + '”, but I\'m not sure</li>' : '');
@@ -746,6 +747,47 @@
     $$('b, .rec-none, .rec-see', c).forEach(function (x) { x.remove(); });
     return { b: t, t: c.textContent.replace(/\s+/g, ' ').trim() };
   }
+  /* ---- Finding a person by any name they went by (Halley, 19 Dec 2026: "Known nicknames should surface the right
+     people"). A search word matches the start of any word of the recorded name, a nickname in quotes, a usual short
+     form of the first name (Margaret: Peggy, Maggie), another name the tree records (married names, other spellings),
+     or a word one letter off ("Margret"). Every word typed must match. Same block in mysteries-page.js and photo-tags.js. ---- */
+  var FF_NICK = { margaret: ['peggy', 'peg', 'maggie', 'meg', 'madge', 'daisy', 'greta', 'gretchen'], elizabeth: ['betsy', 'betty', 'beth', 'bess', 'bessie', 'liz', 'lizzie', 'eliza', 'libby', 'elsie'],
+    mary: ['polly', 'molly', 'mamie', 'mae', 'maria', 'marie'], catherine: ['kate', 'kitty', 'katie', 'cathy'], katherine: ['kate', 'kitty', 'katie', 'kathy'], katharina: ['kate', 'katie', 'katrina'],
+    william: ['bill', 'billy', 'will', 'willie'], robert: ['bob', 'bobby', 'rob', 'bert'], richard: ['dick', 'rick'], henry: ['hank', 'harry'], john: ['jack', 'johnny'], johann: ['john', 'hans'],
+    james: ['jim', 'jimmy', 'jamie'], charles: ['charlie', 'chuck'], edward: ['ed', 'ted', 'ned', 'eddie'], leonard: ['len', 'lenny'], walter: ['walt'], thomas: ['tom', 'tommy'],
+    joseph: ['joe', 'joey'], josef: ['joe'], dorothy: ['dot', 'dolly', 'dottie'], sarah: ['sally', 'sadie'], susan: ['sue', 'susie'], frances: ['fanny', 'fran'], martha: ['patsy', 'mattie'],
+    abigail: ['abby', 'nabby'], wilhelmina: ['minnie', 'mina'], johanna: ['jenny', 'hanna'], kirsten: ['kate'], benjamin: ['ben'], samuel: ['sam'], theodore: ['ted', 'teddy'],
+    frederick: ['fred', 'freddie'], albert: ['al', 'bert'], alfred: ['alf', 'fred'], rebecca: ['becky'], patricia: ['pat', 'patty'], barbara: ['barb'], helen: ['nell', 'nellie'],
+    eleanor: ['nell', 'nellie', 'ellie'], ellen: ['nell', 'nellie'], isabella: ['bella'], virginia: ['ginny'], lucinda: ['lucy', 'cindy'], anna: ['annie'], amelia: ['emily', 'millie'],
+    emilia: ['amelia', 'emily'], antonia: ['toni'], clifford: ['cliff'], donald: ['don', 'donnie'], clitus: ['cletus'], leonardo: ['leo'], lawrence: ['larry'], raymond: ['ray'] };
+  function nmNorm(t) { return String(t == null ? '' : t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9'\s-]/g, ' ').replace(/[-']/g, ' '); }
+  function nmWords(t) { return nmNorm(t).split(/\s+/).filter(Boolean); }
+  function nmKeys(name, aka) {
+    var own = nmWords(name), first = nmWords(String(name).replace(/["\u201c\u201d(][^"\u201c\u201d)]*["\u201c\u201d)]/g, ' '))[0] || '', other = [];
+    (FF_NICK[first] || []).forEach(function (w) { other.push(w); });
+    (aka || []).forEach(function (a) { nmWords(a).forEach(function (w) { other.push(w); }); });
+    return { own: own, other: other };
+  }
+  function nmNear(a, b) {   // one letter added, left out or changed
+    if (Math.abs(a.length - b.length) > 1) return false;
+    var i = 0, j = 0, d = 0;
+    while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++d > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
+    return d + (a.length - i) + (b.length - j) <= 1;
+  }
+  function nameScore(q, name, aka) {   // 0: no match; more is better
+    var qs = nmWords(q); if (!qs.length) return 0;
+    var k = nmKeys(name, aka), s = 0;
+    for (var i = 0; i < qs.length; i++) {
+      var w = qs[i], pre = function (x) { return x.indexOf(w) === 0; };
+      if (k.own.some(pre)) { s += 3; continue; }
+      if (k.other.some(pre)) { s += 2; continue; }
+      if (w.length >= 5 && k.own.concat(k.other).some(function (x) { return nmNear(w, x) || nmNear(w, x.slice(0, w.length)) || nmNear(w, x.slice(0, w.length + 1)); })) { s += 1; continue; }
+      return 0;
+    }
+    return s;
+  }
+  // other names a person went by, from the tagging data when this page has it (19 Dec)
+  function akaOf(id) { var P = (window.FF_TAGS && FF_TAGS.P) || []; if (!akaOf.m) { akaOf.m = {}; P.forEach(function (p) { if (p[6]) akaOf.m[p[0]] = p[6]; }); } return akaOf.m[id] || []; }
   /* ---- Tag people right on the photo of a "Who else is in this photo?" card (Halley, 19 Dec 2026: "i can't tag the
      photos in the mystery like i'm supposed to be able to"). The same way of tagging as the Finds picture viewer
      (photo-tags.js, her 14 Dec recording): "Tag" sits on the photo, top right; press it, then tap a person: a square
@@ -902,7 +944,10 @@
       var inp = $('input', pop), ul = $('ul', pop), hit = [], act = -1;
       function list() {
         var q = norm(inp.value.trim()), had = {}; tags.forEach(function (t) { if (t.id) had[t.id] = 1; });
-        hit = ALL.filter(function (p) { return !had[p[0]] && (!q || norm(p[1]).split(/\s+/).some(function (w) { return w.indexOf(q) === 0; }) || norm(p[1]).indexOf(q) >= 0); }).slice(0, q ? 8 : 6);
+        var sc = {}; if (q) ALL.forEach(function (p) { sc[p[0]] = nameScore(q, p[1], akaOf(p[0])); });   // nicknames, other names, near spellings
+        hit = ALL.filter(function (p) { return !had[p[0]] && (!q || sc[p[0]] > 0); });
+        if (q) hit.sort(function (a, b) { return sc[b[0]] - sc[a[0]]; });
+        hit = hit.slice(0, q ? 8 : 6);
         ul.innerHTML = hit.map(function (p, i) { return '<li role="option" id="' + lid + i + '" aria-selected="false" data-i="' + i + '"><span class="st-av" aria-hidden="true">' + esc(initials(p[1])) + '</span><span class="st-nm">' + esc(p[1]) + (p[2] ? '<span class="st-y">' + esc(p[2]) + '</span>' : '') + '</span></li>'; }).join('') +
           (q ? '<li role="option" class="typed" id="' + lid + 't" aria-selected="false" data-i="-1">Use \u201c' + esc(inp.value.trim()) + '\u201d</li><li role="option" class="typed" id="' + lid + 'u" aria-selected="false" data-i="-2">\u201c' + esc(inp.value.trim()) + '\u201d, but I\u2019m not sure</li>' : '');
         act = -1; inp.removeAttribute('aria-activedescendant');
