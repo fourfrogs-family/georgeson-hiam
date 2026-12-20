@@ -8,7 +8,7 @@
    WHEEL_LENSES is set up. Identical in georgeson-hiam, harris-ledford-archive and mustermann-vandersample. */
 (function () {
   'use strict';
-  var ORDER = ['branch', 'names', 'birthplace', 'alive', 'birthday', 'household'];
+  var ORDER = ['branch', 'names', 'birthplace', 'alive', 'birthday', 'signs', 'household'];   // Star signs back (Halley, 20 Dec 2026)
   var LABEL = { branch: 'Branch', names: 'Shared names', birthplace: 'Birthplaces', alive: 'Alive in\u2026', birthday: 'Same birthday', household: 'One household' };
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var esc = function (x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
