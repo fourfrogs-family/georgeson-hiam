@@ -168,7 +168,7 @@ JS = r'''  /*STORY-PEOPLE-JS: names link to the Wheel, "People in this story", "
       while ((m = re.exec(t)) && skip && skip(m.index + m[1].length)) {}
       return m ? [m.index + m[1].length, m.index + m[1].length + m[2].length] : null;
     };
-    // phrases the keeper list keeps plain (name_links.json "plain": a living person, a cut-off name) block any link inside them (06 F-sf-g: "Mary Wunder Van De" linked P127)
+    // phrases the keeper list keeps plain (name_links.json "plain" with "block": true) block any link inside them (06 F-sf-g: "Mary Wunder Van De" linked P127)
     SP_PLAIN.forEach(function (w) { var at = find(w); if (at) add(at[0], at[1], null, 'plain'); });
     // each person's FIRST mention in the text, whichever of their forms it uses (06 F-b2-a: "Elizabeth" won over an earlier "Rose"); longer wins a tie
     var best = {};
