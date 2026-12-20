@@ -273,6 +273,7 @@ const SCRIPT = `<script id="${TAG}-js">
   let iconBusy = false;
   function icons(tools) {
     const fit = document.getElementById('ffs-fit'); if (fit && !fit.getAttribute('aria-label')) fit.setAttribute('aria-label', 'Fit the map');
+    if (tools._mcDecide) return;   // the controls-row script now decides words or icons with the one-line choice, in one frame (20 Dec)
     if (iconBusy) return; iconBusy = true;
     const bar = document.getElementById('mf-bar') || tools, h = () => bar.getBoundingClientRect().height;
     const wait = (f) => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(f)), 30);
