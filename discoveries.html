@@ -1485,6 +1485,8 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
 @media(min-width:681px){#fr-sur .ff-reels{margin-top:4px}}
 @media(min-width:981px){#fr-sur .ff-row{grid-template-columns:26% minmax(0,1fr) auto}#fr-sur .stack p{font-size:clamp(18px,1.5vw,22px)}}
 @media(max-width:980px) and (min-width:681px){#fr-sur .ff-row{grid-template-columns:32% minmax(0,1fr)}}
+@media(max-width:680px){#fr-sur .ff-nav{max-width:100%;gap:0}#fr-sur .ff-nav button{width:40px}}   /* L-sf-c: at 320 + Bigger text the counter fits, so nothing scrolls sideways */
+#fr-sur{overflow-x:clip}
 
 #fr-sur #ff-reveal{min-height:44px;margin:6px 0}
 #fr-sur .ff-n{font-weight:700;color:#ffda8a}#fr-sur #ff-answer[hidden],#fr-sur #ff-unit[hidden]{display:none!important}
@@ -1611,11 +1613,11 @@ function prepare({facts,stories,storySeen,branches,people,spText,esc,lines,place
     if(pos){frag.append(t.slice(pos));node.replaceWith(frag)}
   }
   if(a.year||(+a.n===+x?.y && +a.n>1000))a.jump=yearLink(a.n,x?.b);
+  linkPeople(body);   // F-sf-a: link everyone first, so the button can open the first person named
   if(!a.href){
    const first=body.querySelector('a[href^="wheel.html?person="]');
-   a.href=first?.getAttribute('href')||'wheel.html';a.label=first?'See on the Wheel':'Explore the Wheel';
+   a.href=first?.getAttribute('href')||'wheel.html';a.label='See on the Wheel';
   }
-  linkPeople(body);
   if(!x&&!body.querySelector('a[href^="wheel.html?person="]'))return;   // a count about no one in particular is not a find
   a.html=body.innerHTML;a.text=body.textContent;
   a.weight=Math.max(1,Math.min(100,Number(f.intrigue||f.weight||x?.intrigue)|| (x? (money||x.st||f.n>=10000?14:7):body.querySelector('a')?3:1)));
