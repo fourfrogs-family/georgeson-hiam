@@ -41,6 +41,7 @@ function check(where, text, who) {
   const links = [...html.matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map(m => m[1]);
   const linkedIds = new Set([...html.matchAll(/person=(P\d+)/g)].map(m => m[1]));   // first mention only: a later mention of someone already linked is fine
   let rest = plain;
+  for (const x of cfg.plain || []) if (x.block) rest = rest.split(x.text).join('\u2016');   // kept plain on purpose ("block": true)
   for (const [f] of [...forms].sort((a, b) => b[0].length - a[0].length)) {
     const re = new RegExp('(^|[^\\p{L}])' + f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}])', 'u');
     const mm = rest.match(re); if (mm && !linkedIds.has(forms.get(f)) && !/^,? ?Jr\b/.test(rest.slice(mm.index + mm[0].length, mm.index + mm[0].length + 5)) && !/Mrs\.? $/.test(rest.slice(Math.max(0, mm.index + mm[1].length - 5), mm.index + mm[1].length)) && !/\bthe name $/i.test(rest.slice(Math.max(0, mm.index + mm[1].length - 9), mm.index + mm[1].length))) { out.push({ where, kind: 'person', text: f, line: text.slice(0, 160) }); rest = rest.replace(f, '\u2016'); }

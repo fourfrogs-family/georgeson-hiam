@@ -106,6 +106,7 @@
  "plain": [
   {"text": "Isaac Hoisington", "why": "\"3 generations bore the name Isaac Hoisington\": the name itself, not one person"},
   {"text": "New York", "why": "a state and a city: left plain so a state is never sent to the city map (06 F-b2-b)"},
+  {"text": "a Peggy Hiam", "block": true, "why": "an unconfirmed match (the story asks whether she was Peggy Berg Hiam): not linked to her card"},
   {"text": "Tom Hiam", "why": "not on the public Wheel (living-person rule): not linked"},
   {"text": "Mae Jensen", "why": "family-account contributor, may be living"},
   {"text": "Myrtle Mann", "why": "family-account contributor, may be living"},
@@ -128,7 +129,7 @@
   {"text": "Theisen of Ogdensburg", "why": "Mrs. Theisen, married name only"},
   {"text": "English Canada", "why": "census wording"},
   {"text": "State of Wisconsin", "why": "record wording"},
-  {"text": "Mary Wunder Van De", "why": "CONTENT BUG: name is cut off in the source text; fix the story, then link"},
+  {"text": "Mary Wunder Van De", "block": true, "why": "CONTENT BUG: name is cut off in the source text, and \"Mary Wunder\" alone is P127 (born 1876), not her: no link until the story is fixed (06 F-sf-g)"},
   {"text": "Van De", "why": "see Mary Wunder Van De"},
   {"text": "Citizens’ Loan Office of Jimramov", "why": "institution named in a record"},
   {"text": "Hoisington Bros", "why": "the business is the story itself"},

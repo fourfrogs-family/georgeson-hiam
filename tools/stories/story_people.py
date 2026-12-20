@@ -45,7 +45,7 @@ JS_ANCHOR = '  function openBook(i, quiet) {\n'
 JS = r'''  /*STORY-PEOPLE-JS: names link to the Wheel, "People in this story", "Back then" (tools/stories/story_people.py) */
   var SP_BY = {}, SP_PAR = {};
   PEOPLE.forEach(function (p) { SP_BY[p.id] = p; });
-  var SP_AKA = /*NAME-ALIASES*/{}/*NAME-ALIASES-END*/, SP_LINKS = /*NAME-LINKS*/[]/*NAME-LINKS-END*/;
+  var SP_AKA = /*NAME-ALIASES*/{}/*NAME-ALIASES-END*/, SP_LINKS = /*NAME-LINKS*/[]/*NAME-LINKS-END*/, SP_PLAIN = /*NAME-PLAIN*/[]/*NAME-PLAIN-END*/;
   PEOPLE.forEach(function (p) { (p.ev || []).forEach(function (e) { if (e[1] === 'child' && SP_BY[e[4]]) (SP_PAR[e[4]] = SP_PAR[e[4]] || []).push(p.id); }); });
   function spOf(p, kind) { var o = []; (p.ev || []).forEach(function (e) { if (e[1] === kind && SP_BY[e[4]] && o.indexOf(e[4]) < 0) o.push(e[4]); }); return o; }
   function spYears(p) {
@@ -168,6 +168,8 @@ JS = r'''  /*STORY-PEOPLE-JS: names link to the Wheel, "People in this story", "
       while ((m = re.exec(t)) && skip && skip(m.index + m[1].length)) {}
       return m ? [m.index + m[1].length, m.index + m[1].length + m[2].length] : null;
     };
+    // phrases the keeper list keeps plain (name_links.json "plain" with "block": true) block any link inside them (06 F-sf-g: "Mary Wunder Van De" linked P127)
+    SP_PLAIN.forEach(function (w) { var at = find(w); if (at) add(at[0], at[1], null, 'plain'); });
     // each person's FIRST mention in the text, whichever of their forms it uses (06 F-b2-a: "Elizabeth" won over an earlier "Rose"); longer wins a tie
     var best = {};
     forms.forEach(function (f) {
@@ -197,6 +199,7 @@ JS = r'''  /*STORY-PEOPLE-JS: names link to the Wheel, "People in this story", "
     });
     hits.sort(function (a, b) { return a[0] - b[0]; });
     var html = '', at = 0;
+    hits = hits.filter(function (h) { return h[2]; });
     hits.forEach(function (h) {
       var out = /^https:/.test(h[2]) ? ' target="_blank" rel="noopener noreferrer"' : '';
       html += esc(t.slice(at, h[0])) + '<a class="who" href="' + esc(h[2]) + '"' + out + '>' + esc(t.slice(h[0], h[1])) + '</a>'; at = h[1];
@@ -254,6 +257,8 @@ def names_js():
         assert x[1] in ('person', 'event', 'place'), 'name_links.json: kind must be person, event or place: %r' % x
     links.sort(key=lambda x: -len(x[0]))   # longest first, so "U.S. Volunteer Cavalry" wins over "U.S. Cavalry"
     js = JS.replace('/*NAME-ALIASES*/{}/*NAME-ALIASES-END*/', '/*NAME-ALIASES*/' + json.dumps(aka, ensure_ascii=False, separators=(',', ':')) + '/*NAME-ALIASES-END*/')
+    plain = sorted({x['text'] for x in d.get('plain') or [] if x.get('block')}, key=lambda t: -len(t))   # "block": true = no link may fall inside it
+    js = js.replace('/*NAME-PLAIN*/[]/*NAME-PLAIN-END*/', '/*NAME-PLAIN*/' + json.dumps(plain, ensure_ascii=False, separators=(',', ':')) + '/*NAME-PLAIN-END*/')
     return js.replace('/*NAME-LINKS*/[]/*NAME-LINKS-END*/', '/*NAME-LINKS*/' + json.dumps(links, ensure_ascii=False, separators=(',', ':')) + '/*NAME-LINKS-END*/')
 
 
