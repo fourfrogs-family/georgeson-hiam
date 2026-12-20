@@ -1562,7 +1562,8 @@ function prepare({facts,stories,storySeen,branches,people,spText,esc,lines,place
   const done=new Set([...body.querySelectorAll('a[href^="wheel.html?person="]')].map(a=>a.getAttribute('href').split('=')[1]));
   for(const [f,id] of pList){if(done.has(id))continue;
    const walk=document.createTreeWalker(body,NodeFilter.SHOW_TEXT);let node;
-   while((node=walk.nextNode())){if(node.parentElement.closest('a'))continue;const i=node.data.search(new RegExp('(?<![\\p{L}])'+f.replace(/[.*+?^$()|[\]{}\\]/g,'\\$&')+'(?![\\p{L}])','u'));
+   while((node=walk.nextNode())){if(node.parentElement.closest('a'))continue;const i=node.data.search(new RegExp('(?<![\\p{L}])'+f.replace(/[.*+?^$()|[\]{}\\]/g,'\\$&')+'(?![\\p{L}])(?!\\s\\p{Lu}\\p{Ll})','u'));
+    if(i>=0){const pw=(node.data.slice(0,i).match(/(\p{Lu}[\p{L}'’]*)\.?\s$/u)||[])[1];if(pw&&!/^(Mr|Mrs|Ms|Miss|Dr|Col|Rev|Capt|Gen|Sgt|Deacon|Uncle|Aunt|Grandma|Grandpa|The|When|Then|In|On|At|By|After|Before|And|But|While|As|Of|For|To|From|With|Both|Young|Old|Little|Widow)$/.test(pw))continue;}   // F-sf-a: never link part of a longer name ("Ernst Rosenow" inside "Richard Ernst Rosenow")
     if(i<0)continue;const a=document.createElement('a');a.href='wheel.html?person='+encodeURIComponent(id);const rest=node.splitText(i);rest.splitText(f.length);a.textContent=rest.data;rest.replaceWith(a);done.add(id);break}}
  }
  const yearLink=(n,branch)=>'storymap.html?view=timeline&year='+n+(branch?'&branch='+encodeURIComponent(branch):branches.length===1?'&branch='+encodeURIComponent(branches[0]):'&branches='+encodeURIComponent(branches.join(',')));
