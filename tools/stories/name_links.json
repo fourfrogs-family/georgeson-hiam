@@ -104,6 +104,7 @@
   {"text": "Woodstock", "kind": "place", "search": "Woodstock, Vermont"}
  ],
  "plain": [
+  {"text": "Isaac Hoisington", "why": "\"3 generations bore the name Isaac Hoisington\": the name itself, not one person"},
   {"text": "New York", "why": "a state and a city: left plain so a state is never sent to the city map (06 F-b2-b)"},
   {"text": "a Peggy Hiam", "block": true, "why": "an unconfirmed match (the story asks whether she was Peggy Berg Hiam): not linked to her card"},
   {"text": "Tom Hiam", "why": "not on the public Wheel (living-person rule): not linked"},
