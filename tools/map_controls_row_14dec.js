@@ -113,7 +113,7 @@ const SCRIPT = `<script id="${TAG}-js">
   // one line when everything fits with 240 px to spare for the Map key strip; rechecked when the window, text size or chips change
   function fitOneLine(tools, row) {
     if (tools.dataset.mcOne) return; tools.dataset.mcOne = '1';
-    let raf = 0, last = null, held = 0;
+    let raf = 0, last = null;
     const decide = () => {
       raf = 0;
       const W = tools.getBoundingClientRect().width, gap = parseFloat(getComputedStyle(tools).columnGap) || 8;
@@ -137,16 +137,14 @@ const SCRIPT = `<script id="${TAG}-js">
       return need + n * gap + (short ? 0 : 240);
       };
       // words first; icons only if that is what makes one line (measured in the same frame, so nothing flickers)
+      // a 40 px band of give (the chips scroll and the key strip's 240 px is a reserve): inside it the line count stays as
+      // it is, and a first load starts on one line, so a few late pixels never move the map (06 F-mr-a)
+      const fits = (x) => x <= W || (x <= W + 40 && last !== false);
       tools.classList.remove('mc-icons');
-      let icons = false, one = window.innerWidth > 600 && measure() <= W;
-      if (!one && window.innerWidth > 600) { tools.classList.add('mc-icons'); one = icons = measure() <= W; }
+      let icons = false, one = window.innerWidth > 600 && fits(measure());
+      if (!one && window.innerWidth > 600) { tools.classList.add('mc-icons'); one = icons = fits(measure()); }
       tools.classList.toggle('mc-icons', icons);
       if (icons !== icons0) try { map.invalidateSize(); } catch (e) {}
-      // two lines show at once; one line only once it has held for a moment, so arriving buttons never flicker the row
-      if (one && last === false) {
-        if (!held) { held = performance.now(); setTimeout(soon, 320); one = false; }
-        else if (performance.now() - held < 300) one = false;
-      } else held = 0;
       if (one !== last) { last = one; tools.classList.toggle('mc-one', one); try { map.invalidateSize(); } catch (e) {} }
       if (!one && window.innerWidth > 600) {   // on two or more lines, icons alone when that saves a line (06 F-mf-c), same frame
         tools.classList.remove('mc-icons'); const h1 = tools.getBoundingClientRect().height;
