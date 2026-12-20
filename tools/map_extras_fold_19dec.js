@@ -39,9 +39,14 @@ const STYLE = `<style id="${TAG}">
   /* one Explore patterns control: ‹ [pattern ▾] › (as on the Wheel), the family's patterns inside its menu */
   html body #mf-tools .mxp-wrap { display: flex; align-items: center; gap: 4px; flex: none; order: -1; }
   html body #mf-tools .mxp-wrap #map-pick, html body #mf-tools #map-pick.mxp-fixed { flex: 0 0 190px !important; order: 0 !important; width: 190px; max-width: 190px;
-    display: inline-flex !important; align-items: center; height: 44px !important; min-height: 44px; padding: 0 10px !important; box-sizing: border-box;
+    display: inline-flex !important; flex-direction: row !important; align-items: center; justify-content: center; text-align: center !important; height: 44px !important; min-height: 44px; padding: 0 10px !important; box-sizing: border-box;
     font: 600 14px/1.2 Inter, system-ui, sans-serif !important; text-align: left; white-space: normal !important; overflow: hidden; word-break: normal; overflow-wrap: normal; hyphens: none; }
   /* a long pattern name wraps onto a second line at a space, centred in the same 44 px pill; never cut mid-word (Halley 19 Dec) */
+  /* the On the map panel offers Play only when something picked can play (a journey); Stories, Graveyards and other places have nothing to play (Halley 19 Dec: "why crowd up the screen?") */
+  /* the label sits in the middle of its pill wherever the button stands (in the row of one line it has no arrows; 06 F-hf-a) */
+  html body #mf-tools #map-pick.ffs-ctl, html body #mf-tools #map-pick { display: inline-flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important; }
+  html body .ffl-play:disabled, html body .ffl-play[disabled] { display: none !important; }
+  html body .ffl-play:disabled + .ffl-off, html body .ffl-play[disabled] + .ffl-off { flex: 1 1 100%; }
   @media (max-width: 1279px) { html body #mf-tools .mxp-wrap #map-pick, html body #mf-tools #map-pick.mxp-fixed { flex-basis: 150px !important; width: 150px; max-width: 150px; } }
   html body #mf-tools .mxp-arrow { flex: none; width: 44px; height: 44px; border: 1px solid #e4dccf; border-radius: 10px; background: #fff; color: #2a1a2c; font: 600 20px/1 Inter, system-ui, sans-serif; cursor: pointer; }
   html body #mf-tools .mxp-arrow[hidden] { display: none; }
@@ -63,7 +68,7 @@ const STYLE = `<style id="${TAG}">
   html body #ffx-bar.qc-picker .ffx-row, html body #ffx-bar.qc-picker .mxp-chips { gap: 10px 6px; }
   html body #ffx-bar.qc-picker button.ffx-chip, html body #ffx-bar.qc-picker #ffl-btn { position: relative; height: 34px !important; min-height: 34px !important; padding: 0 12px 0 5px !important; gap: 6px !important;
     font: 600 14px/1.15 Inter, system-ui, sans-serif !important; box-shadow: none !important; }
-  html body #ffx-bar.qc-picker button.ffx-chip::after, html body #ffx-bar.qc-picker #ffl-btn::after { content: ''; position: absolute; left: 0; right: 0; top: -5px; bottom: -5px; }
+  html body #ffx-bar.qc-picker button.ffx-chip::after, html body #ffx-bar.qc-picker #ffl-btn::after { content: ''; position: absolute; left: 0; right: 0; top: -7px; bottom: -7px; }   /* 46 px tap area round a 34 px pill (C7, 19 Dec) */
   html body #ffx-bar.qc-picker .ffx-ic { width: 24px !important; height: 24px !important; }
   html body #ffx-bar.qc-picker .ffx-ic svg { width: 14px !important; height: 14px !important; }
   html body #ffx-bar .mxp-chips .mxp-chip { max-width: 100% !important; height: auto !important; min-height: 34px !important; white-space: normal !important; text-align: left; line-height: 1.25; }

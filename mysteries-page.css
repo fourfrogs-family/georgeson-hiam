@@ -451,3 +451,9 @@ body.my-cards.stg-more #my-list > li.dk-on > details.my > summary { display: non
   .ask-list > li[data-rec] .ask .meta.slots { display: flex; flex-wrap: wrap; gap: 0 10px; }
 }
 .ask-more { margin-top: 8px; }
+
+/* 19 Dec: Highlight names on a clipping, the same marks as the Newspapers viewer */
+#viewer .v-marks[hidden] { display: none; }
+#viewer .v-marks:not([hidden]) { display: block; position: absolute; pointer-events: none; z-index: 2; }
+#viewer .v-marks i { position: absolute; background: rgba(250, 214, 46, .45); mix-blend-mode: multiply; border-radius: 2px; box-shadow: 0 0 0 2px rgba(250, 214, 46, .45); }
+#viewer #v-hl-btn[aria-pressed="true"] { background: var(--c, #2a1a2c); color: #fff; border-color: var(--c, #2a1a2c); }

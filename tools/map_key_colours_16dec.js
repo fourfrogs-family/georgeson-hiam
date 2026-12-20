@@ -39,7 +39,7 @@ const SCRIPT = `<script id="${TAG}-js">
     keys.forEach((k) => { const f = meta.lineFilters.find((x) => x.key === k); add(tints[k] || meta.color, f ? f.label : k); });
     // only the colours the map actually draws: a line whose moves are all drawn by another line (or that has none) is left out
     let drawn = null;
-    try { drawn = new Set(arcPolylines.map((q) => String((q._data || {}).color || '').toLowerCase()).filter(Boolean)); } catch (e) {}
+    try { drawn = new Set([].concat.apply([], arcPolylines.map((q) => [(q._data || {}).color].concat((q._data || {}).sharedCols || []))).map((c) => String(c || '').toLowerCase()).filter(Boolean)); } catch (e) {}
     if (drawn && drawn.size) {
       const kept = out.filter((i) => drawn.has(i.col.toLowerCase()));
       const have = new Set(kept.map((i) => i.col.toLowerCase()));
