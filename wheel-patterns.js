@@ -139,9 +139,25 @@
     });
     var alive = WHEEL_LENSES.find(function (l) { return l.key === 'alive'; });
     if (alive) { alive.label = LABEL.alive; alive.ffPat = 'alive'; alive.group = 'patterns'; alive.hidden = false; alive.litBands = [0]; }
-    WHEEL_LENSES.forEach(function (l) { if (l.ffPat === 'pick' && !l.ffList.length && l.key !== 'birthplace') l.hidden = true; });
-    var bp = WHEEL_LENSES.find(function (l) { return l.key === 'birthplace'; });
-    if (bp && [0, 1, 2].every(function (i) { var was = bp.level; bp.level = i; var n = onThis(bp).length; bp.level = was; return !n; })) bp.hidden = true;
+    // a pattern is offered only while someone on the Wheel, as it is centred and filtered now, fits it
+    // (C7 L-hh-b: a saved family filter re-centres the Wheel after this runs, so this is asked each time)
+    function has(l) {
+      if (l.ffPat !== 'pick') return true;
+      if (l.key !== 'birthplace') return onThis(l).length > 0;
+      return [0, 1, 2].some(function (i) { var was = l.level; l.level = i; var n = onThis(l).length; l.level = was; return n > 0; });
+    }
+    function syncMenu() {
+      var ok = {}; lensOptions().forEach(function (o) { ok[o.v] = 1; });
+      document.querySelectorAll('#lens-panel [data-v]').forEach(function (b) { b.hidden = !ok[b.dataset.v]; });
+    }
+    // the menu's ‹ › keep the list they were built with, so step over the live list instead
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('#lens-prev, #lens-next'); if (!b) return;
+      e.stopImmediatePropagation(); e.preventDefault();
+      var opts = lensOptions(), i = opts.findIndex(function (o) { return o.v === lensCurrent(); }), d = b.id === 'lens-next' ? 1 : -1;
+      if (i < 0) i = d > 0 ? -1 : 0;
+      setColour(opts[(i + d + opts.length) % opts.length].v);
+    }, true);
 
     // the stepper: the six, in the Council's order
     window.lensOptions = function () {
@@ -149,7 +165,7 @@
       ORDER.forEach(function (k) {
         if (k === 'branch') { out.push({ v: 'branch', label: LABEL.branch, group: 'Explore patterns', sw: Object.values(BRANCHES).map(function (b) { return b.color; }) }); return; }
         var l = WHEEL_LENSES.find(function (x) { return x.key === k; });
-        if (l && !l.hidden) out.push({ v: k, label: l.label, group: 'Explore patterns', sw: Object.values(BRANCHES).map(function (b) { return b.color; }) });
+        if (l && !l.hidden && (has(l) || k === lensCurrent())) out.push({ v: k, label: l.label, group: 'Explore patterns', sw: Object.values(BRANCHES).map(function (b) { return b.color; }) });
       });
       return out;
     };
@@ -214,7 +230,7 @@
 
     // outline every matching slice (the cue that doesn't rely on colour), and keep the words in step
     var innerChart = renderChart;
-    window.renderChart = function () { var o = innerChart.apply(this, arguments); outline(); describe(); return o; };
+    window.renderChart = function () { var o = innerChart.apply(this, arguments); outline(); describe(); syncMenu(); return o; };
 
     var css = document.createElement('style');
     css.id = 'ffp-css';
