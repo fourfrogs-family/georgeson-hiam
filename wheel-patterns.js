@@ -93,9 +93,18 @@
     household: { list: householdList, what: 'household', open: function () { return 0; } }
   };
   function current(l) { return l.ffList && l.ffList[l.ffAt]; }
+  // only choices with people on this Wheel as it is centred now (C7 L-wp-b: no "0 people" choices)
+  var NEED = { names: 2, birthday: 2, household: 2, birthplace: 1 };
+  function onThis(l) {
+    return PICK[l.key].list(l).map(function (c) {
+      var ps = c.people.filter(function (p) { return lensRing(p) !== null; }), ids = {};
+      ps.forEach(function (p) { ids[p.pid] = 1; });
+      return { id: c.id, label: c.label, ids: ids, n: ps.length, people: ps, ord: c.ord };
+    }).filter(function (c) { return c.n >= NEED[l.key]; });
+  }
   function refresh(l, keep) {
     var was = keep && current(l) ? current(l).id : null;
-    l.ffList = PICK[l.key].list(l);
+    l.ffList = onThis(l);
     var i = was ? l.ffList.findIndex(function (c) { return c.id === was; }) : -1;
     l.ffAt = i >= 0 ? i : (l.ffList.length ? PICK[l.key].open(l.ffList) : 0);
   }
@@ -132,7 +141,7 @@
     if (alive) { alive.label = LABEL.alive; alive.ffPat = 'alive'; alive.group = 'patterns'; alive.hidden = false; alive.litBands = [0]; }
     WHEEL_LENSES.forEach(function (l) { if (l.ffPat === 'pick' && !l.ffList.length && l.key !== 'birthplace') l.hidden = true; });
     var bp = WHEEL_LENSES.find(function (l) { return l.key === 'birthplace'; });
-    if (bp && !placeList(0).length && !placeList(1).length && !placeList(2).length) bp.hidden = true;
+    if (bp && [0, 1, 2].every(function (i) { var was = bp.level; bp.level = i; var n = onThis(bp).length; bp.level = was; return !n; })) bp.hidden = true;
 
     // the stepper: the six, in the Council's order
     window.lensOptions = function () {
@@ -175,6 +184,7 @@
       row.style.display = ''; row.title = ''; row.classList.add('ffp-row');
       refresh(l, true);
       var P = PICK[l.key], list = l.ffList, html = '';
+      if (!list.length) { row.innerHTML = '<span id="ffp-desc" class="ffp-desc" aria-live="polite">No one on this Wheel for this pattern.</span>'; lensCounts(); return; }
       if (P.levels) html += '<span class="lens-sets ffp-lv" role="group" aria-label="Show by">' + LEVELS.map(function (x, i) { return '<button type="button" data-lv="' + i + '" aria-pressed="' + (i === l.level) + '" class="' + (i === l.level ? 'on' : '') + '">' + x[0] + '</button>'; }).join('') + '</span>';
       html += '<span class="ffp-pick" role="group" aria-label="Choose a ' + P.what + '">' +
         '<button type="button" class="ffp-arr" data-d="-1" aria-label="Previous ' + P.what + '" title="Previous ' + P.what + '">&lsaquo;</button>' +
@@ -222,6 +232,7 @@
       '#wh-lens-row.ffp-row .ffp-desc .ffp-key.dash{border-style:dashed;border-color:#6a5f6d}' +
       'html body #wh-bar .ff-keyrow:has(> #wh-lens-row.ffp-row) > .ff-key-arr{display:none!important}' +
       'html body #wh-bar .ff-keyrow:has(> #wh-lens-row.ffp-row){height:auto!important;min-height:46px}' +
+      'html body #wh-bar #wh-lens-row.ffp-row .a11y-more{white-space:normal!important;flex:0 1 auto!important;max-width:100%;min-width:0;box-sizing:border-box;height:auto;line-height:1.2;text-align:left}' +
       '#wh-lens-row.ffp-row #lens-play{width:44px!important;height:44px!important;font-size:13px!important}' +
       '.ff-keyrow:has(> #wh-lens-row.ffp-row) > #wh-lens-row{flex:1 1 auto;min-width:0;max-width:100%}' +
       // phones: each control takes the full width; the names are left to the Wheel itself, so the words stay one line
@@ -271,7 +282,7 @@
         (who ? '' : '. Tap anyone to see who was alive when they were born.');
     } else {
       var c = current(l);
-      if (!c) html = 'Nothing to show yet.';
+      if (!c) html = 'No one on this Wheel for this pattern.';
       else {
         var nw = c.people.filter(inWheel).length;
         var lead = l.key === 'names' ? 'Named ' : l.key === 'birthplace' ? 'Born in ' : l.key === 'birthday' ? 'Born on ' : '';
