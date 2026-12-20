@@ -450,7 +450,7 @@
        "t": "1900 census, John and Mary Jung with granddaughter Katy",
        "k": "Census",
        "kd": "1900",
-       "c": "Johann and Maria Jung, probably Julius's parents, lived in Helen Township, McLeod County, with a twelve-year-old granddaughter, Katy.",
+       "c": "Johann and Maria Jung lived in Helen Township, McLeod County, with a twelve-year-old granddaughter, Katy. Were they Julius's parents?",
        "sx": "1900 U.S. census, McLeod Co., Minnesota, Helen Twp., ED 88, sheet 6B",
        "pp": [
         [
@@ -1957,19 +1957,19 @@
   {
    "id": "photo-b8yvksch4e",
    "auto": "photo",
-   "short": "Who is in this photo: Photo of a young man in German army uniform, possibly Julius Jung",
+   "short": "Who is in this photo: Photo of a young man in German army uniform",
    "b": "berg",
    "q": "Who is the person in this photo?",
    "tree": "A photo",
    "status": "Open question",
    "photo": {
     "src": "img-b8yvksch4e.jpg",
-    "alt": "Photo of a young man in German army uniform, possibly Julius Jung"
+    "alt": "Photo of a young man in German army uniform"
    },
    "records": [
     {
-     "b": "Photo of a young man in German army uniform, possibly Julius Jung",
-     "t": "A young man in German army uniform, possibly Julius Jung before he emigrated in 1882. The sitter isn't named."
+     "b": "Photo of a young man in German army uniform",
+     "t": "A young man in German army uniform. The sitter isn't named. Is he Julius Jung, before he emigrated in 1882?"
     },
     {
      "b": "Filed with",

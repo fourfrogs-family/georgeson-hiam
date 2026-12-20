@@ -14,6 +14,7 @@ mustermann-vandersample): change all three together.
 
   python3 tools/stories/story_people.py           patch discoveries.html, the build script and discoveries-data.js
   python3 tools/stories/story_people.py --check   exit 1 if anything is out of date
+  add --page to touch only discoveries.html (its name-linking script)
 """
 import json, os, re, sys
 
@@ -22,6 +23,9 @@ PAGE = os.path.join(ROOT, 'discoveries.html')
 DATA = os.path.join(ROOT, 'discoveries-data.js')
 BUILD = os.path.join(ROOT, 'tools', 'build_discoveries.py')
 CTX = os.path.join(ROOT, 'tools', 'stories', 'story_context.json')
+# Other ways a person is written ("John Yorkson" for Johan Frederik Georgsen) and proper nouns with no Wheel card
+# (people not on the Wheel, events, homes) that story text should still link. Sitewide QC, 19 Dec 2026.
+NAMES = os.path.join(ROOT, 'tools', 'stories', 'name_links.json')
 
 CSS_ANCHOR = '.openbook .pic .pfoot { text-align:center; }\n'
 CSS = '''/*STORY-PEOPLE-CSS*/
@@ -41,6 +45,7 @@ JS_ANCHOR = '  function openBook(i, quiet) {\n'
 JS = r'''  /*STORY-PEOPLE-JS: names link to the Wheel, "People in this story", "Back then" (tools/stories/story_people.py) */
   var SP_BY = {}, SP_PAR = {};
   PEOPLE.forEach(function (p) { SP_BY[p.id] = p; });
+  var SP_AKA = /*NAME-ALIASES*/{}/*NAME-ALIASES-END*/, SP_LINKS = /*NAME-LINKS*/[]/*NAME-LINKS-END*/;
   PEOPLE.forEach(function (p) { (p.ev || []).forEach(function (e) { if (e[1] === 'child' && SP_BY[e[4]]) (SP_PAR[e[4]] = SP_PAR[e[4]] || []).push(p.id); }); });
   function spOf(p, kind) { var o = []; (p.ev || []).forEach(function (e) { if (e[1] === kind && SP_BY[e[4]] && o.indexOf(e[4]) < 0) o.push(e[4]); }); return o; }
   function spYears(p) {
@@ -67,41 +72,122 @@ JS = r'''  /*STORY-PEOPLE-JS: names link to the Wheel, "People in this story", "
     if (kids.length) return spWord(p, 'mother', 'father', 'parent') + ' of ' + spLink(kids[0]);
     return '';
   }
+  function spLast(p) { var w = String(p.n).replace(/\s*["(][^")]+[")]\s*/g, ' ').trim().split(/\s+/).filter(function (x) { return !/^(Jr\.?|Sr\.?|I{1,3})$/.test(x); }); return w[w.length - 1]; }
+  function spSurnames(p) {   // every surname this person may be written with: their own, a bracketed variant, a husband's
+    var n = String(p.n), out = [spLast(p)], alt = n.match(/\(([A-Z][^()\s?]+)\)\s*$/);   // "Tore Jørgensen Lie (Lee)" 
+    if (alt) out.push(alt[1]);
+    if (p.s === 'F') spMates(p).forEach(function (q) { out.push(spLast(SP_BY[q])); var a = String(SP_BY[q].n).match(/\(([A-Z][^()\s?]+)\)\s*$/); if (a) out.push(a[1]); });
+    return out.filter(function (x, k) { return x && out.indexOf(x) === k; });
+  }
+  function spMates(p) {   // spouses, and the other parent of any child (some couples have no wedding entry)
+    var o = spOf(p, 'wed');
+    spOf(p, 'child').forEach(function (c) { (SP_PAR[c] || []).forEach(function (q) { if (q !== p.id && o.indexOf(q) < 0) o.push(q); }); });
+    return o;
+  }
   function spForms(p) {   // ways the story text may write this person's name, longest first
-    var n = String(p.n), out = [n], nick = n.match(/["(]([^")]+)[")]/), plain = n.replace(/\s*["(][^")]+[")]\s*/g, ' ').replace(/\s+/g, ' ').trim();
-    var w = plain.split(' '), last = w[w.length - 1];
-    out.push(plain);
+    var n = String(p.n), out = (SP_AKA[p.id] || []).slice(), nick = n.match(/["(]([^")]+)[")]/), plain = n.replace(/\s*["(][^")]+[")]\s*/g, ' ').replace(/\s+/g, ' ').trim();
+    var w = plain.split(' ').filter(function (x, k, a) { return !(k === a.length - 1 && /^(Jr\.?|Sr\.?)$/.test(x)); }), last = w[w.length - 1];
+    out.push(n, plain);
     if (nick) out.push(nick[1] + ' ' + last);
     if (w.length > 2) { out.push(w[0] + ' ' + last); out.push(w[w.length - 2] + ' ' + last); out.push(w.slice(0, -1).join(' ')); }
+    // married names (sitewide QC 19 Dec: "Margaret Hoisington" linked only "Margaret"): a wife may be written with her husband's surname
+    spSurnames(p).forEach(function (hl) {
+      if (hl === last) return;
+      if (w.length > 2) out.push(w.slice(0, -1).join(' ') + ' ' + hl);
+      out.push(w[0] + ' ' + hl); if (nick) out.push(nick[1] + ' ' + hl);
+    });
     // single names last ("Lucy", "Bud", "Lizzie"): used only when no one else in the story shares them
     if (nick) out.push(nick[1]);
     w.slice(0, -1).forEach(function (g) { if (/^[A-Z\u00C0-\u024F][a-z\u00C0-\u024F]{2,}$/.test(g)) out.push(g); });
-    return out.filter(function (f, k) { return out.indexOf(f) === k; });
+    return out.filter(function (f, k) { return f && out.indexOf(f) === k; });
+  }
+  function spFull(p) { return String(p.n).replace(/\s*["(][^")]+[")]\s*/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function spOwn(map, f, id, full) {   // who a written form belongs to: an exact full name (2) beats a first or known-as name (1), which beats a middle name alone (0); a tie is no one's
+    var r = full === true ? 2 : full === false ? 1 : full, o = map[f];
+    if (!o) { map[f] = { id: id, full: r }; return; }
+    if (o.id === id) { o.full = Math.max(o.full, r); return; }
+    if (r > o.full) map[f] = { id: id, full: r };
+    else if (r === o.full) map[f] = { id: '-', full: r };
+  }
+  function spRank(p, f) {   // 2 = the full name, 0 = a middle name written alone ("Addison" for James Addison Dain), 1 = anything else
+    if (f === spFull(p) || f === String(p.n)) return 2;
+    if (f.indexOf(' ') >= 0) return 1;
+    var w = spFull(p).split(' '), nick = String(p.n).match(/["(]([^")]+)[")]/);
+    return f === w[0] || (nick && f === nick[1]) || (SP_AKA[p.id] || []).indexOf(f) >= 0 ? 1 : 0;
+  }
+  var SP_ALL = null;   // every name with a surname in it (or a listed alias) that belongs to one person in this archive
+  function spAll() {
+    if (SP_ALL) return SP_ALL;
+    var m = {};
+    PEOPLE.forEach(function (p) {
+      var sn = spSurnames(p), aka = SP_AKA[p.id] || [];
+      spForms(p).forEach(function (f) {
+        if (f.indexOf(' ') < 0) return;
+        var lw = f.split(' ').pop();
+        if (aka.indexOf(f) < 0 && !sn.some(function (x) { return x === lw; })) return;   // "John W." alone could be anyone
+        if (aka.indexOf(f) < 0 && /^[A-Z]\.? /.test(f)) return;   // "B. Harris" could be Clinton B. Harris as well as Leonard B. Harris (06 L-b2-c)
+        spOwn(m, f, p.id, f === spFull(p) || f === String(p.n) || aka.indexOf(f) >= 0);
+      });
+    });
+    SP_ALL = {}; Object.keys(m).forEach(function (f) { SP_ALL[f] = m[f].id; });
+    return SP_ALL;
   }
   var SP_MONTHS = /^(January|February|March|April|May|June|July|August|September|October|November|December)$/;
   function spSkip(t, s, f, p) {   // a match that is not this person: "Mrs. Clitus Georgeson" is his wife; "the third of June" is a month
     var before = t.slice(Math.max(0, s - 6), s), after = t.slice(s + f.length, s + f.length + 3);
     if (p.s !== 'F' && /Mrs\.?\s$/.test(before)) return true;
-    if (/^,?\sJr\b/.test(t.slice(s + f.length, s + f.length + 5))) return true;   // "Thomas Sawyer Jr." is the son
+    if (/^(\s[A-Z][A-Za-zÀ-ɏ-]+)?,?\sJr\b/.test(t.slice(s + f.length, s + f.length + 30))) return true;   // "Thomas Sawyer Jr." is the son
     return SP_MONTHS.test(f) && (/((\bof|\d)\s|['"\u2018\u201C])$/.test(before) || /^\s\d/.test(after));
   }
   function spText(x) {   // the story text, with the first mention of each person linked to their Wheel card
     var t = String(x.d || ''), ids = (x.who || []).filter(function (id) { return SP_BY[id]; }), forms = [], owner = {};
-    ids.forEach(function (id) { spForms(SP_BY[id]).forEach(function (f) { if (owner[f] && owner[f] !== id) owner[f] = '-'; else owner[f] = id; forms.push(f); }); });
-    forms = forms.filter(function (f, k) { return owner[f] !== '-' && forms.indexOf(f) === k; }).sort(function (a, b) { return b.length - a.length; });
+    var own = {};
+    ids.forEach(function (id) { var p = SP_BY[id]; spForms(p).forEach(function (f) { spOwn(own, f, id, spRank(p, f)); forms.push(f); }); });
+    Object.keys(own).forEach(function (f) { owner[f] = own[f].id; });
+    forms = forms.filter(function (f, k) { return owner[f] !== '-' && forms.indexOf(f) === k; });
+    // anyone else in the archive written with a full name that is theirs alone (sitewide QC 19 Dec: names outside "who" stayed plain)
+    var all = spAll();
+    Object.keys(all).forEach(function (f) { if (all[f] !== '-' && !owner[f] && t.indexOf(f) >= 0 && ids.indexOf(all[f]) < 0) { owner[f] = all[f]; forms.push(f); } });
     var hits = [], done = {};
-    forms.forEach(function (f) {
-      var id = owner[f]; if (done[id]) return;
+    var add = function (s, e, href, label) { if (hits.some(function (h) { return s < h[1] && e > h[0]; })) return false; hits.push([s, e, href, label]); return true; };
+    var find = function (f, skip) {
       var re = new RegExp('(^|[^A-Za-zÀ-ɏ])(' + f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![A-Za-zÀ-ɏ])', 'g'), m;
-      while ((m = re.exec(t)) && spSkip(t, m.index + m[1].length, f, SP_BY[id])) {}
-      if (!m) return;
-      var s = m.index + m[1].length, e = s + m[2].length;
-      if (hits.some(function (h) { return s < h[1] && e > h[0]; })) return;
-      hits.push([s, e, id]); done[id] = 1;
+      while ((m = re.exec(t)) && skip && skip(m.index + m[1].length)) {}
+      return m ? [m.index + m[1].length, m.index + m[1].length + m[2].length] : null;
+    };
+    // each person's FIRST mention in the text, whichever of their forms it uses (06 F-b2-a: "Elizabeth" won over an earlier "Rose"); longer wins a tie
+    var best = {};
+    forms.forEach(function (f) {
+      var id = owner[f], at = find(f, function (s) { return spSkip(t, s, f, SP_BY[id]) || (f.indexOf(' ') < 0 && /^ farms?\b/i.test(t.slice(s + f.length))); });   // "the Skaar farm" is a place, not Thor (Skaar) (06 L-b4-b)
+      if (!at) return;
+      // a first name followed by one of the person's surnames, even spelled another way ("Elmer Georgsen"): link both words
+      var nx = t.slice(at[1]).match(/^ (?:[A-Z][A-Za-zÀ-ɏ-]*\.? ){0,2}([A-Z][A-Za-zÀ-ɏ-]+)/);   // "Clitus Josef Georgsen", "Clinton B. Harris" too
+      if (nx && spSurnames(SP_BY[id]).some(function (sn) { return sn.slice(0, 4) === nx[1].slice(0, 4); })) at[1] += nx[0].length;
+      // ...and a given name or initial of theirs just before a shorter form ("L. B. Harris", "Niels Johannesen", "Anna Jonsdatter Rand"): link it too (06 L-b2-c)
+      var pv = t.slice(0, at[0]).match(/([A-Z][A-Za-zÀ-ɏ-]*)(\.?) $/), gw = spFull(SP_BY[id]).split(' ').slice(0, -1);
+      var near = function (x, y) {   // the same given name, or one letter off ("Niels"/"Nils", "Anna"/"Anne")
+        if (x === y) return true; if (x.length < 4 || y.length < 4 || x.charAt(0) !== y.charAt(0) || Math.abs(x.length - y.length) > 1) return false;
+        var i = 0; while (i < x.length && x.charAt(i) === y.charAt(i)) i++;
+        return x.slice(i + 1) === y.slice(i + 1) || x.slice(i) === y.slice(i + 1) || x.slice(i + 1) === y.slice(i);
+      };
+      if (pv && gw.some(function (g) { return pv[2] ? g.charAt(0) === pv[1] && pv[1].length === 1 : near(g, pv[1]); })) at[0] -= pv[0].length;
+      var b = best[id]; if (!b || at[0] < b[0] || (at[0] === b[0] && at[1] > b[1])) best[id] = at;
+    });
+    Object.keys(best).sort(function (a, b) { return (best[b][1] - best[b][0]) - (best[a][1] - best[a][0]); }).forEach(function (id) {
+      if (add(best[id][0], best[id][1], 'wheel.html?person=' + id, 'who')) done[id] = 1;
+    });
+    // proper nouns with no Wheel card (keeper list, tools/stories/name_links.json): a person not on the Wheel or an event
+    // goes to the Timeline search, a place or home to the map search; first mention only
+    SP_LINKS.forEach(function (l) {
+      var at = find(l[0]); if (!at) return;
+      add(at[0], at[1], l[1] === 'place' ? 'https://www.openstreetmap.org/search?query=' + encodeURIComponent(l[2] || l[0]) : 'storymap.html?view=timeline&tlq=' + encodeURIComponent(l[2] || l[0]), l[1]);
     });
     hits.sort(function (a, b) { return a[0] - b[0]; });
     var html = '', at = 0;
-    hits.forEach(function (h) { html += esc(t.slice(at, h[0])) + '<a class="who" href="wheel.html?person=' + esc(h[2]) + '">' + esc(t.slice(h[0], h[1])) + '</a>'; at = h[1]; });
+    hits.forEach(function (h) {
+      var out = /^https:/.test(h[2]) ? ' target="_blank" rel="noopener noreferrer"' : '';
+      html += esc(t.slice(at, h[0])) + '<a class="who" href="' + esc(h[2]) + '"' + out + '>' + esc(t.slice(h[0], h[1])) + '</a>'; at = h[1];
+    });
     return html + esc(t.slice(at));
   }
   function spWho(x) {
@@ -111,6 +197,15 @@ JS = r'''  /*STORY-PEOPLE-JS: names link to the Wheel, "People in this story", "
       var p = SP_BY[id], y = spYears(p), t = spTie(p, ids), bits = [y, t].filter(Boolean).join(', ');
       return '<li>' + spLink(id) + (bits ? ' <span>(' + bits + ')</span>' : '') + '</li>';
     }).join('') + '</ul></div>';
+  }
+  function storyReferences(x) {
+    var comparison = x.comparison ? '<details><summary>Compare the records</summary><ol>' +
+      x.comparison.map(function (pair) { return '<li><b>' + esc(pair[0]) + '</b> · ' + esc(pair[1]) + '</li>'; }).join('') + '</ol></details>' : '';
+    var related = (x.related || []).map(function (item) {
+      return '<a href="' + esc(item[1]) + '">' + esc(item[0]) + '</a>';
+    }).join(' · ');
+    return comparison + (x.credit ? '<p class="pfoot">' + esc(x.credit) + '</p>' : '') +
+      (related ? '<p>' + related + '</p>' : '');
   }
   function spBack(x) {
     if (!x.ctx) return '';
@@ -138,7 +233,19 @@ BUILD_HOOK = '''        # "Back then" history notes for stories (tools/stories/s
 '''
 
 
+def names_js():
+    d = json.load(open(NAMES, encoding='utf-8')) if os.path.exists(NAMES) else {}
+    aka = {k: v for k, v in sorted((d.get('aliases') or {}).items())}
+    links = [[x['text'], x['kind'], x.get('search', '')] for x in d.get('links') or []]
+    for x in links:
+        assert x[1] in ('person', 'event', 'place'), 'name_links.json: kind must be person, event or place: %r' % x
+    links.sort(key=lambda x: -len(x[0]))   # longest first, so "U.S. Volunteer Cavalry" wins over "U.S. Cavalry"
+    js = JS.replace('/*NAME-ALIASES*/{}/*NAME-ALIASES-END*/', '/*NAME-ALIASES*/' + json.dumps(aka, ensure_ascii=False, separators=(',', ':')) + '/*NAME-ALIASES-END*/')
+    return js.replace('/*NAME-LINKS*/[]/*NAME-LINKS-END*/', '/*NAME-LINKS*/' + json.dumps(links, ensure_ascii=False, separators=(',', ':')) + '/*NAME-LINKS-END*/')
+
+
 def patch_page(s):
+    JS = names_js()
     if '/*STORY-PEOPLE-CSS*/' in s:
         s = re.sub(r'/\*STORY-PEOPLE-CSS\*/.*?/\*STORY-PEOPLE-CSS-END\*/\n', lambda m: CSS, s, flags=re.S)
     else:
@@ -149,7 +256,7 @@ def patch_page(s):
     else:
         assert s.count(JS_ANCHOR) == 1, 'openBook not found once'
         s = s.replace(JS_ANCHOR, JS + JS_ANCHOR)
-    if NEW_BODY not in s and "'<p>' + spText(x) + '</p>' + spWho(x) + spBack(x)" not in s:   # story_sources.py may have changed the place line since
+    if NEW_BODY not in s and "spText(x)" not in s.replace(JS, ''):   # story_sources.py may have changed the place line since
         assert s.count(OLD_BODY) == 1, 'story body line not found once'
         s = s.replace(OLD_BODY, NEW_BODY)
     return s
@@ -215,6 +322,8 @@ def main():
         print('look at (story year outside this life): ' + w)
     ctx = load_ctx()
     jobs = [(PAGE, patch_page), (BUILD, patch_build), (DATA, lambda s: patch_data(s, ctx))]
+    if '--page' in sys.argv:   # only the page's script (when the data file has drifted for other reasons)
+        jobs = jobs[:1]
     stale = []
     for path, fn in jobs:
         old = open(path, encoding='utf-8').read()

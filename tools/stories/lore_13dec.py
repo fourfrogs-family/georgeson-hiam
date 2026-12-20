@@ -32,7 +32,7 @@ NEW = [
  dict(H, year=1905, title='A third wedding at Eureka', place='Eureka, California', ll=[40.802, -124.164], pid='', who=['P053'],
   desc='In February 1905 a Canadian-born widow, Margaret C. Neal, married William P. Cowie at Eureka, California. The licence says her late husband was Nelson Neal, so she was very likely our Margaret, then about 70, though the clerk wrote sixty. How she came back to Wisconsin is not known.'),
  dict(year=1964, title='Two sisters, two brothers', place='Ogdensburg, Wisconsin', b='georgeson', lk='DaileyGroup', ll=[44.452, -89.032], pid='ST_LAWRENCE_WI', who=['P008', 'P009', 'P016', 'P017'],
-  desc='Two Dailey sisters very likely married two Georgeson brothers. Lucy Dailey\'s 1964 obituary lists her daughters Mrs. Clitus Georgeson of Waupaca and Mrs. Harry Georgeson of Ogdensburg, and Clitus\'s own obituary in 1978 names his brother, Harry of Ogdensburg. Their children would be double first cousins, sharing all four grandparents.'),
+  desc='Did two Dailey sisters marry two Georgeson brothers? Lucy Dailey\'s 1964 obituary lists her daughters Mrs. Clitus Georgeson of Waupaca and Mrs. Harry Georgeson of Ogdensburg, and Clitus\'s own obituary in 1978 names his brother, Harry of Ogdensburg. Their children would be double first cousins, sharing all four grandparents.'),
 ]
 # Two stories the live Bookshelf already shows that had dropped out of FAMILY_LORE when their card pictures were held
 # (5 Dec). Put back as text only (no "f"), as discoveries-data.js had them (06 F-54a).
@@ -48,7 +48,7 @@ TOPICS = {'Weddings': ['Kept so quiet', 'A wife and an office', 'A third wedding
           'Children': ['Eleven children, nine living']}
 STARS = ['The liveliest corpse', 'A wife and an office']
 FACTS = {
- 'Two sisters, two brothers': (4, 'grandparents in common: the children of two Dailey sisters who very likely married two Georgeson brothers would be double first cousins.', '', False),
+ 'Two sisters, two brothers': (4, 'grandparents in common: if two Dailey sisters married two Georgeson brothers, their children were double first cousins.', '', False),
  'A wife and an office': (75, 'years old, by the paper\'s count, when Nelson Neal married the widowed Margaret Hoisington on Christmas Eve 1896.', '', False),
  'Eleven children, nine living': (9, 'of Margaret Hoisington\'s eleven children were living in 1900.', '', False),
  'Kept so quiet': (15, 'years old when Ella Hoisington married Joseph Bobier in 1884, in a wedding "kept so quiet" the paper heard of it late.', 'about', False),

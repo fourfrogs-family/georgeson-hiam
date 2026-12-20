@@ -2511,7 +2511,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
       return '<div class="shelfrow"' + (shelf.hmax ? ' style="height:' + (shelf.hmax + 16) + 'px"' : '') + '>' + (state.draft && ri === 0 ? GOLDBOOK : '') + r.map(function (i) {
         var x = S[i], z = bookSize(x), h = 0; for (var c = 0; c < x.t.length; c++) h = (h * 31 + x.t.charCodeAt(c)) % 9973;   // steady per title, so a book looks the same however the shelf is sorted
         return (shelf.label[i] ? '<div class="divider"><span>' + esc(shelf.label[i]) + '</span></div>' : '') +
-          '<button type="button" class="book s' + (h % 3) + '" data-b="' + esc(x.b) + '" data-book="' + i + '" aria-expanded="false" aria-label="' + esc(x.t + ', ' + (x.y || 'date not recorded') + ', ' + BRNAME[x.b] + ' branch') + '" style="--c:' + col(x.b) + ';--dk:' + [0, 6, 12, 3, 9][h % 5] + '%;width:' + (z.w + [0, 2, 4][h % 3]) + 'px;height:' + z.h + 'px"><span class="ttl" style="' + 'height:' + (z.h - 50) + 'px">'  + esc(x.t) + '</span><span class="yr">' + esc(x.y || 'Date not recorded') + '</span></button>';
+          '<button type="button" class="book s' + (h % 3) + '" data-b="' + esc(x.b) + '" data-book="' + i + '" aria-expanded="false" aria-label="' + esc(x.t + ', ' + (x.y || 'date not recorded') + ', ' + BRNAME[x.b] + ' branch') + '" style="--c:' + col(x.b) + ';--dk:' + [0, 6, 12, 3, 9][h % 5] + '%;width:' + (z.w + [0, 2, 4][h % 3]) + 'px;height:' + z.h + 'px"><span class="ttl" style="' + 'height:' + (z.h - 50) + 'px">'  + esc(x.t) + '</span><span class="yr">' + esc(x.y || '\u2014') + '</span></button>';
       }).join('') + '</div>';
     }).join('');
     shelf.width = box.clientWidth; shelf.vh = window.innerHeight;
@@ -2632,6 +2632,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   /*STORY-PEOPLE-JS: names link to the Wheel, "People in this story", "Back then" (tools/stories/story_people.py) */
   var SP_BY = {}, SP_PAR = {};
   PEOPLE.forEach(function (p) { SP_BY[p.id] = p; });
+  var SP_AKA = /*NAME-ALIASES*/{"P007":["Peggy Berg","Peggy Hiam"],"P052":["Isaac E. Hoisington"],"P053":["Margaret C. Hoisington","Margaret C. Neal"],"P093":["Mary Loomis"],"P127":["Marie Wunder"],"P141":["Kirsten Georgeson"],"P142":["John Yorkson"],"P143":["Gertrude Yorkson"]}/*NAME-ALIASES-END*/, SP_LINKS = /*NAME-LINKS*/[["Riverside Memorial Hospital","place","Waupaca, Wisconsin"],["Georg Henrich Zimmermann","person",""],["Fairhaven Memorial Park","place","Fairhaven Memorial Park, Santa Ana, California"],["U.S. Volunteer Cavalry","event","cavalry"],["French and Indian War","event",""],["Arlington High School","place","Arlington High School, Arlington, Washington"],["St. John's Cathedral","place","Cathedral of St. John the Evangelist, Milwaukee, Wisconsin"],["Zoar Moravian Church","place","Zoar Moravian Church, Laketown Township, Minnesota"],["Russell Bertram Lee","person",""],["Deacon John Loomis","person","John Loomis"],["Fort William Henry","place","Fort William Henry, Lake George, New York"],["Kitsap County Fair","place","Kitsap County Fairgrounds, Bremerton, Washington"],["Lisbon High School","place","Lisbon, North Dakota"],["Capt. John Strong","person","John Strong"],["George Hoisington","person",""],["King Philip's War","event",""],["Connecticut River","place","Connecticut River, Windsor, Connecticut"],["Laketown Township","place","Laketown Township, Carver County, Minnesota"],["Sacramento Avenue","place","Sacramento Avenue, Chicago, Illinois"],["Lakeside Cemetery","place","Lakeside Cemetery, Waupaca, Wisconsin"],["Gilbert Implement","place","Lisbon, North Dakota"],["Albert Hosington","person","Albert Hoisington"],["William Goodinge","person",""],["James Horsington","person",""],["Rajmanová Vilema","person",""],["William P. Cowie","person",""],["Henry Wunder Jr.","person",""],["Queen Anne's War","event",""],["Pioneer Infantry","event",""],["Northern Pacific","event",""],["Loomis Homestead","place","Loomis Homestead, Windsor, Connecticut"],["Dakota Territory","place","North Dakota, United States"],["Wisconsin Rapids","place","Wisconsin Rapids, Wisconsin"],["Roosevelt Avenue","place","Roosevelt Avenue, Pasadena, California"],["Ella Hoisington","person",""],["Richard Rosenow","person",""],["Levi Hoisington","person",""],["Louie Georgeson","person",""],["Cassie Georgson","person","Cassie"],["Harry Georgeson","person",""],["František Mareš","person",""],["Old Man’s Draft","event",""],["Old Man's Draft","event",""],["Richland County","place","Richland County, North Dakota"],["Danes Home Hall","place","Waupaca, Wisconsin"],["Rožnecké Paseky","place","Rožnecké Paseky, Czechia"],["Richland Center","place","Richland Center, Wisconsin"],["Nelson S. Neal","person","Nelson Neal"],["Ella M. Bobier","person","Ella Hoisington"],["James Z. Marsh","person",""],["Peder Johansen","person",""],["Louie Georgson","person","Louie"],["Maria Marešová","person",""],["Rutland Herald","event",""],["Portage County","place","Portage County, Wisconsin"],["South Lawndale","place","South Lawndale, Chicago, Illinois"],["Joseph Bobier","person",""],["Johann Nickel","person",""],["Amelia Wunder","person",""],["Roy Siegfried","person",""],["Iowa Infantry","event",""],["Ransom County","place","Ransom County, North Dakota"],["McLeod County","place","McLeod County, Minnesota"],["Sønder Alslev","place","Sønder Alslev, Falster, Denmark"],["Vilím Rajman","person",""],["David Pushor","person",""],["U.S. Cavalry","event","cavalry"],["North Dakota","place","North Dakota, United States"],["South Dakota","place","South Dakota, United States"],["Battle River","place","Hermosa, South Dakota"],["Battle Creek","place","Battle Creek, Hermosa, South Dakota"],["Newport News","place","Newport News, Virginia"],["Medicine Hat","place","Medicine Hat, Alberta"],["Nelson Neal","person",""],["Sarah Stroh","person",""],["Poul Larsen","person",""],["Mathew Bílý","person",""],["Fargo Forum","event",""],["Black Hills","place","Black Hills, South Dakota"],["New England","place","New England, United States"],["Mary Young","person",""],["Rapid City","place","Rapid City, South Dakota"],["West Grove","place","West Grove, Davis County, Iowa"],["Nové Město","place","Nové Město na Moravě, Czechia"],["Anna Bílá","person",""],["Civil War","event",""],["La Crosse","place","La Crosse, Wisconsin"],["Etta Mine","place","Keystone, South Dakota"],["Santa Ana","place","Santa Ana, California"],["Woodstock","place","Woodstock, Vermont"],["Tom Lee","person",""]]/*NAME-LINKS-END*/;
   PEOPLE.forEach(function (p) { (p.ev || []).forEach(function (e) { if (e[1] === 'child' && SP_BY[e[4]]) (SP_PAR[e[4]] = SP_PAR[e[4]] || []).push(p.id); }); });
   function spOf(p, kind) { var o = []; (p.ev || []).forEach(function (e) { if (e[1] === kind && SP_BY[e[4]] && o.indexOf(e[4]) < 0) o.push(e[4]); }); return o; }
   function spYears(p) {
@@ -2658,41 +2659,122 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (kids.length) return spWord(p, 'mother', 'father', 'parent') + ' of ' + spLink(kids[0]);
     return '';
   }
+  function spLast(p) { var w = String(p.n).replace(/\s*["(][^")]+[")]\s*/g, ' ').trim().split(/\s+/).filter(function (x) { return !/^(Jr\.?|Sr\.?|I{1,3})$/.test(x); }); return w[w.length - 1]; }
+  function spSurnames(p) {   // every surname this person may be written with: their own, a bracketed variant, a husband's
+    var n = String(p.n), out = [spLast(p)], alt = n.match(/\(([A-Z][^()\s?]+)\)\s*$/);   // "Tore Jørgensen Lie (Lee)" 
+    if (alt) out.push(alt[1]);
+    if (p.s === 'F') spMates(p).forEach(function (q) { out.push(spLast(SP_BY[q])); var a = String(SP_BY[q].n).match(/\(([A-Z][^()\s?]+)\)\s*$/); if (a) out.push(a[1]); });
+    return out.filter(function (x, k) { return x && out.indexOf(x) === k; });
+  }
+  function spMates(p) {   // spouses, and the other parent of any child (some couples have no wedding entry)
+    var o = spOf(p, 'wed');
+    spOf(p, 'child').forEach(function (c) { (SP_PAR[c] || []).forEach(function (q) { if (q !== p.id && o.indexOf(q) < 0) o.push(q); }); });
+    return o;
+  }
   function spForms(p) {   // ways the story text may write this person's name, longest first
-    var n = String(p.n), out = [n], nick = n.match(/["(]([^")]+)[")]/), plain = n.replace(/\s*["(][^")]+[")]\s*/g, ' ').replace(/\s+/g, ' ').trim();
-    var w = plain.split(' '), last = w[w.length - 1];
-    out.push(plain);
+    var n = String(p.n), out = (SP_AKA[p.id] || []).slice(), nick = n.match(/["(]([^")]+)[")]/), plain = n.replace(/\s*["(][^")]+[")]\s*/g, ' ').replace(/\s+/g, ' ').trim();
+    var w = plain.split(' ').filter(function (x, k, a) { return !(k === a.length - 1 && /^(Jr\.?|Sr\.?)$/.test(x)); }), last = w[w.length - 1];
+    out.push(n, plain);
     if (nick) out.push(nick[1] + ' ' + last);
     if (w.length > 2) { out.push(w[0] + ' ' + last); out.push(w[w.length - 2] + ' ' + last); out.push(w.slice(0, -1).join(' ')); }
+    // married names (sitewide QC 19 Dec: "Margaret Hoisington" linked only "Margaret"): a wife may be written with her husband's surname
+    spSurnames(p).forEach(function (hl) {
+      if (hl === last) return;
+      if (w.length > 2) out.push(w.slice(0, -1).join(' ') + ' ' + hl);
+      out.push(w[0] + ' ' + hl); if (nick) out.push(nick[1] + ' ' + hl);
+    });
     // single names last ("Lucy", "Bud", "Lizzie"): used only when no one else in the story shares them
     if (nick) out.push(nick[1]);
     w.slice(0, -1).forEach(function (g) { if (/^[A-Z\u00C0-\u024F][a-z\u00C0-\u024F]{2,}$/.test(g)) out.push(g); });
-    return out.filter(function (f, k) { return out.indexOf(f) === k; });
+    return out.filter(function (f, k) { return f && out.indexOf(f) === k; });
+  }
+  function spFull(p) { return String(p.n).replace(/\s*["(][^")]+[")]\s*/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function spOwn(map, f, id, full) {   // who a written form belongs to: an exact full name (2) beats a first or known-as name (1), which beats a middle name alone (0); a tie is no one's
+    var r = full === true ? 2 : full === false ? 1 : full, o = map[f];
+    if (!o) { map[f] = { id: id, full: r }; return; }
+    if (o.id === id) { o.full = Math.max(o.full, r); return; }
+    if (r > o.full) map[f] = { id: id, full: r };
+    else if (r === o.full) map[f] = { id: '-', full: r };
+  }
+  function spRank(p, f) {   // 2 = the full name, 0 = a middle name written alone ("Addison" for James Addison Dain), 1 = anything else
+    if (f === spFull(p) || f === String(p.n)) return 2;
+    if (f.indexOf(' ') >= 0) return 1;
+    var w = spFull(p).split(' '), nick = String(p.n).match(/["(]([^")]+)[")]/);
+    return f === w[0] || (nick && f === nick[1]) || (SP_AKA[p.id] || []).indexOf(f) >= 0 ? 1 : 0;
+  }
+  var SP_ALL = null;   // every name with a surname in it (or a listed alias) that belongs to one person in this archive
+  function spAll() {
+    if (SP_ALL) return SP_ALL;
+    var m = {};
+    PEOPLE.forEach(function (p) {
+      var sn = spSurnames(p), aka = SP_AKA[p.id] || [];
+      spForms(p).forEach(function (f) {
+        if (f.indexOf(' ') < 0) return;
+        var lw = f.split(' ').pop();
+        if (aka.indexOf(f) < 0 && !sn.some(function (x) { return x === lw; })) return;   // "John W." alone could be anyone
+        if (aka.indexOf(f) < 0 && /^[A-Z]\.? /.test(f)) return;   // "B. Harris" could be Clinton B. Harris as well as Leonard B. Harris (06 L-b2-c)
+        spOwn(m, f, p.id, f === spFull(p) || f === String(p.n) || aka.indexOf(f) >= 0);
+      });
+    });
+    SP_ALL = {}; Object.keys(m).forEach(function (f) { SP_ALL[f] = m[f].id; });
+    return SP_ALL;
   }
   var SP_MONTHS = /^(January|February|March|April|May|June|July|August|September|October|November|December)$/;
   function spSkip(t, s, f, p) {   // a match that is not this person: "Mrs. Clitus Georgeson" is his wife; "the third of June" is a month
     var before = t.slice(Math.max(0, s - 6), s), after = t.slice(s + f.length, s + f.length + 3);
     if (p.s !== 'F' && /Mrs\.?\s$/.test(before)) return true;
-    if (/^,?\sJr\b/.test(t.slice(s + f.length, s + f.length + 5))) return true;   // "Thomas Sawyer Jr." is the son
+    if (/^(\s[A-Z][A-Za-zÀ-ɏ-]+)?,?\sJr\b/.test(t.slice(s + f.length, s + f.length + 30))) return true;   // "Thomas Sawyer Jr." is the son
     return SP_MONTHS.test(f) && (/((\bof|\d)\s|['"\u2018\u201C])$/.test(before) || /^\s\d/.test(after));
   }
   function spText(x) {   // the story text, with the first mention of each person linked to their Wheel card
     var t = String(x.d || ''), ids = (x.who || []).filter(function (id) { return SP_BY[id]; }), forms = [], owner = {};
-    ids.forEach(function (id) { spForms(SP_BY[id]).forEach(function (f) { if (owner[f] && owner[f] !== id) owner[f] = '-'; else owner[f] = id; forms.push(f); }); });
-    forms = forms.filter(function (f, k) { return owner[f] !== '-' && forms.indexOf(f) === k; }).sort(function (a, b) { return b.length - a.length; });
+    var own = {};
+    ids.forEach(function (id) { var p = SP_BY[id]; spForms(p).forEach(function (f) { spOwn(own, f, id, spRank(p, f)); forms.push(f); }); });
+    Object.keys(own).forEach(function (f) { owner[f] = own[f].id; });
+    forms = forms.filter(function (f, k) { return owner[f] !== '-' && forms.indexOf(f) === k; });
+    // anyone else in the archive written with a full name that is theirs alone (sitewide QC 19 Dec: names outside "who" stayed plain)
+    var all = spAll();
+    Object.keys(all).forEach(function (f) { if (all[f] !== '-' && !owner[f] && t.indexOf(f) >= 0 && ids.indexOf(all[f]) < 0) { owner[f] = all[f]; forms.push(f); } });
     var hits = [], done = {};
-    forms.forEach(function (f) {
-      var id = owner[f]; if (done[id]) return;
+    var add = function (s, e, href, label) { if (hits.some(function (h) { return s < h[1] && e > h[0]; })) return false; hits.push([s, e, href, label]); return true; };
+    var find = function (f, skip) {
       var re = new RegExp('(^|[^A-Za-zÀ-ɏ])(' + f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![A-Za-zÀ-ɏ])', 'g'), m;
-      while ((m = re.exec(t)) && spSkip(t, m.index + m[1].length, f, SP_BY[id])) {}
-      if (!m) return;
-      var s = m.index + m[1].length, e = s + m[2].length;
-      if (hits.some(function (h) { return s < h[1] && e > h[0]; })) return;
-      hits.push([s, e, id]); done[id] = 1;
+      while ((m = re.exec(t)) && skip && skip(m.index + m[1].length)) {}
+      return m ? [m.index + m[1].length, m.index + m[1].length + m[2].length] : null;
+    };
+    // each person's FIRST mention in the text, whichever of their forms it uses (06 F-b2-a: "Elizabeth" won over an earlier "Rose"); longer wins a tie
+    var best = {};
+    forms.forEach(function (f) {
+      var id = owner[f], at = find(f, function (s) { return spSkip(t, s, f, SP_BY[id]) || (f.indexOf(' ') < 0 && /^ farms?\b/i.test(t.slice(s + f.length))); });   // "the Skaar farm" is a place, not Thor (Skaar) (06 L-b4-b)
+      if (!at) return;
+      // a first name followed by one of the person's surnames, even spelled another way ("Elmer Georgsen"): link both words
+      var nx = t.slice(at[1]).match(/^ (?:[A-Z][A-Za-zÀ-ɏ-]*\.? ){0,2}([A-Z][A-Za-zÀ-ɏ-]+)/);   // "Clitus Josef Georgsen", "Clinton B. Harris" too
+      if (nx && spSurnames(SP_BY[id]).some(function (sn) { return sn.slice(0, 4) === nx[1].slice(0, 4); })) at[1] += nx[0].length;
+      // ...and a given name or initial of theirs just before a shorter form ("L. B. Harris", "Niels Johannesen", "Anna Jonsdatter Rand"): link it too (06 L-b2-c)
+      var pv = t.slice(0, at[0]).match(/([A-Z][A-Za-zÀ-ɏ-]*)(\.?) $/), gw = spFull(SP_BY[id]).split(' ').slice(0, -1);
+      var near = function (x, y) {   // the same given name, or one letter off ("Niels"/"Nils", "Anna"/"Anne")
+        if (x === y) return true; if (x.length < 4 || y.length < 4 || x.charAt(0) !== y.charAt(0) || Math.abs(x.length - y.length) > 1) return false;
+        var i = 0; while (i < x.length && x.charAt(i) === y.charAt(i)) i++;
+        return x.slice(i + 1) === y.slice(i + 1) || x.slice(i) === y.slice(i + 1) || x.slice(i + 1) === y.slice(i);
+      };
+      if (pv && gw.some(function (g) { return pv[2] ? g.charAt(0) === pv[1] && pv[1].length === 1 : near(g, pv[1]); })) at[0] -= pv[0].length;
+      var b = best[id]; if (!b || at[0] < b[0] || (at[0] === b[0] && at[1] > b[1])) best[id] = at;
+    });
+    Object.keys(best).sort(function (a, b) { return (best[b][1] - best[b][0]) - (best[a][1] - best[a][0]); }).forEach(function (id) {
+      if (add(best[id][0], best[id][1], 'wheel.html?person=' + id, 'who')) done[id] = 1;
+    });
+    // proper nouns with no Wheel card (keeper list, tools/stories/name_links.json): a person not on the Wheel or an event
+    // goes to the Timeline search, a place or home to the map search; first mention only
+    SP_LINKS.forEach(function (l) {
+      var at = find(l[0]); if (!at) return;
+      add(at[0], at[1], l[1] === 'place' ? 'https://www.openstreetmap.org/search?query=' + encodeURIComponent(l[2] || l[0]) : 'storymap.html?view=timeline&tlq=' + encodeURIComponent(l[2] || l[0]), l[1]);
     });
     hits.sort(function (a, b) { return a[0] - b[0]; });
     var html = '', at = 0;
-    hits.forEach(function (h) { html += esc(t.slice(at, h[0])) + '<a class="who" href="wheel.html?person=' + esc(h[2]) + '">' + esc(t.slice(h[0], h[1])) + '</a>'; at = h[1]; });
+    hits.forEach(function (h) {
+      var out = /^https:/.test(h[2]) ? ' target="_blank" rel="noopener noreferrer"' : '';
+      html += esc(t.slice(at, h[0])) + '<a class="who" href="' + esc(h[2]) + '"' + out + '>' + esc(t.slice(h[0], h[1])) + '</a>'; at = h[1];
+    });
     return html + esc(t.slice(at));
   }
   function spWho(x) {
@@ -2760,12 +2842,29 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (e.key === 'Escape' && p && !p.hidden) { e.stopPropagation(); e.preventDefault(); ssShow(false); var b = document.querySelector('#bookstage .ss-btn'); if (b) b.focus(); }
   }, true);
   /*STORY-SOURCE-JS-END*/
+  // STORY-DOCS: a story with no picture of its own shows the archive's own record for it, when Family records holds one:
+  // same year, one of the story's people, and a shared plain word (patent, census, draft, will...) in the two texts.
+  function storyDocs(x) {
+    if (x.f && x.f.length) return x.f;
+    if (x.docs !== undefined) return x.docs;
+    var low = function (s) { var o = {}; (String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').match(/(^|[^A-Za-z])[a-z]{5,}/g) || []).forEach(function (w) { o[w.replace(/^[^a-z]/, '')] = 1; }); return o; };
+    var SW = { their: 1, there: 1, which: 1, would: 1, about: 1, after: 1, before: 1, where: 1, while: 1, these: 1, those: 1, other: 1, being: 1, family: 1, years: 1, first: 1, again: 1, under: 1, still: 1, notice: 1, names: 1, named: 1, county: 1, listed: 1, lists: 1, later: 1, place: 1, house: 1, years: 1 };
+    var ids = (x.who || []).map(function (w) { return Array.isArray(w) ? w[1] : w; }), sw = low(x.t + ' ' + x.d);
+    x.docs = (window.FF_RECORDS || []).filter(function (r) {
+      if (!r.f || r.y !== x.y || !(r.pp || []).some(function (p) { return ids.indexOf(p[1]) >= 0; })) return false;
+      var rw = low(r.t + ' ' + r.c + ' ' + r.k); return Object.keys(rw).some(function (w) { return sw[w] && !SW[w]; });
+    }).slice(0, 2).map(function (r) { return { f: r.f, t: r.t, k: r.k, kd: r.yl || String(r.y || ''), c: r.c, sx: r.sx, tx: r.tx, pp: r.pp }; });
+    if (!x.docs.length) x.docs = null;
+    return x.docs;
+  }
+  /*STORY-DOCS-END*/
   function openBook(i, quiet) {
     var same = shelf.open === i;
     closeBook(false);
     if (same) return;
     var x = shelf.list[i], btn = document.querySelector('.book[data-book="' + i + '"]');
     if (!x || !btn) return;
+    if (!x.f) { var docs = storyDocs(x); if (docs) x.f = docs; }
     btn.classList.add('out'); btn.setAttribute('aria-expanded', 'true');
     var el = document.createElement('div');
     el.className = 'openbook';
@@ -3277,7 +3376,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     var card = document.getElementById('x-keycard'), k = null; SHIPKEY.forEach(function (x) { if (x[0] === kind) k = x; });
     document.querySelectorAll('#x-keyrow button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-ship') === kind)); });
     if (!k) { card.hidden = true; return; }
-    var fam = []; race.list.forEach(function (c, i) { if (c.ship.k === kind) fam.push('<button type="button" data-x-open="' + i + '" style="--c:' + col(c.b) + '">' + esc(c.who) + ' (' + c.yL + ')</button>' + (c.ship.n ? '' : ' probably')); });
+    var fam = []; race.list.forEach(function (c, i) { if (c.ship.k === kind) fam.push('<button type="button" data-x-open="' + i + '" style="--c:' + col(c.b) + '">' + esc(c.who) + ' (' + c.yL + ')</button>' + (c.ship.n ? '' : ' (ship of the time)')); });
     card.hidden = false;
     card.innerHTML = '<b>' + k[1] + ', ' + k[2] + '.</b> ' + esc(k[3]) + '<div class="fam"><b>In our family:</b> ' + (fam.length ? fam.join('; ') + '.' : 'none' + selIn() + '.') + '</div>' + (fam.length ? '<div class="tx-note">Tap a family to open their crossing. "Probably" marks an educated guess; the others are named in a record.</div>' : '');
   }
@@ -3364,7 +3463,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
       var a = ageBetween(p.b, { y: p.em, q: '' });
       return link(p) + (a ? ', age ' + esc(a.text) : '');
     });
-    var t = []; if (c.st) t.push(c.st); if (c.pk === 'probable') t.push('Ports: probable'); if (c.pk === 'perhaps') t.push('Ports: a possibility'); if (c.ship.t && !c.ship.n) t.push('Ship: educated guess');
+    var t = []; if (c.st) t.push(c.st); if (c.pk === 'probable') t.push('Ports: probable'); if (c.pk === 'perhaps') t.push('Ports: a possibility'); if (c.ship.t && !c.ship.n) t.push('Ship of the time');
     lane.classList.add('out'); lane.setAttribute('aria-expanded', 'true');
     var el = document.createElement('div');
     el.className = 'xopen'; el.style.setProperty('--c', col(c.b));
@@ -3374,7 +3473,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
       '<div class="route">' + esc(c.from) + ' to ' + esc(c.to) + '</div>' +
       (c.note ? '<p>' + esc(c.note) + '</p>' : '') +
       (c.pt ? '<p class="ports"><b>' + (c.pk === 'doc' ? 'From the records:' : 'Ports:') + '</b> ' + esc(c.pt) + '</p>' : '') +
-      (c.ship.t ? '<p class="ports"><b>The ship:</b> ' + esc(c.ship.t) + '</p>' : '') +
+      (c.ship.t ? '<p class="ports"><b>' + (c.ship.n ? 'The ship' : 'Ship of the time') + ':</b> ' + esc(c.ship.t) + '</p>' : '') +
       (ppl.length ? '<div class="wheel">On the Wheel: ' + ppl.join('; ') + '</div>' : '') +
       (t.length ? '<div class="tags">' + t.map(function (x) { return '<span class="tag">' + esc(x) + '</span>'; }).join('') + '</div>' : '') +
       '</div><div class="mapcol">' + crossingMap(c) + '<div class="hint">The open circle is the old home, the filled one the new.</div></div>';
@@ -4501,24 +4600,8 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (w.length > 1 && /^[A-ZÀ-ɏ][a-zÀ-ɏ]{2,}$/.test(w[0])) out.push(w[0]);
     return out.filter(function (f, k) { return f && out.indexOf(f) === k; });
   }
-  function pcText(t, ids) {   // the caption, with the first mention of each person linked to their Wheel card
-    t = String(t || ''); var forms = [], owner = {};
-    ids.forEach(function (id) { pcForms(PC_P[id]).forEach(function (f) { owner[f] = owner[f] && owner[f] !== id ? '-' : id; forms.push(f); }); });
-    forms = forms.filter(function (f, k) { return owner[f] !== '-' && forms.indexOf(f) === k; }).sort(function (a, b) { return b.length - a.length; });
-    var hits = [], done = {};
-    forms.forEach(function (f) {
-      var id = owner[f]; if (done[id]) return;
-      var re = new RegExp('(^|[^A-Za-zÀ-ɏ])(' + f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![A-Za-zÀ-ɏ])', 'g'), m;
-      while ((m = re.exec(t)) && PC_P[id].s !== 'F' && /Mrs\.?\s$/.test(t.slice(Math.max(0, m.index + m[1].length - 5), m.index + m[1].length))) {}
-      if (!m) return;
-      var s0 = m.index + m[1].length, e0 = s0 + m[2].length;
-      if (hits.some(function (h) { return s0 < h[1] && e0 > h[0]; })) return;
-      hits.push([s0, e0, id]); done[id] = 1;
-    });
-    hits.sort(function (a, b) { return a[0] - b[0]; });
-    var html = '', at = 0;
-    hits.forEach(function (h) { html += esc(t.slice(at, h[0])) + '<a class="pc-n" href="wheel.html?person=' + esc(h[2]) + '">' + esc(t.slice(h[0], h[1])) + '</a>'; at = h[1]; });
-    return html + esc(t.slice(at));
+  function pcText(t, ids) {   // the caption, linked by the archive's one name linker (spText: married names, variants, places; sitewide QC 19 Dec)
+    return spText({ d: String(t || ''), who: ids || [] }).replace(/<a class="who" href="wheel\.html/g, '<a class="pc-n" href="wheel.html');
   }
   function pcKey(d) { return d.np ? (d.x && d.x.img ? pdBase(d.x.img) : 'head:' + (d.x && (d.x.head0 || d.x.head) || '')) : pdBase(d.f); }
   var PC_US = /^(United States|USA|Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming|Dakota Territory)$/;

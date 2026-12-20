@@ -1185,7 +1185,7 @@ if (window.FFShare) FFShare.drop(window.ACROSS_CFG.groups);   // branch-share.js
     var facts = [];
     if (c.st) facts.push(['How sure', c.st]);
     if (c.pt) facts.push([c.pk === 'doc' ? 'From the records' : 'Ports', c.pt]);
-    if (c.ship && c.ship.t) facts.push(['Ship', c.ship.t]);
+    if (c.ship && c.ship.t) facts.push([c.ship.n ? 'Ship' : 'Ship of the time', c.ship.t]);
     return { id: c.id, group: c.b, title: c.who, when: c.yL === c.yA ? String(c.yL) : c.yL + ' to ' + c.yA, y0: c.yL, y1: c.yA,
       from: c.from, to: c.to, text: c.note || '', facts: facts,
       people: (c.ppl || []).filter(function (id) { return by[id]; }).map(function (id) { return { n: by[id].n.replace(/"[^"]*" /, ''), href: 'wheel.html?person=' + id }; }),
