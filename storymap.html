@@ -1726,7 +1726,7 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
       scrollGuardUntil: 0,   // ignore scroll events caused by filter re-layout
       playTimer: null,
       suppressScrollObserver: false,
-      tlLayout: 'compact',
+      tlLayout: (function () { try { return localStorage.getItem('ff-tl-layout') === 'compact' ? 'compact' : 'waterfall'; } catch (e) { return 'waterfall'; } })(),   // TL-WATERFALL-19DEC: Waterfall unless the visitor picked Compact
       tlShowHistory: true,
       tlShowLore: true,
       tlShowDocs: true,
@@ -4780,9 +4780,11 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
     });
 
     // Timeline Block Controls
+    document.querySelectorAll('.tl-layout-btn').forEach((b) => { b.className = b.dataset.layout === state.tlLayout ? 'tl-layout-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-ink text-parchment shadow-sm transition' : 'tl-layout-btn px-2.5 py-1 rounded-md text-xs font-medium text-inkMuted hover:text-ink transition'; });   // TL-WATERFALL-19DEC
     document.querySelectorAll('.tl-layout-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.tlLayout = btn.dataset.layout;
+        try { localStorage.setItem('ff-tl-layout', state.tlLayout); } catch (e) {}   // TL-WATERFALL-19DEC
         document.querySelectorAll('.tl-layout-btn').forEach((b) => {
           b.className = 'tl-layout-btn px-2.5 py-1 rounded-md text-xs font-medium text-inkMuted hover:text-ink transition';
         });
