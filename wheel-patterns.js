@@ -179,6 +179,11 @@
     });
     newLenses().forEach(function (n) { if (!WHEEL_LENSES.some(function (l) { return l.key === n.key; })) { n.group = 'patterns'; WHEEL_LENSES.push(n); } });
     WHEEL_LENSES.forEach(function (l) { if (BACK.indexOf(l.key) >= 0 && l.key !== 'signs') l.hidden = false; if (LABEL[l.key] && BACK.indexOf(l.key) >= 0) l.label = LABEL[l.key]; });
+    // 06 L-p7-a: fail-closed like the new patterns: anyone who could still be living stays in "not known"
+    WHEEL_LENSES.forEach(function (l) {
+      if (l.key !== 'crossed' && l.key !== 'work') return;
+      var inner = l.band; l.band = function (p) { return p && maybeLiving(p) ? l.bands.length - 1 : inner.apply(this, arguments); };
+    });
     var alive = WHEEL_LENSES.find(function (l) { return l.key === 'alive'; });
     if (alive) { alive.label = LABEL.alive; alive.ffPat = 'alive'; alive.group = 'patterns'; alive.hidden = false; alive.litBands = [0]; }
     // a pattern is offered only while someone on the Wheel, as it is centred and filtered now, fits it
