@@ -1,0 +1,365 @@
+/* Explore patterns (Council review, Halley 19 Dec 2026; Star signs and seven more back by Halley's pick, 20 Dec).
+   Branch · Shared names · Birthplaces · Who crossed the ocean · Alive in… · Who lived longest · Same birthday ·
+   Birth month · Birth season · Star signs · Chinese zodiac · Occupation · Served in the military · One household.
+   Every other colouring stays in the page but leaves the stepper (Council: much of it moves to the Map,
+   Discoveries, Timeline or collections). Patterns that pick people keep each person's branch colour and
+   add an outline, so a colour never changes meaning. The visitor's Depth is never changed for them; the
+   "N older · Show" button offers earlier generations when more matches are further back.
+   Loaded before the lens script; tools/wheel_patterns_19dec.py adds the FFPatterns.install() call after
+   WHEEL_LENSES is set up. Identical in georgeson-hiam, harris-ledford-archive and mustermann-vandersample. */
+(function () {
+  'use strict';
+  // Star signs back, then Halley's picks of 20 Dec 2026 for more conversation starters: Who lived longest, Occupation,
+  // Who crossed the ocean, Served in the military (all already in the page), and Birth month, Birth season, Chinese zodiac (new)
+  var ORDER = ['branch', 'names', 'birthplace', 'crossed', 'alive', 'age', 'birthday', 'month', 'season', 'signs', 'zodiac', 'work', 'military', 'household'];
+  var LABEL = { branch: 'Branch', names: 'Shared names', birthplace: 'Birthplaces', alive: 'Alive in\u2026', birthday: 'Same birthday', household: 'One household', age: 'Who lived longest' };
+  // colourings from the page that come back as they are (their own key chips); the last band of each is "not known"
+  var BACK = ['crossed', 'age', 'signs', 'work', 'military'];
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var esc = function (x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+
+  // ---- who may be counted: public people only, and (fail-closed) nobody who could still be living ----
+  function pool() {
+    var seen = {}, out = [];
+    LENS_PEOPLE().forEach(function (p) { if (!p || p.private || seen[p.pid]) return; seen[p.pid] = 1; out.push(p); });
+    return out;
+  }
+  function maybeLiving(p) {
+    var s = lensSpan(p), b = s[0], d = s[1];
+    return d === null && (b === null || b > new Date().getFullYear() - 110) && !p.deathDate;
+  }
+  function first(p) { return String(p.given || '').trim().split(/\s+/)[0] || ''; }
+  // an exact day of birth: "10 December 1905"; estimates (c., bef., about) and month-or-year-only dates don't count
+  function exactDay(p) {
+    var m = /^(\d{1,2}) ([A-Z][a-z]+) (\d{4})$/.exec(String(p.birthDate || '').trim());
+    if (!m) return null;
+    var mo = MONTHS.indexOf(m[2]), d = +m[1];
+    return mo < 0 || d < 1 || d > 31 ? null : { m: mo, d: d, y: +m[3] };
+  }
+  function sourced(p) { return !!(String(p.source || '').trim() || (p.src && p.src.length)); }
+  function short(p) { var s = p.birthPlace ? (window.FFPlace ? FFPlace.short(p.birthPlace, p.country) : p.birthPlace) : ''; return String(s || '').trim(); }
+  // grouped by today's country ("Czech Republic/Bohemia/Moravia" → Czech Republic); each card keeps the record's own place name
+  function country(p) { var c = String(p.country || '').split('/')[0].trim(); return !c || c === 'Unknown' ? '' : c; }
+  function region(p) {
+    var c = country(p), s = short(p); if (!c) return '';
+    if (/United States/.test(c) && s) { var seg = s.split(', ').filter(function (x) { return x && x !== 'United States'; }); return seg.length ? seg[seg.length - 1] : ''; }
+    return c;
+  }
+  function town(p) { var s = short(p), seg = s.split(', '); return seg.length >= 2 && seg[0] ? s.replace(/, United States$/, '') : ''; }
+  function years(p) { var s = lensSpan(p); return s[0] !== null ? s[0] : ''; }
+
+  // ---- choices: [{ id, label, ids: {pid: 1}, n }] ----
+  function group(fn, min) {
+    var by = {};
+    pool().forEach(function (p) { var k = fn(p); if (!k) return; (by[k] = by[k] || []).push(p); });
+    return Object.keys(by).filter(function (k) { return by[k].length >= (min || 1); }).map(function (k) {
+      var ids = {}; by[k].forEach(function (p) { ids[p.pid] = 1; });
+      return { id: k, label: k, ids: ids, n: by[k].length, people: by[k] };
+    });
+  }
+  var alpha = function (a, b) { return a.label.localeCompare(b.label); };
+  // opens on the choice that lights most people on the Wheel as it is now, then across most branches, then most people
+  var biggest = function (list) {
+    var score = function (c) {
+      var on = c.people.filter(onWheel).length, br = {};
+      c.people.forEach(function (p) { try { br[WHEEL_LENSES.find(function (x) { return x.key === 'branch'; }).band(p)] = 1; } catch (e) {} });
+      return on * 10000 + Object.keys(br).length * 100 + c.n;
+    };
+    var best = 0, bs = -1; list.forEach(function (c, i) { var s = score(c); if (s > bs) { bs = s; best = i; } }); return best;
+  };
+
+  function namesList() { return group(first, 2).sort(alpha); }
+  var LEVELS = [['Country today', country], ['State or country', region], ['Town', town]];
+  function placeList(level) { return group(LEVELS[level][1], 1).sort(alpha); }
+  function birthdayList() {
+    var list = group(function (p) {
+      if (maybeLiving(p) || !sourced(p)) return '';
+      var x = exactDay(p); return x ? MONTHS[x.m] + ' ' + x.d : '';
+    }, 2);
+    list.forEach(function (c) { var x = exactDay(c.people[0]); c.ord = x.m * 32 + x.d; c.people.sort(function (a, b) { return exactDay(a).y - exactDay(b).y; }); });
+    return list.sort(function (a, b) { return a.ord - b.ord; });
+  }
+  // One household: only households a keeper or the Research Desk has verified, from window.FF_HOUSEHOLDS =
+  // [{ label: '1920 census, Cincinnati', pids: [...], verified: true }]. None are published yet.
+  function householdList() {
+    var ok = {}; pool().forEach(function (p) { if (!maybeLiving(p)) ok[p.pid] = p; });
+    return (window.FF_HOUSEHOLDS || []).filter(function (h) { return h && h.verified === true && h.label; }).map(function (h) {
+      var people = (h.pids || []).map(function (id) { return ok[id]; }).filter(Boolean), ids = {};
+      people.forEach(function (p) { ids[p.pid] = 1; });
+      return { id: h.label, label: h.label, ids: ids, n: people.length, people: people };
+    }).filter(function (c) { return c.n >= 2; });
+  }
+
+  // ---- Birth month, Birth season, Chinese zodiac: from the birth date as recorded ----
+  // A month counts only when the record gives it ("10 December 1905" or "December 1905"); estimates don't. Fail-closed like
+  // Same birthday: anyone who could still be living stays in "not known".
+  function birthMonth(p) {
+    if (maybeLiving(p)) return null;
+    var b = String(p.birthDate || '').trim(), m = /^(?:(\d{1,2}) )?([A-Z][a-z]+) (\d{4})$/.exec(b);
+    if (!m) return null;
+    var mo = MONTHS.indexOf(m[2]); return mo < 0 ? null : { m: mo, d: m[1] ? +m[1] : null, y: +m[3] };
+  }
+  var ANIMALS = ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'];
+  function newLenses() {
+    var monthCols = ['#5E7FA8', '#7D93B8', '#7FA36A', '#5E9A5A', '#9CBF5E', '#E3B94A', '#E09A3E', '#C97A3A', '#B5604A', '#9A5A3A', '#7A5A4A', '#3F5F8A'];
+    var seasonCols = ['#7FA36A', '#E3B94A', '#C97A3A', '#5E7FA8'];
+    var zCols = ['#8C5A2B', '#6E8B3D', '#C8553D', '#E3C55A', '#3B6FA0', '#4F7A4A', '#A63A2A', '#CDAE3C', '#E07B39', '#B5544A', '#5E4E90', '#6FA3C7'];
+    return [
+      { key: 'month', label: 'Birth month', note: 'The month each ancestor was born, where the record gives it.',
+        bands: MONTHS.map(function (n, i) { return [n, monthCols[i]]; }).concat([['Month not on record', LENS_BLANK]]),
+        band: function (p) { var x = birthMonth(p); return x ? x.m : 12; } },
+      { key: 'season', label: 'Birth season', note: 'The season each ancestor was born in, where the record gives the month. Seasons as in Europe and North America.',
+        bands: [['Spring (March to May)', seasonCols[0]], ['Summer (June to August)', seasonCols[1]], ['Autumn (September to November)', seasonCols[2]], ['Winter (December to February)', seasonCols[3]], ['Month not on record', LENS_BLANK]],
+        band: function (p) { var x = birthMonth(p); return x ? [3, 3, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3][x.m] : 4; } },
+      // Lunar New Year falls between 21 January and 20 February, so a birth in that window (or "January 1880" without a day)
+      // is "Near the Lunar New Year" rather than a guess
+      { key: 'zodiac', label: 'Chinese zodiac', note: 'The animal of the Chinese year each ancestor was born in. Births near the Lunar New Year, which moves between 21 January and 20 February, are shown on their own.',
+        bands: ANIMALS.map(function (n, i) { return ['Year of the ' + n, zCols[i]]; }).concat([['Near the Lunar New Year', '#B9B2A6'], ['Birth month not on record', LENS_BLANK]]),
+        band: function (p) {
+          var x = birthMonth(p); if (!x) return 13;
+          var y = x.y;
+          if (x.m === 0) { if (x.d === null || x.d >= 21) return 12; y -= 1; }
+          else if (x.m === 1) { if (x.d === null || x.d <= 20) return 12; }
+          return (((y - 4) % 12) + 12) % 12;
+        } }
+    ];
+  }
+
+  // ---- the pattern objects ----
+  var PICK = {
+    names: { list: namesList, what: 'name', open: biggest },
+    birthplace: { list: function (l) { return placeList(l.level); }, what: 'place', open: biggest, levels: true },
+    birthday: { list: birthdayList, what: 'birthday', open: biggest },
+    household: { list: householdList, what: 'household', open: function () { return 0; } }
+  };
+  function current(l) { return l.ffList && l.ffList[l.ffAt]; }
+  // only choices with people on this Wheel as it is centred now (C7 L-wp-b: no "0 people" choices)
+  var NEED = { names: 2, birthday: 2, household: 2, birthplace: 1 };
+  function onThis(l) {
+    return PICK[l.key].list(l).map(function (c) {
+      var ps = c.people.filter(function (p) { return lensRing(p) !== null; }), ids = {};
+      ps.forEach(function (p) { ids[p.pid] = 1; });
+      return { id: c.id, label: c.label, ids: ids, n: ps.length, people: ps, ord: c.ord };
+    }).filter(function (c) { return c.n >= NEED[l.key]; });
+  }
+  function refresh(l, keep) {
+    var was = keep && current(l) ? current(l).id : null;
+    l.ffList = onThis(l);
+    var i = was ? l.ffList.findIndex(function (c) { return c.id === was; }) : -1;
+    l.ffAt = i >= 0 ? i : (l.ffList.length ? PICK[l.key].open(l.ffList) : 0);
+  }
+  function makePick(key, base) {
+    var l = base || { key: key };
+    l.key = key; l.group = 'patterns'; l.hidden = false; l.ffPat = 'pick'; l.label = LABEL[key];
+    l.litBands = [0]; l.quiet = 1; delete l.names; delete l.sets; delete l.year; delete l.dyn; delete l.sparse;
+    l.bands = [['Picked', '#2a1a2c'], ['Others', '#F6F3EC']];
+    l.band = function (p) { var c = current(l); return c && p && c.ids[p.pid] ? 0 : 1; };
+    if (key === 'birthplace') l.level = 1;
+    refresh(l);
+    return l;
+  }
+
+  function branchFill(p) {
+    var bl = WHEEL_LENSES.find(function (x) { return x.key === 'branch'; });
+    try { var b = bl.bands[bl.band(p)]; if (b) return b[1]; } catch (e) {}
+    return '#8F877B';
+  }
+
+  function install() {
+    if (typeof WHEEL_LENSES === 'undefined' || window.FFPatterns.done) return;
+    window.FFPatterns.done = true;
+    // everything not in the six leaves the stepper (still reachable by old links such as ?colour=recent)
+    WHEEL_LENSES.forEach(function (l) { if (ORDER.indexOf(l.key) < 0) l.hidden = true; });
+    var names = WHEEL_LENSES.find(function (l) { return l.key === 'names'; });
+    makePick('names', names || (WHEEL_LENSES.push({ key: 'names' }), WHEEL_LENSES[WHEEL_LENSES.length - 1]));
+    ['birthplace', 'birthday', 'household'].forEach(function (k) {
+      var old = WHEEL_LENSES.find(function (l) { return l.key === k; });
+      if (!old) { old = { key: k }; WHEEL_LENSES.push(old); }
+      makePick(k, old);
+    });
+    newLenses().forEach(function (n) { if (!WHEEL_LENSES.some(function (l) { return l.key === n.key; })) { n.group = 'patterns'; WHEEL_LENSES.push(n); } });
+    WHEEL_LENSES.forEach(function (l) { if (BACK.indexOf(l.key) >= 0 && l.key !== 'signs') l.hidden = false; if (LABEL[l.key] && BACK.indexOf(l.key) >= 0) l.label = LABEL[l.key]; });
+    // 06 L-p7-a: fail-closed like the new patterns: anyone who could still be living stays in "not known"
+    WHEEL_LENSES.forEach(function (l) {
+      if (l.key !== 'crossed' && l.key !== 'work') return;
+      var inner = l.band; l.band = function (p) { return p && maybeLiving(p) ? l.bands.length - 1 : inner.apply(this, arguments); };
+    });
+    var alive = WHEEL_LENSES.find(function (l) { return l.key === 'alive'; });
+    if (alive) { alive.label = LABEL.alive; alive.ffPat = 'alive'; alive.group = 'patterns'; alive.hidden = false; alive.litBands = [0]; }
+    // a pattern is offered only while someone on the Wheel, as it is centred and filtered now, fits it
+    // (C7 L-hh-b: a saved family filter re-centres the Wheel after this runs, so this is asked each time)
+    function has(l) {
+      if (l.ffPat !== 'pick') {
+        if (l.ffPat || l.year || !l.bands || !l.bands.length) return true;
+        // a colouring with its own key: someone on the Wheel now must be in a band other than the last ("not known")
+        var none = l.bands.length - 1;
+        return pool().some(function (p) { return lensRing(p) !== null && l.band(p) !== none; });
+      }
+      if (l.key !== 'birthplace') return onThis(l).length > 0;
+      return [0, 1, 2].some(function (i) { var was = l.level; l.level = i; var n = onThis(l).length; l.level = was; return n > 0; });
+    }
+    function syncMenu() {
+      var ok = {}; lensOptions().forEach(function (o) { ok[o.v] = 1; });
+      document.querySelectorAll('#lens-panel [data-v]').forEach(function (b) { b.hidden = !ok[b.dataset.v]; });
+    }
+    // the menu's ‹ › keep the list they were built with, so step over the live list instead
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('#lens-prev, #lens-next'); if (!b) return;
+      e.stopImmediatePropagation(); e.preventDefault();
+      var opts = lensOptions(), i = opts.findIndex(function (o) { return o.v === lensCurrent(); }), d = b.id === 'lens-next' ? 1 : -1;
+      if (i < 0) i = d > 0 ? -1 : 0;
+      setColour(opts[(i + d + opts.length) % opts.length].v);
+    }, true);
+
+    // the stepper: the six, in the Council's order
+    window.lensOptions = function () {
+      var out = [];
+      ORDER.forEach(function (k) {
+        if (k === 'branch') { out.push({ v: 'branch', label: LABEL.branch, group: 'Explore patterns', sw: Object.values(BRANCHES).map(function (b) { return b.color; }) }); return; }
+        var l = WHEEL_LENSES.find(function (x) { return x.key === k; });
+        if (l && !l.hidden && (has(l) || k === lensCurrent())) out.push({ v: k, label: l.label, group: 'Explore patterns', sw: Object.values(BRANCHES).map(function (b) { return b.color; }) });
+      });
+      return out;
+    };
+
+    // colours: a picked person keeps their branch colour; everyone else goes pale
+    var innerFill = lensFill;
+    window.lensFill = function (p) {
+      var l = lensOf(); if (!l || !l.ffPat) return innerFill.apply(this, arguments);
+      if (!p || p.private) return LENS_BLANK;
+      return l.band(p) === 0 ? branchFill(p) : LENS_DIM;
+    };
+
+    // Depth stays where the visitor put it; the key's "N older · Show" button offers earlier generations
+    window.lensDepthFix = function () { if (lensOf()) lensCounts(); };
+
+    // the contextual row under the stepper
+    var innerKey = lensKey;
+    window.lensKey = function () {
+      var l = lensOf(), out;
+      var row0 = document.getElementById('wh-lens-row'); if (row0) row0.classList.remove('ffp-row');
+      if (!l || !l.ffPat) return innerKey.apply(this, arguments);
+      if (l.ffPat === 'alive') {
+        out = innerKey.apply(this, arguments);
+        var r = document.getElementById('wh-lens-row');
+        r.classList.add('ffp-row');
+        r.querySelectorAll('.lens-chip').forEach(function (c) { c.remove(); });
+        var d = document.createElement('span'); d.id = 'ffp-desc'; d.className = 'ffp-desc'; d.setAttribute('aria-live', 'polite'); r.appendChild(d);
+        describe(); return out;
+      }
+      var row = document.getElementById('wh-lens-row');
+      if (!row) { innerKey.apply(this, arguments); row = document.getElementById('wh-lens-row'); }
+      row.style.display = ''; row.title = ''; row.classList.add('ffp-row');
+      refresh(l, true);
+      var P = PICK[l.key], list = l.ffList, html = '';
+      if (!list.length) { row.innerHTML = '<span id="ffp-desc" class="ffp-desc" aria-live="polite">No one on this Wheel for this pattern.</span>'; lensCounts(); return; }
+      if (P.levels) html += '<span class="lens-sets ffp-lv" role="group" aria-label="Show by">' + LEVELS.map(function (x, i) { return '<button type="button" data-lv="' + i + '" aria-pressed="' + (i === l.level) + '" class="' + (i === l.level ? 'on' : '') + '">' + x[0] + '</button>'; }).join('') + '</span>';
+      html += '<span class="ffp-pick" role="group" aria-label="Choose a ' + P.what + '">' +
+        '<button type="button" class="ffp-arr" data-d="-1" aria-label="Previous ' + P.what + '" title="Previous ' + P.what + '">&lsaquo;</button>' +
+        '<select id="ffp-sel" aria-label="' + esc(l.label) + ': choose a ' + P.what + '">' + list.map(function (c, i) { return '<option value="' + i + '"' + (i === l.ffAt ? ' selected' : '') + '>' + esc(c.label) + ' (' + c.n + ')</option>'; }).join('') + '</select>' +
+        '<button type="button" class="ffp-arr" data-d="1" aria-label="Next ' + P.what + '" title="Next ' + P.what + '">&rsaquo;</button></span>' +
+        '<span id="ffp-desc" class="ffp-desc" aria-live="polite"></span>';
+      row.innerHTML = html;
+      var go = function (i) { l.ffAt = (i + list.length) % list.length; var s = document.getElementById('ffp-sel'); if (s) s.value = String(l.ffAt); renderChart(); lensCounts(); describe(); };
+      row.querySelectorAll('.ffp-arr').forEach(function (b) { b.addEventListener('click', function () { if (list.length) go(l.ffAt + +b.dataset.d); }); });
+      var sel = document.getElementById('ffp-sel'); if (sel) sel.addEventListener('change', function () { go(+sel.value); });
+      row.querySelectorAll('[data-lv]').forEach(function (b) { b.addEventListener('click', function () { l.level = +b.dataset.lv; l.ffList = null; refresh(l); lensKey(); renderChart(); }); });
+      lensCounts(); describe();
+    };
+
+    // Alive in…: tapping someone jumps to the year they were born ("Who was alive when Grandma was born?")
+    var innerSel = selectAncestor;
+    window.selectAncestor = function (ahn) {
+      var out = innerSel.apply(this, arguments), p = ANCESTORS[ahn], l = lensOf();
+      if (l && l.ffPat === 'alive' && p && !p.private) {
+        var b = lensSpan(p)[0];
+        if (b !== null) { l.ffWhen = p.pid; window.FFPatterns.own = true; lensSetYear(b); window.FFPatterns.own = false; }
+      }
+      return out;
+    };
+    var innerYear = lensSetYear;
+    window.lensSetYear = function () { var l = lensOf(); if (l && !window.FFPatterns.own) l.ffWhen = null; var o = innerYear.apply(this, arguments); setTimeout(describe, 30); return o; };
+
+    // outline every matching slice (the cue that doesn't rely on colour), and keep the words in step
+    var innerChart = renderChart;
+    window.renderChart = function () { var o = innerChart.apply(this, arguments); outline(); describe(); syncMenu(); return o; };
+
+    var css = document.createElement('style');
+    css.id = 'ffp-css';
+    css.textContent =
+      'html body #wh-bar #wh-lens-row.ffp-row{height:auto!important;min-height:44px;flex-wrap:wrap!important;row-gap:4px;overflow:visible!important;-webkit-mask-image:none;mask-image:none}' +
+      '#wh-lens-row.ffp-row .ffp-pick{display:inline-flex;align-items:stretch;flex:none}' +
+      '#wh-lens-row.ffp-row .ffp-arr{width:44px;height:44px;border:1px solid #e4dccf;background:#fff;color:#2a1a2c;font:600 18px/1 Inter,system-ui,sans-serif;cursor:pointer}' +
+      '#wh-lens-row.ffp-row .ffp-arr:first-child{border-radius:9px 0 0 9px}#wh-lens-row.ffp-row .ffp-arr:last-child{border-radius:0 9px 9px 0}' +
+      '#wh-lens-row.ffp-row #ffp-sel{box-sizing:border-box;width:210px;height:44px;margin:0 -1px;padding:0 10px;border:1px solid #e4dccf;border-radius:0;background:#fff;font:600 13px/1.2 Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;text-overflow:ellipsis}' +
+      '#wh-lens-row.ffp-row .ffp-arr:hover,#wh-lens-row.ffp-row #ffp-sel:hover{border-color:#2a1a2c;position:relative;z-index:1}' +
+      '#wh-lens-row.ffp-row .ffp-lv{flex:none}#wh-lens-row.ffp-row .ffp-lv button{height:44px;padding:0 12px}' +
+      '#wh-lens-row.ffp-row .ffp-desc{flex:1 1 220px;min-width:0;font:400 13px/1.35 Inter,system-ui,sans-serif;color:#3A423E}' +
+      '#wh-lens-row.ffp-row .ffp-desc b{font-weight:600;color:#2a1a2c}' +
+      '#wh-lens-row.ffp-row .ffp-desc .ffp-key{display:inline-block;width:14px;height:10px;margin:0 4px 0 2px;border:2px solid #2a1a2c;border-radius:3px;vertical-align:-1px;background:#fff}' +
+      '#wh-lens-row.ffp-row .ffp-desc .ffp-key.dash{border-style:dashed;border-color:#6a5f6d}' +
+      'html body #wh-bar .ff-keyrow:has(> #wh-lens-row.ffp-row) > .ff-key-arr{display:none!important}' +
+      'html body #wh-bar .ff-keyrow:has(> #wh-lens-row.ffp-row){height:auto!important;min-height:46px}' +
+      'html body #wh-bar #wh-lens-row.ffp-row .a11y-more{white-space:normal!important;flex:0 1 auto!important;max-width:100%;min-width:0;box-sizing:border-box;height:auto;line-height:1.2;text-align:left}' +
+      '#wh-lens-row.ffp-row #lens-play{width:44px!important;height:44px!important;font-size:13px!important}' +
+      '.ff-keyrow:has(> #wh-lens-row.ffp-row) > #wh-lens-row{flex:1 1 auto;min-width:0;max-width:100%}' +
+      // phones: each control takes the full width; the names are left to the Wheel itself, so the words stay one line
+      '@media (max-width:640px){#wh-lens-row.ffp-row{width:100%;box-sizing:border-box}' +
+      '#wh-lens-row.ffp-row .ffp-lv{display:flex;width:100%;box-sizing:border-box}#wh-lens-row.ffp-row .ffp-lv button{flex:1 1 0;min-width:0;padding:0 6px;white-space:normal;line-height:1.1}' +
+      '#wh-lens-row.ffp-row .ffp-pick{width:100%}#wh-lens-row.ffp-row #ffp-sel{flex:1 1 0;width:auto;min-width:0}' +
+      '#wh-lens-row.ffp-row .ffp-desc{flex-basis:100%}#wh-lens-row.ffp-row .ffp-list{display:none}}';
+    document.head.appendChild(css);
+  }
+
+  function outline() {
+    if (!window.d3) return;
+    var l = lensOf(), on = l && l.ffPat;
+    d3.selectAll('path.wedge-path.ffp-hit').classed('ffp-hit', false)
+      .attr('stroke', function () { return this.dataset.ffpS || null; }).attr('stroke-width', function () { return this.dataset.ffpW || null; }).attr('stroke-dasharray', function () { return this.dataset.ffpD || null; });
+    if (!on) return;
+    d3.selectAll('path.wedge-path').each(function (d) {
+      var p = d && d.person; if (!p || p.private) return;
+      var i = l.band(p), hit = i === 0, maybe = l.ffPat === 'alive' && i === 3;
+      if (!hit && !maybe) return;
+      var w = this;
+      w.dataset.ffpS = w.getAttribute('stroke') || ''; w.dataset.ffpW = w.getAttribute('stroke-width') || ''; w.dataset.ffpD = w.getAttribute('stroke-dasharray') || '';
+      d3.select(w).classed('ffp-hit', true).raise().attr('stroke', hit ? '#2a1a2c' : '#6a5f6d').attr('stroke-width', hit ? 2.5 : 1.5).attr('stroke-dasharray', hit ? null : '3,2.5');
+    });
+  }
+
+  function onWheel(p) { var r = lensRing(p); return r !== null && r <= (typeof shownGen === 'function' ? shownGen() : 99); }
+  function describe() {
+    var el = document.getElementById('ffp-desc'), l = lensOf(); if (!el || !l || !l.ffPat) return;
+    var inWheel = function (p) { return lensRing(p) !== null; };   // after re-centring, people outside the new centre's line don't count
+    var list = function (ps) {
+      ps = ps.filter(inWheel);
+      var shown = ps.filter(onWheel), more = ps.length - shown.length;
+      var t = shown.slice(0, 6).map(function (p) { return esc(p.name) + (years(p) ? ' (' + years(p) + ')' : ''); }).join(', ');
+      if (shown.length > 6) t += ', and ' + (shown.length - 6) + ' more';
+      if (more) t += (t ? '. ' : '') + more + ' further back';
+      return t;
+    };
+    var html = '';
+    if (l.ffPat === 'alive') {
+      var y = state.lensYear, alive = [], maybe = [];
+      pool().forEach(function (p) { if (!onWheel(p)) return; var i = l.band(p); if (i === 0) alive.push(p); else if (i === 3) maybe.push(p); });
+      var who = l.ffWhen ? pool().find(function (p) { return p.pid === l.ffWhen; }) : null;
+      html = '<span class="ffp-key" aria-hidden="true"></span>' + (who ? 'When <b>' + esc(who.name) + '</b> was born in ' + y + ': ' : 'In ' + y + ': ') +
+        '<b>' + alive.length + '</b> ' + (alive.length === 1 ? 'person' : 'people') + ' alive' +
+        (maybe.length ? '. <span class="ffp-key dash" aria-hidden="true"></span>' + maybe.length + ' born by then, death year not on record' : '') +
+        (who ? '' : '. Tap anyone to see who was alive when they were born.');
+    } else {
+      var c = current(l);
+      if (!c) html = 'No one on this Wheel for this pattern.';
+      else {
+        var nw = c.people.filter(inWheel).length;
+        var lead = l.key === 'names' ? 'Named ' : l.key === 'birthplace' ? 'Born in ' : l.key === 'birthday' ? 'Born on ' : '';
+        html = '<span class="ffp-key" aria-hidden="true"></span>' + lead + '<b>' + esc(c.label) + '</b>: ' + nw + ' ' + (nw === 1 ? 'person' : 'people') + (nw ? '<span class="ffp-list"> \u00b7 ' + list(c.people) + '</span>' : '');
+      }
+    }
+    if (el.innerHTML !== html) el.innerHTML = html;
+    el.title = el.textContent;
+  }
+
+  window.FFPatterns = { install: install, order: ORDER, _t: { exactDay: exactDay, region: region, town: town, maybeLiving: maybeLiving } };
+})();

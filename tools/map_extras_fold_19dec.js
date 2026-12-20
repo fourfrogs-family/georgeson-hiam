@@ -38,7 +38,15 @@ const STYLE = `<style id="${TAG}">
   html body #mf-tools.mxf-icons #ffs-fit, html body #mf-tools.mxf-icons #ffs-style { min-width: 44px; padding-left: 0 !important; padding-right: 0 !important; justify-content: center; }
   /* one Explore patterns control: ‹ [pattern ▾] › (as on the Wheel), the family's patterns inside its menu */
   html body #mf-tools .mxp-wrap { display: flex; align-items: center; gap: 4px; flex: none; order: -1; }
-  html body #mf-tools .mxp-wrap #map-pick, html body #mf-tools #map-pick.mxp-fixed { flex: 0 0 190px !important; order: 0 !important; width: 190px; max-width: 190px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html body #mf-tools .mxp-wrap #map-pick, html body #mf-tools #map-pick.mxp-fixed { flex: 0 0 190px !important; order: 0 !important; width: 190px; max-width: 190px;
+    display: inline-flex !important; flex-direction: row !important; align-items: center; justify-content: center; text-align: center !important; height: 44px !important; min-height: 44px; padding: 0 10px !important; box-sizing: border-box;
+    font: 600 14px/1.2 Inter, system-ui, sans-serif !important; text-align: left; white-space: normal !important; overflow: hidden; word-break: normal; overflow-wrap: normal; hyphens: none; }
+  /* a long pattern name wraps onto a second line at a space, centred in the same 44 px pill; never cut mid-word (Halley 19 Dec) */
+  /* the On the map panel offers Play only when something picked can play (a journey); Stories, Graveyards and other places have nothing to play (Halley 19 Dec: "why crowd up the screen?") */
+  /* the label sits in the middle of its pill wherever the button stands (in the row of one line it has no arrows; 06 F-hf-a) */
+  html body #mf-tools #map-pick.ffs-ctl, html body #mf-tools #map-pick { display: inline-flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important; }
+  html body .ffl-play:disabled, html body .ffl-play[disabled] { display: none !important; }
+  html body .ffl-play:disabled + .ffl-off, html body .ffl-play[disabled] + .ffl-off { flex: 1 1 100%; }
   @media (max-width: 1279px) { html body #mf-tools .mxp-wrap #map-pick, html body #mf-tools #map-pick.mxp-fixed { flex-basis: 150px !important; width: 150px; max-width: 150px; } }
   html body #mf-tools .mxp-arrow { flex: none; width: 44px; height: 44px; border: 1px solid #e4dccf; border-radius: 10px; background: #fff; color: #2a1a2c; font: 600 20px/1 Inter, system-ui, sans-serif; cursor: pointer; }
   html body #mf-tools .mxp-arrow[hidden] { display: none; }
@@ -56,7 +64,14 @@ const STYLE = `<style id="${TAG}">
      sections get the same small heading, and the family's patterns are the same pills as the map layers */
   html body .mxp-h, html body .mxp-sec > h3 { margin: 2px 4px 6px; font: 600 11px/1.3 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #6b5c6e; }
   html body .mxp-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 2px; }
-  html body #ffx-bar .mxp-chips .mxp-chip { max-width: 100% !important; height: auto !important; min-height: 44px; white-space: normal !important; text-align: left; line-height: 1.25; }
+  /* slimmer pills inside the Explore patterns menu (Halley 19 Dec: "they need to be slimmer"); each still has a 44 px tap area */
+  html body #ffx-bar.qc-picker .ffx-row, html body #ffx-bar.qc-picker .mxp-chips { gap: 10px 6px; }
+  html body #ffx-bar.qc-picker button.ffx-chip, html body #ffx-bar.qc-picker #ffl-btn { position: relative; height: 34px !important; min-height: 34px !important; padding: 0 12px 0 5px !important; gap: 6px !important;
+    font: 600 14px/1.15 Inter, system-ui, sans-serif !important; box-shadow: none !important; }
+  html body #ffx-bar.qc-picker button.ffx-chip::after, html body #ffx-bar.qc-picker #ffl-btn::after { content: ''; position: absolute; left: 0; right: 0; top: -7px; bottom: -7px; }   /* 46 px tap area round a 34 px pill (C7, 19 Dec) */
+  html body #ffx-bar.qc-picker .ffx-ic { width: 24px !important; height: 24px !important; }
+  html body #ffx-bar.qc-picker .ffx-ic svg { width: 14px !important; height: 14px !important; }
+  html body #ffx-bar .mxp-chips .mxp-chip { max-width: 100% !important; height: auto !important; min-height: 34px !important; white-space: normal !important; text-align: left; line-height: 1.25; }
   html body .mxp-sec #gh-story-context > details > summary, html body .mxp-sec #map-context > button { display: none !important; }
   html body .mxp-sec #gh-story-context > details:not([open]) { display: none; }
   html body .mxp-sec #gh-story-context > details[open] > div, html body .mxp-sec #map-context-panel:not([hidden]) { display: block; margin: 8px 0 2px; padding: 4px 12px; background: #f6f0e6; border-radius: 12px; }
@@ -200,6 +215,7 @@ const SCRIPT = `<script id="${TAG}-js">
     if (menu.dataset.mxfFit) return; menu.dataset.mxfFit = '1';
     const fit = () => {
       if (menu.hidden) { menu.style.removeProperty('max-height'); return; }
+      const keep = menu.scrollTop;
       menu.style.removeProperty('max-height');
       const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1, m = mapEl.getBoundingClientRect(), r = menu.getBoundingClientRect();
       let edge = Math.min(m.bottom, window.innerHeight);
@@ -209,12 +225,42 @@ const SCRIPT = `<script id="${TAG}-js">
         const q = e.getBoundingClientRect(); if (q.height && q.bottom >= window.innerHeight - 2 && q.top > r.top && q.top < edge) edge = q.top; });
       const bottom = edge - 8;
       if (r.bottom > bottom) { menu.style.setProperty('max-height', Math.max(96, Math.floor((bottom - r.top) / z)) + 'px', 'important'); menu.style.setProperty('overflow-y', 'auto', 'important'); }
+      menu.scrollTop = keep;
       const on = menu.querySelector('.ffs-on'); if (on && on.scrollIntoView) try { on.scrollIntoView({ block: 'nearest' }); } catch (e) {}
     };
     new MutationObserver(() => setTimeout(fit, 30)).observe(menu, { attributes: true, attributeFilter: ['hidden'] });
+    // and when something inside opens or closes (More, Journeys, a pattern), so the menu never runs under the play bar
+    // (Halley 19 Dec: "still not navigable and hidden behind the play timer")
+    new MutationObserver((ms) => {
+      if (menu.hidden) return;
+      setTimeout(() => {
+        fit();
+        // a part that has just opened (More's list, the journeys list) is scrolled into sight inside the menu
+        ms.forEach((m) => { const t = m.target; if (m.attributeName === 'aria-expanded' && t.getAttribute('aria-expanded') === 'true') {
+          const part = document.getElementById(t.getAttribute('aria-controls') || ''); if (part && menu.contains(part) && part.scrollIntoView) try { part.scrollIntoView({ block: 'nearest' }); } catch (e) {} } });
+      }, 30); }).observe(menu, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'open', 'aria-expanded'] });
     window.addEventListener('resize', () => setTimeout(fit, 30));
   }
   fitStyleMenu();
+  // The map's first view is fitted while the page is still settling (header, toolbar row, Bigger text); when the map's
+  // box then changes size, the family drifted off one side (Halley 19 Dec: "skewed to the left"). Until the visitor
+  // touches the map or Play runs, a size change in the first 8 seconds fits the overview again.
+  (function refitWhileSettling() {
+    const el = document.getElementById('map');
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    let touched = false, t = 0, last = el.clientWidth + 'x' + el.clientHeight;
+    ['pointerdown', 'wheel', 'keydown', 'touchstart'].forEach((ev) => document.addEventListener(ev, () => { touched = true; }, { capture: true, once: true }));
+    const ro = new ResizeObserver(() => {
+      const now = el.clientWidth + 'x' + el.clientHeight; if (now === last) return; last = now;
+      clearTimeout(t); t = setTimeout(() => {
+        try {
+          if (touched || typeof OV === 'undefined' || typeof ovFit !== 'function' || OV.timer || !(typeof state !== 'undefined' && state.overview)) return;
+          map.invalidateSize(); ovFit(OV.fitWhat || 'all');
+        } catch (e) {}
+      }, 120);
+    });
+    ro.observe(el); setTimeout(() => ro.disconnect(), 8000);
+  })();
   // the Explore patterns menu too (Halley 19 Dec screenshot: its Done button was cut off under the play bar)
   fitStyleMenu('ffx-bar');
   // Fit and Map style back in the toolbar row (Halley 19 Dec: "this is where terrain and fit were before and i like it").

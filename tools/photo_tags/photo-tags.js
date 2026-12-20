@@ -17,13 +17,64 @@
    who may be living), narrowed to the shared branches on a ?share= link. A typed name goes to the keepers and stays on
    this device as the tagger's own label; nobody else sees it. */
 (function () {
-  var T = window.FF_TAGS, V = document.getElementById('viewer'), IMG = document.getElementById('v-img');
-  if (!T || !V || !IMG || !window.FF_ALBUM) return;
-  var ENDPOINT = T.ep, EMAIL = 'ribbit@fourfrogs.family', BOX = IMG.parentNode, VB = V.querySelector('.vbox');
+  /* 19 Dec 2026 (Halley: "the tag option should also appear in carousel view and ideally on any carousel sitewide that
+     shows a photo where we don't know everyone in it"): the same tagger runs in each site picture viewer. Finds keeps
+     Tag on every album photo (FF_ALBUM); a page without the album (Family Mysteries, the Wheel, StoryMap) offers Tag
+     only on photos with people nobody has named yet (FF_TAGS.unk: the photos with a "Who else is in this photo?" question).
+     Viewers: [box, picture, caption]. The first one on the page is used. */
+  var T = window.FF_TAGS, VIEWERS = [['viewer', 'v-img', 'v-caption'], ['lightbox-modal', 'lb-img', 'lb-caption'], ['photo-lightbox', 'lightbox-img', 'lightbox-caption']], V = null, IMG = null, CAP = null;
+  VIEWERS.some(function (v) { var a = document.getElementById(v[0]), b = document.getElementById(v[1]), c = document.getElementById(v[2]); if (a && b && c && a.contains(b)) { V = a; IMG = b; CAP = c; return true; } return false; });
+  var PHOTOS = window.FF_ALBUM || (T && T.unk) || [];
+  if (!T || !V || !IMG || !PHOTOS.length) return;
+  var ENDPOINT = T.ep, EMAIL = 'ribbit@fourfrogs.family', BOX = IMG.parentNode, VB = V.querySelector('.vbox') || V.firstElementChild;
+  if (getComputedStyle(BOX).display === 'contents') BOX = BOX.parentNode;   // the Wheel's picture sits in a display:contents crop wrapper
+  VB.classList.add('pt-vb');
+  function shut() { return V.hidden || V.classList.contains('hidden'); }
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function norm(t) { return String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/["“”]/g, ''); }
+  /* ---- Finding a person by any name they went by (Halley, 19 Dec 2026: "Known nicknames should surface the right
+     people"). A search word matches the start of any word of the recorded name, a nickname in quotes, a usual short
+     form of the first name (Margaret: Peggy, Maggie), another name the tree records (married names, other spellings),
+     or a word one letter off ("Margret"). Every word typed must match. Same block in mysteries-page.js and photo-tags.js. ---- */
+  var FF_NICK = { margaret: ['peggy', 'peg', 'maggie', 'meg', 'madge', 'daisy', 'greta', 'gretchen'], elizabeth: ['betsy', 'betty', 'beth', 'bess', 'bessie', 'liz', 'lizzie', 'eliza', 'libby', 'elsie'],
+    mary: ['polly', 'molly', 'mamie', 'mae', 'maria', 'marie'], catherine: ['kate', 'kitty', 'katie', 'cathy'], katherine: ['kate', 'kitty', 'katie', 'kathy'], katharina: ['kate', 'katie', 'katrina'],
+    william: ['bill', 'billy', 'will', 'willie'], robert: ['bob', 'bobby', 'rob', 'bert'], richard: ['dick', 'rick'], henry: ['hank', 'harry'], john: ['jack', 'johnny'], johann: ['john', 'hans'],
+    james: ['jim', 'jimmy', 'jamie'], charles: ['charlie', 'chuck'], edward: ['ed', 'ted', 'ned', 'eddie'], leonard: ['len', 'lenny'], walter: ['walt'], thomas: ['tom', 'tommy'],
+    joseph: ['joe', 'joey'], josef: ['joe'], dorothy: ['dot', 'dolly', 'dottie'], sarah: ['sally', 'sadie'], susan: ['sue', 'susie'], frances: ['fanny', 'fran'], martha: ['patsy', 'mattie'],
+    abigail: ['abby', 'nabby'], wilhelmina: ['minnie', 'mina'], johanna: ['jenny', 'hanna'], kirsten: ['kate'], benjamin: ['ben'], samuel: ['sam'], theodore: ['ted', 'teddy'],
+    frederick: ['fred', 'freddie'], albert: ['al', 'bert'], alfred: ['alf', 'fred'], rebecca: ['becky'], patricia: ['pat', 'patty'], barbara: ['barb'], helen: ['nell', 'nellie'],
+    eleanor: ['nell', 'nellie', 'ellie'], ellen: ['nell', 'nellie'], isabella: ['bella'], virginia: ['ginny'], lucinda: ['lucy', 'cindy'], anna: ['annie'], amelia: ['emily', 'millie'],
+    emilia: ['amelia', 'emily'], antonia: ['toni'], clifford: ['cliff'], donald: ['don', 'donnie'], clitus: ['cletus'], leonardo: ['leo'], lawrence: ['larry'], raymond: ['ray'] };
+  function nmNorm(t) { return String(t == null ? '' : t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9'\s-]/g, ' ').replace(/[-']/g, ' '); }
+  function nmWords(t) { return nmNorm(t).split(/\s+/).filter(Boolean); }
+  function nmKeys(name, aka) {
+    var own = nmWords(name), first = nmWords(String(name).replace(/["\u201c\u201d(][^"\u201c\u201d)]*["\u201c\u201d)]/g, ' '))[0] || '', other = [];
+    (FF_NICK[first] || []).forEach(function (w) { other.push(w); });
+    var ak = []; (aka || []).forEach(function (a) { nmWords(a).forEach(function (w) { other.push(w); ak.push(w); }); });
+    var called = [first].concat(FF_NICK[first] || [], nmWords((String(name).match(/["\u201c][^"\u201d]*["\u201d]/g) || []).join(' ')));   // the name they were called by
+    return { own: own, other: other, ak: ak, called: called };
+  }
+  function nmNear(a, b) {   // one letter added, left out or changed
+    if (Math.abs(a.length - b.length) > 1) return false;
+    var i = 0, j = 0, d = 0;
+    while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++d > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
+    return d + (a.length - i) + (b.length - j) <= 1;
+  }
+  function nameScore(q, name, aka) {   // 0: no match; more is better
+    var qs = nmWords(q); if (!qs.length) return 0;
+    var k = nmKeys(name, aka), s = 0;
+    for (var i = 0; i < qs.length; i++) {
+      var w = qs[i], pre = function (x) { return x.indexOf(w) === 0; };
+      if (k.own.some(pre)) { s += 3; continue; }
+      if (k.other.some(pre)) { s += 2; continue; }
+      if (w.length >= 5 && k.own.concat(k.ak).some(function (x) { return nmNear(w, x) || nmNear(w, x.slice(0, w.length)) || nmNear(w, x.slice(0, w.length + 1)); })) { s += 1; continue; }
+      return 0;
+    }
+    if (k.called.some(function (x) { return x.indexOf(qs[0]) === 0 || (qs[0].length >= 5 && nmNear(qs[0], x)); })) s += 0.5;   // "margaret" finds a Margaret before a Lucy Margaret (06 L-ta-a)
+    return s;
+  }
   function fileOf(src) { try { src = decodeURIComponent(src); } catch (e) {} return src.split('?')[0].split('#')[0]; }
   function bare(f) { return String(f || '').replace(/^\.\//, ''); }
   function listNames(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
@@ -38,6 +89,7 @@
     '#viewer .vbox{position:relative}',
     '#viewer .vbar .zoom-btn{min-height:44px}',
     '#v-tag-btn{position:absolute;z-index:6;display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.7);background:rgba(24,28,26,.78);color:#fff;font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer}',
+    '#v-tag-btn[hidden]{display:none!important}',   /* 06 F-tv-a: a page rule (the Wheel lightbox) must not show a hidden Tag */
     '#v-tag-btn:hover{background:rgba(24,28,26,.92)}',
     '#v-tag-btn[aria-pressed="true"]{background:#fff;color:#2a1a2c;border-color:#2a1a2c}',
     '#v-tag-btn:focus-visible{outline:3px solid #F2C14E;outline-offset:2px}',
@@ -81,13 +133,13 @@
     '@media (hover:none){#viewer .zoom-box:hover .pt-lab{opacity:0}#viewer.pt-on .zoom-box .pt-lab{opacity:1}}',
     '@media (max-width:640px){#viewer.pt-on .vbar,#viewer.pt-on .varrow{display:none!important}#pt-pop{position:fixed;left:8px!important;right:8px;top:auto!important;bottom:8px;width:auto;max-width:none}html.ff-big #pt-pop{width:auto}#pt-pop ul{max-height:34dvh}}',
     '@media (prefers-reduced-motion:reduce){.pt-lab{transition:none}}'
-  ].join('');
+  ].join('').replace(/#viewer/g, '#' + V.id).replace(/\.vbox/g, '.pt-vb');   // the same rules for whichever viewer this page has
   document.head.appendChild(st);
 
   /* ---------- the current photo ---------- */
-  var ALBUM = {}; window.FF_ALBUM.forEach(function (x) { ALBUM[bare(x.f)] = x; });
+  var ALBUM = {}; PHOTOS.forEach(function (x) { ALBUM[bare(x.f)] = x; });
   function current() {
-    if (V.hidden) return null;
+    if (shut()) return null;
     var f = fileOf(IMG.getAttribute('src') || ''), hit = ALBUM[bare(f)];
     if (!hit) { var b = f.split('/').pop(), by = Object.keys(ALBUM).filter(function (k) { return k.split('/').pop() === b; }); if (by.length === 1) hit = ALBUM[by[0]]; }
     if (!hit) return null;
@@ -126,7 +178,7 @@
 
   var layer = document.createElement('div'); layer.className = 'pt-layer'; BOX.appendChild(layer);
   var withP = document.createElement('p'); withP.id = 'pt-with'; withP.hidden = true;
-  var cap = document.getElementById('v-caption'); cap.parentNode.insertBefore(withP, cap.nextSibling);
+  var cap = CAP; cap.parentNode.insertBefore(withP, cap.nextSibling);
   var live = document.createElement('p'); live.className = 'pt-sr'; live.setAttribute('aria-live', 'polite'); VB.appendChild(live);
   function say(t) { live.textContent = ''; setTimeout(function () { live.textContent = t; }, 30); }
   var toast = document.createElement('p'); toast.id = 'pt-toast'; toast.hidden = true; VB.appendChild(toast);
@@ -159,7 +211,7 @@
   if (window.ResizeObserver) { var ro = new ResizeObserver(fitLayer); ro.observe(IMG); ro.observe(BOX); }
   window.addEventListener('resize', fitLayer);
   new MutationObserver(sync).observe(IMG, { attributes: true, attributeFilter: ['src', 'class'] });
-  new MutationObserver(function () { if (V.hidden) { setOn(false, true); cur = null; btn.hidden = true; } else sync(); }).observe(V, { attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver(function () { if (shut()) { setOn(false, true); cur = null; btn.hidden = true; } else sync(); }).observe(V, { attributes: true, attributeFilter: ['hidden', 'class'] });
 
   /* ---------- labels on the photo, and "With ..." under the caption ---------- */
   function draw() {
@@ -218,8 +270,9 @@
     var pool = PEOPLE.filter(function (p) { return !tk[p[0]]; });
     if (!q) return pool.filter(function (p) { return linked[p[0]] || (cur.bs.indexOf(p[3]) >= 0 && y && alive(p, y)); })
       .sort(function (a, b) { return (linked[b[0]] ? 1 : 0) - (linked[a[0]] ? 1 : 0); }).slice(0, 6);
-    return pool.filter(function (p) { var n = norm(p[1]); return n.split(/\s+/).some(function (w) { return w.indexOf(q) === 0; }) || n.indexOf(q) >= 0; })
-      .sort(function (a, b) { var A = (linked[a[0]] ? 0 : 2) + (alive(a, y) ? 0 : 1), B = (linked[b[0]] ? 0 : 2) + (alive(b, y) ? 0 : 1); return A - B; }).slice(0, 7);
+    var sc = {}; pool.forEach(function (p) { sc[p[0]] = nameScore(q, p[1], p[6]); });   // nicknames, other names and near spellings count (19 Dec)
+    return pool.filter(function (p) { return sc[p[0]] > 0; })
+      .sort(function (a, b) { var A = (linked[a[0]] ? 0 : 2) + (alive(a, y) ? 0 : 1), B = (linked[b[0]] ? 0 : 2) + (alive(b, y) ? 0 : 1); return A - B || sc[b[0]] - sc[a[0]]; }).slice(0, 7);
   }
   function initials(n) {
     var w = String(n).replace(/["“”][^"“”]*["“”]|\([^)]*\)/g, ' ').trim().split(/\s+/).filter(Boolean);
