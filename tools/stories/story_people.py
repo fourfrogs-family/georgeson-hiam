@@ -69,8 +69,8 @@ JS = r'''  /*STORY-PEOPLE-JS: names link to the Wheel, "People in this story", "
   }
   function spForms(p) {   // ways the story text may write this person's name, longest first
     var n = String(p.n), out = [n], nick = n.match(/["(]([^")]+)[")]/), plain = n.replace(/\s*["(][^")]+[")]\s*/g, ' ').replace(/\s+/g, ' ').trim();
-    var w = plain.split(' '), last = w[w.length - 1];
-    out.push(plain);
+    var base = plain.replace(/,?\s+(Jr|Sr|II|III|IV)\.?$/, ''), w = base.split(' '), last = w[w.length - 1];   // "Isaac Hoisington Jr.": Jr. is not a name
+    out.push(plain); out.push(base);
     if (nick) out.push(nick[1] + ' ' + last);
     if (w.length > 2) { out.push(w[0] + ' ' + last); out.push(w[w.length - 2] + ' ' + last); out.push(w.slice(0, -1).join(' ')); }
     // single names last ("Lucy", "Bud", "Lizzie"): used only when no one else in the story shares them
@@ -83,7 +83,20 @@ JS = r'''  /*STORY-PEOPLE-JS: names link to the Wheel, "People in this story", "
     var before = t.slice(Math.max(0, s - 6), s), after = t.slice(s + f.length, s + f.length + 3);
     if (p.s !== 'F' && /Mrs\.?\s$/.test(before)) return true;
     if (/^,?\sJr\b/.test(t.slice(s + f.length, s + f.length + 5))) return true;   // "Thomas Sawyer Jr." is the son
+    if (/\bthe name\s$/i.test(t.slice(Math.max(0, s - 9), s))) return true;   // "bore the name Isaac Hoisington" is the name, not one man
     return SP_MONTHS.test(f) && (/((\bof|\d)\s|['"\u2018\u201C])$/.test(before) || /^\s\d/.test(after));
+  }
+  var SP_SURS = null, SP_TITLE = /^(Mr|Mrs|Ms|Miss|Dr|Col|Rev|Capt|Gen|Sgt|Deacon|Uncle|Aunt|Grandma|Grandpa|The|When|Then|In|On|At|By|After|Before|And|But|While|As|Of|For|To|From|With|Both|Young|Old|Little|Widow|Sister|Brother|Father|Mother)$/;
+  function spSurs() { if (!SP_SURS) { SP_SURS = {}; Object.keys(SP_BY).forEach(function (k) { var p = SP_BY[k]; [String(p.n || '')].concat(String(p.on || p.otherNames || '').split(/[,;]/)).forEach(function (nm) { var w = nm.replace(/["(][^")]*[")]/g, ' ').trim().split(/\s+/); w = w.length > 1 ? w[w.length - 1] : ''; if (/^[A-Z\u00C0-\u024F][a-z\u00C0-\u024F-]{2,}$/.test(w)) SP_SURS[w] = 1; }); }); } return SP_SURS; }
+  function spOne(a, b) { if (a.length < b.length) { var c = a; a = b; b = c; } for (var i = 0; i < b.length && a[i] === b[i]; i++); return a.slice(i + 1) === b.slice(i); }
+  function spSur(w) { var s = spSurs(); return !!s[w] || (w.length >= 6 && Object.keys(s).some(function (k) { return k.length >= 6 && Math.abs(k.length - w.length) === 1 && spOne(k, w); })); }   // "Georgson" is a spelling of "Georgeson"
+  function spMine(w, mine) { return mine.indexOf(w) >= 0 || new RegExp('(^|\\s)' + w.charAt(0) + '\\.(\\s|$)').test(mine); }   // "Josef" is the "J." in "Clitus J. Georgeson"
+  function spOther(t, s, e, f, p) {   // 06 F-sf-d: "Johann" inside "Johann Georg Mustermann" is someone else when "Georg" is not one of this person's names
+    if (f.indexOf(' ') >= 0) return false;
+    var mine = String(p.n || '') + ' ' + String(p.on || p.otherNames || ''), pw = (t.slice(0, s).match(/([A-Z\u00C0-\u024F][A-Za-z\u00C0-\u024F'\u2019]*)\.? $/) || [])[1];
+    if (pw && !SP_TITLE.test(pw) && !spMine(pw, mine)) return true;
+    var nx = t.slice(e).match(/^ ([A-Z\u00C0-\u024F][a-z\u00C0-\u024F]+) ([A-Z\u00C0-\u024F][a-z\u00C0-\u024F-]+)/);
+    return !!(nx && !spMine(nx[1], mine) && !spSur(nx[1]) && spSur(nx[2]));
   }
   function spText(x) {   // the story text, with the first mention of each person linked to their Wheel card
     var t = String(x.d || ''), ids = (x.who || []).filter(function (id) { return SP_BY[id]; }), forms = [], owner = {};
@@ -93,11 +106,12 @@ JS = r'''  /*STORY-PEOPLE-JS: names link to the Wheel, "People in this story", "
     forms.forEach(function (f) {
       var id = owner[f]; if (done[id]) return;
       var re = new RegExp('(^|[^A-Za-zÀ-ɏ])(' + f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![A-Za-zÀ-ɏ])', 'g'), m;
-      while ((m = re.exec(t)) && spSkip(t, m.index + m[1].length, f, SP_BY[id])) {}
+      while ((m = re.exec(t)) && (spSkip(t, m.index + m[1].length, f, SP_BY[id]) || spOther(t, m.index + m[1].length, m.index + m[0].length, f, SP_BY[id]))) {}
       if (!m) return;
       var s = m.index + m[1].length, e = s + m[2].length;
-      var nx = f.indexOf(' ') < 0 && t.slice(e).match(/^ ([A-Z\u00C0-\u024F][a-z\u00C0-\u024F'\u2019-]+)/);   // Halley 19 Dec: a first name followed by a family surname from this story links as the whole name ("Margaret Hoisington")
-      if (nx && ids.some(function (j) { return String(SP_BY[j].n).replace(/\s*["(][^")]+[")]\s*/g, ' ').trim().split(' ').pop() === nx[1]; })) e += nx[0].length;
+      var nx = f.indexOf(' ') < 0 && t.slice(e).match(/^ ([A-Z\u00C0-\u024F][a-z\u00C0-\u024F-]+)(?: ([A-Z\u00C0-\u024F][a-z\u00C0-\u024F-]+))?/), mn = String(SP_BY[id].n || '') + ' ' + String(SP_BY[id].on || SP_BY[id].otherNames || '');   // Halley 19 Dec: a first name followed by a family surname links as the whole name ("Margaret Hoisington", "Anna Berg's")
+      if (nx && spSur(nx[1])) e += nx[1].length + 1;
+      else if (nx && nx[2] && spMine(nx[1], mn) && spSur(nx[2])) e += nx[0].length;   // "Clitus Josef Georgsen"
       if (hits.some(function (h) { return s < h[1] && e > h[0]; })) return;
       hits.push([s, e, id]); done[id] = 1;
     });
