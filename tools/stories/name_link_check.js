@@ -43,7 +43,7 @@ function check(where, text, who) {
   let rest = plain;
   for (const [f] of [...forms].sort((a, b) => b[0].length - a[0].length)) {
     const re = new RegExp('(^|[^\\p{L}])' + f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}])', 'u');
-    const mm = rest.match(re); if (mm && !linkedIds.has(forms.get(f)) && !/^,? ?Jr\b/.test(rest.slice(mm.index + mm[0].length, mm.index + mm[0].length + 5)) && !/Mrs\.? $/.test(rest.slice(Math.max(0, mm.index + mm[1].length - 5), mm.index + mm[1].length))) { out.push({ where, kind: 'person', text: f, line: text.slice(0, 160) }); rest = rest.replace(f, '\u2016'); }
+    const mm = rest.match(re); if (mm && !linkedIds.has(forms.get(f)) && !/^,? ?Jr\b/.test(rest.slice(mm.index + mm[0].length, mm.index + mm[0].length + 5)) && !/Mrs\.? $/.test(rest.slice(Math.max(0, mm.index + mm[1].length - 5), mm.index + mm[1].length)) && !/\bthe name $/i.test(rest.slice(Math.max(0, mm.index + mm[1].length - 9), mm.index + mm[1].length))) { out.push({ where, kind: 'person', text: f, line: text.slice(0, 160) }); rest = rest.replace(f, '\u2016'); }
   }
   for (const m of html.matchAll(/<a [^>]*>([^<]*)<\/a> ([A-Z][\p{L}'’-]+)/gu)) if (surnames.has(m[2].replace(/[’']s$/, ''))) out.push({ where, kind: 'partial', text: m[1] + ' | ' + m[2], line: text.slice(0, 160) });
   const re = /(?:[A-Z][\p{L}'’.-]+)(?:\s+(?:of |de |van |von |la |der |den |Van |De )?[A-Z][\p{L}'’.-]+)+/gu;

@@ -1649,9 +1649,20 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
 #fr-sur .ff-copy,#fr-sur .stack{min-width:0}#fr-sur .stack{grid-template-columns:minmax(0,1fr)}#fr-sur .ff-nav input{width:5ch}#fr-sur #ff-read{min-height:46px}#fr-sur .ff-nav{gap:6px}#fr-sur .ff-nav input:invalid{border-color:#ffda8a}
 
 #fr-sur .ff-copy{width:100%}#fr-sur #ff-jump{font-size:inherit;line-height:1}#fr-sur .d{display:block}#fr-sur #ff-board i{width:100%;margin:0;border-radius:0}#fr-sur .ff-nav input{min-width:4ch}#fr-sur .ff-row{color:#fffbef}#fr-sur #ff-read{min-width:0;overflow-wrap:anywhere}
+/* SLIM-19DEC (Halley 19 Dec: "slimmer so more shows above the fold"): same targets as the Mystery and Numbers blocks */
+#fr-sur{padding:14px 20px}
+#fr-sur .ff-head{min-height:40px}
+#fr-sur .frog{width:32px;height:30px}
+#fr-sur h2{font-size:13px;line-height:1.2}
+#fr-sur .ff-row{margin:6px 0 2px}
+@media(min-width:681px){#fr-sur .ff-reels{margin-top:4px}}
+@media(min-width:981px){#fr-sur .ff-row{grid-template-columns:26% minmax(0,1fr) auto}#fr-sur .stack p{font-size:clamp(18px,1.5vw,22px)}}
+@media(max-width:980px) and (min-width:681px){#fr-sur .ff-row{grid-template-columns:32% minmax(0,1fr)}}
+@media(max-width:680px){#fr-sur .ff-nav{max-width:100%;gap:0}#fr-sur .ff-nav button{width:40px}}   /* L-sf-c: at 320 + Bigger text the counter fits, so nothing scrolls sideways */
+#fr-sur{overflow-x:clip}
 
 #fr-sur #ff-reveal{min-height:44px;margin:6px 0}
-#fr-sur #ff-answer[hidden],#fr-sur #ff-unit[hidden]{display:none!important}
+#fr-sur .ff-n{font-weight:700;color:#ffda8a}#fr-sur #ff-answer[hidden],#fr-sur #ff-unit[hidden]{display:none!important}
 #fr-sur #ff-unit{min-height:1.3em;font:700 15px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#ffda8a;text-align:center;display:block;margin-top:6px}
 #fr-sur .ff-evidence{display:block;margin-top:8px}
 #fr-sur #ff-answer details{margin-top:8px}
@@ -1696,7 +1707,7 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
 @media(max-width:680px){#fr-sur .ff-counter-action{justify-content:center}}
 #fr-sur .ff-copy .ff-counter-action{flex:none;justify-content:flex-start;min-height:0;margin-top:12px}   /* under the question (Halley 19 Dec) */
 </style>
-<script src="/assets/engine/find-counter-v1.js"></script>
+<script src="/assets/engine/find-counter-v1.js?v=98328ad78a"></script>
 <script id="ff-reveal-js">
 (function(){
 "use strict";
@@ -1735,10 +1746,27 @@ function round(pool,seed){
  return order(pool,()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296));
 }
 
-const featuredFinds = [["dain-22000",22000,"days",["georgeson"],"What milestone fell on Lucy’s wedding day?","Using the probable birth date in the 1931 Dain family book, James Addison Dain turned 22,000 days old on May 21, 1905, when his daughter Lucy married Frank Dailey.",["P030","P017","P016"],[["Read the family story","discoveries.html?view=stories&branch=georgeson&book=91"],["Wedding on the Timeline","storymap.html?view=timeline&branch=georgeson&year=1905"]]],["berg-1950",1950,"weeks",["berg"],"What connects the Fridays when Justin and Elmo were born?","The Friday births of Justin and Elmo Berg were 13,650 days apart, using Justin’s official June 7, 1867 date and Elmo’s October 21, 1904 birth. Another source gives 1863 for Justin.",["P024","P014"],[["Read the family story","discoveries.html?view=stories&branch=berg&book=92"],["Doyon on the map","storymap.html?branch=berg&place=DOYON"]]],["bobier-4080",4080,"feet of lumber",["georgeson"],"Why does Joseph Bobier appear twice in the county accounts?","The Custer Weekly Chronicle of January 21, 1893, page 4, lists 2,030 feet in District 10 and 2,050 in District 14. The entries probably refer to Ella Hoisington’s husband. The accounts list two bridge-fund entries without establishing payment or how many bridges were finished.",["P052","P053"],[["Read the family story","discoveries.html?view=stories&branch=georgeson&book=93"],["Bridge accounts in the Gazette","discoveries.html?view=papers&branch=georgeson&paper=34"],["The Black Hills Years","storymap.html?branch=georgeson&context=black-hills"]]],["rosenow-10185",10185,"days",["rosenow"],"What connects three Saturday weddings?","The reported date of Jenny and Walter’s Chicago wedding was 10,185 days before Irene’s. Marian and Irene stood beside one another at their own weddings, also on Saturdays and 245 days apart.",["P010","P011","P005","P004","P512"],[["Chicago on the map","storymap.html?branch=rosenow&place=CHICAGO"],["Read the family story","discoveries.html?view=stories&branch=rosenow&book=64"]]],["hiam-27393",27393,"days",["hiam"],"Whose birthday fell on George’s wedding day?","George Hiam married Thea Lee on October 5, 1909, 27,393 days after his mother Liv Jørgensdatter’s birth. It would have been her 75th birthday.",["P037","P021","P022"],[["Read the family story","discoveries.html?view=stories&branch=hiam&book=94"],["Wedding on the Timeline","storymap.html?view=timeline&branch=hiam&year=1909"]]],["october-3652",3652,"days",["hiam","berg"],"Why does October 5 appear on both sides of the family?","George Hiam and Thea Lee married on October 5, 1909. Emily Zbytovsky was born on October 5, 1919, on the Berg side of the family.",["P021","P022","P015"],[["Wedding on the Timeline","storymap.html?view=timeline&branch=hiam&year=1909"]]],["berg-2640",2640,"feet, approximately",["berg"],"How far was the Berg children’s first school from home?","Justin and Anna Berg’s children remembered that their first one-room school was about half a mile from the farm. Their recollection appears in Ramsey County, North Dakota 1883–1983, volume 1, pages 62–63.",["P024","P025"],[["Thirty-one years of school lunches","discoveries.html?view=stories&branch=berg&book=83"],["School memories mystery","mysteries.html#berg-school-lunches"]]],["antonia-237",237,"thalers",["berg"],"Can you balance Antonia’s wedding figures?","The translation gives this total for the marriage contract signed August 18, 1851, before the later wedding. Try adding the four amounts: 60, 140, 16 and 7.",["P125","P126"],[["The missing fourteen","mysteries.html#missing-fourteen"]]],["amelia-field-day-6",6,"points",["hiam"],"What put two rural-school competitors level at the field day?","The 1925 newspaper reports that Amelia Wunder won the potato race, placed third in the baseball throw, and tied Sarah Stroh with six points in the one-room school division.",["P134"],[["Read the newspaper article","discoveries.html?view=papers&branch=hiam&paper=41"],["Open the field-day mystery","mysteries.html?open=amelia-potato-race"]]],["appleton-two-days",2,"days",["georgeson","rosenow"],"How much time passed between the license notice and the wedding?","The license notice was published two days before Donald and Marian married in Appleton.",["P004","P005"],[["Read the story","discoveries.html?view=stories&branch=georgeson,rosenow&book=101"]]],["georgson-first-waltz",88,"years old",["georgeson"],"Who danced the first waltz at a 60th wedding anniversary?","At the anniversary celebration in 1902, the groom danced the first waltz at 88.",["P142","P143"],[["Read the story","discoveries.html?view=stories&branch=georgeson&book=103"]]],["georgson-three-spellings",3,"documented spellings",["georgeson"],"How many spellings identify one couple?","Gorgeson appears in the census, Yorkson in the newspaper and Georgson on the family gravestone.",["P142","P143"],[["Read the story","discoveries.html?view=stories&branch=georgeson&book=103"]]],["dean-lee-leap-140",140,"years apart",["georgeson","hiam"],"What connects two relatives born on the rarest birthday on the calendar?","James Luddington Dean and Russell Bertram Lee were both born on February 29: one in 1764 in Windham and the other in 1904 in La Crosse.",["P070"],[["Read the story","discoveries.html?view=stories&branch=georgeson,hiam&book=104"]]],["mary-quirk-dailey-71",71,"completed years",["georgeson"],"How far apart were the birthdays of a grandmother and granddaughter?","Mary Quirk and Mary E. Dailey were born 71 years and 14 days apart.",["P029","P009"],[["Read the story","discoveries.html?view=stories&branch=georgeson&book=105"]]],["dailey-census-40",40,"years between census snapshots",["georgeson"],"How long did it take for the story of one St. Lawrence household to come full circle?","The 1880 census recorded Frank with his mother Mary. In 1920, Frank was the father of a daughter named Mary in the same town.",["P016","P009"],[["Read the story","discoveries.html?view=stories&branch=georgeson&book=105"]]]];
+const featuredFinds = [["dain-22000",22000,"days",["georgeson"],"What milestone fell on Lucy’s wedding day?","Using the probable birth date in the 1931 Dain family book, James Addison Dain turned 22,000 days old on May 21, 1905, when his daughter Lucy married Frank Dailey.",["P030","P017","P016"],[["Read the family story","discoveries.html?view=stories&branch=georgeson&book=91"],["Wedding on the Timeline","storymap.html?view=timeline&branch=georgeson&year=1905"]]],["berg-1950",1950,"weeks",["berg"],"What connects the Fridays when Justin and Elmo were born?","The Friday births of Justin and Elmo Berg were 13,650 days apart, using Justin’s official June 7, 1867 date and Elmo’s October 21, 1904 birth. Another source gives 1863 for Justin.",["P024","P014"],[["Read the family story","discoveries.html?view=stories&branch=berg&book=92"],["Doyon on the map","storymap.html?branch=berg&place=DOYON"]]],["bobier-4080",4080,"feet of lumber",["georgeson"],"Why does Joseph Bobier appear twice in the county accounts?","The Custer Weekly Chronicle of January 21, 1893, page 4, lists 2,030 feet in District 10 and 2,050 in District 14. The entries probably refer to Ella Hoisington’s husband. The accounts list two bridge-fund entries without establishing payment or how many bridges were finished.",["P052","P053"],[["Read the family story","discoveries.html?view=stories&branch=georgeson&book=93"],["Bridge accounts in the Gazette","discoveries.html?view=papers&branch=georgeson&paper=34"],["The Black Hills Years","storymap.html?branch=georgeson&context=black-hills"]]],["rosenow-10185",10185,"days",["rosenow"],"How many days passed between Jenny’s Chicago wedding and Irene’s?","The reported date of Jenny and Walter’s Chicago wedding was 10,185 days before Irene’s. Marian and Irene stood beside one another at their own weddings, also on Saturdays and 245 days apart.",["P010","P011","P005","P004","P512"],[["Chicago on the map","storymap.html?branch=rosenow&place=CHICAGO"],["Read the family story","discoveries.html?view=stories&branch=rosenow&book=64"]]],["hiam-27393",27393,"days",["hiam"],"Whose birthday fell on George’s wedding day?","George Hiam married Thea Lee on October 5, 1909, 27,393 days after his mother Liv Jørgensdatter’s birth. It would have been her 75th birthday.",["P037","P021","P022"],[["Read the family story","discoveries.html?view=stories&branch=hiam&book=94"],["Wedding on the Timeline","storymap.html?view=timeline&branch=hiam&year=1909"]]],["october-3652",3652,"days",["hiam","berg"],"Why does October 5 appear on both sides of the family?","George Hiam and Thea Lee married on October 5, 1909. Emily Zbytovsky was born on October 5, 1919, on the Berg side of the family.",["P021","P022","P015"],[["Wedding on the Timeline","storymap.html?view=timeline&branch=hiam&year=1909"]]],["berg-2640",2640,"feet, approximately",["berg"],"How far was the Berg children’s first school from home?","Justin and Anna Berg’s children remembered that their first one-room school was about half a mile from the farm. Their recollection appears in Ramsey County, North Dakota 1883–1983, volume 1, pages 62–63.",["P024","P025"],[["Thirty-one years of school lunches","discoveries.html?view=stories&branch=berg&book=83"],["School memories mystery","mysteries.html#berg-school-lunches"]]],["antonia-237",237,"thalers",["berg"],"Can you balance Antonia’s wedding figures?","The translation gives this total for the marriage contract signed August 18, 1851, before the later wedding. Try adding the four amounts: 60, 140, 16 and 7.",["P125","P126"],[["The missing fourteen","mysteries.html#missing-fourteen"]]],["amelia-field-day-6",6,"points",["hiam"],"What put two rural-school competitors level at the field day?","The 1925 newspaper reports that Amelia Wunder won the potato race, placed third in the baseball throw, and tied Sarah Stroh with six points in the one-room school division.",["P134"],[["Read the newspaper article","discoveries.html?view=papers&branch=hiam&paper=41"],["Open the field-day mystery","mysteries.html?open=amelia-potato-race"]]],["appleton-two-days",2,"days",["georgeson","rosenow"],"How much time passed between the license notice and the wedding?","The license notice was published two days before Donald and Marian married in Appleton.",["P004","P005"],[["Read the story","discoveries.html?view=stories&branch=georgeson,rosenow&book=101"]]],["georgson-first-waltz",88,"years old",["georgeson"],"Who danced the first waltz at a 60th wedding anniversary?","At the anniversary celebration in 1902, the groom danced the first waltz at 88.",["P142","P143"],[["Read the story","discoveries.html?view=stories&branch=georgeson&book=103"]]],["georgson-three-spellings",3,"documented spellings",["georgeson"],"In how many ways was one couple’s surname spelled?","Gorgeson appears in the census, Yorkson in the newspaper and Georgson on the family gravestone.",["P142","P143"],[["Read the story","discoveries.html?view=stories&branch=georgeson&book=103"]]],["dean-lee-leap-140",140,"years apart",["georgeson","hiam"],"What connects two relatives born on the rarest birthday on the calendar?","James Luddington Dean and Russell Bertram Lee were both born on February 29: one in 1764 in Windham and the other in 1904 in La Crosse.",["P070"],[["Read the story","discoveries.html?view=stories&branch=georgeson,hiam&book=104"]]],["mary-quirk-dailey-71",71,"completed years",["georgeson"],"How far apart were the birthdays of a grandmother and granddaughter?","Mary Quirk and Mary E. Dailey were born 71 years and 14 days apart.",["P029","P009"],[["Read the story","discoveries.html?view=stories&branch=georgeson&book=105"]]],["dailey-census-40",40,"years between census snapshots",["georgeson"],"How long did it take for the story of one St. Lawrence household to come full circle?","The 1880 census recorded Frank with his mother Mary. In 1920, Frank was the father of a daughter named Mary in the same town.",["P016","P009"],[["Read the story","discoveries.html?view=stories&branch=georgeson&book=105"]]]];
 
 function prepare({facts,stories,storySeen,branches,people,spText,esc,lines,places}){
  const pool=[], ids=new Set(people.map(p=>p.id));
+ // Halley 19 Dec 1 pm audit: a find is a settled, specific fact about named people. Open questions live in Family Mysteries,
+ // vague counts are left out, and every person named is linked to the Wheel.
+ const FIND_FIX={"grandparents in common": null, "calendar years separate the two notices": null, "calendar years separate the 1841 wedding": null, "siblings held four different jobs": null, "generations worked as shoemakers": null, "of 99 recorded moves": null, "miles from home: František Raimann": null, "of three people had to agree": null, "generations appear under one roof": null, "deaths are recorded in the family": null, "family stories come from 0 alone": null, "years of storytelling on the shelf, from 0 ": null, "ships we know by name": null, "of James Luddington Dean’s birthdays after his birth": null, "children were reported living in 1910 in the Julius and Maria Jung household": "children were reported living in 1910 in the Julius and Maria Jung household.", "generations bore the name Isaac Hoisington": "generations bore the name Isaac Hoisington.", "daughters became teachers": "out of 7 daughters of Justin and Anna Berg became teachers."};
+ const fixOf=t=>{for(const k in FIND_FIX)if(t.startsWith(k))return FIND_FIX[k];return t};
+ const pForms=new Map();
+ for(const p of people){const n=String(p.n||'').replace(/^(Col|Rev|Dr|Capt|Lt|Gen|Maj|Deacon|Elder)\.?\s+/,'').replace(/\s*["(\u201C][^")\u201D]+[")\u201D]\s*/g,' ').replace(/\s+/g,' ').trim(),w=n.split(' ');
+  const nick=String(p.n||'').match(/["(\u201C]([^")\u201D]+)[")\u201D]/);
+  for(const f of new Set([n,w.length>2?w[0]+' '+w[w.length-1]:'',nick&&/^[A-Z][a-z]+$/.test(nick[1])?nick[1]+' '+w[w.length-1]:''])){if(!f||!/ /.test(f))continue;pForms.set(f,pForms.has(f)&&pForms.get(f)!==p.id?'-':p.id)}}
+ const pList=[...pForms].filter(([,id])=>id!=='-').sort((a,b)=>b[0].length-a[0].length);
+ function linkPeople(body){
+  const done=new Set([...body.querySelectorAll('a[href^="wheel.html?person="]')].map(a=>a.getAttribute('href').split('=')[1]));
+  for(const [f,id] of pList){if(done.has(id))continue;
+   const walk=document.createTreeWalker(body,NodeFilter.SHOW_TEXT);let node;
+   while((node=walk.nextNode())){if(node.parentElement.closest('a'))continue;const i=node.data.search(new RegExp('(?<![\\p{L}])'+f.replace(/[.*+?^$()|[\]{}\\]/g,'\\$&')+'(?![\\p{L}])(?!\\s\\p{Lu}\\p{Ll})','u'));
+    if(i>=0){const pw=(node.data.slice(0,i).match(/(\p{Lu}[\p{L}'’]*)\.?\s$/u)||[])[1];if(pw&&!/^(Mr|Mrs|Ms|Miss|Dr|Col|Rev|Capt|Gen|Sgt|Deacon|Uncle|Aunt|Grandma|Grandpa|The|When|Then|In|On|At|By|After|Before|And|But|While|As|Of|For|To|From|With|Both|Young|Old|Little|Widow)$/.test(pw))continue;}   // F-sf-a: never link part of a longer name ("Ernst Rosenow" inside "Richard Ernst Rosenow")
+    if(i<0)continue;const a=document.createElement('a');a.href='wheel.html?person='+encodeURIComponent(id);const rest=node.splitText(i);rest.splitText(f.length);a.textContent=rest.data;rest.replaceWith(a);done.add(id);break}}
+ }
  const yearLink=(n,branch)=>'storymap.html?view=timeline&year='+n+(branch?'&branch='+encodeURIComponent(branch):branches.length===1?'&branch='+encodeURIComponent(branches[0]):'&branches='+encodeURIComponent(branches.join(',')));
  const placeNames=new Map();
  for(const [name,id,bs] of places)if(bs.some(b=>branches.includes(b)))placeNames.set(name,{id,b:bs.find(b=>branches.includes(b))});
@@ -1750,7 +1778,8 @@ function prepare({facts,stories,storySeen,branches,people,spText,esc,lines,place
   if(!number(a)||+a.n<=0)return;
   if(+a.n===1&&!a.year&&!a.money)return;   // Halley 19 Dec: a 1 on the counter says nothing surprising
   const body=document.createElement('div');
-  let raw=money?f.t.replace(/^dollars?,?\s*/i,''):f.t;   // FQC-031: no stray comma after the amount
+  const fixed=fixOf(f.t);if(fixed===null||/\b(from|in|since) 0\b|\b0 alone\b/.test(fixed))return;   // never a year 0
+  let raw=money?fixed.replace(/^dollars?,?\s*/i,''):fixed;   // FQC-031: no stray comma after the amount
   if(x && +f.n===2675 && raw.includes('Hangman Creek') && x.who?.includes("P032") && x.b==="harris")raw='bought John William Stenson 160 acres on Hangman Creek near Spokane in 1889.';
   if(x){
    body.innerHTML=spText({d:raw,who:x.who});
@@ -1786,10 +1815,12 @@ function prepare({facts,stories,storySeen,branches,people,spText,esc,lines,place
     if(pos){frag.append(t.slice(pos));node.replaceWith(frag)}
   }
   if(a.year||(+a.n===+x?.y && +a.n>1000))a.jump=yearLink(a.n,x?.b);
+  linkPeople(body);   // F-sf-a: link everyone first, so the button can open the first person named
   if(!a.href){
    const first=body.querySelector('a[href^="wheel.html?person="]');
-   a.href=first?.getAttribute('href')||'wheel.html';a.label=first?'See on the Wheel':'Explore the Wheel';
+   a.href=first?.getAttribute('href')||'wheel.html';a.label='See on the Wheel';
   }
+  if(!x&&!body.querySelector('a[href^="wheel.html?person="]'))return;   // a count about no one in particular is not a find
   a.html=body.innerHTML;a.text=body.textContent;
   a.weight=Math.max(1,Math.min(100,Number(f.intrigue||f.weight||x?.intrigue)|| (x? (money||x.st||f.n>=10000?14:7):body.querySelector('a')?3:1)));
   a.key=hash([a.n,a.pre,a.text,x?.t,x?.b].join('|'));pool.push(a);
@@ -1805,14 +1836,24 @@ function prepare({facts,stories,storySeen,branches,people,spText,esc,lines,place
  }
  const active = featuredFinds.filter(f => f[3].every(b => branches.includes(b)) &&
    (!lines.length || f[6].some(id => ids.has(id))));
+ // Halley 19 Dec 1 pm: no teaser questions. Each featured find is one plain sentence that starts with its number;
+ // the ones that are still open questions (Antonia's sum, the Bobier accounts, Justin's two birth years, the Dain date) belong to Family Mysteries.
+ const SAY = {
+  'mary-quirk-dailey-71': 'years and 14 days separate the births of Mary Quirk and her granddaughter Mary E. Dailey.',
+  'dailey-census-40': 'years after the 1880 census listed Frank Dailey with his mother, Mary Quirk, the 1920 census found him in the same town with a daughter named Mary.',
+  'hiam-27393': 'days after Liv Jørgensdatter was born, her son George Hiam married Thea Lee, on 5 October 1909: it would have been her 75th birthday.',
+  'appleton-two-days': 'days after their marriage license notice appeared, Donald Georgeson and Marian Rosenow married in Appleton.',
+  'october-3652': 'days, exactly ten years, after George Hiam and Thea Lee married on 5 October 1909, Emily Zbytovsky was born on the same date, on the Berg side of the family.',
+  'dean-lee-leap-140': 'years apart, James Luddington Dean and Russell Bertram Lee were both born on 29 February: in 1764 in Windham and in 1904 in La Crosse.',
+  'berg-2640': 'feet, about half a mile, from Justin and Anna Berg’s farm to their children’s first one-room school.'
+ };
  for (const [key, n, unit, bs, clue, story, who, links] of active) {
-   const body = spText({d: story, who});
-   const evidence = links.map(([label, href]) =>
-     '<a href="' + esc(href) + '">' + esc(label) + '</a>').join(' · ');
-   const puzzle = key === 'antonia-237' ?
-     '<details><summary>Check the sum</summary><p>The amounts total 223. The difference of 14 leaves a question about the translation or how the amounts were entered.</p></details>' : '';
-   pool.push({key, n, unit, clue, weight: 30, group: bs.join(',') + '|' + who[0],
-     html: body + ' <span class="ff-evidence">' + evidence + '</span>' + puzzle});
+   if (!SAY[key]) continue;
+   const body = document.createElement('div');
+   body.innerHTML = spText({d: SAY[key], who});
+   linkPeople(body);
+   pool.push({key, n, weight: 30, group: bs.join(',') + '|' + who[0], href: links[0][1], label: links[0][0],
+     html: body.innerHTML, text: body.textContent});
  }
  return pool;
 }
@@ -1876,7 +1917,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
    if(i === deck.length - 1) caption.textContent = '0 · ' + f.t;
    else caption.firstChild.replaceWith(Object.assign(document.createElement('span'), {className:'sr',textContent:num+(f.unit?' '+f.unit:'')+'. '}), document.createTextNode(f.clue || 'What does this number tell us about the family?'));
    counter.clue(reveal); reveal.hidden = i === deck.length - 1;
-   reveal.textContent = 'Reveal the story';
+   reveal.textContent = 'Show the answer';
    reveal.setAttribute('aria-expanded', 'false');
    answer.hidden = true;
    unit.textContent = f.unit && i !== deck.length - 1 ? f.unit : ''; unit.hidden = false;   // the line is always there, so the card never changes height. Halley 19 Dec "super broken": the number always says what it counts (27,393 DAYS)
@@ -1886,7 +1927,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
    reveal.onclick = () => {
      const open = answer.hidden;
      reveal.setAttribute('aria-expanded', String(open));
-     reveal.textContent = open ? 'Hide the story' : 'Reveal the story';
+     reveal.textContent = open ? 'Hide the answer' : 'Show the answer';
      answer.hidden = !open;
      if (!open) { detail.replaceChildren(); counter.clue(reveal); return; }
      detail.innerHTML = '<div>' + (f.unit ? '<span class="sr">' + opts.esc(num + ' ' + f.unit) + '. </span>' : opts.esc((f.money?'$':'') + num + ' ')) +
@@ -1898,7 +1939,8 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
    if (!f.clue && i !== deck.length - 1) {   // Halley 19 Dec: a find without its own question says what it is, as it did before (no generic question)
      reveal.hidden = true;
      const pre = root.querySelector('.ff-prefix'); if (pre) pre.textContent = f.pre || '';
-     caption.innerHTML = '<span class="sr">' + (f.pre ? opts.esc(f.pre) + ' ' : '') + opts.esc(num) + ' </span>' + (f.html || opts.esc(f.text || f.t));
+     const body = f.html || opts.esc(f.text || f.t), lower = /^(<[^>]+>)*\s*[a-z]/.test(body);   // Halley 19 Dec 1 pm: a sentence that carries on from the number starts with it ("58 calendar years…")
+     caption.innerHTML = (lower ? '<b class="ff-n">' : '<span class="sr">') + (f.pre ? opts.esc(lower ? f.pre[0].toUpperCase() + f.pre.slice(1) : f.pre) + ' ' : '') + opts.esc(lower && /^\d{5,}$/.test(num) ? Number(num).toLocaleString('en-US') : num) + (lower ? '</b> ' : ' </span>') + body;
      const main = document.createElement('a');
      if (f.href) { main.href = f.href; main.textContent = f.label || ''; if (f.book != null) main.dataset.fr = 'story:' + f.book; }
      counter.target([main, ...caption.querySelectorAll('a')]);
@@ -2221,7 +2263,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 </div>
 
 <script src="calendar-data.js?v=7da87a50"></script>
-<script src="discoveries-data.js?v=b1cb29d0"></script><script src="archive-name-counts.js?v=1e5031de"></script>
+<script src="discoveries-data.js?v=801b6320"></script><script src="archive-name-counts.js?v=1e5031de"></script>
 <script src="charts-14dec.js?v=2adfa2ab"></script>
 <script src="papers-data.js?v=ecf4c9a3"></script>
 <script src="papers-text.js?v=b8ab9a60"></script>
@@ -2724,7 +2766,20 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     var before = t.slice(Math.max(0, s - 6), s), after = t.slice(s + f.length, s + f.length + 3);
     if (p.s !== 'F' && /Mrs\.?\s$/.test(before)) return true;
     if (/^(\s[A-Z][A-Za-zÀ-ɏ-]+)?,?\sJr\b/.test(t.slice(s + f.length, s + f.length + 30))) return true;   // "Thomas Sawyer Jr." is the son
+    if (/\bthe name\s$/i.test(t.slice(Math.max(0, s - 9), s))) return true;   // "bore the name Isaac Hoisington" is the name, not one man
     return SP_MONTHS.test(f) && (/((\bof|\d)\s|['"\u2018\u201C])$/.test(before) || /^\s\d/.test(after));
+  }
+  var SP_SURS = null, SP_TITLE = /^(Mr|Mrs|Ms|Miss|Dr|Col|Rev|Capt|Gen|Sgt|Deacon|Uncle|Aunt|Grandma|Grandpa|The|When|Then|In|On|At|By|After|Before|And|But|While|As|Of|For|To|From|With|Both|Young|Old|Little|Widow|Sister|Brother|Father|Mother|January|February|March|April|May|June|July|August|September|October|November|December)$/;
+  function spSurs() { if (!SP_SURS) { SP_SURS = {}; Object.keys(SP_BY).forEach(function (k) { var p = SP_BY[k]; [String(p.n || '')].concat(String(p.on || p.otherNames || '').split(/[,;]/)).forEach(function (nm) { var w = nm.replace(/["(][^")]*[")]/g, ' ').trim().split(/\s+/); w = w.length > 1 ? w[w.length - 1] : ''; if (/^[A-Z\u00C0-\u024F][a-z\u00C0-\u024F-]{2,}$/.test(w)) SP_SURS[w] = 1; }); }); } return SP_SURS; }
+  function spOne(a, b) { if (a.length < b.length) { var c = a; a = b; b = c; } for (var i = 0; i < b.length && a[i] === b[i]; i++); return a.slice(i + 1) === b.slice(i); }
+  function spSur(w) { var s = spSurs(); return !!s[w] || (w.length >= 6 && Object.keys(s).some(function (k) { return k.length >= 6 && Math.abs(k.length - w.length) === 1 && spOne(k, w); })); }   // "Georgson" is a spelling of "Georgeson"
+  function spMine(w, mine) { return mine.indexOf(w) >= 0 || new RegExp('(^|\\s)' + w.charAt(0) + '\\.(\\s|$)').test(mine); }   // "Josef" is the "J." in "Clitus J. Georgeson"
+  function spOther(t, s, e, f, p) {   // 06 F-sf-d: "Johann" inside "Johann Georg Mustermann" is someone else when "Georg" is not one of this person's names
+    if (f.indexOf(' ') >= 0) return false;
+    var mine = String(p.n || '') + ' ' + String(p.on || p.otherNames || '') + ' ' + spFull(p), pw = (t.slice(0, s).match(/([A-Z\u00C0-\u024F][A-Za-z\u00C0-\u024F'\u2019]*)\.? $/) || [])[1];
+    if (pw && !SP_TITLE.test(pw) && !spMine(pw, mine)) return true;
+    var nx = t.slice(e).match(/^ ([A-Z\u00C0-\u024F][a-z\u00C0-\u024F]+) ([A-Z\u00C0-\u024F][a-z\u00C0-\u024F-]+)/);
+    return !!(nx && !spMine(nx[1], mine) && !spSur(nx[1]) && spSur(nx[2]));
   }
   function spText(x) {   // the story text, with the first mention of each person linked to their Wheel card
     var t = String(x.d || ''), ids = (x.who || []).filter(function (id) { return SP_BY[id]; }), forms = [], owner = {};
@@ -2745,7 +2800,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     // each person's FIRST mention in the text, whichever of their forms it uses (06 F-b2-a: "Elizabeth" won over an earlier "Rose"); longer wins a tie
     var best = {};
     forms.forEach(function (f) {
-      var id = owner[f], at = find(f, function (s) { return spSkip(t, s, f, SP_BY[id]) || (f.indexOf(' ') < 0 && /^ farms?\b/i.test(t.slice(s + f.length))); });   // "the Skaar farm" is a place, not Thor (Skaar) (06 L-b4-b)
+      var id = owner[f], at = find(f, function (s) { return spSkip(t, s, f, SP_BY[id]) || spOther(t, s, s + f.length, f, SP_BY[id]) || (f.indexOf(' ') < 0 && /^ farms?\b/i.test(t.slice(s + f.length))); });   // "the Skaar farm" is a place, not Thor (Skaar) (06 L-b4-b)
       if (!at) return;
       // a first name followed by one of the person's surnames, even spelled another way ("Elmer Georgsen"): link both words
       var nx = t.slice(at[1]).match(/^ (?:[A-Z][A-Za-zÀ-ɏ-]*\.? ){0,2}([A-Z][A-Za-zÀ-ɏ-]+)/);   // "Clitus Josef Georgsen", "Clinton B. Harris" too
@@ -3598,9 +3653,9 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     var MV = (selectedPerson() ? [] : (window.DISCOVERY_MOVES || [])).filter(function (m) { return has(m[0]) && m[2] >= 100; }).sort(function (a, b) { return b[2] - a[2] || a[1] - b[1]; });
     if (MV.length) f(MV[0][2], 'miles as the crow flies: ' + esc(MV[0][5]) + ' from ' + esc(MV[0][3]) + ' to ' + esc(MV[0][4]) + ' in ' + MV[0][1] + ', the longest single move' + (SEL().length === 1 ? ' in the ' + BRNAME[SEL()[0]] + ' branch' : ' in the family') + '. <a href="discoveries.html?view=numbers&amp;chart=miles" data-view="numbers">See every mile</a>.');
     if (St.length > 3) {
-      var sy = {}; St.forEach(function (x) { sy[x.y] = (sy[x.y] || 0) + 1; }); var syk = Object.keys(sy).sort(function (a, b) { return sy[b] - sy[a]; });
+      var sy = {}; St.forEach(function (x) { if (x.y > 0) sy[x.y] = (sy[x.y] || 0) + 1; }); var syk = Object.keys(sy).sort(function (a, b) { return sy[b] - sy[a]; });
       if (sy[syk[0]] > 1) f(sy[syk[0]], 'family stories come from ' + syk[0] + ' alone, the busiest year on the Bookshelf.');
-      var yearsOnShelf = St.map(function (x) { return x.y; }).filter(Number.isFinite);
+      var yearsOnShelf = St.map(function (x) { return x.y; }).filter(function (y) { return Number.isFinite(y) && y > 0; });
       if (yearsOnShelf.length) {
         var firstStory = Math.min.apply(null, yearsOnShelf), lastStory = Math.max.apply(null, yearsOnShelf);
         f(lastStory - firstStory, 'years of storytelling on the shelf, from ' + firstStory + ' to ' + lastStory + '.');
