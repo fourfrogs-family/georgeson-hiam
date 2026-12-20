@@ -53,6 +53,7 @@ const STYLE = `<style id="${TAG}">
   /* the row's place is kept from the moment the toolbar is built, so the map does not drop when the controls arrive (FQC-004) */
   @media (min-width: 601px) { html body #mf-tools > .mc-row.mc-wait { min-width: 269px; min-height: 44px; } html body #mf-tools.mc-icons > .mc-row.mc-wait { min-width: 192px; } }
   /* the family patterns blocks fold into the Explore patterns menu once it is built; until then they stay out of sight */
+  html body #mf-tools > .mf-maps { display: none !important; }   /* the four map-style buttons go into the Map style menu; until it is built they would take a whole line for a second */
   html body #gh-story-context:has(~ #view-storymap), html body #map-context:has(~ #view-storymap) { display: none !important; }
   @media (max-width: 600px) { html body #mf-tools > .mc-row .ffs-ctl { flex-wrap: wrap !important; row-gap: 8px !important; } html body #mf-tools > .mc-row #ffs-fit span, html body #mf-tools > .mc-row #ffs-style .ffs-name { display: none; } html body #mf-tools > .mc-row, html body #mf-tools > .mc-row .ffs-ctl { column-gap: 4px !important; } html body #mf-tools > .mc-row { flex-wrap: nowrap !important; align-items: flex-start; } html body #mf-tools > .mc-row .ffs-ctl { flex: 1 1 0 !important; min-width: 0 !important; } html body #mf-tools > .mc-row #ffs-style { min-width: 44px; padding-left: 0; padding-right: 0; justify-content: center; } }
 </style>
@@ -113,7 +114,7 @@ const SCRIPT = `<script id="${TAG}-js">
   // one line when everything fits with 240 px to spare for the Map key strip; rechecked when the window, text size or chips change
   function fitOneLine(tools, row) {
     if (tools.dataset.mcOne) return; tools.dataset.mcOne = '1';
-    let raf = 0, last = null;
+    let raf = 0, last = null, asked = false;
     const decide = () => {
       raf = 0;
       const W = tools.getBoundingClientRect().width, gap = parseFloat(getComputedStyle(tools).columnGap) || 8;
@@ -139,12 +140,18 @@ const SCRIPT = `<script id="${TAG}-js">
       // words first; icons only if that is what makes one line (measured in the same frame, so nothing flickers)
       // a 40 px band of give (the chips scroll and the key strip's 240 px is a reserve): inside it the line count stays as
       // it is, and a first load starts on one line, so a few late pixels never move the map (06 F-mr-a)
-      const fits = (x) => x <= W || (x <= W + 40 && last !== false);
+      // until the web fonts are in, the widths are the fallback font's: start on one line and decide for real once they
+      // are; after that the toolbar only gains a line on its own (real overflow), and gives one back only when the reader
+      // changes the window or the text size, so late fonts and buttons never move the map down and back (06 F-mr-a)
+      const fontsIn = !document.fonts || document.fonts.status === 'loaded';
+      const fits = (x) => x <= W || (x <= W + 40 && last !== false) || (!fontsIn && last === null);
       tools.classList.remove('mc-icons');
       let icons = false, one = window.innerWidth > 600 && fits(measure());
       if (!one && window.innerWidth > 600) { tools.classList.add('mc-icons'); one = icons = fits(measure()); }
       tools.classList.toggle('mc-icons', icons);
       if (icons !== icons0) try { map.invalidateSize(); } catch (e) {}
+      if (one && last === false && !asked) one = false;
+      asked = false;
       if (one !== last) { last = one; tools.classList.toggle('mc-one', one); try { map.invalidateSize(); } catch (e) {} }
       if (!one && window.innerWidth > 600) {   // on two or more lines, icons alone when that saves a line (06 F-mf-c), same frame
         tools.classList.remove('mc-icons'); const h1 = tools.getBoundingClientRect().height;
@@ -157,10 +164,13 @@ const SCRIPT = `<script id="${TAG}-js">
     const soon = () => { if (!raf) raf = requestAnimationFrame(decide); };
     tools._mcDecide = decide;
     decide();
-    window.addEventListener('resize', soon);
+    const ask = () => { asked = true; soon(); };
+    window.addEventListener('resize', ask);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(soon);
     new MutationObserver(() => domOrder(tools, row, !!last)).observe(tools, { childList: true });
     if (window.ResizeObserver) { const ro = new ResizeObserver(soon); ro.observe(tools); [].forEach.call(tools.children, (c) => ro.observe(c)); [].forEach.call(row.children, (c) => ro.observe(c)); new MutationObserver(() => [].forEach.call(row.children, (c) => ro.observe(c))).observe(row, { childList: true }); }
-    new MutationObserver(soon).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });   // Bigger text
+    let big = document.documentElement.classList.contains('ff-big');
+    new MutationObserver(() => { const b = document.documentElement.classList.contains('ff-big'); if (b !== big) { big = b; ask(); } else soon(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });   // Bigger text
   }
   // FQC-004 (19 Dec): start as soon as the page is read; place() waits for the map's own controls. Waiting for load + 1.5 s
   // moved the controls into the bar after the map was showing, and the map jumped down.
