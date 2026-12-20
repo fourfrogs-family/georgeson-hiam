@@ -291,6 +291,13 @@
     '@media (min-width:641px){html body:not(#ff-x):not(#ff-y) #wh-bar .lens-pick>#lens-btn{width:218px!important}}',
     '@media (min-width:1200px){html body:not(#ff-x):not(#ff-y) #wh-bar .lens-pick>#lens-btn{width:262px!important}}',
     '@media (max-width:700px){#wh-bar div.lens-pick{margin-right:0;padding-right:0;border-right:0}}',
+    // STEPPERS-19DEC (Halley 19 Dec): Depth is the same stepper as Explore patterns: caption above the value, same width and padding
+    'html body:not(#ff-x):not(#ff-y) #wh-bar span.lens-pick>.whb-box{flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:3px!important;padding:0 6px 0 28px!important}',
+    'html body:not(#ff-x):not(#ff-y) #wh-bar span.lens-pick>.whb-box>label{margin:0!important;font:600 10px/1 Inter,system-ui,sans-serif!important;letter-spacing:.08em!important;text-transform:uppercase!important;color:#6a5f6d!important}',
+    'html body:not(#ff-x):not(#ff-y) #wh-bar span.lens-pick>.whb-box>#gen-select{width:100%!important;height:auto!important;padding:0!important;font:600 13px/1.2 Inter,system-ui,sans-serif!important;color:#2a1a2c!important}',
+    '@media (min-width:641px){html body:not(#ff-x):not(#ff-y) #wh-bar span.lens-pick>.whb-box{width:218px!important}}',
+    '@media (min-width:1200px){html body:not(#ff-x):not(#ff-y) #wh-bar span.lens-pick>.whb-box{width:262px!important}}',
+    '@media (max-width:640px){html body:not(#ff-x):not(#ff-y) #wh-bar .lens-pick{display:flex!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}html body:not(#ff-x):not(#ff-y) #wh-bar .lens-pick>#lens-btn,html body:not(#ff-x):not(#ff-y) #wh-bar span.lens-pick>.whb-box{flex:1 1 0!important;width:auto!important;min-width:0!important;max-width:none!important}}',
     // ---------- compact card (Halley 19 Dec 2026: "bad bad use of space on the cards. total redo needed") ----------
     // Name, years and places sit beside the photo; the story is one line; Parents, Spouse and Children and an Explore row
     // share one narrow label column, names run along the line. Every control keeps a 44px tap height.
