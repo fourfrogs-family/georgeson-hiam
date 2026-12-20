@@ -274,7 +274,10 @@ SIDES_HOOK = r'''<script id="branch-share-sides">
   FFShare.has = (b) => (typeof b === 'string' && extra.indexOf(b.toLowerCase()) >= 0) || has(b);
   const known = []; FFShare.known.forEach((k) => { known.push(k); const x = out.find((o, n) => n % 2 && out[n - 1].key === k); if (x) known.push(x.key); });
   FFShare.known = known;   // the Branch key lists each side's two lines together, in the archive's order
-  window.FF_SIDE = { home: home, lines: lines };
+  // explore v1.1.12 drives a page's own tabs with this: each family is its side's tab plus (for a page with a Family lines
+  // row, the StoryMap) that family's lines, by the side's line keys
+  const native = {}; out.forEach((o, n) => { const side = out[n - (n % 2)].key; native[o.key] = { tab: side, lines: o.lines.map((l) => side + '|' + l.key) }; });
+  window.FF_SIDE = { home: home, lines: lines, native: native };
   // Every page (Halley, 19 Dec 2026: "make sure it is carried onto the other pages, too"): a page's records still carry the
   // side's key (a Wunder birth says hiam), so the keep() that pages ask goes by the people in the record: a record counts for
   // each of the four families its people belong to.
