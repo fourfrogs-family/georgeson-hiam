@@ -1229,7 +1229,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
 </style>
 <script>try{if(localStorage.getItem("ff-bigger-text")==="1")document.documentElement.classList.add("ff-big")}catch(e){}</script>
 <style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
-<link rel="stylesheet" href="brand.css?v=3808e8c2" />
+<link rel="stylesheet" href="brand.css?v=fb844fb6" />
 <script src="pictures-web.js?v=dcedfc39"></script><script src="pictures.js?v=025cdd3f"></script>
 <script src="brand.js?v=f245450f" defer></script>
 <script src="/assets/engine/v1.9.0/ff-footer.js" data-variant="archive" defer></script>
@@ -2262,12 +2262,12 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   </div>
 </div>
 
-<script src="calendar-data.js?v=7da87a50"></script>
+<script src="calendar-data.js?v=2058386b"></script>
 <script src="discoveries-data.js?v=801b6320"></script><script src="archive-name-counts.js?v=1e5031de"></script>
 <script src="charts-14dec.js?v=2adfa2ab"></script>
 <script src="papers-data.js?v=ecf4c9a3"></script>
 <script src="papers-text.js?v=b8ab9a60"></script>
-<script src="album-records-data.js?v=edc367ff"></script>
+<script src="album-records-data.js?v=10d25c35"></script>
 <script>if (window.FFPlace) FFPlace.tidyData();</script>
 <script>
 (function () {
@@ -5368,6 +5368,42 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 })();
 </script>
 <script id="picker-arrows-15dec" src="picker-arrows.js?v=a6bc6d31"></script>
-<!-- PHOTO-TAGS-14DEC --><script src="photo-tags-data.js?v=cf876c48"></script><script src="photo-tags.js?v=c3ef9e02"></script><!-- /PHOTO-TAGS-14DEC -->
+<!-- PHOTO-TAGS-14DEC --><script src="photo-tags-data.js?v=6e72a3ce"></script><script src="photo-tags.js?v=c3ef9e02"></script><!-- /PHOTO-TAGS-14DEC -->
+<script id="disc-journey-maps-21dec">
+/* Family journey maps on Discoveries (tools/journey_list_21dec.js; Halley 21 Dec 2026: "i didn't see it under discoveries").
+   One closer-look map at a time, in the same kind of block as the others; the branches picked on the page are respected. */
+(function () {
+  var MAPS = [{"t":"Across the ocean","s":"Europe and the Volga to North America","n":"31 crossings","h":"across.html","b":["georgeson","hiam","rosenow","berg"]},{"t":"To the Volga","s":"The Palatinate and Hesse to the Volga","n":"3 moves","h":"volga.html","b":["hiam"]},{"t":"New England to the prairie","s":"Connecticut to Iowa and Wisconsin","n":"11 moves","h":"new-england.html","b":["georgeson"]},{"t":"Norway and Sweden to the prairie","s":"","n":"19 moves","h":"scandinavia.html","b":["hiam","berg"]},{"t":"Graveyards","s":"Where they rest","n":"23 graveyards","h":"graveyards.html","b":["hiam","georgeson","rosenow","berg"]}];
+  function go() {
+    var dz = document.getElementById('dz'); if (!dz) return;
+    if (document.getElementById('dz-maps')) return;
+    var c = document.createElement('section'); c.className = 'dz-card'; c.id = 'dz-maps'; c.setAttribute('aria-labelledby', 'dz-maps-h');
+    c.innerHTML = '<div class="dz-head"><h2 id="dz-maps-h"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 10l9-4 12 4 9-4v24l-9 4-12-4-9 4z" fill="none" stroke="#ffda8a" stroke-width="2.6" stroke-linejoin="round"/><path d="M14 6v24M26 10v24" stroke="#f4cb69" stroke-width="2"/></svg>Family journey maps</h2>' +
+      '<span class="dz-nav"><button type="button" class="dz-prev" aria-label="Previous map">&#8249;</button><span class="dz-pos" aria-live="polite"></span><button type="button" class="dz-next" aria-label="Next map">&#8250;</button></span></div>' +
+      '<div class="dz-row"><div class="dz-board" aria-hidden="true"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 30c6-10 12-4 16-12s8-8 12-10" fill="none" stroke="#ffda8a" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="1 5"/><circle cx="6" cy="30" r="3" fill="#ffda8a"/><circle cx="34" cy="8" r="3" fill="#ffe9b8"/></svg><b class="dz-t"></b></div>' +
+      '<div class="dz-copy"><p class="q"></p><p class="dz-acts"><a class="dz-go" href="#">Open this map</a><a class="dz-more" href="storymap.html#journeys">See every map</a></p></div></div>';
+    dz.appendChild(c);
+    var i = 0, list = MAPS, row = c.querySelector('.dz-row');
+    function $(s) { return c.querySelector(s); }
+    function picked() { try { return (window.FFExplore && FFExplore.branches ? FFExplore.branches() : window.FFLines && FFLines.branches ? FFLines.branches() : []) || []; } catch (e) { return []; } }
+    function filter() {
+      var b = picked(), S = window.FFShare;
+      list = MAPS.filter(function (m) { return !m.b.length || m.b.some(function (k) {
+        if (S && S.on && S.known.indexOf(k) >= 0 && S.keys.indexOf(k) < 0) return false;   // a branch share: same rule as the mysteries block
+        return !b.length || b.indexOf(k) >= 0; }); });
+      c.hidden = !list.length; i = Math.min(i, Math.max(0, list.length - 1));
+    }
+    function draw(m) { $('.dz-t').textContent = m.t; $('.q').textContent = (m.s ? m.s + ' \u00b7 ' : '') + m.n; $('.dz-go').href = m.h; $('.dz-go').setAttribute('aria-label', 'Open this map: ' + m.t); }
+    function show() { if (!list.length) return; i = (i + list.length) % list.length; $('.dz-pos').textContent = (i + 1) + ' of ' + list.length; $('.dz-prev').disabled = $('.dz-next').disabled = list.length < 2; draw(list[i]); }
+    // the block keeps the height of its tallest map, so nothing below moves as you step (fixed rule)
+    var rt = 0; function reserve() { if (!list.length || !row.offsetParent) return; row.style.minHeight = ''; var h = 0; list.forEach(function (m) { draw(m); h = Math.max(h, Math.ceil(row.getBoundingClientRect().height)); }); row.style.minHeight = h + 'px'; draw(list[i]); }
+    addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(reserve, 150); });
+    $('.dz-prev').onclick = function () { i--; show(); }; $('.dz-next').onclick = function () { i++; show(); };
+    filter(); show(); reserve();
+    document.addEventListener('ff-family-change', function () { filter(); show(); reserve(); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
+</script>
 </body>
 </html>
