@@ -114,7 +114,7 @@ const SCRIPT = `<script id="${TAG}-js">
   // one line when everything fits with 240 px to spare for the Map key strip; rechecked when the window, text size or chips change
   function fitOneLine(tools, row) {
     if (tools.dataset.mcOne) return; tools.dataset.mcOne = '1';
-    let raf = 0, last = null, asked = false;
+    let raf = 0, last = null, asked = false, settled = false;
     const decide = () => {
       raf = 0;
       const W = tools.getBoundingClientRect().width, gap = parseFloat(getComputedStyle(tools).columnGap) || 8;
@@ -138,13 +138,19 @@ const SCRIPT = `<script id="${TAG}-js">
       return need + n * gap + (short ? 0 : 240);
       };
       // words first; icons only if that is what makes one line (measured in the same frame, so nothing flickers)
-      // a 40 px band of give (the chips scroll and the key strip's 240 px is a reserve): inside it the line count stays as
+      // a band of give (the chips scroll and the key strip's 240 px is a reserve): inside it the line count stays as
       // it is, and a first load starts on one line, so a few late pixels never move the map (06 F-mr-a)
       // until the web fonts are in, the widths are the fallback font's: start on one line and decide for real once they
       // are; after that the toolbar only gains a line on its own (real overflow), and gives one back only when the reader
       // changes the window or the text size, so late fonts and buttons never move the map down and back (06 F-mr-a)
       const fontsIn = !document.fonts || document.fonts.status === 'loaded';
-      const fits = (x) => x <= W || (x <= W + 40 && last !== false) || (!fontsIn && last === null);
+      // everything that sets the toolbar's width is in: fonts, the real controls, the family-line chips, the picker. That
+      // moment gets one fresh look, which may also give a line back (06 F-mr-b); before it, a wider band keeps one line
+      const ready = fontsIn && !row.classList.contains('mc-wait') && !!document.getElementById('ff-lines') &&
+        (!!document.getElementById('map-pick') || !document.getElementById('map-extras-fold-19dec-js'));
+      const fresh = ready && !settled; if (fresh) { settled = true; asked = true; }
+      const band = ready ? 100 : 140;   // up to 100 px comes out of the Map key strip's 240 px reserve, never out of a button
+      const fits = (x) => x <= W || (x <= W + band && (last !== false || fresh)) || (!fontsIn && last === null);
       tools.classList.remove('mc-icons');
       let icons = false, one = window.innerWidth > 600 && fits(measure());
       if (!one && window.innerWidth > 600) { tools.classList.add('mc-icons'); one = icons = fits(measure()); }
