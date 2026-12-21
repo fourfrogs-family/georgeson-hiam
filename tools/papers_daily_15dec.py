@@ -311,6 +311,8 @@ JS = r'''
   function pdOpen(i, from) {
     var x = (window.DISCOVERY_PAPERS || [])[i]; if (!x) return;
     var L = pd.order.indexOf(x) >= 0 ? pd.order : pdList(), list = L.map(pdItem), at = L.indexOf(x);
+    if (at < 0) return;   // KEEP-ARTICLE-21DEC: an article that is not in the list never opens as the first one in it (G3 20 Dec)
+    pdGone(false);
     pd.at = i; try { history.replaceState(null, '', url() + (url().indexOf('?') < 0 ? '?' : '&') + 'paper=' + i); } catch (e) {}
     openViewer(list, Math.max(0, at), '', from || null);
   }
@@ -387,6 +389,19 @@ JS = r'''
       var s = document.querySelector('#pd-cols [data-pp="' + ppGlobal(x) + '"]'); if (s) s.focus({ preventScroll: false });
     }
   }).observe(V, { attributes: true, attributeFilter: ['hidden'] });
+  /* KEEP-ARTICLE-21DEC (G3 20 Dec): a saved article keeps its identity. Outside the remembered branches it widens the
+     view to every branch; outside what this visitor may see at all it says so and opens nothing. An open article
+     follows a branch change: the same article in the new list, or the viewer closes. */
+  function pdGone(on) {
+    var n = document.getElementById('pd-gone'); if (!on) { if (n) n.remove(); return; }
+    if (!n) { n = document.createElement('p'); n.id = 'pd-gone'; n.setAttribute('role', 'status'); n.style.cssText = 'margin:8px 0;font-weight:600'; var p = document.getElementById('pd'); p.parentNode.insertBefore(n, p); }
+    n.textContent = 'That newspaper article is not part of what is shared here.';
+  }
+  function pdKeepOpen() {
+    if (V.hidden || !viewer.list) return; var d = viewer.list[viewer.pos]; if (!d || !d.np) return;
+    if (ppListAll().indexOf(d.x) < 0) { closeViewer(); return; }
+    pdOpen(ppGlobal(d.x), viewer.back);
+  }
   /* the Newspapers view now always shows the paper; ?paper=N opens that story over it */
   renderPapers = function () {
     var v = document.getElementById('view-papers'); v.setAttribute('data-mode', 'daily'); papers.mode = 'daily';
@@ -394,12 +409,14 @@ JS = r'''
     pdBuild();
     if (want !== null && want !== undefined) {
       var x = (window.DISCOVERY_PAPERS || [])[want];
+      if (x && ppListAll().indexOf(x) < 0 && !isAll()) { state.branch = 'all'; renderPills(); try { if (window.FFExplore && FFExplore.everyone) FFExplore.everyone(); } catch (e) {} pdBuild(); }   // KEEP-ARTICLE-21DEC: the header choice too, so the page, the address and the header agree
+      if (x && ppListAll().indexOf(x) < 0) { x = null; pdGone(true); try { history.replaceState(null, '', url()); } catch (e) {} } else pdGone(false);
       if (x && pd.dec && ppDec(x) !== pd.dec) { pd.dec = ''; document.getElementById('pd-yrs').value = ''; pdBuild(); }
       var w = -1; pd.pages.forEach(function (p, i) { if (w < 0 && p.sec !== 'front' && p.items.indexOf(x) >= 0) w = i; }); if (w >= 0) pd.pg = w;
       pdRender(); if (x) setTimeout(function () { pdOpen(+want, document.querySelector('#pd-cols [data-pp="' + want + '"]')); }, 0);
       return;
     }
-    pdRender();
+    pdRender(); pdKeepOpen();   // KEEP-ARTICLE-21DEC
   };
   turnPaper = function (d) {
     var a = document.activeElement; if (a && a.tagName === 'SELECT') return;
