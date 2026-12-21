@@ -35,7 +35,7 @@
     sub.appendChild(document.createTextNode(label + ': ' + shown + ' people. The first generations are here too, as the way in. Under each person are their parents. Choose a name to open their page. '));
     if (!(window.FFShare && FFShare.on) && window.FFExplore && FFExplore.everyone) {
       var all = document.createElement('button'); all.type = 'button'; all.className = 'tl-all'; all.textContent = 'Show everyone';
-      all.addEventListener('click', function () { FFExplore.everyone(); });
+      all.addEventListener('click', function () { FFExplore.everyone(); setTimeout(function () { var h = document.getElementById('tl-h'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }, 0); });   // the button goes away with the narrower list, so focus moves to the heading (06 F-ls-a)
       sub.appendChild(all);
     }
   }
