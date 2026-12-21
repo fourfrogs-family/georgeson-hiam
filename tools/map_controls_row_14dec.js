@@ -44,7 +44,7 @@ const STYLE = `<style id="${TAG}">
   html body #mf-tools.mc-one > #ff-lines { flex-shrink: 1; min-width: 0; }
   html body #mf-tools.mc-one > .mc-row { flex: none; margin-left: 0; flex-wrap: nowrap; order: 20; }
   html body #mf-tools.mc-one > #legend-toggle-btn { order: 30; }
-  html body #mf-tools.mc-one > .mk-wrap { order: 31; flex: 1 1 0; min-width: 120px; flex-shrink: 1; }   /* the one-line band may use up to 100 px of the 240 px reserve; the strip scrolls in what is left, so opening it never wraps the line (06 F-mr-c) */
+  html body #mf-tools.mc-one > .mk-wrap { order: 31; flex: 1 1 0; min-width: 96px; flex-shrink: 1; }   /* the one-line band may use up to 100 px of the 240 px reserve (96 CSS px is 120 with Bigger text); the strip scrolls in what is left, so opening it never wraps the line (06 F-mr-c) */
   @media (max-height: 500px) { html body #mf-tools.mc-one { flex-wrap: wrap !important; } html body #mf-tools.mc-one > .mk-wrap { flex-basis: 100%; } }   /* FQC-037: landscape phones, one line of buttons; the key strip opens below them */
   /* 20 Dec (FQC-004 / F-b2-a): when the toolbar fits on one line only without the words, Fit and Map style show their icons
      alone (names kept for screen readers and as tooltips), so the map does not lose a second 52 px row */
