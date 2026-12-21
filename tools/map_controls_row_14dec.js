@@ -44,8 +44,17 @@ const STYLE = `<style id="${TAG}">
   html body #mf-tools.mc-one > #ff-lines { flex-shrink: 1; min-width: 0; }
   html body #mf-tools.mc-one > .mc-row { flex: none; margin-left: 0; flex-wrap: nowrap; order: 20; }
   html body #mf-tools.mc-one > #legend-toggle-btn { order: 30; }
-  html body #mf-tools.mc-one > .mk-wrap { order: 31; flex: 1 1 0; min-width: 240px; flex-shrink: 1; }
+  html body #mf-tools.mc-one > .mk-wrap { order: 31; flex: 1 1 0; min-width: 96px; flex-shrink: 1; }   /* the one-line band may use up to 100 px of the 240 px reserve (96 CSS px is 120 with Bigger text); the strip scrolls in what is left, so opening it never wraps the line (06 F-mr-c) */
   @media (max-height: 500px) { html body #mf-tools.mc-one { flex-wrap: wrap !important; } html body #mf-tools.mc-one > .mk-wrap { flex-basis: 100%; } }   /* FQC-037: landscape phones, one line of buttons; the key strip opens below them */
+  /* 20 Dec (FQC-004 / F-b2-a): when the toolbar fits on one line only without the words, Fit and Map style show their icons
+     alone (names kept for screen readers and as tooltips), so the map does not lose a second 52 px row */
+  html body #mf-tools.mc-icons > .mc-row #ffs-fit span, html body #mf-tools.mc-icons > .mc-row #ffs-style .ffs-name { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; white-space: nowrap !important; }
+  html body #mf-tools.mc-icons > .mc-row .ffs-ctl > button { width: 44px !important; min-width: 44px !important; padding: 0 !important; justify-content: center !important; gap: 0 !important; }
+  /* the row's place is kept from the moment the toolbar is built, so the map does not drop when the controls arrive (FQC-004) */
+  @media (min-width: 601px) { html body #mf-tools > .mc-row.mc-wait { min-width: 269px; min-height: 44px; } html body #mf-tools.mc-icons > .mc-row.mc-wait { min-width: 192px; } }
+  /* the family patterns blocks fold into the Explore patterns menu once it is built; until then they stay out of sight */
+  html body #mf-tools > .mf-maps { display: none !important; }   /* the four map-style buttons go into the Map style menu; until it is built they would take a whole line for a second */
+  html body #gh-story-context:has(~ #view-storymap), html body #map-context:has(~ #view-storymap) { display: none !important; }
   @media (max-width: 600px) { html body #mf-tools > .mc-row .ffs-ctl { flex-wrap: wrap !important; row-gap: 8px !important; } html body #mf-tools > .mc-row #ffs-fit span, html body #mf-tools > .mc-row #ffs-style .ffs-name { display: none; } html body #mf-tools > .mc-row, html body #mf-tools > .mc-row .ffs-ctl { column-gap: 4px !important; } html body #mf-tools > .mc-row { flex-wrap: nowrap !important; align-items: flex-start; } html body #mf-tools > .mc-row .ffs-ctl { flex: 1 1 0 !important; min-width: 0 !important; } html body #mf-tools > .mc-row #ffs-style { min-width: 44px; padding-left: 0; padding-right: 0; justify-content: center; } }
 </style>
 `;
@@ -53,13 +62,18 @@ const SCRIPT = `<script id="${TAG}-js">
 /* Map controls off the map (tools/map_controls_row_14dec.js): move the page's own zoom, Fit and Map style into the toolbar row */
 (function () {
   function place() {
-    const tools = document.getElementById('mf-tools'), ctl = document.querySelector('#map .ffs-ctl, #mf-tools .ffs-ctl');
+    const tools = document.getElementById('mf-tools'), ctl = (document.getElementById('ffs-style') || { closest: () => null }).closest('.ffs-ctl');   // not #map-pick, which carries .ffs-ctl too
     const zoom = (typeof map !== 'undefined' && map.zoomControl && map.zoomControl.getContainer()) || document.querySelector('#map .leaflet-control-zoom');
-    if (!tools || !ctl || !zoom || !document.getElementById('ffs-style')) return setTimeout(place, 150);
-    let row = tools.querySelector(':scope > .mc-row');
-    if (!row) { row = document.createElement('div'); row.className = 'mc-row'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Map controls'); tools.appendChild(row); }
+    let row = tools && tools.querySelector(':scope > .mc-row');
+    if (tools && !row) {   // keep the controls' place from the start; they fill it when the map has made them
+      row = document.createElement('div'); row.className = 'mc-row mc-wait'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Map controls'); tools.appendChild(row);
+      if (window.innerWidth > 600) fitOneLine(tools, row);
+    }
+    if (!tools || !ctl || !zoom || !document.getElementById('ffs-style')) return setTimeout(place, tools ? 50 : 30);
+    const waited = row.classList.contains('mc-wait');
     if (zoom.parentElement !== row) row.appendChild(zoom);
     if (ctl.parentElement !== row) row.appendChild(ctl);
+    if (waited) { row.classList.remove('mc-wait'); if (tools._mcDecide) tools._mcDecide(); }   // decide in the same frame, so the row never flickers
     ctl.classList.remove('ffs-tight');
     // the Map style menu drops down under its own button (pass 2 placed it beside the button on the map)
     const sb = document.getElementById('ffs-style'), menu = document.getElementById('ffs-menu');
@@ -86,7 +100,8 @@ const SCRIPT = `<script id="${TAG}-js">
   // the DOM follows what is seen, so Tab and screen readers go left to right (06 F-mc-a): Show on map, Places, then the
   // controls and Map key in the order drawn. Only these nodes move; the browser keeps focus on a moved node.
   function domOrder(tools, row, one) {
-    const want = ['ffl-wrap', 'mf-places'].map((id) => document.getElementById(id))
+    const pick = document.getElementById('map-pick'), pw = pick && (pick.closest('.mxp-wrap') || pick);   // Explore patterns follows Places (it used to be put there by map_extras_fold's ctlRow)
+    const want = ['ffl-wrap', 'mf-places'].map((id) => document.getElementById(id)).concat([pw])
       .concat(one ? [row, document.getElementById('legend-toggle-btn'), tools.querySelector(':scope > .mk-wrap')]
                   : [document.getElementById('legend-toggle-btn'), tools.querySelector(':scope > .mk-wrap'), row])
       .filter((el) => el && el.parentElement === tools);
@@ -99,31 +114,69 @@ const SCRIPT = `<script id="${TAG}-js">
   // one line when everything fits with 240 px to spare for the Map key strip; rechecked when the window, text size or chips change
   function fitOneLine(tools, row) {
     if (tools.dataset.mcOne) return; tools.dataset.mcOne = '1';
-    let raf = 0, last = null;
+    let raf = 0, last = null, asked = false, settled = false;
     const decide = () => {
       raf = 0;
       const W = tools.getBoundingClientRect().width, gap = parseFloat(getComputedStyle(tools).columnGap) || 8;
+      const icons0 = tools.classList.contains('mc-icons');
+      const zm = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+      const measure = () => {
       let need = 0, n = 0;
       [].forEach.call(tools.children, (el) => {
-        if (el.classList.contains('mk-wrap')) return;
+        if (el.classList.contains('mk-wrap') || el.classList.contains('mf-maps') || el.classList.contains('mf-space')) return;   // the map-style buttons move into the Map style menu
         const r = el.getBoundingClientRect(); if (!r.width) return;
         let w = r.width;
-        if (el === row) { w = 0; let k = 0; [].forEach.call(row.children, (c) => { const cw = c.getBoundingClientRect().width; if (cw) { w += cw; k++; } }); w += Math.max(0, k - 1) * (parseFloat(getComputedStyle(row).columnGap) || 8); }
+        if (el === row && row.classList.contains('mc-wait')) w = (parseFloat(getComputedStyle(row).minWidth) || 0) * zm;   // CSS px; Bigger text zooms the page
+        else if (el === row) { w = 0; let k = 0; [].forEach.call(row.children, (c) => { const cw = c.getBoundingClientRect().width; if (cw) { w += cw; k++; } }); w += Math.max(0, k - 1) * (parseFloat(getComputedStyle(row).columnGap) || 8); }
         if (el.id === 'ff-lines') w = Math.min(w, 220);   // the line chips scroll sideways, so they can give up room
         need += w; n++;
       });
+      // the family-line chips and the Explore patterns picker arrive a moment later: count their places now
+      if (!document.getElementById('ff-lines')) { need += 220; n++; }
+      if (!document.getElementById('map-pick') && document.getElementById('map-extras-fold-19dec-js')) { need += 156 * zm; n++; }
       const short = window.innerHeight <= 500;   // FQC-037 (19 Dec): a landscape phone keeps the map in view, so the Map key strip opens on its own line there
-      need += n * gap + (short ? 0 : 240);
-      const one = window.innerWidth > 600 && need <= W;
+      return need + n * gap + (short ? 0 : 240);
+      };
+      // words first; icons only if that is what makes one line (measured in the same frame, so nothing flickers)
+      // a band of give (the chips scroll and the key strip's 240 px is a reserve): inside it the line count stays as
+      // it is, and a first load starts on one line, so a few late pixels never move the map (06 F-mr-a)
+      // until the web fonts are in, the widths are the fallback font's: start on one line and decide for real once they
+      // are; after that the toolbar only gains a line on its own (real overflow), and gives one back only when the reader
+      // changes the window or the text size, so late fonts and buttons never move the map down and back (06 F-mr-a)
+      const fontsIn = !document.fonts || document.fonts.status === 'loaded';
+      // everything that sets the toolbar's width is in: fonts, the real controls, the family-line chips, the picker. That
+      // moment gets one fresh look, which may also give a line back (06 F-mr-b); before it, a wider band keeps one line
+      const ready = fontsIn && !row.classList.contains('mc-wait') && !!document.getElementById('ff-lines') &&
+        (!!document.getElementById('map-pick') || !document.getElementById('map-extras-fold-19dec-js'));
+      const fresh = ready && !settled; if (fresh) { settled = true; asked = true; }
+      const band = ready ? 100 : 140;   // up to 100 px comes out of the Map key strip's 240 px reserve, never out of a button
+      const fits = (x) => x <= W || (x <= W + band && (last !== false || fresh)) || (!fontsIn && last === null);
+      tools.classList.remove('mc-icons');
+      let icons = false, one = window.innerWidth > 600 && fits(measure());
+      if (!one && window.innerWidth > 600) { tools.classList.add('mc-icons'); one = icons = fits(measure()); }
+      tools.classList.toggle('mc-icons', icons);
+      if (icons !== icons0) try { map.invalidateSize(); } catch (e) {}
+      if (one && last === false && !asked) one = false;
+      asked = false;
       if (one !== last) { last = one; tools.classList.toggle('mc-one', one); try { map.invalidateSize(); } catch (e) {} }
+      if (!one && window.innerWidth > 600) {   // on two or more lines, icons alone when that saves a line (06 F-mf-c), same frame
+        tools.classList.remove('mc-icons'); const h1 = tools.getBoundingClientRect().height;
+        tools.classList.add('mc-icons'); const h2 = tools.getBoundingClientRect().height;
+        tools.classList.toggle('mc-icons', h2 < h1 - 4);
+        if (tools.classList.contains('mc-icons') !== icons0) try { map.invalidateSize(); } catch (e) {}
+      }
       domOrder(tools, row, one);
     };
     const soon = () => { if (!raf) raf = requestAnimationFrame(decide); };
+    tools._mcDecide = decide;
     decide();
-    window.addEventListener('resize', soon);
+    const ask = () => { asked = true; soon(); };
+    window.addEventListener('resize', ask);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(soon);
     new MutationObserver(() => domOrder(tools, row, !!last)).observe(tools, { childList: true });
-    if (window.ResizeObserver) { const ro = new ResizeObserver(soon); ro.observe(tools); [].forEach.call(tools.children, (c) => ro.observe(c)); [].forEach.call(row.children, (c) => ro.observe(c)); }
-    new MutationObserver(soon).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });   // Bigger text
+    if (window.ResizeObserver) { const ro = new ResizeObserver(soon); ro.observe(tools); [].forEach.call(tools.children, (c) => ro.observe(c)); [].forEach.call(row.children, (c) => ro.observe(c)); new MutationObserver(() => [].forEach.call(row.children, (c) => ro.observe(c))).observe(row, { childList: true }); }
+    let big = document.documentElement.classList.contains('ff-big');
+    new MutationObserver(() => { const b = document.documentElement.classList.contains('ff-big'); if (b !== big) { big = b; ask(); } else soon(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });   // Bigger text
   }
   // FQC-004 (19 Dec): start as soon as the page is read; place() waits for the map's own controls. Waiting for load + 1.5 s
   // moved the controls into the bar after the map was showing, and the map jumped down.
