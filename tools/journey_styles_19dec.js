@@ -13,6 +13,7 @@ let bad = 0, done = [];
 fs.readdirSync(ROOT).filter((f) => f.endsWith('.html')).sort().forEach((f) => {
   const p = path.join(ROOT, f); let s = fs.readFileSync(p, 'utf8');
   if (!/\/journeys\.js/.test(s) || !s.includes('DISCOVERY_LAND')) return;
+  if (s.includes('/*HIGHWAY-START*/')) return;   // the highway page sets its own (tools/journey_list_21dec.js)
   // the three tags sit right after discoveries-data.js; version_tags.py may have stamped ?v= on them, which is kept
   const BLOCK = /<link rel="stylesheet" href="vendor\/leaflet\/leaflet\.css(?:\?v=[\w.-]*)?" data-jsty="1" \/>\n<script src="vendor\/leaflet\/leaflet\.js(?:\?v=[\w.-]*)?" data-jsty="1"><\/script>\n<script src="([^"]*)" data-jsty="1"><\/script>\n/;
   const AFTER = /(<script src="discoveries-data\.js[^"]*"><\/script>\n)/;
