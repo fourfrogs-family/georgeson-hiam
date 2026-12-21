@@ -14,7 +14,7 @@ import importlib.util as _ilu, os as _os
 _vts = _ilu.spec_from_file_location('ff_version_tags', _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'version_tags.py'))
 _vtm = _ilu.module_from_spec(_vts); _vts.loader.exec_module(_vtm); stamp = _vtm.stamp
 root = pathlib.Path(__file__).resolve().parent.parent
-ENGINE = '/assets/engine/explore/v1.1.13/'
+ENGINE = '/assets/engine/explore/v1.1.14/'
 A, B = '<!-- EXPLORE-NAV-14DEC -->', '<!-- /EXPLORE-NAV-14DEC -->'
 FLC_A, FLC_B = '<!-- EXPLORE-NAV-FL ', ' EXPLORE-NAV-FL -->'
 FL = re.compile(r'<script src="/assets/engine/v[0-9.]+/family-lines\.js"></script>')
