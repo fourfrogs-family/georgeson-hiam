@@ -258,7 +258,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
 </style>
 <script>try{if(localStorage.getItem("ff-bigger-text")==="1")document.documentElement.classList.add("ff-big")}catch(e){}</script>
 <style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
-<link rel="stylesheet" href="brand.css?v=3808e8c2" />
+<link rel="stylesheet" href="brand.css?v=03e4b991" />
 <script src="brand.js?v=f245450f" defer></script>
 <script src="/assets/engine/v1.9.0/ff-footer.js" data-variant="archive" defer></script>
 <style id="pills-1024-css">
@@ -520,7 +520,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
   }
 })();
 </script>
-<!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=f3b39dc9"></script><script src="/assets/engine/explore/v1.1.14/explore.js"></script><script src="/assets/engine/explore/v1.1.14/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC -->
+<!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=f3b39dc9"></script><script src="/assets/engine/explore/v1.1.15/explore.js"></script><script src="/assets/engine/explore/v1.1.15/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC -->
 <script src="/assets/engine/v1.8.0/place-names.js"></script>
 <style id="wheel-readable-names-style">
 #diagram-names{flex:none;max-width:100%;padding:0 12px;background:#fbfaf6;border-block-end:1px solid #d6cabd;color:#2a1a2c}
@@ -4056,6 +4056,14 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
   btn.textContent = bar.classList.contains('wh-open') ? 'Hide search and filters' : 'Search and filters';
   row.appendChild(btn);
   stage.parentNode.insertBefore(row, stage);
+  // 21 Dec 2026: on a phone "Show as a list" sits beside this button instead of on top of the drawing
+  function seatList() {
+    const list = document.querySelector('.tl-toggle'); if (!list) return;
+    const home = getComputedStyle(row).display === 'none' ? stage : row;
+    if (list.parentNode !== home) home.appendChild(list);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(seatList, 0)); else setTimeout(seatList, 0);
+  window.addEventListener('resize', seatList);
   function sync() {
     const open = bar.classList.contains('wh-open');
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -4226,6 +4234,6 @@ function ffRecentBand(p) { const n = ffRecentAge(p); return n === null || n > 30
 <script type="application/json" id="card-children-data">{"families": [{"children": [{"n": "Tammie"}, {"n": "Richard"}, {"pid": "P003"}, {"n": "Rebecca"}], "parents": ["P006", "P007"]}], "people": {"P003": {"name": "Shelby Ann Hiam"}}}</script>
 <script id="wheel-card-14dec" src="wheel-card.js?v=e049cfda"></script>
 <script id="wheel-edit-15dec" src="/ff-wheel-edit.js?v=eeb4dd0656"></script>
-<!-- PHOTO-TAGS-14DEC --><script src="photo-tags-data.js?v=cf876c48"></script><script src="photo-tags.js?v=c3ef9e02"></script><!-- /PHOTO-TAGS-14DEC -->
+<!-- PHOTO-TAGS-14DEC --><script src="photo-tags-data.js?v=6e72a3ce"></script><script src="photo-tags.js?v=b4619e4d"></script><!-- /PHOTO-TAGS-14DEC -->
 </body>
 </html>
