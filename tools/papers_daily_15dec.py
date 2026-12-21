@@ -399,7 +399,11 @@ JS = r'''
   }
   function pdKeepOpen() {
     if (V.hidden || !viewer.list) return; var d = viewer.list[viewer.pos]; if (!d || !d.np) return;
-    if (ppListAll().indexOf(d.x) < 0) { closeViewer(); return; }
+    if (ppListAll().indexOf(d.x) < 0) {   // 06 F-ka-b: the article's slot is gone, so focus lands on the paper, not the page body
+      closeViewer();
+      setTimeout(function () { var a = document.activeElement; if (a && a !== document.body && a.isConnected && !V.contains(a)) return; var s = document.getElementById('pd');   /* the paper itself: its slots are redrawn on a branch change */ if (s) { if (!s.hasAttribute('tabindex') && s.tagName !== 'BUTTON') s.setAttribute('tabindex', '-1'); s.focus({ preventScroll: true }); } }, 0);
+      return;
+    }
     pdOpen(ppGlobal(d.x), viewer.back);
   }
   /* the Newspapers view now always shows the paper; ?paper=N opens that story over it */
@@ -409,7 +413,7 @@ JS = r'''
     pdBuild();
     if (want !== null && want !== undefined) {
       var x = (window.DISCOVERY_PAPERS || [])[want];
-      if (x && ppListAll().indexOf(x) < 0 && !isAll()) { state.branch = 'all'; renderPills(); try { if (window.FFExplore && FFExplore.everyone) FFExplore.everyone(); } catch (e) {} pdBuild(); }   // KEEP-ARTICLE-21DEC: the header choice too, so the page, the address and the header agree
+      if (x && ppListAll().indexOf(x) < 0 && !isAll()) { state.branch = 'all'; renderPills(); try { if (window.FFExplore && FFExplore.everyone && FFExplore.branches && FFExplore.branches().length) FFExplore.everyone(); } catch (e) {} pdBuild(); }   // KEEP-ARTICLE-21DEC: the header choice too, so the page, the address and the header agree
       if (x && ppListAll().indexOf(x) < 0) { x = null; pdGone(true); try { history.replaceState(null, '', url()); } catch (e) {} } else pdGone(false);
       if (x && pd.dec && ppDec(x) !== pd.dec) { pd.dec = ''; document.getElementById('pd-yrs').value = ''; pdBuild(); }
       var w = -1; pd.pages.forEach(function (p, i) { if (w < 0 && p.sec !== 'front' && p.items.indexOf(x) >= 0) w = i; }); if (w >= 0) pd.pg = w;
