@@ -361,16 +361,30 @@
 
   // ---------- return context (Council §5: closing, a source, the Map and back keep the person, depth and shape) ----------
   var RKEY = 'ff-wheel-return:' + location.pathname;
-  function saveReturn() {
+  function saveReturn(to) {
     try {
       var g360 = document.getElementById('geom-360');
-      sessionStorage.setItem(RKEY, JSON.stringify({ a: state.selectedAhn, r: state.rootAhn, g: g360 && g360.classList.contains('active') ? 360 : 210, t: Date.now() }));
+      sessionStorage.setItem(RKEY, JSON.stringify({ a: state.selectedAhn, r: state.rootAhn, g: g360 && g360.classList.contains('active') ? 360 : 210, t: Date.now(), u: location.search, to: to || '' }));
     } catch (e) {}
   }
+  // RETURN-DELIBERATE-21DEC (FQC-043/051, Council 20 Dec): the card comes back only on a return to this same Wheel address,
+  // by Back or from the page the card opened. A new family or branch link (a card scan, /clint, ?branch=) always wins;
+  // the saved return is kept, so nothing the visitor started elsewhere (a Share draft) is touched.
+  function deliberateReturn(s) {
+    if ((s.u || '') !== location.search) return false;
+    var nav = ''; try { nav = (performance.getEntriesByType('navigation')[0] || {}).type || ''; } catch (e) {}
+    if (nav === 'back_forward') return true;
+    var ref = null; try { ref = new URL(document.referrer); } catch (e) { return false; }
+    if (ref.origin !== location.origin || !s.to) return false;
+    var to; try { to = new URL(s.to, location.href); } catch (e) { return false; }
+    return ref.pathname === to.pathname;
+  }
   function restoreReturn() {
-    var s; try { s = JSON.parse(sessionStorage.getItem(RKEY) || 'null'); sessionStorage.removeItem(RKEY); } catch (e) { s = null; }
-    if (!s || Date.now() - s.t > 30 * 60 * 1000 || !s.a || !ANCESTORS[s.a]) return;
+    var s; try { s = JSON.parse(sessionStorage.getItem(RKEY) || 'null'); } catch (e) { s = null; }
+    if (!s || Date.now() - s.t > 30 * 60 * 1000 || !s.a || !ANCESTORS[s.a]) { try { sessionStorage.removeItem(RKEY); } catch (e) {} return; }
     if (/[?&](person|p|pid)=/.test(location.search)) return;   // a direct link wins
+    if (!deliberateReturn(s)) return;   // RETURN-DELIBERATE-21DEC
+    try { sessionStorage.removeItem(RKEY); } catch (e) {}
     setTimeout(function () {
       if (s.g === 360) { var b = document.getElementById('geom-360'); if (b && !b.classList.contains('active')) b.click(); }
       if (s.r && s.r !== state.rootAhn && typeof centreWheelOn === 'function') centreWheelOn(s.r, false);
@@ -725,7 +739,7 @@
       if (sel) { follow(+ahn,+sel.getAttribute('data-wc-sel'),false); return; }
       if (e.target.closest('[data-wc-centre]')) { centreWheelOn(ahn); return; }
       var leave = e.target.closest('a[data-wc-leave], a.ff-myst-link, a.share-open-btn, .share-open-btn');
-      if (leave) saveReturn();
+      if (leave) saveReturn(leave.getAttribute('href'));
     });
     root.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && !root.querySelector('.wc-l2').hidden) { e.stopPropagation(); showL1(root); }

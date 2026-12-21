@@ -1283,7 +1283,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   /* Controls that fill a clipped frame: the ring sits just inside the edge. */
   html body :is(#zoom-in, #zoom-out, .leaflet-container, .leaflet-control-zoom a, .leaflet-control-attribution a):focus-visible { outline-offset: -4px !important; }
 </style>
-<script src="family-lines-data.js?v=fd586989"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=f3b39dc9"></script><script src="/assets/engine/explore/v1.1.12/explore.js"></script><script src="/assets/engine/explore/v1.1.12/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC -->
+<script src="family-lines-data.js?v=fd586989"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=f3b39dc9"></script><script src="/assets/engine/explore/v1.1.13/explore.js"></script><script src="/assets/engine/explore/v1.1.13/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC -->
 <style id="fl-host-css">#fl-host{display:flex;padding:8px 16px;border-bottom:1px solid var(--hair,#e4dccf)}#fl-host>#ff-lines{flex:1 1 0;min-width:0}</style>
 <style id="numbers-fix-13dec">
 /* 06 Numbers QA, 13 Dec 2026: same in all three archives */
@@ -4510,6 +4510,8 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   function pdOpen(i, from) {
     var x = (window.DISCOVERY_PAPERS || [])[i]; if (!x) return;
     var L = pd.order.indexOf(x) >= 0 ? pd.order : pdList(), list = L.map(pdItem), at = L.indexOf(x);
+    if (at < 0) return;   // KEEP-ARTICLE-21DEC: an article that is not in the list never opens as the first one in it (G3 20 Dec)
+    pdGone(false);
     pd.at = i; try { history.replaceState(null, '', url() + (url().indexOf('?') < 0 ? '?' : '&') + 'paper=' + i); } catch (e) {}
     openViewer(list, Math.max(0, at), '', from || null);
   }
@@ -4586,6 +4588,23 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
       var s = document.querySelector('#pd-cols [data-pp="' + ppGlobal(x) + '"]'); if (s) s.focus({ preventScroll: false });
     }
   }).observe(V, { attributes: true, attributeFilter: ['hidden'] });
+  /* KEEP-ARTICLE-21DEC (G3 20 Dec): a saved article keeps its identity. Outside the remembered branches it widens the
+     view to every branch; outside what this visitor may see at all it says so and opens nothing. An open article
+     follows a branch change: the same article in the new list, or the viewer closes. */
+  function pdGone(on) {
+    var n = document.getElementById('pd-gone'); if (!on) { if (n) n.remove(); return; }
+    if (!n) { n = document.createElement('p'); n.id = 'pd-gone'; n.setAttribute('role', 'status'); n.style.cssText = 'margin:8px 0;font-weight:600'; var p = document.getElementById('pd'); p.parentNode.insertBefore(n, p); }
+    n.textContent = 'That newspaper article is not part of what is shared here.';
+  }
+  function pdKeepOpen() {
+    if (V.hidden || !viewer.list) return; var d = viewer.list[viewer.pos]; if (!d || !d.np) return;
+    if (ppListAll().indexOf(d.x) < 0) {   // 06 F-ka-b: the article's slot is gone, so focus lands on the paper, not the page body
+      closeViewer();
+      setTimeout(function () { var a = document.activeElement; if (a && a !== document.body && a.isConnected && !V.contains(a)) return; var s = document.getElementById('pd');   /* the paper itself: its slots are redrawn on a branch change */ if (s) { if (!s.hasAttribute('tabindex') && s.tagName !== 'BUTTON') s.setAttribute('tabindex', '-1'); s.focus({ preventScroll: true }); } }, 0);
+      return;
+    }
+    pdOpen(ppGlobal(d.x), viewer.back);
+  }
   /* the Newspapers view now always shows the paper; ?paper=N opens that story over it */
   renderPapers = function () {
     var v = document.getElementById('view-papers'); v.setAttribute('data-mode', 'daily'); papers.mode = 'daily';
@@ -4593,12 +4612,14 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     pdBuild();
     if (want !== null && want !== undefined) {
       var x = (window.DISCOVERY_PAPERS || [])[want];
+      if (x && ppListAll().indexOf(x) < 0 && !isAll()) { state.branch = 'all'; renderPills(); try { if (window.FFExplore && FFExplore.everyone && FFExplore.branches && FFExplore.branches().length) FFExplore.everyone(); } catch (e) {} pdBuild(); }   // KEEP-ARTICLE-21DEC: the header choice too, so the page, the address and the header agree
+      if (x && ppListAll().indexOf(x) < 0) { x = null; pdGone(true); try { history.replaceState(null, '', url()); } catch (e) {} } else pdGone(false);
       if (x && pd.dec && ppDec(x) !== pd.dec) { pd.dec = ''; document.getElementById('pd-yrs').value = ''; pdBuild(); }
       var w = -1; pd.pages.forEach(function (p, i) { if (w < 0 && p.sec !== 'front' && p.items.indexOf(x) >= 0) w = i; }); if (w >= 0) pd.pg = w;
       pdRender(); if (x) setTimeout(function () { pdOpen(+want, document.querySelector('#pd-cols [data-pp="' + want + '"]')); }, 0);
       return;
     }
-    pdRender();
+    pdRender(); pdKeepOpen();   // KEEP-ARTICLE-21DEC
   };
   turnPaper = function (d) {
     var a = document.activeElement; if (a && a.tagName === 'SELECT') return;
@@ -5335,7 +5356,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   read();
   var saved = null; try { saved = JSON.parse(sessionStorage.getItem('familySiteDiscoveries:' + location.pathname) || 'null'); } catch (e) { saved = null; }
   var qs0 = new URLSearchParams(location.search);
-  if (saved && saved.view === state.view && state.view !== 'cards' && !qs0.get('branch') && !qs0.get('book') && !qs0.get('boat') && !qs0.get('chart')) {
+  if (saved && saved.view === state.view && state.view !== 'cards' && !qs0.get('branch') && !qs0.get('book') && !qs0.get('boat') && !qs0.get('chart') && !qs0.get('paper')) {
     state.branch = String(saved.branch || 'all').split(',').filter(function (k) { return BRNAME[k]; }).join(',') || 'all';   /* only this archive's branches (F-np-mv) */ state.chart = saved.chart || state.chart; state.fact = 0; state.factFor = saved.factFor;   // facts start fresh on each open; the order is new each time
     if (saved.book !== null && saved.book !== undefined) state.book = saved.book;
     if (saved.boat) state.boat = saved.boat;
