@@ -314,6 +314,17 @@
     var qs = document.getElementById('ffc-qs'), rt = document.getElementById('ffc-rh-t'), q = body.querySelector('.ffc-q'), how = q && q.nextElementSibling && q.nextElementSibling.classList.contains('ffc-how') ? q.nextElementSibling : null;
     if (qs) { qs.innerHTML = ''; if (q) qs.appendChild(q); } if (rt) { rt.innerHTML = ''; if (how) rt.appendChild(how); }   // CHART-PICK-22DEC: question first, then the controls
     if (S.v === 'countries' && C.after) C.after(body);
+    if (full) fitPick();
+  }
+  /* CHART-PICK-22DEC (06 F-cp-a): whenever the chips would need sideways scrolling, at any width, the < choice > picker takes their place.
+     Measured as the width the chips need (their groups plus gaps), with every chip showing and a 24 px margin, so the choice does not flip from one chart to the next. */
+  var fitW = -1;
+  function fitPick() {
+    if (!host) return; var c = host.querySelector('.ffc-choose'); if (!c) return;
+    host.classList.remove('ffc-tight'); fitW = host.clientWidth;
+    var cs = getComputedStyle(c); if (cs.display === 'none') return;
+    var need = 0, gap = parseFloat(cs.columnGap) || 0; [].forEach.call(c.children, function (k, i) { need += k.getBoundingClientRect().width + (i ? gap : 0); });
+    if (need > c.clientWidth - 24) host.classList.add('ffc-tight');
   }
   function rerender() { var t = host.querySelector('#ffc-ctl'); if (t && S.v !== 'age' && S.v !== 'year') t.innerHTML = controls(); draw(false); }
 
@@ -352,6 +363,7 @@
       /* CHART-PICK-22DEC (Founder QC 21 Dec item 2, FQC-006): on a narrow screen the chips become the Wheel's < choice > picker with a grouped list */
       '.ffc-vpick { display:none; margin:0 0 4px; } .ffc-vpick .ffpa { display:flex; width:100%; } .ffc-vpick select { flex:1 1 auto; width:0; min-width:0; padding:0 12px; font:600 15px Inter,system-ui,sans-serif; color:var(--ink); background:#fff; border:1px solid #e4dccf; }',
       '@media (max-width:760px) { .ffc-choose { display:none; } .ffc-vpick { display:block; } }',
+      '.ffc-tight .ffc-choose { display:none; } .ffc-tight .ffc-vpick { display:block; }',
       '.ffc-qs { min-height:1.12em; margin:12px 0 0; font:700 32px/1.12 "Playfair Display",Georgia,serif; } .ffc-qs .ffc-q { margin:0; } @media (max-width:640px){ .ffc-qs { font-size:26px; min-height:2.24em; } }',
       '.ffc-rh { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:8px 12px; margin:0 0 10px; } .ffc-rh .ffc-how { margin:0; } .ffc-rh > .ffc-tbl { min-height:44px; white-space:nowrap; } @media (max-width:480px) { .ffc-rh { grid-template-columns:minmax(0,1fr); } .ffc-rh > .ffc-tbl { grid-row:1; justify-self:start; } }',
       '.ffc-choose .g { flex:none; display:flex; flex-direction:column; gap:4px; } .ffc-choose .g > span { font:600 12px Inter,sans-serif; color:var(--muted); }',
@@ -442,7 +454,7 @@
       // CHART-PICK-22DEC: Back (or a reload) brings the same age, year, pair and table choice for this family (Founder QC item 2)
       var hs = history.state && history.state.ffc; if (hs && hs.scope === scope) ['age', 'year', 'a', 'b', 'name', 'tbl'].forEach(function (k) { if (hs[k] !== undefined) S[k] = hs[k]; });
       S.v = this.view(ctx.view);
-      if (host !== el) { host = el; wire(); }
+      if (host !== el) { host = el; wire(); try { new ResizeObserver(function () { if (host && host.clientWidth !== fitW) fitPick(); }).observe(host); } catch (e) {} if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPick); }
       draw(true);
       return S.v;
     }
