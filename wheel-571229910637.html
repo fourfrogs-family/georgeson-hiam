@@ -258,7 +258,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
 </style>
 <script>try{if(localStorage.getItem("ff-bigger-text")==="1")document.documentElement.classList.add("ff-big")}catch(e){}</script>
 <style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
-<link rel="stylesheet" href="brand.css?v=03e4b991" />
+<link rel="stylesheet" href="brand.css?v=ffa6fd89" />
 <script src="brand.js?v=f245450f" defer></script>
 <script src="/assets/engine/v1.9.0/ff-footer.js" data-variant="archive" defer></script>
 <style id="pills-1024-css">
@@ -1534,16 +1534,13 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       let scale, tx, ty;
       if (state.geometry === '210') {
         // 210 deg arch spans width ~ 2 * outerR * sin(105°) = 1.93*outerR, height ~ outerR + outerR*sin(15°) = 1.26*outerR
-        const availW = w - 48;
-        const availH = h - 56;
-        scale = Math.min(availW / (outerR * 2.02), availH / (outerR * 1.32), 1.15);
+        scale = ffFitScale(w, h);
         tx = centre;
         // Center vertically with slight upward bias since arch extends 15° below center
         ty = (h / 2) + (outerR * 0.34 * scale);
+        if (a11yPhone()) ty = 10 + Math.max(0, h - 20 - outerR * 1.26 * scale) * 0.7 + outerR * scale;   // PHONE-22DEC: spare room goes above, beside the + and - buttons
       } else {
-        const availW = w - 48;
-        const availH = h - 48;
-        scale = Math.min(availW / (outerR * 2.08), availH / (outerR * 2.08), 1.05);
+        scale = ffFitScale(w, h);
         tx = centre;
         ty = h / 2;
       }
@@ -1561,49 +1558,86 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     // 3.5 px, because the fan shrinks to fit the screen. a11yPx(n) turns screen pixels into the chart's own units at
     // the fitted size (the same sum as fitChartToViewport); a11yPhone() is true on a phone-width chart.
     function a11yPhone() { const c = document.getElementById('chart-container'); return ((c && c.clientWidth) || 800) < 640; }
-    function a11yFitScale() {
-      const b = wheelFitBox(), w = b.w, h = b.h, R = 460;   // HDR-13DEC: the same box as fitChartToViewport
-      return state.geometry === '210' ? Math.min((w - 48) / (R * 2.02), (h - 56) / (R * 1.32), 1.15)
-                                      : Math.min((w - 48) / (R * 2.08), (h - 48) / (R * 2.08), 1.05);
+    function a11yFitScale() { const b = wheelFitBox(); return ffFitScale(b.w, b.h); }   // HDR-13DEC: the same box as fitChartToViewport
+    // PHONE-22DEC (Halley's iPhone, 21 Dec 2026): on a phone the wheel uses the width it has, with a small margin only.
+    function ffFitScale(w, h) {
+      const R = 460, ph = a11yPhone(), mw = ph ? 16 : 48, fan = state.geometry === '210', mh = ph ? 20 : fan ? 56 : 48;
+      return fan ? Math.min((w - mw) / (R * (ph ? 1.95 : 2.02)), (h - mh) / (R * (ph ? 1.28 : 1.32)), 1.15) : Math.min((w - mw) / (R * (ph ? 2.02 : 2.08)), (h - mh) / (R * (ph ? 2.02 : 2.08)), 1.05);
     }
     function a11yPx(n) { return n / a11yFitScale(); }
     function a11yPhoneNames() { return a11yPhone() && shownGen() <= 4; }
-    // One person's name on a phone: first name and surname on two lines along the ring (dates under them on the
-    // grandparents' ring when there is room), 12 px on screen, shortened with "…" only when the wedge is too narrow.
-    function a11yPhoneLabel(labelG, d, p, rMid, textColor) {
-      const fs = a11yPx(12), fsSmall = a11yPx(10.5);
-      const norm = (((d.midAngle * 180 / Math.PI) % 360) + 360) % 360;
-      const upright = !ffArcFlip(d.midAngle);   // DEEPLBL-13DEC: never downhill
-      const lines = [];
-      if (p.private) lines.push(['Private', fs, 600]);
-      else {
-        const first = (p.given || p.name || '').split(' ')[0];
-        const last = p.surname || (p.name || '').split(' ').slice(1).join(' ');
-        lines.push([first, fs, 600]); if (last) lines.push([last, fs, 600]);
-        if (p.lifespan && effGen(d) <= 3) lines.push([p.lifespan, fsSmall, 400]);
+    // PHONE-22DEC: the width of a name, measured on a plain straight line. Safari counts only the letters it managed to draw
+    // on a curve, so measuring the curved text always said "it fits" and the ends of names were cut off (Halley's iPhone).
+    let ffMeasure = null;
+    function ffTextW(str, px, weight) {
+      if (!ffMeasure || !ffMeasure.isConnected) {
+        ffMeasure = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        ffMeasure.setAttribute('visibility', 'hidden'); ffMeasure.setAttribute('aria-hidden', 'true'); ffMeasure.setAttribute('font-family', 'Inter, sans-serif');
+        document.getElementById('fan-svg').appendChild(ffMeasure);
       }
-      const lh = (l) => l[1] * 1.12, depth = d.outerR - d.innerR;
-      while (lines.length > 1 && lines.reduce((s, l) => s + lh(l), 0) > depth * 0.9) lines.pop();
-      const total = lines.reduce((s, l) => s + lh(l), 0);
-      const padAngle = Math.min(0.06, (d.endAngle - d.startAngle) * 0.08), a0 = d.startAngle + padAngle, a1 = d.endAngle - padAngle;
-      const arcPath = (r) => { const from = upright ? a0 : a1, to = upright ? a1 : a0, big = (a1 - a0) > Math.PI ? 1 : 0;
-        return `M ${r * Math.sin(from)} ${-r * Math.cos(from)} A ${r} ${r} 0 ${big} ${upright ? 1 : 0} ${r * Math.sin(to)} ${-r * Math.cos(to)}`; };
+      ffMeasure.setAttribute('font-size', '100px'); ffMeasure.setAttribute('font-weight', weight || 400); ffMeasure.textContent = str;
+      let w = 0; try { w = ffMeasure.getComputedTextLength() * px / 100; } catch (e) { w = 0; }
+      ffMeasure.textContent = '';
+      return w;
+    }
+    // Names measured before the page's own typeface arrived are fitted again once it has.
+    if (document.fonts && document.fonts.ready) {
+      const ffW0 = () => ['400', '500', '600'].map((k) => Math.round(ffTextW('Margaret Vandersample', 100, k))).join();
+      let ffWas = ''; try { ffWas = ffW0(); } catch (e) {}
+      document.fonts.ready.then(() => { try { if (ffW0() !== ffWas && document.querySelector('#fan-svg .wedge-label')) renderChart(); } catch (e) {} });
+    }
+    // One person's name on a phone, 12 px on screen: the fullest form of the name that fits whole (ffNameChoices), on one or two
+    // lines, along the ring or out from the centre, whichever shows it. Dates go under it on the grandparents' ring when there is
+    // room. If not even the first name fits at 12 px it goes a little smaller. A name is never cut (Halley, 13 Dec).
+    function a11yPhoneLabel(labelG, d, p, rMid, textColor) {
+      const depth = d.outerR - d.innerR, span = d.endAngle - d.startAngle, upright = !ffArcFlip(d.midAngle), LH = 1.12;
+      const pad = Math.min(0.06, span * 0.08), a0 = d.startAngle + pad, a1 = d.endAngle - pad;
+      const layouts = (c, fs) => {   // the name on one line, or split at the space that makes the two lines most even
+        const w = c.split(' '), out = [[c]];
+        if (w.length > 1) {
+          let best = null, bw = Infinity;
+          for (let i = 1; i < w.length; i++) { const l = [w.slice(0, i).join(' '), w.slice(i).join(' ')], m = Math.max(ffTextW(l[0], fs, 600), ffTextW(l[1], fs, 600)); if (m < bw) { bw = m; best = l; } }
+          out.push(best);
+        }
+        return out;
+      };
+      const radii = (lines) => { const tot = lines.reduce((s, l) => s + l[1] * LH, 0); let top = 0;
+        return lines.map((l) => { const mid = top + l[1] * LH / 2; top += l[1] * LH; return upright ? rMid + tot / 2 - mid : rMid - tot / 2 + mid; }); };
+      const fitsAlong = (lines) => lines.reduce((s, l) => s + l[1] * LH, 0) <= depth * 0.92 && radii(lines).every((r, i) => ffTextW(lines[i][0], lines[i][1], lines[i][2]) <= (a1 - a0) * r * 0.98);
+      const fitsOut = (lines) => { const w = Math.max(...lines.map((l) => ffTextW(l[0], l[1], l[2]))), h = lines.reduce((s, l) => s + l[1] * LH, 0);
+        return w <= depth * 0.88 && h <= 2 * (rMid - w / 2) * Math.tan(Math.min(span, 2.6) / 2) * 0.94; };
+      const flat = ffNearUpright(d.midAngle);   // FLAT-15DEC: where along the ring stands upright, out from the centre lies flat
+      let pick = null, along = true;
+      const choices = ffNameChoices(p);
+      for (const k of [1, 0.85]) {
+        for (const c of (k === 1 ? choices : choices.slice(-1))) {
+          const fs = a11yPx(12) * k;
+          for (const l of layouts(c, fs)) {
+            const lines = l.map((t) => [t, fs, 600]), fa = fitsAlong(lines), fo = fitsOut(lines);
+            if (fa || fo) { pick = lines; along = fa && fo ? !flat : fa; break; }
+          }
+          if (pick) break;
+        }
+        if (pick) break;
+      }
+      if (!pick) return;
+      if (p.lifespan && !p.private && effGen(d) <= 3) { const more = pick.concat([[String(p.lifespan).replace(/ – /g, '–'), a11yPx(10.5), 400]]); if (along ? fitsAlong(more) : fitsOut(more)) pick = more; }
       const g = labelG.append('g').attr('class', 'wedge-label').attr('data-ahn', d.ahn);
-      let top = 0;
-      lines.forEach((l, i) => {
-        const mid = top + lh(l) / 2; top += lh(l);
-        const r = upright ? rMid + total / 2 - mid : rMid - total / 2 + mid;   // screen-up is outward on the top half
-        const id = `a11yarc-${d.ahn}-${i}`;
-        g.append('path').attr('id', id).attr('d', arcPath(r)).attr('fill', 'none').attr('stroke', 'none');
-        const tp = g.append('text').attr('dominant-baseline', 'central').attr('fill', textColor)
-          .attr('opacity', l[2] === 400 ? 0.9 : 1).attr('font-size', `${l[1]}px`).attr('font-weight', l[2])
-          .attr('font-family', 'Inter, sans-serif')
-          .append('textPath').attr('href', `#${id}`).attr('startOffset', '50%').attr('text-anchor', 'middle').text(l[0]);
-        const room = (a1 - a0) * r, node = tp.node();
-        const m = () => { try { return node.getComputedTextLength(); } catch (e) { return 0; } };
-        let s = l[0];
-        if (m() > room) tp.text('');   // DEEPLBL-13DEC: never half a name
-      });
+      const style = (sel, l) => sel.attr('dominant-baseline', 'central').attr('fill', textColor).attr('opacity', l[2] === 400 ? 0.9 : 1)
+        .attr('font-size', `${l[1]}px`).attr('font-weight', l[2]).attr('font-family', 'Inter, sans-serif');
+      if (along) {
+        radii(pick).forEach((r, i) => {
+          const from = upright ? a0 : a1, to = upright ? a1 : a0, big = (a1 - a0) > Math.PI ? 1 : 0, id = `a11yarc-${d.ahn}-${i}`;
+          g.append('path').attr('id', id).attr('fill', 'none').attr('stroke', 'none')
+            .attr('d', `M ${r * Math.sin(from)} ${-r * Math.cos(from)} A ${r} ${r} 0 ${big} ${upright ? 1 : 0} ${r * Math.sin(to)} ${-r * Math.cos(to)}`);
+          style(g.append('text'), pick[i]).append('textPath').attr('href', `#${id}`).attr('startOffset', '50%').attr('text-anchor', 'middle').text(pick[i][0]);
+        });
+      } else {
+        const rot = (d.midAngle * 180 / Math.PI) - 90 + (ffRadialIn(d.midAngle) ? 180 : 0), tot = pick.reduce((s, l) => s + l[1] * LH, 0);
+        g.attr('transform', `translate(${rMid * Math.sin(d.midAngle)}, ${-rMid * Math.cos(d.midAngle)}) rotate(${rot})`);
+        let top = -tot / 2;
+        pick.forEach((l) => { style(g.append('text'), l).attr('text-anchor', 'middle').attr('y', top + l[1] * LH / 2).text(l[0]); top += l[1] * LH; });
+      }
     }
 
     // DEEPLBL-13DEC (Halley, 13 Dec 2026): at every Depth, every name from the 4th ring out is one size and weight.
@@ -1674,13 +1708,12 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       const g = labelG.append('g').attr('class', 'wedge-label').attr('data-ahn', d.ahn);
       const t = (sel) => sel.attr('dominant-baseline', 'central').attr('fill', textColor).attr('font-size', px + 'px')
         .attr('font-weight', '400').attr('font-family', 'Inter, sans-serif');
-      const probe = t(g.append('text')), width = (c) => { probe.text(c); try { return probe.node().getComputedTextLength(); } catch (e) { return 0; } };
+      const width = (c) => ffTextW(c, px, 400) / 0.98;   // PHONE-22DEC: one way of measuring everywhere, with a hair to spare
       let pick = null, useAlong = false;
       for (const c of choices) {
         const w = width(c), fa = w <= along, fr = w <= radial;
         if (fa || fr) { pick = c; useAlong = fa && fr ? (ffNearUpright(d.midAngle) ? false : ffNearUpright(d.midAngle - Math.PI / 2) ? true : wide) : fa; break; }   // FLAT-15DEC: the flat way wins
       }
-      probe.remove();
       if (!pick) { g.remove(); return; }
       if (useAlong) {
         const upright = !ffArcFlip(d.midAngle);
@@ -1930,7 +1963,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
           // if that is not enough, shorten the name.
           const nameText = gText.select('text');
           const nameNode = nameText.select('textPath').node();
-          const measure = () => { try { return nameNode.getComputedTextLength(); } catch (e) { return 0; } };
+          const measure = () => ffTextW(nameNode.textContent, parseFloat(nameText.attr('font-size')), 500);   // PHONE-22DEC: not on the curve (Safari)
           let fitPx = fontPx;
           while (!ffOneSizeNames && measure() > room && fitPx > 7.8) {   // DEEPLBL-13DEC: one size per ring
             fitPx -= 0.3;
@@ -2083,7 +2116,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       });
 
       // Add subtle generation labels along the bottom rim of 210° arch
-      if (isArch) {
+      if (isArch && !a11yPhone()) {   // PHONE-22DEC: at phone size these were specks
         const rimAngle = 107.5 * Math.PI / 180;
         for (let g = 3; g <= shownGen(); g++) {
           const rMid = (radii[g - 1] + radii[g]) / 2;
