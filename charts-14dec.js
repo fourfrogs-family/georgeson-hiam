@@ -288,7 +288,15 @@
     if (S.v === 'cal') h = '<div class="ffc-kinds" role="group" aria-label="Which days">' + [['B', 'Birthdays'], ['M', 'Weddings'], ['D', 'Deaths']].map(function (k) { return '<button type="button" class="chip' + (S.cal[k[0]] ? ' on' : '') + '" data-ffc-cal="' + k[0] + '" aria-pressed="' + !!S.cal[k[0]] + '">' + k[1] + '</button>'; }).join('') + '</div>';
     if (S.v === 'countries') h = '<span class="ffc-lab">As before, for now. Next: places named as they were at the time.</span>';
     /* Table first in the markup and pinned to the row's top-right corner on every view and width (06 F-ch-a) */
-    return '<button type="button" class="ffc-btn ffc-tbl" data-ffc-tbl="1" aria-pressed="' + S.tbl + '">Table</button><div class="ffc-cl">' + h + '</div>';
+    return '<div class="ffc-cl">' + h + '</div>';   // CHART-PICK-22DEC: "View as table" now sits beside the results, not with the controls
+  }
+  function stepPick() {   // CHART-PICK-22DEC: Previous / the view now / Next, like the Wheel's pickers, with the views grouped in the list
+    var ids = VIEWS.map(function (v) { return v[0]; }), k = ids.indexOf(S.v), groups = [], o = '';
+    VIEWS.forEach(function (v) { var g = groups.filter(function (x) { return x[0] === v[2]; })[0]; if (!g) { g = [v[2], []]; groups.push(g); } g[1].push(v); });
+    groups.forEach(function (g) { o += '<optgroup label="' + esc(g[0]) + '">' + g[1].map(function (v) { return '<option value="' + v[0] + '"' + (v[0] === S.v ? ' selected' : '') + '>' + v[1] + '</option>'; }).join('') + '</optgroup>'; });
+    if (C.cards) o += '<optgroup label="Something surprising"><option value="@cards">Family trading cards</option></optgroup>';
+    return '<div class="ffc-vpick"><span class="ffpa"><button type="button" class="ffpa-arr" data-ffc-pstep="-1" aria-label="Previous chart" title="Previous chart" aria-disabled="' + (k <= 0) + '">&lsaquo;</button>' +
+      '<select id="ffc-pick" aria-label="Chart">' + o + '</select><button type="button" class="ffpa-arr" data-ffc-pstep="1" aria-label="Next chart" title="Next chart" aria-disabled="' + (k >= ids.length - 1) + '">&rsaquo;</button></span></div>';
   }
   function chooser() {
     var groups = [], h = '';
@@ -299,8 +307,12 @@
   }
   function draw(full) {
     var html = RENDER[S.v]();   // first, so a view's starting age or year is known before its controls are drawn
-    if (full) host.innerHTML = '<div class="ffc-choose" role="group" aria-label="Choose a view">' + chooser() + '</div><div class="ffc-ctl" id="ffc-ctl">' + controls() + '</div><div class="ffc-body" id="ffc-body"></div>';
+    if (full) host.innerHTML = '<div class="ffc-choose" role="group" aria-label="Choose a view">' + chooser() + '</div>' + stepPick() + '<div class="ffc-qs" id="ffc-qs"></div><div class="ffc-ctl" id="ffc-ctl">' + controls() + '</div>' +
+      '<div class="ffc-rh"><div class="ffc-rh-t" id="ffc-rh-t"></div><button type="button" class="ffc-btn ffc-tbl" data-ffc-tbl="1" aria-pressed="' + S.tbl + '">View as table</button></div><div class="ffc-body" id="ffc-body"></div>';
     var body = document.getElementById('ffc-body'); body.innerHTML = html;
+    try { var st = Object.assign({}, history.state || {}); st.ffc = { scope: S.scope, age: S.age, year: S.year, a: S.a, b: S.b, name: S.name, tbl: S.tbl }; history.replaceState(st, ''); } catch (e) {}   // CHART-PICK-22DEC
+    var qs = document.getElementById('ffc-qs'), rt = document.getElementById('ffc-rh-t'), q = body.querySelector('.ffc-q'), how = q && q.nextElementSibling && q.nextElementSibling.classList.contains('ffc-how') ? q.nextElementSibling : null;
+    if (qs) { qs.innerHTML = ''; if (q) qs.appendChild(q); } if (rt) { rt.innerHTML = ''; if (how) rt.appendChild(how); }   // CHART-PICK-22DEC: question first, then the controls
     if (S.v === 'countries' && C.after) C.after(body);
   }
   function rerender() { var t = host.querySelector('#ffc-ctl'); if (t && S.v !== 'age' && S.v !== 'year') t.innerHTML = controls(); draw(false); }
@@ -309,6 +321,7 @@
     host.addEventListener('click', function (e) {
       var t = e.target.closest('button'); if (!t || !host.contains(t)) return;
       var a;
+      if ((a = t.getAttribute('data-ffc-pstep'))) { if (t.getAttribute('aria-disabled') === 'true') return; var ids = VIEWS.map(function (v) { return v[0]; }), k = ids.indexOf(S.v) + +a; if (k < 0 || k >= ids.length) return; S.v = ids[k]; C.set(S.v); draw(true); var same = host.querySelector('[data-ffc-pstep="' + a + '"]'); if (same) same.focus(); return; }
       if ((a = t.getAttribute('data-ffc-view'))) { S.v = a; C.set(a); draw(true); var on = host.querySelector('.ffc-choose .chip.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' }); return; }
       if (t.hasAttribute('data-ffc-tbl')) { S.tbl = !S.tbl; t.setAttribute('aria-pressed', String(S.tbl)); draw(false); return; }
       if ((a = t.getAttribute('data-ffc-step'))) { var inp = t.parentNode.querySelector('input'), v = Math.max(+inp.min, Math.min(+inp.max, (+inp.value || 0) + +a)); inp.value = v; if (inp.id === 'ffc-age') S.age = v; else S.year = v; draw(false); return; }
@@ -323,7 +336,8 @@
       if (t.id === 'ffc-year' && String(t.value).length === 4) { S.year = Math.max(1000, Math.min(+t.max, +t.value)); draw(false); }
     });
     host.addEventListener('change', function (e) {
-      var t = e.target; if (t.id === 'ffc-a') S.a = t.value; if (t.id === 'ffc-b') S.b = t.value;
+      var t = e.target; if (t.id === 'ffc-pick') { if (t.value === '@cards') { location.href = C.cards; return; } S.v = t.value; C.set(S.v); draw(true); var p = document.getElementById('ffc-pick'); if (p) p.focus(); return; }   // CHART-PICK-22DEC
+      if (t.id === 'ffc-a') S.a = t.value; if (t.id === 'ffc-b') S.b = t.value;
       if (t.id === 'ffc-a' || t.id === 'ffc-b') draw(false);
     });
   }
@@ -335,6 +349,11 @@
       '#view-numbers.ffc-on > .chooserrow { display:none; }',
       '.ffc-choose { display:flex; gap:14px; overflow-x:auto; scrollbar-width:none; padding:0 0 10px; margin:0 0 2px; border-bottom:1px solid var(--hair); }',
       '.ffc-choose::-webkit-scrollbar { display:none; }',
+      /* CHART-PICK-22DEC (Founder QC 21 Dec item 2, FQC-006): on a narrow screen the chips become the Wheel's < choice > picker with a grouped list */
+      '.ffc-vpick { display:none; margin:0 0 4px; } .ffc-vpick .ffpa { display:flex; width:100%; } .ffc-vpick select { flex:1 1 auto; width:0; min-width:0; padding:0 12px; font:600 15px Inter,system-ui,sans-serif; color:var(--ink); background:#fff; border:1px solid #e4dccf; }',
+      '@media (max-width:760px) { .ffc-choose { display:none; } .ffc-vpick { display:block; } }',
+      '.ffc-qs { min-height:1.12em; margin:12px 0 0; font:700 32px/1.12 "Playfair Display",Georgia,serif; } .ffc-qs .ffc-q { margin:0; } @media (max-width:640px){ .ffc-qs { font-size:26px; min-height:2.24em; } }',
+      '.ffc-rh { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:8px 12px; margin:0 0 10px; } .ffc-rh .ffc-how { margin:0; } .ffc-rh > .ffc-tbl { min-height:44px; white-space:nowrap; } @media (max-width:480px) { .ffc-rh { grid-template-columns:minmax(0,1fr); } .ffc-rh > .ffc-tbl { grid-row:1; justify-self:start; } }',
       '.ffc-choose .g { flex:none; display:flex; flex-direction:column; gap:4px; } .ffc-choose .g > span { font:600 12px Inter,sans-serif; color:var(--muted); }',
       '.ffc-choose .g > div { display:flex; gap:6px; }',
       '.ffc-ctl { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:8px 12px; min-height:64px; padding:10px 0; border-bottom:1px solid var(--hair); margin-bottom:16px; }',
@@ -420,6 +439,8 @@
       css(); C = ctx; BY = {}; (ctx.all || ctx.P).forEach(function (p) { BY[p.id] = p; });
       var scope = ctx.P.map(function (p) { return p.id; }).join(',');
       if (scope !== S.scope) { S.scope = scope; S.age = null; S.year = null; S.name = null; }
+      // CHART-PICK-22DEC: Back (or a reload) brings the same age, year, pair and table choice for this family (Founder QC item 2)
+      var hs = history.state && history.state.ffc; if (hs && hs.scope === scope) ['age', 'year', 'a', 'b', 'name', 'tbl'].forEach(function (k) { if (hs[k] !== undefined) S[k] = hs[k]; });
       S.v = this.view(ctx.view);
       if (host !== el) { host = el; wire(); }
       draw(true);
