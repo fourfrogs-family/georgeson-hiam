@@ -3,7 +3,7 @@
 
 Adds a "kin" list to each line in family-lines-data.js: the line's direct ancestors' other descendants (brothers, sisters
 and their families) plus their spouses. Each relative is placed under their NEAREST direct ancestor, found by walking
-up verified parent links only; they join every line that ancestor is on. Read by explore.js v1.1.18 (FFLines / FFExplore).
+up verified parent links only; they join every line that ancestor is on. Read by explore.js v1.1.19 (FFLines / FFExplore).
 
 Rules (C1 22 Dec, from Halley's yes):
 - A parent link counts only when the People tab's "Link to parents: proof" starts with Proven or Probable (and, where
