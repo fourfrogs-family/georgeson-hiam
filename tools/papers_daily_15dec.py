@@ -180,13 +180,32 @@ HTML = '''  <!-- PAPERS-DAILY-15DEC page -->
 #pd-page .pd-secs .pd-tb[hidden] { display: none; }
 @media (max-width: 600px) { #pd-page .pd-line .pd-sel { grid-column: 2; grid-row: 1; justify-self: center; } #pd-page .pd-line .pd-where { grid-column: 1 / -1; grid-row: 2; } }
 #pd-page .pd-where:has(#pd-n:empty) { display: none; }
+/* GAZETTE-SEARCH-22DEC */
+#pd-page .pd-qw { display: flex; align-items: center; gap: 6px; min-height: 44px; min-width: 0; padding: 0 4px 0 12px; border: 1px solid #1d1b19; border-radius: 999px; background: #f6f3ec; font: 600 13px/1 Inter, system-ui, sans-serif; letter-spacing: 0; text-transform: none; }
+#pd-page .pd-qw:focus-within { outline: 3px solid #351f38; outline-offset: 2px; }
+#pd-page .pd-qw > svg { flex: none; width: 16px; height: 16px; }
+#pd-page .pd-ql { flex: none; color: #1d1b19; }
+#pd-page .pd-qw input { flex: 1 1 auto; min-width: 0; width: 100%; height: 40px; border: 0; background: transparent; font: 500 15px/1 Inter, system-ui, sans-serif; color: #1d1b19; outline: none; -webkit-appearance: none; appearance: none; }
+#pd-page .pd-qw input::-webkit-search-cancel-button { display: none; }
+#pd-page .pd-qw input, #pd-page .pd-qw input:focus, #pd-page .pd-qw input:focus-visible { border: 0 !important; box-shadow: none !important; outline: none !important; padding: 0 !important; margin: 0 !important; border-radius: 0 !important; }
+#pd-page .pd-qx { flex: none; width: 36px; height: 36px; border: 0; border-radius: 999px; background: transparent; color: #1d1b19; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+#pd-page .pd-qx:hover { background: rgba(29,27,25,.08); } #pd-page .pd-qx:focus-visible { outline: 3px solid #351f38; outline-offset: 0; } #pd-page .pd-qx svg { width: 16px; height: 16px; } #pd-page .pd-qx[hidden] { display: none; }
+@media (min-width: 601px) { #pd-page .pd-line.pd-line { grid-template-columns: 44px minmax(0, 1fr) minmax(0, 320px) auto 44px; } #pd-page .pd-line > .pd-qw { grid-column: 3; grid-row: 1; } #pd-page .pd-line > .pd-sel.pd-sel { grid-column: 4; grid-row: 1; } #pd-page .pd-line > #pd-next#pd-next { grid-column: 5; grid-row: 1; } }
+@media (max-width: 600px) { #pd-page .pd-line > .pd-qw { grid-column: 1 / -1; grid-row: 2; } #pd-page .pd-line > .pd-where.pd-where { grid-row: 3; } }
+#pd-page .pd-qs { grid-column: 1 / -1; margin: 6px 0 0; font: 500 14px/1.45 Inter, system-ui, sans-serif; letter-spacing: 0; text-transform: none; text-align: center; }
+#pd-page .pd-qs[hidden] { display: none; }
+#pd-page .pd-qs button { min-height: 32px; margin: 2px 4px; padding: 0 12px; border: 1px solid #1d1b19; border-radius: 999px; background: transparent; font: 600 13px Inter, system-ui, sans-serif; color: #1d1b19; cursor: pointer; }
+#pd-page .pd-qs button:focus-visible { outline: 3px solid #351f38; outline-offset: 2px; }
+#pd-page .pd-qs .nt { display: block; margin-top: 2px; font-size: 12px; color: #4a4250; }
+#pd-page mark.pd-qm { background: #f6d98f; color: inherit; padding: 0 1px; border-radius: 2px; }
+#pd-page .pd-st.qhit .pd-t { -webkit-line-clamp: 4; }
 @media (min-width: 601px) { #pd-page .pd-line #pd-prev { grid-column: 1; } #pd-page .pd-line .pd-where { grid-column: 2; } #pd-page .pd-line .pd-sel { grid-column: 3; } #pd-page .pd-line #pd-next { grid-column: 4; } }
 </style>
 <article class="pd-page" id="pd-page" aria-labelledby="pd-name">
       <header class="pd-mast">
         <p class="pd-ear l" id="pd-earl"></p><h2 class="pd-name" id="pd-name">@@MASTHEAD@@</h2><p class="pd-ear r" id="pd-earr">Every story is about your family</p><p class="pd-dl" id="pd-dl"></p>
         <nav class="pd-secs" aria-label="Sections of the paper"><button type="button" class="pd-tb" data-sec="front" aria-pressed="false"><span class="pd-l">Front page</span><span class="pd-s">Front</span> <span class="pd-c" data-n="front">0</span><span class="sr-pd" data-w="1"> articles</span></button><button type="button" class="pd-tb" data-sec="news" aria-pressed="false"><span class="pd-l">Family news</span><span class="pd-s">News</span> <span class="pd-c" data-n="news">0</span><span class="sr-pd" data-w="1"> articles</span></button><button type="button" class="pd-tb" data-sec="wed" aria-pressed="false">Weddings <span class="pd-c" data-n="wed">0</span><span class="sr-pd" data-w="1"> articles</span></button><button type="button" class="pd-tb" data-sec="obit" aria-pressed="false"><span class="pd-l">Obituaries</span><span class="pd-s">Obits</span> <span class="pd-c" data-n="obit">0</span><span class="sr-pd" data-w="1"> articles</span></button><button type="button" class="pd-tb" data-sec="cook" aria-pressed="false">Cooking <span class="pd-c" data-n="cook">0</span><span class="sr-pd" data-w="1"> articles</span></button><button type="button" class="pd-tb" data-sec="travel" aria-pressed="false">Travel <span class="pd-c" data-n="travel">0</span><span class="sr-pd" data-w="1"> articles</span></button><button type="button" class="pd-tb" data-sec="all" aria-pressed="false"><span class="pd-l">All articles</span><span class="pd-s">All</span> <span class="pd-c" data-n="all">0</span><span class="sr-pd" data-w="1"> articles</span></button></nav>
-        <div class="pd-line" role="group" aria-label="Turn the paper"><button type="button" class="pd-tb rd" id="pd-prev" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><p class="pd-where" style="margin:0"><span id="pd-sec"></span><span id="pd-n" aria-live="polite"></span><span id="pd-date"></span><span id="pd-pg"></span></p><select class="pd-sel" id="pd-yrs" aria-label="Years"><option value="">All years</option></select><button type="button" class="pd-tb rd" id="pd-next" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+        <div class="pd-line" role="group" aria-label="Turn the paper"><button type="button" class="pd-tb rd" id="pd-prev" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><p class="pd-where" style="margin:0"><span id="pd-sec"></span><span id="pd-n" aria-live="polite"></span><span id="pd-date"></span><span id="pd-pg"></span></p><div class="pd-qw" role="search"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><label for="pd-q" class="pd-ql">Search<span class="sr-pd"> the Gazette</span></label><input type="search" id="pd-q" autocomplete="off" spellcheck="false" enterkeyhint="search"><button type="button" class="pd-qx" id="pd-qx" aria-label="Clear the search" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><select class="pd-sel" id="pd-yrs" aria-label="Years"><option value="">All years</option></select><button type="button" class="pd-tb rd" id="pd-next" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div><p class="pd-qs" id="pd-qs" role="status" hidden></p>
       </header>
       <div class="pd-cols" id="pd-cols" role="list"></div>
     </article>
@@ -251,7 +270,46 @@ JS = r'''
   /* the paper: Front page, then each section in order; Years narrows what is printed, never the size of a slot */
   function pdPer() { return window.matchMedia('(max-width: 600px)').matches ? 4 : window.matchMedia('(max-width: 900px)').matches || document.documentElement.classList.contains('ff-big') ? 6 : 8; }
   function pdFrontN() { return window.matchMedia('(max-width: 600px)').matches ? 2 : 4; }
-  function pdList() { return ppListAll().filter(function (x) { return !pd.dec || ppDec(x) === pd.dec; }); }
+  function pdList() { return ppListAll().filter(function (x) { return (!pd.dec || ppDec(x) === pd.dec) && pdQOk(x); }); }
+  /* GAZETTE-SEARCH-22DEC (Founder QC 21 Dec item 11): search every article this view may show, by any remembered word, in the headline,
+     caption, story, typed transcript, people, tags (places), paper and date; case and accents don't matter, every word must match.
+     Held (in-copyright) clippings are searched only by what the page shows of them (headline, caption, paper, date, people). */
+  pd.q = ''; pd.qTerms = [];
+  var PD_MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  function pdFold(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/\u00f8/g, 'o').replace(/\u00e6/g, 'ae').replace(/\u0153/g, 'oe').replace(/\u00df/g, 'ss').replace(/\u0142/g, 'l').replace(/\u0111/g, 'd'); }   // ø, æ, œ, ß, ł, đ have no accent to drop
+  function pdQFields(x) {   // [label, text] pairs a visitor may see for this article, best snippet sources first
+    var f = [], tx = pdTx(x), d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(x.date || '');
+    if (x.cap) f.push(['cap', x.cap]);
+    if (tx && tx.p) f.push(['tx', [].concat(tx.p).join(' ')]);
+    if (!pdHeld(x) && x.body) f.push(['body', [].concat(x.deck || [], x.body).join(' ')]);
+    f.push(['head', x.head || '']);
+    var who = pdWho(x).map(function (w) { return w[0]; }).join(', '); if (who) f.push(['who', who]);
+    if ((x.tags || []).length) f.push(['tags', x.tags.join(', ')]);
+    f.push(['paper', [pdPaper(x), x.cite || ''].join(' ')]);
+    if (d) f.push(['date', [x.date, +d[3] + ' ' + PD_MON[+d[2] - 1] + ' ' + d[1], PD_MON[+d[2] - 1] + ' ' + +d[3] + ', ' + d[1]].join(' ')]); else if (x.y) f.push(['date', String(x.y)]);
+    return f;
+  }
+  function pdQHay(x) { if (!x.__pdq) x.__pdq = pdFold(pdQFields(x).map(function (f) { return f[1]; }).join(' \u2022 ')); return x.__pdq; }
+  function pdQOk(x) { return !pd.qTerms.length || pd.qTerms.every(function (t) { return pdQHay(x).indexOf(t) >= 0; }); }
+  function pdQSet(q) { pd.q = String(q || '').trim(); pd.qTerms = pdFold(pd.q).split(/\s+/).filter(function (t) { return t.length > 0; }); }
+  function pdQMark(s) {   // escape, then wrap each query word (accent and case blind) in <mark>
+    s = String(s || ''); if (!pd.qTerms.length) return esc(s);
+    var map = [], t = '';
+    for (var i = 0; i < s.length; i++) { var c = pdFold(s[i]); for (var k = 0; k < c.length; k++) { t += c[k]; map.push(i); } }
+    var on = new Array(s.length + 1).join('0').split('');
+    pd.qTerms.forEach(function (q) { var at = t.indexOf(q); while (at >= 0) { for (var j = map[at]; j <= map[at + q.length - 1]; j++) on[j] = '1'; at = t.indexOf(q, at + q.length); } });
+    var out = '', open = false;
+    for (var n = 0; n < s.length; n++) { if (on[n] === '1' && !open) { out += '<mark class="pd-qm">'; open = true; } if (on[n] !== '1' && open) { out += '</mark>'; open = false; } out += esc(s[n]); }
+    return out + (open ? '</mark>' : '');
+  }
+  function pdQSnip(x) {   // a short passage around the first match, from the first field that has one
+    var f = pdQFields(x).filter(function (p) { return p[0] !== 'head' && pd.qTerms.some(function (q) { return pdFold(p[1]).indexOf(q) >= 0; }); })[0];
+    if (!f) return null;
+    var s = f[1], at = -1, fs = pdFold(s); pd.qTerms.forEach(function (q) { var i = fs.indexOf(q); if (i >= 0 && (at < 0 || i < at)) at = i; });
+    var a = Math.max(0, at - 70), b = Math.min(s.length, at + 150); if (a > 0) { var sp = s.lastIndexOf(' ', at - 50); a = sp > a ? sp + 1 : a; }
+    var lab = { tx: 'Transcript: ', who: 'People: ', tags: 'Tagged: ', paper: '', date: '' }[f[0]] || '';
+    return (lab ? '<b>' + lab + '</b>' : '') + (a > 0 ? '\u2026' : '') + pdQMark(s.slice(a, b)) + (b < s.length ? '\u2026' : '');
+  }
   function pdBuild() {
     var L = pdList(), per = pdPer(), pages = [], by = { news: [], wed: [], obit: [], cook: [], travel: [] };
     L.forEach(function (x) { by[ppSec(x)].push(x); });
@@ -480,6 +538,59 @@ JS = r'''
     pd.dec = e.target.value; pdBuild(); var w = -1; pd.pages.forEach(function (p, i) { if (w < 0 && p.sec === pd.want) w = i; }); pd.pg = w >= 0 ? w : 0; pd.fell = w < 0; pdRender(); });
   (function () { var per = pdPer(); window.addEventListener('resize', function () { var n = pdPer(); if (n !== per) { per = n; if (state.view === 'papers' && document.getElementById('viewer').hidden) pdRender(); } }); })();
   pdYears();
+  /* GAZETTE-SEARCH-22DEC: the field, the line that says what is searched and how to widen it, and Back */
+  (function () {
+    var inp = document.getElementById('pd-q'), clr = document.getElementById('pd-qx'), stat = document.getElementById('pd-qs'), t = 0, before = null, KEY = 'ff-pdq:' + location.pathname;
+    function save() { try { sessionStorage.setItem(KEY, JSON.stringify({ q: pd.q, all: pd.all, want: pd.want || '', pg: pd.pg, dec: pd.dec, before: before })); } catch (e) {} }
+    function status() {
+      if (!pd.q) { stat.hidden = true; stat.innerHTML = ''; return; }
+      var lim = [], wide = [];
+      var sec = !pd.all && pd.pages[pd.pg] && pd.pages[pd.pg].sec !== 'front' ? pd.pages[pd.pg].sec : '', n = sec ? (pd.cnt && pd.cnt[sec]) || 0 : pdList().length;   // the count for what is on screen
+      if (pd.dec) { lim.push('the ' + pd.dec + 's'); wide.push('<button type="button" data-pdq="years">Search all years</button>'); }
+      if (sec) { lim.push(PD_SEC.filter(function (s) { return s[0] === sec; })[0][1]); wide.push('<button type="button" data-pdq="secs">Search every section</button>'); }
+      var narrow = typeof ppNarrow === 'function' ? ppNarrow() : false, fam = !isAll() || narrow;
+      if (fam) { lim.push(document.querySelector('#pd-line') ? 'the chosen line' : 'the chosen family'); wide.push('<button type="button" data-pdq="all">Search everyone</button>'); }
+      var scans = pdList().filter(function (x) { return pdScan(x); }), typed = scans.filter(function (x) { return !!PD_TX.texts[pdBase(x.img)] || !!x.tx; }).length;
+      var all = ppListAll().filter(pdScan), allTyped = all.filter(function (x) { return !!PD_TX.texts[pdBase(x.img)] || !!x.tx; }).length;
+      stat.innerHTML = (n ? n + (n === 1 ? ' article matches' : ' articles match') : 'No articles match') + ' \u201c' + esc(pd.q) + '\u201d' + (lim.length ? ' in ' + lim.join(', ') : '') + '.' + (wide.length ? ' ' + wide.join('') : '') +
+        (all.length && allTyped < all.length ? '<span class="nt">' + allTyped + ' of ' + all.length + ' clippings have a typed transcript so far. Words that appear only in a scan can\u2019t be found yet.</span>' : '');
+      stat.hidden = false;
+    }
+    function apply(keepPage) {
+      var had = !!pd.q; pdQSet(inp.value); clr.hidden = !pd.q;
+      if (pd.q && !had) { before = { all: pd.all, pg: pd.pg }; var cur = pd.pages[pd.pg]; if (cur && cur.sec === 'front') pd.all = true; }   // a search reads the whole paper, not the front-page picks
+      if (!pd.q && had && before) { pd.all = before.all; pd.pg = before.pg; before = null; }
+      pdBuild(); if (!keepPage) { var w = -1; if (pd.q && !pd.all) pd.pages.forEach(function (p, i) { if (w < 0 && p.sec === (pd.want || '')) w = i; }); pd.pg = w >= 0 ? w : pd.all || !pd.q ? (pd.q ? 0 : pd.pg) : 0; }
+      pdRender(); save();
+    }
+    inp.addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { apply(false); }, 220); });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(t); apply(false); } if (e.key === 'Escape' && inp.value) { e.preventDefault(); inp.value = ''; apply(false); } });
+    clr.addEventListener('click', function () { inp.value = ''; apply(false); inp.focus(); });
+    stat.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-pdq]'); if (!b) return; var k = b.getAttribute('data-pdq');
+      if (k === 'years') { pd.dec = ''; document.getElementById('pd-yrs').value = ''; }
+      if (k === 'secs') pd.all = true;
+      if (k === 'all') { try { if (window.FFExplore && FFExplore.everyone) FFExplore.everyone(); } catch (x) {} }
+      pdBuild(); pd.pg = 0; pdRender(); save(); inp.focus();
+    });
+    var base = pdRender;
+    pdRender = function () {
+      base.apply(this, arguments);
+      status();
+      if (!pd.q) return;
+      var none = document.querySelector('#pd-cols .pd-none'); if (none) none.textContent = 'Nothing in these articles matches those words. Try fewer or different words.';
+      document.querySelectorAll('#pd-cols .pd-st[data-pp]').forEach(function (c) {
+        var x = (window.DISCOVERY_PAPERS || [])[+c.getAttribute('data-pp')]; if (!x) return;
+        var h = c.querySelector('.pd-h'); if (h) h.innerHTML = pdQMark(x.head || '');
+        var s = pdQSnip(x), tEl = c.querySelector('.pd-t'); if (s && tEl) { tEl.innerHTML = s; c.classList.add('qhit'); }
+      });
+    };
+    var prev = pdNav(); if (prev) {   // Back or a reload: the same words, results and page
+      try { var o = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (o && o.q) { inp.value = o.q; pdQSet(o.q); clr.hidden = false; pd.all = !!o.all; pd.want = o.want || pd.want; before = o.before || null; pd.pg = o.pg || 0; if (typeof o.dec === 'string') { pd.dec = o.dec; document.getElementById('pd-yrs').value = pd.dec; } } } catch (e) {}
+    } else { try { sessionStorage.removeItem(KEY); } catch (e) {} }
+    function pdNav() { try { var n = performance.getEntriesByType('navigation')[0]; return n && (n.type === 'back_forward' || n.type === 'reload'); } catch (e) { return false; } }
+    addEventListener('pagehide', save);
+  })();
   /* People and "Back then" under the caption of a newspaper article or a family record (Halley 15 Dec 2026, 9:44 pm PT):
      the names in the caption link to the Wheel, then each person's years and one neutral tie (never relative to the viewer),
      then a Research Desk-checked history note when there is one (tools/papers_text.json "context"). */
