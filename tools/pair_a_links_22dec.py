@@ -10,6 +10,8 @@ What it does, on the built files (rerun it after any rebuild of them; --check re
     Hamburg passenger list and the family's luggage receipt. M35 notes the obituary's 1876 as a variant.
   * M39: the Lake Michigan is kept "as reported" (the chronology of that crossing conflicts).
   * paper 27: the Desk's verified caption, in papers-data.js and every Wheel copy of source s299.
+  * P121 born 26 January 1877 (Calendar, Places); P222 born 12 July 1911, died 19 November 1985 (cards, Places, Calendar).
+  * 1850, 1860, 1870 and 1880 census captions (Images rows 14, 15, 16, 18), as written to the sheet.
 
 Source: handbook inbox/to-claude/2026-12-22-from-pair-a-assistant-to-c1-c8-identity-return.md, points 1, 3, 4;
 Research Desk approval 22 Dec 2026 (ids, ship, caption). Every id is Living = No and Share = Yes.
@@ -144,5 +146,74 @@ def text_files():
         write(f, s, n)
 
 
-papers(); discoveries(); text_files()
+def p121():
+    """P121 John (Jorgen) Moldrem was born 26 January 1877 (Desk: two readings of the 1877 baptism register; the sheet
+    earlier read 20). Calendar (kept sorted by month, day, year), the baptism's note, and the Places timeline."""
+    who = '"p":[["John (Jørgen) Moldrem",""]]'
+    for f, name in (('calendar-data.js', 'window.FAMILY_EVENTS='), ('calendar.html', 'EVENTS = ')):
+        s = open(os.path.join(ROOT, f), encoding='utf-8').read()
+        i = s.index(name); j = s.index('[', i); v, end = json.JSONDecoder().raw_decode(s, j)
+        for e in v:
+            if e.get('y') == 1877 and e.get('p') == [['John (Jørgen) Moldrem', '']]:
+                if e['e'] == 'Birth' and e['m'] == 1 and e['d'] == 20:
+                    e['d'] = 26
+                e['n'] = [n.replace('Born 20 January', 'Born 26 January') for n in e.get('n', [])]
+        v.sort(key=lambda a: (a.get('m', 0), a.get('d', 0), a.get('y', 0)))   # stable: same-day events keep their order
+        write(f, s, s[:j] + dump(v) + s[end:])
+    f = 'places.html'
+    s = open(os.path.join(ROOT, f), encoding='utf-8').read()
+    write(f, s, s.replace('{"y":1877,"m":1,"d":20,"e":"Birth",' + who, '{"y":1877,"m":1,"d":26,"e":"Birth",' + who))
+
+
+def p222():
+    """P222 Arthur J. Hiam: born 12 July 1911 (Englevale), died 19 November 1985 (his obituary prints "Art T. Hiam";
+    the Desk keeps both forms, so no middle initial is picked). He has no Wheel profile: his years show on his
+    parents' and brother's cards, the Places timeline and the Calendar. Nobody else from that obituary is added."""
+    for f in os.listdir(ROOT):
+        if re.match(r'wheel(-[\w-]+)?\.html$', f) and 'trial' not in f:
+            s = open(os.path.join(ROOT, f), encoding='utf-8').read()
+            n = s.replace('{"n":"Arthur J. Hiam","y":"b. 1911"}', '{"n":"Arthur J. Hiam","y":"1911–1985"}') \
+                 .replace('{"n": "Arthur J. Hiam", "y": "b. 1911"}', '{"n": "Arthur J. Hiam", "y": "1911–1985"}')
+            write(f, s, n)
+    f = 'places.html'
+    s = open(os.path.join(ROOT, f), encoding='utf-8').read()
+    write(f, s, s.replace('{"y":1911,"m":0,"d":0,"e":"Birth","p":[["Arthur J. Hiam",""]]', '{"y":1911,"m":7,"d":12,"e":"Birth","p":[["Arthur J. Hiam",""]]'))
+    add = [{"m": 7, "d": 12, "y": 1911, "e": "Birth", "p": [["Arthur J. Hiam", ""]], "pl": "Englevale, North Dakota", "b": "hiam", "t": ""},
+           {"m": 11, "d": 19, "y": 1985, "e": "Death", "p": [["Arthur J. Hiam", ""]], "pl": "", "b": "hiam", "t": ""}]
+    for f, name in (('calendar-data.js', 'window.FAMILY_EVENTS='), ('calendar.html', 'EVENTS = ')):
+        s = open(os.path.join(ROOT, f), encoding='utf-8').read()
+        i = s.index(name); j = s.index('[', i); v, end = json.JSONDecoder().raw_decode(s, j)
+        for e in add:
+            if not any(x.get('p') == e['p'] and x.get('e') == e['e'] for x in v):
+                v.append(dict(e))
+        v.sort(key=lambda a: (a.get('m', 0), a.get('d', 0), a.get('y', 0)))
+        write(f, s, s[:j] + dump(v) + s[end:])
+
+
+CENSUS = [   # Images rows 14, 15 (and S761), 16, 18: the Desk-graded captions written to the sheet on 22 Dec
+    ("Three generations from Hallingdal under one Wisconsin roof: Tore, Birgit, the baby, and Tore's parents Jørgen and Randi in Primrose.",
+     'In 1850 the census taker listed two Lee households one after the other in Primrose, Wisconsin. John and Amanda appear in dwelling 473. '
+     'Tory and Betsey appear in dwelling 474 with two young children.'),
+    ('Neighbors before they were family: the Lees and the Hiams were listed on the same census page in Freeman Township. '
+     'Their descendants would marry two generations later.',
+     'Tore Lee and his sister Elizabeth lived in separate households on the same Freeman census page. '
+     'Years later Elizabeth\u2019s son George married Tore\u2019s granddaughter Thea.'),
+    ('Young Tom Edward is on the family farm with his parents and his grandmother Randi.',
+     'The census lists baby Thomas with his parents in dwelling 31. Amanda Lee is listed separately in dwelling 32.'),
+    ('Lucie with Agnes and her siblings, four years off the boat from Selje.',
+     'In 1880 Lucy was living in Freeman with Ida, Agnes and John. The census lists Norway as the birthplace of both girls and Wisconsin as John\u2019s.'),
+]
+
+
+def census():
+    for f in sorted(os.listdir(ROOT)):
+        if not re.search(r'\.(html|js)$', f) or 'trial' in f:
+            continue
+        s = open(os.path.join(ROOT, f), encoding='utf-8').read(); n = s
+        for a, b in CENSUS:
+            n = n.replace(a, b)
+        write(f, s, n)
+
+
+papers(); discoveries(); text_files(); p121(); p222(); census()
 print(('would change: ' if CHECK else 'changed: ') + (', '.join(changed) if changed else 'nothing (unchanged)'))
