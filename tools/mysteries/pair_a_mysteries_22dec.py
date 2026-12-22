@@ -63,7 +63,7 @@ NEW = [
  block('hoisington-section-35', 'georgeson', 'Which members of the family signed for the land in section 35?', 'A deed or tax receipt', 'Two records overlap',
    [('Albert S. Hoisington\u2019s homestead, 1889 to 1893', 'His land patent, the 1889 tax list and the 1893 foreclosure notice all describe the same land in section 35.'),
     ('Tax list, 1892', 'Lists \u201cJas.\u201d Hoisington for land in section 35 that overlaps part of Albert\u2019s.')],
-   'The land may have passed from Albert to his brother James, or the tax list may be mistaken. No record shows a sale.',
+   'The land may have passed from Albert to James Hoisington, or the tax list may be mistaken. No record shows a sale.',
    'Does a tax receipt or a deed name who bought the land, and when?',
    ['Custer County deed records for section 35, 1887 to 1895.', 'Tax receipts kept by the family.'],
    [('wheel.html?person=P052', 'Isaac Earl Hoisington on the Family Wheel')], 'P052'),
