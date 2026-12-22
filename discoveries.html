@@ -1571,6 +1571,16 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
 #v-caption .pc-who.vf-flash { background:rgba(250,214,46,.28); border-radius:4px; transition:background .8s; }
 #v-caption mark { background:#fbe36a; color:inherit; padding:0 .08em; border-radius:2px; }
 </style>
+<style id="find-caption-22dec">/* FIND-CAPTION-22DEC (Founder QC 21 Dec item 5, FQC-031): the caption sits centred on the split of the flip digits, in a box
+   that keeps room for three lines (four on a phone), so short, long and zero-state captions leave the reels and buttons where they are */
+html body #fr-sur .ff-row > .ff-reels { align-self: center; }
+html body #fr-sur .ff-row > .ff-copy { align-self: center; align-content: center; }
+html body #fr-sur .ff-copy > .stack { min-height: 4.47em; align-content: center; }
+html body #fr-sur .ff-row > .ff-act { min-height: 48px; }
+@media (min-width: 681px) { html body #fr-sur .ff-row > .ff-reels:has(#ff-unit) ~ .ff-copy { margin-bottom: 25px; } }   /* a unit line under the digits (gh): centre on the digits, not on digits + unit */
+@media (min-width: 681px) and (max-width: 980px) { html body #fr-sur .ff-row > .ff-copy { grid-row: 1; } }   /* tablet: the caption beside the digits, the button under the digits */
+@media (max-width: 680px) { html body #fr-sur .ff-copy > .stack { min-height: 5.9em; align-content: start; } html body #fr-sur .ff-row > .ff-copy { align-self: stretch; } }
+</style>
 </head>
 <body>
 <!-- The same header as every other page: branch pills, the five-tab section switch, Home at the top left.
@@ -3690,7 +3700,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     // in uniform
     var wars = {}, cards = []; P.forEach(function (p) { (p.mil || []).forEach(function (m) { if (m[1]) (wars[m[0]] = wars[m[0]] || []).push(p); else if (cards.indexOf(p) < 0) cards.push(p); }); });
     var andList = function (a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; };
-    Object.keys(wars).forEach(function (w) { var g = wars[w]; f(g.length, (g.length === 1 ? 'ancestor served in the ' : 'ancestors served in the ') + esc(w) + ': ' + andList(g.map(link)) + (/\.$/.test(g[g.length - 1].n) ? '' : '.')); });
+    Object.keys(wars).forEach(function (w) { var g = wars[w]; f(g.length, (g.length === 1 ? 'ancestor served in ' : 'ancestors served in ') + (/^World War/i.test(w) ? '' : 'the ') + esc(w) + ': ' + andList(g.map(link)) + (/\.$/.test(g[g.length - 1].n) ? '' : '.')); });
     if (Object.keys(wars).length > 1) f(Object.keys(wars).length, 'wars found an ancestor of ours in uniform: the ' + andList(Object.keys(wars).map(esc)) + '.');
     if (cards.length > 1) f(cards.length, 'ancestors filled out a draft card in the world wars. No service is recorded for any of them.');
     // boats in one year
