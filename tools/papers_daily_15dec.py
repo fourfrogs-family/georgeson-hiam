@@ -199,6 +199,7 @@ HTML = '''  <!-- PAPERS-DAILY-15DEC page -->
 #pd-page .pd-qs .nt { display: block; margin-top: 2px; font-size: 12px; color: #4a4250; }
 #pd-page mark.pd-qm { background: #f6d98f; color: inherit; padding: 0 1px; border-radius: 2px; }
 #pd-page .pd-st.qhit .pd-t { -webkit-line-clamp: 4; }
+#pd-page .pd-st.qhit .pd-t::first-letter { font-weight: inherit; font-size: inherit; }   /* 06 L-qs-b: a search passage starts mid-text, so no raised first letter */
 @media (min-width: 601px) { #pd-page .pd-line #pd-prev { grid-column: 1; } #pd-page .pd-line .pd-where { grid-column: 2; } #pd-page .pd-line .pd-sel { grid-column: 3; } #pd-page .pd-line #pd-next { grid-column: 4; } }
 </style>
 <article class="pd-page" id="pd-page" aria-labelledby="pd-name">
@@ -569,10 +570,11 @@ JS = r'''
     clr.addEventListener('click', function () { inp.value = ''; apply(false); inp.focus(); });
     stat.addEventListener('click', function (e) {
       var b = e.target.closest('button[data-pdq]'); if (!b) return; var k = b.getAttribute('data-pdq');
+      var cur = pd.pages && pd.pages[pd.pg], keep = k !== 'secs' && cur ? cur.sec : '';   // 06 F-qs-a: widening the years or the family keeps the chosen section
       if (k === 'years') { pd.dec = ''; document.getElementById('pd-yrs').value = ''; }
       if (k === 'secs') pd.all = true;
       if (k === 'all') { try { if (window.FFExplore && FFExplore.everyone) FFExplore.everyone(); } catch (x) {} }
-      pdBuild(); pd.pg = 0; pdRender(); save(); inp.focus();
+      pdBuild(); var w = -1; if (keep) pd.pages.forEach(function (p, i) { if (w < 0 && p.sec === keep) w = i; }); pd.pg = w >= 0 ? w : 0; if (keep) pd.want = keep; pdRender(); save(); inp.focus();
     });
     var base = pdRender;
     pdRender = function () {
