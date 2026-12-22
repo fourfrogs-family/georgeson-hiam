@@ -7,7 +7,8 @@ up verified parent links only; they join every line that ancestor is on. Read by
 
 Rules (C1 22 Dec, from Halley's yes):
 - A parent link counts only when the People tab's "Link to parents: proof" starts with Proven or Probable (and, where
-  the sheet has it, the working rating does not say Unproven / Not assessed). "... mother unproven" / "mother not
+  the sheet has it, the working rating does not say Unproven; "Not assessed" is no verdict). "Probable for father"
+  vouches for the father only; "... mother unproven" / "mother not
   established" drops the mother; the same for the father. Tree-only links never count, and surnames are never used.
 - Direct ancestors are the Wheel's people (wheel.html "ahn" entries), private ones included. A relative whose nearest
   direct ancestor is on no line (the home person, their parents) joins no line, so the home person's brothers and
@@ -42,12 +43,14 @@ def verified(proof, rating):
     p, r = (proof or '').strip().lower(), (rating or '').strip().lower()
     if not re.match(r'(proven|probable)\b', p):
         return False, False
-    if r and re.match(r'(unproven|not assessed|tree)', r):
+    if r and re.match(r'(unproven|tree)', r):   # "Not assessed" is no verdict: the proof column decides
         return False, False
     fa = mo = True
     for t in (p, r):
         if re.search(r'mother (unproven|not established|unknown)', t): mo = False
         if re.search(r'father (unproven|not established|unknown)', t): fa = False
+    if 'for father' in p and 'for mother' not in p: mo = False   # "Probable for father: ..." vouches for the father only
+    if 'for mother' in p and 'for father' not in p: fa = False
     return fa, mo
 
 
