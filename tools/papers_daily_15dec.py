@@ -278,11 +278,13 @@ JS = r'''
   }
   var PD_PERSON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
   function pdSlot(x, lead) {
-    var w = pdWho(x), ids = w.map(function (q) { return q[1]; }).filter(function (id, k, a) { return id && a.indexOf(id) === k; }), n = ids.length, m = w.filter(function (q) { return !q[1]; }).length, when = x.y ? String(x.y) : 'Undated', paper = pdPaper(x),
-      tag = (n ? n + (n === 1 ? ' person' : ' people') + ' linked' : '') + (m ? (n ? ', ' + m + ' more named' : m + (m === 1 ? ' person' : ' people') + ' named') : '');   // PAIR-A-COUNT-22DEC: linked profiles counted apart from plain names
+    var w = pdWho(x), ids = w.map(function (q) { return q[1]; }).filter(function (id, k, a) { return id && a.indexOf(id) === k; }), n = ids.length,
+      m = w.filter(function (q) { return !q[1]; }).map(function (q) { return q[0]; }).filter(function (s, k, a) { return a.indexOf(s) === k; }).length, when = x.y ? String(x.y) : 'Undated', paper = pdPaper(x),
+      tag = (n ? n + (n === 1 ? ' person' : ' people') + ' linked' : '') + (m ? (n ? ', ' + m + ' more named' : m + (m === 1 ? ' person' : ' people') + ' named') : ''),
+      chip = n + m ? (n + m) + (n + m === 1 ? ' person' : ' people') : '';   // PAIR-A-COUNT-22DEC: the card shows everyone the clipping names, as its People list does (short, so the paper's name keeps its room); the label and tooltip say how many are linked
     return '<button type="button" class="pd-st' + (lead ? ' lead' : '') + '" role="listitem" data-pp="' + ppGlobal(x) + '" aria-label="' + esc(x.head + ', ' + when + (tag ? ', ' + tag : '')) + '">' +
       '<span class="pd-k">' + esc((pd.curSec === 'front' || pd.curSec === 'all' || !pd.curSec ? PD_KIND[ppSec(x)] + ' · ' : '') + when) + '</span><span class="pd-h">' + esc(x.head) + '</span><span class="pd-pic">' + pdPic(x) + '</span>' +
-      '<span class="pd-t">' + esc(pdText(x)) + '</span><span class="pd-m"><span class="pa">' + esc(paper) + '</span>' + (tag ? '<span class="pp">' + PD_PERSON + esc(tag) + '</span>' : '') + '</span></button>';
+      '<span class="pd-t">' + esc(pdText(x)) + '</span><span class="pd-m"><span class="pa">' + esc(paper) + '</span>' + (chip ? '<span class="pp" title="' + esc(tag) + '">' + PD_PERSON + esc(chip) + '</span>' : '') + '</span></button>';
   }
   function pdRender() {
     pdBuild();
