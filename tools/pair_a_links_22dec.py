@@ -143,7 +143,19 @@ def text_files():
         s = open(os.path.join(ROOT, f), encoding='utf-8').read(); n = s
         for a, b in rr:
             n = n.replace(a, b)
+        if f == 'map-layers-data.js':   # John (M35) also carries his obituary's 1876 date, as in discoveries-data (06 L-pd-b)
+            i = n.index('"M35"'); j = n.index(SUEVIA_PT, i) + len(SUEVIA_PT)
+            if not n.startswith(M35_VARIANT, j):
+                n = n[:j] + M35_VARIANT + n[j:]
         write(f, s, n)
+    # The StoryMap's own sea-leg table (storymap.html and its two trial pages): the Hamburg list names New York as the
+    # destination, so the arrival port is no longer a "usual route" guess (06 F-pd-a).
+    SM_OLD = re.compile(r"('berg\|Zbytovsky\|\d+': \{ dep: 'Hamburg', )usual: \{ arr: 'New York' \}, note: '" + re.escape(OLD_PT) + "' \}")
+    SM_NEW = lambda m: m.group(1) + "arr: 'New York', note: '" + SUEVIA_PT + "' }"
+    for f in os.listdir(ROOT):
+        if re.match(r'storymap(-[\w-]+)?\.html$', f):
+            s = open(os.path.join(ROOT, f), encoding='utf-8').read()
+            write(f, s, SM_OLD.sub(SM_NEW, s))
 
 
 def p121():
