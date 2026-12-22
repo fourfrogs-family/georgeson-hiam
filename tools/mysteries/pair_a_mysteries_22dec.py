@@ -140,7 +140,8 @@ if 'id="ethel-husband-name"' not in s:
     enrich('josef-song', 'The page shows who wrote the words out. That need not be the person who composed the song.',
            'Can you share a second copy with a heading, or the name of the tune?')
     enrich('johan-wedding-day', 'Johan and Gjertrud celebrated sixty years of marriage in Waupaca in May 1902. The accounts of that party disagree on the day of the week.', None)
-    end = s.rfind('</details></li>') + 15
+    end = s.rindex('</ul>', 0, s.index('id="dk-end"'))   # last question of #my-list (06 F-my-a: not the "Who to ask" list below)
+    end = s.rindex('</li>', 0, end) + 5
     s = s[:end] + '\n\n      ' + '\n\n      '.join(NEW) + s[end:]
     open(F, 'w', encoding='utf-8').write(s); print('written')
 else:
