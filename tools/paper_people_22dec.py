@@ -25,7 +25,7 @@ NOTE_OLD = "n: 'Typed from the clipping by computer and tidied by hand. [?] mark
 NOTE_NEW = "n: 'Typed from the clipping by computer and tidied by hand. [?] marks a word we could not read for sure.' + (t.join(' ').indexOf('[...]') >= 0 ? ' [...] marks letters cut off at the edge of the clipping.' : '') };   // PAPER-PEOPLE-22DEC"
 NONE_OLD = "    if (x.tx) return { k: 'Transcript', p: String(x.tx).split(/\\n\\s*\\n/) };\n    return null;\n"
 NONE_NEW = ("    if (x.tx) return { k: 'Transcript', p: String(x.tx).split(/\\n\\s*\\n/) };\n"
-            "    return { k: 'Transcript', p: [], none: true, n: (x.txWhy || 'There is no typed text of this clipping yet.') + ' The caption tells what it says.' };   // PAPER-PEOPLE-22DEC: say why, never a dimmed button\n")
+            "    return { k: 'Transcript', p: [], none: true, n: (x.txWhy || ((x.y || 0) >= 1964 ? 'Clippings from 1964 on are not typed out here.' : 'There is no typed text of this clipping yet.')) + ' The caption tells what it says.' };   // PAPER-PEOPLE-22DEC: say why, never a dimmed button\n")
 BASE_NEW = "function pdBase(f) { f = String(f || '').split('?')[0]; return f.slice(f.lastIndexOf('/') + 1); }   // PAPER-PEOPLE-22DEC: a file's ?r= cache tag is not part of its name"
 
 JS = r'''
@@ -45,15 +45,15 @@ JS = r'''
   var ppqShowBase = showInViewer;
   showInViewer = function () {
     ppqShowBase();
-    var d = viewer.list[viewer.pos], b = document.getElementById('v-ppl-btn');
+    var d = viewer.list[viewer.pos], b = document.getElementById('v-ppl-btn'); b.style.visibility = '';
     b.setAttribute('aria-label', d && d.np ? 'People in this article' : 'People in this record');
     if (!d || !d.np) return;
     var extra = ppqExtra(d); if (extra) document.getElementById('v-caption').insertAdjacentHTML('beforeend', extra);
     if (d.tx && d.tx.none && !d.bx.length && !d.art) { VHL.disabled = true; VHL.setAttribute('aria-pressed', 'false'); }   // nothing on this scan to mark
     if (d.pp.length) return;
     var w = d.x && d.x.which;
-    b.hidden = !w; b.disabled = !w;
-    if (w) { b.lastChild.textContent = ' Which ' + w + '?'; b.removeAttribute('aria-label'); }
+    b.hidden = false; b.disabled = !w; b.style.visibility = w ? '' : 'hidden';   // left out, but its slot is kept (the "fixed" rule)
+    if (w) { b.lastChild.textContent = ' Which?'; b.setAttribute('aria-label', 'Which? ' + w); }
   };
   var ppqPanelBase = showPanel;
   showPanel = function (k) {
@@ -67,6 +67,12 @@ JS = r'''
     }
     ppqPanelBase(k);
   };
+  /* 06 F-pt-a: a private-store scan first shows a placeholder tile and the signed picture later, so the name boxes are
+     placed again whenever the picture loads or changes size, and never drawn over the tile */
+  var ppqPlace = pdPlace;
+  pdPlace = function () { ppqPlace(); if (/^data:/.test(VIMG.currentSrc || VIMG.src || '')) VMK.hidden = true; };
+  VIMG.addEventListener('load', function () { if (!V.hidden) { VMK.removeAttribute('data-for'); pdPlace(); } });
+  if (window.ResizeObserver) new ResizeObserver(function () { if (!V.hidden) pdPlace(); }).observe(VIMG);
   document.getElementById('v-caption').addEventListener('click', function (e) {   // a related article opens in the same viewer
     var a = e.target.closest('[data-ppq-open]'); if (!a) return;
     var i = +a.getAttribute('data-ppq-open'), was = pd.at; pd.at = null;
