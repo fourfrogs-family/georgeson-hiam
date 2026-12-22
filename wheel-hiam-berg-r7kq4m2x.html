@@ -333,7 +333,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     #chart-container { padding-bottom: 112px; }
   }
 </style>
-<script src="family-lines-data.js?v=b17d9f53"></script><script>(function(){var D=window.FF_LINES_DATA;if(D&&D.branches)D.branches=D.branches.filter(function(b){return b.key==="hiam"||b.key==="berg";}).sort(function(x,y){return (x.key==="hiam"?0:1)-(y.key==="hiam"?0:1);});})();</script><script src="/assets/engine/v1.8.0/family-lines.js"></script>
+<script src="family-lines-data.js?v=6cd10539"></script><script>(function(){var D=window.FF_LINES_DATA;if(D&&D.branches)D.branches=D.branches.filter(function(b){return b.key==="hiam"||b.key==="berg";}).sort(function(x,y){return (x.key==="hiam"?0:1)-(y.key==="hiam"?0:1);});})();</script><script src="/assets/engine/v1.8.0/family-lines.js"></script>
 <script src="/assets/engine/v1.8.0/place-names.js"></script>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden bg-parchment text-ink">
@@ -1313,7 +1313,9 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     if (document.fonts && document.fonts.ready) {
       const ffW0 = () => ['400', '500', '600'].map((k) => Math.round(ffTextW('Margaret Vandersample', 100, k))).join();
       let ffWas = ''; try { ffWas = ffW0(); } catch (e) {}
-      document.fonts.ready.then(() => { try { if (ffW0() !== ffWas && document.querySelector('#fan-svg .wedge-label')) renderChart(); } catch (e) {} });
+      const ffRefit = () => { try { const w = ffW0(); if (w !== ffWas) { ffWas = w; if (document.querySelector('#fan-svg .wedge-label')) renderChart(); } } catch (e) {} };
+      document.fonts.ready.then(ffRefit);
+      if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', ffRefit);   // Safari can say "ready" before the typeface has arrived
     }
     // One person's name on a phone, 12 px on screen: the fullest form of the name that fits whole (ffNameChoices), on one or two
     // lines, along the ring or out from the centre, whichever shows it. Dates go under it on the grandparents' ring when there is
