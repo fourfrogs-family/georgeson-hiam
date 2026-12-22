@@ -95,8 +95,10 @@ html.ff-big body > header, html.ff-big .sitebar, html.ff-big .fam-phone { zoom: 
 /* the full-screen picture viewers size themselves to the screen and have their own Zoom in, so they keep their normal size too */
 html.ff-big #lightbox-modal, html.ff-big #photo-lightbox { zoom: .8; }
 /* full-screen pages (Wheel, StoryMap) size the page to the screen; under the zoom that box must shrink by the same 1.25 */
-html.ff-big body.w-screen { width: 80vw !important; }
-html.ff-big body.h-screen { height: 80vh !important; height: 80dvh !important; }
+/* 100% and not 80vw/80vh: Safari already counts the zoom in vw and vh, so 80vw left a fifth of the screen empty (22 Dec 2026) */
+html.ff-big body.w-screen { width: 100% !important; }
+html.ff-big:has(> body.h-screen) { height: 100%; }
+html.ff-big body.h-screen { height: 100% !important; }
 /* screen-width sums (100vw) come out 25% too wide under the zoom: the Wheel's Colour by button */
 @media (max-width: 700px) { html.ff-big #wh-bar #lens-btn { width: calc(80vw - 110px) !important; } }
 
