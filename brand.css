@@ -676,6 +676,27 @@ html body a.ff-add:focus-visible { outline: 3px solid #351F38; outline-offset: 2
   html.ff-big body .ffs-end > a.ff-add::after { content: none; } }
 /* /ADD-15DEC */
 
+/* PHONE-21DEC: phone pass for the Android app (Halley, 21 Dec 2026). Same block in every archive. Touch areas grow without moving
+   anything where the list is dense (::after); the Tell us bubble never sits on the Mysteries Skip button. */
+@media (max-width: 899px) {
+  html body .dz-more, html body .fa-three small a.fa-3x { display: inline-flex; align-items: center; min-height: 44px; }
+  html body .rc-list .ar-link { position: relative; }
+  html body .rc-list .ar-link::after { content: ""; position: absolute; inset: -9px 0; }
+  html body .my-view button { min-width: 44px; }
+  html body .ff-nav #ff-pos { margin-right: 6px; }
+  html body .ff-nav #ff-total { margin-left: 5px; }
+  html body #wh-toggle-row > .tl-toggle { position: static; }
+}
+/* Collection tabs (All, Photos, Records, Stories, News): all five fit, down to 320 px and with Bigger text */
+@media (max-width: 899px) { html body #disc-sub { min-width: 0; max-width: 100%; box-sizing: border-box; } html body #disc-sub .dseg { max-width: 100%; box-sizing: border-box; overflow-x: auto; scrollbar-width: none; } }
+@media (max-width: 389px) { html body #disc-sub .dseg .site-tab { padding: 7px 11px !important; } }
+@media (max-width: 359px) { html body #disc-sub .dseg .site-tab { padding: 7px 9px !important; } }
+@media (max-width: 430px) { html.ff-big body #disc-sub .dseg .site-tab { padding: 7px 8px !important; } }
+@media (max-width: 389px) { html.ff-big body #disc-sub .dseg .site-tab { padding: 7px 5px !important; } }
+@media (max-width: 359px) { html.ff-big body #disc-sub { padding-left: 2px !important; padding-right: 2px !important; } html.ff-big body #disc-sub .dseg .site-tab { padding: 7px 4px !important; } }
+@media (max-width: 640px) { html body .stg-row { padding-right: 52px; } }
+/* /PHONE-21DEC */
+
 /*COMPACT-TITLE: one slim page title on every archive page, never over 20 px (Halley 14 Dec standing rule; brand
   tools/compact_header_check.js L3; sitewide QC 19 Dec found 14 gh / 15 hl / 9 mv pages at 24–36 px). Bigger text
   still scales it with the page. Keep this the last rule in the file. */
