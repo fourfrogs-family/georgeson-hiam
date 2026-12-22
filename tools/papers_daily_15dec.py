@@ -165,9 +165,26 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
 
 HTML = '''  <!-- PAPERS-DAILY-15DEC page -->
   <div class="pd" id="pd">
-    <article class="pd-page" id="pd-page" aria-labelledby="pd-name">
+    <style id="gazette-mast-22dec">/* GAZETTE-MAST-22DEC (Founder QC 21 Dec item 4, FQC-029): no boxed blurbs or slogan, a plain period masthead with the years it covers,
+   the section named once (in its tab), a count only when the section runs to more than one page, Years with its own chevron space, no empty sections */
+#pd-page .pd-ear { display: none; }
+#pd-page .pd-mast { grid-template-columns: minmax(0, 1fr); justify-items: stretch; row-gap: 0; }
+#pd-page .pd-name { font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; font-weight: 800; letter-spacing: .005em; }
+#pd-page .pd-dl { margin: 7px 0 8px; min-height: 1.35em; text-align: center; font: 600 12px/1.35 Georgia, 'Times New Roman', serif; letter-spacing: .16em; text-transform: uppercase; font-variant-numeric: lining-nums; color: #4a4250; }
+#pd-page #pd-sec { display: none; }
+#pd-page #pd-n:empty { min-width: 0; }
+#pd-page .pd-sel { -webkit-appearance: none; appearance: none; padding: 0 44px 0 16px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231d1b19' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 13px center,
+    linear-gradient(#8f877a, #8f877a) no-repeat right 36px center / 1px 55%; }
+#pd-page .pd-sel option { background: #f4f1e9; color: #1d1b19; }
+#pd-page .pd-secs .pd-tb[hidden] { display: none; }
+@media (max-width: 600px) { #pd-page .pd-line .pd-sel { grid-column: 2; grid-row: 1; justify-self: center; } #pd-page .pd-line .pd-where { grid-column: 1 / -1; grid-row: 2; } }
+#pd-page .pd-where:has(#pd-n:empty) { display: none; }
+@media (min-width: 601px) { #pd-page .pd-line #pd-prev { grid-column: 1; } #pd-page .pd-line .pd-where { grid-column: 2; } #pd-page .pd-line .pd-sel { grid-column: 3; } #pd-page .pd-line #pd-next { grid-column: 4; } }
+</style>
+<article class="pd-page" id="pd-page" aria-labelledby="pd-name">
       <header class="pd-mast">
-        <p class="pd-ear l" id="pd-earl"></p><h2 class="pd-name" id="pd-name">@@MASTHEAD@@</h2><p class="pd-ear r" id="pd-earr">Every story is about your family</p>
+        <p class="pd-ear l" id="pd-earl"></p><h2 class="pd-name" id="pd-name">@@MASTHEAD@@</h2><p class="pd-ear r" id="pd-earr">Every story is about your family</p><p class="pd-dl" id="pd-dl"></p>
         <nav class="pd-secs" aria-label="Sections of the paper"><button type="button" class="pd-tb" data-sec="front" aria-pressed="false"><span class="pd-l">Front page</span><span class="pd-s">Front</span> <span class="pd-c" data-n="front">0</span><span class="sr-pd" data-w="1"> articles</span></button><button type="button" class="pd-tb" data-sec="news" aria-pressed="false"><span class="pd-l">Family news</span><span class="pd-s">News</span> <span class="pd-c" data-n="news">0</span><span class="sr-pd" data-w="1"> articles</span></button><button type="button" class="pd-tb" data-sec="wed" aria-pressed="false">Weddings <span class="pd-c" data-n="wed">0</span><span class="sr-pd" data-w="1"> articles</span></button><button type="button" class="pd-tb" data-sec="obit" aria-pressed="false"><span class="pd-l">Obituaries</span><span class="pd-s">Obits</span> <span class="pd-c" data-n="obit">0</span><span class="sr-pd" data-w="1"> articles</span></button><button type="button" class="pd-tb" data-sec="cook" aria-pressed="false">Cooking <span class="pd-c" data-n="cook">0</span><span class="sr-pd" data-w="1"> articles</span></button><button type="button" class="pd-tb" data-sec="travel" aria-pressed="false">Travel <span class="pd-c" data-n="travel">0</span><span class="sr-pd" data-w="1"> articles</span></button><button type="button" class="pd-tb" data-sec="all" aria-pressed="false"><span class="pd-l">All articles</span><span class="pd-s">All</span> <span class="pd-c" data-n="all">0</span><span class="sr-pd" data-w="1"> articles</span></button></nav>
         <div class="pd-line" role="group" aria-label="Turn the paper"><button type="button" class="pd-tb rd" id="pd-prev" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><p class="pd-where" style="margin:0"><span id="pd-sec"></span><span id="pd-n" aria-live="polite"></span><span id="pd-date"></span><span id="pd-pg"></span></p><select class="pd-sel" id="pd-yrs" aria-label="Years"><option value="">All years</option></select><button type="button" class="pd-tb rd" id="pd-next" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
       </header>
@@ -263,7 +280,7 @@ JS = r'''
   function pdSlot(x, lead) {
     var n = pdWho(x).length, when = x.y ? String(x.y) : 'Undated', paper = pdPaper(x), tag = n ? n + (n === 1 ? ' person' : ' people') + ' tagged' : '';
     return '<button type="button" class="pd-st' + (lead ? ' lead' : '') + '" role="listitem" data-pp="' + ppGlobal(x) + '" aria-label="' + esc(x.head + ', ' + when + (tag ? ', ' + tag : '')) + '">' +
-      '<span class="pd-k">' + esc(PD_KIND[ppSec(x)] + ' · ' + when) + '</span><span class="pd-h">' + esc(x.head) + '</span><span class="pd-pic">' + pdPic(x) + '</span>' +
+      '<span class="pd-k">' + esc((pd.curSec === 'front' || pd.curSec === 'all' || !pd.curSec ? PD_KIND[ppSec(x)] + ' · ' : '') + when) + '</span><span class="pd-h">' + esc(x.head) + '</span><span class="pd-pic">' + pdPic(x) + '</span>' +
       '<span class="pd-t">' + esc(pdText(x)) + '</span><span class="pd-m"><span class="pa">' + esc(paper) + '</span>' + (n ? '<span class="pp">' + PD_PERSON + esc(tag) + '</span>' : '') + '</span></button>';
   }
   function pdRender() {
@@ -271,19 +288,20 @@ JS = r'''
     var P = pd.pages, cols = document.getElementById('pd-cols');
     pd.pg = Math.min(Math.max(0, pd.pg), Math.max(0, P.length - 1));
     var pg = P[pd.pg], all = ppListAll(), ys = all.map(function (z) { return z.y; }).filter(Boolean).sort(function (a, b) { return a - b; });
+    var dy = pd.dec ? ys.filter(function (y) { return String(Math.floor(y / 10) * 10) === String(pd.dec); }) : ys; document.getElementById('pd-dl').textContent = dy.length ? dy[0] + (dy[dy.length - 1] !== dy[0] ? ' \u2013 ' + dy[dy.length - 1] : '') : '\u00a0';   // GAZETTE-MAST-22DEC: the years this view covers
     document.getElementById('pd-earl').textContent = all.length ? all.length + (all.length === 1 ? ' article' : ' articles') + (ys.length ? ', ' + ys[0] + (ys[ys.length - 1] !== ys[0] ? ' to ' + ys[ys.length - 1] : '') : '') : '\u00a0';
     document.getElementById('pd-date').textContent = ys.length ? ys[0] + (ys[ys.length - 1] !== ys[0] ? ' to ' + ys[ys.length - 1] : '') : '\u00a0';
     var c = pd.cnt || {}, an = function (n) { return n + (n === 1 ? ' article' : ' articles'); };
-    document.getElementById('pd-n').textContent = !pg ? '' : pg.sec === 'front' ? pg.items.length + ' of ' + an(c.all)
-      : pg.tot <= pg.items.length ? an(pg.tot) : 'Articles ' + pg.from + (pg.items.length > 1 ? '\u2013' + (pg.from + pg.items.length - 1) : '') + ' of ' + pg.tot;
+    document.getElementById('pd-n').textContent = !pg || pg.sec === 'front' || pg.tot <= pg.items.length ? '' : 'Articles ' + pg.from + (pg.items.length > 1 ? '\u2013' + (pg.from + pg.items.length - 1) : '') + ' of ' + pg.tot;   // GAZETTE-MAST-22DEC: a range only when the section has more than one page
     document.querySelectorAll('#pd .pd-c[data-n]').forEach(function (e) { var k = c[e.getAttribute('data-n')] || 0; e.textContent = String(k); e.nextElementSibling.textContent = k === 1 ? ' article' : ' articles'; });
     document.getElementById('pd-prev').disabled = pd.pg <= 0; document.getElementById('pd-next').disabled = pd.pg >= P.length - 1;
-    document.querySelectorAll('#pd .pd-tb[data-sec]').forEach(function (b) { var s = b.getAttribute('data-sec'); b.disabled = !pd.has[s]; b.setAttribute('aria-pressed', String(!!pg && pg.sec === s)); });
+    if (!pd.any) { pd.any = { front: 1, all: 1 }; (window.DISCOVERY_PAPERS || []).forEach(function (z) { try { pd.any[ppSec(z)] = 1; } catch (e) {} }); }   // GAZETTE-MAST-22DEC: a section with no articles anywhere in the archive is not offered
+    document.querySelectorAll('#pd .pd-tb[data-sec]').forEach(function (b) { var s = b.getAttribute('data-sec'); b.hidden = !pd.any[s]; b.disabled = !pd.has[s]; b.setAttribute('aria-pressed', String(!!pg && pg.sec === s)); });
     var secName = pg ? PD_SEC.filter(function (s) { return s[0] === pg.sec; })[0][1] : '';
     document.getElementById('pd-sec').textContent = secName || '\u00a0';
     document.getElementById('pd-pg').textContent = pg ? 'Page ' + (pd.pg + 1) : '\u00a0';
     if (!pg) { cols.innerHTML = '<p class="pd-none">' + (all.length ? 'No stories from these years. Try All years.' : 'No clippings for this family yet.') + '</p>'; return; }
-    var cells = pg.items.map(function (x, i) { return pdSlot(x, pg.sec === 'front' && i === 0); }), want = pg.sec === 'front' ? pdFrontN() + 1 : pdPer();
+    pd.curSec = pg.sec; var cells = pg.items.map(function (x, i) { return pdSlot(x, pg.sec === 'front' && i === 0); }), want = pg.sec === 'front' ? pdFrontN() + 1 : pdPer();
     for (var k = cells.length; k < want; k++) cells.push('<span class="pd-st empty" role="presentation"></span>');   // an empty slot keeps its place
     cols.innerHTML = cells.join('');
     cols.querySelectorAll('.pd-st.empty').forEach(function (e) { e.style.minHeight = (cols.querySelector('.pd-st:not(.lead):not(.empty)') || { offsetHeight: 0 }).offsetHeight + 'px'; });
