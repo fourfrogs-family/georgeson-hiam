@@ -282,7 +282,7 @@ JS = r'''
     var secName = pg ? PD_SEC.filter(function (s) { return s[0] === pg.sec; })[0][1] : '';
     document.getElementById('pd-sec').textContent = secName || '\u00a0';
     document.getElementById('pd-pg').textContent = pg ? 'Page ' + (pd.pg + 1) : '\u00a0';
-    if (!pg) { cols.innerHTML = '<p class="pd-none">' + (all.length ? 'No stories from these years. Try All years.' : 'No clippings for this family yet.') + '</p>'; return; }
+    if (!pg) { cols.innerHTML = '<p class="pd-none">' + (all.length ? 'No stories from these years. Try All years.' : ppNarrow() && ppBranchList().length ? 'No articles name anyone on this line yet.' : 'No clippings for this family yet.') + '</p>'; return; }
     var cells = pg.items.map(function (x, i) { return pdSlot(x, pg.sec === 'front' && i === 0); }), want = pg.sec === 'front' ? pdFrontN() + 1 : pdPer();
     for (var k = cells.length; k < want; k++) cells.push('<span class="pd-st empty" role="presentation"></span>');   // an empty slot keeps its place
     cols.innerHTML = cells.join('');
@@ -389,6 +389,24 @@ JS = r'''
       var s = document.querySelector('#pd-cols [data-pp="' + ppGlobal(x) + '"]'); if (s) s.focus({ preventScroll: false });
     }
   }).observe(V, { attributes: true, attributeFilter: ['hidden'] });
+  /* LINE-PAPERS-22DEC: when a line or a person narrows the paper, one line says so and offers the whole branch */
+  function pdLineNote() {
+    var n = document.getElementById('pd-line'), narrow = ppNarrow(), more = narrow ? ppBranchList().filter(function (x) { return !ppOnLine(x); }).length : 0;
+    if (!narrow || !more) { if (n) n.remove(); return; }
+    if (!n) { n = document.createElement('p'); n.id = 'pd-line'; n.setAttribute('role', 'status'); n.style.cssText = 'margin:8px 0;font:400 15px/1.4 Inter,system-ui,sans-serif'; var p = document.getElementById('pd'); p.parentNode.insertBefore(n, p); }
+    var label = window.FFExplore && FFExplore.label ? FFExplore.label() : 'these people', bs = window.FFExplore && FFExplore.branches ? FFExplore.branches() : [];
+    var whole = bs.length === 1 ? 'the ' + (BRNAME[bs[0]] || bs[0]) + ' branch' : 'their branches';
+    n.textContent = ppListAll().length ? 'Showing articles that name people in ' + label + '. ' + more + ' more ' + (more === 1 ? 'article' : 'articles') + ' in ' + whole + ' ' + (more === 1 ? 'is' : 'are') + ' not linked to them. '
+      : 'No articles name people in ' + label + ' yet. ' + more + ' ' + (more === 1 ? 'article' : 'articles') + ' in ' + whole + ' ' + (more === 1 ? 'is' : 'are') + ' not linked to them. ';   // 06 L-gl-a: one message, not two that disagree
+    if (bs.length && window.FFExplore && FFExplore.set) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'pd-line-all'; b.textContent = bs.length === 1 ? 'Show all ' + (BRNAME[bs[0]] || bs[0]) + ' articles' : 'Show all their articles';
+      b.style.cssText = 'min-height:44px;padding:0 6px;border:0;background:none;color:inherit;font:600 15px/1.2 Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:.25em;cursor:pointer';
+      b.addEventListener('click', function () { FFExplore.set(bs.length === 1 ? { b: bs[0] } : { cmp: bs.slice() }); setTimeout(function () { var h = document.getElementById('pd'); if (h) { if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }, 0); });
+      n.appendChild(b);
+    }
+  }
+  var pdRenderLine = pdRender;
+  pdRender = function () { var r = pdRenderLine.apply(this, arguments); pdLineNote(); return r; };
   /* KEEP-ARTICLE-21DEC (G3 20 Dec): a saved article keeps its identity. Outside the remembered branches it widens the
      view to every branch; outside what this visitor may see at all it says so and opens nothing. An open article
      follows a branch change: the same article in the new list, or the viewer closes. */
