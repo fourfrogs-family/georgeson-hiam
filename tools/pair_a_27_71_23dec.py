@@ -133,6 +133,10 @@ FACTS = [
     ('were homesteading in Richland', 'were farming in Richland'),
     ('Tore and Birgit tried homesteading on the Red River prairie in 1880', 'Tore and Birgit were farming on the Red River prairie in 1880'),
     ('Tested homesteading on the newly opened Red River prairie in Dakota Territory.', 'Farmed for a time on the newly opened Red River prairie in Dakota Territory.'),
+    # Desk (23 Dec): the 1880 census does not show a return or a failure; Tore's 1892 death registration shows them back
+    ("It didn't last. The family went back to Wisconsin.", "By 1892 they were back in Wisconsin, where Tore's death was registered in Freeman, Crawford County."),
+    ("It didn't last, and the family went back to Wisconsin.", "By 1892 they were back in Wisconsin, where Tore's death was registered in Freeman, Crawford County."),
+    ("It didn\u2019t last, and the family went back to Wisconsin.", "By 1892 they were back in Wisconsin, where Tore\u2019s death was registered in Freeman, Crawford County."),
     # C423 title, also used on its own as the record's heading
     ('Lars and Kate "Gorgenson" with their first three children', 'Lars and Kate "Gorgenson" with three children'),
 ]
