@@ -115,7 +115,7 @@ CAPTIONS = [
      'Edward and Mary Daily, both born in Ireland, lived on their St. Lawrence farm with their son Frank. Edward was listed as a farmer and Frank as a farm laborer.'),
 ]
 
-# The corrected facts where this site words them itself (Desk items A23, A50, B5 and Events R38/R502).
+# The corrected facts where this site words them itself (Desk items A7, A23, A50, B5 and Events R38/R502).
 FACTS = [
     # A50: the 1950 census lists Elmo as a body and fender man in car sales and repair, not as owner of a business
     ('where Elmo ran his own body-and-fender business', 'where Elmo worked as a body-and-fender man in car sales and repair'),
@@ -129,6 +129,10 @@ FACTS = [
     # B5/A23: the Hamburg list shows Johan, Gjertrud and nine younger Georgsens before the page is cut off
     ('On 23 May 1863 Johan, Gjertrud and ten of their children were listed at Hamburg',
      'On 23 May 1863 Johan, Gjertrud and at least nine of their children were listed at Hamburg'),
+    # A7: the 1880 census shows the Lees farming in Richland County; it does not show a homestead
+    ('were homesteading in Richland', 'were farming in Richland'),
+    ('Tore and Birgit tried homesteading on the Red River prairie in 1880', 'Tore and Birgit were farming on the Red River prairie in 1880'),
+    ('Tested homesteading on the newly opened Red River prairie in Dakota Territory.', 'Farmed for a time on the newly opened Red River prairie in Dakota Territory.'),
     # C423 title, also used on its own as the record's heading
     ('Lars and Kate "Gorgenson" with their first three children', 'Lars and Kate "Gorgenson" with three children'),
 ]
