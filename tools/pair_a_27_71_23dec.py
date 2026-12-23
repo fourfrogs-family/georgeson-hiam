@@ -170,7 +170,9 @@ def write(f, old, new):
 
 def forms(s):
     """the ways a page can hold the same text: as written, inside a JSON string, or inside a single-quoted script string"""
-    return [s, json.dumps(s, ensure_ascii=False)[1:-1], s.replace("'", "\\'")]
+    return [s, json.dumps(s, ensure_ascii=False)[1:-1], s.replace("'", "\\'"),
+            s.replace('&', '&amp;').replace('"', '&quot;').replace("'", '&#x27;'),          # HTML text (Mysteries)
+            json.dumps(s, ensure_ascii=False)[1:-1].replace("'", '&#x27;')]
 
 
 PAIRS = sorted(CAPTIONS + FACTS, key=lambda p: -len(p[0]))   # longest first: an N caption holds its S caption
@@ -269,6 +271,11 @@ for f in sorted(glob.glob(os.path.join(ROOT, '*.html')) + glob.glob(os.path.join
     s = rd(f)
     n = boxes(f, people(f, retext(s)))
     write(f, s, n)
+
+# the builders that would write the old wording back on a rerun (06 L-pa-c)
+for f in ('tools/mom_side_tree.py', 'tools/stories/voice_13dec.json', 'tools/cards/cards_text.py'):
+    if os.path.exists(os.path.join(ROOT, f)):
+        s = rd(f); write(f, s, retext(s))
 
 # cache tags for the data files that changed
 for f in [c for c in changed if c.endswith('.js')]:
