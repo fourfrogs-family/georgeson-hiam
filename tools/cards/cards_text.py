@@ -115,8 +115,8 @@ CARDS = [
     dict(id='tom', role='Homesteader', branch='hiam', pid='P038', name='Thomas Edward Lee',
          photo=None, art='wheat',
          fun='Tried Dakota Territory as a boy, then came home to Wisconsin.',
-         back='In 1880 young Tom and his parents, [[P060|Tore]] and [[P061|Birgit Lee]], were homesteading in Richland '
-              'County, Dakota Territory. It didn’t last, and the family went back to Wisconsin. In La Crosse in 1892 Tom '
+         back='In 1880 young Tom and his parents, [[P060|Tore]] and [[P061|Birgit Lee]], were farming in Richland '
+              'County, Dakota Territory. By 1892 they were back in Wisconsin, where Tore’s death was registered in Freeman, Crawford County. In La Crosse in 1892 Tom '
               'married [[P039|Agnes Moldrem]], who worked in an overall factory, and the Hallingdal and Nordfjord lines '
               'became one.',
          stats=[('Detour', 'Dakota Territory, 1880'), ('Married', 'La Crosse, 1892'), ('Work', 'Day laborer, farmer')],
