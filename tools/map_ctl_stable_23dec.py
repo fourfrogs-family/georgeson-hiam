@@ -7,7 +7,8 @@ Idempotent; --check exits 1 if it would change anything. Usage: python3 tools/ma
 import sys, re, glob
 
 CSS = ('<style id="map-ctl-stable-23dec">/* MAP-CTL-STABLE-23DEC (Founder QC item 17): buttons that come and go sit last */'
-       '.j-ctl > #replay { order: 8; } .j-ctl > #zoomin { order: 9; } .j-ctl > #zoomout { order: 10; }</style>')
+       '.j-ctl > #replay { order: 8; } .j-ctl > #zoomin { order: 9; } .j-ctl > #zoomout { order: 10; }'
+       '@media (max-width: 640px) { .j-ctl > #replay[hidden] { display: inline-flex !important; visibility: hidden; } }</style>')
 
 def apply(s):
     if 'class="j-ctl"' not in s: return s

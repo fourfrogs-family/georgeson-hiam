@@ -14,6 +14,7 @@ CSS = """<style id="viewer-stable-23dec">/* VIEWER-STABLE-23DEC (Founder QC item
 #viewer:not(.np) .vbox { height: min(100%, 860px); max-height: none; }
 #viewer:not(.np) .viewer-frame { flex: 1 1 0; height: auto; max-height: none; min-height: 120px; }
 #viewer:not(.np) .viewer-frame .zoom-box { position: absolute; inset: 0; height: auto; min-height: 0; }
+#viewer:not(.np) .vbox > .zoom-box { flex: 1 1 0; height: auto; min-height: 120px; }   /* 06 F-fq-a: a viewer without the frame wrapper */
 #viewer:not(.np) #v-img:not(.is-zoomed) { max-height: 100%; }
 @media (min-width: 641px) { #viewer:not(.np) .varrow { top: min(50%, var(--v-arrow-y, 50%)); } }
 #viewer:not(.np) .vhead { min-width: 0; }
@@ -46,7 +47,7 @@ JS = """<script id="viewer-stable-23dec-js">/* VIEWER-STABLE-23DEC: a click that
    the arrows are pinned to the middle of the picture area as it is with no panel open */
 (function () {
   var V = document.getElementById('viewer'); if (!V) return;
-  var box = V.querySelector('.zoom-box'), frame = V.querySelector('.viewer-frame'), last = 0;
+  var box = V.querySelector('.zoom-box'), frame = V.querySelector('.viewer-frame') || box, last = 0;
   ['v-prev', 'v-next'].forEach(function (id) { var b = document.getElementById(id); if (b) b.addEventListener('click', function () { last = Date.now(); }); });
   document.addEventListener('keydown', function (e) { if (!V.hidden && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) last = Date.now(); }, true);
   if (box) box.addEventListener('click', function (e) { if (Date.now() - last < 700 && e.target && e.target.id === 'v-img') { e.stopImmediatePropagation(); e.preventDefault(); } }, true);

@@ -8,15 +8,19 @@ Usage: python3 tools/mysteries_stable_23dec.py [--check]"""
 import sys, re
 
 CSS = """/* MYSTERIES-STABLE-23DEC (Founder QC item 17): Previous and Skip keep one place from question to question */
-.stg-card { --stg-media-h: clamp(220px, calc(100vh - 430px), 560px); }
-@media (max-width: 640px) { .stg-card { --stg-media-h: clamp(140px, calc(100vh - 500px), 320px); } }
+.stg-card { --stg-media-h: clamp(200px, calc(100vh - 500px), 560px); }
+@media (max-width: 640px) { .stg-card { --stg-media-h: clamp(130px, calc(100vh - 530px), 320px); } }
 .stg-card > .stg-fig, .stg-card > .stg-recs { box-sizing: border-box; height: var(--stg-media-h); }
 .stg-card > .stg-fig { align-items: center; }
 .stg-card > .stg-fig .stg-ph { max-height: 100%; }
 .stg-card > .stg-fig .stg-ph img { max-height: var(--stg-media-h); }
 .stg-card > .stg-fig .stg-ph.wide img { height: min(var(--stg-media-h), clamp(160px, 30vh, 260px)); }
 .stg-card > .stg-recs { overflow: auto; align-content: start; overscroll-behavior: contain; }
-.stg-card > .stg-q { min-height: 3.75em; display: flex; align-items: center; justify-content: center; }
+.stg-card > .stg-q { min-height: 2.5em; display: flex; align-items: center; justify-content: center; }
+/* 06 F-fq-b: a photo question's tag row sits inside the same room (its height is taken from the picture area) */
+.stg-card > .st-row { box-sizing: border-box; height: 24px; overflow: hidden; }
+.stg-card > .stg-fig:has(+ .st-row) { height: calc(var(--stg-media-h) - 30px); }
+@media (max-width: 640px) { .stg-card > .st-row { height: 44px; } .stg-card > .stg-fig:has(+ .st-row) { height: calc(var(--stg-media-h) - 50px); } .stg-card > .stg-q { min-height: 3.75em; } }
 .stg-back.stg-back-none { min-height: 44px; visibility: hidden; }
 .stg-b[data-stg="next"] { min-width: 6.6em; justify-content: center; }
 /* the new question slides in, but the answer box and Previous / Skip under it do not move */
