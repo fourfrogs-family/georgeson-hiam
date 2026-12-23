@@ -7,16 +7,20 @@ import os, re, sys
 
 CHECK = '--check' in sys.argv
 MARK = 'from a family tree, unsourced'
-OLD, NEW = '"lifespan":"b. 1850"', '"lifespan":"b. 1850 · ' + MARK + '"'
+OLD = re.compile(r'("lifespan":\s*")b\. 1850(")')
+NEW = r'\g<1>b. 1850 · ' + MARK + r'\g<2>'
 changed = []
 for f in sorted(x for x in os.listdir('.') if re.fullmatch(r'wheel(-[\w-]+)?\.html', x)):
     s = open(f, encoding='utf-8').read()
-    m = re.search(r'"pid":"P101","private":false,"name":"Katherine Helwig"[^{}]*', s)
-    if not m: continue
+    # pages write the data compact or spaced; every page that holds P101 must be found
+    m = re.search(r'"pid":\s*"P101",\s*"private":\s*false,\s*"name":\s*"Katherine Helwig"[^{}]*', s)
+    if not m:
+        if '"P101"' in s: sys.exit(f + ': holds P101 but its entry was not found; edit by hand')
+        continue
     seg = m.group(0)
-    if NEW in seg: continue
-    if seg.count(OLD) != 1: sys.exit(f + ': P101 life line not as expected; edit by hand')
+    if ('b. 1850 · ' + MARK) in seg: continue
+    if len(OLD.findall(seg)) != 1: sys.exit(f + ': P101 life line not as expected; edit by hand')
     changed.append(f)
-    if not CHECK: open(f, 'w', encoding='utf-8').write(s[:m.start()] + seg.replace(OLD, NEW) + s[m.end():])
+    if not CHECK: open(f, 'w', encoding='utf-8').write(s[:m.start()] + OLD.sub(NEW, seg) + s[m.end():])
 print(('would change: ' if CHECK else 'changed: ') + (', '.join(changed) or 'nothing'))
 sys.exit(1 if CHECK and changed else 0)
