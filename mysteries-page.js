@@ -1070,12 +1070,12 @@
     if (imgs.length) return '<div class="stg-fig one">' + ph(imgs[0], !photo && imgs.length > 1 ? '<span class="stg-n">' + imgs.length + ' records</span>' : '') + '</div>';
     // No pictures yet: what the records say, side by side, so the disagreement is plain at a glance.
     var recs = $$('.src > li', d).map(recText).filter(function (r) { return r && (r.b || r.t); }).slice(0, 3);
-    if (!recs.length) return '';
+    if (!recs.length) return '<div class="stg-fig stg-fig-none" aria-hidden="true"></div>';   // MYSTERIES-STABLE-23DEC: keep the room
     return '<ul class="stg-recs">' + recs.map(function (r) { return '<li><b>' + esc(r.b) + '</b>' + esc(r.t) + '</li>'; }).join('') + '</ul>';
   }
   function backHtml(d) {
     var a = $$('.links a', d).filter(function (x) { return /^Back to /.test(x.textContent); })[0];
-    return a ? '<p class="stg-back"><a href="' + esc(a.getAttribute('href')) + '"><span aria-hidden="true">&lsaquo;</span> ' + esc(a.textContent) + '</a></p>' : '';
+    return a ? '<p class="stg-back"><a href="' + esc(a.getAttribute('href')) + '"><span aria-hidden="true">&lsaquo;</span> ' + esc(a.textContent) + '</a></p>' : '<p class=\"stg-back stg-back-none\" aria-hidden=\"true\"></p>';
   }
   function deckShow(focus) {
     if (!deckOn) return;
@@ -1135,14 +1135,14 @@
     var cur = deck[dpos], ids = deckIds(), i = cur ? ids.indexOf(cur) : -1;
     deck = ids; dpos = i >= 0 ? i : Math.min(dpos, ids.length); deckShow(false);
   }
-  function deckGo(by, how) {
+  function deckGo(by, how, stay) {
     if (!deck.length) return;
     var to = Math.max(0, Math.min(deck.length, dpos + by)); if (to === dpos) return;
     var od = curD(); if (od && od.open) { quiet = true; od.open = false; quiet = false; }
     dpos = to; more = false;
     if (how && !reduce()) { stage.classList.remove('stg-in-l', 'stg-in-r'); void stage.offsetWidth; stage.classList.add(how === 'left' ? 'stg-in-r' : 'stg-in-l'); }
     deckShow(true);
-    var top = stage.hidden ? dkEnd : stage; if (top.getBoundingClientRect().top < headH()) bringIntoView(top, true);
+    var top = stage.hidden ? dkEnd : stage; if (!stay && top.getBoundingClientRect().top < headH()) bringIntoView(top, true);
   }
   function setView(v, keep) {
     var was = deckOn, cur = deck[dpos];
@@ -1176,7 +1176,7 @@
     var v = e.target.closest && e.target.closest('.my-view button'); if (v) { setView(v.getAttribute('data-view'), true); if (deckOn) { var h = $('#stg-q', stage); if (h) h.focus(); } return; }
     if (eatClick && e.target.closest && e.target.closest('#my-stage')) return;
     var g = e.target.closest && e.target.closest('[data-stg]');
-    if (g) { if (g.getAttribute('data-stg') === 'next') deckGo(1, 'left'); else deckGo(-1, 'right'); return; }
+    if (g) { if (g.getAttribute('data-stg') === 'next') deckGo(1, 'left', true); else deckGo(-1, 'right', true); return; }   // MYSTERIES-STABLE-23DEC: stay put
     var m = e.target.closest && e.target.closest('.stg-more-b');
     if (m) { more = !more; deckShow(false); var mb = $('.stg-more-b', stage); if (mb) mb.focus(); return; }
     var p = e.target.closest && e.target.closest('[data-stg-ev]');
@@ -1314,6 +1314,6 @@
   setPerson((params.get('person') || '').toUpperCase());
   setView(params.get('view') === 'list' ? 'list' : 'cards');
   if (!CFG.demo && $('details.ask')) probe();
-  if (params.get('open')) openQuestion(params.get('open'), true); else openHash();
+  if (params.get('open')) openQuestion(params.get('open'), true); else if (startId) { if (startId.indexOf('ask-') === 0) openAsk(startId); else openQuestion(startId, true); }   // MYSTERIES-STABLE-23DEC: old #links
   window.addEventListener('hashchange', openHash);
 })();
