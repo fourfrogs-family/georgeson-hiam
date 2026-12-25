@@ -25,7 +25,8 @@ FN_AT = "    function status() {\n      if (!pd.q) { stat.hidden = true; stat.in
 FN = '''    function pdElsewhere() {   // GAZETTE-ELSEWHERE-24DEC: matching people on the Wheel, separate from the article count
       var P = window.FF_PEOPLE || [], H = %s, cnt = {};
       [window.FF_ALBUM || [], window.FF_RECORDS || []].forEach(function (L) { L.forEach(function (it) { var seen = {}; (it.pp || []).forEach(function (q) { if (q && q[1] && !seen[q[1]]) { seen[q[1]] = 1; cnt[q[1]] = (cnt[q[1]] || 0) + 1; } }); }); });
-      var hit = P.filter(function (p) { if (!p.id || H.indexOf(p.id) >= 0) return false; var h = ' ' + pdFold(p.n) + ' '; return pd.qTerms.every(function (t) { return h.indexOf(t) >= 0; }); });
+      var S = window.FFShare;   // 06 F-ge-a: a branch share link narrows these people the same way as the articles
+      var hit = P.filter(function (p) { if (!p.id || H.indexOf(p.id) >= 0) return false; if (S && S.on && !(S.has && S.has(p.b))) return false; /* fail closed: only people in a shared branch */ var h = ' ' + pdFold(p.n) + ' '; return pd.qTerms.every(function (t) { return h.indexOf(t) >= 0; }); });
       if (!hit.length) return '';
       return '<span class="pd-else">Elsewhere in this family: ' + hit.slice(0, 3).map(function (p) { var c = cnt[p.id] || 0;
         return '<a href="wheel.html?person=' + encodeURIComponent(p.id) + '">' + esc(p.n) + '</a>' + (p.y ? ' ' + esc(String(p.y).replace(/\\s*\\u2013\\s*/, '\\u2013')) : '') + (c ? ', ' + c + (c === 1 ? ' photo or record' : ' photos and records') : '');
