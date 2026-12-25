@@ -128,12 +128,12 @@
       forms = forms.filter(function (f, k) { return owner[f] !== '-' && forms.indexOf(f) === k; });
       // anyone else in the archive written with a full name that is theirs alone (sitewide QC 19 Dec: names outside "who" stayed plain)
       var all = spAll();
-      Object.keys(all).forEach(function (f) { if (all[f] !== '-' && !owner[f] && t.indexOf(f) >= 0 && ids.indexOf(all[f]) < 0) { owner[f] = all[f]; forms.push(f); } });
+      Object.keys(all).forEach(function (f) { if (all[f] !== '-' && !owner[f] && t.toLowerCase().indexOf(f.toLowerCase()) >= 0 && ids.indexOf(all[f]) < 0) { owner[f] = all[f]; forms.push(f); } });
       if (x.self) forms = forms.filter(function (f) { return owner[f] !== x.self; });   // LINKER-25DEC: no link to the card you are on
       var hits = [], done = {};
       var add = function (s, e, href, label) { if (hits.some(function (h) { return s < h[1] && e > h[0]; })) return false; hits.push([s, e, href, label]); return true; };
       var find = function (f, skip) {
-        var re = new RegExp('(^|[^A-Za-zÀ-ɏ])(' + f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![A-Za-zÀ-ɏ])', 'g'), m;
+        var re = new RegExp('(^|[^A-Za-zÀ-ɏ])(' + f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')(?![A-Za-zÀ-ɏ])', f.indexOf(' ') >= 0 ? 'gi' : 'g'), m;
         while ((m = re.exec(t)) && skip && skip(m.index + m[1].length)) {}
         return m ? [m.index + m[1].length, m.index + m[1].length + m[2].length] : null;
       };

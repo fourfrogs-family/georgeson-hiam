@@ -111,6 +111,13 @@ blk = blk.replace(OLD_TL, "      add(at[0], at[1], null, 'plain');   // LINKER-2
 OLD_MRS = "    if (p.s !== 'F' && /Mrs\\.?\\s$/.test(before)) return true;\n"
 assert blk.count(OLD_MRS) == 1, 'Mrs anchor'
 blk = blk.replace(OLD_MRS, "    if (p.s !== 'F' && /Mrs\\.?\\s$/.test(before) && !/\\bMr\\.? and Mrs\\.?\\s$/.test(t.slice(Math.max(0, s - 14), s))) return true;\n")
+# a whole name matches whatever its letter case ("Margaret McGuire" is P054 "Margaret Mcguire"); one word stays exact ("May" the month)
+OLD_RE = "')(?![A-Za-zÀ-ɏ])', 'g'), m;"
+assert blk.count(OLD_RE) == 1, 'find regex'
+blk = blk.replace(OLD_RE, "')(?![A-Za-zÀ-ɏ])', f.indexOf(' ') >= 0 ? 'gi' : 'g'), m;")
+OLD_ALL = "t.indexOf(f) >= 0 && ids.indexOf"
+assert blk.count(OLD_ALL) == 1, 'spAll find'
+blk = blk.replace(OLD_ALL, "t.toLowerCase().indexOf(f.toLowerCase()) >= 0 && ids.indexOf")
 # never link someone to their own card from their own card
 OLD_HITS = "    var hits = [], done = {};\n"
 assert blk.count(OLD_HITS) == 1, 'hits anchor'

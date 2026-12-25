@@ -52,7 +52,7 @@ function check(where, text, who, self) {
     const p = PEOPLE[id]; if (!p || id === self) return;
     const f = full(p); if (f.indexOf(' ') < 0) return;
     // the first mention that is this person: not "Jr." (the son), not "Mrs. ..." alone (the wife), whole words only
-    const rx = new RegExp('(^|[^\\wÀ-ɏ])' + f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\wÀ-ɏ])', 'g'); let mm, i = -1;
+    const rx = new RegExp('(^|[^\\wÀ-ɏ])' + f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\wÀ-ɏ])', 'gi'); let mm, i = -1;
     while ((mm = rx.exec(text))) { const s = mm.index + mm[1].length, after = text.slice(s + f.length, s + f.length + 5), before = text.slice(Math.max(0, s - 14), s);
       if (/^,? Jr\b/.test(after) || (/Mrs\.? $/.test(before) && !/Mr\.? and Mrs\.? $/.test(before))) continue; i = s; break; }
     if (i < 0) return;
