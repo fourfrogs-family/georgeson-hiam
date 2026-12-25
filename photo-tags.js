@@ -166,15 +166,23 @@
   function label() { btn.innerHTML = ICON + '<span>' + (on ? 'Done tagging' : 'Tag') + '</span>'; if (typeof placeBtn === 'function' && btn.parentNode) { placeBtn(); requestAnimationFrame(placeBtn); } }   // 06 L-tg3-a: the wider label stays on the photo
   label(); VB.insertBefore(btn, (function (n) { while (n && n.parentNode !== VB) n = n.parentNode; return n; })(BOX));   // before the photo in Tab order: Tag, then the photo (the photo may sit in a wrapper, e.g. the paper's zoom box)
   btn.addEventListener('click', function () { setOn(!on); if (on && kbd) layer.focus(); });
+  function boxAt() {   // where the photo box sits inside the viewer: it can be in a positioned wrapper of its own (the paper's zoom box), and then its own offset is 0
+    var x = 0, y = 0;
+    for (var n = BOX; n && n !== VB && n !== VB.offsetParent; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
+    return { x: x, y: y };
+  }
   function placeBtn() {   // on the photo's own top-right corner (inside what can be seen of it when zoomed)
     if (btn.hidden) return;
-    var top = BOX.offsetTop + Math.max(IMG.offsetTop - BOX.scrollTop, 0), right = BOX.offsetLeft + Math.min(IMG.offsetLeft + IMG.offsetWidth - BOX.scrollLeft, BOX.clientWidth);
+    var at = boxAt(), top = at.y + Math.max(IMG.offsetTop - BOX.scrollTop, 0), right = at.x + Math.min(IMG.offsetLeft + IMG.offsetWidth - BOX.scrollLeft, BOX.clientWidth);
     btn.style.right = 'auto';
     // when the photo leaves room above it (phones), Tag sits just above its corner so it never covers a face; otherwise in the corner
     var room = IMG.offsetTop - BOX.scrollTop - btn.offsetHeight - 12;
-    btn.style.top = (room >= 0 ? top - btn.offsetHeight - 6 : top + 8) + 'px'; btn.style.left = Math.max(BOX.offsetLeft + 8, right - btn.offsetWidth - 8) + 'px';
+    btn.style.top = (room >= 0 ? top - btn.offsetHeight - 6 : top + 8) + 'px'; btn.style.left = Math.max(at.x + 8, right - btn.offsetWidth - 8) + 'px';
   }
   BOX.addEventListener('scroll', function () { placeBtn(); }, { passive: true });
+  // 21 Dec 2026: the photo gets its size after the viewer opens (and the title can wrap), so seat Tag again then
+  IMG.addEventListener('load', function () { requestAnimationFrame(placeBtn); });
+  if (window.ResizeObserver) { var ro = new ResizeObserver(function () { placeBtn(); }); ro.observe(IMG); ro.observe(BOX); }
 
   var layer = document.createElement('div'); layer.className = 'pt-layer'; BOX.appendChild(layer);
   var withP = document.createElement('p'); withP.id = 'pt-with'; withP.hidden = true;
@@ -183,7 +191,7 @@
   function say(t) { live.textContent = ''; setTimeout(function () { live.textContent = t; }, 30); }
   var toast = document.createElement('p'); toast.id = 'pt-toast'; toast.hidden = true; VB.appendChild(toast);
   var tt = null;
-  function showToast(h, ms) { toast.innerHTML = h; toast.hidden = false; toast.style.top = (BOX.offsetTop + BOX.clientHeight - toast.offsetHeight - 12) + 'px'; clearTimeout(tt); if (ms) tt = setTimeout(function () { toast.hidden = true; }, ms); }
+  function showToast(h, ms) { toast.innerHTML = h; toast.hidden = false; toast.style.top = (boxAt().y + BOX.clientHeight - toast.offsetHeight - 12) + 'px'; clearTimeout(tt); if (ms) tt = setTimeout(function () { toast.hidden = true; }, ms); }
 
   function sync() {
     var was = cur && bare(cur.f); cur = current();

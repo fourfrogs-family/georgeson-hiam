@@ -38,7 +38,7 @@ PERSON_ADD = {
         'otherNames': 'Peggy; Margaret A. Hiam (married name)',   # People!C6 (Halley 13 Dec; 1996 death notice)
         'deathDate': 'November 1996',                # People!Z6/AB6, Star Tribune death notice 18 Nov 1996 (Images row 713)
         'notes': 'Born 14 August 1941 in Waterloo-Rural, Black Hawk Co., Iowa, while her father Elmo worked there as a machinist. '
-                 'In April 1950 the family lived in Fargo, North Dakota, where Elmo ran his own body-and-fender business. '
+                 'In April 1950 the family lived in Fargo, North Dakota, where Elmo worked as a body-and-fender man in car sales and repair. '
                  'She was living in Coon Rapids, Minnesota, when she died in November 1996, aged 55. Her funeral was held on '
                  '20 November at Thurston-Lindberg Funeral Home in Anoka, and she was buried at Morningside Memorial Gardens.',
         'burial': 'Morningside Memorial Gardens, Coon Rapids, Minnesota',   # People!AE6 (Find a Grave 51511808)

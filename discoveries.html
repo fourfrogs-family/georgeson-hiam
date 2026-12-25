@@ -168,7 +168,7 @@
   }
 })();
 </script>
-<script src="/assets/engine/v1.8.0/branch-share.js" data-branches="georgeson:Georgeson,rosenow:Rosenow,hiam:Hiam,berg:Berg"></script>
+<script src="/assets/engine/v1.9.3/branch-share.js" data-branches="georgeson:Georgeson,rosenow:Rosenow,hiam:Hiam,berg:Berg"></script>
 <script>/* Crossings is now its own page, Across the ocean (12 Dec 2026, as on the other archives). Old links still land there. */
 (function () { var q = new URLSearchParams(location.search); if (q.get('view') !== 'crossings') return; var p = [];
   if (q.get('branch')) p.push('branch=' + encodeURIComponent(q.get('branch'))); if (q.get('boat')) p.push('j=' + encodeURIComponent(q.get('boat')));
@@ -1185,7 +1185,8 @@ button, a, .pill, input, select, label { touch-action:manipulation; }
   .shelfrow { height:206px; gap:2px; }
 }
 /* 320 px with Bigger text: the three sort buttons may break onto two lines rather than push the page sideways (06, 12 Dec 2026) */
-@media (max-width:400px) { .sortseg { min-width:0; } .sortseg button { min-width:0; white-space:normal; line-height:1.15; padding:2px 4px; } }
+a.book { text-decoration:none; }   /* the Kitchen shelf's articles and mysteries are links */
+@media (max-width:400px) { .sortseg { min-width:0; } .sortseg button { min-width:min-content; flex:1 1 auto; white-space:normal; line-height:1.15; padding:2px 1px; } }
 </style>
 <style id="site-home-css">
 /* One round button at the far right of every header: Home on every page, Discoveries on the home page.
@@ -1229,8 +1230,8 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
 </style>
 <script>try{if(localStorage.getItem("ff-bigger-text")==="1")document.documentElement.classList.add("ff-big")}catch(e){}</script>
 <style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
-<link rel="stylesheet" href="brand.css?v=fb844fb6" />
-<script src="pictures-web.js?v=dcedfc39"></script><script src="pictures.js?v=025cdd3f"></script>
+<link rel="stylesheet" href="brand.css?v=ffa6fd89" />
+<script src="pictures-web.js?v=71ab433b"></script><script src="pictures.js?v=025cdd3f"></script>
 <script src="brand.js?v=f245450f" defer></script>
 <script src="/assets/engine/v1.9.0/ff-footer.js" data-variant="archive" defer></script>
 <style id="hdr-one-row">
@@ -1283,7 +1284,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   /* Controls that fill a clipped frame: the ring sits just inside the edge. */
   html body :is(#zoom-in, #zoom-out, .leaflet-container, .leaflet-control-zoom a, .leaflet-control-attribution a):focus-visible { outline-offset: -4px !important; }
 </style>
-<script src="family-lines-data.js?v=fd586989"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=f3b39dc9"></script><script src="/assets/engine/explore/v1.1.14/explore.js"></script><script src="/assets/engine/explore/v1.1.14/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC -->
+<script src="family-lines-data.js?v=6cd10539"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=cbc16fad"></script><script src="/assets/engine/explore/v1.1.20/explore.js"></script><script src="/assets/engine/explore/v1.1.20/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC -->
 <style id="fl-host-css">#fl-host{display:flex;padding:8px 16px;border-bottom:1px solid var(--hair,#e4dccf)}#fl-host>#ff-lines{flex:1 1 0;min-width:0}</style>
 <style id="numbers-fix-13dec">
 /* 06 Numbers QA, 13 Dec 2026: same in all three archives */
@@ -1573,6 +1574,48 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
 #v-caption .pc-which > span:not(.pc-h) { font-weight: 400; }
 #v-caption .pc-who.vf-flash { background:rgba(250,214,46,.28); border-radius:4px; transition:background .8s; }
 #v-caption mark { background:#fbe36a; color:inherit; padding:0 .08em; border-radius:2px; }
+</style>
+<style id="find-caption-22dec">/* FIND-CAPTION-22DEC (Founder QC 21 Dec item 5, FQC-031): the caption sits centred on the split of the flip digits, in a box
+   that keeps room for three lines (four on a phone), so short, long and zero-state captions leave the reels and buttons where they are */
+html body #fr-sur .ff-row > .ff-reels { align-self: center; }
+html body #fr-sur .ff-row > .ff-copy { align-self: center; align-content: center; }
+html body #fr-sur .ff-copy > .stack { min-height: 4.47em; align-content: center; }
+html body #fr-sur .ff-row > .ff-act { min-height: 48px; }
+@media (min-width: 681px) { html body #fr-sur .ff-row > .ff-reels:has(#ff-unit) ~ .ff-copy { margin-bottom: 25px; } }   /* a unit line under the digits (gh): centre on the digits, not on digits + unit */
+@media (min-width: 681px) and (max-width: 980px) { html body #fr-sur .ff-row > .ff-copy { grid-row: 1; } }   /* tablet: the caption beside the digits, the button under the digits */
+@media (max-width: 680px) { html body #fr-sur .ff-copy > .stack { min-height: 5.9em; align-content: start; } html body #fr-sur .ff-row > .ff-copy { align-self: stretch; } }
+</style>
+<style id="viewer-stable-23dec">/* VIEWER-STABLE-23DEC (Founder QC item 17): recurring controls keep one place while items change */
+#viewer:not(.np) .vbox { height: min(100%, 860px); max-height: none; }
+#viewer:not(.np) .viewer-frame { flex: 1 1 0; height: auto; max-height: none; min-height: 120px; }
+#viewer:not(.np) .viewer-frame .zoom-box { position: absolute; inset: 0; height: auto; min-height: 0; }
+#viewer:not(.np) .vbox > .zoom-box { flex: 1 1 0; height: auto; min-height: 120px; }   /* 06 F-fq-a: a viewer without the frame wrapper */
+#viewer:not(.np) #v-img:not(.is-zoomed) { max-height: 100%; }
+@media (min-width: 641px) { #viewer:not(.np) .varrow { top: min(50%, var(--v-arrow-y, 50%)); } }
+#viewer:not(.np) .vhead { min-width: 0; }
+#viewer:not(.np) #v-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#viewer:not(.np) #v-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-height: 2.6em; }
+#viewer:not(.np) #v-caption, #viewer:not(.np) #v-caption.pc { height: 4.65em; max-height: none; overflow: auto; overscroll-behavior: contain; }
+#viewer:not(.np) #v-caption { order: -3; }
+#viewer:not(.np) #pt-with { order: -2; display: block !important; height: 1.5em; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#viewer:not(.np) #pt-with[hidden] { visibility: hidden; }
+#viewer:not(.np) #v-src-btn { order: 5; } #viewer:not(.np) #v-ppl-btn { order: 6; } #viewer:not(.np) #v-zoom-btn { order: 7; }
+#viewer:not(.np) #v-src-btn[hidden], #viewer:not(.np) #v-ppl-btn[hidden] { display: inline-flex !important; visibility: hidden; }
+#viewer:not(.np) #v-ppl-btn { min-width: 9em; justify-content: center; }
+#viewer:not(.np) #v-zoom-btn { min-width: 9.6em; justify-content: center; }
+#viewer:not(.np) #v-count { min-width: 5.6em; text-align: right; }
+@media (max-width: 640px) {
+  #viewer:not(.np) .vbox { height: 100%; }
+  #viewer:not(.np) #v-title { min-height: 2.6em; }
+  #viewer:not(.np) #v-count { min-width: 4.8em; }
+  #viewer:not(.np) #v-ppl-btn, #viewer:not(.np) #v-zoom-btn { min-width: 0; }
+  /* phones: two fixed rows of buttons; Source, People and Zoom always on the second row in the same three slots */
+  #viewer:not(.np) .vbtns { display: grid; width: 100%; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: 38px 38px; gap: 6px; }
+  #viewer:not(.np) .vbtns > .zoom-btn { grid-column: span 2; justify-content: center; min-width: 0; padding-left: 6px; padding-right: 6px; overflow: hidden; text-overflow: ellipsis; }
+  #viewer:not(.np) .vbtns > .zoom-btn:not(#v-src-btn):not(#v-ppl-btn):not(#v-zoom-btn) { grid-row: 1; }
+  #viewer:not(.np) #v-src-btn { grid-area: 2 / 1 / 3 / 3; } #viewer:not(.np) #v-ppl-btn { grid-area: 2 / 3 / 3 / 5; } #viewer:not(.np) #v-zoom-btn { grid-area: 2 / 5 / 3 / 7; }
+}
+@media (max-height: 520px) { #viewer:not(.np) #v-caption, #viewer:not(.np) #v-caption.pc { height: 3.1em; } #viewer:not(.np) #v-title { -webkit-line-clamp: 1; min-height: 1.3em; } }
 </style>
 </head>
 <body>
@@ -2165,11 +2208,48 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   </div>
   <!-- PAPERS-DAILY-15DEC page -->
   <div class="pd" id="pd">
-    <article class="pd-page" id="pd-page" aria-labelledby="pd-name">
+    <style id="gazette-mast-22dec">/* GAZETTE-MAST-22DEC (Founder QC 21 Dec item 4, FQC-029): no boxed blurbs or slogan, a plain period masthead with the years it covers,
+   the section named once (in its tab), a count only when the section runs to more than one page, Years with its own chevron space, no empty sections */
+#pd-page .pd-ear { display: none; }
+#pd-page .pd-mast { grid-template-columns: minmax(0, 1fr); justify-items: stretch; row-gap: 0; }
+#pd-page .pd-name { font-family: 'Playfair Display', Georgia, 'Times New Roman', serif; font-weight: 800; letter-spacing: .005em; }
+#pd-page .pd-dl { margin: 7px 0 8px; min-height: 1.35em; text-align: center; font: 600 12px/1.35 Georgia, 'Times New Roman', serif; letter-spacing: .16em; text-transform: uppercase; font-variant-numeric: lining-nums; color: #4a4250; }
+#pd-page #pd-sec { display: none; }
+#pd-page #pd-n:empty { min-width: 0; }
+#pd-page .pd-sel { -webkit-appearance: none; appearance: none; padding: 0 44px 0 16px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%231d1b19' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 13px center,
+    linear-gradient(#8f877a, #8f877a) no-repeat right 36px center / 1px 55%; }
+#pd-page .pd-sel option { background: #f4f1e9; color: #1d1b19; }
+#pd-page .pd-secs .pd-tb[hidden] { display: none; }
+@media (max-width: 600px) { #pd-page .pd-line .pd-sel { grid-column: 2; grid-row: 1; justify-self: center; } #pd-page .pd-line .pd-where { grid-column: 1 / -1; grid-row: 2; } }
+#pd-page .pd-where:has(#pd-n:empty) { display: none; }
+/* GAZETTE-SEARCH-22DEC */
+#pd-page .pd-qw { display: flex; align-items: center; gap: 6px; min-height: 44px; min-width: 0; padding: 0 4px 0 12px; border: 1px solid #1d1b19; border-radius: 999px; background: #f6f3ec; font: 600 13px/1 Inter, system-ui, sans-serif; letter-spacing: 0; text-transform: none; }
+#pd-page .pd-qw:focus-within { outline: 3px solid #351f38; outline-offset: 2px; }
+#pd-page .pd-qw > svg { flex: none; width: 16px; height: 16px; }
+#pd-page .pd-ql { flex: none; color: #1d1b19; }
+#pd-page .pd-qw input { flex: 1 1 auto; min-width: 0; width: 100%; height: 40px; border: 0; background: transparent; font: 500 15px/1 Inter, system-ui, sans-serif; color: #1d1b19; outline: none; -webkit-appearance: none; appearance: none; }
+#pd-page .pd-qw input::-webkit-search-cancel-button { display: none; }
+#pd-page .pd-qw input, #pd-page .pd-qw input:focus, #pd-page .pd-qw input:focus-visible { border: 0 !important; box-shadow: none !important; outline: none !important; padding: 0 !important; margin: 0 !important; border-radius: 0 !important; }
+#pd-page .pd-qx { flex: none; width: 36px; height: 36px; border: 0; border-radius: 999px; background: transparent; color: #1d1b19; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+#pd-page .pd-qx:hover { background: rgba(29,27,25,.08); } #pd-page .pd-qx:focus-visible { outline: 3px solid #351f38; outline-offset: 0; } #pd-page .pd-qx svg { width: 16px; height: 16px; } #pd-page .pd-qx[hidden] { display: none; }
+@media (min-width: 601px) { #pd-page .pd-line.pd-line { grid-template-columns: 44px minmax(0, 1fr) minmax(0, 320px) auto 44px; } #pd-page .pd-line > .pd-qw { grid-column: 3; grid-row: 1; } #pd-page .pd-line > .pd-sel.pd-sel { grid-column: 4; grid-row: 1; } #pd-page .pd-line > #pd-next#pd-next { grid-column: 5; grid-row: 1; } }
+@media (max-width: 600px) { #pd-page .pd-line > .pd-qw { grid-column: 1 / -1; grid-row: 2; } #pd-page .pd-line > .pd-where.pd-where { grid-row: 3; } }
+#pd-page .pd-qs { grid-column: 1 / -1; margin: 6px 0 0; font: 500 14px/1.45 Inter, system-ui, sans-serif; letter-spacing: 0; text-transform: none; text-align: center; }
+#pd-page .pd-qs[hidden] { display: none; }
+#pd-page .pd-qs button { min-height: 32px; margin: 2px 4px; padding: 0 12px; border: 1px solid #1d1b19; border-radius: 999px; background: transparent; font: 600 13px Inter, system-ui, sans-serif; color: #1d1b19; cursor: pointer; }
+#pd-page .pd-qs button:focus-visible { outline: 3px solid #351f38; outline-offset: 2px; }
+#pd-page .pd-qs .nt { display: block; margin-top: 2px; font-size: 12px; color: #4a4250; }
+#pd-page mark.pd-qm { background: #f6d98f; color: inherit; padding: 0 1px; border-radius: 2px; }
+#pd-page .pd-st.qhit .pd-t { -webkit-line-clamp: 4; }
+#pd-page .pd-st.qhit .pd-t::first-letter { font-weight: inherit; font-size: inherit; }   /* 06 L-qs-b: a search passage starts mid-text, so no raised first letter */
+@media (min-width: 601px) { #pd-page .pd-line #pd-prev { grid-column: 1; } #pd-page .pd-line .pd-where { grid-column: 2; } #pd-page .pd-line .pd-sel { grid-column: 3; } #pd-page .pd-line #pd-next { grid-column: 4; } }
+</style>
+<article class="pd-page" id="pd-page" aria-labelledby="pd-name">
       <header class="pd-mast">
-        <p class="pd-ear l" id="pd-earl"></p><h2 class="pd-name" id="pd-name">The Family Gazette</h2><p class="pd-ear r" id="pd-earr">Every story is about your family</p>
+        <p class="pd-ear l" id="pd-earl"></p><h2 class="pd-name" id="pd-name">The Family Gazette</h2><p class="pd-ear r" id="pd-earr">Every story is about your family</p><p class="pd-dl" id="pd-dl"></p>
         <nav class="pd-secs" aria-label="Sections of the paper"><button type="button" class="pd-tb" data-sec="front" aria-pressed="false"><span class="pd-l">Front page</span><span class="pd-s">Front</span> <span class="pd-c" data-n="front">0</span><span class="sr-pd" data-w="1"> articles</span></button><button type="button" class="pd-tb" data-sec="news" aria-pressed="false"><span class="pd-l">Family news</span><span class="pd-s">News</span> <span class="pd-c" data-n="news">0</span><span class="sr-pd" data-w="1"> articles</span></button><button type="button" class="pd-tb" data-sec="wed" aria-pressed="false">Weddings <span class="pd-c" data-n="wed">0</span><span class="sr-pd" data-w="1"> articles</span></button><button type="button" class="pd-tb" data-sec="obit" aria-pressed="false"><span class="pd-l">Obituaries</span><span class="pd-s">Obits</span> <span class="pd-c" data-n="obit">0</span><span class="sr-pd" data-w="1"> articles</span></button><button type="button" class="pd-tb" data-sec="cook" aria-pressed="false">Cooking <span class="pd-c" data-n="cook">0</span><span class="sr-pd" data-w="1"> articles</span></button><button type="button" class="pd-tb" data-sec="travel" aria-pressed="false">Travel <span class="pd-c" data-n="travel">0</span><span class="sr-pd" data-w="1"> articles</span></button><button type="button" class="pd-tb" data-sec="all" aria-pressed="false"><span class="pd-l">All articles</span><span class="pd-s">All</span> <span class="pd-c" data-n="all">0</span><span class="sr-pd" data-w="1"> articles</span></button></nav>
-        <div class="pd-line" role="group" aria-label="Turn the paper"><button type="button" class="pd-tb rd" id="pd-prev" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><p class="pd-where" style="margin:0"><span id="pd-sec"></span><span id="pd-n" aria-live="polite"></span><span id="pd-date"></span><span id="pd-pg"></span></p><select class="pd-sel" id="pd-yrs" aria-label="Years"><option value="">All years</option></select><button type="button" class="pd-tb rd" id="pd-next" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+        <div class="pd-line" role="group" aria-label="Turn the paper"><button type="button" class="pd-tb rd" id="pd-prev" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><p class="pd-where" style="margin:0"><span id="pd-sec"></span><span id="pd-n" aria-live="polite"></span><span id="pd-date"></span><span id="pd-pg"></span></p><div class="pd-qw" role="search"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg><label for="pd-q" class="pd-ql">Search<span class="sr-pd"> the Gazette</span></label><input type="search" id="pd-q" autocomplete="off" spellcheck="false" enterkeyhint="search"><button type="button" class="pd-qx" id="pd-qx" aria-label="Clear the search" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><select class="pd-sel" id="pd-yrs" aria-label="Years"><option value="">All years</option></select><button type="button" class="pd-tb rd" id="pd-next" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div><p class="pd-qs" id="pd-qs" role="status" hidden></p>
       </header>
       <div class="pd-cols" id="pd-cols" role="list"></div>
     </article>
@@ -2265,12 +2345,12 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   </div>
 </div>
 
-<script src="calendar-data.js?v=2058386b"></script>
-<script src="discoveries-data.js?v=801b6320"></script><script src="archive-name-counts.js?v=1e5031de"></script>
-<script src="charts-14dec.js?v=2adfa2ab"></script>
-<script src="papers-data.js?v=50354062"></script>
-<script src="papers-text.js?v=d6619799"></script>
-<script src="album-records-data.js?v=10d25c35"></script>
+<script src="calendar-data.js?v=ee6b41c6"></script>
+<script src="discoveries-data.js?v=45a02f66"></script><script src="archive-name-counts.js?v=1e5031de"></script>
+<script src="charts-14dec.js?v=659030a7"></script>
+<script src="papers-data.js?v=57a6a1e5"></script>
+<script src="papers-text.js?v=2480f660"></script>
+<script src="album-records-data.js?v=63d244cb"></script>
 <script>if (window.FFPlace) FFPlace.tidyData();</script>
 <script>
 (function () {
@@ -2457,8 +2537,22 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     time: ['Oldest first', function (x, S) { if (!x.y) return 'Date not recorded'; var c = Math.floor(x.y / 100) * 100, n = S.filter(function (o) { return Math.floor(o.y / 100) * 100 === c; }).length; return n > 20 ? (x.y < c + 50 ? c + ' to ' + (c + 49) : (c + 50) + ' to ' + (c + 99)) : c + 's'; }],
     place: ['By place', function (x) { var parts = String(x.pl || '').split(','); return parts[parts.length - 1].trim() || 'Place unknown'; }],
     topic: ['By topic', function (x) { return x.tp || 'Not sorted yet'; }],
-    gen: ['Generation', function (x) { return genLabel(storyGen(x)); }]
+    gen: ['Generation', function (x) { return genLabel(storyGen(x)); }],
+    kitchen: ['Kitchen', function () { return 'Stories'; }]
   };
+  /* The Kitchen shelf (Halley, 25 Dec 2026): the food stories, the Newspapers articles filed under Cooking, and the cooking
+     mysteries, on one shelf. To add one: a story's place in DISCOVERY_STORIES, or a mystery's id on mysteries.html.
+     Articles come by themselves once they are filed under Cooking. No entries: no Kitchen button. */
+  var KITCHEN = { stories: [78, 81, 83, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115], mysteries: [{ id: 'berg-school-lunches', t: 'What did Anna pack in those school lunches?', b: 'berg', who: ['P025'] }] };
+  function kitchenExtras() {   // what stands on the shelf beside the books: each opens on its own page
+    var seen = function (bs, who) { return bs.some(has) && matchesPerson(who, bs[0]); }, out = [];
+    (window.DISCOVERY_PAPERS || []).forEach(function (x, i) {
+      var bs = x.bs || [], who = (x.who || []).map(function (w) { return w[1]; });
+      if (ppSec(x) === 'cook' && seen(bs, who)) out.push({ t: x.head, y: x.y, b: bs.filter(has)[0], kind: 'Newspapers', say: 'newspaper article', href: 'discoveries.html?view=papers&paper=' + i });
+    });
+    KITCHEN.mysteries.forEach(function (m) { if (seen([m.b], m.who)) out.push({ t: m.t, y: null, b: m.b, kind: 'Mysteries', say: 'family mystery', href: 'mysteries.html#' + m.id }); });
+    return out;
+  }
   /* F13 draft: a story's generation is the nearest generation of the people in it, from the Wheel (1 = Halley). */
   var GEN_OF = {}; PEOPLE.forEach(function (p) { GEN_OF[p.id] = p.g; });
   function storyGen(x) { var g = 99; (x.who || []).forEach(function (id) { if (GEN_OF[id] && GEN_OF[id] < g) g = GEN_OF[id]; }); return g; }
@@ -2477,7 +2571,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (one) return n + ' ' + nm + ' tales on the shelf';
     return n + ' stories from the ' + selNames() + ' branches';
   }
-  var ARRANGE = [['time', 'Oldest first'], ['place', 'Place'], ['topic', 'Topic'], ['gen', 'Generation']];
+  var ARRANGE = [['time', 'Oldest first'], ['place', 'Place'], ['topic', 'Topic'], ['gen', 'Generation']].concat(KITCHEN.stories.length ? [['kitchen', 'Kitchen']] : []);
   function buildShelfDraft() {   // only with ?draft=1, so Halley can judge it before it replaces "Sort the shelf"
     var ctl = document.querySelector('#view-stories .crownctl'); if (!ctl || ctl.querySelector('.shelfdraft')) return;
     ctl.innerHTML = '<div class="shelfdraft"><div class="shelfsearch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>' +
@@ -2489,13 +2583,13 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     var q = document.getElementById('st-q');
     q.addEventListener('input', function () { document.getElementById('st-qx').hidden = !q.value; applySearch(); });
     document.getElementById('st-qx').addEventListener('click', function () { q.value = ''; this.hidden = true; applySearch(); q.focus(); });
-    document.getElementById('st-arr').addEventListener('change', function () { state.sort = this.value; renderStories(); });
+    document.getElementById('st-arr').addEventListener('change', function () { state.sort = this.value; history.replaceState(null, '', url()); renderStories(); });
   }
   function applySearch() {
     var q = document.getElementById('st-q'), hits = document.getElementById('st-hits'); if (!q) return;
     var w = q.value.trim().toLowerCase(), n = 0;
     Array.prototype.forEach.call(document.querySelectorAll('#st-list .book'), function (b) {
-      var x = shelf.list[+b.getAttribute('data-book')], on = false;
+      var x = b.hasAttribute('data-book') ? shelf.list[+b.getAttribute('data-book')] : { t: b.getAttribute('aria-label') }, on = false;   // an article or mystery on the Kitchen shelf is matched on its label
       if (w && x) { var hay = [x.t, x.pl, x.d, x.tp, String(x.y)].concat((x.who || []).map(function (id) { var p = PEOPLE.filter(function (o) { return o.id === id; })[0]; return p ? p.n : ''; })).join(' ').toLowerCase(); on = hay.indexOf(w) >= 0; }
       b.classList.toggle('hit', !!w && on); b.classList.toggle('dim', !!w && !on); if (on) n++;
     });
@@ -2517,12 +2611,16 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   }
   function renderStories() {
     var wasOpen = shelf.open >= 0 && document.querySelector('#bookstage .openbook') ? shelf.list[shelf.open] : null;   // a re-render keeps the open book (06 F-ss-b: ?book= links)
-    shelf.list = (window.DISCOVERY_STORIES || []).filter(storySeen);
-    shelf.open = -1;
     var wantBook = state.book; state.book = null;
+    if (wantBook !== null && wantBook !== undefined && KITCHEN.stories.indexOf(wantBook) < 0 && state.sort === 'kitchen') state.sort = 'time';   // a link to any other book needs the whole shelf
+    var kitchen = state.sort === 'kitchen';
+    shelf.list = (window.DISCOVERY_STORIES || []).filter(function (x, i) { return storySeen(x) && (!kitchen || KITCHEN.stories.indexOf(i) >= 0); });
+    if (kitchen) shelf.list.sort(function (a, b) { return (a.y || 9999) - (b.y || 9999); });   // undated last
+    shelf.extra = kitchen ? kitchenExtras() : [];
+    shelf.open = -1;
     var S = shelf.list;
     var ys = S.map(function (x) { return x.y; });
-    document.getElementById('st-count').textContent = state.draft ? shelfCount(S.length) : S.length + (S.length === 1 ? ' family story' : ' family stories') + selIn();
+    document.getElementById('st-count').textContent = kitchen ? (S.length + shelf.extra.length) + ' on the Kitchen shelf' + selIn() : state.draft ? shelfCount(S.length) : S.length + (S.length === 1 ? ' family story' : ' family stories') + selIn();
     // Sort the shelf: the same books grouped another way, each group behind a divider card. The data is already oldest first.
     var sort = SORTS[state.sort] ? state.sort : 'time', key = SORTS[sort][1], order = [], groups = {};
     S.forEach(function (x) { var k = key(x, S); if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(x); });
@@ -2536,27 +2634,28 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     order.forEach(function (k) { groups[k].forEach(function (x, n) { shelf.list.push(x); shelf.label.push(n ? '' : k); }); });
     if (wasOpen) { shelf.open = shelf.list.indexOf(wasOpen); if (shelf.open < 0) closeBook(false); }
     if (state.draft) { buildShelfDraft(); document.getElementById('st-arr').value = sort; }
-    if (document.getElementById('st-sort')) document.getElementById('st-sort').innerHTML = Object.keys(SORTS).filter(function (k) { return k !== 'gen'; }).map(function (k) { return '<button type="button" data-sort="' + k + '" class="' + (k === sort ? 'on' : '') + '" aria-pressed="' + (k === sort) + '">' + SORTS[k][0] + '</button>'; }).join('');
+    if (document.getElementById('st-sort')) document.getElementById('st-sort').innerHTML = Object.keys(SORTS).filter(function (k) { return k !== 'gen' && (k !== 'kitchen' || KITCHEN.stories.length); }).map(function (k) { return '<button type="button" data-sort="' + k + '" class="' + (k === sort ? 'on' : '') + '" aria-pressed="' + (k === sort) + '">' + SORTS[k][0] + '</button>'; }).join('');
     packShelves();
     if (wantBook !== null && wantBook !== undefined) { var wi = shelf.list.indexOf((window.DISCOVERY_STORIES || [])[wantBook]); if (wi >= 0) openBook(wi); }
   }
   var GOLDBOOK = '<button type="button" class="goldbook" id="st-surprise" aria-label="Surprise me: open a book at random"><span class="ttl">Surprise me</span><span class="gq">?</span></button>';
   function packShelves() {
-    var box = document.getElementById('st-list'), S = shelf.list;
-    if (!S.length) { box.innerHTML = '<div class="empty" style="margin:14px 0">No stories in this branch yet.</div>'; return; }
+    var box = document.getElementById('st-list'), nBooks = shelf.list.length, extra = shelf.extra || [], S = shelf.list.concat(extra);
+    var label = shelf.label.concat(extra.map(function (x, k) { return k && extra[k - 1].kind === x.kind ? '' : x.kind; }));
+    if (!S.length) { box.innerHTML = '<div class="empty" style="margin:14px 0">' + (state.sort === 'kitchen' ? 'Nothing on the Kitchen shelf' : 'No stories') + ' in this branch yet.</div>'; return; }
     var cs = getComputedStyle(box), phone = window.innerWidth <= 640;
     var room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - (phone ? 4 : 8), gap = phone ? 2 : 3;
     var rows = [[]], used = state.draft ? 60 : 0;   // draft: room for the gold "Surprise me" book at the start of the top shelf
     S.forEach(function (x, i) {
-      var z = bookSize(x), w = z.w + 4 + (shelf.label[i] ? 32 + gap : 0);
+      var z = bookSize(x), w = z.w + 4 + (label[i] ? 32 + gap : 0);
       if (used + w > room && rows[rows.length - 1].length) { rows.push([]); used = 0; }
       rows[rows.length - 1].push(i); used += w + gap;
     });
     box.innerHTML = rows.map(function (r, ri) {
       return '<div class="shelfrow"' + (shelf.hmax ? ' style="height:' + (shelf.hmax + 16) + 'px"' : '') + '>' + (state.draft && ri === 0 ? GOLDBOOK : '') + r.map(function (i) {
         var x = S[i], z = bookSize(x), h = 0; for (var c = 0; c < x.t.length; c++) h = (h * 31 + x.t.charCodeAt(c)) % 9973;   // steady per title, so a book looks the same however the shelf is sorted
-        return (shelf.label[i] ? '<div class="divider"><span>' + esc(shelf.label[i]) + '</span></div>' : '') +
-          '<button type="button" class="book s' + (h % 3) + '" data-b="' + esc(x.b) + '" data-book="' + i + '" aria-expanded="false" aria-label="' + esc(x.t + ', ' + (x.y || 'date not recorded') + ', ' + BRNAME[x.b] + ' branch') + '" style="--c:' + col(x.b) + ';--dk:' + [0, 6, 12, 3, 9][h % 5] + '%;width:' + (z.w + [0, 2, 4][h % 3]) + 'px;height:' + z.h + 'px"><span class="ttl" style="' + 'height:' + (z.h - 50) + 'px">'  + esc(x.t) + '</span><span class="yr">' + esc(x.y || '\u2014') + '</span></button>';
+        return (label[i] ? '<div class="divider"><span>' + esc(label[i]) + '</span></div>' : '') +
+          (i < nBooks ? '<button type="button" data-book="' + i + '" aria-expanded="false"' : '<a href="' + esc(x.href) + '"') + ' class="book s' + (h % 3) + '" data-b="' + esc(x.b) + '" aria-label="' + esc(x.t + ', ' + (x.say ? x.say + ', ' : '') + (x.y || (x.say ? '' : 'date not recorded')) + (x.y || !x.say ? ', ' : '') + BRNAME[x.b] + ' branch') + '" style="--c:' + col(x.b) + ';--dk:' + [0, 6, 12, 3, 9][h % 5] + '%;width:' + (z.w + [0, 2, 4][h % 3]) + 'px;height:' + z.h + 'px"><span class="ttl" style="' + 'height:' + (z.h - 50) + 'px">'  + esc(x.t) + '</span><span class="yr">' + esc(x.y || (i < nBooks ? '\u2014' : '?')) + '</span>' + (i < nBooks ? '</button>' : '</a>');
       }).join('') + '</div>';
     }).join('');
     shelf.width = box.clientWidth; shelf.vh = window.innerHeight;
@@ -3693,7 +3792,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     // in uniform
     var wars = {}, cards = []; P.forEach(function (p) { (p.mil || []).forEach(function (m) { if (m[1]) (wars[m[0]] = wars[m[0]] || []).push(p); else if (cards.indexOf(p) < 0) cards.push(p); }); });
     var andList = function (a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; };
-    Object.keys(wars).forEach(function (w) { var g = wars[w]; f(g.length, (g.length === 1 ? 'ancestor served in the ' : 'ancestors served in the ') + esc(w) + ': ' + andList(g.map(link)) + (/\.$/.test(g[g.length - 1].n) ? '' : '.')); });
+    Object.keys(wars).forEach(function (w) { var g = wars[w]; f(g.length, (g.length === 1 ? 'ancestor served in ' : 'ancestors served in ') + (/^World War/i.test(w) ? '' : 'the ') + esc(w) + ': ' + andList(g.map(link)) + (/\.$/.test(g[g.length - 1].n) ? '' : '.')); });
     if (Object.keys(wars).length > 1) f(Object.keys(wars).length, 'wars found an ancestor of ours in uniform: the ' + andList(Object.keys(wars).map(esc)) + '.');
     if (cards.length > 1) f(cards.length, 'ancestors filled out a draft card in the world wars. No service is recorded for any of them.');
     // boats in one year
@@ -4242,6 +4341,15 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   /* ---- Newspapers (Halley, 7 Dec 2026): one clipping at a time, oldest first, in the branches that are on ---- */
   var papers = { i: 0, z: 1, hl: false, tx: false };
   function paperList() { return (window.DISCOVERY_PAPERS || []).filter(function (x) { var bs = x.bs || (x.b ? [x.b] : []); return bs.length ? bs.some(has) : (isAll() && !(window.FFShare && FFShare.on)); }); }   // FINDS-13DEC scan: a clipping with no branch shows only when everything is shown
+  /* LINE-PAPERS-22DEC (Founder QC 21 Dec item 7): a family line, or one person's family, keeps only the articles that name its
+     people through a person link ("who"). An article with no such link stays in the whole branch and in Everyone; nothing is
+     matched by surname. Counts, sections, pages and article Next/Previous all come from this list. */
+  var ppBranchList = paperList;
+  function ppIds(x) { return (x.who || []).map(function (w) { return Array.isArray(w) ? w[1] : w; }).filter(Boolean); }
+  function ppLines() { try { return window.FFExplore && FFExplore.lines ? FFExplore.lines() : window.FFLines && FFLines.active ? FFLines.active() : []; } catch (e) { return []; } }
+  function ppNarrow() { try { return !!(ppLines().length || (window.FFExplore && FFExplore.person && FFExplore.person())); } catch (e) { return false; } }
+  function ppOnLine(x) { var bs = x.bs || (x.b ? [x.b] : []), ids = ppIds(x); return ids.length > 0 && !!window.FFLines && bs.filter(has).some(function (b) { return FFLines.keep(ids, b); }); }
+  paperList = function () { var L = ppBranchList(); return ppNarrow() ? L.filter(ppOnLine) : L; };
   var PP_NAMES = new RegExp('\\b(' + Object.keys(BRNAME).map(function (k) { return BRNAME[k]; }).join('|') + ')\\b', 'g');
   function ppText(t) { var h = esc(t); return papers.hl ? h.replace(PP_NAMES, '<mark>$1</mark>') : h; }
   function renderPapers() {
@@ -4429,7 +4537,46 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   /* the paper: Front page, then each section in order; Years narrows what is printed, never the size of a slot */
   function pdPer() { return window.matchMedia('(max-width: 600px)').matches ? 4 : window.matchMedia('(max-width: 900px)').matches || document.documentElement.classList.contains('ff-big') ? 6 : 8; }
   function pdFrontN() { return window.matchMedia('(max-width: 600px)').matches ? 2 : 4; }
-  function pdList() { return ppListAll().filter(function (x) { return !pd.dec || ppDec(x) === pd.dec; }); }
+  function pdList() { return ppListAll().filter(function (x) { return (!pd.dec || ppDec(x) === pd.dec) && pdQOk(x); }); }
+  /* GAZETTE-SEARCH-22DEC (Founder QC 21 Dec item 11): search every article this view may show, by any remembered word, in the headline,
+     caption, story, typed transcript, people, tags (places), paper and date; case and accents don't matter, every word must match.
+     Held (in-copyright) clippings are searched only by what the page shows of them (headline, caption, paper, date, people). */
+  pd.q = ''; pd.qTerms = [];
+  var PD_MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  function pdFold(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/\u00f8/g, 'o').replace(/\u00e6/g, 'ae').replace(/\u0153/g, 'oe').replace(/\u00df/g, 'ss').replace(/\u0142/g, 'l').replace(/\u0111/g, 'd'); }   // ø, æ, œ, ß, ł, đ have no accent to drop
+  function pdQFields(x) {   // [label, text] pairs a visitor may see for this article, best snippet sources first
+    var f = [], tx = pdTx(x), d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(x.date || '');
+    if (x.cap) f.push(['cap', x.cap]);
+    if (tx && tx.p) f.push(['tx', [].concat(tx.p).join(' ')]);
+    if (!pdHeld(x) && x.body) f.push(['body', [].concat(x.deck || [], x.body).join(' ')]);
+    f.push(['head', x.head || '']);
+    var who = pdWho(x).map(function (w) { return w[0]; }).join(', '); if (who) f.push(['who', who]);
+    if ((x.tags || []).length) f.push(['tags', x.tags.join(', ')]);
+    f.push(['paper', [pdPaper(x), x.cite || ''].join(' ')]);
+    if (d) f.push(['date', [x.date, +d[3] + ' ' + PD_MON[+d[2] - 1] + ' ' + d[1], PD_MON[+d[2] - 1] + ' ' + +d[3] + ', ' + d[1]].join(' ')]); else if (x.y) f.push(['date', String(x.y)]);
+    return f;
+  }
+  function pdQHay(x) { if (!x.__pdq) x.__pdq = pdFold(pdQFields(x).map(function (f) { return f[1]; }).join(' \u2022 ')); return x.__pdq; }
+  function pdQOk(x) { return !pd.qTerms.length || pd.qTerms.every(function (t) { return pdQHay(x).indexOf(t) >= 0; }); }
+  function pdQSet(q) { pd.q = String(q || '').trim(); pd.qTerms = pdFold(pd.q).split(/\s+/).filter(function (t) { return t.length > 0; }); }
+  function pdQMark(s) {   // escape, then wrap each query word (accent and case blind) in <mark>
+    s = String(s || ''); if (!pd.qTerms.length) return esc(s);
+    var map = [], t = '';
+    for (var i = 0; i < s.length; i++) { var c = pdFold(s[i]); for (var k = 0; k < c.length; k++) { t += c[k]; map.push(i); } }
+    var on = new Array(s.length + 1).join('0').split('');
+    pd.qTerms.forEach(function (q) { var at = t.indexOf(q); while (at >= 0) { for (var j = map[at]; j <= map[at + q.length - 1]; j++) on[j] = '1'; at = t.indexOf(q, at + q.length); } });
+    var out = '', open = false;
+    for (var n = 0; n < s.length; n++) { if (on[n] === '1' && !open) { out += '<mark class="pd-qm">'; open = true; } if (on[n] !== '1' && open) { out += '</mark>'; open = false; } out += esc(s[n]); }
+    return out + (open ? '</mark>' : '');
+  }
+  function pdQSnip(x) {   // a short passage around the first match, from the first field that has one
+    var f = pdQFields(x).filter(function (p) { return p[0] !== 'head' && pd.qTerms.some(function (q) { return pdFold(p[1]).indexOf(q) >= 0; }); })[0];
+    if (!f) return null;
+    var s = f[1], at = -1, fs = pdFold(s); pd.qTerms.forEach(function (q) { var i = fs.indexOf(q); if (i >= 0 && (at < 0 || i < at)) at = i; });
+    var a = Math.max(0, at - 70), b = Math.min(s.length, at + 150); if (a > 0) { var sp = s.lastIndexOf(' ', at - 50); a = sp > a ? sp + 1 : a; }
+    var lab = { tx: 'Transcript: ', who: 'People: ', tags: 'Tagged: ', paper: '', date: '' }[f[0]] || '';
+    return (lab ? '<b>' + lab + '</b>' : '') + (a > 0 ? '\u2026' : '') + pdQMark(s.slice(a, b)) + (b < s.length ? '\u2026' : '');
+  }
   function pdBuild() {
     var L = pdList(), per = pdPer(), pages = [], by = { news: [], wed: [], obit: [], cook: [], travel: [] };
     L.forEach(function (x) { by[ppSec(x)].push(x); });
@@ -4456,29 +4603,33 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   }
   var PD_PERSON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
   function pdSlot(x, lead) {
-    var n = pdWho(x).length, when = x.y ? String(x.y) : 'Undated', paper = pdPaper(x), tag = n ? n + (n === 1 ? ' person' : ' people') + ' tagged' : '';
+    var w = pdWho(x), ids = w.map(function (q) { return q[1]; }).filter(function (id, k, a) { return id && a.indexOf(id) === k; }), n = ids.length,
+      m = w.filter(function (q) { return !q[1]; }).map(function (q) { return q[0]; }).filter(function (s, k, a) { return a.indexOf(s) === k; }).length, when = x.y ? String(x.y) : 'Undated', paper = pdPaper(x),
+      tag = (n ? n + (n === 1 ? ' person' : ' people') + ' linked' : '') + (m ? (n ? ', ' + m + ' more named' : m + (m === 1 ? ' person' : ' people') + ' named') : ''),
+      chip = n + m ? (n + m) + (n + m === 1 ? ' person' : ' people') : '';   // PAIR-A-COUNT-22DEC: the card shows everyone the clipping names, as its People list does (short, so the paper's name keeps its room); the label and tooltip say how many are linked
     return '<button type="button" class="pd-st' + (lead ? ' lead' : '') + '" role="listitem" data-pp="' + ppGlobal(x) + '" aria-label="' + esc(x.head + ', ' + when + (tag ? ', ' + tag : '')) + '">' +
-      '<span class="pd-k">' + esc(PD_KIND[ppSec(x)] + ' · ' + when) + '</span><span class="pd-h">' + esc(x.head) + '</span><span class="pd-pic">' + pdPic(x) + '</span>' +
-      '<span class="pd-t">' + esc(pdText(x)) + '</span><span class="pd-m"><span class="pa">' + esc(paper) + '</span>' + (n ? '<span class="pp">' + PD_PERSON + esc(tag) + '</span>' : '') + '</span></button>';
+      '<span class="pd-k">' + esc((pd.curSec === 'front' || pd.curSec === 'all' || !pd.curSec ? PD_KIND[ppSec(x)] + ' · ' : '') + when) + '</span><span class="pd-h">' + esc(x.head) + '</span><span class="pd-pic">' + pdPic(x) + '</span>' +
+      '<span class="pd-t">' + esc(pdText(x)) + '</span><span class="pd-m"><span class="pa">' + esc(paper) + '</span>' + (chip ? '<span class="pp" title="' + esc(tag) + '">' + PD_PERSON + esc(chip) + '</span>' : '') + '</span></button>';
   }
   function pdRender() {
     pdBuild();
     var P = pd.pages, cols = document.getElementById('pd-cols');
     pd.pg = Math.min(Math.max(0, pd.pg), Math.max(0, P.length - 1));
     var pg = P[pd.pg], all = ppListAll(), ys = all.map(function (z) { return z.y; }).filter(Boolean).sort(function (a, b) { return a - b; });
+    var dy = pd.dec ? ys.filter(function (y) { return String(Math.floor(y / 10) * 10) === String(pd.dec); }) : ys; document.getElementById('pd-dl').textContent = dy.length ? dy[0] + (dy[dy.length - 1] !== dy[0] ? ' \u2013 ' + dy[dy.length - 1] : '') : '\u00a0';   // GAZETTE-MAST-22DEC: the years this view covers
     document.getElementById('pd-earl').textContent = all.length ? all.length + (all.length === 1 ? ' article' : ' articles') + (ys.length ? ', ' + ys[0] + (ys[ys.length - 1] !== ys[0] ? ' to ' + ys[ys.length - 1] : '') : '') : '\u00a0';
     document.getElementById('pd-date').textContent = ys.length ? ys[0] + (ys[ys.length - 1] !== ys[0] ? ' to ' + ys[ys.length - 1] : '') : '\u00a0';
     var c = pd.cnt || {}, an = function (n) { return n + (n === 1 ? ' article' : ' articles'); };
-    document.getElementById('pd-n').textContent = !pg ? '' : pg.sec === 'front' ? pg.items.length + ' of ' + an(c.all)
-      : pg.tot <= pg.items.length ? an(pg.tot) : 'Articles ' + pg.from + (pg.items.length > 1 ? '\u2013' + (pg.from + pg.items.length - 1) : '') + ' of ' + pg.tot;
+    document.getElementById('pd-n').textContent = !pg || pg.sec === 'front' || pg.tot <= pg.items.length ? '' : 'Articles ' + pg.from + (pg.items.length > 1 ? '\u2013' + (pg.from + pg.items.length - 1) : '') + ' of ' + pg.tot;   // GAZETTE-MAST-22DEC: a range only when the section has more than one page
     document.querySelectorAll('#pd .pd-c[data-n]').forEach(function (e) { var k = c[e.getAttribute('data-n')] || 0; e.textContent = String(k); e.nextElementSibling.textContent = k === 1 ? ' article' : ' articles'; });
     document.getElementById('pd-prev').disabled = pd.pg <= 0; document.getElementById('pd-next').disabled = pd.pg >= P.length - 1;
-    document.querySelectorAll('#pd .pd-tb[data-sec]').forEach(function (b) { var s = b.getAttribute('data-sec'); b.disabled = !pd.has[s]; b.setAttribute('aria-pressed', String(!!pg && pg.sec === s)); });
+    if (!pd.any) { pd.any = { front: 1, all: 1 }; (window.DISCOVERY_PAPERS || []).forEach(function (z) { try { pd.any[ppSec(z)] = 1; } catch (e) {} }); }   // GAZETTE-MAST-22DEC: a section with no articles anywhere in the archive is not offered
+    document.querySelectorAll('#pd .pd-tb[data-sec]').forEach(function (b) { var s = b.getAttribute('data-sec'); b.hidden = !pd.any[s]; b.disabled = !pd.has[s]; b.setAttribute('aria-pressed', String(!!pg && pg.sec === s)); });
     var secName = pg ? PD_SEC.filter(function (s) { return s[0] === pg.sec; })[0][1] : '';
     document.getElementById('pd-sec').textContent = secName || '\u00a0';
     document.getElementById('pd-pg').textContent = pg ? 'Page ' + (pd.pg + 1) : '\u00a0';
-    if (!pg) { cols.innerHTML = '<p class="pd-none">' + (all.length ? 'No stories from these years. Try All years.' : 'No clippings for this family yet.') + '</p>'; return; }
-    var cells = pg.items.map(function (x, i) { return pdSlot(x, pg.sec === 'front' && i === 0); }), want = pg.sec === 'front' ? pdFrontN() + 1 : pdPer();
+    if (!pg) { cols.innerHTML = '<p class="pd-none">' + (all.length ? 'No stories from these years. Try All years.' : ppNarrow() && ppBranchList().length ? 'No articles name anyone on this line yet.' : 'No clippings for this family yet.') + '</p>'; return; }
+    pd.curSec = pg.sec; var cells = pg.items.map(function (x, i) { return pdSlot(x, pg.sec === 'front' && i === 0); }), want = pg.sec === 'front' ? pdFrontN() + 1 : pdPer();
     for (var k = cells.length; k < want; k++) cells.push('<span class="pd-st empty" role="presentation"></span>');   // an empty slot keeps its place
     cols.innerHTML = cells.join('');
     cols.querySelectorAll('.pd-st.empty').forEach(function (e) { e.style.minHeight = (cols.querySelector('.pd-st:not(.lead):not(.empty)') || { offsetHeight: 0 }).offsetHeight + 'px'; });
@@ -4505,7 +4656,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
       d.art += '<p class="ct">' + esc(x.cite || '') + ' <a href="' + esc(x.sourceUrl) + '">View the original newspaper page</a></p>';
     }
     if (Number.isInteger(x.storyIndex) && (window.DISCOVERY_STORIES || [])[x.storyIndex]) {
-      d.story = 'discoveries.html?view=stories&amp;branch=georgeson&amp;book=' + x.storyIndex;
+      d.story = 'discoveries.html?view=stories&amp;branch=' + window.DISCOVERY_STORIES[x.storyIndex].b + '&amp;book=' + x.storyIndex;
       if (d.art) d.art += '<p><a href="' + d.story + '">Read the related family story</a></p>';   // a scan keeps its picture: the link goes under the caption instead
     }
     return d;
@@ -4591,6 +4742,24 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
       var s = document.querySelector('#pd-cols [data-pp="' + ppGlobal(x) + '"]'); if (s) s.focus({ preventScroll: false });
     }
   }).observe(V, { attributes: true, attributeFilter: ['hidden'] });
+  /* LINE-PAPERS-22DEC: when a line or a person narrows the paper, one line says so and offers the whole branch */
+  function pdLineNote() {
+    var n = document.getElementById('pd-line'), narrow = ppNarrow(), more = narrow ? ppBranchList().filter(function (x) { return !ppOnLine(x); }).length : 0;
+    if (!narrow || !more) { if (n) n.remove(); return; }
+    if (!n) { n = document.createElement('p'); n.id = 'pd-line'; n.setAttribute('role', 'status'); n.style.cssText = 'margin:8px 0;font:400 15px/1.4 Inter,system-ui,sans-serif'; var p = document.getElementById('pd'); p.parentNode.insertBefore(n, p); }
+    var label = window.FFExplore && FFExplore.label ? FFExplore.label() : 'these people', bs = window.FFExplore && FFExplore.branches ? FFExplore.branches() : [];
+    var whole = bs.length === 1 ? 'the ' + (BRNAME[bs[0]] || bs[0]) + ' branch' : 'their branches';
+    n.textContent = ppListAll().length ? 'Showing articles that name people in ' + label + '. ' + more + ' more ' + (more === 1 ? 'article' : 'articles') + ' in ' + whole + ' ' + (more === 1 ? 'is' : 'are') + ' not linked to them. '
+      : 'No articles name people in ' + label + ' yet. ' + more + ' ' + (more === 1 ? 'article' : 'articles') + ' in ' + whole + ' ' + (more === 1 ? 'is' : 'are') + ' not linked to them. ';   // 06 L-gl-a: one message, not two that disagree
+    if (bs.length && window.FFExplore && FFExplore.set) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'pd-line-all'; b.textContent = bs.length === 1 ? 'Show all ' + (BRNAME[bs[0]] || bs[0]) + ' articles' : 'Show all their articles';
+      b.style.cssText = 'min-height:44px;padding:0 6px;border:0;background:none;color:inherit;font:600 15px/1.2 Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:.25em;cursor:pointer';
+      b.addEventListener('click', function () { FFExplore.set(bs.length === 1 ? { b: bs[0] } : { cmp: bs.slice() }); setTimeout(function () { var h = document.getElementById('pd'); if (h) { if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } }, 0); });
+      n.appendChild(b);
+    }
+  }
+  var pdRenderLine = pdRender;
+  pdRender = function () { var r = pdRenderLine.apply(this, arguments); pdLineNote(); return r; };
   /* KEEP-ARTICLE-21DEC (G3 20 Dec): a saved article keeps its identity. Outside the remembered branches it widens the
      view to every branch; outside what this visitor may see at all it says so and opens nothing. An open article
      follows a branch change: the same article in the new list, or the viewer closes. */
@@ -4647,6 +4816,60 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     pd.dec = e.target.value; pdBuild(); var w = -1; pd.pages.forEach(function (p, i) { if (w < 0 && p.sec === pd.want) w = i; }); pd.pg = w >= 0 ? w : 0; pd.fell = w < 0; pdRender(); });
   (function () { var per = pdPer(); window.addEventListener('resize', function () { var n = pdPer(); if (n !== per) { per = n; if (state.view === 'papers' && document.getElementById('viewer').hidden) pdRender(); } }); })();
   pdYears();
+  /* GAZETTE-SEARCH-22DEC: the field, the line that says what is searched and how to widen it, and Back */
+  (function () {
+    var inp = document.getElementById('pd-q'), clr = document.getElementById('pd-qx'), stat = document.getElementById('pd-qs'), t = 0, before = null, KEY = 'ff-pdq:' + location.pathname;
+    function save() { try { sessionStorage.setItem(KEY, JSON.stringify({ q: pd.q, all: pd.all, want: pd.want || '', pg: pd.pg, dec: pd.dec, before: before })); } catch (e) {} }
+    function status() {
+      if (!pd.q) { stat.hidden = true; stat.innerHTML = ''; return; }
+      var lim = [], wide = [];
+      var sec = !pd.all && pd.pages[pd.pg] && pd.pages[pd.pg].sec !== 'front' ? pd.pages[pd.pg].sec : '', n = sec ? (pd.cnt && pd.cnt[sec]) || 0 : pdList().length;   // the count for what is on screen
+      if (pd.dec) { lim.push('the ' + pd.dec + 's'); wide.push('<button type="button" data-pdq="years">Search all years</button>'); }
+      if (sec) { lim.push(PD_SEC.filter(function (s) { return s[0] === sec; })[0][1]); wide.push('<button type="button" data-pdq="secs">Search every section</button>'); }
+      var narrow = typeof ppNarrow === 'function' ? ppNarrow() : false, fam = !isAll() || narrow;
+      if (fam) { lim.push(document.querySelector('#pd-line') ? 'the chosen line' : 'the chosen family'); wide.push('<button type="button" data-pdq="all">Search everyone</button>'); }
+      var scans = pdList().filter(function (x) { return pdScan(x); }), typed = scans.filter(function (x) { return !!PD_TX.texts[pdBase(x.img)] || !!x.tx; }).length;
+      var all = ppListAll().filter(pdScan), allTyped = all.filter(function (x) { return !!PD_TX.texts[pdBase(x.img)] || !!x.tx; }).length;
+      stat.innerHTML = (n ? n + (n === 1 ? ' article matches' : ' articles match') : 'No articles match') + ' \u201c' + esc(pd.q) + '\u201d' + (lim.length ? ' in ' + lim.join(', ') : '') + '.' + (wide.length ? ' ' + wide.join('') : '') +
+        (all.length && allTyped < all.length ? '<span class="nt">' + allTyped + ' of ' + all.length + ' clippings have a typed transcript so far. Words that appear only in a scan can\u2019t be found yet.</span>' : '');
+      stat.hidden = false;
+    }
+    function apply(keepPage) {
+      var had = !!pd.q; pdQSet(inp.value); clr.hidden = !pd.q;
+      if (pd.q && !had) { before = { all: pd.all, pg: pd.pg }; var cur = pd.pages[pd.pg]; if (cur && cur.sec === 'front') pd.all = true; }   // a search reads the whole paper, not the front-page picks
+      if (!pd.q && had && before) { pd.all = before.all; pd.pg = before.pg; before = null; }
+      pdBuild(); if (!keepPage) { var w = -1; if (pd.q && !pd.all) pd.pages.forEach(function (p, i) { if (w < 0 && p.sec === (pd.want || '')) w = i; }); pd.pg = w >= 0 ? w : pd.all || !pd.q ? (pd.q ? 0 : pd.pg) : 0; }
+      pdRender(); save();
+    }
+    inp.addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { apply(false); }, 220); });
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(t); apply(false); } if (e.key === 'Escape' && inp.value) { e.preventDefault(); inp.value = ''; apply(false); } });
+    clr.addEventListener('click', function () { inp.value = ''; apply(false); inp.focus(); });
+    stat.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-pdq]'); if (!b) return; var k = b.getAttribute('data-pdq');
+      var cur = pd.pages && pd.pages[pd.pg], keep = k !== 'secs' && cur ? cur.sec : '';   // 06 F-qs-a: widening the years or the family keeps the chosen section
+      if (k === 'years') { pd.dec = ''; document.getElementById('pd-yrs').value = ''; }
+      if (k === 'secs') pd.all = true;
+      if (k === 'all') { try { if (window.FFExplore && FFExplore.everyone) FFExplore.everyone(); } catch (x) {} }
+      pdBuild(); var w = -1; if (keep) pd.pages.forEach(function (p, i) { if (w < 0 && p.sec === keep) w = i; }); pd.pg = w >= 0 ? w : 0; if (keep) pd.want = keep; pdRender(); save(); inp.focus();
+    });
+    var base = pdRender;
+    pdRender = function () {
+      base.apply(this, arguments);
+      status();
+      if (!pd.q) return;
+      var none = document.querySelector('#pd-cols .pd-none'); if (none) none.textContent = 'Nothing in these articles matches those words. Try fewer or different words.';
+      document.querySelectorAll('#pd-cols .pd-st[data-pp]').forEach(function (c) {
+        var x = (window.DISCOVERY_PAPERS || [])[+c.getAttribute('data-pp')]; if (!x) return;
+        var h = c.querySelector('.pd-h'); if (h) h.innerHTML = pdQMark(x.head || '');
+        var s = pdQSnip(x), tEl = c.querySelector('.pd-t'); if (s && tEl) { tEl.innerHTML = s; c.classList.add('qhit'); }
+      });
+    };
+    var prev = pdNav(); if (prev) {   // Back or a reload: the same words, results and page
+      try { var o = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (o && o.q) { inp.value = o.q; pdQSet(o.q); clr.hidden = false; pd.all = !!o.all; pd.want = o.want || pd.want; before = o.before || null; pd.pg = o.pg || 0; if (typeof o.dec === 'string') { pd.dec = o.dec; document.getElementById('pd-yrs').value = pd.dec; } } } catch (e) {}
+    } else { try { sessionStorage.removeItem(KEY); } catch (e) {} }
+    function pdNav() { try { var n = performance.getEntriesByType('navigation')[0]; return n && (n.type === 'back_forward' || n.type === 'reload'); } catch (e) { return false; } }
+    addEventListener('pagehide', save);
+  })();
   /* People and "Back then" under the caption of a newspaper article or a family record (Halley 15 Dec 2026, 9:44 pm PT):
      the names in the caption link to the Wheel, then each person's years and one neutral tie (never relative to the viewer),
      then a Research Desk-checked history note when there is one (tools/papers_text.json "context"). */
@@ -5291,7 +5514,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (window.FFLines) FFLines.sync(isAll() ? [] : SEL());   // remember the branches for the other pages
   }
   function shareLink(kind, id) { return 'discoveries.html?view=' + (kind === 'book' ? 'stories&book=' : 'crossings&boat=') + encodeURIComponent(id); }
-  function url() { var q = []; if (state.view !== 'cards') q.push('view=' + state.view); if (state.branch !== 'all') q.push('branch=' + state.branch); if (state.view === 'numbers' && state.chart && state.chart !== 'age') q.push('chart=' + state.chart); if (state.draft) q.push('draft=1'); arUrl(q); frUrl(q); return 'discoveries.html' + (q.length ? '?' + q.join('&') : ''); }
+  function url() { var q = []; if (state.view !== 'cards') q.push('view=' + state.view); if (state.branch !== 'all') q.push('branch=' + state.branch); if (state.view === 'numbers' && state.chart && state.chart !== 'age') q.push('chart=' + state.chart); if (state.view === 'stories' && state.sort === 'kitchen') q.push('shelf=kitchen'); if (state.draft) q.push('draft=1'); arUrl(q); frUrl(q); return 'discoveries.html' + (q.length ? '?' + q.join('&') : ''); }
   function show() {
     var inside = !!VIEWS[state.view];   /* DISC-SPLIT-19DEC: 'all' (Collection) and 'cards' (Discoveries) both show the room */
     Object.keys(VIEWS).concat('cards').forEach(function (v) { document.getElementById('view-' + v).hidden = v !== state.view; });
@@ -5318,6 +5541,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     state.boat = q.get('boat') || null;
     state.paper = q.get('paper') !== null && q.get('paper') !== '' ? +q.get('paper') : null;
     arRead(q); frRead(q);
+    if (q.get('shelf') === 'kitchen' && KITCHEN.stories.length) state.sort = 'kitchen'; else if (state.sort === 'kitchen') state.sort = 'time';
     state.draft = q.get('draft') === '1';   // F13 draft controls on the Bookshelf, for Halley to judge first
   }
   function go(view, push) { if (view === 'papers' && (state.paper === null || state.paper === undefined)) papers.mode = 'front';   // PAPERS-FRONT-14DEC: the Newspapers tab opens on the paper
@@ -5335,17 +5559,17 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (back && state.view !== 'cards') { e.preventDefault(); state.branch = 'all'; go('cards', true); return; }
     var pill = e.target.closest('.pill');
     if (pill) { toggleBranch(pill.getAttribute('data-b')); history.replaceState(null, '', url()); renderPills(); if (VIEWS[state.view]) VIEWS[state.view][1](); else renderRoom(); return; }
-    var book = e.target.closest('.book');
+    var book = e.target.closest('.book[data-book]');
     if (book) { openBook(+book.getAttribute('data-book')); return; }
     if (e.target.closest('[data-close-book]')) { closeBook(true); return; }
     var vp = e.target.closest('[data-view-pic]');
     if (vp && shelf.open >= 0) { var st = shelf.list[shelf.open]; openViewer(st.f, +vp.getAttribute('data-view-pic'), col(st.b), vp); return; }
     if (e.target.id === 'bookstage') { closeBook(true); return; }   // a tap on the dark area beside the book puts it back
     var so = e.target.closest('[data-sort]');
-    if (so) { state.sort = so.getAttribute('data-sort'); renderStories(); return; }
+    if (so) { state.sort = so.getAttribute('data-sort'); history.replaceState(null, '', url()); renderStories(); var on = document.querySelector('[data-sort="' + state.sort + '"]'); if (on) on.focus({ preventScroll: true }); return; }
     if (e.target.closest('#st-surprise')) { surpriseBook(); return; }
     var arr = e.target.closest('[data-arr]');
-    if (arr) { var ks = ARRANGE.map(function (a) { return a[0]; }), at = ks.indexOf(SORTS[state.sort] ? state.sort : 'time'); state.sort = ks[(at + +arr.getAttribute('data-arr') + ks.length) % ks.length]; renderStories(); return; }
+    if (arr) { var ks = ARRANGE.map(function (a) { return a[0]; }), at = ks.indexOf(SORTS[state.sort] ? state.sort : 'time'); state.sort = ks[(at + +arr.getAttribute('data-arr') + ks.length) % ks.length]; history.replaceState(null, '', url()); renderStories(); return; }
     var step = e.target.closest('[data-book-step]');
     if (step) { if (!step.classList.contains('off')) stepBook(+step.getAttribute('data-book-step')); return; }   // F11: a dimmed arrow catches the tap and does nothing
     var lane = e.target.closest('.xrow, .ship');
@@ -5422,7 +5646,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 })();
 </script>
 <script id="picker-arrows-15dec" src="picker-arrows.js?v=a6bc6d31"></script>
-<!-- PHOTO-TAGS-14DEC --><script src="photo-tags-data.js?v=6e72a3ce"></script><script src="photo-tags.js?v=c3ef9e02"></script><!-- /PHOTO-TAGS-14DEC -->
+<!-- PHOTO-TAGS-14DEC --><script src="photo-tags-data.js?v=6e72a3ce"></script><script src="photo-tags.js?v=b4619e4d"></script><!-- /PHOTO-TAGS-14DEC -->
 <script id="disc-journey-maps-21dec">
 /* Family journey maps on Discoveries (tools/journey_list_21dec.js; Halley 21 Dec 2026: "i didn't see it under discoveries").
    One closer-look map at a time, in the same kind of block as the others; the branches picked on the page are respected. */
@@ -5457,6 +5681,23 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     document.addEventListener('ff-family-change', function () { filter(); show(); reserve(); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+})();
+</script>
+<script id="viewer-stable-23dec-js">/* VIEWER-STABLE-23DEC: a click that lands on the picture just after Next or Previous is not a zoom;
+   the arrows are pinned to the middle of the picture area as it is with no panel open */
+(function () {
+  var V = document.getElementById('viewer'); if (!V) return;
+  var box = V.querySelector('.zoom-box'), frame = V.querySelector('.viewer-frame') || box, last = 0;
+  ['v-prev', 'v-next'].forEach(function (id) { var b = document.getElementById(id); if (b) b.addEventListener('click', function () { last = Date.now(); }); });
+  document.addEventListener('keydown', function (e) { if (!V.hidden && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) last = Date.now(); }, true);
+  if (box) box.addEventListener('click', function (e) { if (Date.now() - last < 700 && e.target && e.target.id === 'v-img') { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  function pin() {
+    if (V.hidden || V.classList.contains('np') || !frame) return;
+    var tx = document.getElementById('v-tx'); if (tx && !tx.hidden) return;
+    V.style.setProperty('--v-arrow-y', Math.round(frame.clientHeight / 2) + 'px');
+  }
+  new MutationObserver(function () { if (!V.hidden) requestAnimationFrame(pin); }).observe(V, { attributes: true, attributeFilter: ['hidden'] });
+  window.addEventListener('resize', function () { V.style.removeProperty('--v-arrow-y'); requestAnimationFrame(pin); });
 })();
 </script>
 </body>

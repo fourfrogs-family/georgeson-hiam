@@ -457,3 +457,25 @@ body.my-cards.stg-more #my-list > li.dk-on > details.my > summary { display: non
 #viewer .v-marks:not([hidden]) { display: block; position: absolute; pointer-events: none; z-index: 2; }
 #viewer .v-marks i { position: absolute; background: rgba(250, 214, 46, .45); mix-blend-mode: multiply; border-radius: 2px; box-shadow: 0 0 0 2px rgba(250, 214, 46, .45); }
 #viewer #v-hl-btn[aria-pressed="true"] { background: var(--c, #2a1a2c); color: #fff; border-color: var(--c, #2a1a2c); }
+/* MYSTERIES-STABLE-23DEC (Founder QC item 17): Previous and Skip keep one place from question to question */
+.stg-card { --stg-media-h: clamp(200px, calc(100vh - 500px), 560px); }
+@media (max-width: 640px) { .stg-card { --stg-media-h: clamp(130px, calc(100vh - 530px), 320px); } }
+.stg-card > .stg-fig, .stg-card > .stg-recs { box-sizing: border-box; height: var(--stg-media-h); }
+.stg-card > .stg-fig { align-items: center; }
+.stg-card > .stg-fig .stg-ph { max-height: 100%; }
+.stg-card > .stg-fig .stg-ph img { max-height: var(--stg-media-h); }
+.stg-card > .stg-fig .stg-ph.wide img { height: min(var(--stg-media-h), clamp(160px, 30vh, 260px)); }
+.stg-card > .stg-recs { overflow: auto; align-content: start; overscroll-behavior: contain; }
+.stg-card > .stg-q { min-height: 2.5em; display: flex; align-items: center; justify-content: center; }
+/* 06 F-fq-b: a photo question's tag row sits inside the same room (its height is taken from the picture area) */
+.stg-card > .st-row { box-sizing: border-box; height: 24px; overflow: hidden; }
+.stg-card > .stg-fig:has(+ .st-row) { height: calc(var(--stg-media-h) - 30px); }
+@media (max-width: 640px) { .stg-card > .st-row { height: 44px; } .stg-card > .stg-fig:has(+ .st-row) { height: calc(var(--stg-media-h) - 50px); } .stg-card > .stg-q { min-height: 3.75em; } }
+.stg-back.stg-back-none { min-height: 44px; visibility: hidden; }
+.stg-b[data-stg="next"] { min-width: 6.6em; justify-content: center; }
+/* the new question slides in, but the answer box and Previous / Skip under it do not move */
+.stg.stg-in-r .stg-card, .stg.stg-in-l .stg-card { animation: none; }
+.stg.stg-in-r .stg-card > :not(.stg-slot) { animation: stg-in-r .18s ease-out; }
+.stg.stg-in-l .stg-card > :not(.stg-slot) { animation: stg-in-l .18s ease-out; }
+@media (prefers-reduced-motion: reduce) { .stg.stg-in-r .stg-card > *, .stg.stg-in-l .stg-card > * { animation: none; } }
+/* /MYSTERIES-STABLE-23DEC */
