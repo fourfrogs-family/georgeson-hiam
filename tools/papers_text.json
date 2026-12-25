@@ -1,12 +1,6 @@
 {
  "_about": "Transcripts of the family's own newspaper clippings for Finds > Newspapers. Typed from the clipping by computer (tesseract) and tidied by hand on 15 Dec 2026; [?] marks a word that could not be read for sure. Clippings published 1964 or later are never transcribed (copyright). bx (name boxes for the Highlight button) are added by tools/papers_ocr_15dec.py.",
  "texts": {
-  "img-9twb4mridi.jpg": [
-   "[Family-only transcript removed]",
-   "[Family-only transcript removed]",
-   "[Family-only transcript removed]",
-   "REUBEN R. THRALL, P. M."
-  ],
   "img-uznth69stz.jpg": [
    "A little son of Mr. Hoisington living on Battle creek was caught in a sawmill belt Saturday afternoon, and both bones of his right leg broken below the knee. The little fellow was brought to town that night and the bones were set by Dr. Flick on Sunday morning."
   ],
@@ -21,11 +15,6 @@
    "Bill of I. Hoisington for $2.50, for lumber furnished Battle River bridge, allowed from Road and Bridge fund ... 2.50",
    "Board then adjourned till Monday, September 7, 1885.",
    "Wm. Nevin, Chairman pro tem. Attest: F. J. V. Rutkowski, County Clerk."
-  ],
-  "img-ei7zgmpehm.jpg": [
-   "A Sneak Thief.",
-   "[Family-only transcript removed]",
-   "[Family-only transcript removed]"
   ],
   "img-8psea9zybe.jpg": [
    "Laid before the board road petition of G. W. Schurlock et al., praying for a public highway to be established as follows: Commencing at a point at or near the S E corner of N W quarter of the N E quarter of section 34, township 2 south, range 7 east, B. H. M., and running thence along and up Battle valley, past the saw mill of I. E. Hoisington to the north line of the county, where the same intersects with said Battle creek valley, to connect with a public highway to be laid out and established in Pennington county, from said last named point to Hayward. Petition dismissed in consequence of a remonstrance against said road."
@@ -81,19 +70,132 @@
    "Pursuant to an order of said Court, made on the 25th day of September, A. D. 1902, notice is hereby given that Monday, the 13th day of October, A. D. 1902, at ten o'clock a. m. of said day, at the court room of said Court at Custer City, in the County of Custer, has been appointed as the time and place for proving the Will of said Ella M. Bobier, deceased, and for hearing the application of Joseph W. Bobier for the issuance to him of Letters of Administration with the will annexed, when and where any person interested may appear and contest the same.",
    "Witness the Hon. Alfred T. Feay, Judge of the County Court, and the seal of said Court, this 26th day of September, A. D. 1902, at his office in the Town of Custer City, County of Custer, State of South Dakota. J. R. SMITH, Clerk of the County Court. First publication, September 27, 1902."
   ],
-  "img-snzgb7883v.jpg": [
-   "Fairview.",
-   "[Family-only transcript removed]"
-  ],
-  "img-qjhj8hkx2n.jpg": [
-   "[Family-only transcript removed]",
-   "[Family-only transcript removed]"
-  ],
   "img-mzu7v8saxg.jpg": [
    "1930 ROAD PATROL WORKERS NAMED BY WAUPACA GROUP. Highway Committee Chooses Men Who Care for Roads This Season.",
    "Waupaca. On Tuesday the Waupaca-co highway committee met in special session at the office of County Highway Commissioner John Huffcutt for the purpose of engaging the state trunk and county trunk patrolmen. Following is a list of those engaged subject to call for the ensuing year:",
    "County trunks: Thomas Olson, Iola, will patrol F and D to intersection with county section 26, town of Wyoming, 16 miles; Walter Pietz, Manawa, A from Symco Four Corners to intersection with D in the town of Dupont, 7 miles; Harry Mielke, Manawa, D from S east to A, A north to G also the John Arndt road, 12 miles; Elmer Georgeson, Ogdensburg, town of Dupont and Union, 7½ miles; Don Murray, Ogdensburg, B from State Trunk 49 to Manawa N to east county line, B to Royalton also J, 32 miles; Emil Schultz, Waupaca, A from Waupaca north, S from Ogdensburg to G at Big Falls, G to Marion, 32 miles; ...",
    "(The list goes on with more patrolmen for the county and state trunk roads.)"
+  ],
+  "img-uvdkda9cnw.jpg": [
+   "The following bills were allowed on the various road districts:",
+   "Theodore Reder, lumber for road district No. 14 . . . $30 90",
+   "Chas Miller, blacksmithing road district No. 6 . . . 8 90",
+   "J. F. Howe, supervisor road district 8, 9½ days . . . 19 50",
+   "Frank KcNutt, 3 days work on road district No. 6 . . . 6 00",
+   "T. V. Garlock, nails etc as per bill, road district No. 6 . . . 3 75",
+   "Isaac W. Hazen, work and repairing plow road dist No. 17, . . . 7 00",
+   "James Hosington, 1 day 2 men and team road dist. No. 2 . . . 6 00",
+   "Albert Hosington, 1019 feet lumber, road district No. 10 . . . 13 25",
+   "Geo A. Childs, tools road district No. 7 . . . 4 00"
+  ],
+  "gazette-bridge-allowance-1889.jpg": [
+   "Hoisington Bros., bridge material, allowed from district fund No. 11 . . . 6 50"
+  ],
+  "gazette-hoisington-bros-assessment-1889.jpg": [
+   "CUSTER, D. T., July 12, 1889.",
+   "Board in session pursuant to adjourn[...]ment.",
+   "Present: All the members and coun[...]ty clerk.",
+   "The following assessments wer[...] changed for the year 1889:",
+   "FROM / TO",
+   "Gorrell, J. E., raised . . . $566 $68[...]",
+   "Gerling, Peter, raised . . . 481 60[...]",
+   "Gorrell, A. P., raised . . . 251 37[...]",
+   "Gorsuch, C. W., raised . . . 1[?] 60[...]",
+   "Gorsuch, A. F., raised . . . 1,875 2,10[...]",
+   "Grashorn, Louisa, raised 265 38[...]",
+   "Grashorn, Johanna, raisd 270 39[...]",
+   "Gagnon, Marguerett, reduced . . . 750 54[...]",
+   "Hibbs, D. C., raised . . . 283 40[...]",
+   "Hight, E. E., reduced . . . 890 69[...]",
+   "Hunter, A. W., & Co., raised . . . 3,030 3,23[...]",
+   "Howley, G. W., raised . . . 2,156 2,53[...]",
+   "Hiland, Cora, reduced . . . 50 3[...]",
+   "Hoisington Bros., reduced 1,215 96[...]"
+  ],
+  "gazette-albert-tax-sale-1889.jpg": [
+   "DELINQUENT TAX SALE.",
+   "[...]TERRITORY OF DAKOTA, Custer County. ss.",
+   "OFFICE OF COUNTY TREASURER, Custer City, Dakota, October 1, 1889.",
+   "I, Edwin H. Flynn, treasurer of Custer county, [...]Dakota territory, do hereby certify that the [...]annexed list of real property has become delinquent by reason of non-payment of taxes for the [...]year 1888, and will be sold on Monday, Noember [...]4th, 1889, betwen the hours of 9 o'clock a. m. and [...]",
+   "[...] sec 25, tp 2, r 9, sw qr, sec 13, tp 2, r 9, 640 acres . . . 70",
+   "Hawley H C, ne qr, sec 13, tp 4, r 7, 160 acres . . . 16",
+   "Holt N B, e hf nw qr, lots 1 and 2, sec 30, tp 3, r 8, 157.61-100 acres 29",
+   "Hibbs David C, s hf ne qr, and lots 1 and 2, sec 2, tp 3, r 10, 161.32-100 acres . . . 12",
+   "Hoisington Albert, n hf se qr, w hf ne qr, sec 35, tp 2, r 7, 160 acres 21",
+   "Jewett A C, s hf sw qr, sec 34, tp 2, r 8, [...]"
+  ],
+  "gazette-patent-list-1889.jpg": [
+   "No. 1155",
+   "LAND OFFICE.",
+   "A List of the Patents Which Were Received Friday.",
+   "The following business was transacted before the United States land office in this city yesterday:",
+   "Pre-emption filings—Adison G. Doyle and Lars Larsen.",
+   "Cash entries—Mrs. Maria Brooks, Orin H. Judd, Ed Erwin D. Judd and M. Grant Shirk.",
+   "LIST OF PATENTS.",
+   "The following patents were received at the land office in this city last Friday. Settlers calling for the same are requested to bring with them their final proof receipt and save unnecessary trouble:",
+   "Thos H Arnold, Wm H Allan, Wm J Attridge, Chas E Avery, Margeret Brooks, George F Byrd, Adolph Baasch, Louis Barber,, Edward T Bayde, Mary L Burton, Thos Brown, Jos VanBuskirk, Joseph A Bayden, Harry Bayne, Wm H Bear, Chas B Burdick, Wm H Bunnell, Ruben Burgess, Wm P Brown, Stephen Brown, Mary Callahan, Wm Clark, Eugene B Chapman, Willie Cooley, Geo N Cromer, Jos B Dickamer, Wm Douglas, Geo W Dean, Frank D Overs, John M Elliott, Albert C Everlish, Chas W E[?]son, Josef Falk, Thomas Fletcher, Albert H Flarety, William M Fieldsend, John A Foster, Mary L Faus, Patrick Glymartin, Franklin C Gardner, Erban Gutling, John H Garrett, Elwood D Gallinger, Charles C Gay, Francis A Gaskill, Ka[?]e Grimshaw, Newnon H Hodgen, Willard C Hall, Hann[?]h Hair, Howard C Harvey, Thomas Hume, William Hardy [...]",
+   "Anders Anderson, Allen L Anderson, Wm E Bennett, J Sidney Bower, Ephriam C Bayer, Joseph Bassett, Wm C Blair, Geo W Burch, Robert M Blackmer, Amora Bowne, Albert Bishop, John Charles adm'r, Wm O Marble, John Bell, John M Byrne, Harrison Byrne, Henry T Bowers, Daniel M Brady, Dorcas L Burk, Lydia H Clark, James A Cook, Chas C Crary, adm'r, Thos Coxgrove, Eugene Cooley, Henry Combs, Wm B Davis, Rachal D Dodge, Samuel H Dorety, Benjamin F Dawnen, Joseph W Elliott, Wm F Eikerman, James Elle[?]son, Aluar F Fay, Peter Fin[?]egan, Erue Fasness, Chas Furhmann, Joseph Ferguson, Andrew P Garrett, William W Grubb, James Gorum, Peter Godfrey, Walter A Galbraith, Charles Geiger, Jr, James H Grinnell, Edward George, Zach Holmes, John L Hurzeler, Timothy B Hayes, Eva A Hair, Albert S Hoisington, Wm A Hall, John Harrington [...]"
+  ],
+  "gazette-delinquent-tax-list-1892.jpg": [
+   "Delinquent Tax Sale",
+   "STATE OF SOUTH DAKOTA, Custer County, ss. Office of County Treasurer, Custer City, September 26, 1892.",
+   "I, B. M, Tunley, Treasurer oi Custer County, State of South Dakota, do hereby certify that the annexed list of real property has become de[...]",
+   "[...]",
+   "Mordoff Geo n hf sw qr sw qr nw qr ne qr sw qr . . . 27 2 7 160 91 11 64",
+   "Clark Mrs Mary se qr . 28 2 7 160 91 4.86 12 13",
+   "Bobier J W lts 3 4 1 . . . 30 2 7 105 91 10.57 6 31",
+   "Hazeltine Fred sw qr nw qr w hf sw qr . . . . 34 2 7 120 91 8 95",
+   "Payne H C e hf sw qr w hf se qr . . . 34 2 7 160 91 12 13",
+   "Hoisington A V w hf ne qr ne qr se qr . . . . 25 2 7 120 91 3.97 9 03",
+   "Robertson Charles n hf ne qr se qr ne qr . 34 2 7 nw qr nw qr . . . . 35 2 7 160 91 23.42 11 64",
+   "Westfall John e hf se qr s hf sw qr . . . . 35 2 7 160 91 9.83 10 73",
+   "Hoisington Jas n hf se qr n hf ne qr . . . . 35 2 7 160 90 16 98",
+   "Pushor David ne qr ne qr nw qr ne qr e hf ne qr se qr sw [...]"
+  ],
+  "gazette-lost-road-warrant-1894.jpg": [
+   "James M. Hoisington having made affidavit that road warrant No. 166, date of August 4, 1890, and drawn on road district No. 2, has been lost or destroyed, a duplicate of said warrant is hereby ordered drawn him of said warrant in favor of said J. M Hoisington . . . 6 00"
+  ],
+  "gazette-wunder-gilbert-license-1929.jpg": [
+   "MOORHEAD NOTES",
+   "MARRIAGE LICENSES (Clay)",
+   "Francis X. Wambach and Mabel E. Nelson, Clay county.",
+   "Harold Walker and Edith Poehls, Cass county, North Dakota.",
+   "Elmer B. Stone and Gladys Anderson, Cass county, North Dakota.",
+   "George B. Gilbert and Pauline Wunder, Ransom county, North Dakota."
+  ],
+  "gazette-rural-field-day-1925.jpg": [
+   "[...] Sheldon.",
+   "Girls—13 Years and Over",
+   "60 Yard Dash—Phosine Gullden, Englevale; Borene Amick, Englevale; Selma Jacobson, Aliceton.",
+   "Base Ball Throw—Helen Doeling, Casey, No. 2; Daisy Palmer, Englevale; Amelia Wunder, Tuller, No. 2.",
+   "Shuttle Race—Daisy Palmer, Englevale; Sheldon, Liberty.",
+   "Potato Race—Amelia Wunder, Tuller, No. 2; Daisy Palmer, Englevale; Alice Herrid, Aliceton.",
+   "[...] received a pennant.",
+   "Three Ties on Individuals",
+   "In awarding medals to highest individual point winners in each division, three ties were found as follows:",
+   "Classified high school group—Lawrence Ranso of Lisbon and Cecil Nelson of Sheldon, 13 points each.",
+   "Consolidated group—Lewellan Palmer and E. Peterson of Englevale, 15 points each.",
+   "One-room rural school group—Amelia Wunder of Tuller No. 2, and Sarah Stroh of Elliott No. 2, six points each.",
+   "Pennants were awarded schools winning [...]"
+  ],
+  "gazette-jens-rasmussen-obituary-1923.jpg": [
+   "PARALYSIS IS FATAL TO A WAUPACA MAN",
+   "(Special to The Northwestern.)",
+   "Waupaca, Wis.—Jens Rasmussen died Thursday night at his home here, after suffering about ten days from a stroke of paralysis during which time he was not able to speak. He was born at Laagerud, Loland, Denmark, August 20, 1846. In the year 1874 he was married at Oshkosh, Wis. He lived at St. Lawrence on a farm for about twelve years. He moved to Waupaca county. In 1914, he retired from farming and moved to the city.",
+   "He leaves besides a wife, one brother Jacob and three sisters Mrs. Ane Peterson, Mrs. Lars Georgson of Waupaca, and Mrs. Karen Hanson of Denmark. A brother, Peter, died several years ago.",
+   "The funeral will be held Sunday afternoon at 2 o'clock at the house on the corner of Center and Harrison streets and 2:30 o'clock at the Holy Ghost church. Interment at Lake Side cemetery."
+  ],
+  "gazette-anna-rasmussen-1930.jpg": [
+   "Mrs. Anna M. C. Rasmussen",
+   "Mrs. Anna M. C. Rasmussen passed away early this morning at her home, 107 North Roosevelt avenue. She is survived by her husband, Jens Peter Rasmussen; her mother, Mrs. Lars Georgsen; five sisters, Mrs. A. J. Spindt, Mrs. Elmer Ostergaard, Minnie Georgsen, Etta Georgsen and Carrie Georgsen, all of Pasadena, and by four brothers, Fred, Louie, Elmer and Irving Georgsen of Waupaca, Wis. Funeral services will be 2:30 p. m. Saturday at the chapel of Turner & Stevens Company, Marengo avenue at Holly street.",
+   "Mrs. J. P. Rasmussen, a former Waupaca resident, died recently at Pasadena, Calif. Her survivors are her mother, Mrs. Lars Georgeson, of Waupaca; four brothers, Fred and Louis, this city; Elmer, of Big Falls, and Irving, of Northland, and five sisters, Mrs. Victoria Spindt and Mrs. Marie Ostergard, of Pasadena, and Minnie, Cassie, and Etta Georgeson, Waupaca. Mrs. Georgeson and her three daughters, who reside here, went to Pasadena about a month ago because of the illness of Mrs. Rasmussen."
+  ],
+  "gazette-john-zbytovsky-funeral-1928.jpg": [
+   "JOHN ZBYTOVSKY RITES LAST WEE[...]",
+   "Funeral services were conduc[...] last Thursday morning at 11 o'cl[...] from the Presbyterian church in t[...] city for John Zbytovsky who died [...] the family home west of Beroun e[...]ly Monday morning after a protract[...] illness. Rev. Reinhardt of the Pr[...]byterian church conducted the servi[...] and interment was made in Birchwo[...] cemetery.",
+   "Pall bearers were Mike Cabak, Vi[...] Stephen, Paul Dorow, A. E. Blanchar[...], Tom Gardner and C. W. Kelly, a[...] members of the Modern Woodmen o[...]der with which the decased was a[...]filiated.",
+   "John Zbytovsky was born in B[...]hemia, Nov. 27, 1860 and came to th[...] United States in 1876 at the age o[...] 16, settling at Racine. In 1884 h[...] came to St. Paul and on June 1st, 188[...] was married in that city to Miss Mary Marsh. In the fall of '85 they moved to Silver Lake and two years later to Lester Prairie. At Lester Prairie they remained five years when they moved to Waconia and in 1898 they came to Beroun. Since that time they have occupied a farm north and west of Beroun.",
+   "Besides his wife he is survived by eight children, John of Unity, Sask., who was the only one of the remaining children unable to [...]"
   ]
  },
  "incopyright": {},
@@ -168,10 +270,16 @@
   ],
   "img-uvdkda9cnw.jpg": [
    [
-    0.1961,
-    0.7006,
-    0.2514,
-    0.0503
+    0.03,
+    0.695,
+    0.32,
+    0.042
+   ],
+   [
+    0.03,
+    0.795,
+    0.32,
+    0.042
    ]
   ],
   "img-3q4ggw3jx3.jpg": [
@@ -1273,6 +1381,118 @@
     0.0686,
     0.015
    ]
+  ],
+  "gazette-bridge-allowance-1889.jpg": [
+   [
+    0.0143,
+    0.0257,
+    0.2589,
+    0.3088
+   ]
+  ],
+  "gazette-bobier-bridge-accounts-1893.jpg": [
+   [
+    0.2842,
+    0.8819,
+    0.2484,
+    0.0601
+   ]
+  ],
+  "gazette-hoisington-bros-assessment-1889.jpg": [
+   [
+    0.053,
+    0.94,
+    0.24,
+    0.03
+   ]
+  ],
+  "gazette-deadwood-letter-list-1881.jpg": [
+   [
+    0.072,
+    0.84,
+    0.26,
+    0.032
+   ]
+  ],
+  "gazette-albert-tax-sale-1889.jpg": [
+   [
+    0.516,
+    0.8,
+    0.13,
+    0.062
+   ]
+  ],
+  "gazette-patent-list-1889.jpg": [
+   [
+    0.532,
+    0.962,
+    0.35,
+    0.012
+   ]
+  ],
+  "gazette-delinquent-tax-list-1892.jpg": [
+   [
+    0.012,
+    0.535,
+    0.155,
+    0.022
+   ],
+   [
+    0.012,
+    0.672,
+    0.228,
+    0.022
+   ],
+   [
+    0.012,
+    0.856,
+    0.228,
+    0.022
+   ]
+  ],
+  "gazette-lost-road-warrant-1894.jpg": [
+   [
+    0.022,
+    0.03,
+    0.58,
+    0.07
+   ],
+   [
+    0.36,
+    0.87,
+    0.38,
+    0.075
+   ]
+  ],
+  "gazette-wunder-gilbert-license-1929.jpg": [
+   [
+    0.08,
+    0.78,
+    0.36,
+    0.09
+   ],
+   [
+    0.57,
+    0.78,
+    0.35,
+    0.09
+   ]
+  ],
+  "img-fg8sbu858n.jpg": [
+   [
+    0.02,
+    0.865,
+    0.415,
+    0.11
+   ]
+  ],
+  "img-7iae557ute.jpg": [
+   [
+    0.235,
+    0.55,
+    0.475,
+    0.215
+   ]
   ]
  },
  "context": {
@@ -1839,8 +2059,8 @@
   "head:Walter R. Rosenow obituary, second clipping": "Walter Rosenow, in another paper’s words"
  },
  "_about_heads": "Display headlines (Halley 15 Dec 2026 11:56 am PT: no \"Newspaper item\"/\"Obituary of\", no repeated years, gripping like \"Ella's quiet wedding\"). Key = image file or \"head:<original headline>\". Facts come only from the item's own caption; quotes are the clipping's own words.",
-  "_about_secs": "Keeper-chosen section for a story (Halley 19 Dec: Cooking and Travel sections). Key = file name or \"head:<original headline>\"; value = news, wed, obit, cook or travel. Wins over the headline rule and any section in papers-data.js.",
-  "secs": {
+ "_about_secs": "Keeper-chosen section for a story (Halley 19 Dec: Cooking and Travel sections). Key = file name or \"head:<original headline>\"; value = news, wed, obit, cook or travel. Wins over the headline rule and any section in papers-data.js.",
+ "secs": {
   "head:Kirsten’s stories of milking and making butter": "cook",
   "head:Sixteen years in the school cafeteria": "cook"
  }
