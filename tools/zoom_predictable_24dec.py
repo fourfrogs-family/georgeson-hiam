@@ -57,7 +57,10 @@ NEW_ZOOM = """  """ + MARK + """
     var z = zLevel(), g = document.getElementById('v-zg'); if (!g) return;
     var img = document.getElementById('v-img'), off = img.hidden, box = img.parentNode;
     g.hidden = off;
-    if (!off) { g.style.left = (box.offsetLeft + 8) + 'px'; g.style.top = (box.offsetTop + 8) + 'px'; }   // 06 F-zp-b: top corner of the picture, clear of Previous, Next and the button row
+    if (!off) { g.style.left = (box.offsetLeft + 8) + 'px'; g.style.top = (box.offsetTop + 8) + 'px';
+      var pv = document.getElementById('v-prev');   // a short picture box: keep the row clear of Previous's column
+      if (pv && pv.offsetParent) { var a = pv.getBoundingClientRect(), r = g.getBoundingClientRect();
+        if (!(a.right <= r.left || a.left >= r.right || a.bottom <= r.top || a.top >= r.bottom)) g.style.left = (parseFloat(g.style.left) + a.right - r.left + 8) + 'px'; } }   // 06 F-zp-b: top corner of the picture, clear of Previous, Next and the button row
     document.getElementById('v-zin').disabled = off || z >= ZSTEP.length - 1;
     document.getElementById('v-zout').disabled = off || z <= 0;
     document.getElementById('v-zfit').disabled = off || z <= 0;
