@@ -204,9 +204,10 @@
       hits.forEach(function (h, k) {   // LINKER-25DEC
         if (!/^storymap\.html\?place=/.test(h[2])) return;
         var m = t.slice(0, h[0]).match(/([A-Z][\w\u00c0-\u024f.'-]*(?: [A-Z][\w\u00c0-\u024f.'-]*){0,3}), $/); if (!m) return;
-        var s0 = h[0] - m[0].length; if (k && hits[k - 1][1] > s0) return;
-        var pre = spN(m[1] + ', ' + t.slice(h[0], h[1])), key = SP_PLACE_ALL[pre] ? pre : Object.keys(SP_PLACE_ALL).filter(function (x) { return x.indexOf(pre + ', ') === 0; })[0];
-        if (!key) return; var pp3 = SP_PLACE_ALL[key]; h[0] = s0; h[2] = 'storymap.html?place=' + encodeURIComponent(pp3[0]) + '&branch=' + encodeURIComponent(pp3[1]);
+        var seg = m[1], s0 = h[0] - m[0].length; while (seg.indexOf(' ') > 0 && SP_TITLE.test(seg.split(' ')[0])) { s0 += seg.split(' ')[0].length + 1; seg = seg.slice(seg.split(' ')[0].length + 1); }
+        if (SP_TITLE.test(seg) || (k && hits[k - 1][1] > s0)) return;
+        var pre = spN(seg + ', ' + t.slice(h[0], h[1])), key = SP_PLACE_ALL[pre] ? pre : Object.keys(SP_PLACE_ALL).filter(function (x) { return x.indexOf(pre + ', ') === 0; })[0];
+        h[0] = s0; if (key) { var pp3 = SP_PLACE_ALL[key]; h[2] = 'storymap.html?place=' + encodeURIComponent(pp3[0]) + '&branch=' + encodeURIComponent(pp3[1]); }   // the town joins the link; it goes to the town if the map has it
       });
       hits.forEach(function (h) {
         var out = /^https:/.test(h[2]) ? ' target="_blank" rel="noopener noreferrer"' : '';
@@ -218,9 +219,17 @@
   }
   function html(t, who, self) { built = built || build(); return built({ d: String(t == null ? '' : t), who: who || [], self: self || '' }); }
   function paras(list, who, self) { return html((list || []).join('\n\n'), who, self).split('\n\n'); }
+  function nodes(el, who, self) {   // the text pieces of an element already on the page (Mysteries, journey stops)
+    if (!el) return;
+    [].slice.call(el.childNodes).forEach(function (n) {
+      if (n.nodeType !== 3 || !/[A-Za-z0-9]/.test(n.nodeValue)) return;
+      var s = document.createElement('span'); s.innerHTML = html(n.nodeValue, who, self);
+      while (s.firstChild) el.insertBefore(s.firstChild, n); el.removeChild(n);
+    });
+  }
   var css = 'a.ff-ln,a.ff-ln:visited{color:inherit!important;font-weight:inherit!important;background:none!important;text-decoration:underline!important;text-decoration-color:currentColor!important;text-decoration-thickness:1px!important;text-underline-offset:2px!important}' +
     'a.ff-ln:hover{text-decoration-thickness:2px!important}a.ff-ln:focus-visible{outline:2px solid currentColor;outline-offset:2px}';
   function style() { if (document.getElementById('ff-ln-css')) return; var s = document.createElement('style'); s.id = 'ff-ln-css'; s.textContent = css; (document.head || document.documentElement).appendChild(s); }
   if (typeof document !== 'undefined') style();
-  window.FFLink = { version: '1.0.0', html: html, paras: paras };
+  window.FFLink = { version: '1.0.0', html: html, paras: paras, nodes: nodes };
 })();

@@ -89,8 +89,18 @@ if (am) {
 const sm = fs.existsSync(path.join(ROOT, 'storymap.html')) ? fs.readFileSync(path.join(ROOT, 'storymap.html'), 'utf8') : '';
 (sm.match(/"(?:hook|theory|bridge)"\s*:\s*"(?:[^"\\]|\\.)*"/g) || []).forEach((s, i) => { const v = JSON.parse(s.slice(s.indexOf(':') + 1).trim()); check('storymap text ' + i, v, []); });
 
+// Mysteries: what the question says, what it suggests, what we need (people: the question's Wheel links)
+const my = fs.existsSync(path.join(ROOT, 'mysteries.html')) ? fs.readFileSync(path.join(ROOT, 'mysteries.html'), 'utf8') : '';
+const strip = (h) => unesc(h.replace(/<span class="lab">[^<]*<\/span>/g, '').replace(/<[^>]+>/g, '')).replace(/&#x27;/g, "'").replace(/&#39;/g, "'");
+(my.match(/<details class="my" id="[^"]+"[\s\S]*?<\/details>/g) || []).forEach((q) => {
+  const id = q.match(/id="([^"]+)"/)[1], who = [...q.matchAll(/<p class="links">([\s\S]*?)<\/p>/g)].map((m) => [...m[1].matchAll(/person=(P\d+)/g)].map((x) => x[1])).flat();
+  [...q.matchAll(/<p class="(?:inf|my-need)">([\s\S]*?)<\/p>/g)].forEach((m, i) => check('mystery ' + id + ' ' + i, strip(m[1]), who));
+  [...q.matchAll(/<ul class="next">([\s\S]*?)<\/ul>/g)].forEach((u) => [...u[1].matchAll(/<li>([\s\S]*?)<\/li>/g)].forEach((m, i) => check('mystery ' + id + ' next ' + i, strip(m[1]), who)));
+});
+
 // W1: every page that shows these texts loads the one linker
-['discoveries.html', 'storymap.html', 'cards.html'].concat(fs.readdirSync(ROOT).filter((f) => /^wheel.*\.html$/.test(f) && /function ffNoteHtml/.test(fs.readFileSync(path.join(ROOT, f), 'utf8'))))
+['discoveries.html', 'storymap.html', 'cards.html', 'calendar.html', 'mysteries.html']
+  .concat(fs.readdirSync(ROOT).filter((f) => /\.html$/.test(f) && !/^wheel/.test(f) && /<script src="\/assets\/engine\/v[\d.]+\/journeys\.js/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')))).concat(fs.readdirSync(ROOT).filter((f) => /^wheel.*\.html$/.test(f) && /function ffNoteHtml/.test(fs.readFileSync(path.join(ROOT, f), 'utf8'))))
   .forEach((f) => { const p = path.join(ROOT, f); if (fs.existsSync(p) && !/<script src="ff-linker\.js(\?v=\w+)?"><\/script>/.test(fs.readFileSync(p, 'utf8'))) fail('W1', f, 'does not load ff-linker.js'); });
 // W2: data and wiring up to date
 try { cp.execFileSync('python3', [path.join(ROOT, 'tools/linker_25dec.py'), '--check'], { stdio: 'pipe' }); }

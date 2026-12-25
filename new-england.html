@@ -1149,7 +1149,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     <p class="j-fine">Each line joins the place a family left to the place they went; it shows the move, not the road they took.</p>
   </div>
 </main>
-<script src="discoveries-data.js?v=a86ba092"></script>
+<script src="discoveries-data.js?v=fc244b3c"></script><script src="ff-linker-data.js?v=0d99dfb6"></script><script src="ff-linker.js?v=9f220909"></script>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=ec929f11" data-jsty="1" />
 <script src="vendor/leaflet/leaflet.js?v=5a640ff8" data-jsty="1"></script>
 <script src="/assets/engine/journey-styles-1.0.1.js" data-jsty="1"></script>
@@ -1237,5 +1237,9 @@ window.HISTORIC = {"box":[-105.856,-69.173,39.2,46.952],"moves":[{"id":"M02","gr
 <script src="/assets/engine/v1.8.0/map-detail.js"></script>
 <script src="/assets/engine/v1.9.2/journeys.js"></script>
 <script>/* engine guard (13 Dec 2026): a 0-byte cached copy is fetched once more past the cache */(function(){var v=(document.querySelector('script[src*="/journeys.js"]')||{}).src||"";if(!window.JM&&v){var s=document.createElement("script");s.src=v.split("?")[0]+"?r="+Date.now();document.body.appendChild(s);}var m=document.querySelector(".jmap"),c=document.querySelector('link[href*="/journeys.css"]');if(m&&c&&!getComputedStyle(m).getPropertyValue("--purple")){var l=document.createElement("link");l.rel="stylesheet";l.href=c.href.split("?")[0]+"?r="+Date.now();document.head.appendChild(l);}})();</script>
+<script>/*LINKER-25DEC: journey stop text follows the one linking rule (ff-linker.js)*/(function () { var ids = function (r) { return r ? [].map.call(r.querySelectorAll('a[href*="person="]'), function (a) { return (a.getAttribute('href').match(/person=(P\d+)/) || [])[1]; }).filter(Boolean) : []; };
+  function run() { if (!window.FFLink) return; document.querySelectorAll('.j-tx:not([data-ln])').forEach(function (el) { el.setAttribute('data-ln', '1');
+    var c = el.parentNode, w = null; for (var k = 0; k < 4 && c && c.querySelector && !(w = c.querySelector('.j-who')); k++) c = c.parentNode; FFLink.nodes(el, ids(w)); }); }
+  new MutationObserver(run).observe(document.documentElement, { childList: true, subtree: true }); })();</script>
 </body>
 </html>

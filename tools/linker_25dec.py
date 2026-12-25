@@ -139,9 +139,10 @@ assert blk.count(OLD_OUT) == 1, 'output loop'
 blk = blk.replace(OLD_OUT, ("    hits.forEach(function (h, k) {   // LINKER-25DEC\n"
   "      if (!/^storymap\\.html\\?place=/.test(h[2])) return;\n"
   "      var m = t.slice(0, h[0]).match(/([A-Z][\\w\\u00c0-\\u024f.'-]*(?: [A-Z][\\w\\u00c0-\\u024f.'-]*){0,3}), $/); if (!m) return;\n"
-  "      var s0 = h[0] - m[0].length; if (k && hits[k - 1][1] > s0) return;\n"
-  "      var pre = spN(m[1] + ', ' + t.slice(h[0], h[1])), key = SP_PLACE_ALL[pre] ? pre : Object.keys(SP_PLACE_ALL).filter(function (x) { return x.indexOf(pre + ', ') === 0; })[0];\n"
-  "      if (!key) return; var pp3 = SP_PLACE_ALL[key]; h[0] = s0; h[2] = 'storymap.html?place=' + encodeURIComponent(pp3[0]) + '&branch=' + encodeURIComponent(pp3[1]);\n"
+  "      var seg = m[1], s0 = h[0] - m[0].length; while (seg.indexOf(' ') > 0 && SP_TITLE.test(seg.split(' ')[0])) { s0 += seg.split(' ')[0].length + 1; seg = seg.slice(seg.split(' ')[0].length + 1); }\n"
+  "      if (SP_TITLE.test(seg) || (k && hits[k - 1][1] > s0)) return;\n"
+  "      var pre = spN(seg + ', ' + t.slice(h[0], h[1])), key = SP_PLACE_ALL[pre] ? pre : Object.keys(SP_PLACE_ALL).filter(function (x) { return x.indexOf(pre + ', ') === 0; })[0];\n"
+  "      h[0] = s0; if (key) { var pp3 = SP_PLACE_ALL[key]; h[2] = 'storymap.html?place=' + encodeURIComponent(pp3[0]) + '&branch=' + encodeURIComponent(pp3[1]); }   // the town joins the link; it goes to the town if the map has it\n"
   "    });\n") + OLD_OUT)
 # never link someone to their own card from their own card
 OLD_HITS = "    var hits = [], done = {};\n"
@@ -166,11 +167,19 @@ ENGINE = '''/* ff-linker.js %s: the archive's ONE linker (LINKER-25DEC). Same fi
   }
   function html(t, who, self) { built = built || build(); return built({ d: String(t == null ? '' : t), who: who || [], self: self || '' }); }
   function paras(list, who, self) { return html((list || []).join('\\n\\n'), who, self).split('\\n\\n'); }
+  function nodes(el, who, self) {   // the text pieces of an element already on the page (Mysteries, journey stops)
+    if (!el) return;
+    [].slice.call(el.childNodes).forEach(function (n) {
+      if (n.nodeType !== 3 || !/[A-Za-z0-9]/.test(n.nodeValue)) return;
+      var s = document.createElement('span'); s.innerHTML = html(n.nodeValue, who, self);
+      while (s.firstChild) el.insertBefore(s.firstChild, n); el.removeChild(n);
+    });
+  }
   var css = 'a.ff-ln,a.ff-ln:visited{color:inherit!important;font-weight:inherit!important;background:none!important;text-decoration:underline!important;text-decoration-color:currentColor!important;text-decoration-thickness:1px!important;text-underline-offset:2px!important}' +
     'a.ff-ln:hover{text-decoration-thickness:2px!important}a.ff-ln:focus-visible{outline:2px solid currentColor;outline-offset:2px}';
   function style() { if (document.getElementById('ff-ln-css')) return; var s = document.createElement('style'); s.id = 'ff-ln-css'; s.textContent = css; (document.head || document.documentElement).appendChild(s); }
   if (typeof document !== 'undefined') style();
-  window.FFLink = { version: '%s', html: html, paras: paras };
+  window.FFLink = { version: '%s', html: html, paras: paras, nodes: nodes };
 })();
 ''' % (VERSION, '\n'.join(('  ' + l) if l else l for l in blk.split('\n')), VERSION)
 wr('ff-linker.js', ENGINE)
@@ -200,6 +209,12 @@ const by = {}, out = [];
 process.stdout.write(JSON.stringify(out));
 '''
 people = subprocess.run(['node', '-e', node, ROOT], capture_output=True, text=True, check=True).stdout
+# people the archive keeps off the Wheel (georgeson-hiam calendar.html GH_NO_WHEEL_PROFILE) are never linked
+NO_CARD = set()
+if os.path.exists(os.path.join(ROOT, 'calendar.html')):
+    for m in re.finditer(r'NO_WHEEL_PROFILE = new Set\((\[[^\]]*\])\)', rd('calendar.html')):
+        NO_CARD |= set(json.loads(m.group(1)))
+people = json.dumps([p for p in json.loads(people) if p['id'] not in NO_CARD], ensure_ascii=False, separators=(',', ':'))
 DATA = ('/* ff-linker-data.js: what the one linker may link (LINKER-25DEC). Written by tools/linker_25dec.py from\n'
         '   discoveries.html (keeper lists: tools/stories/name_links.json, place links) and the people with a Wheel card. */\n'
         'window.FF_LINK_DATA = {"aka":%s,"links":%s,"placeAll":%s,"placeIds":%s,"plain":%s,\n"people":%s};\n'
@@ -304,14 +319,45 @@ if os.path.exists(os.path.join(ROOT, 'calendar.html')):
     NEW_CP = ("function calPlace(pl) { const pp = CAL_PLACE_IDS[pl]; return pp ? `<a class=\"ff-ln\" data-ln=\"place\" href=\"storymap.html?place=${encodeURIComponent(pp[0])}&amp;branch=${encodeURIComponent(pp[1])}\" title=\"Show on the family map\">${esc(pl)}</a>` : window.FFLink ? FFLink.html(pl, []) : esc(pl); }   // LINKER-25DEC: else the place phrase links to its state on the map\n"
               "function calText(s, e) { return window.FFLink ? FFLink.html(s, e.p.map((p) => p[1]).filter(Boolean)) : esc(s); }   // LINKER-25DEC")
     t = sub1(t, OLD_CP, NEW_CP, 'calendar calPlace')
-    OLD_WHO = "p[1] ? `<a href=\"wheel.html?person=${esc(p[1])}\" title=\"Open on the Wheel\">${esc(p[0])}</a>`"
-    NEW_WHO = "p[1] ? `<a class=\"ff-ln\" data-ln=\"person\" href=\"wheel.html?person=${esc(p[1])}\" title=\"Open on the Wheel\">${esc(p[0])}</a>`"
+    OLD_WHO = "`<a href=\"wheel.html?person=${esc(p[1])}\" title=\"Open on the Wheel\">"
+    NEW_WHO = "`<a class=\"ff-ln\" data-ln=\"person\" href=\"wheel.html?person=${esc(p[1])}\" title=\"Open on the Wheel\">"
     if OLD_WHO in t:
         t = t.replace(OLD_WHO, NEW_WHO)
     t = sub1(t, "${e.t ? `<p>${esc(e.t)}</p>` : ''}${(e.n || []).map((x) => `<div class=\"bap\">${esc(x)}</div>`).join('')}",
              "${e.t ? `<p>${calText(e.t, e)}</p>` : ''}${(e.n || []).map((x) => `<div class=\"bap\">${calText(x, e)}</div>`).join('')}", 'calendar text')
     t = tags(t, 'calendar.html')
     wr('calendar.html', t)
+
+# ---------------------------------------------------------------- Mysteries and journey stops: text already on the page
+IDS_JS = "function (r) { return r ? [].map.call(r.querySelectorAll('a[href*=\"person=\"]'), function (a) { return (a.getAttribute('href').match(/person=(P\\d+)/) || [])[1]; }).filter(Boolean) : []; }"
+MYST = ("<script>/*LINKER-25DEC: question text follows the one linking rule (ff-linker.js)*/(function () { var ids = " + IDS_JS + ";\n"
+        "  function go() { if (!window.FFLink) return; document.querySelectorAll('details.my').forEach(function (d) { var w = ids(d.querySelector('.links'));\n"
+        "    d.querySelectorAll('p.inf, ul.next > li, p.my-need').forEach(function (el) { if (!el.hasAttribute('data-ln')) { el.setAttribute('data-ln', '1'); FFLink.nodes(el, w); } }); }); }\n"
+        "  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go(); })();</script>\n")
+JOUR = ("<script>/*LINKER-25DEC: journey stop text follows the one linking rule (ff-linker.js)*/(function () { var ids = " + IDS_JS + ";\n"
+        "  function run() { if (!window.FFLink) return; document.querySelectorAll('.j-tx:not([data-ln])').forEach(function (el) { el.setAttribute('data-ln', '1');\n"
+        "    var c = el.parentNode, w = null; for (var k = 0; k < 4 && c && c.querySelector && !(w = c.querySelector('.j-who')); k++) c = c.parentNode; FFLink.nodes(el, ids(w)); }); }\n"
+        "  new MutationObserver(run).observe(document.documentElement, { childList: true, subtree: true }); })();</script>\n")
+
+
+def body_end(t, snip, where):
+    if snip.split('*/')[0] in t:
+        return t
+    assert t.count('</body>') == 1, where + ': </body>'
+    return t.replace('</body>', snip + '</body>')
+
+
+if os.path.exists(os.path.join(ROOT, 'mysteries.html')):
+    t = rd('mysteries.html')
+    t = body_end(tags(t, 'mysteries.html'), MYST, 'mysteries.html')
+    wr('mysteries.html', t)
+for p in sorted(glob.glob(os.path.join(ROOT, '*.html'))):
+    p = os.path.basename(p)
+    t = rd(p)
+    if not re.search(r'<script src="/assets/engine/v[\d.]+/journeys\.js', t) or p.startswith('wheel'):
+        continue
+    t = body_end(tags(t, p), JOUR, p)
+    wr(p, t)
 
 if CHECK:
     print('up to date' if not changed else 'OUT OF DATE: ' + ', '.join(changed))

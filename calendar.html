@@ -498,7 +498,7 @@ html body:not(#ff-r4):not(.ff-r4) .monthhead > div { flex-wrap: wrap; row-gap: 6
   html.ff-big body:not(#ff-r4):not(.ff-r4) .dow::first-letter { font-size: 15px; }
 }
 </style>
-<script src="family-lines-data.js?v=6cd10539"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=cbc16fad"></script><script src="ff-linker-data.js?v=0d99dfb6"></script><script src="ff-linker.js?v=3887dc3e"></script><script src="/assets/engine/explore/v1.1.21/explore.js"></script><script src="/assets/engine/explore/v1.1.21/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC -->
+<script src="family-lines-data.js?v=6cd10539"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=cbc16fad"></script><script src="ff-linker-data.js?v=0d99dfb6"></script><script src="ff-linker.js?v=9f220909"></script><script src="/assets/engine/explore/v1.1.21/explore.js"></script><script src="/assets/engine/explore/v1.1.21/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC -->
 <script src="/assets/engine/v1.8.0/place-names.js"></script>
 </head>
 <body>
@@ -635,7 +635,7 @@ function card(e, full) {
     const c = (BR[e.b] || ['', '#4a4250'])[1];
     const ago = e.y && !full ? now.getFullYear() - e.y : null;
     const when = full ? [e.d ? e.d : '', e.m ? MN[e.m - 1] : '', e.y].filter(Boolean).join(' ') : e.y;
-    const who = e.p.map((p) => p[1] && !GH_NO_WHEEL_PROFILE.has(p[1]) ? `<a href="wheel.html?person=${esc(p[1])}" title="Open on the Wheel">${esc(p[0])}</a>` : esc(p[0])).join(' &amp; ');
+    const who = e.p.map((p) => p[1] && !GH_NO_WHEEL_PROFILE.has(p[1]) ? `<a class="ff-ln" data-ln="person" href="wheel.html?person=${esc(p[1])}" title="Open on the Wheel">${esc(p[0])}</a>` : esc(p[0])).join(' &amp; ');
     return `<article class="ev" style="--c:${c}"${BR[e.b] ? ` aria-label="${BR[e.b][0]} branch"` : ''}><div class="k">${iconFor(e.e)}<span>${esc(e.e)}${when ? ' &middot; ' + when : ''}${ago !== null ? ' &middot; ' + ago + ' years ago' : ''}${e.q ? ' &middot; ' + esc(e.q) : ''}</span></div><div class="who">${who}</div>${e.pl ? `<div class="where"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s6-5.500 6-10a6 6 0 0 0-12 0c0 4.500 6 10 6 10z"/><circle cx="12" cy="11" r="2"/></svg>${calPlace(e.pl)}</div>` : ''}${e.t ? `<p>${calText(e.t, e)}</p>` : ''}${(e.n || []).map((x) => `<div class="bap">${calText(x, e)}</div>`).join('')}</article>`;
 }
 // Year by year. A century with fewer than this many events is not split into decades: it is shown as one group,
@@ -661,7 +661,7 @@ function yearGroups(all) {
 }
 function yearRow(e, prev) {
   const c = (BR[e.b] || ['', '#4a4250'])[1];
-  const who = e.p.map((p) => p[1] && !GH_NO_WHEEL_PROFILE.has(p[1]) ? `<a href="wheel.html?person=${esc(p[1])}" title="Open on the Wheel">${esc(p[0])}</a>` : esc(p[0])).join(' &amp; ');
+  const who = e.p.map((p) => p[1] && !GH_NO_WHEEL_PROFILE.has(p[1]) ? `<a class="ff-ln" data-ln="person" href="wheel.html?person=${esc(p[1])}" title="Open on the Wheel">${esc(p[0])}</a>` : esc(p[0])).join(' &amp; ');
   return `<details class="yr" style="--c:${c}"><summary><span class="y">${e.y !== prev ? e.y : ''}</span><span class="t">${iconFor(e.e)}<span>${esc(e.e)}</span></span><span class="w"><b>${who}</b>${e.pl ? `<i>${esc(e.pl)}</i>` : ''}</span></summary>${card(e, true)}</details>`;
 }
 function renderYears() {
