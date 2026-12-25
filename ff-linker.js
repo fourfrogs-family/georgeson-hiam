@@ -175,9 +175,15 @@
       var reC = new RegExp('((?:[A-Z][\\w\\u00c0-\\u024f.\'-]*(?: [A-Z][\\w\\u00c0-\\u024f.\'-]*){0,3}, ){0,3})(' + SPRG + ')(?![\\w\\u00c0-\\u024f]| [A-Z])', 'g'), mc;
       while ((mc = reC.exec(t))) {
         var parts = (mc[1] + mc[2]).split(', '), st = mc.index, en = mc.index + mc[0].length, off = 0;
+        while (parts.length > 1 && parts[0].indexOf(' ') > 0 && SP_TITLE.test(parts[0].split(' ')[0])) { var w0 = parts[0].split(' ')[0]; st += w0.length + 1; parts[0] = parts[0].slice(w0.length + 1); }   // "In Clay County" starts at Clay
+        var href = null, pp0 = parts.length > 2 && SP_PLACE_ALL[spN(parts[0] + ', ' + parts[parts.length - 1])];   // "Goose Rock, Clay County, Kentucky" is Goose Rock
+        if (pp0) { href = 'storymap.html?place=' + encodeURIComponent(pp0[0]) + '&branch=' + encodeURIComponent(pp0[1]); off = 0; }
+        else
         for (var pi = 0; pi < parts.length; pi++) { var pp2 = SP_PLACE_ALL[spN(parts.slice(pi).join(', '))];
-          if (pp2 && add(st + off, en, 'storymap.html?place=' + encodeURIComponent(pp2[0]) + '&branch=' + encodeURIComponent(pp2[1]), 'place')) break;
+          if (pp2) { href = 'storymap.html?place=' + encodeURIComponent(pp2[0]) + '&branch=' + encodeURIComponent(pp2[1]); break; }
           off += parts[pi].length + 2; }
+        if (href) { hits = hits.filter(function (h) { return !(h[3] === 'place' && h[0] >= st && h[1] <= en); });   // LINKER-25DEC: one link for the whole phrase
+          if (!add(st, en, href, 'place')) add(st + off, en, href, 'place'); }
       }
       // ...and a full date opens the Calendar on that day
       var SPM = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], md;
@@ -195,6 +201,13 @@
           var rg = t.slice(h0[1]).match(/^,\s+/), rw = rg && t.slice(h0[1] + rg[0].length).match(REGION);
           if (rw && (!nx || nx[0] >= h0[1] + rg[0].length + rw[0].length)) { h0[1] += rg[0].length + rw[0].length; continue; }
           break; } }
+      hits.forEach(function (h, k) {   // LINKER-25DEC
+        if (!/^storymap\.html\?place=/.test(h[2])) return;
+        var m = t.slice(0, h[0]).match(/([A-Z][\w\u00c0-\u024f.'-]*(?: [A-Z][\w\u00c0-\u024f.'-]*){0,3}), $/); if (!m) return;
+        var s0 = h[0] - m[0].length; if (k && hits[k - 1][1] > s0) return;
+        var pre = spN(m[1] + ', ' + t.slice(h[0], h[1])), key = SP_PLACE_ALL[pre] ? pre : Object.keys(SP_PLACE_ALL).filter(function (x) { return x.indexOf(pre + ', ') === 0; })[0];
+        if (!key) return; var pp3 = SP_PLACE_ALL[key]; h[0] = s0; h[2] = 'storymap.html?place=' + encodeURIComponent(pp3[0]) + '&branch=' + encodeURIComponent(pp3[1]);
+      });
       hits.forEach(function (h) {
         var out = /^https:/.test(h[2]) ? ' target="_blank" rel="noopener noreferrer"' : '';
         html += esc(t.slice(at, h[0])) + '<a class="who ff-ln" data-ln="' + esc(h[3] === 'who' ? 'person' : h[3]) + '" href="' + esc(h[2]) + '"' + out + '>' + esc(t.slice(h[0], h[1])) + '</a>'; at = h[1];

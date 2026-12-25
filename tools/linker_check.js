@@ -40,6 +40,8 @@ function check(where, text, who, self) {
       if (!/href="(wheel\.html\?person=P\d+|storymap\.html\?place=[^"]+|calendar\.html\?d=\d{1,2}-\d{1,2})"/.test(p.a)) fail('F5', where, 'link to something other than a person, a place or a date: ' + p.t); return; }
     plain += p.t + '\u0000';
     const nx = parts[i + 1], pv = parts[i - 1];
+    if (nx && nx.a && /data-ln="place"/.test(nx.a) && /(^|[^\w\u00c0-\u024f])[A-Z][\w\u00c0-\u024f.'-]*(?: [A-Z][\w\u00c0-\u024f.'-]*){0,3}, $/.test(p.t) && !/(^|\s)(?:In|At|Of|From|To|Near|And|The|On|By|For|With)? ?(?:[A-Z][a-z]+day|January|February|March|April|May|June|July|August|September|October|November|December|Mr|Mrs|Dr), $/.test(p.t))
+      fail('F2', where, 'part of a place left outside its link: "' + p.t.slice(-30) + nx.t + '"');
     if (pv && pv.a && /data-ln="place"/.test(pv.a)) {
       if (new RegExp('^, (?:' + REGION + ')(?![A-Za-z])').test(p.t)) fail('F2', where, 'state left outside "' + pv.t + '"');
       if (/^, $/.test(p.t) && nx && nx.a && /data-ln="place"/.test(nx.a)) fail('F2', where, 'one place split in two: "' + pv.t + p.t + nx.t + '"');

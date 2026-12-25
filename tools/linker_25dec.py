@@ -118,6 +118,31 @@ blk = blk.replace(OLD_RE, "')(?![A-Za-zÀ-ɏ])', f.indexOf(' ') >= 0 ? 'gi' : 'g
 OLD_ALL = "t.indexOf(f) >= 0 && ids.indexOf"
 assert blk.count(OLD_ALL) == 1, 'spAll find'
 blk = blk.replace(OLD_ALL, "t.toLowerCase().indexOf(f.toLowerCase()) >= 0 && ids.indexOf")
+# rule 2: the WHOLE place phrase is one link, to its most specific place on the map (Halley: "even if we just bring them to kentucky")
+OLD_CH = ("      for (var pi = 0; pi < parts.length; pi++) { var pp2 = SP_PLACE_ALL[spN(parts.slice(pi).join(', '))];\n"
+          "        if (pp2 && add(st + off, en, 'storymap.html?place=' + encodeURIComponent(pp2[0]) + '&branch=' + encodeURIComponent(pp2[1]), 'place')) break;\n"
+          "        off += parts[pi].length + 2; }\n")
+NEW_CH = ("      while (parts.length > 1 && parts[0].indexOf(' ') > 0 && SP_TITLE.test(parts[0].split(' ')[0])) { var w0 = parts[0].split(' ')[0]; st += w0.length + 1; parts[0] = parts[0].slice(w0.length + 1); }   // \"In Clay County\" starts at Clay\n"
+          "      var href = null, pp0 = parts.length > 2 && SP_PLACE_ALL[spN(parts[0] + ', ' + parts[parts.length - 1])];   // \"Goose Rock, Clay County, Kentucky\" is Goose Rock\n"
+          "      if (pp0) { href = 'storymap.html?place=' + encodeURIComponent(pp0[0]) + '&branch=' + encodeURIComponent(pp0[1]); off = 0; }\n"
+          "      else\n"
+          "      for (var pi = 0; pi < parts.length; pi++) { var pp2 = SP_PLACE_ALL[spN(parts.slice(pi).join(', '))];\n"
+          "        if (pp2) { href = 'storymap.html?place=' + encodeURIComponent(pp2[0]) + '&branch=' + encodeURIComponent(pp2[1]); break; }\n"
+          "        off += parts[pi].length + 2; }\n"
+          "      if (href) { hits = hits.filter(function (h) { return !(h[3] === 'place' && h[0] >= st && h[1] <= en); });   // LINKER-25DEC: one link for the whole phrase\n"
+          "        if (!add(st, en, href, 'place')) add(st + off, en, href, 'place'); }\n")
+assert blk.count(OLD_CH) == 1, 'chain loop'
+blk = blk.replace(OLD_CH, NEW_CH)
+# rule 2, a phrase with no state: "Hopewell, Cumberland County" is one place when the map knows a place that starts that way
+OLD_OUT = "    hits.forEach(function (h) {\n      var out ="
+assert blk.count(OLD_OUT) == 1, 'output loop'
+blk = blk.replace(OLD_OUT, ("    hits.forEach(function (h, k) {   // LINKER-25DEC\n"
+  "      if (!/^storymap\\.html\\?place=/.test(h[2])) return;\n"
+  "      var m = t.slice(0, h[0]).match(/([A-Z][\\w\\u00c0-\\u024f.'-]*(?: [A-Z][\\w\\u00c0-\\u024f.'-]*){0,3}), $/); if (!m) return;\n"
+  "      var s0 = h[0] - m[0].length; if (k && hits[k - 1][1] > s0) return;\n"
+  "      var pre = spN(m[1] + ', ' + t.slice(h[0], h[1])), key = SP_PLACE_ALL[pre] ? pre : Object.keys(SP_PLACE_ALL).filter(function (x) { return x.indexOf(pre + ', ') === 0; })[0];\n"
+  "      if (!key) return; var pp3 = SP_PLACE_ALL[key]; h[0] = s0; h[2] = 'storymap.html?place=' + encodeURIComponent(pp3[0]) + '&branch=' + encodeURIComponent(pp3[1]);\n"
+  "    });\n") + OLD_OUT)
 # never link someone to their own card from their own card
 OLD_HITS = "    var hits = [], done = {};\n"
 assert blk.count(OLD_HITS) == 1, 'hits anchor'
@@ -271,6 +296,22 @@ if os.path.exists(os.path.join(ROOT, 'cards.html')):
     t = sub1(t, OLD_CD, NEW_CD, 'cards')
     t = tags(t, 'cards.html')
     wr('cards.html', t)
+
+# ---------------------------------------------------------------- Calendar: card text, names and places
+if os.path.exists(os.path.join(ROOT, 'calendar.html')):
+    t = rd('calendar.html')
+    OLD_CP = "function calPlace(pl) { const pp = CAL_PLACE_IDS[pl]; return pp ? `<a href=\"storymap.html?place=${encodeURIComponent(pp[0])}&amp;branch=${encodeURIComponent(pp[1])}\" title=\"Show on the family map\">${esc(pl)}</a>` : esc(pl); }"
+    NEW_CP = ("function calPlace(pl) { const pp = CAL_PLACE_IDS[pl]; return pp ? `<a class=\"ff-ln\" data-ln=\"place\" href=\"storymap.html?place=${encodeURIComponent(pp[0])}&amp;branch=${encodeURIComponent(pp[1])}\" title=\"Show on the family map\">${esc(pl)}</a>` : window.FFLink ? FFLink.html(pl, []) : esc(pl); }   // LINKER-25DEC: else the place phrase links to its state on the map\n"
+              "function calText(s, e) { return window.FFLink ? FFLink.html(s, e.p.map((p) => p[1]).filter(Boolean)) : esc(s); }   // LINKER-25DEC")
+    t = sub1(t, OLD_CP, NEW_CP, 'calendar calPlace')
+    OLD_WHO = "p[1] ? `<a href=\"wheel.html?person=${esc(p[1])}\" title=\"Open on the Wheel\">${esc(p[0])}</a>`"
+    NEW_WHO = "p[1] ? `<a class=\"ff-ln\" data-ln=\"person\" href=\"wheel.html?person=${esc(p[1])}\" title=\"Open on the Wheel\">${esc(p[0])}</a>`"
+    if OLD_WHO in t:
+        t = t.replace(OLD_WHO, NEW_WHO)
+    t = sub1(t, "${e.t ? `<p>${esc(e.t)}</p>` : ''}${(e.n || []).map((x) => `<div class=\"bap\">${esc(x)}</div>`).join('')}",
+             "${e.t ? `<p>${calText(e.t, e)}</p>` : ''}${(e.n || []).map((x) => `<div class=\"bap\">${calText(x, e)}</div>`).join('')}", 'calendar text')
+    t = tags(t, 'calendar.html')
+    wr('calendar.html', t)
 
 if CHECK:
     print('up to date' if not changed else 'OUT OF DATE: ' + ', '.join(changed))
