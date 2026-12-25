@@ -479,3 +479,17 @@ body.my-cards.stg-more #my-list > li.dk-on > details.my > summary { display: non
 .stg.stg-in-l .stg-card > :not(.stg-slot) { animation: stg-in-l .18s ease-out; }
 @media (prefers-reduced-motion: reduce) { .stg.stg-in-r .stg-card > *, .stg.stg-in-l .stg-card > * { animation: none; } }
 /* /MYSTERIES-STABLE-23DEC */
+
+/* MYST-TOP-25DEC (Halley 25 Dec): arrows above the question as on the carousels; a question with no picture shows its
+   details in the picture's fixed box, and they are not repeated under "More about this question". */
+.stg-top { display: flex; align-items: center; gap: 8px; max-width: 46rem; margin: 0 auto 6px; }
+.stg-top .stg-back { margin: 0; }
+.stg-car { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; font: 500 15px Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.stg-cb { flex: none; width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--ink); font-size: 26px; line-height: 1; cursor: pointer; }
+.stg-cb:disabled { opacity: .38; cursor: default; }
+.stg-cb:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.stg-pos { min-width: 5.5em; text-align: center; }
+.stg-card > .stg-det { box-sizing: border-box; height: var(--stg-media-h); margin: 0 0 12px; padding: 10px 14px; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--hair); border-left: 5px solid var(--c, var(--ink)); border-radius: 12px; background: #fff; text-align: left; }
+.stg-det .my-need { margin: 0 0 4px; }
+.stg-det h3:first-child { margin-top: 6px; }
+.stg-det-on #my-list > li.dk-on .my-band .my-need, .stg-det-on #my-list > li.dk-on .my-cols { display: none; }

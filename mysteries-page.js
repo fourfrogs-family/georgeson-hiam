@@ -1061,6 +1061,11 @@
     label(); if (img.complete) fit(); else draw();
   }
 
+  function detHtml(d) {   // MYST-TOP-25DEC: What we need, What the records say, What that suggests, Records we're looking for
+    var need = $('.my-need', d), cols = $('.my-cols', d); if (!need && !cols) return '';
+    var c = cols ? cols.cloneNode(true) : null; if (c) $$('[id]', c).forEach(function (x) { x.removeAttribute('id'); });
+    return '<div class="my stg-det">' + (need ? '<p class="my-need">' + need.innerHTML + '</p>' : '') + (c ? c.outerHTML : '') + '</div>';
+  }
   function figHtml(d, data) {
     var ev = data.ev || [], imgs = [];
     ev.forEach(function (e, i) { if (e && e.f) imgs.push(i); });
@@ -1068,6 +1073,8 @@
     function ph(i, extra) { var e = ev[i]; return '<button type="button" class="stg-ph" data-stg-ev="' + i + '"><img src="' + esc(e.f) + '" alt="' + esc(e.t) + '" /><span class="my-sr">Make it bigger</span>' + (extra || '') + '</button>'; }
     // One big picture. Records with several pages or copies say how many more there are; the viewer shows them all.
     if (imgs.length) return '<div class="stg-fig one">' + ph(imgs[0], !photo && imgs.length > 1 ? '<span class="stg-n">' + imgs.length + ' records</span>' : '') + '</div>';
+    // MYST-TOP-25DEC (Halley): no picture, so the question's details go in the picture's box, above the fold
+    var det = detHtml(d); if (det) return det;
     // No pictures yet: what the records say, side by side, so the disagreement is plain at a glance.
     var recs = $$('.src > li', d).map(recText).filter(function (r) { return r && (r.b || r.t); }).slice(0, 3);
     if (!recs.length) return '<div class="stg-fig stg-fig-none" aria-hidden="true"></div>';   // MYSTERIES-STABLE-23DEC: keep the room
@@ -1092,7 +1099,11 @@
     var s = ls(); if (s) try { s.setItem(K_AT, id); } catch (e) {}
     var sent = sentIds()[id];
     stage.style.setProperty('--c', d.style.getPropertyValue('--c'));
-    stage.innerHTML = backHtml(d) + '<div class="stg-card" role="group" aria-roledescription="question" aria-labelledby="stg-q">' + figHtml(d, data) +
+    stage.innerHTML = '<div class="stg-top">' + backHtml(d) + '<span class="stg-car" role="group" aria-label="Move between questions">' +   // MYST-TOP-25DEC: arrows as on the carousels
+      '<button type="button" class="stg-cb" data-stg="prev" aria-label="Previous question"' + (dpos ? '' : ' disabled') + '>&#8249;</button>' +
+      '<span class="stg-pos">' + (dpos + 1) + ' of ' + deck.length + '</span>' +
+      '<button type="button" class="stg-cb" data-stg="next" aria-label="Next question">&#8250;</button></span></div>' +
+      '<div class="stg-card" role="group" aria-roledescription="question" aria-labelledby="stg-q">' + figHtml(d, data) +
       '<h2 class="stg-q" id="stg-q" tabindex="-1">' + esc($('.q', d).textContent) + '</h2>' +
       '<div class="stg-slot"><form class="stg-ans" data-kind="share" novalidate>' +
         '<label class="my-sr" for="stg-a">Your answer</label><textarea id="stg-a" name="note" rows="2" maxlength="4000" placeholder="Your answer"></textarea>' +
@@ -1101,11 +1112,11 @@
         '<p class="mf-err" role="alert" hidden></p>' +
         '<div class="stg-row"><button type="submit" class="btn main mf-go">Submit</button>' +
         '<span class="stg-nav" role="group" aria-label="Move between questions">' +
-          '<button type="button" class="btn stg-b" data-stg="prev"' + (dpos ? '' : ' disabled') + '><span aria-hidden="true">&lsaquo;</span><span class="stg-w"> Previous</span><span class="my-sr"> question</span></button>' +
           '<button type="button" class="btn stg-b" data-stg="next">' + (sent ? 'Next' : 'Skip') + '<span class="my-sr"> to the next question</span> <span aria-hidden="true">&rsaquo;</span></button>' +
         '</span></div></form></div>' +
       '<button type="button" class="stg-more-b" aria-expanded="' + more + '" aria-controls="' + esc(id) + '">' + (more ? 'Hide the details' : 'More about this question') + ' <span aria-hidden="true">' + (more ? '&#9652;' : '&#9662;') + '</span></button>' +
       '</div>';
+    document.body.classList.toggle('stg-det-on', !!$('.stg-det', stage));   // MYST-TOP-25DEC: shown once
     $$('.stg-ph img', stage).forEach(function (im) { function wide() { if (im.naturalWidth > im.naturalHeight * 2.2) im.parentNode.classList.add('wide'); } if (im.complete) wide(); else im.addEventListener('load', wide); });
     var ta = $('#stg-a', stage); ta.value = getAns(id);
     ta.addEventListener('input', function () { putAns(id, ta.value); });
@@ -1118,7 +1129,7 @@
       putAns(id, ta.value); probe();
       var slot = f.parentNode, mo = new MutationObserver(function () {
         if (!$('.mf-done', slot)) return; mo.disconnect(); putAns(id, ''); markSent(id); if (f._tagsClear) f._tagsClear();
-        var nb = $('[data-stg="next"]', stage); if (nb) nb.firstChild.nodeValue = 'Next';
+        var nb = $('.stg-nav [data-stg="next"]', stage); if (nb) nb.firstChild.nodeValue = 'Next';
         var dn = $('.mf-done', slot); var row = document.createElement('p'); row.className = 'stg-row';
         row.innerHTML = '<button type="button" class="btn main" data-stg="next">Next question <span aria-hidden="true">&rsaquo;</span></button>';
         var x = $('.mf-cancel', dn); if (x) x.parentNode.replaceWith(row); else dn.appendChild(row);
