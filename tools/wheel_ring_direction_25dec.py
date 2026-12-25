@@ -55,8 +55,10 @@ FIT = """    function ffYears(p) { return p.lifespan && !p.private ? String(p.li
           lines.forEach((x) => { const m = top + x.fs * FF_LH / 2; top += x.fs * FF_LH; x.r = up ? c + tall / 2 - m : c - tall / 2 + m; });
           if (lines.every((x) => ffTextW(x.t, x.fs, x.w) <= (span - 2 * pad) * x.r * 0.98 - x.fs * 0.25)) return lines;   // a straight letter leans over a short arc's end
         } else {
-          if (wide > depth * 0.9) continue;
-          const mid = (d.innerR + d.outerR) / 2, c = mid + at * Math.max(0, d.outerR - depth * 0.05 - wide / 2 - mid);
+          if (d.twin === undefined) d.twin = !d.person.private && ffTwinsOf(d.ahn).length > 1;
+          const inR = d.innerR + (d.twin ? 15 : 0), deep = d.outerR - inR;   // the diamond of someone on the Wheel twice keeps its own place
+          if (wide > deep * 0.9) continue;
+          const mid = (inR + d.outerR) / 2, c = mid + at * Math.max(0, d.outerR - deep * 0.05 - wide / 2 - mid);
           if (tall <= 2 * (c - wide / 2) * Math.tan(Math.min(span, 2.6) / 2) * 0.94) { lines.forEach((x) => { x.r = c; }); return lines; }
         }
       }
@@ -72,7 +74,7 @@ FIT = """    function ffYears(p) { return p.lifespan && !p.private ? String(p.li
     function ffRingName(labelG, d, p, textColor) {
       const ring = ffRingPx[d.gen]; if (!ring || !ring.fs) return;
       const all = ffNameChoices(p), whole = ffWholeNames(p), one = all.filter((c) => !/ /.test(c)), fit = (n, max, min) => (n.length ? ffBestFit(d, n, ring.way, ring.at, max, min, ring.years ? ffYears(p) : '') : null);
-      const low = Math.max(ring.floor, ring.fs * 0.75), got = fit(whole, ring.fs, Math.min(low, ring.fs)) || fit(one, ring.fs, Math.min(low, ring.fs)) || fit(whole, low, ring.floor) || fit(one, low, ring.floor);
+      const low = Math.max(ring.floor, ring.fs * 0.6), got = fit(whole, ring.fs, Math.min(low, ring.fs)) || fit(one, ring.fs, Math.min(low, ring.fs)) || fit(whole, low, ring.floor) || fit(one, low, ring.floor);
       if (!got) return;
       const g = labelG.append('g').attr('class', 'wedge-label').attr('data-ahn', d.ahn);
       const style = (sel, x) => sel.attr('dominant-baseline', 'central').attr('fill', textColor).attr('opacity', x.w === 400 ? 0.9 : 1)
