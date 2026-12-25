@@ -1185,7 +1185,8 @@ button, a, .pill, input, select, label { touch-action:manipulation; }
   .shelfrow { height:206px; gap:2px; }
 }
 /* 320 px with Bigger text: the three sort buttons may break onto two lines rather than push the page sideways (06, 12 Dec 2026) */
-@media (max-width:400px) { .sortseg { min-width:0; } .sortseg button { min-width:0; white-space:normal; line-height:1.15; padding:2px 4px; } }
+a.book { text-decoration:none; }   /* the Kitchen shelf's articles and mysteries are links */
+@media (max-width:400px) { .sortseg { min-width:0; } .sortseg button { min-width:min-content; flex:1 1 auto; white-space:normal; line-height:1.15; padding:2px 1px; } }
 </style>
 <style id="site-home-css">
 /* One round button at the far right of every header: Home on every page, Discoveries on the home page.
@@ -2381,10 +2382,10 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 </div>
 
 <script src="calendar-data.js?v=ee6b41c6"></script>
-<script src="discoveries-data.js?v=fc244b3c"></script><script src="ff-linker-data.js?v=324a7fee"></script><script src="ff-linker.js?v=9f220909"></script><script src="archive-name-counts.js?v=1e5031de"></script>
+<script src="discoveries-data.js?v=42acf783"></script><script src="ff-linker-data.js?v=324a7fee"></script><script src="ff-linker.js?v=9f220909"></script><script src="archive-name-counts.js?v=1e5031de"></script>
 <script src="charts-14dec.js?v=659030a7"></script>
-<script src="papers-data.js?v=f0c4fb4c"></script>
-<script src="papers-text.js?v=b8ab9a60"></script>
+<script src="papers-data.js?v=5ae3166b"></script>
+<script src="papers-text.js?v=af9ed55a"></script>
 <script src="album-records-data.js?v=d692a171"></script>
 <script>if (window.FFPlace) FFPlace.tidyData();</script>
 <script>
@@ -2572,8 +2573,22 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     time: ['Oldest first', function (x, S) { if (!x.y) return 'Date not recorded'; var c = Math.floor(x.y / 100) * 100, n = S.filter(function (o) { return Math.floor(o.y / 100) * 100 === c; }).length; return n > 20 ? (x.y < c + 50 ? c + ' to ' + (c + 49) : (c + 50) + ' to ' + (c + 99)) : c + 's'; }],
     place: ['By place', function (x) { var parts = String(x.pl || '').split(','); return parts[parts.length - 1].trim() || 'Place unknown'; }],
     topic: ['By topic', function (x) { return x.tp || 'Not sorted yet'; }],
-    gen: ['Generation', function (x) { return genLabel(storyGen(x)); }]
+    gen: ['Generation', function (x) { return genLabel(storyGen(x)); }],
+    kitchen: ['Kitchen', function () { return 'Stories'; }]
   };
+  /* The Kitchen shelf (Halley, 25 Dec 2026): the food stories, the Newspapers articles filed under Cooking, and the cooking
+     mysteries, on one shelf. To add one: a story's place in DISCOVERY_STORIES, or a mystery's id on mysteries.html.
+     Articles come by themselves once they are filed under Cooking. No entries: no Kitchen button. */
+  var KITCHEN = { stories: [78, 81, 83, 106, 107, 108], mysteries: [{ id: 'berg-school-lunches', t: 'What did Anna pack in those school lunches?', b: 'berg', who: ['P025'] }] };
+  function kitchenExtras() {   // what stands on the shelf beside the books: each opens on its own page
+    var seen = function (bs, who) { return bs.some(has) && matchesPerson(who, bs[0]); }, out = [];
+    (window.DISCOVERY_PAPERS || []).forEach(function (x, i) {
+      var bs = x.bs || [], who = (x.who || []).map(function (w) { return w[1]; });
+      if (ppSec(x) === 'cook' && seen(bs, who)) out.push({ t: x.head, y: x.y, b: bs.filter(has)[0], kind: 'Newspapers', say: 'newspaper article', href: 'discoveries.html?view=papers&paper=' + i });
+    });
+    KITCHEN.mysteries.forEach(function (m) { if (seen([m.b], m.who)) out.push({ t: m.t, y: null, b: m.b, kind: 'Mysteries', say: 'family mystery', href: 'mysteries.html#' + m.id }); });
+    return out;
+  }
   /* F13 draft: a story's generation is the nearest generation of the people in it, from the Wheel (1 = Halley). */
   var GEN_OF = {}; PEOPLE.forEach(function (p) { GEN_OF[p.id] = p.g; });
   function storyGen(x) { var g = 99; (x.who || []).forEach(function (id) { if (GEN_OF[id] && GEN_OF[id] < g) g = GEN_OF[id]; }); return g; }
@@ -2592,7 +2607,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (one) return n + ' ' + nm + ' tales on the shelf';
     return n + ' stories from the ' + selNames() + ' branches';
   }
-  var ARRANGE = [['time', 'Oldest first'], ['place', 'Place'], ['topic', 'Topic'], ['gen', 'Generation']];
+  var ARRANGE = [['time', 'Oldest first'], ['place', 'Place'], ['topic', 'Topic'], ['gen', 'Generation']].concat(KITCHEN.stories.length ? [['kitchen', 'Kitchen']] : []);
   function buildShelfDraft() {   // only with ?draft=1, so Halley can judge it before it replaces "Sort the shelf"
     var ctl = document.querySelector('#view-stories .crownctl'); if (!ctl || ctl.querySelector('.shelfdraft')) return;
     ctl.innerHTML = '<div class="shelfdraft"><div class="shelfsearch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>' +
@@ -2604,13 +2619,13 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     var q = document.getElementById('st-q');
     q.addEventListener('input', function () { document.getElementById('st-qx').hidden = !q.value; applySearch(); });
     document.getElementById('st-qx').addEventListener('click', function () { q.value = ''; this.hidden = true; applySearch(); q.focus(); });
-    document.getElementById('st-arr').addEventListener('change', function () { state.sort = this.value; renderStories(); });
+    document.getElementById('st-arr').addEventListener('change', function () { state.sort = this.value; history.replaceState(null, '', url()); renderStories(); });
   }
   function applySearch() {
     var q = document.getElementById('st-q'), hits = document.getElementById('st-hits'); if (!q) return;
     var w = q.value.trim().toLowerCase(), n = 0;
     Array.prototype.forEach.call(document.querySelectorAll('#st-list .book'), function (b) {
-      var x = shelf.list[+b.getAttribute('data-book')], on = false;
+      var x = b.hasAttribute('data-book') ? shelf.list[+b.getAttribute('data-book')] : { t: b.getAttribute('aria-label') }, on = false;   // an article or mystery on the Kitchen shelf is matched on its label
       if (w && x) { var hay = [x.t, x.pl, x.d, x.tp, String(x.y)].concat((x.who || []).map(function (id) { var p = PEOPLE.filter(function (o) { return o.id === id; })[0]; return p ? p.n : ''; })).join(' ').toLowerCase(); on = hay.indexOf(w) >= 0; }
       b.classList.toggle('hit', !!w && on); b.classList.toggle('dim', !!w && !on); if (on) n++;
     });
@@ -2632,12 +2647,16 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   }
   function renderStories() {
     var wasOpen = shelf.open >= 0 && document.querySelector('#bookstage .openbook') ? shelf.list[shelf.open] : null;   // a re-render keeps the open book (06 F-ss-b: ?book= links)
-    shelf.list = (window.DISCOVERY_STORIES || []).filter(storySeen);
-    shelf.open = -1;
     var wantBook = state.book; state.book = null;
+    if (wantBook !== null && wantBook !== undefined && KITCHEN.stories.indexOf(wantBook) < 0 && state.sort === 'kitchen') state.sort = 'time';   // a link to any other book needs the whole shelf
+    var kitchen = state.sort === 'kitchen';
+    shelf.list = (window.DISCOVERY_STORIES || []).filter(function (x, i) { return storySeen(x) && (!kitchen || KITCHEN.stories.indexOf(i) >= 0); });
+    if (kitchen) shelf.list.sort(function (a, b) { return (a.y || 9999) - (b.y || 9999); });   // undated last
+    shelf.extra = kitchen ? kitchenExtras() : [];
+    shelf.open = -1;
     var S = shelf.list;
     var ys = S.map(function (x) { return x.y; });
-    document.getElementById('st-count').textContent = state.draft ? shelfCount(S.length) : S.length + (S.length === 1 ? ' family story' : ' family stories') + selIn();
+    document.getElementById('st-count').textContent = kitchen ? (S.length + shelf.extra.length) + ' on the Kitchen shelf' + selIn() : state.draft ? shelfCount(S.length) : S.length + (S.length === 1 ? ' family story' : ' family stories') + selIn();
     // Sort the shelf: the same books grouped another way, each group behind a divider card. The data is already oldest first.
     var sort = SORTS[state.sort] ? state.sort : 'time', key = SORTS[sort][1], order = [], groups = {};
     S.forEach(function (x) { var k = key(x, S); if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(x); });
@@ -2651,27 +2670,28 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     order.forEach(function (k) { groups[k].forEach(function (x, n) { shelf.list.push(x); shelf.label.push(n ? '' : k); }); });
     if (wasOpen) { shelf.open = shelf.list.indexOf(wasOpen); if (shelf.open < 0) closeBook(false); }
     if (state.draft) { buildShelfDraft(); document.getElementById('st-arr').value = sort; }
-    if (document.getElementById('st-sort')) document.getElementById('st-sort').innerHTML = Object.keys(SORTS).filter(function (k) { return k !== 'gen'; }).map(function (k) { return '<button type="button" data-sort="' + k + '" class="' + (k === sort ? 'on' : '') + '" aria-pressed="' + (k === sort) + '">' + SORTS[k][0] + '</button>'; }).join('');
+    if (document.getElementById('st-sort')) document.getElementById('st-sort').innerHTML = Object.keys(SORTS).filter(function (k) { return k !== 'gen' && (k !== 'kitchen' || KITCHEN.stories.length); }).map(function (k) { return '<button type="button" data-sort="' + k + '" class="' + (k === sort ? 'on' : '') + '" aria-pressed="' + (k === sort) + '">' + SORTS[k][0] + '</button>'; }).join('');
     packShelves();
     if (wantBook !== null && wantBook !== undefined) { var wi = shelf.list.indexOf((window.DISCOVERY_STORIES || [])[wantBook]); if (wi >= 0) openBook(wi); }
   }
   var GOLDBOOK = '<button type="button" class="goldbook" id="st-surprise" aria-label="Surprise me: open a book at random"><span class="ttl">Surprise me</span><span class="gq">?</span></button>';
   function packShelves() {
-    var box = document.getElementById('st-list'), S = shelf.list;
-    if (!S.length) { box.innerHTML = '<div class="empty" style="margin:14px 0">No stories in this branch yet.</div>'; return; }
+    var box = document.getElementById('st-list'), nBooks = shelf.list.length, extra = shelf.extra || [], S = shelf.list.concat(extra);
+    var label = shelf.label.concat(extra.map(function (x, k) { return k && extra[k - 1].kind === x.kind ? '' : x.kind; }));
+    if (!S.length) { box.innerHTML = '<div class="empty" style="margin:14px 0">' + (state.sort === 'kitchen' ? 'Nothing on the Kitchen shelf' : 'No stories') + ' in this branch yet.</div>'; return; }
     var cs = getComputedStyle(box), phone = window.innerWidth <= 640;
     var room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - (phone ? 4 : 8), gap = phone ? 2 : 3;
     var rows = [[]], used = state.draft ? 60 : 0;   // draft: room for the gold "Surprise me" book at the start of the top shelf
     S.forEach(function (x, i) {
-      var z = bookSize(x), w = z.w + 4 + (shelf.label[i] ? 32 + gap : 0);
+      var z = bookSize(x), w = z.w + 4 + (label[i] ? 32 + gap : 0);
       if (used + w > room && rows[rows.length - 1].length) { rows.push([]); used = 0; }
       rows[rows.length - 1].push(i); used += w + gap;
     });
     box.innerHTML = rows.map(function (r, ri) {
       return '<div class="shelfrow"' + (shelf.hmax ? ' style="height:' + (shelf.hmax + 16) + 'px"' : '') + '>' + (state.draft && ri === 0 ? GOLDBOOK : '') + r.map(function (i) {
         var x = S[i], z = bookSize(x), h = 0; for (var c = 0; c < x.t.length; c++) h = (h * 31 + x.t.charCodeAt(c)) % 9973;   // steady per title, so a book looks the same however the shelf is sorted
-        return (shelf.label[i] ? '<div class="divider"><span>' + esc(shelf.label[i]) + '</span></div>' : '') +
-          '<button type="button" class="book s' + (h % 3) + '" data-b="' + esc(x.b) + '" data-book="' + i + '" aria-expanded="false" aria-label="' + esc(x.t + ', ' + (x.y || 'date not recorded') + ', ' + BRNAME[x.b] + ' branch') + '" style="--c:' + col(x.b) + ';--dk:' + [0, 6, 12, 3, 9][h % 5] + '%;width:' + (z.w + [0, 2, 4][h % 3]) + 'px;height:' + z.h + 'px"><span class="ttl" style="' + 'height:' + (z.h - 50) + 'px">'  + esc(x.t) + '</span><span class="yr">' + esc(x.y || '\u2014') + '</span></button>';
+        return (label[i] ? '<div class="divider"><span>' + esc(label[i]) + '</span></div>' : '') +
+          (i < nBooks ? '<button type="button" data-book="' + i + '" aria-expanded="false"' : '<a href="' + esc(x.href) + '"') + ' class="book s' + (h % 3) + '" data-b="' + esc(x.b) + '" aria-label="' + esc(x.t + ', ' + (x.say ? x.say + ', ' : '') + (x.y || (x.say ? '' : 'date not recorded')) + (x.y || !x.say ? ', ' : '') + BRNAME[x.b] + ' branch') + '" style="--c:' + col(x.b) + ';--dk:' + [0, 6, 12, 3, 9][h % 5] + '%;width:' + (z.w + [0, 2, 4][h % 3]) + 'px;height:' + z.h + 'px"><span class="ttl" style="' + 'height:' + (z.h - 50) + 'px">'  + esc(x.t) + '</span><span class="yr">' + esc(x.y || (i < nBooks ? '\u2014' : '?')) + '</span>' + (i < nBooks ? '</button>' : '</a>');
       }).join('') + '</div>';
     }).join('');
     shelf.width = box.clientWidth; shelf.vh = window.innerHeight;
@@ -4759,7 +4779,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
       d.art += '<p class="ct">' + esc(x.cite || '') + ' <a href="' + esc(x.sourceUrl) + '">View the original newspaper page</a></p>';
     }
     if (Number.isInteger(x.storyIndex) && (window.DISCOVERY_STORIES || [])[x.storyIndex]) {
-      d.story = 'discoveries.html?view=stories&amp;branch=georgeson&amp;book=' + x.storyIndex;
+      d.story = 'discoveries.html?view=stories&amp;branch=' + window.DISCOVERY_STORIES[x.storyIndex].b + '&amp;book=' + x.storyIndex;
       if (d.art) d.art += '<p><a href="' + d.story + '">Read the related family story</a></p>';   // a scan keeps its picture: the link goes under the caption instead
     }
     return d;
@@ -5567,7 +5587,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (window.FFLines) FFLines.sync(isAll() ? [] : SEL());   // remember the branches for the other pages
   }
   function shareLink(kind, id) { return 'discoveries.html?view=' + (kind === 'book' ? 'stories&book=' : 'crossings&boat=') + encodeURIComponent(id); }
-  function url() { var q = []; if (state.view !== 'cards') q.push('view=' + state.view); if (state.branch !== 'all') q.push('branch=' + state.branch); if (state.view === 'numbers' && state.chart && state.chart !== 'age') q.push('chart=' + state.chart); if (state.draft) q.push('draft=1'); arUrl(q); frUrl(q); return 'discoveries.html' + (q.length ? '?' + q.join('&') : ''); }
+  function url() { var q = []; if (state.view !== 'cards') q.push('view=' + state.view); if (state.branch !== 'all') q.push('branch=' + state.branch); if (state.view === 'numbers' && state.chart && state.chart !== 'age') q.push('chart=' + state.chart); if (state.view === 'stories' && state.sort === 'kitchen') q.push('shelf=kitchen'); if (state.draft) q.push('draft=1'); arUrl(q); frUrl(q); return 'discoveries.html' + (q.length ? '?' + q.join('&') : ''); }
   function show() {
     var inside = !!VIEWS[state.view];   /* DISC-SPLIT-19DEC: 'all' (Collection) and 'cards' (Discoveries) both show the room */
     Object.keys(VIEWS).concat('cards').forEach(function (v) { document.getElementById('view-' + v).hidden = v !== state.view; });
@@ -5594,6 +5614,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     state.boat = q.get('boat') || null;
     state.paper = q.get('paper') !== null && q.get('paper') !== '' ? +q.get('paper') : null;
     arRead(q); frRead(q);
+    if (q.get('shelf') === 'kitchen' && KITCHEN.stories.length) state.sort = 'kitchen'; else if (state.sort === 'kitchen') state.sort = 'time';
     state.draft = q.get('draft') === '1';   // F13 draft controls on the Bookshelf, for Halley to judge first
   }
   function go(view, push) { if (view === 'papers' && (state.paper === null || state.paper === undefined)) papers.mode = 'front';   // PAPERS-FRONT-14DEC: the Newspapers tab opens on the paper
@@ -5611,17 +5632,17 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (back && state.view !== 'cards') { e.preventDefault(); state.branch = 'all'; go('cards', true); return; }
     var pill = e.target.closest('.pill');
     if (pill) { toggleBranch(pill.getAttribute('data-b')); history.replaceState(null, '', url()); renderPills(); if (VIEWS[state.view]) VIEWS[state.view][1](); else renderRoom(); return; }
-    var book = e.target.closest('.book');
+    var book = e.target.closest('.book[data-book]');
     if (book) { openBook(+book.getAttribute('data-book')); return; }
     if (e.target.closest('[data-close-book]')) { closeBook(true); return; }
     var vp = e.target.closest('[data-view-pic]');
     if (vp && shelf.open >= 0) { var st = shelf.list[shelf.open]; openViewer(st.f, +vp.getAttribute('data-view-pic'), col(st.b), vp); return; }
     if (e.target.id === 'bookstage') { closeBook(true); return; }   // a tap on the dark area beside the book puts it back
     var so = e.target.closest('[data-sort]');
-    if (so) { state.sort = so.getAttribute('data-sort'); renderStories(); return; }
+    if (so) { state.sort = so.getAttribute('data-sort'); history.replaceState(null, '', url()); renderStories(); var on = document.querySelector('[data-sort="' + state.sort + '"]'); if (on) on.focus({ preventScroll: true }); return; }
     if (e.target.closest('#st-surprise')) { surpriseBook(); return; }
     var arr = e.target.closest('[data-arr]');
-    if (arr) { var ks = ARRANGE.map(function (a) { return a[0]; }), at = ks.indexOf(SORTS[state.sort] ? state.sort : 'time'); state.sort = ks[(at + +arr.getAttribute('data-arr') + ks.length) % ks.length]; renderStories(); return; }
+    if (arr) { var ks = ARRANGE.map(function (a) { return a[0]; }), at = ks.indexOf(SORTS[state.sort] ? state.sort : 'time'); state.sort = ks[(at + +arr.getAttribute('data-arr') + ks.length) % ks.length]; history.replaceState(null, '', url()); renderStories(); return; }
     var step = e.target.closest('[data-book-step]');
     if (step) { if (!step.classList.contains('off')) stepBook(+step.getAttribute('data-book-step')); return; }   // F11: a dimmed arrow catches the tap and does nothing
     var lane = e.target.closest('.xrow, .ship');
