@@ -73,6 +73,8 @@ js = sub1(js, OLD_TOP, NEW_TOP, 'stage top')
 OLD_PREV = re.search(r"          '<button type=\"button\" class=\"btn stg-b\" data-stg=\"prev\"[^\n]*\n", js)
 if OLD_PREV:
     js = js.replace(OLD_PREV.group(0), '', 1)   # the arrows above the question replace it
+js = sub1(js, "    var a = $$('.links a', d).filter(function (x) { return /^Back to /.test(x.textContent); })[0];\n",
+          "    var isB = function (x) { return /^Back to /.test(x.textContent); }, a = $$('.links a', d).filter(isB)[0] || $$('#my-list .links a').filter(isB)[0];   // 06 F-ct-c: the way back shows on every question of the visit, so the card never jumps\n", 'back on every question')
 js = sub1(js, "var nb = $('[data-stg=\"next\"]', stage);", "var nb = $('.stg-nav [data-stg=\"next\"]', stage);", 'skip label')
 OLD_FIG = "    // No pictures yet: what the records say, side by side, so the disagreement is plain at a glance.\n"
 NEW_FIG = ("    // MYST-TOP-25DEC (Halley): no picture, so the question's details go in the picture's box, above the fold\n"
@@ -108,7 +110,8 @@ CSS = """
 .stg-pos { min-width: 5.5em; text-align: center; }
 .stg-top .stg-back { flex: 1 1 auto; min-width: 0; }
 .stg-top .stg-back a { display: block; max-width: 100%; line-height: 44px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* 06 F-ct-a: one line beside the arrows on a phone */
-@media (max-width: 640px) { .stg-top .stg-back:not(.stg-back-none) { display: none; } }   /* 06 F-ct-b: on a phone the person box above already shows the whole "Back to the Family Wheel" */
+@media (max-width: 640px) { .stg-top { flex-wrap: wrap; } .stg-top .stg-back:not(.stg-back-none) { flex: 1 1 100%; } .stg-top .stg-back a { display: flex; align-items: center; min-height: 44px; line-height: 1.3; white-space: normal; }
+  body:has(.my-person-back) .stg-top .stg-back:not(.stg-back-none) { display: none; } }   /* 06 F-ct-b/c: on a phone the Back link gets its own row, whole; after a Wheel card the person box already shows it */
 .stg-card > .stg-det { box-sizing: border-box; height: var(--stg-media-h); margin: 0 0 12px; padding: 10px 14px; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--hair); border-left: 5px solid var(--c, var(--ink)); border-radius: 12px; background: #fff; text-align: left; }
 .stg-det .my-need { margin: 0 0 4px; }
 .stg-det h3:first-child { margin-top: 6px; }

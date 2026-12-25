@@ -1081,7 +1081,7 @@
     return '<ul class="stg-recs">' + recs.map(function (r) { return '<li><b>' + esc(r.b) + '</b>' + esc(r.t) + '</li>'; }).join('') + '</ul>';
   }
   function backHtml(d) {
-    var a = $$('.links a', d).filter(function (x) { return /^Back to /.test(x.textContent); })[0];
+    var isB = function (x) { return /^Back to /.test(x.textContent); }, a = $$('.links a', d).filter(isB)[0] || $$('#my-list .links a').filter(isB)[0];   // 06 F-ct-c: the way back shows on every question of the visit, so the card never jumps
     return a ? '<p class="stg-back"><a href="' + esc(a.getAttribute('href')) + '"><span aria-hidden="true">&lsaquo;</span> ' + esc(a.textContent) + '</a></p>' : '<p class=\"stg-back stg-back-none\" aria-hidden=\"true\"></p>';
   }
   function deckShow(focus) {
