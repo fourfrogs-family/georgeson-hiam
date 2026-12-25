@@ -1649,7 +1649,13 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       // on a computer: first name and surname at the ring's size, then a little smaller, before the first name alone
       const two = choices.filter((c) => / /.test(c)), one = choices.filter((c) => !/ /.test(c)), low = Math.max(0.8, Math.min(1, 9 / px));
       const tries = !labelG ? [[1, choices]] : a11yPhone() ? [[1, choices], [0.85, choices.slice(-1)]] : [[1, two], [Math.max(0.9, low), two], [low, two], [1, one], [low, one], [Math.min(low, 7 / px), one], [Math.min(low, 5.5 / px), one]];
-      for (const [k, list] of tries) {
+      const ffSeam = labelG && ffSeamZone(d.midAngle);
+      if (ffSeam) for (const [k, list] of tries.filter((t) => t[0] >= low)) {   // WHEEL-DIR-24DEC: near the turn, along the ring first, in any form that fits at a readable size
+        for (const c of list) { const fs = a11yPx(px) * k; for (const l of layouts(c, fs)) { const lines = l.map((t) => [t, fs, W]); if (fitsAlong(lines)) { pick = lines; along = true; break; } } if (pick) break; }
+        if (pick) break;
+      }
+      if (!pick && ffSeam) return true;   // near the turn a name never stands across the ring and never shrinks: it stays in the list, search and card
+      if (!pick) for (const [k, list] of tries) {
         for (const c of list) {
           const fs = a11yPx(px) * k;
           for (const l of layouts(c, fs)) {
@@ -1733,6 +1739,9 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     function ffDeg(a) { let x = ((a * 180 / Math.PI) % 360 + 360) % 360; return x > 180 ? x - 360 : x; }
     function ffArcFlip(a) { const x = ffDeg(a); return !(x > -100 && x <= 80); }     // text along the ring: run it the other way
     function ffRadialIn(a) { const x = ffDeg(a); return !(x > -10 && x <= 170); }    // text across the ring: run it inwards
+    // WHEEL-DIR-24DEC (Founder QC item 21): the 30 degrees before each turn, where a name across the ring would read the
+    // opposite way to its neighbour past the turn. Names there lie along the ring, or stay in the list, search and card.
+    function ffSeamZone(a) { const x = ffDeg(a); return (x > -40 && x <= -10) || (x > 140 && x <= 170); }
     // FLAT-15DEC (Halley, 15 Dec 2026): a name whose line would stand within 30 degrees of upright lies flat instead
     // (out from the centre, so it reads left to right) whenever the whole name fits that way.
     function ffNearUpright(a) { const x = Math.abs(ffDeg(a)); return x > 60 && x < 120; }
@@ -1752,7 +1761,9 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         .attr('font-weight', '400').attr('font-family', 'Inter, sans-serif');
       const width = (c) => ffTextW(c, px, 400) / 0.98;   // PHONE-22DEC: one way of measuring everywhere, with a hair to spare
       let pick = null, useAlong = false;
-      for (const c of choices) {
+      const seam = ffSeamZone(d.midAngle);   // WHEEL-DIR-24DEC: near the turn, any form of the name along the ring first
+      if (seam) for (const c of choices) { if (width(c) <= along) { pick = c; useAlong = true; break; } }
+      if (!pick && !seam) for (const c of choices) {   // near the turn: along the ring or not on the ring (still in the list, search and card)
         const w = width(c), fa = w <= along, fr = w <= radial;
         if (fa || fr) { pick = c; useAlong = fa && fr ? (ffNearUpright(d.midAngle) ? false : ffNearUpright(d.midAngle - Math.PI / 2) ? true : wide) : fa; break; }   // FLAT-15DEC: the flat way wins
       }
