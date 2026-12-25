@@ -1664,8 +1664,16 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       let pick = null, along = true;
       // on a computer: first name and surname at the ring's size, then a little smaller, before the first name alone
       const two = choices.filter((c) => / /.test(c)), one = choices.filter((c) => !/ /.test(c)), low = Math.max(0.8, Math.min(1, 9 / px));
-      const tries = !labelG ? [[1, choices]] : a11yPhone() ? [[1, choices], [0.85, choices.slice(-1)]] : [[1, two], [Math.max(0.9, low), two], [low, two], [1, one], [low, one], [Math.min(low, 7 / px), one], [Math.min(low, 5.5 / px), one]];
-      for (const [k, list] of tries) {
+      const tries = !labelG ? [[1, choices]] : a11yPhone() ? [[1, choices], [0.85, choices.slice(-1)]] : [[1, two], [Math.max(0.9, low), two], [low, two], [0, two, 5.5], [1, one], [low, one], [Math.min(low, 7 / px), one], [Math.min(low, 5.5 / px), one], [0, two, 4.5]];   // [0]: ffSeamName, down to the same smallest size as a first name alone; smaller only before no name at all
+      const ffSeam = labelG && ffSeamZone(d.midAngle);
+      if (ffSeam) for (const [k, list, least] of tries) {   // WHEEL-DIR-24DEC: near the turn, along the ring only
+        if (!k) { if (ffSeamName(labelG, d, list, a11yPx(px) * low, a11yPx(least), W, textColor)) return true; continue; }   // WHEEL-WHOLE-25DEC: the whole name, smaller, before the first name alone
+        for (const c of list) { const fs = a11yPx(px) * k; for (const l of layouts(c, fs)) { const lines = l.map((t) => [t, fs, W]); if (fitsAlong(lines)) { pick = lines; along = true; break; } } if (pick) break; }
+        if (pick) break;
+      }
+      if (!pick && ffSeam) return true;   // near the turn a name never stands across the ring: with no room at all it stays in the list, search and card
+      if (!pick) for (const [k, list, least] of tries) {
+        if (!k) { if (labelG && ffSeamName(labelG, d, list, a11yPx(px) * low, a11yPx(least), W, textColor)) return true; continue; }
         for (const c of list) {
           const fs = a11yPx(px) * k;
           for (const l of layouts(c, fs)) {
@@ -1749,9 +1757,39 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     function ffDeg(a) { let x = ((a * 180 / Math.PI) % 360 + 360) % 360; return x > 180 ? x - 360 : x; }
     function ffArcFlip(a) { const x = ffDeg(a); return !(x > -100 && x <= 80); }     // text along the ring: run it the other way
     function ffRadialIn(a) { const x = ffDeg(a); return !(x > -10 && x <= 170); }    // text across the ring: run it inwards
+    // WHEEL-DIR-24DEC (Founder QC item 21): the 30 degrees before each turn, where a name across the ring would read the
+    // opposite way to its neighbour past the turn. Names there lie along the ring, or stay in the list, search and card.
+    function ffSeamZone(a) { const x = ffDeg(a); return (x > -40 && x <= -10) || (x > 140 && x <= 170); }
     // FLAT-15DEC (Halley, 15 Dec 2026): a name whose line would stand within 30 degrees of upright lies flat instead
     // (out from the centre, so it reads left to right) whenever the whole name fits that way.
     function ffNearUpright(a) { const x = Math.abs(ffDeg(a)); return x > 60 && x < 120; }
+    // WHEEL-WHOLE-25DEC (Halley, 25 Dec 2026): the first name over the surname, along the ring, set towards the outer edge
+    // where the slice is widest, at the largest size between min and max that fits. Draws it and says true, or draws nothing.
+    function ffSeamName(labelG, d, choices, max, min, weight, textColor) {
+      const up = !ffArcFlip(d.midAngle), span = d.endAngle - d.startAngle, pad = Math.min(0.04, span * 0.05), a0 = d.startAngle + pad, a1 = d.endAngle - pad;
+      let best = null;
+      choices.forEach((c) => {
+        const w = c.split(' ');
+        for (let i = 1; i < w.length; i++) {
+          const l = [w.slice(0, i).join(' '), w.slice(i).join(' ')];
+          for (let fs = max; fs >= min && (!best || fs > best.fs); fs *= 0.97) {
+            if (fs * 2.9 > d.outerR - d.innerR) continue;
+            const top = d.outerR - fs * 1.0, rs = up ? [top, top - fs * 1.12] : [top - fs * 1.12, top];
+            if (l.every((x, j) => ffTextW(x, fs, weight) <= (a1 - a0) * rs[j] * 0.98 - fs * 0.25)) { best = { fs, l, rs }; break; }
+          }
+        }
+      });
+      if (!best) return false;
+      const g = labelG.append('g').attr('class', 'wedge-label').attr('data-ahn', d.ahn);
+      best.l.forEach((x, j) => {
+        const r = best.rs[j], from = up ? a0 : a1, to = up ? a1 : a0, id = `ffseam-${d.ahn}-${j}`;
+        g.append('path').attr('id', id).attr('fill', 'none').attr('stroke', 'none')
+          .attr('d', `M ${r * Math.sin(from)} ${-r * Math.cos(from)} A ${r} ${r} 0 0 ${up ? 1 : 0} ${r * Math.sin(to)} ${-r * Math.cos(to)}`);
+        g.append('text').attr('dominant-baseline', 'central').attr('fill', textColor).attr('font-size', `${best.fs}px`).attr('font-weight', weight).attr('font-family', 'Inter, sans-serif')
+          .append('textPath').attr('href', `#${id}`).attr('startOffset', '50%').attr('text-anchor', 'middle').text(x);
+      });
+      return true;
+    }
     function ffDeepName(labelG, d, p, rMid, textColor, hasDot) {
       const choices = ffNameChoices(p), px = ffDeepPx();
       if (!choices.length) return;
@@ -1768,7 +1806,12 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
         .attr('font-weight', '400').attr('font-family', 'Inter, sans-serif');
       const width = (c) => ffTextW(c, px, 400) / 0.98;   // PHONE-22DEC: one way of measuring everywhere, with a hair to spare
       let pick = null, useAlong = false;
-      for (const c of choices) {
+      const seam = ffSeamZone(d.midAngle);   // WHEEL-DIR-24DEC: near the turn, any form of the name along the ring first
+      if (seam) for (const c of choices) {
+        if (!/ /.test(c) && choices.some((x) => / /.test(x)) && ffSeamName(labelG, d, choices.filter((x) => / /.test(x)), px, px * 0.6, 400, textColor)) { g.remove(); return; }   // WHEEL-WHOLE-25DEC
+        if (width(c) <= along) { pick = c; useAlong = true; break; }
+      }
+      if (!pick && !seam) for (const c of choices) {   // near the turn: along the ring or not on the ring (still in the list, search and card)
         const w = width(c), fa = w <= along, fr = w <= radial;
         if (fa || fr) { pick = c; useAlong = fa && fr ? (ffNearUpright(d.midAngle) ? false : ffNearUpright(d.midAngle - Math.PI / 2) ? true : wide) : fa; break; }   // FLAT-15DEC: the flat way wins
       }
