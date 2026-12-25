@@ -56,18 +56,19 @@ SYNC_OLD = "    g.hidden = off;\n    if (!off) { g.style.left"
 SYNC_NEW = "    g.hidden = false; g.style.visibility = off ? 'hidden' : '';   // VIEWER-FOOTER-25DEC: keeps its slot, so the row never moves\n    if (false) { g.style.left"
 CSS = """/* VIEWER-FOOTER-25DEC: zoom in the button row, styled like its neighbours; a taller fixed caption so its people list shows */
 #v-zg { position: static !important; left: auto !important; top: auto !important; box-shadow: none; border: 1px solid #2a1a2c; border-radius: 999px; background: #fff; order: -1; flex: none; }
-#v-zg button { min-height: 42px; min-width: 44px; padding: 0 11px; font: 600 12px Inter, system-ui, sans-serif; color: #2a1a2c; border-left-color: #d9d0bf; }
+#v-zg button { min-height: 44px; min-width: 44px; padding: 0 11px; font: 600 12px Inter, system-ui, sans-serif; color: #2a1a2c; border-left-color: #d9d0bf; }
 #v-zg button span { font-size: 15px; }
 #v-zg .zl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 #v-zfit { min-width: 44px; }
 #viewer #v-tag-btn.in-row { position: static !important; left: auto !important; top: auto !important; order: -1; background: #fff; color: #2a1a2c; border: 1px solid #2a1a2c; min-height: 44px; padding: 0 13px; font: 600 12px Inter, system-ui, sans-serif; box-shadow: none; }
 #viewer #v-tag-btn.in-row[aria-pressed="true"] { background: #2a1a2c; color: #fff; }
 #viewer #v-tag-btn.in-row[hidden] { display: inline-flex !important; visibility: hidden; }   /* the slot stays, so the row never moves */
+@media (min-width: 641px) { #viewer .vbtns > #v-name-btn[hidden], #viewer .vbtns > #v-hl-btn[hidden] { display: inline-flex !important; visibility: hidden; } }   /* 06 F-vf-a: Names and Highlight keep their slots too */
 @media (min-width: 641px) and (min-height: 700px) { #viewer:not(.np) #v-caption, #viewer:not(.np) #v-caption.pc { height: 7.2em; } }
 @media (max-width: 640px) {
   #viewer:not(.np) .vbtns { grid-template-rows: 44px 44px 44px; }
   #viewer:not(.np) #v-zg { grid-area: 1 / 1 / 2 / 5; display: flex; }
-  #viewer:not(.np) #v-zg button { flex: 1 1 0; min-width: 0; min-height: 42px; }
+  #viewer:not(.np) #v-zg button { flex: 1 1 0; min-width: 0; min-height: 44px; }
   #viewer:not(.np) .vbtns > #v-tag-btn.in-row { grid-area: 1 / 5 / 2 / 7 !important; justify-content: center; min-height: 44px; }
   #viewer:not(.np) .vbtns > .zoom-btn:not(#v-src-btn):not(#v-ppl-btn):not(#v-zoom-btn) { grid-row: 2; }
   #viewer:not(.np) #v-src-btn { grid-area: 3 / 1 / 4 / 3; } #viewer:not(.np) #v-ppl-btn { grid-area: 3 / 3 / 4 / 5; } #viewer:not(.np) #v-zoom-btn { grid-area: 3 / 5 / 4 / 7; }
