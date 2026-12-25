@@ -1760,6 +1760,14 @@ html body #fr-sur .ff-row > .ff-act { min-height: 48px; }
 .dz-more{color:#ffe0a4!important;font:650 15px system-ui;text-decoration:underline;text-underline-offset:4px}
 .dz-card :focus-visible{outline:3px solid #ffda8a;outline-offset:3px}
 @media(max-width:680px){.dz-row{display:flex;flex-direction:column;gap:10px;align-items:stretch}.dz-board{max-width:300px;max-height:64px;align-self:center}.dz-card h2{font-size:12px;letter-spacing:.07em}.dz-nav{margin:auto}.dz-card h2 svg{width:35px}.dz-go{width:100%;justify-content:center}}
+/* CTA-SLOT-25DEC (Halley 25 Dec: "1:1 CTAs ... should be aligned ... sitewide"): each card's one main button sits in the
+   Surprising Find's slot, right of the text, at the same size and look; tablet under the picture box; phone full width. */
+.dz-card{padding-left:20px;padding-right:20px}
+.dz-row{grid-template-columns:26% minmax(0,1fr) 13em;column-gap:clamp(20px,2.6vw,34px)}
+.dz-row>.dz-go{grid-column:3;grid-row:1;align-self:center;box-sizing:border-box;width:13em;min-height:48px;margin:0;padding:0 14px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;background:#efcb72;color:#2a1a2c!important;font:700 16px/1.2 system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dz-row>.dz-go:hover{background:#f6d98f}.dz-row>.dz-go:focus-visible{outline:3px solid #ffe0a4;outline-offset:3px}
+@media(max-width:980px){.dz-row{grid-template-columns:32% minmax(0,1fr);gap:14px 24px}.dz-row>.dz-board{grid-column:1;grid-row:1}.dz-row>.dz-copy{grid-column:2;grid-row:1/3}.dz-row>.dz-go{grid-column:1;grid-row:2;justify-self:center}}
+@media(max-width:680px){.dz-row>.dz-go{width:100%;margin-top:auto}}
 </style>
 <style id="disc-split-19dec">/* DISC-SPLIT-19DEC: tools/disc_split_19dec.py. Discoveries and Collection share this file */
 #view-cards[data-part="disc"] .fr-top,#view-cards[data-part="disc"] .fr-col{display:none!important}
@@ -2005,7 +2013,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
    if (!f.clue && i !== deck.length - 1) {   // Halley 19 Dec: a find without its own question says what it is, as it did before (no generic question)
      reveal.hidden = true;
      const pre = root.querySelector('.ff-prefix'); if (pre) pre.textContent = f.pre || '';
-     const body = f.html || opts.esc(f.text || f.t), lower = /^(<[^>]+>)*\s*[a-z]/.test(body);   // Halley 19 Dec 1 pm: a sentence that carries on from the number starts with it ("58 calendar years…")
+     const body = f.html || opts.esc(f.text || f.t), lower = false;   // Halley 25 Dec: the number shows once, on the counter (screen readers hear it first)
      caption.innerHTML = (lower ? '<b class="ff-n">' : '<span class="sr">') + (f.pre ? opts.esc(lower ? f.pre[0].toUpperCase() + f.pre.slice(1) : f.pre) + ' ' : '') + opts.esc(lower && /^\d{5,}$/.test(num) ? Number(num).toLocaleString('en-US') : num) + (lower ? '</b> ' : ' </span>') + body;
      const main = document.createElement('a');
      if (f.href) { main.href = f.href; main.textContent = f.label || ''; if (f.book != null) main.dataset.fr = 'story:' + f.book; }
@@ -2057,13 +2065,13 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 <div class="dz" id="dz">
   <section class="dz-card" id="dz-myst" aria-labelledby="dz-myst-h" hidden><div class="dz-head"><h2 id="dz-myst-h"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="17" cy="17" r="10" fill="none" stroke="#ffda8a" stroke-width="3.5"/><path d="M25 25l9 9" stroke="#ffda8a" stroke-width="4" stroke-linecap="round"/><text x="17" y="22" text-anchor="middle" font-family="Georgia,serif" font-size="14" font-weight="700" fill="#ffda8a">?</text></svg>A family mystery</h2><span class="dz-nav"><button type="button" class="dz-prev" aria-label="Previous mystery">&#8249;</button><span class="dz-pos" aria-live="polite"></span><button type="button" class="dz-next" aria-label="Next mystery">&#8250;</button></span></div>
     <div class="dz-row"><div class="dz-board" aria-hidden="true"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="17" cy="17" r="10" fill="none" stroke="#ffda8a" stroke-width="3.5"/><path d="M25 25l9 9" stroke="#ffda8a" stroke-width="4" stroke-linecap="round"/><text x="17" y="22" text-anchor="middle" font-family="Georgia,serif" font-size="14" font-weight="700" fill="#ffda8a">?</text></svg><b class="dz-fam"></b></div>
-      <div class="dz-copy"><p class="q"></p><p class="need"></p><p class="dz-acts"><a class="dz-go" href="mysteries.html">Solve this mystery</a><a class="dz-more" href="mysteries.html">See every mystery</a></p></div></div></section>
+      <div class="dz-copy"><p class="q"></p><p class="need"></p><p class="dz-acts"><a class="dz-more" href="mysteries.html">See every mystery</a></p></div><a class="dz-go" href="mysteries.html">Solve this mystery</a></div></section>
   <section class="dz-card" id="dz-num" aria-labelledby="dz-num-h"><div class="dz-head"><h2 id="dz-num-h"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="20" width="7" height="14" rx="2" fill="#ffda8a"/><rect x="16" y="12" width="7" height="22" rx="2" fill="#f4cb69"/><rect x="27" y="6" width="7" height="28" rx="2" fill="#ffe9b8"/></svg>Numbers and charts</h2><span class="dz-nav"><button type="button" class="dz-prev" aria-label="Previous chart">&#8249;</button><span class="dz-pos" aria-live="polite"></span><button type="button" class="dz-next" aria-label="Next chart">&#8250;</button></span></div>
     <div class="dz-row"><div class="dz-board" aria-hidden="true"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="20" width="7" height="14" rx="2" fill="#ffda8a"/><rect x="16" y="12" width="7" height="22" rx="2" fill="#f4cb69"/><rect x="27" y="6" width="7" height="28" rx="2" fill="#ffe9b8"/></svg><b class="dz-t"></b></div>
-      <div class="dz-copy"><p class="q"></p><p class="dz-acts"><a class="dz-go" href="discoveries.html?view=numbers">Open this chart</a><a class="dz-more" href="discoveries.html?view=numbers">See every chart</a></p></div></div></section>
+      <div class="dz-copy"><p class="q"></p><p class="dz-acts"><a class="dz-more" href="discoveries.html?view=numbers">See every chart</a></p></div><a class="dz-go" href="discoveries.html?view=numbers">Open this chart</a></div></section>
   <section class="dz-card" id="dz-boat" aria-labelledby="dz-boat-h"><div class="dz-head"><h2 id="dz-boat-h"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 30c6 3 12 3 16 0s10-3 16 0" fill="none" stroke="#ffda8a" stroke-width="2.4" stroke-linecap="round"/><path d="M11 25h18l-3 5H14z" fill="#ffda8a"/><path d="M20 7v17M20 8l9 12h-9" fill="none" stroke="#ffe9b8" stroke-width="2"/></svg>Boat race</h2></div>
     <div class="dz-row"><div class="dz-board" aria-hidden="true"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 30c6 3 12 3 16 0s10-3 16 0" fill="none" stroke="#ffda8a" stroke-width="2.4" stroke-linecap="round"/><path d="M11 25h18l-3 5H14z" fill="#ffda8a"/><path d="M20 7v17M20 8l9 12h-9" fill="none" stroke="#ffe9b8" stroke-width="2"/></svg><b>Every ocean crossing</b></div>
-      <div class="dz-copy"><p class="q">Every ocean crossing in the family sets sail at once. Which ship reaches land first?</p><p class="dz-acts"><a class="dz-go" href="across.html">Start the race</a></p></div></div></section>
+      <div class="dz-copy"><p class="q">Every ocean crossing in the family sets sail at once. Which ship reaches land first?</p></div><a class="dz-go" href="across.html">Start the race</a></div></section>
 </div>
 <script>/* DISC-BLOCKS-19DEC */
 (function () {
@@ -5766,7 +5774,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     c.innerHTML = '<div class="dz-head"><h2 id="dz-maps-h"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 10l9-4 12 4 9-4v24l-9 4-12-4-9 4z" fill="none" stroke="#ffda8a" stroke-width="2.6" stroke-linejoin="round"/><path d="M14 6v24M26 10v24" stroke="#f4cb69" stroke-width="2"/></svg>Family journey maps</h2>' +
       '<span class="dz-nav"><button type="button" class="dz-prev" aria-label="Previous map">&#8249;</button><span class="dz-pos" aria-live="polite"></span><button type="button" class="dz-next" aria-label="Next map">&#8250;</button></span></div>' +
       '<div class="dz-row"><div class="dz-board" aria-hidden="true"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 30c6-10 12-4 16-12s8-8 12-10" fill="none" stroke="#ffda8a" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="1 5"/><circle cx="6" cy="30" r="3" fill="#ffda8a"/><circle cx="34" cy="8" r="3" fill="#ffe9b8"/></svg><b class="dz-t"></b></div>' +
-      '<div class="dz-copy"><p class="q"></p><p class="dz-acts"><a class="dz-go" href="#">Open this map</a><a class="dz-more" href="storymap.html#journeys">See every map</a></p></div></div>';
+      '<div class="dz-copy"><p class="q"></p><p class="dz-acts"><a class="dz-more" href="storymap.html#journeys">See every map</a></p></div><a class="dz-go" href="#">Open this map</a></div>';
     dz.appendChild(c);
     var i = 0, list = MAPS, row = c.querySelector('.dz-row');
     function $(s) { return c.querySelector(s); }
