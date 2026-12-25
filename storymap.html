@@ -192,6 +192,18 @@
   }
 })();
 </script>
+<script id="stops-25dec-back">
+(function () {
+  try {
+    var t = history.state && history.state.ffTimeline; if (!t) return;
+    var key = 'ff-explore:' + location.pathname.replace(/[^/]*$/, '');
+    if (t.visit) sessionStorage.setItem('ff-visit:' + key, t.visit); else sessionStorage.removeItem('ff-visit:' + key);
+    if (t.chosen) localStorage.setItem(key, t.chosen); else localStorage.removeItem(key);
+    window.ffTimelineBack = t;
+    var rest = Object.assign({}, history.state); delete rest.ffTimeline; history.replaceState(rest, '');
+  } catch (e) {}
+})();
+</script>
 <script src="/assets/engine/v1.9.3/branch-share.js" data-branches="georgeson:Georgeson,rosenow:Rosenow,hiam:Hiam,berg:Berg"></script><!-- EXPLORE-NAV-14DEC --><script src="family-lines-data.js?v=6cd10539"></script><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=cbc16fad"></script><script src="/assets/engine/explore/v1.1.21/explore.js"></script><script src="/assets/engine/explore/v1.1.21/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC -->
 <script src="pictures-web.js?v=71ab433b"></script><script src="pictures.js?v=025cdd3f"></script>
 <link rel="stylesheet" href="vendor/tailwind-storymap.css?v=4e04ce73" />
@@ -4128,6 +4140,15 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
     window.tlGo = function (kind, idx, ev) {
       // Cmd/Ctrl/Shift-click or middle-click: let the browser open the link in a new tab or window
       if (ev && (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button === 1)) return true;
+      if (ev && ev.currentTarget && ev.currentTarget.href) {   /* stops-25dec: opens that stop; Back returns here */
+        try {
+          const sc = document.getElementById('timeline-scroll'), key = 'ff-explore:' + location.pathname.replace(/[^/]*$/, '');
+          history.replaceState(Object.assign({}, history.state, { ffTimeline: { branch: state.branch, line: state.activeLine, explicit: state.branchExplicit,
+            tlBranches: [...state.tlBranches], tlLines: [...state.tlLines], hist: state.tlShowHistory, lore: state.tlShowLore, docs: state.tlShowDocs,
+            tlScroll: sc ? sc.scrollTop : 0, visit: sessionStorage.getItem('ff-visit:' + key), chosen: localStorage.getItem(key) } }), '');
+        } catch (e) {}
+        return true;
+      }
       if (ev) ev.preventDefault();
       const x = tlTarget(kind, idx);
       goToStop(x.branch, x.line, x.g);
@@ -4892,8 +4913,17 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
     // Deep links: ?branch=hiam&view=timeline so a cousin can be sent straight to their own line.
     const SHAREABLE_BRANCHES = ['berg', 'georgeson', 'rosenow', 'hiam'].filter((b) => !window.FFShare || FFShare.has(b));
     const urlParams = new URLSearchParams(window.location.search);
+    function chosenFamilies() {   /* stops-25dec */
+      try {
+        const key = 'ff-explore:' + location.pathname.replace(/[^/]*$/, '');
+        const s = JSON.parse(sessionStorage.getItem('ff-visit:' + key) || localStorage.getItem(key) || 'null') || {};
+        const ks = (Array.isArray(s.cmp) ? s.cmp : s.b ? [s.b] : []).map((k) => String(k).split('|')[0]);
+        const list = SHAREABLE_BRANCHES.filter((b) => ks.includes(b));
+        return list.length < SHAREABLE_BRANCHES.length ? list : [];
+      } catch (e) { return []; }
+    }
     let saved = null;
-    try { saved = JSON.parse(sessionStorage.getItem('familySiteStoryMap') || 'null'); } catch (e) { saved = null; }
+    try { saved = window.ffTimelineBack || JSON.parse(sessionStorage.getItem('familySiteStoryMap') || 'null'); } catch (e) { saved = null; }   /* stops-25dec */
     const urlBranches = (urlParams.get('branches') || '').split(',').filter((b) => SHAREABLE_BRANCHES.includes(b));
     const urlBranch = SHAREABLE_BRANCHES.includes(urlParams.get('branch')) ? urlParams.get('branch') : (urlBranches.length >= 2 ? urlBranches[0] : null);
     if (urlBranch || !saved || !SHAREABLE_BRANCHES.includes(saved.branch)) saved = null;   // a branch in the link wins
@@ -4952,7 +4982,13 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
     }
     // Arriving with no branch in the link and none remembered: start on All, like every other page (page QC, 3 December 2026).
     if (!urlBranch && !saved && urlBranches.length < 2 && !urlParams.get('line') && !urlParams.get('stop')) {
-      if (state.view === 'timeline') { tlAllBranches(); state.tlLines = new Set(); renderTimeline(); }
+      if (state.view === 'timeline') {
+        // stops-25dec: the family chosen on another page is already known here, so start on it
+        const pick = chosenFamilies();
+        if (pick.length === 1) { state.tlBranches = new Set(pick); state.tlLines = new Set(); if (state.branch !== pick[0]) { buildBranchExperience(pick[0]); state.tlBranches = new Set(pick); } paintBranchTabs(); renderTimeline(); syncWheelLink(); }
+        else if (pick.length > 1) { state.tlBranches = new Set(pick); state.tlLines = new Set(); paintBranchTabs(); renderTimeline(); }
+        else { tlAllBranches(); state.tlLines = new Set(); renderTimeline(); }
+      }
       else setTimeout(() => { if (state.view === 'storymap' && !state.overview) ovEnter(); }, 900);
     }
     paintBranchTabs();
@@ -5787,6 +5823,7 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
     try { card.style.setProperty('--mf-branch', BRANCH_META[state.branch].color); } catch (e) {}
     const list = visibleIdx(), pos = list.indexOf(idx);
     $('mf-prev').disabled = pos <= 0; $('mf-next').disabled = pos === -1 || pos >= list.length - 1;
+    if (window.ffPlaceLinkSync) window.ffPlaceLinkSync();   /* stops-25dec */
   }
   function step(d) {
     const list = visibleIdx(); if (!list.length) return;
@@ -6068,6 +6105,7 @@ window.addEventListener('load', () => setTimeout(() => {
     const el = document.getElementById('era-card-' + state.activeEraIndex);
     const hit = el ? ERA_PLACE[el.dataset.gidx] : null;
     a.hidden = !hit;
+    if (!hit) { a.removeAttribute('href'); a.textContent = ''; }   /* stops-25dec */
     if (hit) { a.href = PAGE + '?p=' + encodeURIComponent(hit[0]); a.textContent = 'Everything that happened in ' + hit[1] + ' \u203a'; }
   }
   function build() {
@@ -6117,6 +6155,11 @@ window.addEventListener('load', () => setTimeout(() => {
     #mf-side { flex: none; overflow: visible; border-left: 0; border-top: 1px solid #e4dccf; }
     #mf-side #mf-strip { padding: 12px 14px 16px !important; }
   }
+</style>
+<style id="stops-25dec-css">
+  #mf-side #mf-strip #mf-card { z-index: auto !important; }
+  html body #mf-side #mf-strip #mf-card .mf-place[hidden] { display: none !important; }
+  html.ff-big #birth-view { width: min(75vw, 744px); max-width: 76vw; max-height: 72dvh; }
 </style>
 <script id="mapside-js">
 (function () {
