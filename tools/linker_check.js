@@ -7,6 +7,7 @@
      F3 every link carries the one look (ff-ln)         no state left outside its place link)
      F4 the first mention of each of the text's own people, by full name, is linked
      F5 links go only to a Wheel card, a family-map place or a Calendar day
+     F6 no link to a person who died 100+ years before the text, unless the text tags them (06 F-lr-a)
      W1 pages that show these texts load ff-linker.js   W2 ff-linker-data.js is up to date (tools/linker_25dec.py --check) */
 'use strict';
 const fs = require('fs'), path = require('path'), cp = require('child_process');
@@ -26,10 +27,11 @@ const PEOPLE = {};
 (window.FF_LINK_DATA.people || []).forEach((p) => { PEOPLE[p.id] = p; });
 const full = (p) => String(p.n).replace(/\s*["(][^")]+[")]\s*/g, ' ').replace(/\s+/g, ' ').trim();
 
-function check(where, text, who, self) {
+function check(where, text, who, self, yr) {
   if (!text || !String(text).trim()) return;
   texts++;
-  const html = window.FFLink.html(text, who || [], self || '');
+  const html = window.FFLink.html(text, who || [], self || '', yr);
+  if (process.env.LINK_DUMP) (html.match(/<a [^>]*>[\s\S]*?<\/a>/g) || []).forEach((a) => console.log('LINK\t' + where + '\t' + a.replace(/<[^>]+>/g, '') + '\t' + (a.match(/href="([^"]+)"/) || [])[1]));
   // split the output into plain runs and links
   const parts = [], re = /<a ([^>]*)>([\s\S]*?)<\/a>/g; let m, at = 0;
   while ((m = re.exec(html))) { parts.push({ t: unesc(html.slice(at, m.index)) }); parts.push({ a: m[1], t: unesc(m[2]) }); at = m.index + m[0].length; }
@@ -37,6 +39,8 @@ function check(where, text, who, self) {
   let plain = '';
   parts.forEach((p, i) => {
     if (p.a) { links++; if (!/class="[^"]*\bff-ln\b/.test(p.a)) fail('F3', where, 'link without the one look: ' + p.t);
+      const pm = p.a.match(/person=(P\d+)/), pq = pm && (window.FF_LINK_DATA.people || []).find((q) => q.id === pm[1]);
+      if (pq && pq.dy && +yr && +yr > pq.dy + 100 && (who || []).indexOf(pm[1]) < 0) fail('F6', where, 'a person who died 100+ years before this text and is not tagged: ' + p.t);
       if (!/href="(wheel\.html\?person=P\d+|storymap\.html\?place=[^"]+|calendar\.html\?d=\d{1,2}-\d{1,2})"/.test(p.a)) fail('F5', where, 'link to something other than a person, a place or a date: ' + p.t); return; }
     plain += p.t + '\u0000';
     const nx = parts[i + 1], pv = parts[i - 1];
@@ -70,13 +74,13 @@ function check(where, text, who, self) {
 
 (window.DISCOVERY_STORIES || []).forEach((x, i) => check('story ' + i + ' "' + (x.t || '') + '"', x.d, x.who));
 [['record', window.FF_RECORDS], ['album', window.FF_ALBUM]].forEach(([k, L]) => (Array.isArray(L) ? L : Object.values(L || {})).forEach((x, i) => {
-  check(k + ' ' + i + ' "' + (x.t || '') + '"', x.c, (x.pp || []).map((q) => q[1]).filter(Boolean));
+  check(k + ' ' + i + ' "' + (x.t || '') + '"', x.c, (x.pp || []).map((q) => q[1]).filter(Boolean), '', x.y);
 }));
 (window.DISCOVERY_PAPERS || []).forEach((x, i) => {
   if (!x) return;
   const ids = (x.who || []).map((w) => Array.isArray(w) ? w[1] : w).filter((id) => id && PEOPLE[id]);
-  check('paper ' + i + ' caption', x.cap, ids);
-  if (x.body && x.body.length) check('paper ' + i + ' article', x.body.join('\n\n'), ids);
+  check('paper ' + i + ' caption', x.cap, ids, '', x.y);
+  if (x.body && x.body.length) check('paper ' + i + ' article', x.body.join('\n\n'), ids, '', x.y);
 });
 // Wheel card notes (the main Wheel; the share copies are made from it)
 const wheel = fs.existsSync(path.join(ROOT, 'wheel.html')) ? fs.readFileSync(path.join(ROOT, 'wheel.html'), 'utf8') : '';

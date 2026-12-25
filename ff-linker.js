@@ -128,7 +128,8 @@
       forms = forms.filter(function (f, k) { return owner[f] !== '-' && forms.indexOf(f) === k; });
       // anyone else in the archive written with a full name that is theirs alone (sitewide QC 19 Dec: names outside "who" stayed plain)
       var all = spAll();
-      Object.keys(all).forEach(function (f) { if (all[f] !== '-' && !owner[f] && t.toLowerCase().indexOf(f.toLowerCase()) >= 0 && ids.indexOf(all[f]) < 0) { owner[f] = all[f]; forms.push(f); } });
+      var tyr = +x.yr || 9999;   // LINKER-25DEC (06 F-lr-a): the year of a paper or record (stories honour people of any age: a 1989 plaque names 1600s settlers)
+      Object.keys(all).forEach(function (f) { var q = SP_BY[all[f]]; if (all[f] !== '-' && !owner[f] && t.toLowerCase().indexOf(f.toLowerCase()) >= 0 && ids.indexOf(all[f]) < 0 && !(q && q.dy && tyr < 9999 && tyr > q.dy + 100)) { owner[f] = all[f]; forms.push(f); } });   // a 1957 ad's "John Davidson" is not the man who died in 1850
       if (x.self) forms = forms.filter(function (f) { return owner[f] !== x.self; });   // LINKER-25DEC: no link to the card you are on
       var hits = [], done = {};
       var add = function (s, e, href, label) { if (hits.some(function (h) { return s < h[1] && e > h[0]; })) return false; hits.push([s, e, href, label]); return true; };
@@ -217,8 +218,8 @@
     }
     return spText;
   }
-  function html(t, who, self) { built = built || build(); return built({ d: String(t == null ? '' : t), who: who || [], self: self || '' }); }
-  function paras(list, who, self) { return html((list || []).join('\n\n'), who, self).split('\n\n'); }
+  function html(t, who, self, yr) { built = built || build(); return built({ d: String(t == null ? '' : t), who: who || [], self: self || '', yr: yr || 0 }); }
+  function paras(list, who, self, yr) { return html((list || []).join('\n\n'), who, self, yr).split('\n\n'); }
   function nodes(el, who, self) {   // the text pieces of an element already on the page (Mysteries, journey stops)
     if (!el) return;
     [].slice.call(el.childNodes).forEach(function (n) {

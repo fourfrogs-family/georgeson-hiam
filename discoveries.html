@@ -2382,7 +2382,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 </div>
 
 <script src="calendar-data.js?v=ee6b41c6"></script>
-<script src="discoveries-data.js?v=42acf783"></script><script src="ff-linker-data.js?v=324a7fee"></script><script src="ff-linker.js?v=9f220909"></script><script src="archive-name-counts.js?v=1e5031de"></script>
+<script src="discoveries-data.js?v=42acf783"></script><script src="ff-linker-data.js?v=4890cba7"></script><script src="ff-linker.js?v=e602e20b"></script><script src="archive-name-counts.js?v=1e5031de"></script>
 <script src="charts-14dec.js?v=659030a7"></script>
 <script src="papers-data.js?v=5ae3166b"></script>
 <script src="papers-text.js?v=af9ed55a"></script>
@@ -2919,7 +2919,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     var nx = t.slice(e).match(/^ ([A-Z\u00C0-\u024F][a-z\u00C0-\u024F]+) ([A-Z\u00C0-\u024F][a-z\u00C0-\u024F-]+)/);
     return !!(nx && !spMine(nx[1], mine) && !spSur(nx[1]) && spSur(nx[2]));
   }
-  function spText(x) { return window.FFLink ? FFLink.html(x.d, x.who, x.self) : spTextLocal(x); }   // LINKER-25DEC: the one linking rule (ff-linker.js)
+  function spText(x) { return window.FFLink ? FFLink.html(x.d, x.who, x.self, x.yr) : spTextLocal(x); }   // LINKER-25DEC: the one linking rule (ff-linker.js)
   function spTextLocal(x) {   // the story text, with the first mention of each person linked to their Wheel card
     var t = String(x.d || ''), ids = (x.who || []).filter(function (id) { return SP_BY[id]; }), forms = [], owner = {};
     var own = {};
@@ -4474,7 +4474,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   paperList = function () { var L = ppBranchList(); return ppNarrow() ? L.filter(ppOnLine) : L; };
   var PP_NAMES = new RegExp('\\b(' + Object.keys(BRNAME).map(function (k) { return BRNAME[k]; }).join('|') + ')\\b', 'g');
   function ppText(t) { var h = esc(t); return papers.hl ? h.replace(PP_NAMES, '<mark>$1</mark>') : h; }
-  function ppParas(x) { return papers.hl || !window.FFLink ? x.body.map(function (t) { return ppText(t); }) : FFLink.paras(x.body, pdWho(x).map(function (w) { return w[1]; }).filter(Boolean)); }   // LINKER-25DEC: the article is one text
+  function ppParas(x) { return papers.hl || !window.FFLink ? x.body.map(function (t) { return ppText(t); }) : FFLink.paras(x.body, pdWho(x).map(function (w) { return w[1]; }).filter(Boolean), '', x.y); }   // LINKER-25DEC: the article is one text
   function renderPapers() {
     var L = paperList(), st = document.getElementById('pp-stage'), tx = document.getElementById('pp-tx');
     if (!L.length) { st.innerHTML = '<p class="pp-none">No clippings in the branches shown.</p>'; document.getElementById('pp-n').textContent = ''; tx.hidden = true; return; }
@@ -4502,7 +4502,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     var bs = x.bs || (x.b ? [x.b] : []);
     st.innerHTML = '<figure class="clip-scan" style="--z:' + papers.z + '"><img src="' + esc(x.img) + '" alt="' + esc('Newspaper clipping: ' + x.head) + '" decoding="async"></figure>' +
       '<p class="pp-tag">' + bs.map(function (b) { return '<span class="dot" style="background:' + col(b) + '"></span>'; }).join('') + '<b>' + esc(x.head) + '</b></p>' +
-      (x.cap ? '<p class="pp-note">' + spText({ d: x.cap, who: pdWho(x).map(function (w) { return w[1]; }).filter(Boolean) }) + '</p>' : '') + (who.length ? '<p class="pp-who">In this clipping: ' + who.join(', ') + '</p>' : '') +
+      (x.cap ? '<p class="pp-note">' + spText({ d: x.cap, who: pdWho(x).map(function (w) { return w[1]; }).filter(Boolean), yr: x.y }) + '</p>' : '') + (who.length ? '<p class="pp-who">In this clipping: ' + who.join(', ') + '</p>' : '') +
       (x.cite ? '<p class="pp-note src">' + esc(x.cite) + '</p>' : '');
     tx.innerHTML = x.tx ? '<h2>Transcript</h2><p>' + esc(x.tx) + '</p>' + (x.cite ? '<p class="src">' + esc(x.cite) + '</p>' : '') : ''; tx.hidden = !(x.tx && papers.tx);
     document.getElementById('pp-n').textContent = (papers.i + 1) + ' of ' + L.length;
@@ -4772,8 +4772,8 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     };
     if (!pdScan(x)) {
       d.art = '<p class="ms">' + esc(paper || 'Newspaper') + (x.date ? ' · ' + esc(x.date) : x.y ? ' · ' + x.y : '') + '</p><h4 class="lb">' + esc(x.head) + '</h4>' + (x.deck ? '<p class="dk">' + esc(x.deck) + '</p>' : '') +
-        (held ? '<p>' + spText({ d: x.cap || '', who: pdWho(x).map(function (w) { return w[1]; }).filter(Boolean) }) + '</p><p class="why">The Gazette includes a summary and the source citation.</p><p class="ct">' + esc(x.cite || '') + '</p>'
-              : (window.FFLink ? FFLink.paras(x.body || [], pdWho(x).map(function (w) { return w[1]; }).filter(Boolean)) : (x.body || []).map(esc)).map(function (t) { return '<p>' + t + '</p>'; }).join('') + (x.note ? '<p class="ct">' + esc(x.note) + '</p>' : ''));
+        (held ? '<p>' + spText({ d: x.cap || '', who: pdWho(x).map(function (w) { return w[1]; }).filter(Boolean), yr: x.y }) + '</p><p class="why">The Gazette includes a summary and the source citation.</p><p class="ct">' + esc(x.cite || '') + '</p>'
+              : (window.FFLink ? FFLink.paras(x.body || [], pdWho(x).map(function (w) { return w[1]; }).filter(Boolean), '', x.y) : (x.body || []).map(esc)).map(function (t) { return '<p>' + t + '</p>'; }).join('') + (x.note ? '<p class="ct">' + esc(x.note) + '</p>' : ''));
     }
     if (x.summaryOnly && /^https:\/\/www\.newspapers\.com\/image\/[0-9]+\/$/.test(x.sourceUrl || '')) {
       d.art += '<p class="ct">' + esc(x.cite || '') + ' <a href="' + esc(x.sourceUrl) + '">View the original newspaper page</a></p>';
@@ -5029,8 +5029,8 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (w.length > 1 && /^[A-ZÀ-ɏ][a-zÀ-ɏ]{2,}$/.test(w[0])) out.push(w[0]);
     return out.filter(function (f, k) { return f && out.indexOf(f) === k; });
   }
-  function pcText(t, ids) {   // the caption, linked by the archive's one name linker (spText: married names, variants, places; sitewide QC 19 Dec)
-    return spText({ d: String(t || ''), who: ids || [] }).replace(/<a class="who( ff-ln)?"( data-ln="person")? href="wheel\.html/g, '<a class="pc-n$1"$2 href="wheel.html');
+  function pcText(t, ids, yr) {   // the caption, linked by the archive's one name linker (spText: married names, variants, places; sitewide QC 19 Dec)
+    return spText({ d: String(t || ''), who: ids || [], yr: yr }).replace(/<a class="who( ff-ln)?"( data-ln="person")? href="wheel\.html/g, '<a class="pc-n$1"$2 href="wheel.html');
   }
   function pcKey(d) { return d.np ? (d.x && d.x.img ? pdBase(d.x.img) : 'head:' + (d.x && (d.x.head0 || d.x.head) || '')) : pdBase(d.f); }
   var PC_US = /^(United States|USA|Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming|Dakota Territory)$/;
@@ -5049,7 +5049,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     var C = PD_TX.ctx || {}, c = C[pcKey(d)] || (!d.np && C[pcRecKey(d)]), back = c ? '<span class="pc-back"><span class="pc-h">Back then</span><span class="pc-t">' + esc(c.ctx) + '</span>' +
       ((c.src || []).length ? '<span class="pc-s">Source: ' + c.src.map(function (q) { return q[1] ? '<a href="' + esc(q[1]) + '" target="_blank" rel="noopener">' + esc(q[0]) + '</a>' : esc(q[0]); }).join('; ') + '</span>' : '') + '</span>' : '';
     var story = d.story && !d.art ? '<span class="pc-back pc-story"><a href="' + d.story + '">Read the related family story</a></span>' : '';   // a scan with a story: the link sits under the caption, the picture stays
-    return (d.c ? pcText(d.c, ids) : '') + who + back + story;
+    return (d.c ? pcText(d.c, ids, d.y || (d.x && d.x.y)) : '') + who + back + story;
   }
   var pcShowBase = showInViewer;
   showInViewer = function () {

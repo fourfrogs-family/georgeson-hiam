@@ -84,6 +84,8 @@ A = '  var SP_BY = {}, SP_PAR = {};'
 B = '  function spWho(x)'
 blk = disc[disc.index(A):disc.index(B)]
 blk = blk.replace('  function spText(x) { return window.FFLink ? FFLink.html(x.d, x.who, x.self) : spTextLocal(x); }   // LINKER-25DEC: the one linking rule (ff-linker.js)\n', '')
+blk = blk.replace('  function spText(x) { return window.FFLink ? FFLink.html(x.d, x.who, x.self, x.yr) : spTextLocal(x); }   // LINKER-25DEC: the one linking rule (ff-linker.js)\n', '')
+blk = blk.replace('  function spText(x) { return window.FFLink ? FFLink.html(x.d, x.who, x.self, x.yr || x.y) : spTextLocal(x); }   // LINKER-25DEC: the one linking rule (ff-linker.js)\n', '')
 blk = blk.replace('  function spTextLocal(x) {', '  function spText(x) {')
 blk = re.sub(r'  var SP_AKA = /\*NAME-ALIASES\*/.*?/\*NAME-PLAIN-END\*/;\n',
              '  var SP_AKA = D.aka || {}, SP_LINKS = D.links || [], SP_PLACE_ALL = D.placeAll || {}, SP_PLACE_IDS = D.placeIds || {}, SP_PLAIN = D.plain || [];\n',
@@ -118,6 +120,11 @@ blk = blk.replace(OLD_RE, "')(?![A-Za-zÀ-ɏ])', f.indexOf(' ') >= 0 ? 'gi' : 'g
 OLD_ALL = "t.indexOf(f) >= 0 && ids.indexOf"
 assert blk.count(OLD_ALL) == 1, 'spAll find'
 blk = blk.replace(OLD_ALL, "t.toLowerCase().indexOf(f.toLowerCase()) >= 0 && ids.indexOf")
+# a whole name in a text from 100+ years after that person died is someone else (06 F-lr-a: a 1957 ad's "John Davidson")
+OLD_YR = "    Object.keys(all).forEach(function (f) { if (all[f] !== '-' && !owner[f] && t.toLowerCase().indexOf(f.toLowerCase()) >= 0 && ids.indexOf(all[f]) < 0) { owner[f] = all[f]; forms.push(f); } });\n"
+NEW_YR = '    var tyr = +x.yr || 9999;   // LINKER-25DEC (06 F-lr-a): the year of a paper or record (stories honour people of any age: a 1989 plaque names 1600s settlers)\n    Object.keys(all).forEach(function (f) { var q = SP_BY[all[f]]; if (all[f] !== \'-\' && !owner[f] && t.toLowerCase().indexOf(f.toLowerCase()) >= 0 && ids.indexOf(all[f]) < 0 && !(q && q.dy && tyr < 9999 && tyr > q.dy + 100)) { owner[f] = all[f]; forms.push(f); } });   // a 1957 ad\'s "John Davidson" is not the man who died in 1850\n'
+assert blk.count(OLD_YR) == 1, 'untagged names year'
+blk = blk.replace(OLD_YR, NEW_YR)
 # rule 2: the WHOLE place phrase is one link, to its most specific place on the map (Halley: "even if we just bring them to kentucky")
 OLD_CH = ("      for (var pi = 0; pi < parts.length; pi++) { var pp2 = SP_PLACE_ALL[spN(parts.slice(pi).join(', '))];\n"
           "        if (pp2 && add(st + off, en, 'storymap.html?place=' + encodeURIComponent(pp2[0]) + '&branch=' + encodeURIComponent(pp2[1]), 'place')) break;\n"
@@ -165,8 +172,8 @@ ENGINE = '''/* ff-linker.js %s: the archive's ONE linker (LINKER-25DEC). Same fi
     var esc = function (t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
 %s    return spText;
   }
-  function html(t, who, self) { built = built || build(); return built({ d: String(t == null ? '' : t), who: who || [], self: self || '' }); }
-  function paras(list, who, self) { return html((list || []).join('\\n\\n'), who, self).split('\\n\\n'); }
+  function html(t, who, self, yr) { built = built || build(); return built({ d: String(t == null ? '' : t), who: who || [], self: self || '', yr: yr || 0 }); }
+  function paras(list, who, self, yr) { return html((list || []).join('\\n\\n'), who, self, yr).split('\\n\\n'); }
   function nodes(el, who, self) {   // the text pieces of an element already on the page (Mysteries, journey stops)
     if (!el) return;
     [].slice.call(el.childNodes).forEach(function (n) {
@@ -202,10 +209,14 @@ const by = {}, out = [];
   if (p.s) o.s = p.s; const on = p.on || p.otherNames; if (on) o.on = on;
   const ev = (p.ev || []).filter(e => e[1] === 'wed' || e[1] === 'child').map(e => [0, e[1], 0, 0, e[4]]);
   if (ev.length) o.ev = ev; out.push(o); });
+// LINKER-25DEC (06 F-lr-a): each person's death year, from the Wheel card lifespan ("1777 – 1850", "d. c. 1850")
+const dyOf = y => { y = String(y || ''); const m = y.match(/[\u2013-]\s*(?:c\.\s*)?(\d{4})/) || y.match(/^d\.\s*(?:c\.\s*)?(\d{4})/); return m ? +m[1] : 0; };
+const FY = {}; (Array.isArray(window.FF_PEOPLE) ? window.FF_PEOPLE : Object.values(window.FF_PEOPLE || {})).forEach(p => { if (p && p.id && dyOf(p.y)) FY[p.id] = dyOf(p.y); });
 // people with a Wheel card who are not in the stories list: dated (never a living or private card), one person per card
 (Array.isArray(window.FF_PEOPLE) ? window.FF_PEOPLE : Object.values(window.FF_PEOPLE || {})).forEach(p => {
   if (!p || by[p.id] || !/^P\d+$/.test(p.id) || !p.y || !/\d/.test(p.y) || /&| and /.test(p.n || '')) return;
   by[p.id] = 1; out.push({ id: p.id, n: p.n }); });
+out.forEach(o => { if (FY[o.id]) o.dy = FY[o.id]; });
 process.stdout.write(JSON.stringify(out));
 '''
 people = subprocess.run(['node', '-e', node, ROOT], capture_output=True, text=True, check=True).stdout
@@ -248,7 +259,7 @@ def tags(t, where):
 
 # ---------------------------------------------------------------- discoveries.html
 OLD_SP = '  function spText(x) {   // the story text, with the first mention of each person linked to their Wheel card\n'
-NEW_SP = ('  function spText(x) { return window.FFLink ? FFLink.html(x.d, x.who, x.self) : spTextLocal(x); }   // LINKER-25DEC: the one linking rule (ff-linker.js)\n'
+NEW_SP = ('  function spText(x) { return window.FFLink ? FFLink.html(x.d, x.who, x.self, x.yr) : spTextLocal(x); }   // LINKER-25DEC: the one linking rule (ff-linker.js)\n'
           '  function spTextLocal(x) {   // the story text, with the first mention of each person linked to their Wheel card\n')
 OLD_PC = """.replace(/<a class="who" href="wheel\\.html/g, '<a class="pc-n" href="wheel.html')"""
 NEW_PC = """.replace(/<a class="who( ff-ln)?"( data-ln="person")? href="wheel\\.html/g, '<a class="pc-n$1"$2 href="wheel.html')"""
@@ -257,15 +268,33 @@ GZ = [
     ("<div class=\"body\">' + x.body.map(function (t) { return '<p>' + ppText(t) + '</p>'",
      "<div class=\"body\">' + ppParas(x).map(function (t) { return '<p>' + t + '</p>'"),
     ("(x.cap ? '<p class=\"pp-note\">' + esc(x.cap) + '</p>' : '')",
-     "(x.cap ? '<p class=\"pp-note\">' + spText({ d: x.cap, who: " + IDS + " }) + '</p>' : '')"),
+     "(x.cap ? '<p class=\"pp-note\">' + spText({ d: x.cap, who: " + IDS + ", yr: x.y }) + '</p>' : '')"),
     ("(x.body || []).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('')",
-     "(window.FFLink ? FFLink.paras(x.body || [], " + IDS + ") : (x.body || []).map(esc)).map(function (t) { return '<p>' + t + '</p>'; }).join('')"),
+     "(window.FFLink ? FFLink.paras(x.body || [], " + IDS + ", '', x.y) : (x.body || []).map(esc)).map(function (t) { return '<p>' + t + '</p>'; }).join('')"),
     ("(held ? '<p>' + esc(x.cap || '') + '</p>",
-     "(held ? '<p>' + spText({ d: x.cap || '', who: " + IDS + " }) + '</p>"),
+     "(held ? '<p>' + spText({ d: x.cap || '', who: " + IDS + ", yr: x.y }) + '</p>"),
     ("  function ppText(t) { var h = esc(t); return papers.hl ? h.replace(PP_NAMES, '<mark>$1</mark>') : h; }\n",
      "  function ppText(t) { var h = esc(t); return papers.hl ? h.replace(PP_NAMES, '<mark>$1</mark>') : h; }\n"
-     "  function ppParas(x) { return papers.hl || !window.FFLink ? x.body.map(function (t) { return ppText(t); }) : FFLink.paras(x.body, " + IDS + "); }   // LINKER-25DEC: the article is one text\n"),
+     "  function ppParas(x) { return papers.hl || !window.FFLink ? x.body.map(function (t) { return ppText(t); }) : FFLink.paras(x.body, " + IDS + ", '', x.y); }   // LINKER-25DEC: the article is one text\n"),
 ]
+PREV = "pdWho(x).map(function (w) { return w[1]; }).filter(Boolean)"
+YR = [   # earlier runs wrote these lines without the text's year (06 F-lr-a): move them on first
+    ("FFLink.html(x.d, x.who, x.self, x.yr || x.y) : spTextLocal(x)", "FFLink.html(x.d, x.who, x.self, x.yr) : spTextLocal(x)"),
+    ("FFLink.html(x.d, x.who, x.self) : spTextLocal(x)", "FFLink.html(x.d, x.who, x.self, x.yr) : spTextLocal(x)"),
+    ("spText({ d: x.cap, who: " + PREV + " })", "spText({ d: x.cap, who: " + PREV + ", yr: x.y })"),
+    ("spText({ d: x.cap || '', who: " + PREV + " })", "spText({ d: x.cap || '', who: " + PREV + ", yr: x.y })"),
+    ("FFLink.paras(x.body || [], " + PREV + ")", "FFLink.paras(x.body || [], " + PREV + ", '', x.y)"),
+    ("FFLink.paras(x.body, " + PREV + ")", "FFLink.paras(x.body, " + PREV + ", '', x.y)"),
+]
+PC_YR = [   # the paper and record cards pass their year too
+    ("  function pcText(t, ids) {", "  function pcText(t, ids, yr) {"),
+    ("    return spText({ d: String(t || ''), who: ids || [] }).replace(", "    return spText({ d: String(t || ''), who: ids || [], yr: yr }).replace("),
+    ("(d.c ? pcText(d.c, ids) : '')", "(d.c ? pcText(d.c, ids, d.y || (d.x && d.x.y)) : '')"),
+]
+for o, n in YR:
+    disc = disc.replace(o, n)
+for o, n in PC_YR:
+    disc = sub1(disc, o, n, 'discoveries pcText year', need=False)
 d = disc
 d = sub1(d, OLD_SP, NEW_SP, 'discoveries spText')
 d = sub1(d, OLD_PC, NEW_PC, 'discoveries pcText')
@@ -278,7 +307,8 @@ wr('discoveries.html', d)
 for p, pairs in (('tools/stories/story_people.py', [(OLD_SP, NEW_SP)]), ('tools/papers_daily_15dec.py', [(OLD_PC, NEW_PC)])):
     if os.path.exists(os.path.join(ROOT, p)):
         t = rd(p)
-        for o, n in pairs:
+        t = t.replace(YR[0][0], YR[0][1]).replace(YR[1][0], YR[1][1])
+        for o, n in pairs + PC_YR:
             t = sub1(t, o, n, p, need=False)
         wr(p, t)
 
