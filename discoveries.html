@@ -1637,6 +1637,17 @@ html body #fr-sur .ff-row > .ff-act { min-height: 48px; }
 .openbook .where > .ss-btn { min-height: 44px; min-width: 44px; }
 #fr-sur .ff-nav button, .dz-nav button { flex: none; min-width: 44px; min-height: 44px; }
 </style>
+<style id="photo-people-25dec">
+/* a fuller caption and the people under it both show; the box is one size for every picture */
+@media (min-width: 641px) and (min-height: 700px) { #viewer:not(.np):not(.np) #v-caption, #viewer:not(.np):not(.np) #v-caption.pc { height: clamp(7.2em, 20vh, 10.4em); } }
+@media (max-width: 640px) and (min-height: 740px) { #viewer:not(.np):not(.np) #v-caption, #viewer:not(.np):not(.np) #v-caption.pc { height: 7.75em; } }
+/* Read the text takes the empty Names and Highlight slots, so Source and People stay in the row */
+@media (min-width: 641px) { #viewer:not(.np) .vbtns > #v-read-btn:not([hidden]) ~ #v-name-btn[hidden], #viewer:not(.np) .vbtns > #v-read-btn:not([hidden]) ~ #v-hl-btn[hidden] { display: none !important; } }
+/* zoom starts the row; on a tablet the empty slots go, so the row never wraps */
+@media (min-width: 641px) { #viewer:not(.np) .vbtns > #v-zg { margin-right: auto; } }
+@media (min-width: 641px) and (max-width: 1100px) { #viewer:not(.np) .vbtns > #v-name-btn[hidden], #viewer:not(.np) .vbtns > #v-hl-btn[hidden] { display: none !important; } }
+@media (max-width: 640px) { #viewer:not(.np) .vbtns > #v-read-btn { grid-column: 1 / 5 !important; } }
+</style>
 </head>
 <body>
 <!-- The same header as every other page: branch pills, the five-tab section switch, Home at the top left.
@@ -2119,6 +2130,11 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 })();
 </script>
 <!-- /DISC-BLOCKS-19DEC -->
+<!-- HIDE-SEEK-25DEC (tools/hide_and_seek.js) -->
+<div class="dz" id="dz-seek-row"><section class="dz-card" id="dz-seek" aria-labelledby="dz-seek-h"><div class="dz-head"><h2 id="dz-seek-h"><svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="24" rx="14" ry="10" fill="#ffda8a"/><circle cx="12" cy="13" r="5.5" fill="#ffda8a"/><circle cx="28" cy="13" r="5.5" fill="#ffda8a"/><circle cx="12" cy="13" r="2.4" fill="#2e1b32"/><circle cx="28" cy="13" r="2.4" fill="#2e1b32"/><path d="M13 25q7 5 14 0" fill="none" stroke="#2e1b32" stroke-width="2" stroke-linecap="round"/></svg>Family hide and seek</h2></div>
+    <div class="dz-row"><div class="dz-board" aria-hidden="true"><svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="24" rx="14" ry="10" fill="#ffda8a"/><circle cx="12" cy="13" r="5.5" fill="#ffda8a"/><circle cx="28" cy="13" r="5.5" fill="#ffda8a"/><circle cx="12" cy="13" r="2.4" fill="#2e1b32"/><circle cx="28" cy="13" r="2.4" fill="#2e1b32"/><path d="M13 25q7 5 14 0" fill="none" stroke="#2e1b32" stroke-width="2" stroke-linecap="round"/></svg><b>A game for the kids</b></div>
+      <div class="dz-copy"><p class="q">One relative is hiding. Ask yes or no questions to find them.</p></div><a class="dz-go" href="hide-and-seek.html">Play the game</a></div></section></div>
+<!-- /HIDE-SEEK-25DEC -->
 </main>
 
 <main id="view-migrations" hidden>
@@ -2374,11 +2390,11 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 </div>
 
 <script src="calendar-data.js?v=ee6b41c6"></script>
-<script src="discoveries-data.js?v=2811c7a9"></script><script src="ff-linker-data.js?v=4890cba7"></script><script src="ff-linker.js?v=e602e20b"></script><script src="archive-name-counts.js?v=1e5031de"></script>
+<script src="discoveries-data.js?v=22d294c7"></script><script src="ff-linker-data.js?v=4890cba7"></script><script src="ff-linker.js?v=e602e20b"></script><script src="archive-name-counts.js?v=1e5031de"></script>
 <script src="charts-14dec.js?v=659030a7"></script>
 <script src="papers-data.js?v=88bee3b1"></script>
 <script src="papers-text.js?v=2480f660"></script>
-<script src="album-records-data.js?v=d692a171"></script>
+<script src="album-records-data.js?v=d4515b49"></script>
 <script>if (window.FFPlace) FFPlace.tidyData();</script>
 <script>
 (function () {
@@ -4991,7 +5007,9 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   var PC_P = {}, PC_PAR = {}, PC_REC = {};
   (window.DISCOVERY_PEOPLE || []).forEach(function (p) { PC_P[p.id] = p; });
   (window.DISCOVERY_PEOPLE || []).forEach(function (p) { (p.ev || []).forEach(function (e) { if (e[1] === 'child' && PC_P[e[4]]) (PC_PAR[e[4]] = PC_PAR[e[4]] || []).push(p.id); }); });
-  (window.FF_RECORDS || []).forEach(function (r) { if (r.f) PC_REC[pdBase(r.f)] = 1; });
+  (window.FF_RECORDS || []).forEach(function (r) { if (r.f) PC_REC[pdBase(r.f)] = 'record'; });
+  (window.FF_ALBUM || []).forEach(function (r) { if (r.f) PC_REC[pdBase(r.f)] = 'photo'; });   // PHOTO-PEOPLE-25DEC
+  function pcHead(d) { return !d ? 'People' : d.np ? 'People in this article' : PC_REC[pdBase(d.f)] !== 'photo' ? 'People in this record' : d.maybe ? 'Possibly in this photo' : 'People in this photo'; }
   function pcOf(p, kind) { var o = []; (p.ev || []).forEach(function (e) { if (e[1] === kind && PC_P[e[4]] && o.indexOf(e[4]) < 0) o.push(e[4]); }); return o; }
   function pcLink(id, cls) { return '<a' + (cls ? ' class="' + cls + '"' : '') + ' href="wheel.html?person=' + esc(id) + '">' + esc(PC_P[id].n) + '</a>'; }
   function pcYears(p) {
@@ -5033,7 +5051,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   function pcCaption(d) {
     var ids = (d.pp || []).map(function (q) { return q[1]; }).filter(function (id, k, a) { return id && PC_P[id] && a.indexOf(id) === k; });
     var rest = (d.pp || []).filter(function (q) { return q[0] && !(q[1] && PC_P[q[1]]); }).map(function (q) { return q[0]; }).filter(function (n, k, a) { return a.indexOf(n) === k; });
-    var who = ids.length || rest.length ? '<span class="pc-who"><span class="pc-h">' + (d.np ? 'People in this article' : 'People in this record') + '</span>' + ids.map(function (id) {
+    var who = ids.length || rest.length ? '<span class="pc-who"><span class="pc-h">' + pcHead(d) + '</span>' + ids.map(function (id) {
       var p = PC_P[id], bits = [pcYears(p), pcTie(p, ids)].filter(Boolean).join(', ');
       return '<span>' + pcLink(id) + (bits ? ' <i>(' + bits + ')</i>' : '') + '</span>';
     }).join('') + rest.map(function (n) { return '<span>' + esc(n) + '</span>'; }).join('') + '</span>' : '';
@@ -5047,7 +5065,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     pcShowBase();
     var d = viewer.list[viewer.pos], cap = document.getElementById('v-caption'), on = !!(d && (d.np || (d.f && PC_REC[pdBase(d.f)])));
     cap.classList.toggle('pc', on);
-    if (!on) return;
+    if (!on) { if (d && d.c) cap.innerHTML = pcText(d.c, (d.pp || []).map(function (q) { return q[1]; }).filter(Boolean), d.y || (d.x && d.x.y)); return; }   // a photo's caption links its people, places and dates like every other caption
     cap.innerHTML = pcCaption(d);
     if (!d.np) { cap.setAttribute('tabindex', '0'); cap.setAttribute('role', 'region'); cap.setAttribute('aria-label', 'Caption'); }
   };
@@ -5075,6 +5093,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (!d.bx) d.bx = []; d.hlx = !!d.bx.length;   // VIEWER-FOOTER-25DEC (Halley: highlight the names in the image, not the caption): only scans with marked names
     VHL.hidden = !d.hlx; VHL.disabled = false; VHL.setAttribute('aria-pressed', String(!!(d.hlx && pd.hl)));
     vfCaption();
+    if (d.tx && d.tx.only) showPanel('read');   // PHOTO-PEOPLE-25DEC: the text is the record
   };
   VHL.addEventListener('click', vfCaption);
   var vfPanelBase = showPanel;
@@ -5108,7 +5127,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   showInViewer = function () {
     ppqShowBase();
     var d = viewer.list[viewer.pos], b = document.getElementById('v-ppl-btn'); b.style.visibility = '';
-    b.setAttribute('aria-label', d && d.np ? 'People in this article' : 'People in this record');
+    b.setAttribute('aria-label', pcHead(d));
     if (!d || !d.np) return;
     var extra = ppqExtra(d); if (extra) document.getElementById('v-caption').insertAdjacentHTML('beforeend', extra);
     if (d.tx && d.tx.none && !d.bx.length && !d.art) { VHL.disabled = true; VHL.setAttribute('aria-pressed', 'false'); }   // nothing on this scan to mark
@@ -5151,7 +5170,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   function arSeen(x) { return x.bs.some(has) && matchesPerson(arPeople(x).map(function (q) { return q[1]; })); }
   function arPeople(x) { return x.pp.filter(function (q) { return !arShare() || has(q[2]); }); }
   function arWho(x) { return arPeople(x).map(function (q) { return '<a href="wheel.html?person=' + encodeURIComponent(q[1]) + '">' + esc(q[0]) + '</a>'; }).join(', '); }
-  function arView(x) { return { f: x.f, k: x.k, kd: [x.yl, arPlace(x.pl)].filter(Boolean).join(' · '), t: x.t, c: x.c, sx: x.sx, pp: arPeople(x).map(function (q) { return [q[0], q[1]]; }) }; }
+  function arView(x) { return { f: x.f, k: x.k, kd: [x.yl, arPlace(x.pl)].filter(Boolean).join(' · '), t: x.t, c: x.c, sx: x.sx, tx: x.tx, maybe: x.maybe, pp: arPeople(x).map(function (q) { return [q[0], q[1]]; }) }; }
   function arOpen(L, i, from) { openViewer(L.map(arView), i, col(L[i].bs.filter(has)[0] || L[i].bs[0]), from); }
   function arDots(x) { return x.bs.filter(has).map(function (b) { return '<span class="ar-dot" style="background:' + col(b) + '" aria-hidden="true"></span>'; }).join(''); }
   function arPics(L) { return L.map(function (x, i) { return '<img src="' + esc(x.th) + '" alt="" loading="lazy" decoding="async">'; }); }
