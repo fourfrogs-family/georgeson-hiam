@@ -1569,6 +1569,9 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
 <style id="viewer-fix-19dec-css">/* VIEWER-FIX-19DEC (Halley 19 Dec): the scan keeps its own room; the caption below never covers it */
 #viewer:not(.np) .viewer-frame .zoom-box { height:auto; }
 @media (min-width:641px) { #viewer:not(.np) .viewer-frame { max-height:calc(92vh - 300px); min-height:200px; } }
+#v-caption .pc-see { display: block; margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--hair, rgba(42,26,44,.14)); }  /* PAPER-PEOPLE-22DEC */
+#v-caption .pc-see > a { display: block; padding: 4px 0; font-size: 13.5px; line-height: 1.45; font-weight: 600; }
+#v-caption .pc-which > span:not(.pc-h) { font-weight: 400; }
 #v-caption .pc-who.vf-flash { background:rgba(250,214,46,.28); border-radius:4px; transition:background .8s; }
 #v-caption mark { background:#fbe36a; color:inherit; padding:0 .08em; border-radius:2px; }
 </style>
@@ -2345,8 +2348,8 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 <script src="calendar-data.js?v=ee6b41c6"></script>
 <script src="discoveries-data.js?v=45a02f66"></script><script src="archive-name-counts.js?v=1e5031de"></script>
 <script src="charts-14dec.js?v=659030a7"></script>
-<script src="papers-data.js?v=e7e507fa"></script>
-<script src="papers-text.js?v=af9ed55a"></script>
+<script src="papers-data.js?v=57a6a1e5"></script>
+<script src="papers-text.js?v=2480f660"></script>
 <script src="album-records-data.js?v=63d244cb"></script>
 <script>if (window.FFPlace) FFPlace.tidyData();</script>
 <script>
@@ -4492,7 +4495,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     return PD_KIND[k] ? k : pdSecBase(x && x.head0 ? { head: x.head0, deck: x.deck } : x); };
   var PD_BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
   var pd = { pg: 0, dec: '', pages: [], keep: null, hl: false, at: null, all: false, has: {} };
-  function pdBase(f) { f = String(f || ''); return f.slice(f.lastIndexOf('/') + 1); }
+  function pdBase(f) { f = String(f || '').split('?')[0]; return f.slice(f.lastIndexOf('/') + 1); }   // PAPER-PEOPLE-22DEC: a file's ?r= cache tag is not part of its name
   function pdHeld(x) { return !!x.held || (!!x.img && ((x.y || 0) >= 1964 || (PD_TX.held || []).indexOf(pdBase(x.img)) >= 0)); }   // in copyright: the story in brief, never the scan
   function pdScan(x) { return !!x.img && !pdHeld(x); }
   function pdPaper(x) {
@@ -4514,9 +4517,9 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (pdHeld(x) || x.summaryOnly) return null;
     if (!x.img) return x.body ? { k: 'Transcript', p: [x.head + (x.deck ? '. ' + x.deck : '') + '.'].concat(x.body) } : null;
     var t = PD_TX.texts[pdBase(x.img)];
-    if (t) return { k: 'Transcript', p: t, n: 'Typed from the clipping by computer and tidied by hand. [?] marks a word we could not read for sure.' };
+    if (t) return { k: 'Transcript', p: t, n: 'Typed from the clipping by computer and tidied by hand. [?] marks a word we could not read for sure.' + (t.join(' ').indexOf('[...]') >= 0 ? ' [...] marks letters cut off at the edge of the clipping.' : '') };   // PAPER-PEOPLE-22DEC
     if (x.tx) return { k: 'Transcript', p: String(x.tx).split(/\n\s*\n/) };
-    return null;
+    return { k: 'Transcript', p: [], none: true, n: (x.txWhy || ((x.y || 0) >= 1964 ? 'Clippings from 1964 on are not typed out here.' : 'There is no typed text of this clipping yet.')) + ' The caption tells what it says.' };   // PAPER-PEOPLE-22DEC: say why, never a dimmed button
   }
   function pdNames(x) {   // the words the Highlight button marks: the tagged people's names and the family names
     var seen = {}, out = [];
@@ -4972,6 +4975,57 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     vfPanelBase(k);
   };
   /* /VIEWER-FIX-19DEC */
+
+  /* PAPER-PEOPLE-22DEC (Founder QC 21 Dec 2026, items 8 and 13; tools/paper_people_22dec.py): an article with nobody matched
+     yet. A printed name that could be more than one person reads "Which Taylor Ledford?" (papers-data "which") and never
+     links a profile; with nothing to ask, the People button is left out instead of a dimmed "People 0".
+     "see" links related articles, "myst" the Family Mystery about the article. */
+  function ppqIdx(id) { var L = window.DISCOVERY_PAPERS || []; for (var i = 0; i < L.length; i++) if (L[i].id === id) return i; return -1; }
+  function ppqExtra(d) {
+    var x = d.x || {}, out = '', my = x.myst || [];
+    if (!d.pp.length && x.which) out += '<span class="pc-who pc-which" tabindex="-1"><span class="pc-h">Which ' + esc(x.which) + '?</span><span>The paper prints the name ' + esc(x.which) + '. More than one person had that name, so this one is not matched to anyone in the family yet.' + (my.length ? ' The Family Mystery below asks which one it is.' : '') + '</span></span>';
+    var see = (x.see || []).map(ppqIdx).filter(function (i) { return i >= 0; });
+    if (see.length) out += '<span class="pc-see"><span class="pc-h">See also</span>' + see.map(function (i) { var y = window.DISCOVERY_PAPERS[i]; return '<a href="discoveries.html?view=papers&amp;paper=' + i + '" data-ppq-open="' + i + '">' + esc(y.head) + (y.y ? ' (' + y.y + ')' : '') + '</a>'; }).join('') + '</span>';
+    if (my.length) out += '<span class="pc-see"><span class="pc-h">Family Mystery</span>' + my.map(function (m) { return '<a href="mysteries.html?open=' + encodeURIComponent(m[0]) + '&amp;from=finds">' + esc(m[1]) + '</a>'; }).join('') + '</span>';
+    return out;
+  }
+  var ppqShowBase = showInViewer;
+  showInViewer = function () {
+    ppqShowBase();
+    var d = viewer.list[viewer.pos], b = document.getElementById('v-ppl-btn'); b.style.visibility = '';
+    b.setAttribute('aria-label', d && d.np ? 'People in this article' : 'People in this record');
+    if (!d || !d.np) return;
+    var extra = ppqExtra(d); if (extra) document.getElementById('v-caption').insertAdjacentHTML('beforeend', extra);
+    if (d.tx && d.tx.none && !d.bx.length && !d.art) { VHL.disabled = true; VHL.setAttribute('aria-pressed', 'false'); }   // nothing on this scan to mark
+    if (d.pp.length) return;
+    var w = d.x && d.x.which;
+    b.hidden = false; b.disabled = !w; b.style.visibility = w ? '' : 'hidden';   // left out, but its slot is kept (the "fixed" rule)
+    if (w) { b.lastChild.textContent = ' Which?'; b.setAttribute('aria-label', 'Which? ' + w); }
+  };
+  var ppqPanelBase = showPanel;
+  showPanel = function (k) {
+    var d = viewer.list[viewer.pos], cap = document.getElementById('v-caption'), w = cap && cap.querySelector('.pc-which');
+    if (k === 'ppl' && w && d && d.np && !d.pp.length) {
+      if (viewer.open) ppqPanelBase(viewer.open);   // close Source or Transcript, so the note is in view
+      cap.scrollTop += w.getBoundingClientRect().top - cap.getBoundingClientRect().top - 4;
+      w.focus({ preventScroll: true });
+      w.classList.add('vf-flash'); setTimeout(function () { w.classList.remove('vf-flash'); }, 1200);
+      return;
+    }
+    ppqPanelBase(k);
+  };
+  /* 06 F-pt-a: a private-store scan first shows a placeholder tile and the signed picture later, so the name boxes are
+     placed again whenever the picture loads or changes size, and never drawn over the tile */
+  var ppqPlace = pdPlace;
+  pdPlace = function () { ppqPlace(); if (/^data:/.test(VIMG.currentSrc || VIMG.src || '')) VMK.hidden = true; };
+  VIMG.addEventListener('load', function () { if (!V.hidden) { VMK.removeAttribute('data-for'); pdPlace(); } });
+  if (window.ResizeObserver) new ResizeObserver(function () { if (!V.hidden) pdPlace(); }).observe(VIMG);
+  document.getElementById('v-caption').addEventListener('click', function (e) {   // a related article opens in the same viewer
+    var a = e.target.closest('[data-ppq-open]'); if (!a) return;
+    var i = +a.getAttribute('data-ppq-open'), was = pd.at; pd.at = null;
+    pdOpen(i); if (pd.at === i) e.preventDefault(); else pd.at = was;
+  });
+  /* /PAPER-PEOPLE-22DEC */
 
   /* <!-- ALBUM-RECORDS-13DEC --> */
   /* ---- Family photo album + Family records (ALBUM-RECORDS-13DEC, Halley 13 Dec 2026) ---- */
