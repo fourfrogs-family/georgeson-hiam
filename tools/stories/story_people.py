@@ -45,7 +45,7 @@ JS_ANCHOR = '  function openBook(i, quiet) {\n'
 JS = r'''  /*STORY-PEOPLE-JS: names link to the Wheel, "People in this story", "Back then" (tools/stories/story_people.py) */
   var SP_BY = {}, SP_PAR = {};
   PEOPLE.forEach(function (p) { SP_BY[p.id] = p; });
-  var SP_AKA = /*NAME-ALIASES*/{}/*NAME-ALIASES-END*/, SP_LINKS = /*NAME-LINKS*/[]/*NAME-LINKS-END*/, SP_PLACE_IDS = /*PLACE-IDS*/{}/*PLACE-IDS-END*/, SP_PLAIN = /*NAME-PLAIN*/[]/*NAME-PLAIN-END*/;
+  var SP_AKA = /*NAME-ALIASES*/{}/*NAME-ALIASES-END*/, SP_LINKS = /*NAME-LINKS*/[]/*NAME-LINKS-END*/, SP_PLACE_ALL = /*PLACE-ALL*/{}/*PLACE-ALL-END*/, SP_PLACE_IDS = /*PLACE-IDS*/{}/*PLACE-IDS-END*/, SP_PLAIN = /*NAME-PLAIN*/[]/*NAME-PLAIN-END*/;
   PEOPLE.forEach(function (p) { (p.ev || []).forEach(function (e) { if (e[1] === 'child' && SP_BY[e[4]]) (SP_PAR[e[4]] = SP_PAR[e[4]] || []).push(p.id); }); });
   function spOf(p, kind) { var o = []; (p.ev || []).forEach(function (e) { if (e[1] === kind && SP_BY[e[4]] && o.indexOf(e[4]) < 0) o.push(e[4]); }); return o; }
   function spYears(p) {
@@ -177,7 +177,7 @@ JS = r'''  /*STORY-PEOPLE-JS: names link to the Wheel, "People in this story", "
       if (!at) return;
       // a first name followed by one of the person's surnames, even spelled another way ("Elmer Georgsen"): link both words
       var nx = t.slice(at[1]).match(/^ (?:[A-Z][A-Za-zÀ-ɏ-]*\.? ){0,2}([A-Z][A-Za-zÀ-ɏ-]+)/);   // "Clitus Josef Georgsen", "Clinton B. Harris" too
-      if (nx && spSurnames(SP_BY[id]).some(function (sn) { return sn.slice(0, 4) === nx[1].slice(0, 4); })) at[1] += nx[0].length;
+      if (nx && spSurnames(SP_BY[id]).some(function (sn) { return sn.slice(0, 4).toLowerCase() === nx[1].slice(0, 4).toLowerCase(); })) at[1] += nx[0].length;
       // ...and a given name or initial of theirs just before a shorter form ("L. B. Harris", "Niels Johannesen", "Anna Jonsdatter Rand"): link it too (06 L-b2-c)
       var pv = t.slice(0, at[0]).match(/([A-Z][A-Za-zÀ-ɏ-]*)(\.?) $/), gw = spFull(SP_BY[id]).split(' ').slice(0, -1);
       var near = function (x, y) {   // the same given name, or one letter off ("Niels"/"Nils", "Anna"/"Anne")
@@ -200,9 +200,32 @@ JS = r'''  /*STORY-PEOPLE-JS: names link to the Wheel, "People in this story", "
       }
       add(at[0], at[1], 'storymap.html?view=timeline&tlq=' + encodeURIComponent(l[2] || l[0]), l[1]);
     });
+    // VIEWER-FOOTER-25DEC: a place chain ending in a state or country links to the most specific place on the family map (down to the state)
+    var SPRG = 'Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming|England|Scotland|Wales|Ireland|United Kingdom|Germany|Norway|Sweden|Denmark|Belgium|Netherlands|France|Luxembourg|Canada|Czech Republic|Bohemia|Moravia';
+    var spN = function (x) { return x.replace(/\b(Township|Twp\.?)(?![A-Za-z])/g, '').replace(/\s+/g, ' ').replace(/ ,/g, ',').trim().toLowerCase(); };
+    var reC = new RegExp('((?:[A-Z][\\w\\u00c0-\\u024f.\'-]*(?: [A-Z][\\w\\u00c0-\\u024f.\'-]*){0,3}, ){0,3})(' + SPRG + ')(?![\\w\\u00c0-\\u024f]| [A-Z])', 'g'), mc;
+    while ((mc = reC.exec(t))) {
+      var parts = (mc[1] + mc[2]).split(', '), st = mc.index, en = mc.index + mc[0].length, off = 0;
+      for (var pi = 0; pi < parts.length; pi++) { var pp2 = SP_PLACE_ALL[spN(parts.slice(pi).join(', '))];
+        if (pp2 && add(st + off, en, 'storymap.html?place=' + encodeURIComponent(pp2[0]) + '&branch=' + encodeURIComponent(pp2[1]), 'place')) break;
+        off += parts[pi].length + 2; }
+    }
+    // ...and a full date opens the Calendar on that day
+    var SPM = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], md;
+    var reD = /(?:\b(\d{1,2}) (January|February|March|April|May|June|July|August|September|October|November|December),? (\d{4})|\b(January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2}),? (\d{4}))\b/g;
+    while ((md = reD.exec(t))) { var mo = SPM.indexOf(md[2] || md[4]) + 1, dy = +(md[1] || md[5]); if (dy >= 1 && dy <= 31) add(md.index, md.index + md[0].length, 'calendar.html?d=' + mo + '-' + dy, 'date'); }
     hits.sort(function (a, b) { return a[0] - b[0]; });
     var html = '', at = 0;
     hits = hits.filter(function (h) { return h[2]; });
+    // VIEWER-FOOTER-25DEC (Halley: "need to be two different locations? no"): a place chain is one link, to its most specific place
+    var REGION = /^(Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming|USA|United States|England|Scotland|Wales|Ireland|United Kingdom|Germany|Norway|Sweden|Denmark|Belgium|Netherlands|France|Luxembourg|Canada|Czech Republic|Bohemia|Moravia)(?![A-Za-z\u00c0-\u024f])/;
+    var isPl = function (h) { return /^storymap\.html\?place=/.test(h[2]); };
+    for (var hi = 0; hi < hits.length; hi++) { var h0 = hits[hi]; if (!isPl(h0)) continue;
+      for (;;) { var nx = hits[hi + 1], gap = t.slice(h0[1], nx ? nx[0] : t.length);
+        if (nx && isPl(nx) && /^,\s+$/.test(gap)) { h0[1] = nx[1]; hits.splice(hi + 1, 1); continue; }
+        var rg = t.slice(h0[1]).match(/^,\s+/), rw = rg && t.slice(h0[1] + rg[0].length).match(REGION);
+        if (rw && (!nx || nx[0] >= h0[1] + rg[0].length + rw[0].length)) { h0[1] += rg[0].length + rw[0].length; continue; }
+        break; } }
     hits.forEach(function (h) {
       var out = /^https:/.test(h[2]) ? ' target="_blank" rel="noopener noreferrer"' : '';
       html += esc(t.slice(at, h[0])) + '<a class="who" href="' + esc(h[2]) + '"' + out + '>' + esc(t.slice(h[0], h[1])) + '</a>'; at = h[1];
