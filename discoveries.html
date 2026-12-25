@@ -1616,6 +1616,26 @@ html body #fr-sur .ff-row > .ff-act { min-height: 48px; }
   #viewer:not(.np) #v-src-btn { grid-area: 2 / 1 / 3 / 3; } #viewer:not(.np) #v-ppl-btn { grid-area: 2 / 3 / 3 / 5; } #viewer:not(.np) #v-zoom-btn { grid-area: 2 / 5 / 3 / 7; }
 }
 @media (max-height: 520px) { #viewer:not(.np) #v-caption, #viewer:not(.np) #v-caption.pc { height: 3.1em; } #viewer:not(.np) #v-title { -webkit-line-clamp: 1; min-height: 1.3em; } }
+/* ZOOM-PREDICTABLE-24DEC */
+#v-zg { position: absolute; left: 10px; top: 10px; z-index: 3; display: flex; flex-direction: row; background: #fffdf8; border: 1px solid #d9d0bf; border-radius: 10px; box-shadow: 0 2px 8px rgba(29,27,25,.18); overflow: hidden; }
+#v-zg[hidden] { display: none !important; }
+#v-zg button { min-height: 44px; min-width: 44px; padding: 0 12px; border: 0; border-left: 1px solid #e4dccf; background: transparent; color: #1d1b19; font: 600 14px/1 Inter, system-ui, sans-serif; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; white-space: nowrap; }
+#v-zg button:first-child { border-left: 0; }
+#v-zg b { font-weight: inherit; }
+#v-zg button span { display: inline-block; width: 1em; text-align: center; font-size: 17px; }
+#v-zg button:hover:not(:disabled) { background: #f4efe4; }
+#v-zg button:focus-visible { outline: 3px solid #351f38; outline-offset: -3px; }
+#v-zg button:disabled { color: #8a8290; cursor: default; }
+#v-img.is-zoomed { flex: none !important; max-width: none !important; max-height: none !important; }
+@media (max-width: 640px), (max-height: 480px) { #v-zg { left: 6px; top: 6px; } #v-zg button { padding: 0 10px; font-size: 13px; } #v-zg .zl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+.openbook .pic .ss-enl { display: inline-flex; align-items: center; gap: 6px; margin: 8px auto 0; min-height: 40px; padding: 0 14px; border: 1px solid #1d1b19; border-radius: 999px; background: #fffdf8; color: #1d1b19; font: 600 13px/1 Inter, system-ui, sans-serif; cursor: pointer; }
+.openbook .pic .ss-enl svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.openbook .pic .ss-enl:focus-visible { outline: 3px solid #351f38; outline-offset: 2px; }
+.openbook .pic { text-align: center; }
+/* VIEWER-RETURN-25DEC: 44 px targets */
+#v-close { min-height: 44px; min-width: 44px; }
+.openbook .where > .ss-btn { min-height: 44px; min-width: 44px; }
+#fr-sur .ff-nav button, .dz-nav button { flex: none; min-width: 44px; min-height: 44px; }
 </style>
 </head>
 <body>
@@ -3036,10 +3056,10 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
       '<div class="page"><h3 tabindex="-1">' + esc(x.t) + '</h3>' +
       '<div class="where">' + (x.pl ? PIN + '<span>' + esc(x.pl) + '</span>' : '') + ssHtml(x) + '</div>' + '<p>' + spText(x) + '</p>' + (x === window.DISCOVERY_STORIES[20] ?
     '<p><a href="discoveries.html?view=papers&amp;branch=georgeson&amp;paper=0">1823 Rutland notice</a> · <a href="discoveries.html?view=papers&amp;branch=georgeson&amp;paper=33">1881 Deadwood notice</a></p>' : '') + spWho(x) + storyReferences(x) + spBack(x) + '<div class="pfoot k">' + esc(x.y || 'Date not recorded') + ' &middot; ' + esc(BRNAME[x.b]) + ' branch</div></div>' +
-      (x.f ? '<div class="pic">' + x.f.map(function (f, n) { return '<button type="button" class="open" data-view-pic="' + n + '" aria-label="' + esc('Open in the viewer: ' + f.t) + '"><img alt="' + esc(f.t) + '" src="' + src(f.f) + '"></button>'; }).join('') +
+      (x.f && x.f.length ? '<div class="pic">' + x.f.map(function (f, n) { return '<button type="button" class="open" data-view-pic="' + n + '" aria-label="' + esc('Enlarge photo: ' + f.t) + '"><img alt="' + esc(f.t) + '" src="' + src(f.f) + '"></button><button type="button" class="ss-enl" data-view-pic="' + n + '" aria-label="' + esc('Enlarge photo: ' + f.t) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Enlarge photo</button>'; }).join('') +
         '<div class="pfoot">' + x.f.map(function (f) { return esc([f.t, f.k, f.kd].filter(Boolean).join(' \u00B7 ')); }).join('<br>') + '</div></div>'
         // A story with no picture still opens as two pages: the right-hand page shows the year and asks for a picture.
-        : x.credit ? '<div class="pic blank"><p>' + esc(x.credit) + '</p></div>' : '<div class="pic blank"><div class="by">' + esc(x.y || 'Date not recorded') + '</div><p>No picture goes with this story yet.</p><a class="btn" href="share.html">Share a photo or document</a></div>');
+        : x.credit ? '<div class="pic blank"><p>' + esc(x.credit) + '</p></div>' : '<div class="pic blank"><div class="by">' + esc(x.y || 'Date not recorded') + '</div><p>No picture goes with this story yet.</p><a class="btn" href="share.html?kind=photo' + ((x.who || []).filter(function (id) { return SP_BY[id]; })[0] ? '&amp;person=' + encodeURIComponent((x.who || []).filter(function (id) { return SP_BY[id]; })[0]) : '') + '">Add a photo</a></div>');
     // The book comes off the shelf: it flies from its place to the middle of the screen, then its cover swings open.
     // Stepping to the next book, a resize, or "reduce motion" skips the flight and just shows the open book.
     var stage = document.getElementById('bookstage');
@@ -3098,19 +3118,64 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (tx.n) h += '<div class="tx-note">' + esc(tx.n) + '</div>';
     return h;
   }
-  function setZoom(on) {
-    var img = document.getElementById('v-img'), box = img.parentNode;
-    img.classList.toggle('is-zoomed', on);
-    box.style.alignItems = on ? 'flex-start' : ''; box.style.justifyContent = on ? 'flex-start' : '';
-    if (!on) { box.scrollTop = 0; box.scrollLeft = 0; }
-    document.getElementById('v-zoom-btn').lastChild.textContent = on ? ' Fit to window' : ' Zoom in';
+  /* ZOOM-PREDICTABLE-24DEC */
+  // Founder QC item 24: fit (0) and three steps larger. Labels never change; the zoom group stays in one corner.
+  var ZSTEP = [0, 160, 240, 360];
+  function zLevel() { return +(document.getElementById('v-img').getAttribute('data-z') || 0); }
+  function setZoom(on, fx, fy) {
+    var img = document.getElementById('v-img'), box = img.parentNode, was = zLevel();
+    var z = on === true ? 1 : !on ? 0 : Math.max(0, Math.min(ZSTEP.length - 1, +on));
+    if (fx == null) {   // keep the middle of the view where it is
+      fx = was && img.offsetWidth ? (box.scrollLeft + box.clientWidth / 2) / img.offsetWidth : .5;
+      fy = was && img.offsetHeight ? (box.scrollTop + box.clientHeight / 2) / img.offsetHeight : .5;
+    }
+    img.setAttribute('data-z', String(z));
+    img.classList.toggle('is-zoomed', z > 0);
+    img.style.width = z ? ZSTEP[z] + '%' : '';
+    box.style.alignItems = z ? 'flex-start' : ''; box.style.justifyContent = z ? 'flex-start' : '';
+    if (!z) { box.scrollTop = 0; box.scrollLeft = 0; }
+    else requestAnimationFrame(function () { box.scrollLeft = img.offsetWidth * fx - box.clientWidth / 2; box.scrollTop = img.offsetHeight * fy - box.clientHeight / 2; });
+    zSync();
+  }
+  function zSync() {
+    var z = zLevel(), g = document.getElementById('v-zg'); if (!g) return;
+    var img = document.getElementById('v-img'), off = img.hidden, box = img.parentNode;
+    g.hidden = off;
+    if (!off) { g.style.left = (box.offsetLeft + 8) + 'px'; g.style.top = (box.offsetTop + 8) + 'px';
+      var pv = document.getElementById('v-prev');   // a short picture box: keep the row clear of Previous's column
+      if (pv && pv.offsetParent) { var a = pv.getBoundingClientRect(), r = g.getBoundingClientRect();
+        if (!(a.right <= r.left || a.left >= r.right || a.bottom <= r.top || a.top >= r.bottom)) g.style.left = (parseFloat(g.style.left) + a.right - r.left + 8) + 'px'; } }   // 06 F-zp-b: top corner of the picture, clear of Previous, Next and the button row
+    document.getElementById('v-zin').disabled = off || z >= ZSTEP.length - 1;
+    document.getElementById('v-zout').disabled = off || z <= 0;
+    document.getElementById('v-zfit').disabled = off || z <= 0;
   }
   function toggleZoom(ev) {
-    var img = document.getElementById('v-img'), on = !img.classList.contains('is-zoomed'), fx = .5, fy = .5;
-    if (on && ev && ev.target === img) { var r = img.getBoundingClientRect(); fx = (ev.clientX - r.left) / r.width; fy = (ev.clientY - r.top) / r.height; }
-    setZoom(on);
-    if (on) requestAnimationFrame(function () { var box = img.parentNode; box.scrollLeft = img.offsetWidth * fx - box.clientWidth / 2; box.scrollTop = img.offsetHeight * fy - box.clientHeight / 2; });
+    var img = document.getElementById('v-img'), z = zLevel(), fx = null, fy = null;
+    if (ev && ev.target === img) { var r = img.getBoundingClientRect(); fx = (ev.clientX - r.left) / r.width; fy = (ev.clientY - r.top) / r.height; }
+    setZoom(z >= ZSTEP.length - 1 ? 0 : z + 1, fx, fy);
   }
+  (function zGroup() {
+    var img = document.getElementById('v-img'), box = img.parentNode, host = box.parentNode;
+    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    var g = document.createElement('div'); g.id = 'v-zg'; g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'Zoom');
+    g.innerHTML = '<button type="button" id="v-zin"><span aria-hidden="true">+</span><b class="zl"> Zoom in</b></button>' +
+      '<button type="button" id="v-zout"><span aria-hidden="true">\u2212</span><b class="zl"> Zoom out</b></button>' +
+      '<button type="button" id="v-zfit">Fit<b class="zl"> to window</b></button>';
+    host.appendChild(g);
+    window.addEventListener('resize', zSync);
+    document.getElementById('v-zin').addEventListener('click', function (e) { e.stopPropagation(); setZoom(zLevel() + 1); });
+    document.getElementById('v-zout').addEventListener('click', function (e) { e.stopPropagation(); setZoom(zLevel() - 1); });
+    document.getElementById('v-zfit').addEventListener('click', function (e) { e.stopPropagation(); setZoom(0); });
+    var p0 = 0;   // two-finger pinch steps the zoom; one finger pans (the box scrolls)
+    function dist(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
+    box.addEventListener('touchstart', function (e) { if (e.touches.length === 2) p0 = dist(e.touches); }, { passive: true });
+    box.addEventListener('touchmove', function (e) {
+      if (e.touches.length !== 2 || !p0) return; e.preventDefault();
+      var r = dist(e.touches) / p0;
+      if (r > 1.3) { setZoom(zLevel() + 1); p0 = dist(e.touches); } else if (r < .77) { setZoom(zLevel() - 1); p0 = dist(e.touches); }
+    }, { passive: false });
+    box.addEventListener('touchend', function (e) { if (e.touches.length < 2) p0 = 0; });
+  })();
   function showPanel(k) {
     var d = viewer.list[viewer.pos], panel = document.getElementById('v-tx'), ppl = d.pp || [], src = (d.sx || '').replace(/^Source: /, '');
     viewer.open = viewer.open === k ? null : k;
@@ -3128,6 +3193,8 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     document.getElementById('v-title').textContent = d.t;
     setZoom(false);
     document.getElementById('v-img').src = fileSrc(d.f); document.getElementById('v-img').alt = d.t;
+    document.getElementById('v-zoom-btn').hidden = true;   // item 24: pictures use the zoom group; the row slot stays (typed articles show Bigger text there)
+    setTimeout(zSync, 0);
     document.getElementById('v-caption').textContent = d.c;
     document.getElementById('v-count').textContent = n > 1 ? (viewer.pos + 1) + ' / ' + n : '';
     document.getElementById('v-prev').hidden = document.getElementById('v-next').hidden = n < 2;
@@ -3139,13 +3206,15 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     ['read', 'src', 'ppl'].forEach(function (j) { document.getElementById('v-' + j + '-btn').setAttribute('aria-expanded', 'false'); });
   }
   function openViewer(list, pos, colour, from) {
-    viewer.list = list; viewer.pos = pos || 0; viewer.c = colour || ''; viewer.back = from || null;
+    var bs0 = document.getElementById('bookstage'); if (bs0 && bs0.innerHTML) bs0.inert = true;   // item 24: one dialog at a time
+    viewer.list = list; viewer.pos = pos || 0; viewer.c = colour || ''; viewer.back = from || null; viewer.pos0 = viewer.pos;   // VIEWER-RETURN-25DEC
     showInViewer();
     document.getElementById('viewer').hidden = false; document.body.style.overflow = 'hidden';
     document.getElementById('v-close').focus();
   }
   function closeViewer() {
     document.getElementById('viewer').hidden = true; document.body.style.overflow = '';
+    var bs1 = document.getElementById('bookstage'); if (bs1) bs1.inert = false;
     // The results grid may be redrawn while the photo is open.
     var back = viewer.back, key = back && back.getAttribute('data-fr');
     if (key && !back.isConnected) {
@@ -3153,7 +3222,16 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
         return el.getAttribute('data-fr') === key && el.getClientRects().length;
       }) || document.getElementById('fr-q');
     }
-    if (back && back.isConnected) back.focus();
+    var cur = viewer.list && viewer.list[viewer.pos];   // VIEWER-RETURN-25DEC: after Previous/Next, go back to the item on show
+    if (cur && viewer.pos !== viewer.pos0) {
+      var mine = null;
+      if (cur._pp != null) mine = document.querySelector('[data-pp="' + cur._pp + '"]');
+      if (!mine && cur.f) { var base = String(cur.f).split('/').pop();
+        mine = Array.prototype.find.call(document.querySelectorAll('button img, a img'), function (im) { return !im.closest('#viewer') && im.getClientRects().length && String(im.getAttribute('src') || '').split('/').pop() === base; });
+        if (mine) mine = mine.closest('button, a'); }
+      if (mine && mine.getClientRects().length) back = mine;
+    }
+    if (back && back.isConnected) { back.focus({ preventScroll: true }); if (back.scrollIntoView) back.scrollIntoView({ block: 'center' }); /* clear of the phone's bottom bar (06 L-vr-a) */ }
   }
   function stepViewer(by) { var n = viewer.list.length; if (n < 2) return; viewer.pos = (viewer.pos + by + n) % n; showInViewer(); }
   document.getElementById('v-close').addEventListener('click', closeViewer);
@@ -4666,6 +4744,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     var L = pd.order.indexOf(x) >= 0 ? pd.order : pdList(), list = L.map(pdItem), at = L.indexOf(x);
     if (at < 0) return;   // KEEP-ARTICLE-21DEC: an article that is not in the list never opens as the first one in it (G3 20 Dec)
     pdGone(false);
+    list.forEach(function (d, j) { d._pp = ppGlobal(L[j]); });   // VIEWER-RETURN-25DEC: each article knows its tile
     pd.at = i; try { history.replaceState(null, '', url() + (url().indexOf('?') < 0 ? '?' : '&') + 'paper=' + i); } catch (e) {}
     openViewer(list, Math.max(0, at), '', from || null);
   }
@@ -4699,7 +4778,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     /* the "fixed" rule: in paper mode every button keeps its place; one that has nothing to show is dimmed, not removed */
     ['read', 'src', 'ppl'].forEach(function (j) { var b = document.getElementById('v-' + j + '-btn'); b.hidden = false; b.disabled = j === 'read' ? !d.tx : j === 'src' ? !d.sx : !d.pp.length; });
     VHL.disabled = !(d.bx.length || d.tx || d.art); VHL.setAttribute('aria-pressed', String(pd.hl && !VHL.disabled));
-    var zb = document.getElementById('v-zoom-btn'); zb.hidden = false; zb.disabled = false;
+    var zb = document.getElementById('v-zoom-btn'); zb.hidden = false; zb.disabled = !d.art; zb.style.visibility = d.art ? '' : 'hidden';   // item 24: scans use the zoom group; the slot keeps its place
     if (pd.keep && !document.getElementById('v-' + pd.keep + '-btn').disabled) showPanel(pd.keep);
     pdPlace(); if (!VIMG.complete) VIMG.addEventListener('load', pdPlace, { once: true });
   };
@@ -5699,6 +5778,16 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   new MutationObserver(function () { if (!V.hidden) requestAnimationFrame(pin); }).observe(V, { attributes: true, attributeFilter: ['hidden'] });
   window.addEventListener('resize', function () { V.style.removeProperty('--v-arrow-y'); requestAnimationFrame(pin); });
 })();
+</script>
+<script id="viewer-return-25dec">/* VIEWER-RETURN-25DEC: a story picture that fails to load is treated like no picture */
+document.addEventListener('error', function (e) {
+  var im = e.target; if (!im || im.tagName !== 'IMG' || !im.closest('#bookstage .pic')) return;
+  var pic = im.closest('.pic'), btn = im.closest('button.open'); if (btn) { var n = btn.getAttribute('data-view-pic'); btn.hidden = true;
+    Array.prototype.forEach.call(pic.querySelectorAll('.ss-enl[data-view-pic="' + n + '"]'), function (b) { b.hidden = true; }); }
+  if (pic.querySelector('button.open:not([hidden]) img')) return;
+  var who = (pic.closest('.openbook') || document).querySelector('a[href^="wheel.html?person="]'), id = who ? who.getAttribute('href').split('person=')[1] : '';
+  pic.className = 'pic blank'; pic.innerHTML = '<p>No picture goes with this story yet.</p><a class="btn" href="share.html?kind=photo' + (id ? '&amp;person=' + id : '') + '">Add a photo</a>';
+}, true);
 </script>
 </body>
 </html>
