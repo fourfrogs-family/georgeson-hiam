@@ -1,4 +1,7 @@
-// Wheel label direction audit: every ring, consecutive radial labels (blank slots between them do not break a run).
+// Wheel label direction audit (Founder QC item 21). Every ring: two names standing across the ring, side by side
+// (blank slots between them do not break the run; 30 degrees or more of empty ring does), both within 45 degrees of
+// upright, must not read in opposite directions. Also counts names tipped past the 10-degree limit.
+// Usage: node tools/wheel_direction_check.js PORT [generations] [210|360] [width] [screenshot.png]
 const { chromium } = require('playwright');
 const [,, port, gen = '6', geom = '210', w = '1280', shot] = process.argv;
 (async () => { const b = await chromium.launch(); const p = await (await b.newContext({ viewport: { width: +w, height: 900 } })).newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
@@ -26,7 +29,7 @@ const [,, port, gen = '6', geom = '210', w = '1280', shot] = process.argv;
     for (let i = 1; i < rad.length; i++) { const A = rad[i - 1], B = rad[i]; if (A.kind !== 'radial' || B.kind !== 'radial') continue;
       const nearV = (x) => Math.abs(Math.abs(x) - 90) <= 45;   // line within 45 degrees of upright
       const diff = Math.abs(((A.rot - B.rot) % 360 + 540) % 360 - 180);
-      if (nearV(A.rot) && nearV(B.rot) && diff > 90) { bad++; console.log(`  ring ${g}: ${A.ahn} (${A.a}°, rot ${A.rot}) next to ${B.ahn} (${B.a}°, rot ${B.rot}) reverse ${diff.toFixed(1)}° [${A.txt} | ${B.txt}]`); }
+      if (nearV(A.rot) && nearV(B.rot) && diff > 90 && B.a - A.a <= 30) { bad++; console.log(`  ring ${g}: ${A.ahn} (${A.a}°, rot ${A.rot}) next to ${B.ahn} (${B.a}°, rot ${B.rot}) reverse ${diff.toFixed(1)}° [${A.txt} | ${B.txt}]`); }
     }
   }
   console.log(`port ${port} gen ${gen} geom ${geom} w ${w}: labels ${r.length} (radial ${r.filter(l => l.kind === 'radial').length}, along ${r.filter(l => l.kind === 'along').length}), reversals ${bad}, past-upright ${past}, errors ${errs.length ? errs : 'none'}`);
