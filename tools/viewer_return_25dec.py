@@ -22,7 +22,7 @@ EDITS = [
         if (mine) mine = mine.closest('button, a'); }
       if (mine && mine.getClientRects().length) back = mine;
     }
-    if (back && back.isConnected) { back.focus({ preventScroll: true }); if (back.scrollIntoView) back.scrollIntoView({ block: 'center' });   // clear of the phone's bottom bar (06 L-vr-a) }"""),
+    if (back && back.isConnected) { back.focus({ preventScroll: true }); if (back.scrollIntoView) back.scrollIntoView({ block: 'center' }); /* clear of the phone's bottom bar (06 L-vr-a) */ }"""),
 ("    pd.at = i; try {",
  "    list.forEach(function (d, j) { d._pp = ppGlobal(L[j]); });   // VIEWER-RETURN-25DEC: each article knows its tile\n    pd.at = i; try {"),
 ]
