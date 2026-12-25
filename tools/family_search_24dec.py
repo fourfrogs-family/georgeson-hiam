@@ -31,6 +31,7 @@ HELPER = MARK + r'''
         const A = ANCESTORS[n]; if (!A || A.private) return;
         ['s', 'h', 'k'].forEach(t => (fam[n][t] || []).forEach(x => {
           if (x.a || /&\s*siblings/i.test(x.n)) return;
+          if (n <= 7 && !/\d{4}/.test(String(x.y || ''))) return;   // 06 H-fs-a: an undated close relative may be living; never searchable
           const k = keyOf(x.n, x.y); if (anc.has(k) || byKey.has(k)) return;
           const w = (wf.get(k) || []).length === 1 ? wf.get(k)[0] : null;
           const e = { n: x.n, y: x.y || '', rel: (w && w.r) || (LAB[t] + ' ' + A.name), via: A.name, ahn: n, wf: w ? w.id : null };
@@ -52,7 +53,19 @@ HELPER = MARK + r'''
     function ffOpenRelative(i) {
       const e = (ffRelCache && ffRelCache.list || [])[i]; if (!e) return;
       document.getElementById('search-results').classList.add('hidden');
-      if (e.ahn) selectAncestor(e.ahn, true); else if (e.wf) location.href = 'family.html#' + encodeURIComponent(e.wf);
+      if (e.ahn) { selectAncestor(e.ahn, true); setTimeout(() => ffShowRow(e.n), 60); } else if (e.wf) location.href = 'family.html#' + encodeURIComponent(e.wf);
+    }
+    // 06 F-fs-b: on a long card the relatives fold under "Family details"; open it and mark the person's row
+    function ffShowRow(name) {
+      const root = document.querySelector('.wc-card') || document.getElementById('dossier-content') || document.getElementById('dossier'); if (!root) return;
+      const want = name.replace(/\s+/g, ' ').trim();
+      const find = () => [...root.querySelectorAll('li, button, a, span, div, p')].filter(el => el.offsetParent !== null && el.textContent.replace(/\s+/g, ' ').includes(want))
+        .sort((a, b) => a.textContent.length - b.textContent.length)[0];
+      let row = find();
+      if (!row) { const go = root.querySelector('[data-wc-go="family"]'); if (go) go.click(); root.querySelectorAll('.wc-more-k').forEach(b => { const r = b.previousElementSibling; if (r) r.hidden = false; b.remove(); }); row = find(); }
+      if (!row) return;
+      row.style.outline = '3px solid #351f38'; row.style.outlineOffset = '2px'; row.scrollIntoView({ block: 'center' });
+      setTimeout(() => { row.style.outline = ''; row.style.outlineOffset = ''; }, 4000);
     }
 '''
 
