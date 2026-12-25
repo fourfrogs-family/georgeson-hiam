@@ -297,7 +297,7 @@
     $('#v-title').textContent = d.t;
     setZoom(false);
     $('#v-img').src = d.f; $('#v-img').alt = d.t;
-    $('#v-caption').textContent = d.c || '';
+    if (window.FFLink && d.c) $('#v-caption').innerHTML = FFLink.html(d.c, (d.pp || []).map(function (q) { return q[1]; }).filter(Boolean)); else $('#v-caption').textContent = d.c || '';
     $('#v-count').textContent = n > 1 ? (V.pos + 1) + ' / ' + n : '';
     $('#v-prev').hidden = $('#v-next').hidden = n < 2;
     $('#v-src-btn').hidden = !d.sx;
@@ -1068,8 +1068,8 @@
   }
   function figHtml(d, data) {
     var ev = data.ev || [], imgs = [];
-    ev.forEach(function (e, i) { if (e && e.f) imgs.push(i); });
     var photo = !!(data.form && data.form.photo);
+    ev.forEach(function (e, i) { if (e && e.f && (photo || e.k !== 'Family Story')) imgs.push(i); });   // a typed title page is no picture: show the evidence instead
     function ph(i, extra) { var e = ev[i]; return '<button type="button" class="stg-ph" data-stg-ev="' + i + '"><img src="' + esc(e.f) + '" alt="' + esc(e.t) + '" /><span class="my-sr">Make it bigger</span>' + (extra || '') + '</button>'; }
     // One big picture. Records with several pages or copies say how many more there are; the viewer shows them all.
     if (imgs.length) return '<div class="stg-fig one">' + ph(imgs[0], !photo && imgs.length > 1 ? '<span class="stg-n">' + imgs.length + ' records</span>' : '') + '</div>';
@@ -1099,11 +1099,12 @@
     var s = ls(); if (s) try { s.setItem(K_AT, id); } catch (e) {}
     var sent = sentIds()[id];
     stage.style.setProperty('--c', d.style.getPropertyValue('--c'));
+    var fig = figHtml(d, data);
     stage.innerHTML = '<div class="stg-top">' + backHtml(d) + '<span class="stg-car" role="group" aria-label="Move between questions">' +   // MYST-TOP-25DEC: arrows as on the carousels
       '<button type="button" class="stg-cb" data-stg="prev" aria-label="Previous question"' + (dpos ? '' : ' disabled') + '>&#8249;</button>' +
       '<span class="stg-pos">' + (dpos + 1) + ' of ' + deck.length + '</span>' +
       '<button type="button" class="stg-cb" data-stg="next" aria-label="Next question">&#8250;</button></span></div>' +
-      '<div class="stg-card" role="group" aria-roledescription="question" aria-labelledby="stg-q">' + figHtml(d, data) +
+      '<div class="stg-card" role="group" aria-roledescription="question" aria-labelledby="stg-q">' + fig +
       '<h2 class="stg-q" id="stg-q" tabindex="-1">' + esc($('.q', d).textContent) + '</h2>' +
       '<div class="stg-slot"><form class="stg-ans" data-kind="share" novalidate>' +
         '<label class="my-sr" for="stg-a">Your answer</label><textarea id="stg-a" name="note" rows="2" maxlength="4000" placeholder="Your answer"></textarea>' +
@@ -1114,7 +1115,7 @@
         '<span class="stg-nav" role="group" aria-label="Move between questions">' +
           '<button type="button" class="btn stg-b" data-stg="next">' + (sent ? 'Next' : 'Skip') + '<span class="my-sr"> to the next question</span> <span aria-hidden="true">&rsaquo;</span></button>' +
         '</span></div></form></div>' +
-      '<button type="button" class="stg-more-b" aria-expanded="' + more + '" aria-controls="' + esc(id) + '">' + (more ? 'Hide the details' : 'More about this question') + ' <span aria-hidden="true">' + (more ? '&#9652;' : '&#9662;') + '</span></button>' +
+      '<button type="button" class="stg-more-b" aria-expanded="' + more + '" aria-controls="' + esc(id) + '">' + (/stg-det/.test(fig) ? (more ? 'Hide the details' : 'More about this question') : more ? 'Hide the evidence' : 'See the evidence') + ' <span aria-hidden="true">' + (more ? '&#9652;' : '&#9662;') + '</span></button>' +
       '</div>';
     document.body.classList.toggle('stg-det-on', !!$('.stg-det', stage));   // MYST-TOP-25DEC: shown once
     $$('.stg-ph img', stage).forEach(function (im) { function wide() { if (im.naturalWidth > im.naturalHeight * 2.2) im.parentNode.classList.add('wide'); } if (im.complete) wide(); else im.addEventListener('load', wide); });

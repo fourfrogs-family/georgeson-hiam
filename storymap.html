@@ -204,6 +204,30 @@
   } catch (e) {}
 })();
 </script>
+<script id="place-visit-25dec">
+/* tools/place_visit_25dec.py: a place link keeps the reader's family */
+(function () {
+  var BR = {"AKRON_OH":["berg"],"ALMOND_WI":["rosenow"],"ANAHEIM":["georgeson","rosenow"],"ARENDAHL":["hiam"],"ATHELSTANE_WI":[""],"BALE_ND":["hiam"],"BENTON_IL":["rosenow"],"BERGEN_DOUGLAS":["berg"],"BERLIN":["rosenow"],"BERLIN_CHARLOTTENBURG":["rosenow"],"BEROUN_MN":["berg"],"BETHEL_VT":["georgeson"],"BOLTON_CT":["georgeson"],"BORGUND_AAL":["hiam"],"BRAINTREE_ESSEX":["georgeson"],"BREGNINGE_LOL":["georgeson"],"BREMEN":["rosenow"],"BRIDGEWATER_VT":[""],"BROOKFIELD_VT":["georgeson"],"BUENA_VISTA_WI":["rosenow"],"CARVER":["berg"],"CENTERVILLE_NY":["georgeson"],"CENTRALIA_WA":["hiam"],"CHARLES_CITY":["georgeson"],"CHICAGO":["rosenow"],"CLAYDON":["georgeson"],"CLAY_MN":["hiam"],"CONRAD_MT":["berg"],"COON_RAPIDS":["berg"],"CRARY_ND":["berg"],"DAMME":["rosenow"],"DAVIK":["hiam"],"DELAWARE_IA":["georgeson"],"DEVILS_LAKE":["berg"],"DICK_CEM":["hiam"],"DOYON":["berg"],"DOYON_CEM":["berg"],"EAU_CLAIRE":["hiam"],"ELLIOTT_ND":["hiam"],"ENGLEVALE":["hiam"],"EPPING":["georgeson"],"EUREKA_AB":["hiam"],"FAIRHAVEN_SANTA_ANA":["rosenow"],"FARGO":["berg","hiam"],"FARMINGTON_CT":["georgeson"],"FARMINGTON_WI":["georgeson"],"FITCHBURG":["georgeson"],"FORT_WAYNE":["berg"],"FREDERSDORF_UM":["rosenow"],"FREEMAN_WI":["hiam"],"FRIEDENAU":["rosenow"],"GAR_CEM_DL":["berg"],"GERMANY":["berg","hiam"],"GLENCOE":["berg"],"GOL":["hiam"],"GRIMM":["hiam"],"GUILFORD_CT":["georgeson"],"GUTHRIE_IA":["berg"],"HADDAM":["georgeson"],"HAFSLO":["hiam"],"HAMBURG":["berg"],"HASTINGS_MN":["berg"],"HAYWARD_WI":["rosenow"],"HELEN_MCLEOD":["berg"],"HELVETIA_WI":["georgeson"],"HEMSEDAL":["hiam"],"HERMOSA":["georgeson"],"HILLSIDE_CEM_MH":["hiam"],"HILL_CITY_SD":[""],"HOLMDEL":["georgeson"],"HOLMEDAL":["berg"],"HORN_HR":["hiam"],"HOT_SPRINGS_SD":[""],"HOYUM":["hiam"],"HUSSENBACH":["hiam"],"IOLA":["georgeson"],"IRELAND":["georgeson"],"ISLAND_PARK_ND":[""],"JACKSON_CO_OR":["berg"],"JANOWO_KROBEN":["rosenow"],"JIMRAMOV":["berg"],"JIMRAMOVSKE_PASEKY":["berg"],"JUTROSIN":["rosenow"],"KARLEBY_FALSTER":["georgeson"],"KAUKAUNA":["georgeson"],"KETTINGE_RAAGELUNDE":["georgeson"],"KIERLINGDAL":["hiam"],"KULEN":["hiam"],"KURPFALZ":["hiam"],"LACROSSE":["hiam"],"LAERDAL":[""],"LAKETOWN":["berg"],"LANCASTER_MA":["georgeson"],"LANESBORO":["hiam"],"LEIRMO":["hiam"],"LEROY_TWP_IA":[""],"LESTER_PRAIRIE":["berg"],"LIBLIN":["rosenow"],"LIND_CENTER_CEM_WI":["rosenow"],"LISBON_ND":["berg","hiam"],"LONG_PRAIRIE":["berg"],"LUSTER":["hiam"],"MANCHESTER_IA":["berg"],"MCLEOD":["berg"],"MEDICINE_HAT":["hiam"],"MESSING":["georgeson"],"MIDGAARD":["hiam"],"MILWAUKEE":["georgeson"],"MINNEAPOLIS":["berg","hiam"],"MISSION_CREEK":["berg"],"MISSOULA":["hiam"],"MOLDREM":["hiam"],"MOOR":["hiam"],"MORKRI":["hiam"],"MT_STERLING":[""],"MUTTERSCHIED":["hiam"],"NES_HALLINGDAL":["hiam"],"NEWBURY_VT":["georgeson"],"NEWPORT_NEWS":["berg"],"NEW_YORK":["georgeson","rosenow"],"NORWICH_CT":["georgeson"],"NOVE_MESTO_MOR":["berg"],"NYSTED":["georgeson"],"OAKWOOD_LISBON":["hiam"],"OLYMPIA":["hiam"],"OSAKIS":["berg"],"OUTAGAMIE_WI":["georgeson"],"PARSTEIN":["rosenow"],"PASADENA":["georgeson"],"PINE_CITY":["berg"],"POLICE":["rosenow"],"PONEDRAZKA":["berg"],"PORTAGE_CO_WI":["rosenow"],"PRIMROSE_WI":["hiam"],"PUYALLUP":["hiam"],"QUEBEC":["hiam"],"RACINE_WI":["georgeson"],"RADNICE":["rosenow"],"RADSTED":["georgeson"],"RAMSEY_MN":["berg"],"RAND":["hiam"],"RAPID_CITY_SD":[""],"RICHLAND_CENTER":["georgeson"],"RICHLAND_DT":["hiam"],"ROCHESTER_MN":["hiam"],"ROCKERVILLE":["georgeson"],"ROSEBURG_OR":["georgeson"],"ROZENECKE_PASEKY":["berg"],"RUSHFORD":["hiam"],"RUTLAND_VT":["georgeson"],"SAINT_PIERRE_DIVION":["rosenow"],"SANTA_ANA_CA":["georgeson"],"SAULT_MI":["hiam"],"SELJE":["hiam"],"SHALFORD":["georgeson"],"SHASTA_CO_CA":[""],"SHERBURNE_VT":["georgeson"],"SILVER_LAKE_MN":["berg"],"SIMMERN":["hiam"],"SIOUX_CITY_IA":[""],"SIREN_WI":[""],"SKAAR":["hiam"],"SONDER_ALSLEV":["georgeson"],"SPANAWAY":["hiam"],"SPILKEVIK":["hiam"],"SPOKANE":[""],"STERLING_VERNON":["hiam"],"STEVENS_POINT":["rosenow"],"STRACHUJOV_CEM":[""],"ST_LAWRENCE_WI":["georgeson"],"ST_PAUL":["berg"],"SWEDEN":["berg"],"SZKARADOWO":["rosenow"],"TACOMA":["hiam"],"TULLER_ND":["hiam"],"TUNDERUP":["georgeson"],"VALHALLA_MKE":["rosenow"],"VALLEY_CITY":["hiam"],"WACONIA":["berg"],"WARTIN":["rosenow"],"WATERLOO_IA":["berg"],"WAUPACA":["georgeson","rosenow"],"WAUPACA_TOWN":["georgeson"],"WEISSWASSER":["rosenow"],"WEST_ALLIS_WI":["rosenow"],"WEST_GROVE_IA":["rosenow"],"WETHERSFIELD":["georgeson"],"WILLIAMSTOWN_VT":["georgeson"],"WINDHAM_CT":["georgeson"],"WINDSOR_CT":["georgeson"],"WOLLIN":["rosenow"],"WOODSTOCK_VT":["georgeson"]};
+  var q = new URLSearchParams(location.search), id = q.get('place'), to = q.get('branch');
+  if (!id || !to || !BR[id]) return;
+  var base = location.pathname.replace(/[^/]*$/, ''), key = 'ff-explore:' + base, visit = 'ff-visit:' + key, S = null, had = {};
+  try {
+    had.v = sessionStorage.getItem(visit); had.l = localStorage.getItem(key);
+    S = JSON.parse(had.v || had.l || 'null') || {};
+  } catch (e) { return; }
+  var mine = Array.isArray(S.cmp) ? S.cmp.map(function (k) { return String(k).split('|')[0]; }) : S.b ? [S.b] : [];
+  var here = mine.filter(function (b) { return BR[id].indexOf(b) >= 0; })[0];
+  if (here && here !== to) { q.set('branch', here); to = here; try { history.replaceState(history.state, '', location.pathname + '?' + q + location.hash); } catch (e) {} }
+  if (mine.length === 1 && mine[0] === to) return;   // already the reader's family
+  addEventListener('pagehide', function () {
+    try {
+      var now = JSON.parse(sessionStorage.getItem(visit) || localStorage.getItem(key) || 'null') || {};
+      if (now.b !== to || now.l || now.p || now.cmp) return;   // the reader chose something else here: keep that
+      if (had.v !== null) sessionStorage.setItem(visit, had.v); else if (had.l !== null) localStorage.setItem(key, had.l); else localStorage.removeItem(key);
+    } catch (e) {}
+  });
+})();
+</script><!-- PLACE-VISIT-END -->
 <script src="/assets/engine/v1.9.3/branch-share.js" data-branches="georgeson:Georgeson,rosenow:Rosenow,hiam:Hiam,berg:Berg"></script><!-- EXPLORE-NAV-14DEC --><script src="family-lines-data.js?v=6cd10539"></script><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=cbc16fad"></script><script src="ff-linker-data.js?v=4890cba7"></script><script src="ff-linker.js?v=e602e20b"></script><script src="/assets/engine/explore/v1.1.21/explore.js"></script><script src="/assets/engine/explore/v1.1.21/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC -->
 <script src="pictures-web.js?v=71ab433b"></script><script src="pictures.js?v=025cdd3f"></script>
 <link rel="stylesheet" href="vendor/tailwind-storymap.css?v=4e04ce73" />
@@ -1081,6 +1105,7 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
 
   <!-- VIEW 2: TIMELINE BLOCK -->
   <section id="view-timeline" class="hidden flex-1 flex-col overflow-hidden bg-[#FAF9F6]">
+    <h1 class="ff-sr-only">Timeline</h1>
     <style>
       #tl-bar { padding: 10px 24px 12px; }
       #tl-bar .tlb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
