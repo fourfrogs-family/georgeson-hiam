@@ -55,8 +55,9 @@ NEW_ZOOM = """  """ + MARK + """
   }
   function zSync() {
     var z = zLevel(), g = document.getElementById('v-zg'); if (!g) return;
-    var off = document.getElementById('v-img').hidden;
+    var img = document.getElementById('v-img'), off = img.hidden, box = img.parentNode;
     g.hidden = off;
+    if (!off) { g.style.left = (box.offsetLeft + 8) + 'px'; g.style.top = (box.offsetTop + 8) + 'px'; }   // 06 F-zp-b: top corner of the picture, clear of Previous, Next and the button row
     document.getElementById('v-zin').disabled = off || z >= ZSTEP.length - 1;
     document.getElementById('v-zout').disabled = off || z <= 0;
     document.getElementById('v-zfit').disabled = off || z <= 0;
@@ -70,10 +71,11 @@ NEW_ZOOM = """  """ + MARK + """
     var img = document.getElementById('v-img'), box = img.parentNode, host = box.parentNode;
     if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
     var g = document.createElement('div'); g.id = 'v-zg'; g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'Zoom');
-    g.innerHTML = '<button type="button" id="v-zin"><span aria-hidden="true">+</span> Zoom in</button>' +
-      '<button type="button" id="v-zout"><span aria-hidden="true">\\u2212</span> Zoom out</button>' +
-      '<button type="button" id="v-zfit">Fit to window</button>';
+    g.innerHTML = '<button type="button" id="v-zin"><span aria-hidden="true">+</span><b class="zl"> Zoom in</b></button>' +
+      '<button type="button" id="v-zout"><span aria-hidden="true">\\u2212</span><b class="zl"> Zoom out</b></button>' +
+      '<button type="button" id="v-zfit">Fit<b class="zl"> to window</b></button>';
     host.appendChild(g);
+    window.addEventListener('resize', zSync);
     document.getElementById('v-zin').addEventListener('click', function (e) { e.stopPropagation(); setZoom(zLevel() + 1); });
     document.getElementById('v-zout').addEventListener('click', function (e) { e.stopPropagation(); setZoom(zLevel() - 1); });
     document.getElementById('v-zfit').addEventListener('click', function (e) { e.stopPropagation(); setZoom(0); });
@@ -114,15 +116,17 @@ NEW_SHOW = """    setZoom(false);
 
 CSS_AT = '</style>'
 CSS = MARK + """
-#v-zg { position: absolute; left: 10px; bottom: 10px; z-index: 3; display: flex; flex-direction: column; gap: 0; background: #fffdf8; border: 1px solid #d9d0bf; border-radius: 10px; box-shadow: 0 2px 8px rgba(29,27,25,.18); overflow: hidden; }
+#v-zg { position: absolute; left: 10px; top: 10px; z-index: 3; display: flex; flex-direction: row; background: #fffdf8; border: 1px solid #d9d0bf; border-radius: 10px; box-shadow: 0 2px 8px rgba(29,27,25,.18); overflow: hidden; }
 #v-zg[hidden] { display: none !important; }
-#v-zg button { min-height: 44px; min-width: 9.2em; padding: 0 14px; border: 0; border-top: 1px solid #e4dccf; background: transparent; color: #1d1b19; font: 600 14px/1 Inter, system-ui, sans-serif; text-align: left; display: flex; align-items: center; gap: 8px; cursor: pointer; }
-#v-zg button:first-child { border-top: 0; }
+#v-zg button { min-height: 44px; min-width: 44px; padding: 0 12px; border: 0; border-left: 1px solid #e4dccf; background: transparent; color: #1d1b19; font: 600 14px/1 Inter, system-ui, sans-serif; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; white-space: nowrap; }
+#v-zg button:first-child { border-left: 0; }
+#v-zg b { font-weight: inherit; }
 #v-zg button span { display: inline-block; width: 1em; text-align: center; font-size: 17px; }
 #v-zg button:hover:not(:disabled) { background: #f4efe4; }
 #v-zg button:focus-visible { outline: 3px solid #351f38; outline-offset: -3px; }
 #v-zg button:disabled { color: #8a8290; cursor: default; }
-@media (max-width: 640px) { #v-zg { left: 6px; bottom: 6px; } #v-zg button { min-width: 0; padding: 0 10px; font-size: 13px; } }
+#v-img.is-zoomed { flex: none !important; max-width: none !important; max-height: none !important; }
+@media (max-width: 640px), (max-height: 480px) { #v-zg { left: 6px; top: 6px; } #v-zg button { padding: 0 10px; font-size: 13px; } #v-zg .zl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
 .openbook .pic .ss-enl { display: inline-flex; align-items: center; gap: 6px; margin: 8px auto 0; min-height: 40px; padding: 0 14px; border: 1px solid #1d1b19; border-radius: 999px; background: #fffdf8; color: #1d1b19; font: 600 13px/1 Inter, system-ui, sans-serif; cursor: pointer; }
 .openbook .pic .ss-enl svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .openbook .pic .ss-enl:focus-visible { outline: 3px solid #351f38; outline-offset: 2px; }
