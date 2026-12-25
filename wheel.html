@@ -527,7 +527,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
   }
 })();
 </script>
-<!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=cbc16fad"></script><script src="/assets/engine/explore/v1.1.21/explore.js"></script><script src="/assets/engine/explore/v1.1.21/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC -->
+<!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=cbc16fad"></script><script src="ff-linker-data.js?v=4890cba7"></script><script src="ff-linker.js?v=e602e20b"></script><script src="/assets/engine/explore/v1.1.21/explore.js"></script><script src="/assets/engine/explore/v1.1.21/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC -->
 <script src="/assets/engine/v1.8.0/place-names.js"></script>
 <style id="wheel-readable-names-style">
 #diagram-names{flex:none;max-width:100%;padding:0 12px;background:#fbfaf6;border-block-end:1px solid #d6cabd;color:#2a1a2c}
@@ -1380,7 +1380,8 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     }
     // "<Name>'s family tree" (or notes) links to that person's card, only when the viewer can see that card:
     // one exact name match on the Wheel, not a private placeholder. A living tree owner is usually not on it, so no link.
-    function ffNoteHtml(str) {
+    function ffNoteHtml(str, pid) {
+      if (window.FFLink && pid !== false) return FFLink.html(ffVisitorText(str), [], pid || '');   // LINKER-25DEC: the one linking rule (ff-linker.js)
       let h = escapeHtml(ffVisitorText(str));
       if (!/(?:'|’)s (?:family tree|notes)/.test(h) || typeof ANCESTORS === 'undefined') return h;
       const seen = {};
@@ -2965,7 +2966,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
           ${p.notes ? `
             <div class="pt-3 border-t border-hairline">
               <h3 class="text-[10px] uppercase tracking-widest font-semibold text-muted mb-1.5">Biographical Notes</h3>
-              <p class="text-[13px] text-ink leading-relaxed">${ffNoteHtml(window.FFPlace ? FFPlace.prose(p.notes) : p.notes)}</p>
+              <p class="text-[13px] text-ink leading-relaxed">${ffNoteHtml(window.FFPlace ? FFPlace.prose(p.notes) : p.notes, p.pid)}</p>
             </div>
           ` : ''}
 
@@ -2974,14 +2975,14 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
             <div class="p-3.5 rounded-lg border border-hairline bg-[#F6F3EC]">
               <div class="text-[10px] uppercase tracking-widest font-semibold text-muted">Military Service &bull; ${escapeHtml(m.conflict)}</div>
               ${m.unit ? `<div class="text-xs font-semibold text-ink mt-1">${escapeHtml(m.unit)}${m.dates ? ` (${escapeHtml(m.dates)})` : ''}</div>` : ''}
-              ${m.notes ? `<p class="text-xs text-muted leading-relaxed mt-1">${ffNoteHtml(window.FFPlace ? FFPlace.prose(m.notes) : m.notes)}</p>` : ''}
+              ${m.notes ? `<p class="text-xs text-muted leading-relaxed mt-1">${ffNoteHtml(window.FFPlace ? FFPlace.prose(m.notes) : m.notes, p.pid)}</p>` : ''}
             </div>
           `).join('')}
 
           <!-- Research Uncertainty Note (only when uncertain) -->
           ${p.uncertainty && p.proofNote ? `
             <div class="p-3 rounded-md bg-parchment border border-hairline text-xs text-muted leading-relaxed">
-              <span class="font-semibold text-ink">Research Note (${escapeHtml(p.uncertainty)}):</span> ${ffNoteHtml(window.FFPlace ? FFPlace.prose(p.proofNote) : p.proofNote)}
+              <span class="font-semibold text-ink">Research Note (${escapeHtml(p.uncertainty)}):</span> ${ffNoteHtml(window.FFPlace ? FFPlace.prose(p.proofNote) : p.proofNote, p.pid)}
             </div>
           ` : ''}
           <!-- FF-MYST-SOLVE -->${({P007:1,P008:1,P010:1,P011:4,P012:1,P013:2,P015:1,P020:2,P021:1,P023:5,P024:7,P025:5,P026:1,P027:1,P028:1,P030:1,P034:2,P035:1,P036:2,P037:1,P038:1,P046:1,P048:2,P052:5,P053:3,P056:1,P076:1,P082:1,P083:1,P100:1,P101:1,P125:3,P126:2,P139:1,P140:2,P141:2,P142:3,P143:2,P600:1,P900:1,P901:1})[p.pid] ? `<a class="ff-myst-link" href="mysteries.html?person=${p.pid}&amp;from=${p.pid}" style="display:inline-flex;align-items:center;gap:6px;min-height:44px;font:600 15px Inter,system-ui,sans-serif;color:#2a1a2c;text-decoration:underline;text-underline-offset:.3em"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>${({P007:1,P008:1,P010:1,P011:4,P012:1,P013:2,P015:1,P020:2,P021:1,P023:5,P024:7,P025:5,P026:1,P027:1,P028:1,P030:1,P034:2,P035:1,P036:2,P037:1,P038:1,P046:1,P048:2,P052:5,P053:3,P056:1,P076:1,P082:1,P083:1,P100:1,P101:1,P125:3,P126:2,P139:1,P140:2,P141:2,P142:3,P143:2,P600:1,P900:1,P901:1})[p.pid] > 1 ? `Solve ${({P007:1,P008:1,P010:1,P011:4,P012:1,P013:2,P015:1,P020:2,P021:1,P023:5,P024:7,P025:5,P026:1,P027:1,P028:1,P030:1,P034:2,P035:1,P036:2,P037:1,P038:1,P046:1,P048:2,P052:5,P053:3,P056:1,P076:1,P082:1,P083:1,P100:1,P101:1,P125:3,P126:2,P139:1,P140:2,P141:2,P142:3,P143:2,P600:1,P900:1,P901:1})[p.pid]} mysteries` : `Solve a mystery`}</a>` : ''}
@@ -3002,11 +3003,11 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
           ${p.source ? (imgs.length > 0 ? `
             <details class="pt-3 border-t border-hairline text-[11px] text-muted leading-relaxed">
               <summary class="cursor-pointer font-semibold text-ink">Written source list</summary>
-              <div class="mt-1.5">${ffNoteHtml(p.source)}</div>
+              <div class="mt-1.5">${ffNoteHtml(p.source, false)}</div>
             </details>
           ` : `
             <div class="pt-3 border-t border-hairline text-[11px] text-muted leading-relaxed">
-              <span class="font-semibold text-ink">Primary Sources:</span> ${ffNoteHtml(p.source)}
+              <span class="font-semibold text-ink">Primary Sources:</span> ${ffNoteHtml(p.source, false)}
             </div>
           `) : ''}
         </div>
@@ -4316,6 +4317,6 @@ function ffRecentBand(p) { const n = ffRecentAge(p); return n === null || n > 30
 <script type="application/json" id="card-children-data">{"families": [{"children": [{"n": "Tammie"}, {"n": "Richard"}, {"pid": "P003"}, {"n": "Rebecca"}], "parents": ["P006", "P007"]}], "people": {"P003": {"name": "Shelby Ann Hiam"}}}</script>
 <script id="wheel-card-14dec" src="wheel-card.js?v=e049cfda"></script>
 <script id="wheel-edit-15dec" src="/ff-wheel-edit.js?v=eeb4dd0656"></script>
-<!-- PHOTO-TAGS-14DEC --><script src="photo-tags-data.js?v=6e72a3ce"></script><script src="photo-tags.js?v=b4619e4d"></script><!-- /PHOTO-TAGS-14DEC -->
+<!-- PHOTO-TAGS-14DEC --><script src="photo-tags-data.js?v=6e72a3ce"></script><script src="photo-tags.js?v=99cc86ca"></script><!-- /PHOTO-TAGS-14DEC -->
 </body>
 </html>

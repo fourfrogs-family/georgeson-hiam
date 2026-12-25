@@ -246,7 +246,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   }
 })();
 </script>
-<script src="/assets/engine/v1.9.3/branch-share.js" data-branches="georgeson:Georgeson,rosenow:Rosenow,hiam:Hiam,berg:Berg"></script><!-- EXPLORE-NAV-14DEC --><script src="family-lines-data.js?v=6cd10539"></script><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=cbc16fad"></script><script src="/assets/engine/explore/v1.1.21/explore.js"></script><script src="/assets/engine/explore/v1.1.21/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC -->
+<script src="/assets/engine/v1.9.3/branch-share.js" data-branches="georgeson:Georgeson,rosenow:Rosenow,hiam:Hiam,berg:Berg"></script><!-- EXPLORE-NAV-14DEC --><script src="family-lines-data.js?v=6cd10539"></script><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=cbc16fad"></script><script src="ff-linker-data.js?v=4890cba7"></script><script src="ff-linker.js?v=e602e20b"></script><script src="/assets/engine/explore/v1.1.21/explore.js"></script><script src="/assets/engine/explore/v1.1.21/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC -->
 <script>try{if(localStorage.getItem("ff-bigger-text")==="1")document.documentElement.classList.add("ff-big")}catch(e){}</script>
 <link rel="stylesheet" href="brand.css?v=ffa6fd89" />
 <script src="brand.js?v=f245450f" defer></script>
@@ -445,7 +445,8 @@ var CARDS = {"johan": {"id": "johan", "b": "georgeson", "pid": "P142", "name": "
   var state = { sel:new Set(), list:[], i:0, seen:[], from:null };
   function $(id) { return document.getElementById(id); }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
-  function links(t) { return esc(t).replace(/\[\[(P\d+)\|([^\]]+)\]\]/g, function (m, pid, nm) { return '<a href="wheel.html?person=' + pid + '">' + nm + '</a>'; }); }
+  function links(t) { if (window.FFLink) { var ids = []; return FFLink.html(String(t || '').replace(/\[\[(P\d+)\|([^\]]+)\]\]/g, function (m, pid, nm) { ids.push(pid); return nm; }), ids); }   // LINKER-25DEC
+    return esc(t).replace(/\[\[(P\d+)\|([^\]]+)\]\]/g, function (m, pid, nm) { return '<a href="wheel.html?person=' + pid + '">' + nm + '</a>'; }); }
   // Dark lettering on a light branch colour, where white would fall below 4.5:1 (13 Dec 2026: works for every archive's colours)
   function gold(k) { var h = BR[k][1].slice(1), L = [0, 2, 4].map(function (i) { var v = parseInt(h.substr(i, 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
     return 1.05 / (0.2126 * L[0] + 0.7152 * L[1] + 0.0722 * L[2] + 0.05) < 4.5; }
