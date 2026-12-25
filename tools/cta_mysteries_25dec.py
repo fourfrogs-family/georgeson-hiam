@@ -108,6 +108,7 @@ CSS = """
 .stg-pos { min-width: 5.5em; text-align: center; }
 .stg-top .stg-back { flex: 1 1 auto; min-width: 0; }
 .stg-top .stg-back a { display: block; max-width: 100%; line-height: 44px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* 06 F-ct-a: one line beside the arrows on a phone */
+@media (max-width: 640px) { .stg-top .stg-back:not(.stg-back-none) { display: none; } }   /* 06 F-ct-b: on a phone the person box above already shows the whole "Back to the Family Wheel" */
 .stg-card > .stg-det { box-sizing: border-box; height: var(--stg-media-h); margin: 0 0 12px; padding: 10px 14px; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--hair); border-left: 5px solid var(--c, var(--ink)); border-radius: 12px; background: #fff; text-align: left; }
 .stg-det .my-need { margin: 0 0 4px; }
 .stg-det h3:first-child { margin-top: 6px; }
