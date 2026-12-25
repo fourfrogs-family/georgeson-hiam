@@ -621,7 +621,7 @@
     if (by.other) by.other.forEach(function (o) { secs.push(o); });
     if (by.help) {
       by.help.forEach(function (h) { h.classList.remove('pt-3', 'border-t'); });
-      secs.push(section('help', 'Know something about ' + who + '?', by.help));
+      secs.push(section('help', 'Add what you know about ' + who, by.help));
     }
     secs.forEach(function (s) { l2.appendChild(s); });
     // Technical numbering goes in the details, after the family relationship (Council §5)

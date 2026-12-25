@@ -30,16 +30,15 @@ BASE_NEW = "function pdBase(f) { f = String(f || '').split('?')[0]; return f.sli
 
 JS = r'''
   /* PAPER-PEOPLE-22DEC (Founder QC 21 Dec 2026, items 8 and 13; tools/paper_people_22dec.py): an article with nobody matched
-     yet. A printed name that could be more than one person reads "Which Taylor Ledford?" (papers-data "which") and never
+     yet. A printed name that could be more than one person reads "Same name" (papers-data "which") and never
      links a profile; with nothing to ask, the People button is left out instead of a dimmed "People 0".
      "see" links related articles, "myst" the Family Mystery about the article. */
   function ppqIdx(id) { var L = window.DISCOVERY_PAPERS || []; for (var i = 0; i < L.length; i++) if (L[i].id === id) return i; return -1; }
   function ppqExtra(d) {
     var x = d.x || {}, out = '', my = x.myst || [];
-    if (!d.pp.length && x.which) out += '<span class="pc-who pc-which" tabindex="-1"><span class="pc-h">Which ' + esc(x.which) + '?</span><span>The paper prints the name ' + esc(x.which) + '. More than one person had that name, so this one is not matched to anyone in the family yet.' + (my.length ? ' The Family Mystery below asks which one it is.' : '') + '</span></span>';
+    if (!d.pp.length && x.which) out += '<span class="pc-who pc-which" tabindex="-1"><span class="pc-h">Same name: ' + esc(x.which) + '</span><span>The paper prints the name ' + esc(x.which) + '. More than one person had that name, so this one is not matched to anyone in the family yet.</span></span>';
     var see = (x.see || []).map(ppqIdx).filter(function (i) { return i >= 0; });
     if (see.length) out += '<span class="pc-see"><span class="pc-h">See also</span>' + see.map(function (i) { var y = window.DISCOVERY_PAPERS[i]; return '<a href="discoveries.html?view=papers&amp;paper=' + i + '" data-ppq-open="' + i + '">' + esc(y.head) + (y.y ? ' (' + y.y + ')' : '') + '</a>'; }).join('') + '</span>';
-    if (my.length) out += '<span class="pc-see"><span class="pc-h">Family Mystery</span>' + my.map(function (m) { return '<a href="mysteries.html?open=' + encodeURIComponent(m[0]) + '&amp;from=finds">' + esc(m[1]) + '</a>'; }).join('') + '</span>';
     return out;
   }
   var ppqShowBase = showInViewer;
@@ -53,7 +52,7 @@ JS = r'''
     if (d.pp.length) return;
     var w = d.x && d.x.which;
     b.hidden = false; b.disabled = !w; b.style.visibility = w ? '' : 'hidden';   // left out, but its slot is kept (the "fixed" rule)
-    if (w) { b.lastChild.textContent = ' Which?'; b.setAttribute('aria-label', 'Which? ' + w); }
+    if (w) { b.lastChild.textContent = ' Same name'; b.setAttribute('aria-label', 'Same name: ' + w); }
   };
   var ppqPanelBase = showPanel;
   showPanel = function (k) {

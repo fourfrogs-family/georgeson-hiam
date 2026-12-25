@@ -1,0 +1,453 @@
+{
+ "sources": [
+  "tools/caption_alone.json",
+  "tools/paper_people_22dec.py",
+  "tools/home_album_site.json",
+  "tools/discoveries_blocks_19dec.py"
+ ],
+ "text": [
+  [
+   "Know when someone was born, got married, or moved? Share the date you know",
+   "Share a birth, a wedding, a move or another family date you know"
+  ],
+  [
+   "Whose date is it?",
+   "Whose date it is"
+  ],
+  [
+   "What happened?",
+   "What happened"
+  ],
+  [
+   "What was it?",
+   "What it was"
+  ],
+  [
+   "When and where?",
+   "When and where"
+  ],
+  [
+   "How do you know?",
+   "How you know"
+  ],
+  [
+   "What record did you use? <span",
+   "The record you used <span"
+  ],
+  [
+   "Have a photo of it? <a",
+   "You can <a"
+  ],
+  [
+   "Having trouble sending? Email it to",
+   "If it won't send, email it to"
+  ],
+  [
+   "Have a photo, a memory or a correction? <a",
+   "A photo, a memory or a correction: <a"
+  ],
+  [
+   "Who is it about?",
+   "Who it is about"
+  ],
+  [
+   "What would you like to share?",
+   "What you'd like to share"
+  ],
+  [
+   "What looks wrong?",
+   "What looks wrong"
+  ],
+  [
+   "What should it say? <span",
+   "What it should say <span"
+  ],
+  [
+   "Is it about you? <a",
+   "If it is about you: <a"
+  ],
+  [
+   "Roughly when? <span",
+   "Roughly when <span"
+  ],
+  [
+   "Where? <span",
+   "Where <span"
+  ],
+  [
+   "under \"Where?\"",
+   "under \"Where\""
+  ],
+  [
+   "Anything else? <span",
+   "Anything else <span"
+  ],
+  [
+   "Who can see it?",
+   "Who can see it"
+  ],
+  [
+   "Only have a date? <a",
+   "Only a date: <a"
+  ],
+  [
+   "Have something that belongs with this family?",
+   "Add something that belongs with this family"
+  ],
+  [
+   "Have a photo or record that belongs on this timeline?",
+   "Add a photo or record to this timeline"
+  ],
+  [
+   "Know a family date that is missing?",
+   "Add a family date that is missing"
+  ],
+  [
+   "'Know something about ' + who + '?'",
+   "'Add what you know about ' + who"
+  ],
+  [
+   "Who would you like to explore?",
+   "Choose who to explore"
+  ],
+  [
+   "What would you like to explore?",
+   "Choose what to explore"
+  ],
+  [
+   "Who shared the same world, and for how long?",
+   "Shared lifetimes and how long they overlapped"
+  ],
+  [
+   "Who shared the same world?",
+   "Who shared the same world"
+  ],
+  [
+   "What were your ancestors doing at your age?",
+   "Your ancestors at your age"
+  ],
+  [
+   "What did one year look like for the whole family?",
+   "One year for the whole family"
+  ],
+  [
+   "How do two lives line up, side by side?",
+   "Two lives side by side"
+  ],
+  [
+   "Which first names keep coming back?",
+   "First names that keep coming back"
+  ],
+  [
+   "Which days of the year are full of family dates?",
+   "The days of the year full of family dates"
+  ],
+  [
+   "Which countries does the family come from?",
+   "The countries the family comes from"
+  ],
+  [
+   "Who was alive when?",
+   "Who was alive when"
+  ],
+  [
+   "How full is the Wheel?",
+   "How full the Wheel is"
+  ],
+  [
+   "(\"Who was alive when Grandma was born?\")",
+   "(who was alive when Grandma was born)"
+  ],
+  [
+   "Every ocean crossing in the family sets sail at once. Which ship reaches land first?",
+   "Every ocean crossing in the family sets sail at once. Watch which ship reaches land first."
+  ],
+  [
+   "(FF_TAGS.unk: the photos with a \"Who else is in this photo?\" question)",
+   "(FF_TAGS.unk: the photos with people nobody has named)"
+  ],
+  [
+   "'aria-label', 'Who is this?'",
+   "'aria-label', 'Name this person'"
+  ],
+  [
+   "aria-label=\"Who is this? Type any name\"",
+   "aria-label=\"Name this person: type any name\""
+  ],
+  [
+   ">Where are they?</label>",
+   ">Where they are</label>"
+  ],
+  [
+   "<span class=\"pc-h\">Which ' + esc(x.which) + '?</span>",
+   "<span class=\"pc-h\">Same name: ' + esc(x.which) + '</span>"
+  ],
+  [
+   "' + (my.length ? ' The Family Mystery below asks which one it is.' : '') + '",
+   ""
+  ],
+  [
+   "b.lastChild.textContent = ' Which?'; b.setAttribute('aria-label', 'Which? ' + w);",
+   "b.lastChild.textContent = ' Same name'; b.setAttribute('aria-label', 'Same name: ' + w);"
+  ],
+  [
+   "reads \"Which Taylor Ledford?\" (papers-data \"which\")",
+   "reads \"Same name\" (papers-data \"which\")"
+  ],
+  [
+   "var my = $('#dz-myst'), all = [], dk = null;",
+   "var my = $('#dz-myst'), all = [], dk = null; if (my) my.remove(); return;   /* NO-QUESTIONS-25DEC: mysteries appear only in Family Mysteries */"
+  ],
+  [
+   "    if (my.length) out += '<span class=\"pc-see\"><span class=\"pc-h\">Family Mystery</span>' + my.map(function (m) { return '<a href=\"mysteries.html?open=' + encodeURIComponent(m[0]) + '&amp;from=finds\">' + esc(m[1]) + '</a>'; }).join('') + '</span>';\n",
+   ""
+  ],
+  [
+   " The sitter isn't named. Is he Julius Jung, before he emigrated in 1882?",
+   " The sitter isn't named."
+  ],
+  [
+   " Is Maren Gjertrud's mother?",
+   ""
+  ],
+  [
+   " Is he the Hans who married Maren Larsdatter in 1805?",
+   ""
+  ],
+  [
+   " Was Maren, baptized in 1780, one of them?",
+   ""
+  ],
+  [
+   " Are they Hans Simonsen's parents?",
+   ""
+  ],
+  [
+   " Are they Kirsten's parents?",
+   ""
+  ],
+  [
+   " Was he Christine Eickmann's father?",
+   ""
+  ],
+  [
+   " Were they Julius's parents?",
+   ""
+  ],
+  [
+   " Is she Anna Maria's mother, Anna Brita Eriksdotter, remarried in America?",
+   ""
+  ],
+  [
+   "\"Cornas.\" Was the name Horvas?",
+   "\"Cornas.\""
+  ],
+  [
+   " Was their son Johann Daniel, 11, our Daniel Erdmann?",
+   ""
+  ],
+  [
+   " Was he Carl Berg's older brother Johan?",
+   ""
+  ],
+  [
+   "Was Lucie, Jon Moldrem's widow, the Lucy Kendall who died in Minneapolis in 1931?",
+   "Lucie, Jon Moldrem's widow, may be the Lucy Kendall who died in Minneapolis in 1931."
+  ],
+  [
+   "Is this family on the Le Havre to New York passenger list of 22 August 1845?",
+   "No passenger list found yet."
+  ],
+  [
+   " Was the second letter for Isaac’s grandson, Isaac Earl Hoisington?",
+   " The second may have been for Isaac’s grandson, Isaac Earl Hoisington."
+  ],
+  [
+   "Did two Dailey sisters marry two Georgeson brothers? When Lucy",
+   "The records point to two Dailey sisters marrying two Georgeson brothers. When Lucy"
+  ],
+  [
+   " Was this her? She would have turned fourteen that month.",
+   " She would have turned fourteen that month."
+  ],
+  [
+   " What do you remember about lunch at her school?",
+   ""
+  ],
+  [
+   " Does anyone remember the names of the two animals?",
+   ""
+  ],
+  [
+   "Does anyone remember the tune?",
+   "Four verses about Moravia"
+  ],
+  [
+   " Does anyone remember hearing this song or know how the first line goes?",
+   ""
+  ],
+  [
+   " Did anyone write down one of her stories?",
+   ""
+  ],
+  [
+   "What won the blue ribbon?",
+   "A blue ribbon at the Kitsap County Fair"
+  ],
+  [
+   " Was she Margaret “Peggy” Berg Hiam? The list leaves out what she made. Can anyone identify the project or share a picture of the ribbon?",
+   " The list leaves out what she made."
+  ],
+  [
+   " Was the 1881 letter for the grandson? Which of the three would you expect to find in those newspaper notices?",
+   ""
+  ],
+  [
+   " Did anyone keep a shoe, a tool or a photograph from either man’s working life?",
+   ""
+  ],
+  [
+   "Whose birthday fell on George’s wedding?",
+   "George’s wedding fell on his mother’s birthday"
+  ],
+  [
+   " Which spelling did your family use?",
+   ""
+  ],
+  [
+   " Did Frank and Lucy choose the name to remember his mother?",
+   ""
+  ],
+  [
+   " Does anyone have one of Enid’s pie recipes?",
+   ""
+  ],
+  [
+   " Does anyone in the family have a copy?",
+   ""
+  ],
+  [
+   " What went into the pasties at your house?",
+   ""
+  ],
+  [
+   " Did anyone save the recipe?",
+   ""
+  ],
+  [
+   " Did anyone in the family go to one?",
+   ""
+  ],
+  [
+   "\"What milestone fell on Lucy’s wedding day?\"",
+   "\"A milestone on Lucy’s wedding day\""
+  ],
+  [
+   "\"What connects the Fridays when Justin and Elmo were born?\"",
+   "\"Two Friday births, Justin’s and Elmo’s\""
+  ],
+  [
+   "\"Why does Joseph Bobier appear twice in the county accounts?\"",
+   "\"Joseph Bobier appears twice in the county accounts\""
+  ],
+  [
+   "\"How many days passed between Jenny’s Chicago wedding and Irene’s?\"",
+   "\"The days between Jenny’s Chicago wedding and Irene’s\""
+  ],
+  [
+   "\"Whose birthday fell on George’s wedding day?\"",
+   "\"A birthday on George’s wedding day\""
+  ],
+  [
+   "\"Why does October 5 appear on both sides of the family?\"",
+   "\"October 5 on both sides of the family\""
+  ],
+  [
+   "\"How far was the Berg children’s first school from home?\"",
+   "\"The Berg children’s walk to their first school\""
+  ],
+  [
+   "\"Can you balance Antonia’s wedding figures?\"",
+   "\"Antonia’s wedding figures\""
+  ],
+  [
+   " Try adding the four amounts: 60, 140, 16 and 7.",
+   " The four amounts are 60, 140, 16 and 7."
+  ],
+  [
+   "\"What put two rural-school competitors level at the field day?\"",
+   "\"A tie at the rural-school field day\""
+  ],
+  [
+   "\"How much time passed between the license notice and the wedding?\"",
+   "\"From the license notice to the wedding\""
+  ],
+  [
+   "\"Who danced the first waltz at a 60th wedding anniversary?\"",
+   "\"The first waltz at a 60th wedding anniversary\""
+  ],
+  [
+   "\"In how many ways was one couple’s surname spelled?\"",
+   "\"One couple, several spellings of their surname\""
+  ],
+  [
+   "\"What connects two relatives born on the rarest birthday on the calendar?\"",
+   "\"Two relatives born on the rarest birthday on the calendar\""
+  ],
+  [
+   "\"How far apart were the birthdays of a grandmother and granddaughter?\"",
+   "\"A grandmother’s and granddaughter’s birthdays\""
+  ],
+  [
+   "\"How long did it take for the story of one St. Lawrence household to come full circle?\"",
+   "\"One St. Lawrence household comes full circle\""
+  ],
+  [
+   "'What does this number tell us about the family?'",
+   "'What this number tells us about the family'"
+  ],
+  [
+   "t: 'What did Anna pack in those school lunches?'",
+   "t: 'Anna Berg’s school lunches'"
+  ],
+  [
+   "Newspapers tied him to Lisbon in 1952. Where did he find the balloon?",
+   "Newspapers tied him to Lisbon in 1952, when he returned instruments from a research balloon."
+  ],
+  [
+   "connect three generations here. Why was the younger Mary given that name?",
+   "connect three generations here, with a Mary at each end."
+  ],
+  [
+   " We&#x27;re still piecing together everyone&#x27;s names.</p><p class=\"fa-acts\"><a class=\"fa-btn\" href=\"mysteries.html?open=photo-89k98dgixm&amp;from=home\">Can you help name the faces? <span aria-hidden=\"true\">→</span></a></p>",
+   "</p><p class=\"fa-acts\"><a class=\"fa-btn\" href=\"discoveries.html?photo=img-89k98dgixm.jpg\">Look closely <span aria-hidden=\"true\">→</span></a></p>"
+  ],
+  [
+   "<li><a href=\"discoveries.html?photo=img-89k98dgixm.jpg\" class=\"fa-look\">Look closely</a></li>",
+   ""
+  ],
+  [
+   " We're still piecing together everyone's names.",
+   ""
+  ]
+ ],
+ "re": [
+  [
+   ",\\s*\"myst\":\\s*\\[\\s*\\[\\s*\"[^\"]*\",\\s*\"[^\"]*\"\\s*\\](?:\\s*,\\s*\\[\\s*\"[^\"]*\",\\s*\"[^\"]*\"\\s*\\])*\\s*\\]",
+   ""
+  ],
+  [
+   "Did \\w+ and Peggy cross paths in Lisbon\\?",
+   "Peggy’s Lisbon school years"
+  ],
+  [
+   " The records do not place \\w+ Hiam and Peggy at school together or establish where they first met\\. Does anyone remember how they met\\?",
+   " The records do not show where Peggy and her future husband first met."
+  ],
+  [
+   " How did \\w+ and Peggy meet\\?",
+   ""
+  ]
+ ],
+ "allow": []
+}

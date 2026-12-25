@@ -28,13 +28,13 @@ HAS_BOAT = (ROOT / 'across.html').exists()
 
 # the chart views that exist in this archive (charts-14dec.js), each with the question its block asks
 CHART_Q = {
-    'age': 'What were your ancestors doing at your age?',
-    'world': 'Who shared the same world, and for how long?',
-    'year': 'What did one year look like for the whole family?',
-    'two': 'How do two lives line up, side by side?',
-    'names': 'Which first names keep coming back?',
-    'cal': 'Which days of the year are full of family dates?',
-    'countries': 'Which countries does the family come from?',
+    'age': 'Your ancestors at your age',
+    'world': 'Shared lifetimes and how long they overlapped',
+    'year': 'One year for the whole family',
+    'two': 'Two lives side by side',
+    'names': 'First names that keep coming back',
+    'cal': 'The days of the year full of family dates',
+    'countries': 'The countries the family comes from',
 }
 ch = (ROOT / 'charts-14dec.js').read_text(encoding='utf-8') if (ROOT / 'charts-14dec.js').exists() else ''
 views = [(k, t) for k, t in re.findall(r"\['([a-z]+)', '([^']+)', '[^']+'\]", ch) if k in CHART_Q]
@@ -90,7 +90,7 @@ HTML = ('<!-- ' + M + ': tools/discoveries_blocks_19dec.py -->\n<div class="dz" 
   '      <div class="dz-copy"><p class="q"></p><p class="dz-acts"><a class="dz-go" href="discoveries.html?view=numbers">Open this chart</a><a class="dz-more" href="discoveries.html?view=numbers">See every chart</a></p></div></div></section>\n'
   + ('  <section class="dz-card" id="dz-boat" aria-labelledby="dz-boat-h"><div class="dz-head"><h2 id="dz-boat-h">' + SHIP + 'Boat race</h2></div>\n'
      '    <div class="dz-row"><div class="dz-board" aria-hidden="true">' + SHIP + '<b>Every ocean crossing</b></div>\n'
-     '      <div class="dz-copy"><p class="q">Every ocean crossing in the family sets sail at once. Which ship reaches land first?</p><p class="dz-acts"><a class="dz-go" href="across.html">Start the race</a></p></div></div></section>\n'
+     '      <div class="dz-copy"><p class="q">Every ocean crossing in the family sets sail at once. Watch which ship reaches land first.</p><p class="dz-acts"><a class="dz-go" href="across.html">Start the race</a></p></div></div></section>\n'
      if HAS_BOAT else '') +
   '</div>\n'
   '<script>/* ' + M + ' */\n(function () {\n'
@@ -112,7 +112,7 @@ HTML = ('<!-- ' + M + ': tools/discoveries_blocks_19dec.py -->\n<div class="dz" 
   '  deck(num, CHARTS, function (c) { $(\'.dz-t\', num).textContent = c[1]; $(\'.q\', num).textContent = c[2];\n'
   '    $(\'.dz-go\', num).href = \'discoveries.html?view=numbers&chart=\' + c[0]; $(\'.dz-go\', num).setAttribute(\'aria-label\', \'Open this chart: \' + c[1]); });\n'
   '  /* A family mystery: read from the Mysteries page itself, so it is never out of date; the family picked on the page is respected */\n'
-  '  var my = $(\'#dz-myst\'), all = [], dk = null;\n'
+  '  var my = $(\'#dz-myst\'), all = [], dk = null; if (my) my.remove(); return;   /* NO-QUESTIONS-25DEC: mysteries appear only in Family Mysteries */\n'
   '  function picked() { try { return (window.FFExplore && FFExplore.branches ? FFExplore.branches() : window.FFLines && FFLines.branches ? FFLines.branches() : []) || []; } catch (e) { return []; } }\n'
   '  function fill() {\n'
   '    var b = picked(), S = window.FFShare, l = all.filter(function (m) {\n'
