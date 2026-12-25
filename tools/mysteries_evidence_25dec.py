@@ -27,7 +27,7 @@ M = {
    against=('Still missing', "Harry's marriage record, which would name his wife.")),
  'raimann-journeyman': dict(h=L, t="Probably as a travelling journeyman tinsmith. His 1841 marriage record says he was born in Police nad Metují, about 125 miles from Radnice, and journeymen moved from town to town for work.",
    against=('Still missing', 'No journeyman book or guild paper names the towns he worked in.')),
- 'isaac-letters': dict(h=L, t="Probably Isaac's grandson, Isaac Earl Hoisington, who was in the Black Hills by 1880. The 1823 letter at Sherburne was for the older Isaac.",
+ 'isaac-letters': dict(h=L, t="Probably Isaac's grandson, Isaac Earl Hoisington, who later lived in the Black Hills. The 1823 letter at Sherburne was for the older Isaac.",
    against=('Still unknown', 'The 1881 Deadwood list gives only "Horsington I.", so it could be another man.')),
  'bobier-bridge-lumber': dict(h=L, t="Probably Ella Hoisington's husband. He lived in Custer County, and no other Joseph Bobier is known there.",
    against=('Still unknown', "Whether he was paid and how many bridges were finished. The accounts list only the lumber.")),
@@ -46,14 +46,14 @@ M = {
    against=('Still unknown', 'Exactly where on the land, and whether the graves are still marked.')),
  'anna-maria-death-date': dict(h=L, t="2 January 1951. The death certificate, made at the time for the state, says she died at home near Doyon that day.",
    against=('Against it', 'The Fargo Forum obituary says Wednesday, 3 January, on the way to a hospital in Devils Lake.')),
- 'amelia-birthday': dict(h=L, t="17 May 1911. Her father's 1916 papers, her 1999 death notice and Find a Grave all give it.",
+ 'amelia-birthday': dict(also=None, h=L, t="17 May 1911. Her father's 1916 papers, her 1999 death notice and Find a Grave all give it.",
    against=('Against it', "The family tree gave 19 May. None of the records is a birth record, and the 1916 list gives her sister 17 May too, which may be a clerk repeating a date.")),
  'carl-berg-arrival': dict(h=L, t="1893. The 1900 and 1930 censuses both say so.",
    against=('Against it', "The 1910 census says 1886, though on the same page Anna Maria's line still says 1893.")),
- 'kirsten-children': dict(h=L, t="Probably 14 born, with ten who grew up. Cassie's 1941 birth record counts 11 living and 2 dead by 1895, and Irving came in 1898. The 1900 census may read 14 born.",
+ 'kirsten-children': dict(add=[("Irving's birth certificate, 1898", "Irving Victor Georgeson was born in 1898, after the 1895 count.", "discoveries.html?photo=img-uvjznhsthk.jpg", "See it")], h=L, t="Probably 14 born, with ten who grew up. Cassie's 1941 birth record counts 11 living and 2 dead by 1895, and Irving came in 1898. The 1900 census may read 14 born.",
    against=('Against it', 'The 1910 census says 11 born and 11 living, and her 1950 birthday story says 10. Those look like the children who grew up.')),
- 'katherine-birthplace': dict(h=U, t="Her father's 1916 papers give 4 August 1909 at Quebec, nine days before the family landed there on 13 August.",
-   against=('Against it', 'A Liverpool paper has the Lake Michigan sailing east on 3 August, which does not fit the crossing as told.')),
+ 'katherine-birthplace': dict(h=U, t="Her father's 1916 papers give 4 August 1909 at Quebec, nine days before the family landed there on 13 August.", also=None,
+   against=("Doesn't fit", 'A Liverpool paper has the Lake Michigan sailing east on 3 August, which does not fit the crossing as told.')),
  'walter-arrival': dict(h=L, t="1923. It is his own answer in the 1930 census, and coming over at 19, as the family says, means between July 1922 and July 1923.",
    against=('Against it', 'His 1981 obituary says 1921.')),
  'jenny-arrival': dict(h=L, t="1925. It is her own answer in the 1930 census, and her mother reached New York in October 1925.",
@@ -62,14 +62,14 @@ M = {
    against=('Still unknown', 'How the family wrote it themselves.')),
  'johan-wedding-day': dict(h=L, t="6 May 1842. The Sønder Alslev church book recorded the marriage at the time.",
    against=('Against it', 'A 1902 Waupaca anniversary story gives 5 May 1842, and the 1902 papers disagree about the day of the party.')),
- 'antonia-birthday': dict(h=L, t="22 January 1824. Her baptism certificate, copied from the parish book in 1875, gives the 22nd for her birth and the 23rd for her baptism.",
+ 'antonia-birthday': dict(also="Her 1914 obituary gives 23 January 1824.", h=L, t="22 January 1824. Her baptism certificate, copied from the parish book in 1875, gives the 22nd for her birth and the 23rd for her baptism.",
    against=('Against it', 'Her 1914 obituary says 23 January, which is her baptism day.')),
- 'john-zbytovsky-birth-year': dict(h=U, t="His 1875 passport gives 1857 and his gravestone gives 1860. The 1928 Beroun reports aren't separate accounts and give both years.",
+ 'john-zbytovsky-birth-year': dict(also=None, h=U, t="His 1875 passport gives 1857 and his gravestone gives 1860. The 1928 Beroun reports aren't separate accounts and give both years.",
    against=('Still missing', 'The Jimramov parish entry for his birth.')),
  'school-district-17': dict(h=U, t="The 1900 census puts both households in School District 17, Custer County: Ella and Joseph Bobier in dwelling 27, Margaret and Nelson Neal in dwelling 46. Dwelling numbers alone don't place the homes or show they were neighbours."),
  'berg-school-lunches': dict(h=U, t="Three of the children wrote that Anna packed school lunches for 31 years while Justin drove them to school by horse. They didn't say what was in the lunches."),
  'berg-golden-wedding': dict(h=U, t="The children's account says all eleven came home to Doyon in 1945 for a church service and a noon meal. Anything more is still to be remembered."),
- 'tom-peggy-lisbon': dict(h=U, t="Peggy's school cards show three years at Lisbon High, and a 1952 report links Clifford Hiam to Lisbon. Nothing shows Tom and Peggy were there at the same time."),
+ 'tom-peggy-lisbon': dict(h=U, t="Peggy's school cards show three years at Lisbon High, and a 1952 report links Clifford Hiam to Lisbon. Nothing shows they were there at the same time."),
  'three-family-spellings': dict(h=U, t="The same couple is Gorgeson in 1880, Yorkson in the 1902 papers and Georgson on their gravestone. None of these shows which spelling they used themselves."),
  'two-marys-name': dict(h=U, t="The 1880 and 1920 censuses show a Mary in two generations of Frank Dailey's family. They don't say why the name was chosen."),
  'clifford-balloon': dict(h=U, t="The 1952 Associated Press story says Clifford Hiam of Lisbon returned one of the cosmic-ray balloons sent up on 21 August. It doesn't say where he found it or whether he got the $10."),
@@ -108,7 +108,7 @@ M = {
  'colsen-sister': dict(h=U, t="A 1912 notice calls Mrs. John Colsen of Grafton the sister of Mrs. N. C. Olson, also Justin's sister. Two older sisters had left the family page in Sweden, Ingeborg and Elin Christina, and no record gives Mrs. Colsen's first name."),
  'photo-89k98dgixm': dict(need="Kirsten sits with five of her daughters at her 90th birthday. Can you name one of them, counting from the left?"),
  'photo-b5uuexs9tm': dict(need="The seated couple may be Jan and Marie. Can you name anyone else, or say what's written on another copy?"),
- 'photo-b8yvksch4e': dict(h=U, need="Is this Julius Jung? A date, a studio mark or writing on the back would help."),
+ 'photo-b8yvksch4e': dict(t="It may be Julius Jung, but nothing on the photo names him, and a uniform alone can't show that he served.", also=None, h=U, need="Is this Julius Jung? A date, a studio mark or writing on the back would help."),
  'photo-y86j3fn3d4': dict(need="The caption names two families. Can you point to one person by row and position, and say how you know them?"),
 }
 esc = lambda s: html.escape(s, quote=True)
@@ -150,6 +150,10 @@ def block(b, id):
         if h and h.startswith('STORY:'): h = 'discoveries.html?view=stories&book=%d' % BOOK[h[6:]]
         add += '<li data-me25-add><span class="rec"><span class="rec-tx"><b>%s</b>%s%s</span></span></li>' % (esc(t), esc(x), link(h, lab) if h else NONE)
     if add: i = b.index('<ul class="src">'); j = b.index('</ul>', i); b = b[:j] + add + b[j:]
+    if 'also' in m:   # Desk 25 Dec: no repeat of the graded line under "What we've also found"
+        sec = re.compile(r'<h3>What we’ve also found</h3><p class="inf">.*?</p>\s*', re.S)
+        assert len(sec.findall(b)) <= 1, id
+        b = sec.sub(lambda x: '' if m['also'] is None else '<h3>What we’ve also found</h3><p class="inf">%s</p> ' % esc(m['also']), b)
     if m.get('next'): b = re.sub(r'(<ul class="next">).*?(</ul>)', lambda x: x[1] + ''.join('<li>%s</li>' % esc(n) for n in m['next']) + x[2], b, count=1, flags=re.S)
     return b
 BOOK = {}
