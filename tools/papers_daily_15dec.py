@@ -632,8 +632,8 @@ JS = r'''
     if (w.length > 1 && /^[A-ZÀ-ɏ][a-zÀ-ɏ]{2,}$/.test(w[0])) out.push(w[0]);
     return out.filter(function (f, k) { return f && out.indexOf(f) === k; });
   }
-  function pcText(t, ids) {   // the caption, linked by the archive's one name linker (spText: married names, variants, places; sitewide QC 19 Dec)
-    return spText({ d: String(t || ''), who: ids || [] }).replace(/<a class="who" href="wheel\.html/g, '<a class="pc-n" href="wheel.html');
+  function pcText(t, ids, yr) {   // the caption, linked by the archive's one name linker (spText: married names, variants, places; sitewide QC 19 Dec)
+    return spText({ d: String(t || ''), who: ids || [], yr: yr }).replace(/<a class="who( ff-ln)?"( data-ln="person")? href="wheel\.html/g, '<a class="pc-n$1"$2 href="wheel.html');
   }
   function pcKey(d) { return d.np ? (d.x && d.x.img ? pdBase(d.x.img) : 'head:' + (d.x && (d.x.head0 || d.x.head) || '')) : pdBase(d.f); }
   var PC_US = /^(United States|USA|Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming|Dakota Territory)$/;
@@ -651,7 +651,7 @@ JS = r'''
     }).join('') + rest.map(function (n) { return '<span>' + esc(n) + '</span>'; }).join('') + '</span>' : '';
     var C = PD_TX.ctx || {}, c = C[pcKey(d)] || (!d.np && C[pcRecKey(d)]), back = c ? '<span class="pc-back"><span class="pc-h">Back then</span><span class="pc-t">' + esc(c.ctx) + '</span>' +
       ((c.src || []).length ? '<span class="pc-s">Source: ' + c.src.map(function (q) { return q[1] ? '<a href="' + esc(q[1]) + '" target="_blank" rel="noopener">' + esc(q[0]) + '</a>' : esc(q[0]); }).join('; ') + '</span>' : '') + '</span>' : '';
-    return (d.c ? pcText(d.c, ids) : '') + who + back;
+    return (d.c ? pcText(d.c, ids, d.y || (d.x && d.x.y)) : '') + who + back;
   }
   var pcShowBase = showInViewer;
   showInViewer = function () {
