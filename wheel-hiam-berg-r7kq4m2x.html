@@ -344,6 +344,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
 </style>
 <script src="family-lines-data.js?v=6cd10539"></script><script>(function(){var D=window.FF_LINES_DATA;if(D&&D.branches)D.branches=D.branches.filter(function(b){return b.key==="hiam"||b.key==="berg";}).sort(function(x,y){return (x.key==="hiam"?0:1)-(y.key==="hiam"?0:1);});})();</script><script src="/assets/engine/v1.8.0/family-lines.js"></script>
 <script src="/assets/engine/v1.8.0/place-names.js"></script>
+<script src="ff-linker-data.js?v=0d99dfb6"></script><script src="ff-linker.js?v=cb9299c0"></script>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden bg-parchment text-ink">
 
@@ -1137,7 +1138,8 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     }
     // "<Name>'s family tree" (or notes) links to that person's card, only when the viewer can see that card:
     // one exact name match on the Wheel, not a private placeholder. A living tree owner is usually not on it, so no link.
-    function ffNoteHtml(str) {
+    function ffNoteHtml(str, pid) {
+      if (window.FFLink && pid !== false) return FFLink.html(ffVisitorText(str), [], pid || '');   // LINKER-25DEC: the one linking rule (ff-linker.js)
       let h = escapeHtml(ffVisitorText(str));
       if (!/(?:'|’)s (?:family tree|notes)/.test(h) || typeof ANCESTORS === 'undefined') return h;
       const seen = {};
@@ -2559,7 +2561,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
           ${p.notes ? `
             <div class="pt-3 border-t border-hairline">
               <h3 class="text-[10px] uppercase tracking-widest font-semibold text-muted mb-1.5">Biographical Notes</h3>
-              <p class="text-[13px] text-ink leading-relaxed">${ffNoteHtml(window.FFPlace ? FFPlace.prose(p.notes) : p.notes)}</p>
+              <p class="text-[13px] text-ink leading-relaxed">${ffNoteHtml(window.FFPlace ? FFPlace.prose(p.notes) : p.notes, p.pid)}</p>
             </div>
           ` : ''}
 
@@ -2568,14 +2570,14 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
             <div class="p-3.5 rounded-lg border border-hairline bg-[#F6F3EC]">
               <div class="text-[10px] uppercase tracking-widest font-semibold text-muted">Military Service &bull; ${escapeHtml(m.conflict)}</div>
               ${m.unit ? `<div class="text-xs font-semibold text-ink mt-1">${escapeHtml(m.unit)}${m.dates ? ` (${escapeHtml(m.dates)})` : ''}</div>` : ''}
-              ${m.notes ? `<p class="text-xs text-muted leading-relaxed mt-1">${ffNoteHtml(window.FFPlace ? FFPlace.prose(m.notes) : m.notes)}</p>` : ''}
+              ${m.notes ? `<p class="text-xs text-muted leading-relaxed mt-1">${ffNoteHtml(window.FFPlace ? FFPlace.prose(m.notes) : m.notes, p.pid)}</p>` : ''}
             </div>
           `).join('')}
 
           <!-- Research Uncertainty Note (only when uncertain) -->
           ${p.uncertainty && p.proofNote ? `
             <div class="p-3 rounded-md bg-parchment border border-hairline text-xs text-muted leading-relaxed">
-              <span class="font-semibold text-ink">Research Note (${escapeHtml(p.uncertainty)}):</span> ${ffNoteHtml(window.FFPlace ? FFPlace.prose(p.proofNote) : p.proofNote)}
+              <span class="font-semibold text-ink">Research Note (${escapeHtml(p.uncertainty)}):</span> ${ffNoteHtml(window.FFPlace ? FFPlace.prose(p.proofNote) : p.proofNote, p.pid)}
               ${({P139:'fredrikson-parents',P048:'jung-parents',P023:'wunder-father'})[p.pid] ? `<a class="ff-myst-link" href="mysteries.html?from=${p.pid}#${({P139:'fredrikson-parents',P048:'jung-parents',P023:'wunder-father'})[p.pid]}" style="display:inline-flex;align-items:center;min-height:44px;font:600 15px Inter,system-ui,sans-serif;color:#2a1a2c;text-decoration:underline;text-underline-offset:.3em">Investigate in Family Mysteries</a>` : ''}
             </div>
           ` : ''}
@@ -2596,11 +2598,11 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
           ${p.source ? (imgs.length > 0 ? `
             <details class="pt-3 border-t border-hairline text-[11px] text-muted leading-relaxed">
               <summary class="cursor-pointer font-semibold text-ink">Written source list</summary>
-              <div class="mt-1.5">${ffNoteHtml(p.source)}</div>
+              <div class="mt-1.5">${ffNoteHtml(p.source, false)}</div>
             </details>
           ` : `
             <div class="pt-3 border-t border-hairline text-[11px] text-muted leading-relaxed">
-              <span class="font-semibold text-ink">Primary Sources:</span> ${ffNoteHtml(p.source)}
+              <span class="font-semibold text-ink">Primary Sources:</span> ${ffNoteHtml(p.source, false)}
             </div>
           `) : ''}
         </div>

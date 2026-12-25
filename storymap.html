@@ -192,7 +192,7 @@
   }
 })();
 </script>
-<script src="/assets/engine/v1.9.3/branch-share.js" data-branches="georgeson:Georgeson,rosenow:Rosenow,hiam:Hiam,berg:Berg"></script><!-- EXPLORE-NAV-14DEC --><script src="family-lines-data.js?v=6cd10539"></script><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=cbc16fad"></script><script src="/assets/engine/explore/v1.1.20/explore.js"></script><script src="/assets/engine/explore/v1.1.20/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC -->
+<script src="/assets/engine/v1.9.3/branch-share.js" data-branches="georgeson:Georgeson,rosenow:Rosenow,hiam:Hiam,berg:Berg"></script><!-- EXPLORE-NAV-14DEC --><script src="family-lines-data.js?v=6cd10539"></script><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=cbc16fad"></script><script src="ff-linker-data.js?v=0d99dfb6"></script><script src="ff-linker.js?v=cb9299c0"></script><script src="/assets/engine/explore/v1.1.20/explore.js"></script><script src="/assets/engine/explore/v1.1.20/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC -->
 <script src="pictures-web.js?v=71ab433b"></script><script src="pictures.js?v=025cdd3f"></script>
 <link rel="stylesheet" href="vendor/tailwind-storymap.css?v=4e04ce73" />
   
@@ -1337,6 +1337,7 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
     function ffEscText(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
     function ffLinkPeople(html, era) {
       const m = era && ERA_PEOPLE[[era.branch, era.s, era.e, era.lat, era.lng].join('|')];
+      if (window.FFLink && html) return FFLink.html(String(html).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&'), m ? Object.values(m) : []);   // LINKER-25DEC
       if (!m || !html) return html || '';
       let out = String(html);
       Object.keys(m).forEach((name) => {
@@ -7450,7 +7451,7 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
   if (document.readyState === 'complete') setTimeout(ctlRow, 0); else window.addEventListener('load', () => setTimeout(ctlRow, 0));
 })();
 </script>
-<!-- PHOTO-TAGS-14DEC --><script src="photo-tags-data.js?v=6e72a3ce"></script><script src="photo-tags.js?v=b4619e4d"></script><!-- /PHOTO-TAGS-14DEC -->
+<!-- PHOTO-TAGS-14DEC --><script src="photo-tags-data.js?v=6e72a3ce"></script><script src="photo-tags.js?v=99cc86ca"></script><!-- /PHOTO-TAGS-14DEC -->
 <script id="map-shared-lines-19dec-js">
 /* tools/map_shared_lines_19dec.js: a move made by several family lines is drawn as thin lines side by side, one per line */
 (function () {

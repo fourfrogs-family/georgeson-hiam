@@ -633,7 +633,7 @@ JS = r'''
     return out.filter(function (f, k) { return f && out.indexOf(f) === k; });
   }
   function pcText(t, ids) {   // the caption, linked by the archive's one name linker (spText: married names, variants, places; sitewide QC 19 Dec)
-    return spText({ d: String(t || ''), who: ids || [] }).replace(/<a class="who" href="wheel\.html/g, '<a class="pc-n" href="wheel.html');
+    return spText({ d: String(t || ''), who: ids || [] }).replace(/<a class="who( ff-ln)?"( data-ln="person")? href="wheel\.html/g, '<a class="pc-n$1"$2 href="wheel.html');
   }
   function pcKey(d) { return d.np ? (d.x && d.x.img ? pdBase(d.x.img) : 'head:' + (d.x && (d.x.head0 || d.x.head) || '')) : pdBase(d.f); }
   var PC_US = /^(United States|USA|Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming|Dakota Territory)$/;

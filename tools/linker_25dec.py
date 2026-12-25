@@ -1,0 +1,271 @@
+#!/usr/bin/env python3
+"""LINKER-25DEC: one linking rule for every caption, story, card and Gazette article.
+
+Halley, 25 Dec 2026 (card "Use this one linking rule everywhere?" -> "Yes, roll it out").
+Rule: engineering-handbook standards/linking-in-text.md.
+
+  1. People in the archive: the whole name as written, first mention in each text. A first
+     name alone is linked when the text's own people include exactly one person by that name.
+  2. Places: the whole place phrase is one link, to that place on the family map, or to its
+     state or country when the map lacks it.
+  3. Full dates open the Calendar on that day.
+  Left plain: people not in the archive, places not on the map, month-only or year-only dates,
+  churches, ships and businesses. One look: a thin underline in the text colour, never bold.
+
+This tool (the same file in every archive):
+  - writes ff-linker.js: the archive's one linker, lifted from the discoveries.html story linker
+    (tools/stories/story_people.py) so every page uses the same code;
+  - writes ff-linker-data.js: the keeper lists from discoveries.html plus the people who have a
+    Wheel card (DISCOVERY_PEOPLE with their family ties, and dated FF_PEOPLE entries);
+  - wires discoveries.html (stories, captions, Gazette articles), every Wheel page (card notes),
+    storymap.html (map and Timeline text) and cards.html (card stories).
+
+Run it again after tools/stories/story_people.py, tools/place_links_24dec.py or
+tools/viewer_footer_25dec.py change discoveries.html.   python3 tools/linker_25dec.py [--check]
+"""
+import glob, json, os, re, subprocess, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CHECK = '--check' in sys.argv
+VERSION = '1.0.0'
+changed = []
+
+
+def rd(p):
+    with open(os.path.join(ROOT, p), encoding='utf-8') as f:
+        return f.read()
+
+
+def _stamper():
+    """tools/version_tags.py stamp() when this archive has it, so the linker scripts carry ?v= like every other script."""
+    vt = os.path.join(ROOT, 'tools', 'version_tags.py')
+    if os.path.isfile(vt):
+        src = open(vt, encoding='utf-8').read()
+        if 'def stamp(' in src and "__name__ == '__main__'" in src:
+            import importlib.util
+            spec = importlib.util.spec_from_file_location('ff_version_tags', vt)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            return lambda t: mod.stamp(t, ROOT)
+    return lambda t: t
+
+
+STAMP = None
+
+
+def wr(p, t):
+    global STAMP
+    if p.endswith('.html'):
+        STAMP = STAMP or _stamper()
+        t = STAMP(t)
+    if os.path.exists(os.path.join(ROOT, p)) and rd(p) == t:
+        return
+    changed.append(p)
+    if not CHECK:
+        with open(os.path.join(ROOT, p), 'w', encoding='utf-8') as f:
+            f.write(t)
+
+
+def sub1(t, old, new, where, need=True):
+    if new in t:
+        return t
+    n = t.count(old)
+    if n != 1:
+        if need:
+            sys.exit('%s: expected 1 of %r, found %d' % (where, old[:80], n))
+        return t
+    return t.replace(old, new)
+
+
+disc = rd('discoveries.html')
+
+# ---------------------------------------------------------------- the engine
+A = '  var SP_BY = {}, SP_PAR = {};'
+B = '  function spWho(x)'
+blk = disc[disc.index(A):disc.index(B)]
+blk = blk.replace('  function spText(x) { return window.FFLink ? FFLink.html(x.d, x.who, x.self) : spTextLocal(x); }   // LINKER-25DEC: the one linking rule (ff-linker.js)\n', '')
+blk = blk.replace('  function spTextLocal(x) {', '  function spText(x) {')
+blk = re.sub(r'  var SP_AKA = /\*NAME-ALIASES\*/.*?/\*NAME-PLAIN-END\*/;\n',
+             '  var SP_AKA = D.aka || {}, SP_LINKS = D.links || [], SP_PLACE_ALL = D.placeAll || {}, SP_PLACE_IDS = D.placeIds || {}, SP_PLAIN = D.plain || [];\n',
+             blk, count=1, flags=re.S)
+assert 'D.aka' in blk, 'data line not found'
+# the duplicated SP_PAR line in the page block builds parents twice; once is enough here
+dup = "  PEOPLE.forEach(function (p) { (p.ev || []).forEach(function (e) { if (e[1] === 'child' && SP_BY[e[4]]) (SP_PAR[e[4]] = SP_PAR[e[4]] || []).push(p.id); }); });\n"
+if blk.count(dup) == 2:
+    blk = blk.replace(dup + '\n' + dup, dup, 1)
+# rule 1: a first name followed by a surname that is not this person's is someone else ("Margaret McGuire")
+OLD_OTHER = "    var nx = t.slice(e).match(/^ ([A-Z\\u00C0-\\u024F][a-z\\u00C0-\\u024F]+) ([A-Z\\u00C0-\\u024F][a-z\\u00C0-\\u024F-]+)/);\n"
+NEW_OTHER = ("    var n1 = t.slice(e).match(/^ ([A-Z\\u00C0-\\u024F][a-z\\u00C0-\\u024F'\\u2019-]+)/);   // LINKER-25DEC: \"Margaret McGuire\" is not Margaret Lunsford\n"
+             "    if (n1 && !SP_TITLE.test(n1[1]) && !SP_WORD.test(n1[1]) && !spMine(n1[1], mine) && !spSurnames(p).some(function (sn) { return sn.slice(0, 4).toLowerCase() === n1[1].slice(0, 4).toLowerCase(); })) return true;\n"
+             + OLD_OTHER)
+assert blk.count(OLD_OTHER) == 1, 'spOther anchor'
+blk = blk.replace(OLD_OTHER, NEW_OTHER)
+blk = blk.replace("  function spOther(t, s, e, f, p) {",
+                  "  var SP_WORD = /^(And|But|Or|Was|Were|Is|Had|Has|Lived|Died|Married|Born|With|Who|Whose|She|He|They|Their|His|Her|It|A|An|The|In|On|At|Of|To|From|For|By|As|Street|Road|Avenue|County|Township|Church|Cemetery|Creek|River|Mountain|Valley|Hill|School|Farm|Mill|Hospital|Company|Store|Ward|Precinct|District|City|Town|Village|Station|Lake|Island|Park|Grove|Springs|Branch|Fork|Ridge|Run|Hollow|Gap)$/;\n  function spOther(t, s, e, f, p) {", 1)
+assert 'SP_WORD = ' in blk
+# the rule links people, places and dates only: keeper-list people and events with no Wheel card stay plain
+OLD_TL = "      add(at[0], at[1], 'storymap.html?view=timeline&tlq=' + encodeURIComponent(l[2] || l[0]), l[1]);\n"
+assert blk.count(OLD_TL) == 1, 'timeline link'
+blk = blk.replace(OLD_TL, "      add(at[0], at[1], null, 'plain');   // LINKER-25DEC: not in the archive, so plain (and never part of another link)\n")
+# "Mr. and Mrs. August Brandt" names him too ("Mrs. Clitus Georgeson" alone is his wife)
+OLD_MRS = "    if (p.s !== 'F' && /Mrs\\.?\\s$/.test(before)) return true;\n"
+assert blk.count(OLD_MRS) == 1, 'Mrs anchor'
+blk = blk.replace(OLD_MRS, "    if (p.s !== 'F' && /Mrs\\.?\\s$/.test(before) && !/\\bMr\\.? and Mrs\\.?\\s$/.test(t.slice(Math.max(0, s - 14), s))) return true;\n")
+# never link someone to their own card from their own card
+OLD_HITS = "    var hits = [], done = {};\n"
+assert blk.count(OLD_HITS) == 1, 'hits anchor'
+blk = blk.replace(OLD_HITS, "    if (x.self) forms = forms.filter(function (f) { return owner[f] !== x.self; });   // LINKER-25DEC: no link to the card you are on\n" + OLD_HITS)
+# one look: every link the linker makes carries ff-ln and its kind
+OLD_A = "'<a class=\"who\" href=\"' + esc(h[2]) + '\"' + out + '>'"
+assert blk.count(OLD_A) == 1, 'anchor output'
+blk = blk.replace(OLD_A, "'<a class=\"who ff-ln\" data-ln=\"' + esc(h[3] === 'who' ? 'person' : h[3]) + '\" href=\"' + esc(h[2]) + '\"' + out + '>'")
+
+ENGINE = '''/* ff-linker.js %s: the archive's ONE linker (LINKER-25DEC). Same file in every archive.
+   Rule: engineering-handbook standards/linking-in-text.md (Halley, 25 Dec 2026).
+   Written by tools/linker_25dec.py from the story linker in discoveries.html; do not edit by hand.
+   FFLink.html(text, whoIds, selfId) -> escaped HTML with links; FFLink.paras(list, whoIds, selfId) -> one
+   text in paragraphs (first mention counts across the whole text). Data: ff-linker-data.js. */
+(function () {
+  var D = window.FF_LINK_DATA || {}, built = null;
+  function build() {
+    var PEOPLE = D.people || window.DISCOVERY_PEOPLE || [];
+    var esc = function (t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+%s    return spText;
+  }
+  function html(t, who, self) { built = built || build(); return built({ d: String(t == null ? '' : t), who: who || [], self: self || '' }); }
+  function paras(list, who, self) { return html((list || []).join('\\n\\n'), who, self).split('\\n\\n'); }
+  var css = 'a.ff-ln,a.ff-ln:visited{color:inherit!important;font-weight:inherit!important;background:none!important;text-decoration:underline!important;text-decoration-color:currentColor!important;text-decoration-thickness:1px!important;text-underline-offset:2px!important}' +
+    'a.ff-ln:hover{text-decoration-thickness:2px!important}a.ff-ln:focus-visible{outline:2px solid currentColor;outline-offset:2px}';
+  function style() { if (document.getElementById('ff-ln-css')) return; var s = document.createElement('style'); s.id = 'ff-ln-css'; s.textContent = css; (document.head || document.documentElement).appendChild(s); }
+  if (typeof document !== 'undefined') style();
+  window.FFLink = { version: '%s', html: html, paras: paras };
+})();
+''' % (VERSION, '\n'.join(('  ' + l) if l else l for l in blk.split('\n')), VERSION)
+wr('ff-linker.js', ENGINE)
+
+# ---------------------------------------------------------------- the data
+
+
+def marker(name):
+    m = re.search(r'/\*%s\*/(.*?)/\*%s-END\*/' % (name, name), disc, re.S)
+    assert m, name
+    return m.group(1)
+
+
+node = r'''
+global.window = global; const fs = require('fs');
+require(process.argv[1] + '/discoveries-data.js');
+try { require(process.argv[1] + '/explore-people-data.js'); } catch (e) {}
+const by = {}, out = [];
+(window.DISCOVERY_PEOPLE || []).forEach(p => { by[p.id] = 1; const o = { id: p.id, n: p.n };
+  if (p.s) o.s = p.s; const on = p.on || p.otherNames; if (on) o.on = on;
+  const ev = (p.ev || []).filter(e => e[1] === 'wed' || e[1] === 'child').map(e => [0, e[1], 0, 0, e[4]]);
+  if (ev.length) o.ev = ev; out.push(o); });
+// people with a Wheel card who are not in the stories list: dated (never a living or private card), one person per card
+(Array.isArray(window.FF_PEOPLE) ? window.FF_PEOPLE : Object.values(window.FF_PEOPLE || {})).forEach(p => {
+  if (!p || by[p.id] || !/^P\d+$/.test(p.id) || !p.y || !/\d/.test(p.y) || /&| and /.test(p.n || '')) return;
+  by[p.id] = 1; out.push({ id: p.id, n: p.n }); });
+process.stdout.write(JSON.stringify(out));
+'''
+people = subprocess.run(['node', '-e', node, ROOT], capture_output=True, text=True, check=True).stdout
+DATA = ('/* ff-linker-data.js: what the one linker may link (LINKER-25DEC). Written by tools/linker_25dec.py from\n'
+        '   discoveries.html (keeper lists: tools/stories/name_links.json, place links) and the people with a Wheel card. */\n'
+        'window.FF_LINK_DATA = {"aka":%s,"links":%s,"placeAll":%s,"placeIds":%s,"plain":%s,\n"people":%s};\n'
+        % (marker('NAME-ALIASES'), marker('NAME-LINKS'), marker('PLACE-ALL'), marker('PLACE-IDS'), marker('NAME-PLAIN'), people))
+wr('ff-linker-data.js', DATA)
+
+TAGS = '<script src="ff-linker-data.js"></script><script src="ff-linker.js"></script>'
+
+
+def tags(t, where):
+    if re.search(r'<script src="ff-linker\.js(\?v=\w+)?">', t):
+        return t
+    m = re.search(r'<script src="discoveries-data\.js[^"]*"></script>', t)
+    if m:
+        return t[:m.end()] + TAGS + t[m.end():]
+    m = re.search(r'<script src="explore-people-data\.js[^"]*"></script>', t)
+    if m:
+        return t[:m.end()] + TAGS + t[m.end():]
+    assert t.count('</head>') == 1, where + ': no place for the linker scripts'
+    return t.replace('</head>', TAGS + '\n</head>')
+
+
+# ---------------------------------------------------------------- discoveries.html
+OLD_SP = '  function spText(x) {   // the story text, with the first mention of each person linked to their Wheel card\n'
+NEW_SP = ('  function spText(x) { return window.FFLink ? FFLink.html(x.d, x.who, x.self) : spTextLocal(x); }   // LINKER-25DEC: the one linking rule (ff-linker.js)\n'
+          '  function spTextLocal(x) {   // the story text, with the first mention of each person linked to their Wheel card\n')
+OLD_PC = """.replace(/<a class="who" href="wheel\\.html/g, '<a class="pc-n" href="wheel.html')"""
+NEW_PC = """.replace(/<a class="who( ff-ln)?"( data-ln="person")? href="wheel\\.html/g, '<a class="pc-n$1"$2 href="wheel.html')"""
+IDS = "pdWho(x).map(function (w) { return w[1]; }).filter(Boolean)"
+GZ = [
+    ("<div class=\"body\">' + x.body.map(function (t) { return '<p>' + ppText(t) + '</p>'",
+     "<div class=\"body\">' + ppParas(x).map(function (t) { return '<p>' + t + '</p>'"),
+    ("(x.cap ? '<p class=\"pp-note\">' + esc(x.cap) + '</p>' : '')",
+     "(x.cap ? '<p class=\"pp-note\">' + spText({ d: x.cap, who: " + IDS + " }) + '</p>' : '')"),
+    ("(x.body || []).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('')",
+     "(window.FFLink ? FFLink.paras(x.body || [], " + IDS + ") : (x.body || []).map(esc)).map(function (t) { return '<p>' + t + '</p>'; }).join('')"),
+    ("(held ? '<p>' + esc(x.cap || '') + '</p>",
+     "(held ? '<p>' + spText({ d: x.cap || '', who: " + IDS + " }) + '</p>"),
+    ("  function ppText(t) { var h = esc(t); return papers.hl ? h.replace(PP_NAMES, '<mark>$1</mark>') : h; }\n",
+     "  function ppText(t) { var h = esc(t); return papers.hl ? h.replace(PP_NAMES, '<mark>$1</mark>') : h; }\n"
+     "  function ppParas(x) { return papers.hl || !window.FFLink ? x.body.map(function (t) { return ppText(t); }) : FFLink.paras(x.body, " + IDS + "); }   // LINKER-25DEC: the article is one text\n"),
+]
+d = disc
+d = sub1(d, OLD_SP, NEW_SP, 'discoveries spText')
+d = sub1(d, OLD_PC, NEW_PC, 'discoveries pcText')
+for o, n in GZ:
+    d = sub1(d, o, n, 'discoveries Gazette')
+d = tags(d, 'discoveries.html')
+wr('discoveries.html', d)
+
+# the generators that write those blocks keep the same lines
+for p, pairs in (('tools/stories/story_people.py', [(OLD_SP, NEW_SP)]), ('tools/papers_daily_15dec.py', [(OLD_PC, NEW_PC)])):
+    if os.path.exists(os.path.join(ROOT, p)):
+        t = rd(p)
+        for o, n in pairs:
+            t = sub1(t, o, n, p, need=False)
+        wr(p, t)
+
+# ---------------------------------------------------------------- Wheel pages: card notes
+OLD_NOTE = '    function ffNoteHtml(str) {\n      let h = escapeHtml(ffVisitorText(str));\n'
+NEW_NOTE = ('    function ffNoteHtml(str, pid) {\n'
+            '      if (window.FFLink && pid !== false) return FFLink.html(ffVisitorText(str), [], pid || \'\');   // LINKER-25DEC: the one linking rule (ff-linker.js)\n'
+            '      let h = escapeHtml(ffVisitorText(str));\n')
+for p in sorted(glob.glob(os.path.join(ROOT, 'wheel*.html'))):
+    p = os.path.basename(p)
+    t = rd(p)
+    if OLD_NOTE not in t and NEW_NOTE not in t:
+        continue
+    t = sub1(t, OLD_NOTE, NEW_NOTE, p)
+    # prose fields link; source lines stay as written
+    t = re.sub(r'ffNoteHtml\((window\.FFPlace \? FFPlace\.prose\((p|m)\.(notes|proofNote)\) : \2\.\3)\)', r'ffNoteHtml(\1, p.pid)', t)
+    t = t.replace('ffNoteHtml(p.source)', 'ffNoteHtml(p.source, false)')
+    t = tags(t, p)
+    wr(p, t)
+
+# ---------------------------------------------------------------- StoryMap: map and Timeline text
+if os.path.exists(os.path.join(ROOT, 'storymap.html')):
+    t = rd('storymap.html')
+    OLD_SM = "      if (!m || !html) return html || '';\n"
+    NEW_SM = ("      if (window.FFLink && html) return FFLink.html(String(html).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '\"').replace(/&amp;/g, '&'), m ? Object.values(m) : []);   // LINKER-25DEC\n"
+              + OLD_SM)
+    t = sub1(t, OLD_SM, NEW_SM, 'storymap')
+    if not re.search(r'<script src="ff-linker\.js(\?v=\w+)?">', t):
+        m = re.search(r'<script src="explore-people-data\.js[^"]*"></script>', t)
+        t = t[:m.end()] + TAGS + t[m.end():]
+    wr('storymap.html', t)
+
+# ---------------------------------------------------------------- Cards: the card stories
+if os.path.exists(os.path.join(ROOT, 'cards.html')):
+    t = rd('cards.html')
+    OLD_CD = "  function links(t) { return esc(t)"
+    NEW_CD = ("  function links(t) { if (window.FFLink) { var ids = []; return FFLink.html(String(t || '').replace(/\\[\\[(P\\d+)\\|([^\\]]+)\\]\\]/g, function (m, pid, nm) { ids.push(pid); return nm; }), ids); }   // LINKER-25DEC\n"
+              "    return esc(t)")
+    t = sub1(t, OLD_CD, NEW_CD, 'cards')
+    t = tags(t, 'cards.html')
+    wr('cards.html', t)
+
+if CHECK:
+    print('up to date' if not changed else 'OUT OF DATE: ' + ', '.join(changed))
+    sys.exit(1 if changed else 0)
+print('changed: ' + (', '.join(changed) or 'nothing'))

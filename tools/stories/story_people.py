@@ -152,7 +152,8 @@ JS = r'''  /*STORY-PEOPLE-JS: names link to the Wheel, "People in this story", "
     var nx = t.slice(e).match(/^ ([A-Z\u00C0-\u024F][a-z\u00C0-\u024F]+) ([A-Z\u00C0-\u024F][a-z\u00C0-\u024F-]+)/);
     return !!(nx && !spMine(nx[1], mine) && !spSur(nx[1]) && spSur(nx[2]));
   }
-  function spText(x) {   // the story text, with the first mention of each person linked to their Wheel card
+  function spText(x) { return window.FFLink ? FFLink.html(x.d, x.who, x.self) : spTextLocal(x); }   // LINKER-25DEC: the one linking rule (ff-linker.js)
+  function spTextLocal(x) {   // the story text, with the first mention of each person linked to their Wheel card
     var t = String(x.d || ''), ids = (x.who || []).filter(function (id) { return SP_BY[id]; }), forms = [], owner = {};
     var own = {};
     ids.forEach(function (id) { var p = SP_BY[id]; spForms(p).forEach(function (f) { spOwn(own, f, id, spRank(p, f)); forms.push(f); }); });
