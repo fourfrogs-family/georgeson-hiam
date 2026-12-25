@@ -215,10 +215,19 @@ if os.path.exists(os.path.join(ROOT, 'calendar.html')):
     for m in re.finditer(r'NO_WHEEL_PROFILE = new Set\((\[[^\]]*\])\)', rd('calendar.html')):
         NO_CARD |= set(json.loads(m.group(1)))
 people = json.dumps([p for p in json.loads(people) if p['id'] not in NO_CARD], ensure_ascii=False, separators=(',', ':'))
+# a map place kept with its county ("manchester, clay county, kentucky") also answers to town and state (06 L-vf-c)
+_pa = json.loads(marker('PLACE-ALL'))
+for _k in list(_pa):
+    _pp = _k.split(', ')
+    if len(_pp) >= 3:
+        _ts = _pp[0] + ', ' + _pp[-1]
+        if _ts not in _pa and not any(x != _k and x.split(', ')[0] == _pp[0] and x.split(', ')[-1] == _pp[-1] and len(x.split(', ')) >= 3 for x in _pa):
+            _pa[_ts] = _pa[_k]   # only when one place has that town and state
+PLACE_ALL = json.dumps(_pa, ensure_ascii=False, separators=(',', ':'))
 DATA = ('/* ff-linker-data.js: what the one linker may link (LINKER-25DEC). Written by tools/linker_25dec.py from\n'
         '   discoveries.html (keeper lists: tools/stories/name_links.json, place links) and the people with a Wheel card. */\n'
         'window.FF_LINK_DATA = {"aka":%s,"links":%s,"placeAll":%s,"placeIds":%s,"plain":%s,\n"people":%s};\n'
-        % (marker('NAME-ALIASES'), marker('NAME-LINKS'), marker('PLACE-ALL'), marker('PLACE-IDS'), marker('NAME-PLAIN'), people))
+        % (marker('NAME-ALIASES'), marker('NAME-LINKS'), PLACE_ALL, marker('PLACE-IDS'), marker('NAME-PLAIN'), people))
 wr('ff-linker-data.js', DATA)
 
 TAGS = '<script src="ff-linker-data.js"></script><script src="ff-linker.js"></script>'
