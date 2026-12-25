@@ -60,6 +60,8 @@ function check(where, text, who, self, yr) {
     // the first mention that is this person: not "Jr." (the son), not "Mrs. ..." alone (the wife), whole words only
     const rx = new RegExp('(^|[^\\wÀ-ɏ])' + f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\wÀ-ɏ])', 'gi'); let mm, i = -1;
     while ((mm = rx.exec(text))) { const s = mm.index + mm[1].length, after = text.slice(s + f.length, s + f.length + 5), before = text.slice(Math.max(0, s - 14), s);
+      // nor the tail of another tagged person's longer name ("Friedrich Wilhelm Rosenow" inside "Ernst Friedrich Wilhelm Rosenow")
+      if ((who || []).some((o) => { const g = PEOPLE[o] && o !== id ? full(PEOPLE[o]) : '', at = g.toLowerCase().indexOf(f.toLowerCase()); return at >= 0 && g.length > f.length && s >= at && text.substr(s - at, g.length).toLowerCase() === g.toLowerCase(); })) continue;
       if (/^,? Jr\b/.test(after) || (/Mrs\.? $/.test(before) && !/Mr\.? and Mrs\.? $/.test(before))) continue; i = s; break; }
     if (i < 0) return;
     if ((who || []).some((o) => o !== id && PEOPLE[o] && full(PEOPLE[o]) === f)) return;   // two people share the name: plain is right
