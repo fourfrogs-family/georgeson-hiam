@@ -1581,20 +1581,28 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     }
     function a11yPx(n) { return n / a11yFitScale(); }
     function a11yPhoneNames() { return a11yPhone() && shownGen() <= 4; }
-    // WHEEL-23DEC: on a computer too, names are sized for the screen, not for the drawing (they were under 5 px in a short
-    // window). Each ring has one size: the largest from 13 px (15 for the grandparents) down to 9 px at which nearly every
-    // name fits whole as first name and surname; if none does, the largest at which nearly every first name fits (6 px at the least; a name that still has no room is drawn the old, small way).
     let ffDrawnAt = 0, ffRingPx = {};
     function ffDeskNames() { return !a11yPhone() && shownGen() <= WHEEL_CLASSIC; }
     function ffScreenNames() { return a11yPhoneNames() || ffDeskNames(); }
+    // WHEEL-RING-25DEC (Halley, 25 Dec 2026): each ring chooses once how its names stand, and at what size, so two neighbours
+    // never face different ways. 'along' = round the ring, 'out' = out from the centre; at = in the middle of the ring's depth
+    // (0) or towards its outer edge (1), where a slice is widest. Every size here is in the chart's own units.
     function ffSizeRings(slots) {
-      ffRingPx = {}; ffDrawnAt = a11yFitScale(); if (!ffDeskNames()) return;
-      const rings = d3.group(slots.filter((d) => d.person && d.gen > 1 && !d.person.private), (d) => d.gen);
-      rings.forEach((ds, gen) => {
-        for (const whole of [true, false]) for (let px = gen <= 3 ? 15 : 13; px >= (whole ? 9 : 6); px--) {
-          const ok = ds.filter((d) => { const c = ffNameChoices(d.person); return ffFitName(d, px, whole ? c.filter((x, i) => / /.test(x) || c.length === 1) : c); }).length;
-          if (ok >= ds.length * 0.85) { ffRingPx[gen] = px; return; }
-        }
+      ffRingPx = {}; ffDrawnAt = a11yFitScale();
+      const floor = Math.min(ffDeepPx() * 0.6, a11yPx(4.5)), read = a11yPhoneNames() ? a11yPx(10.2) : floor;   // on a phone a whole name counts only where it can be read
+      d3.group(slots.filter((d) => d.person && d.gen > 1), (d) => d.gen).forEach((ds, gen) => {
+        const max = Math.max(a11yPx(a11yPhone() ? (gen <= 3 ? 14 : 12) : gen <= 3 ? 15 : 13), ffDeepPx());
+        const plans = [['along', 0], ['along', 0.5], ['along', 1], ['out', 0], ['out', 0.5], ['out', 1]].map(([way, at]) => {
+          const best = ds.map((d) => ffBestFit(d, ffWholeNames(d.person), way, at, max, read)).map((b) => (b ? b.fs : 0)).filter(Boolean).sort((a, b) => a - b);
+          const q = best.length ? best[Math.floor(best.length * 0.15)] : 0;   // nearly every name at one size; if the longest is close, every name
+          return { way, at, n: best.length, fs: best.length && best[0] >= q * 0.88 ? best[0] : q || max };
+        });
+        const pick = (a, b) => (b.n > a.n * 1.03 || (b.n >= a.n * 0.97 && b.fs > a.fs * 1.04) ? b : a);
+        const along = plans.slice(0, 3).reduce(pick), out = plans.slice(3).reduce(pick);
+        const use = along.n >= out.n * 0.97 && (along.fs >= a11yPx(10) || along.fs >= out.fs * 0.85) ? along : out;
+        // years under the name on the inner rings, only when every name in the ring has room for them
+        const years = gen <= 3 && ds.every((d) => d.person.private || !d.person.lifespan || ffBestFit(d, ffWholeNames(d.person), use.way, use.at, use.fs, use.fs, ffYears(d.person)));
+        ffRingPx[gen] = Object.assign({ floor, years }, use);
       });
     }
     // PHONE-22DEC: the width of a name, measured on a plain straight line. Safari counts only the letters it managed to draw
@@ -1622,72 +1630,65 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       document.fonts.ready.then(ffRefit);
       if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', ffRefit);   // Safari can say "ready" before the typeface has arrived
     }
-    // One person's name on a phone, 12 px on screen: the fullest form of the name that fits whole (ffNameChoices), on one or two
-    // lines, along the ring or out from the centre, whichever shows it. Dates go under it on the grandparents' ring when there is
-    // room. If not even the first name fits at 12 px it goes a little smaller. A name is never cut (Halley, 13 Dec).
-    function a11yPhoneLabel(labelG, d, p, rMid, textColor) { return ffFitName(d, ffRingPx[d.gen] || 12, ffNameChoices(p), labelG, textColor); }
-    // With labelG it draws the name; without, it only says whether one of the choices fits at this size.
-    function ffFitName(d, px, choices, labelG, textColor) {
-      const p = d.person, rMid = (d.innerR + d.outerR) / 2, W = a11yPhone() || d.gen <= 3 ? 600 : 500;
-      const depth = d.outerR - d.innerR, span = d.endAngle - d.startAngle, upright = !ffArcFlip(d.midAngle), LH = 1.12;
-      const pad = Math.min(0.06, span * 0.08), a0 = d.startAngle + pad, a1 = d.endAngle - pad;
-      const layouts = (c, fs) => {   // the name on one line, or split at the space that makes the two lines most even
-        const w = c.split(' '), out = [[c]];
-        if (w.length > 1) {
-          let best = null, bw = Infinity;
-          for (let i = 1; i < w.length; i++) { const l = [w.slice(0, i).join(' '), w.slice(i).join(' ')], m = Math.max(ffTextW(l[0], fs, W), ffTextW(l[1], fs, W)); if (m < bw) { bw = m; best = l; } }
-          out.push(best);
-        }
-        return out;
-      };
-      const radii = (lines) => { const tot = lines.reduce((s, l) => s + l[1] * LH, 0); let top = 0;
-        return lines.map((l) => { const mid = top + l[1] * LH / 2; top += l[1] * LH; return upright ? rMid + tot / 2 - mid : rMid - tot / 2 + mid; }); };
-      const fitsAlong = (lines) => lines.reduce((s, l) => s + l[1] * LH, 0) <= depth * 0.92 && radii(lines).every((r, i) => ffTextW(lines[i][0], lines[i][1], lines[i][2]) <= (a1 - a0) * r * 0.98 - (a11yPhone() ? 0 : lines[i][1] * 0.25))   // EDGE-23DEC: a straight letter leans over a short arc's end;
-      const fitsOut = (lines) => { const w = Math.max(...lines.map((l) => ffTextW(l[0], l[1], l[2]))), h = lines.reduce((s, l) => s + l[1] * LH, 0);
-        return w <= depth * 0.88 && h <= 2 * (rMid - w / 2) * Math.tan(Math.min(span, 2.6) / 2) * 0.94; };
-      const flat = ffNearUpright(d.midAngle);   // FLAT-15DEC: where along the ring stands upright, out from the centre lies flat
-      let pick = null, along = true;
-      // on a computer: first name and surname at the ring's size, then a little smaller, before the first name alone
-      const two = choices.filter((c) => / /.test(c)), one = choices.filter((c) => !/ /.test(c)), low = Math.max(0.8, Math.min(1, 9 / px));
-      const tries = !labelG ? [[1, choices]] : a11yPhone() ? [[1, choices], [0.85, choices.slice(-1)]] : [[1, two], [Math.max(0.9, low), two], [low, two], [1, one], [low, one], [Math.min(low, 7 / px), one], [Math.min(low, 5.5 / px), one]];
-      for (const [k, list] of tries) {
-        for (const c of list) {
-          const fs = a11yPx(px) * k;
-          for (const l of layouts(c, fs)) {
-            const lines = l.map((t) => [t, fs, W]), fa = fitsAlong(lines), fo = fitsOut(lines);
-            if (fa || fo) { pick = lines; along = fa && fo ? !flat : fa; break; }
-          }
-          if (pick) break;
-        }
-        if (pick) break;
+    function ffYears(p) { return p.lifespan && !p.private ? String(p.lifespan).replace(/ – /g, '–') : ''; }
+    function ffWholeNames(p) { const c = ffNameChoices(p), w = c.filter((x) => / /.test(x)); return w.length ? w : c; }
+    const FF_LH = 1.12;
+    function ffWeight(d) { return a11yPhone() || d.gen <= 3 ? 600 : 500; }
+    // The lines of one name at one size, with the radius of each line, or null where they don't fit the slice.
+    function ffPlace(d, text, fs, way, at, years) {
+      const depth = d.outerR - d.innerR, span = d.endAngle - d.startAngle, W = ffWeight(d), pad = Math.min(0.05, span * 0.06), w = text.split(' ');
+      const splits = [[text]];
+      if (w.length > 1) {   // two lines, at the space that makes them most even
+        let best = null, bw = Infinity;
+        for (let i = 1; i < w.length; i++) { const l = [w.slice(0, i).join(' '), w.slice(i).join(' ')], m = Math.max(ffTextW(l[0], fs, W), ffTextW(l[1], fs, W)); if (m < bw) { bw = m; best = l; } }
+        splits.push(best);
       }
-      if (!pick) return false;
-      if (!labelG) return true;
-      if (p.lifespan && !p.private && effGen(d) <= 3) { const more = pick.concat([[String(p.lifespan).replace(/ – /g, '–'), a11yPx(10.5), 400]]); if (along ? fitsAlong(more) : fitsOut(more)) pick = more; }
+      for (const l of splits) {
+        const lines = l.map((t) => ({ t, fs, w: W })); if (years) lines.push({ t: years, fs: Math.min(a11yPx(10.5), fs * 0.8), w: 400 });
+        const tall = lines.reduce((s, x) => s + x.fs * FF_LH, 0), wide = Math.max(...lines.map((x) => ffTextW(x.t, x.fs, x.w)));
+        if (way === 'along') {
+          if (tall > depth * 0.92) continue;
+          const mid = (d.innerR + d.outerR) / 2, c = mid + at * Math.max(0, d.outerR - tall / 2 - fs * 0.35 - mid), up = !ffArcFlip(d.midAngle); let top = 0;
+          lines.forEach((x) => { const m = top + x.fs * FF_LH / 2; top += x.fs * FF_LH; x.r = up ? c + tall / 2 - m : c - tall / 2 + m; });
+          if (lines.every((x) => ffTextW(x.t, x.fs, x.w) <= (span - 2 * pad) * x.r * 0.98 - x.fs * 0.25)) return lines;   // a straight letter leans over a short arc's end
+        } else {
+          if (wide > depth * 0.9) continue;
+          const mid = (d.innerR + d.outerR) / 2, c = mid + at * Math.max(0, d.outerR - depth * 0.05 - wide / 2 - mid);
+          if (tall <= 2 * (c - wide / 2) * Math.tan(Math.min(span, 2.6) / 2) * 0.94) { lines.forEach((x) => { x.r = c; }); return lines; }
+        }
+      }
+      return null;
+    }
+    // The first of these names that fits at the largest size from max down to min.
+    function ffBestFit(d, names, way, at, max, min, years) {
+      for (let fs = max; fs >= min * 0.999; fs *= 0.96) for (const t of names) { const lines = ffPlace(d, t, fs, way, at, years); if (lines) return { fs, lines }; }
+      return null;
+    }
+    // Draws one person's name the way their ring stands. The fullest form that fits at the ring's size, then a little smaller,
+    // then the first name alone, then smaller still. With no room at all the person stays in the list, search and card.
+    function ffRingName(labelG, d, p, textColor) {
+      const ring = ffRingPx[d.gen]; if (!ring || !ring.fs) return;
+      const all = ffNameChoices(p), whole = ffWholeNames(p), one = all.filter((c) => !/ /.test(c)), fit = (n, max, min) => (n.length ? ffBestFit(d, n, ring.way, ring.at, max, min, ring.years ? ffYears(p) : '') : null);
+      const low = Math.max(ring.floor, ring.fs * 0.75), got = fit(whole, ring.fs, Math.min(low, ring.fs)) || fit(one, ring.fs, Math.min(low, ring.fs)) || fit(whole, low, ring.floor) || fit(one, low, ring.floor);
+      if (!got) return;
       const g = labelG.append('g').attr('class', 'wedge-label').attr('data-ahn', d.ahn);
-      const style = (sel, l) => sel.attr('dominant-baseline', 'central').attr('fill', textColor).attr('opacity', l[2] === 400 ? 0.9 : 1)
-        .attr('font-size', `${l[1]}px`).attr('font-weight', l[2]).attr('font-family', 'Inter, sans-serif');
-      if (along) {
-        radii(pick).forEach((r, i) => {
-          const from = upright ? a0 : a1, to = upright ? a1 : a0, big = (a1 - a0) > Math.PI ? 1 : 0, id = `a11yarc-${d.ahn}-${i}`;
+      const style = (sel, x) => sel.attr('dominant-baseline', 'central').attr('fill', textColor).attr('opacity', x.w === 400 ? 0.9 : 1)
+        .attr('font-size', `${x.fs}px`).attr('font-weight', x.w).attr('font-family', 'Inter, sans-serif').attr('text-anchor', 'middle');
+      if (ring.way === 'along') {
+        const up = !ffArcFlip(d.midAngle), from = up ? d.startAngle : d.endAngle, to = up ? d.endAngle : d.startAngle, big = d.endAngle - d.startAngle > Math.PI ? 1 : 0;
+        got.lines.forEach((x, i) => {
+          const id = `ffring-${d.ahn}-${i}`;
           g.append('path').attr('id', id).attr('fill', 'none').attr('stroke', 'none')
-            .attr('d', `M ${r * Math.sin(from)} ${-r * Math.cos(from)} A ${r} ${r} 0 ${big} ${upright ? 1 : 0} ${r * Math.sin(to)} ${-r * Math.cos(to)}`);
-          style(g.append('text'), pick[i]).append('textPath').attr('href', `#${id}`).attr('startOffset', '50%').attr('text-anchor', 'middle').text(pick[i][0]);
+            .attr('d', `M ${x.r * Math.sin(from)} ${-x.r * Math.cos(from)} A ${x.r} ${x.r} 0 ${big} ${up ? 1 : 0} ${x.r * Math.sin(to)} ${-x.r * Math.cos(to)}`);
+          style(g.append('text'), x).append('textPath').attr('href', `#${id}`).attr('startOffset', '50%').text(x.t);
         });
       } else {
-        const rot = (d.midAngle * 180 / Math.PI) - 90 + (ffRadialIn(d.midAngle) ? 180 : 0), tot = pick.reduce((s, l) => s + l[1] * LH, 0);
-        g.attr('transform', `translate(${rMid * Math.sin(d.midAngle)}, ${-rMid * Math.cos(d.midAngle)}) rotate(${rot})`);
-        let top = -tot / 2;
-        pick.forEach((l) => { style(g.append('text'), l).attr('text-anchor', 'middle').attr('y', top + l[1] * LH / 2).text(l[0]); top += l[1] * LH; });
+        const r = got.lines[0].r, tall = got.lines.reduce((s, x) => s + x.fs * FF_LH, 0); let top = -tall / 2;
+        g.attr('transform', `translate(${r * Math.sin(d.midAngle)}, ${-r * Math.cos(d.midAngle)}) rotate(${d.midAngle * 180 / Math.PI - 90 + (ffRadialIn(d.midAngle) ? 180 : 0)})`);
+        got.lines.forEach((x) => { style(g.append('text'), x).attr('y', top + x.fs * FF_LH / 2).text(x.t); top += x.fs * FF_LH; });
       }
-      return true;
     }
 
-    // DEEPLBL-13DEC (Halley, 13 Dec 2026): at every Depth, every name from the 4th ring out is one size and weight.
-    // It runs along its ring when the wedge is wider than the ring is deep, else along the radius; never upside down;
-    // shortened with "…", and left out where not even three letters fit (the person stays in the list and search).
-    // One size for every name from the 4th ring out, at every Depth: the size follows the Depth setting only.
-    const ffOneSizeNames = true;
     function ffDeepPx() { const n = shownGen(); return n <= 5 ? 8.4 : n === 6 ? 7.6 : n === 7 ? 6.8 : n === 8 ? 6.2 : n === 9 ? 5.8 : 5.4; }
     // A name is never cut. If the whole proper name doesn't fit, a whole part is left out, in this order (Halley,
     // 13 Dec 3:04 / 3:06 pm PT): the full name as recorded; without the nickname; the name they were known by + the
@@ -1726,51 +1727,12 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       out.push(first);
       return [...new Set(out.map((x) => x.trim()).filter(Boolean))];
     }
-    // Every name reads left to right, or bottom to top where it stands nearly upright: a name never tips more than
-    // 10 degrees past upright (Halley, 14 Dec 12:12 pm PT: "some names are still flipping upside down"; the old 30-degree
-    // allowance turned names in the upper-left of the fan upside down). a = the wedge's middle, in radians clockwise
-    // from the top of the screen. The text's own turn is a (along the ring) or a - 90 (across it, outwards); each rule
-    // keeps that turn between -100 and +80 degrees, flipping the name round when it would fall outside.
+    // a = the slice's middle, in radians clockwise from the top of the screen; ffDeg gives it in degrees, -180 to 180.
     function ffDeg(a) { let x = ((a * 180 / Math.PI) % 360 + 360) % 360; return x > 180 ? x - 360 : x; }
-    function ffArcFlip(a) { const x = ffDeg(a); return !(x > -100 && x <= 80); }     // text along the ring: run it the other way
-    function ffRadialIn(a) { const x = ffDeg(a); return !(x > -10 && x <= 170); }    // text across the ring: run it inwards
-    // FLAT-15DEC (Halley, 15 Dec 2026): a name whose line would stand within 30 degrees of upright lies flat instead
-    // (out from the centre, so it reads left to right) whenever the whole name fits that way.
-    function ffNearUpright(a) { const x = Math.abs(ffDeg(a)); return x > 60 && x < 120; }
-    function ffDeepName(labelG, d, p, rMid, textColor, hasDot) {
-      const choices = ffNameChoices(p), px = ffDeepPx();
-      if (!choices.length) return;
-      const depth = d.outerR - d.innerR, span = d.endAngle - d.startAngle, wide = span * rMid > depth * 1.15;
-      const norm = (((d.midAngle * 180 / Math.PI) % 360) + 360) % 360;
-      const pad = Math.min(0.04, span * 0.08), a0 = d.startAngle + pad, a1 = d.endAngle - pad;
-      // room each way: along the ring (needs the ring deep enough for one line) or out from the centre (needs the wedge
-      // wide enough for one line). The name goes the way that shows the most of it (Halley, 3:02 pm PT).
-      const along = px * 1.1 <= depth ? (a1 - a0) * rMid : 0;
-      const radial = px * 1.1 <= span * rMid ? depth - 6 - (hasDot ? 9 : 0) : 0;
-      if (!along && !radial) return;
-      const g = labelG.append('g').attr('class', 'wedge-label').attr('data-ahn', d.ahn);
-      const t = (sel) => sel.attr('dominant-baseline', 'central').attr('fill', textColor).attr('font-size', px + 'px')
-        .attr('font-weight', '400').attr('font-family', 'Inter, sans-serif');
-      const width = (c) => ffTextW(c, px, 400) / 0.98;   // PHONE-22DEC: one way of measuring everywhere, with a hair to spare
-      let pick = null, useAlong = false;
-      for (const c of choices) {
-        const w = width(c), fa = w <= along, fr = w <= radial;
-        if (fa || fr) { pick = c; useAlong = fa && fr ? (ffNearUpright(d.midAngle) ? false : ffNearUpright(d.midAngle - Math.PI / 2) ? true : wide) : fa; break; }   // FLAT-15DEC: the flat way wins
-      }
-      if (!pick) { g.remove(); return; }
-      if (useAlong) {
-        const upright = !ffArcFlip(d.midAngle);
-        const r = rMid, from = upright ? a0 : a1, to = upright ? a1 : a0, id = 'ffdeep-' + d.ahn;
-        g.append('path').attr('id', id).attr('fill', 'none').attr('stroke', 'none')
-          .attr('d', `M ${r * Math.sin(from)} ${-r * Math.cos(from)} A ${r} ${r} 0 ${(a1 - a0) > Math.PI ? 1 : 0} ${upright ? 1 : 0} ${r * Math.sin(to)} ${-r * Math.cos(to)}`);
-        t(g.append('text')).append('textPath').attr('href', '#' + id).attr('startOffset', '50%').attr('text-anchor', 'middle').text(pick);
-      } else {
-        const rText = rMid - (hasDot ? 4.5 : 0), left = ffRadialIn(d.midAngle);
-        const rot = (d.midAngle * 180 / Math.PI) - 90 + (left ? 180 : 0);
-        g.attr('transform', `translate(${rText * Math.sin(d.midAngle)}, ${-rText * Math.cos(d.midAngle)}) rotate(${rot})`);
-        t(g.append('text')).attr('text-anchor', 'middle').text(pick);
-      }
-    }
+    // WHEEL-RING-25DEC: along the fan nothing turns round, so a ring reads one way from end to end. On the full circle names turn
+    // at the two sides. Names standing out from the centre turn at the top (and the bottom), and nowhere else.
+    function ffArcFlip(a) { const x = ffDeg(a); return state.geometry !== '210' && !(x > -90 && x <= 90); }
+    function ffRadialIn(a) { const x = ffDeg(a); return x > -180 && x <= 0; }
 
     function getRingRadii(maxGen) {
       if (maxGen <= 4) return [0, 66, 160, 290, 445].slice(0, maxGen + 1);
@@ -1959,145 +1921,10 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
           return;
         }
 
-        // Tangential orientation for Gen 2 & Gen 3 (and Gen 4 in 5-gen view)
-        const useTangential = d.gen <= 3 || (!ffOneSizeNames && d.gen === 4 && shownGen() === 5);   // DEEPLBL-13DEC: ring 4 like every outer ring
-        const ffScr = (a11yPhoneNames() || (ffDeskNames() && (ffRingPx[d.gen] || p.private))) && a11yPhoneLabel(labelG, d, p, rMid, textColor);
-        if (a11yPhoneNames() || (ffScr && useTangential)) return;   // a11y B2
+        ffRingName(labelG, d, p, textColor);   // WHEEL-RING-25DEC: every ring, at every size and Depth
+        if (a11yPhoneNames() || (ffDeskNames() && d.gen <= 3)) return;   // a11y B2
 
-        if (useTangential) {
-          const x = rMid * Math.sin(d.midAngle);
-          const y = -rMid * Math.cos(d.midAngle);
-          let angleDeg = d.midAngle * 180 / Math.PI;
-          // Normalize to [0, 360)
-          const norm = ((angleDeg % 360) + 360) % 360;
-          if (norm > 90 && norm < 270) {
-            angleDeg += 180;
-          }
-
-          // Names on the inner rings follow the curve of their ring, so a long name
-          // bends with the wedge instead of cutting across its corners.
-          const upright = !ffArcFlip(d.midAngle);       // DEEPLBL-13DEC: never downhill
-          const fontPx = d.gen === 2 ? 10.5 : d.gen === 3 ? 10.5 : 9;
-          const twoLines = !!(p.lifespan && !p.private && d.gen === 3);
-          const nameR = rMid + (twoLines ? (upright ? 5 : -5) : 0);
-          const padAngle = Math.min(0.06, (d.endAngle - d.startAngle) * 0.08);
-          const a0 = d.startAngle + padAngle;
-          const a1 = d.endAngle - padAngle;
-          const arcPath = (r) => {
-            const from = upright ? a0 : a1;
-            const to = upright ? a1 : a0;
-            const big = (a1 - a0) > Math.PI ? 1 : 0;
-            return `M ${r * Math.sin(from)} ${-r * Math.cos(from)} A ${r} ${r} 0 ${big} ${upright ? 1 : 0} ${r * Math.sin(to)} ${-r * Math.cos(to)}`;
-          };
-          const room = Math.max(0, (a1 - a0) * nameR);
-          const fullName = shortDisplayName(p, d.gen);
-
-          const gText = labelG.append('g')
-            .attr('class', 'wedge-label')
-            .attr('data-ahn', d.ahn);
-          const nameId = `lblarc-${d.ahn}-a`;
-          gText.append('path').attr('id', nameId).attr('d', arcPath(nameR)).attr('fill', 'none').attr('stroke', 'none');
-          gText.append('text')
-            .attr('dominant-baseline', 'central')
-            .attr('fill', textColor)
-            .attr('font-size', `${fontPx}px`)
-            .attr('font-weight', '500')
-            .attr('font-family', 'Inter, sans-serif')   // HDR-13DEC: every ring in the same type (Halley, 13 Dec)
-            .append('textPath')
-              .attr('href', `#${nameId}`)
-              .attr('startOffset', '50%')
-              .attr('text-anchor', 'middle')
-              .text(fullName);
-          // Fit the name to its arc: first make the type a little smaller, and only
-          // if that is not enough, shorten the name.
-          const nameText = gText.select('text');
-          const nameNode = nameText.select('textPath').node();
-          const measure = () => ffTextW(nameNode.textContent, parseFloat(nameText.attr('font-size')), 500);   // PHONE-22DEC: not on the curve (Safari)
-          let fitPx = fontPx;
-          while (!ffOneSizeNames && measure() > room && fitPx > 7.8) {   // DEEPLBL-13DEC: one size per ring
-            fitPx -= 0.3;
-            nameText.attr('font-size', `${fitPx}px`);
-          }
-          // DEEPLBL-13DEC: never cut a name; leave out a whole part instead (ffNameChoices)
-          if (measure() > room) {
-            const ffCh = ffNameChoices(p); let ffOk = false;
-            for (const c of ffCh) { nameText.select('textPath').text(c); if (measure() <= room) { ffOk = true; break; } }
-            if (!ffOk) nameText.select('textPath').text('');
-          }
-
-          if (twoLines) {
-            const lifeId = `lblarc-${d.ahn}-b`;
-            gText.append('path').attr('id', lifeId).attr('d', arcPath(rMid + (upright ? -7.5 : 7.5))).attr('fill', 'none').attr('stroke', 'none');
-            gText.append('text')
-              .attr('dominant-baseline', 'central')
-              .attr('fill', textColor)
-              .attr('opacity', 0.85)
-              .attr('font-size', '8px')
-              .attr('font-family', 'Inter, sans-serif')
-              .append('textPath')
-                .attr('href', `#${lifeId}`)
-                .attr('startOffset', '50%')
-                .attr('text-anchor', 'middle')
-                .text(p.lifespan);
-          }
-          // FLAT-15DEC: on the inner rings too, a nearly upright name lies flat when the whole name (and its years) fit
-          const ffName = nameText.select('textPath').text();   // the name as it fits now (never cut)
-          if (ffNearUpright(d.midAngle) && ffName) {
-            const ffDepth = d.outerR - d.innerR, ffWide = (d.endAngle - d.startAngle) * rMid;
-            const ffRot = (d.midAngle * 180 / Math.PI) - 90 + (ffRadialIn(d.midAngle) ? 180 : 0);
-            const gF = labelG.append('g').attr('class', 'wedge-label').attr('data-ahn', d.ahn)
-              .attr('transform', `translate(${rMid * Math.sin(d.midAngle)}, ${-rMid * Math.cos(d.midAngle)}) rotate(${ffRot})`);
-            const tF = gF.append('text').attr('text-anchor', 'middle').attr('dominant-baseline', 'central').attr('fill', textColor)
-              .attr('font-size', `${fontPx}px`).attr('font-weight', '500').attr('font-family', 'Inter, sans-serif');
-            tF.append('tspan').attr('x', 0).attr('dy', twoLines ? '-0.5em' : 0).text(ffName);
-            if (twoLines) tF.append('tspan').attr('x', 0).attr('dy', '1.35em').attr('font-size', '8px').attr('opacity', 0.85).text(String(p.lifespan).replace(/ – /g, '–'));
-            let ffFits = false;
-            try { const bb = tF.node().getBBox(); ffFits = bb.width <= ffDepth - 5 && bb.height <= ffWide * 0.9; } catch (e) { ffFits = false; }
-            if (ffFits) gText.remove(); else gF.remove();
-          }
-        } else {
-          // Radial orientation for outer rings (Gen 4–7)
-          const x = rMid * Math.sin(d.midAngle);
-          const y = -rMid * Math.cos(d.midAngle);
-          let rotDeg = (d.midAngle * 180 / Math.PI) - 90;
-          const norm = ((d.midAngle * 180 / Math.PI) % 360 + 360) % 360;
-          const isLeftSide = norm > 180 && norm < 360;
-          if (isLeftSide) {
-            rotDeg += 180;
-          }
-
-          const ringDepth = d.outerR - d.innerR;
-          const baseFont = d.gen === 4 ? 10.6 : d.gen === 5 ? 9.6 : d.gen === 6 ? 8.6 : d.gen === 7 ? 7.6 : d.gen === 8 ? 6.6 : 5.9;
-          // never taller than the wedge is wide
-          const wedgeW = (d.endAngle - d.startAngle) * rMid;
-          let fontSize = Math.max(3.6, Math.min(baseFont, wedgeW * 0.82));
-          // room along the ring for the name: less when the "has records" dot sits at the outer end
-          const hasDot = false;   // DEEPLBL-13DEC: no records dot on the wedge (Halley, 14 Dec)
-          const room = ringDepth - 8 - (hasDot ? 9 : 0);
-          const maxChars = Math.max(6, Math.floor(room / (fontSize * 0.54)));
-          const label = truncateLabel(shortDisplayName(p, d.gen), maxChars);
-          const estW = label.length * fontSize * 0.56;
-          if (estW > room) fontSize = Math.max(3.6, fontSize * room / estW);
-          const rText = rMid - (hasDot ? 4.5 : 0);
-
-          if (ffScr) { /* drawn above, sized for the screen */ }
-          else if (ffOneSizeNames) ffDeepName(labelG, d, p, rMid, textColor, hasDot);   // DEEPLBL-13DEC
-          else {
-          const gText = labelG.append('g')
-            .attr('class', 'wedge-label')
-            .attr('data-ahn', d.ahn)
-            .attr('transform', `translate(${rText * Math.sin(d.midAngle)}, ${-rText * Math.cos(d.midAngle)}) rotate(${rotDeg})`);
-
-          gText.append('text')
-            .attr('text-anchor', 'middle')
-            .attr('dominant-baseline', 'central')
-            .attr('fill', textColor)
-            .attr('font-size', `${fontSize}px`)
-            .attr('font-weight', d.gen <= 5 ? '500' : '400')
-            .attr('font-family', 'Inter, sans-serif')
-            .text(label);
-          }
-
+        if (d.gen > 3) {
           // Tiny archival dot near outer edge if person has GitHub images
           if (false && getImages(p).length > 0) {   // DEEPLBL-13DEC: the dot sat on names; colour by Records shows it
             const dotR = d.outerR - 4.5;
