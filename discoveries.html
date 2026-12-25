@@ -1628,6 +1628,10 @@ html body #fr-sur .ff-row > .ff-act { min-height: 48px; }
 .openbook .pic .ss-enl svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .openbook .pic .ss-enl:focus-visible { outline: 3px solid #351f38; outline-offset: 2px; }
 .openbook .pic { text-align: center; }
+/* VIEWER-RETURN-25DEC: 44 px targets */
+#v-close { min-height: 44px; min-width: 44px; }
+.openbook .where > .ss-btn { min-height: 44px; min-width: 44px; }
+#fr-sur .ff-nav button, .dz-nav button { flex: none; min-width: 44px; min-height: 44px; }
 </style>
 </head>
 <body>
@@ -3180,7 +3184,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   }
   function openViewer(list, pos, colour, from) {
     var bs0 = document.getElementById('bookstage'); if (bs0 && bs0.innerHTML) bs0.inert = true;   // item 24: one dialog at a time
-    viewer.list = list; viewer.pos = pos || 0; viewer.c = colour || ''; viewer.back = from || null;
+    viewer.list = list; viewer.pos = pos || 0; viewer.c = colour || ''; viewer.back = from || null; viewer.pos0 = viewer.pos;   // VIEWER-RETURN-25DEC
     showInViewer();
     document.getElementById('viewer').hidden = false; document.body.style.overflow = 'hidden';
     document.getElementById('v-close').focus();
@@ -3195,7 +3199,16 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
         return el.getAttribute('data-fr') === key && el.getClientRects().length;
       }) || document.getElementById('fr-q');
     }
-    if (back && back.isConnected) back.focus();
+    var cur = viewer.list && viewer.list[viewer.pos];   // VIEWER-RETURN-25DEC: after Previous/Next, go back to the item on show
+    if (cur && viewer.pos !== viewer.pos0) {
+      var mine = null;
+      if (cur._pp != null) mine = document.querySelector('[data-pp="' + cur._pp + '"]');
+      if (!mine && cur.f) { var base = String(cur.f).split('/').pop();
+        mine = Array.prototype.find.call(document.querySelectorAll('button img, a img'), function (im) { return !im.closest('#viewer') && im.getClientRects().length && String(im.getAttribute('src') || '').split('/').pop() === base; });
+        if (mine) mine = mine.closest('button, a'); }
+      if (mine && mine.getClientRects().length) back = mine;
+    }
+    if (back && back.isConnected) { back.focus({ preventScroll: true }); if (back.scrollIntoView) back.scrollIntoView({ block: 'nearest' }); }
   }
   function stepViewer(by) { var n = viewer.list.length; if (n < 2) return; viewer.pos = (viewer.pos + by + n) % n; showInViewer(); }
   document.getElementById('v-close').addEventListener('click', closeViewer);
@@ -4708,6 +4721,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     var L = pd.order.indexOf(x) >= 0 ? pd.order : pdList(), list = L.map(pdItem), at = L.indexOf(x);
     if (at < 0) return;   // KEEP-ARTICLE-21DEC: an article that is not in the list never opens as the first one in it (G3 20 Dec)
     pdGone(false);
+    list.forEach(function (d, j) { d._pp = ppGlobal(L[j]); });   // VIEWER-RETURN-25DEC: each article knows its tile
     pd.at = i; try { history.replaceState(null, '', url() + (url().indexOf('?') < 0 ? '?' : '&') + 'paper=' + i); } catch (e) {}
     openViewer(list, Math.max(0, at), '', from || null);
   }
@@ -5689,6 +5703,16 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   new MutationObserver(function () { if (!V.hidden) requestAnimationFrame(pin); }).observe(V, { attributes: true, attributeFilter: ['hidden'] });
   window.addEventListener('resize', function () { V.style.removeProperty('--v-arrow-y'); requestAnimationFrame(pin); });
 })();
+</script>
+<script id="viewer-return-25dec">/* VIEWER-RETURN-25DEC: a story picture that fails to load is treated like no picture */
+document.addEventListener('error', function (e) {
+  var im = e.target; if (!im || im.tagName !== 'IMG' || !im.closest('#bookstage .pic')) return;
+  var pic = im.closest('.pic'), btn = im.closest('button.open'); if (btn) { var n = btn.getAttribute('data-view-pic'); btn.hidden = true;
+    Array.prototype.forEach.call(pic.querySelectorAll('.ss-enl[data-view-pic="' + n + '"]'), function (b) { b.hidden = true; }); }
+  if (pic.querySelector('button.open:not([hidden]) img')) return;
+  var who = (pic.closest('.openbook') || document).querySelector('a[href^="wheel.html?person="]'), id = who ? who.getAttribute('href').split('person=')[1] : '';
+  pic.className = 'pic blank'; pic.innerHTML = '<p>No picture goes with this story yet.</p><a class="btn" href="share.html?kind=photo' + (id ? '&amp;person=' + id : '') + '">Add a photo</a>';
+}, true);
 </script>
 </body>
 </html>
