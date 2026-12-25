@@ -3208,7 +3208,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
         if (mine) mine = mine.closest('button, a'); }
       if (mine && mine.getClientRects().length) back = mine;
     }
-    if (back && back.isConnected) { back.focus({ preventScroll: true }); if (back.scrollIntoView) back.scrollIntoView({ block: 'nearest' }); }
+    if (back && back.isConnected) { back.focus({ preventScroll: true }); if (back.scrollIntoView) back.scrollIntoView({ block: 'center' });   // clear of the phone's bottom bar (06 L-vr-a) }
   }
   function stepViewer(by) { var n = viewer.list.length; if (n < 2) return; viewer.pos = (viewer.pos + by + n) % n; showInViewer(); }
   document.getElementById('v-close').addEventListener('click', closeViewer);
