@@ -45,7 +45,7 @@ JS_ANCHOR = '  function openBook(i, quiet) {\n'
 JS = r'''  /*STORY-PEOPLE-JS: names link to the Wheel, "People in this story", "Back then" (tools/stories/story_people.py) */
   var SP_BY = {}, SP_PAR = {};
   PEOPLE.forEach(function (p) { SP_BY[p.id] = p; });
-  var SP_AKA = /*NAME-ALIASES*/{}/*NAME-ALIASES-END*/, SP_LINKS = /*NAME-LINKS*/[]/*NAME-LINKS-END*/, SP_PLAIN = /*NAME-PLAIN*/[]/*NAME-PLAIN-END*/;
+  var SP_AKA = /*NAME-ALIASES*/{}/*NAME-ALIASES-END*/, SP_LINKS = /*NAME-LINKS*/[]/*NAME-LINKS-END*/, SP_PLACE_IDS = /*PLACE-IDS*/{}/*PLACE-IDS-END*/, SP_PLAIN = /*NAME-PLAIN*/[]/*NAME-PLAIN-END*/;
   PEOPLE.forEach(function (p) { (p.ev || []).forEach(function (e) { if (e[1] === 'child' && SP_BY[e[4]]) (SP_PAR[e[4]] = SP_PAR[e[4]] || []).push(p.id); }); });
   function spOf(p, kind) { var o = []; (p.ev || []).forEach(function (e) { if (e[1] === kind && SP_BY[e[4]] && o.indexOf(e[4]) < 0) o.push(e[4]); }); return o; }
   function spYears(p) {
@@ -195,7 +195,10 @@ JS = r'''  /*STORY-PEOPLE-JS: names link to the Wheel, "People in this story", "
     // goes to the Timeline search, a place or home to the map search; first mention only
     SP_LINKS.forEach(function (l) {
       var at = find(l[0]); if (!at) return;
-      add(at[0], at[1], l[1] === 'place' ? 'https://www.openstreetmap.org/search?query=' + encodeURIComponent(l[2] || l[0]) : 'storymap.html?view=timeline&tlq=' + encodeURIComponent(l[2] || l[0]), l[1]);
+      if (l[1] === 'place') {   // PLACE-LINKS-24DEC: the family map's own place, or plain text (no outside search)
+        var pid = SP_PLACE_IDS[l[2] || l[0]]; if (pid) add(at[0], at[1], 'storymap.html?branch=all&place=' + encodeURIComponent(pid), 'place'); return;
+      }
+      add(at[0], at[1], 'storymap.html?view=timeline&tlq=' + encodeURIComponent(l[2] || l[0]), l[1]);
     });
     hits.sort(function (a, b) { return a[0] - b[0]; });
     var html = '', at = 0;
