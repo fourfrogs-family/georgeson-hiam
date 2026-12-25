@@ -1185,7 +1185,8 @@ button, a, .pill, input, select, label { touch-action:manipulation; }
   .shelfrow { height:206px; gap:2px; }
 }
 /* 320 px with Bigger text: the three sort buttons may break onto two lines rather than push the page sideways (06, 12 Dec 2026) */
-@media (max-width:400px) { .sortseg { min-width:0; } .sortseg button { min-width:0; white-space:normal; line-height:1.15; padding:2px 4px; } }
+a.book { text-decoration:none; }   /* the Kitchen shelf's articles and mysteries are links */
+@media (max-width:400px) { .sortseg { min-width:0; } .sortseg button { min-width:min-content; flex:1 1 auto; white-space:normal; line-height:1.15; padding:2px 1px; } }
 </style>
 <style id="site-home-css">
 /* One round button at the far right of every header: Home on every page, Discoveries on the home page.
@@ -1283,7 +1284,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   /* Controls that fill a clipped frame: the ring sits just inside the edge. */
   html body :is(#zoom-in, #zoom-out, .leaflet-container, .leaflet-control-zoom a, .leaflet-control-attribution a):focus-visible { outline-offset: -4px !important; }
 </style>
-<script src="family-lines-data.js?v=6cd10539"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=cbc16fad"></script><script src="/assets/engine/explore/v1.1.20/explore.js"></script><script src="/assets/engine/explore/v1.1.20/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC -->
+<script src="family-lines-data.js?v=6cd10539"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=cbc16fad"></script><script src="/assets/engine/explore/v1.1.21/explore.js"></script><script src="/assets/engine/explore/v1.1.21/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC -->
 <style id="fl-host-css">#fl-host{display:flex;padding:8px 16px;border-bottom:1px solid var(--hair,#e4dccf)}#fl-host>#ff-lines{flex:1 1 0;min-width:0}</style>
 <style id="numbers-fix-13dec">
 /* 06 Numbers QA, 13 Dec 2026: same in all three archives */
@@ -1568,6 +1569,9 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
 <style id="viewer-fix-19dec-css">/* VIEWER-FIX-19DEC (Halley 19 Dec): the scan keeps its own room; the caption below never covers it */
 #viewer:not(.np) .viewer-frame .zoom-box { height:auto; }
 @media (min-width:641px) { #viewer:not(.np) .viewer-frame { max-height:calc(92vh - 300px); min-height:200px; } }
+#v-caption .pc-see { display: block; margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--hair, rgba(42,26,44,.14)); }  /* PAPER-PEOPLE-22DEC */
+#v-caption .pc-see > a { display: block; padding: 4px 0; font-size: 13.5px; line-height: 1.45; font-weight: 600; }
+#v-caption .pc-which > span:not(.pc-h) { font-weight: 400; }
 #v-caption .pc-who.vf-flash { background:rgba(250,214,46,.28); border-radius:4px; transition:background .8s; }
 #v-caption mark { background:#fbe36a; color:inherit; padding:0 .08em; border-radius:2px; }
 </style>
@@ -1612,6 +1616,26 @@ html body #fr-sur .ff-row > .ff-act { min-height: 48px; }
   #viewer:not(.np) #v-src-btn { grid-area: 2 / 1 / 3 / 3; } #viewer:not(.np) #v-ppl-btn { grid-area: 2 / 3 / 3 / 5; } #viewer:not(.np) #v-zoom-btn { grid-area: 2 / 5 / 3 / 7; }
 }
 @media (max-height: 520px) { #viewer:not(.np) #v-caption, #viewer:not(.np) #v-caption.pc { height: 3.1em; } #viewer:not(.np) #v-title { -webkit-line-clamp: 1; min-height: 1.3em; } }
+/* ZOOM-PREDICTABLE-24DEC */
+#v-zg { position: absolute; left: 10px; top: 10px; z-index: 3; display: flex; flex-direction: row; background: #fffdf8; border: 1px solid #d9d0bf; border-radius: 10px; box-shadow: 0 2px 8px rgba(29,27,25,.18); overflow: hidden; }
+#v-zg[hidden] { display: none !important; }
+#v-zg button { min-height: 44px; min-width: 44px; padding: 0 12px; border: 0; border-left: 1px solid #e4dccf; background: transparent; color: #1d1b19; font: 600 14px/1 Inter, system-ui, sans-serif; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; white-space: nowrap; }
+#v-zg button:first-child { border-left: 0; }
+#v-zg b { font-weight: inherit; }
+#v-zg button span { display: inline-block; width: 1em; text-align: center; font-size: 17px; }
+#v-zg button:hover:not(:disabled) { background: #f4efe4; }
+#v-zg button:focus-visible { outline: 3px solid #351f38; outline-offset: -3px; }
+#v-zg button:disabled { color: #8a8290; cursor: default; }
+#v-img.is-zoomed { flex: none !important; max-width: none !important; max-height: none !important; }
+@media (max-width: 640px), (max-height: 480px) { #v-zg { left: 6px; top: 6px; } #v-zg button { padding: 0 10px; font-size: 13px; } #v-zg .zl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+.openbook .pic .ss-enl { display: inline-flex; align-items: center; gap: 6px; margin: 8px auto 0; min-height: 40px; padding: 0 14px; border: 1px solid #1d1b19; border-radius: 999px; background: #fffdf8; color: #1d1b19; font: 600 13px/1 Inter, system-ui, sans-serif; cursor: pointer; }
+.openbook .pic .ss-enl svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.openbook .pic .ss-enl:focus-visible { outline: 3px solid #351f38; outline-offset: 2px; }
+.openbook .pic { text-align: center; }
+/* VIEWER-RETURN-25DEC: 44 px targets */
+#v-close { min-height: 44px; min-width: 44px; }
+.openbook .where > .ss-btn { min-height: 44px; min-width: 44px; }
+#fr-sur .ff-nav button, .dz-nav button { flex: none; min-width: 44px; min-height: 44px; }
 </style>
 </head>
 <body>
@@ -1736,6 +1760,14 @@ html body #fr-sur .ff-row > .ff-act { min-height: 48px; }
 .dz-more{color:#ffe0a4!important;font:650 15px system-ui;text-decoration:underline;text-underline-offset:4px}
 .dz-card :focus-visible{outline:3px solid #ffda8a;outline-offset:3px}
 @media(max-width:680px){.dz-row{display:flex;flex-direction:column;gap:10px;align-items:stretch}.dz-board{max-width:300px;max-height:64px;align-self:center}.dz-card h2{font-size:12px;letter-spacing:.07em}.dz-nav{margin:auto}.dz-card h2 svg{width:35px}.dz-go{width:100%;justify-content:center}}
+/* CTA-SLOT-25DEC (Halley 25 Dec: "1:1 CTAs ... should be aligned ... sitewide"): each card's one main button sits in the
+   Surprising Find's slot, right of the text, at the same size and look; tablet under the picture box; phone full width. */
+.dz-card{padding-left:20px;padding-right:20px}
+.dz-row{grid-template-columns:26% minmax(0,1fr) 13em;column-gap:clamp(20px,2.6vw,34px)}
+.dz-row>.dz-go{grid-column:3;grid-row:1;align-self:center;box-sizing:border-box;width:13em;min-height:48px;margin:0;padding:0 14px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;background:#efcb72;color:#2a1a2c!important;font:700 16px/1.2 system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dz-row>.dz-go:hover{background:#f6d98f}.dz-row>.dz-go:focus-visible{outline:3px solid #ffe0a4;outline-offset:3px}
+@media(max-width:980px){.dz-row{grid-template-columns:32% minmax(0,1fr);gap:14px 24px}.dz-row>.dz-board{grid-column:1;grid-row:1}.dz-row>.dz-copy{grid-column:2;grid-row:1/3}.dz-row>.dz-go{grid-column:1;grid-row:2;justify-self:center}}
+@media(max-width:680px){.dz-row>.dz-go{width:100%;margin-top:auto}}
 </style>
 <style id="disc-split-19dec">/* DISC-SPLIT-19DEC: tools/disc_split_19dec.py. Discoveries and Collection share this file */
 #view-cards[data-part="disc"] .fr-top,#view-cards[data-part="disc"] .fr-col{display:none!important}
@@ -1849,8 +1881,8 @@ function prepare({facts,stories,storySeen,branches,people,spText,esc,lines,place
      const s=m[0],link=document.createElement('a'),year=/^\d{4}$/.test(s);
      const dest=names.get(s),id=dest?.id;
      const query=s==='Hangman Creek'?'Hangman Creek, Spokane, Washington':s==='Gordon Avenue'?'Gordon Avenue, Hamilton, Ohio':s==='Hudson'?'Hudson River, New York':s==='America'?'United States':x?.pl?.startsWith(s+',')?x.pl:s;
-     link.href=year?yearLink(s,x?.b):id?'storymap.html?place='+encodeURIComponent(id)+'&branch='+encodeURIComponent(dest.b):'https://www.openstreetmap.org/search?query='+encodeURIComponent(query);
-     if(!year&&!id)link.referrerPolicy='no-referrer';
+     link.href=year?yearLink(s,x?.b):id?'storymap.html?place='+encodeURIComponent(id)+'&branch='+encodeURIComponent(dest.b):'';
+     if(!year&&!id){frag.append(t.slice(pos,m.index),s);pos=m.index+s.length;continue}   // PLACE-LINKS-24DEC: no outside map search; plain text
      link.textContent=s;link.setAttribute('aria-label',s+(year?' on the Timeline':id?' on the family map':' on OpenStreetMap'));
      frag.append(t.slice(pos,m.index),link);pos=m.index+s.length;
     }
@@ -1981,7 +2013,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
    if (!f.clue && i !== deck.length - 1) {   // Halley 19 Dec: a find without its own question says what it is, as it did before (no generic question)
      reveal.hidden = true;
      const pre = root.querySelector('.ff-prefix'); if (pre) pre.textContent = f.pre || '';
-     const body = f.html || opts.esc(f.text || f.t), lower = /^(<[^>]+>)*\s*[a-z]/.test(body);   // Halley 19 Dec 1 pm: a sentence that carries on from the number starts with it ("58 calendar years…")
+     const body = f.html || opts.esc(f.text || f.t), lower = false;   // Halley 25 Dec: the number shows once, on the counter (screen readers hear it first)
      caption.innerHTML = (lower ? '<b class="ff-n">' : '<span class="sr">') + (f.pre ? opts.esc(lower ? f.pre[0].toUpperCase() + f.pre.slice(1) : f.pre) + ' ' : '') + opts.esc(lower && /^\d{5,}$/.test(num) ? Number(num).toLocaleString('en-US') : num) + (lower ? '</b> ' : ' </span>') + body;
      const main = document.createElement('a');
      if (f.href) { main.href = f.href; main.textContent = f.label || ''; if (f.book != null) main.dataset.fr = 'story:' + f.book; }
@@ -2033,13 +2065,13 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 <div class="dz" id="dz">
   <section class="dz-card" id="dz-myst" aria-labelledby="dz-myst-h" hidden><div class="dz-head"><h2 id="dz-myst-h"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="17" cy="17" r="10" fill="none" stroke="#ffda8a" stroke-width="3.5"/><path d="M25 25l9 9" stroke="#ffda8a" stroke-width="4" stroke-linecap="round"/><text x="17" y="22" text-anchor="middle" font-family="Georgia,serif" font-size="14" font-weight="700" fill="#ffda8a">?</text></svg>A family mystery</h2><span class="dz-nav"><button type="button" class="dz-prev" aria-label="Previous mystery">&#8249;</button><span class="dz-pos" aria-live="polite"></span><button type="button" class="dz-next" aria-label="Next mystery">&#8250;</button></span></div>
     <div class="dz-row"><div class="dz-board" aria-hidden="true"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="17" cy="17" r="10" fill="none" stroke="#ffda8a" stroke-width="3.5"/><path d="M25 25l9 9" stroke="#ffda8a" stroke-width="4" stroke-linecap="round"/><text x="17" y="22" text-anchor="middle" font-family="Georgia,serif" font-size="14" font-weight="700" fill="#ffda8a">?</text></svg><b class="dz-fam"></b></div>
-      <div class="dz-copy"><p class="q"></p><p class="need"></p><p class="dz-acts"><a class="dz-go" href="mysteries.html">Solve this mystery</a><a class="dz-more" href="mysteries.html">See every mystery</a></p></div></div></section>
+      <div class="dz-copy"><p class="q"></p><p class="need"></p><p class="dz-acts"><a class="dz-more" href="mysteries.html">See every mystery</a></p></div><a class="dz-go" href="mysteries.html">Solve this mystery</a></div></section>
   <section class="dz-card" id="dz-num" aria-labelledby="dz-num-h"><div class="dz-head"><h2 id="dz-num-h"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="20" width="7" height="14" rx="2" fill="#ffda8a"/><rect x="16" y="12" width="7" height="22" rx="2" fill="#f4cb69"/><rect x="27" y="6" width="7" height="28" rx="2" fill="#ffe9b8"/></svg>Numbers and charts</h2><span class="dz-nav"><button type="button" class="dz-prev" aria-label="Previous chart">&#8249;</button><span class="dz-pos" aria-live="polite"></span><button type="button" class="dz-next" aria-label="Next chart">&#8250;</button></span></div>
     <div class="dz-row"><div class="dz-board" aria-hidden="true"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="20" width="7" height="14" rx="2" fill="#ffda8a"/><rect x="16" y="12" width="7" height="22" rx="2" fill="#f4cb69"/><rect x="27" y="6" width="7" height="28" rx="2" fill="#ffe9b8"/></svg><b class="dz-t"></b></div>
-      <div class="dz-copy"><p class="q"></p><p class="dz-acts"><a class="dz-go" href="discoveries.html?view=numbers">Open this chart</a><a class="dz-more" href="discoveries.html?view=numbers">See every chart</a></p></div></div></section>
+      <div class="dz-copy"><p class="q"></p><p class="dz-acts"><a class="dz-more" href="discoveries.html?view=numbers">See every chart</a></p></div><a class="dz-go" href="discoveries.html?view=numbers">Open this chart</a></div></section>
   <section class="dz-card" id="dz-boat" aria-labelledby="dz-boat-h"><div class="dz-head"><h2 id="dz-boat-h"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 30c6 3 12 3 16 0s10-3 16 0" fill="none" stroke="#ffda8a" stroke-width="2.4" stroke-linecap="round"/><path d="M11 25h18l-3 5H14z" fill="#ffda8a"/><path d="M20 7v17M20 8l9 12h-9" fill="none" stroke="#ffe9b8" stroke-width="2"/></svg>Boat race</h2></div>
     <div class="dz-row"><div class="dz-board" aria-hidden="true"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 30c6 3 12 3 16 0s10-3 16 0" fill="none" stroke="#ffda8a" stroke-width="2.4" stroke-linecap="round"/><path d="M11 25h18l-3 5H14z" fill="#ffda8a"/><path d="M20 7v17M20 8l9 12h-9" fill="none" stroke="#ffe9b8" stroke-width="2"/></svg><b>Every ocean crossing</b></div>
-      <div class="dz-copy"><p class="q">Every ocean crossing in the family sets sail at once. Which ship reaches land first?</p><p class="dz-acts"><a class="dz-go" href="across.html">Start the race</a></p></div></div></section>
+      <div class="dz-copy"><p class="q">Every ocean crossing in the family sets sail at once. Which ship reaches land first?</p></div><a class="dz-go" href="across.html">Start the race</a></div></section>
 </div>
 <script>/* DISC-BLOCKS-19DEC */
 (function () {
@@ -2342,11 +2374,11 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 </div>
 
 <script src="calendar-data.js?v=ee6b41c6"></script>
-<script src="discoveries-data.js?v=a86ba092"></script><script src="archive-name-counts.js?v=1e5031de"></script>
+<script src="discoveries-data.js?v=2811c7a9"></script><script src="ff-linker-data.js?v=4890cba7"></script><script src="ff-linker.js?v=e602e20b"></script><script src="archive-name-counts.js?v=1e5031de"></script>
 <script src="charts-14dec.js?v=659030a7"></script>
-<script src="papers-data.js?v=e7a02dcc"></script>
-<script src="papers-text.js?v=b8ab9a60"></script>
-<script src="album-records-data.js?v=63d244cb"></script>
+<script src="papers-data.js?v=88bee3b1"></script>
+<script src="papers-text.js?v=2480f660"></script>
+<script src="album-records-data.js?v=d692a171"></script>
 <script>if (window.FFPlace) FFPlace.tidyData();</script>
 <script>
 (function () {
@@ -2533,8 +2565,22 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     time: ['Oldest first', function (x, S) { if (!x.y) return 'Date not recorded'; var c = Math.floor(x.y / 100) * 100, n = S.filter(function (o) { return Math.floor(o.y / 100) * 100 === c; }).length; return n > 20 ? (x.y < c + 50 ? c + ' to ' + (c + 49) : (c + 50) + ' to ' + (c + 99)) : c + 's'; }],
     place: ['By place', function (x) { var parts = String(x.pl || '').split(','); return parts[parts.length - 1].trim() || 'Place unknown'; }],
     topic: ['By topic', function (x) { return x.tp || 'Not sorted yet'; }],
-    gen: ['Generation', function (x) { return genLabel(storyGen(x)); }]
+    gen: ['Generation', function (x) { return genLabel(storyGen(x)); }],
+    kitchen: ['Kitchen', function () { return 'Stories'; }]
   };
+  /* The Kitchen shelf (Halley, 25 Dec 2026): the food stories, the Newspapers articles filed under Cooking, and the cooking
+     mysteries, on one shelf. To add one: a story's place in DISCOVERY_STORIES, or a mystery's id on mysteries.html.
+     Articles come by themselves once they are filed under Cooking. No entries: no Kitchen button. */
+  var KITCHEN = { stories: [78, 81, 83, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115], mysteries: [{ id: 'berg-school-lunches', t: 'What did Anna pack in those school lunches?', b: 'berg', who: ['P025'] }] };
+  function kitchenExtras() {   // what stands on the shelf beside the books: each opens on its own page
+    var seen = function (bs, who) { return bs.some(has) && matchesPerson(who, bs[0]); }, out = [];
+    (window.DISCOVERY_PAPERS || []).forEach(function (x, i) {
+      var bs = x.bs || [], who = (x.who || []).map(function (w) { return w[1]; });
+      if (ppSec(x) === 'cook' && seen(bs, who)) out.push({ t: x.head, y: x.y, b: bs.filter(has)[0], kind: 'Newspapers', say: 'newspaper article', href: 'discoveries.html?view=papers&paper=' + i });
+    });
+    KITCHEN.mysteries.forEach(function (m) { if (seen([m.b], m.who)) out.push({ t: m.t, y: null, b: m.b, kind: 'Mysteries', say: 'family mystery', href: 'mysteries.html#' + m.id }); });
+    return out;
+  }
   /* F13 draft: a story's generation is the nearest generation of the people in it, from the Wheel (1 = Halley). */
   var GEN_OF = {}; PEOPLE.forEach(function (p) { GEN_OF[p.id] = p.g; });
   function storyGen(x) { var g = 99; (x.who || []).forEach(function (id) { if (GEN_OF[id] && GEN_OF[id] < g) g = GEN_OF[id]; }); return g; }
@@ -2553,7 +2599,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (one) return n + ' ' + nm + ' tales on the shelf';
     return n + ' stories from the ' + selNames() + ' branches';
   }
-  var ARRANGE = [['time', 'Oldest first'], ['place', 'Place'], ['topic', 'Topic'], ['gen', 'Generation']];
+  var ARRANGE = [['time', 'Oldest first'], ['place', 'Place'], ['topic', 'Topic'], ['gen', 'Generation']].concat(KITCHEN.stories.length ? [['kitchen', 'Kitchen']] : []);
   function buildShelfDraft() {   // only with ?draft=1, so Halley can judge it before it replaces "Sort the shelf"
     var ctl = document.querySelector('#view-stories .crownctl'); if (!ctl || ctl.querySelector('.shelfdraft')) return;
     ctl.innerHTML = '<div class="shelfdraft"><div class="shelfsearch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>' +
@@ -2565,13 +2611,13 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     var q = document.getElementById('st-q');
     q.addEventListener('input', function () { document.getElementById('st-qx').hidden = !q.value; applySearch(); });
     document.getElementById('st-qx').addEventListener('click', function () { q.value = ''; this.hidden = true; applySearch(); q.focus(); });
-    document.getElementById('st-arr').addEventListener('change', function () { state.sort = this.value; renderStories(); });
+    document.getElementById('st-arr').addEventListener('change', function () { state.sort = this.value; history.replaceState(null, '', url()); renderStories(); });
   }
   function applySearch() {
     var q = document.getElementById('st-q'), hits = document.getElementById('st-hits'); if (!q) return;
     var w = q.value.trim().toLowerCase(), n = 0;
     Array.prototype.forEach.call(document.querySelectorAll('#st-list .book'), function (b) {
-      var x = shelf.list[+b.getAttribute('data-book')], on = false;
+      var x = b.hasAttribute('data-book') ? shelf.list[+b.getAttribute('data-book')] : { t: b.getAttribute('aria-label') }, on = false;   // an article or mystery on the Kitchen shelf is matched on its label
       if (w && x) { var hay = [x.t, x.pl, x.d, x.tp, String(x.y)].concat((x.who || []).map(function (id) { var p = PEOPLE.filter(function (o) { return o.id === id; })[0]; return p ? p.n : ''; })).join(' ').toLowerCase(); on = hay.indexOf(w) >= 0; }
       b.classList.toggle('hit', !!w && on); b.classList.toggle('dim', !!w && !on); if (on) n++;
     });
@@ -2593,12 +2639,16 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   }
   function renderStories() {
     var wasOpen = shelf.open >= 0 && document.querySelector('#bookstage .openbook') ? shelf.list[shelf.open] : null;   // a re-render keeps the open book (06 F-ss-b: ?book= links)
-    shelf.list = (window.DISCOVERY_STORIES || []).filter(storySeen);
-    shelf.open = -1;
     var wantBook = state.book; state.book = null;
+    if (wantBook !== null && wantBook !== undefined && KITCHEN.stories.indexOf(wantBook) < 0 && state.sort === 'kitchen') state.sort = 'time';   // a link to any other book needs the whole shelf
+    var kitchen = state.sort === 'kitchen';
+    shelf.list = (window.DISCOVERY_STORIES || []).filter(function (x, i) { return storySeen(x) && (!kitchen || KITCHEN.stories.indexOf(i) >= 0); });
+    if (kitchen) shelf.list.sort(function (a, b) { return (a.y || 9999) - (b.y || 9999); });   // undated last
+    shelf.extra = kitchen ? kitchenExtras() : [];
+    shelf.open = -1;
     var S = shelf.list;
     var ys = S.map(function (x) { return x.y; });
-    document.getElementById('st-count').textContent = state.draft ? shelfCount(S.length) : S.length + (S.length === 1 ? ' family story' : ' family stories') + selIn();
+    document.getElementById('st-count').textContent = kitchen ? (S.length + shelf.extra.length) + ' on the Kitchen shelf' + selIn() : state.draft ? shelfCount(S.length) : S.length + (S.length === 1 ? ' family story' : ' family stories') + selIn();
     // Sort the shelf: the same books grouped another way, each group behind a divider card. The data is already oldest first.
     var sort = SORTS[state.sort] ? state.sort : 'time', key = SORTS[sort][1], order = [], groups = {};
     S.forEach(function (x) { var k = key(x, S); if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(x); });
@@ -2612,27 +2662,28 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     order.forEach(function (k) { groups[k].forEach(function (x, n) { shelf.list.push(x); shelf.label.push(n ? '' : k); }); });
     if (wasOpen) { shelf.open = shelf.list.indexOf(wasOpen); if (shelf.open < 0) closeBook(false); }
     if (state.draft) { buildShelfDraft(); document.getElementById('st-arr').value = sort; }
-    if (document.getElementById('st-sort')) document.getElementById('st-sort').innerHTML = Object.keys(SORTS).filter(function (k) { return k !== 'gen'; }).map(function (k) { return '<button type="button" data-sort="' + k + '" class="' + (k === sort ? 'on' : '') + '" aria-pressed="' + (k === sort) + '">' + SORTS[k][0] + '</button>'; }).join('');
+    if (document.getElementById('st-sort')) document.getElementById('st-sort').innerHTML = Object.keys(SORTS).filter(function (k) { return k !== 'gen' && (k !== 'kitchen' || KITCHEN.stories.length); }).map(function (k) { return '<button type="button" data-sort="' + k + '" class="' + (k === sort ? 'on' : '') + '" aria-pressed="' + (k === sort) + '">' + SORTS[k][0] + '</button>'; }).join('');
     packShelves();
     if (wantBook !== null && wantBook !== undefined) { var wi = shelf.list.indexOf((window.DISCOVERY_STORIES || [])[wantBook]); if (wi >= 0) openBook(wi); }
   }
   var GOLDBOOK = '<button type="button" class="goldbook" id="st-surprise" aria-label="Surprise me: open a book at random"><span class="ttl">Surprise me</span><span class="gq">?</span></button>';
   function packShelves() {
-    var box = document.getElementById('st-list'), S = shelf.list;
-    if (!S.length) { box.innerHTML = '<div class="empty" style="margin:14px 0">No stories in this branch yet.</div>'; return; }
+    var box = document.getElementById('st-list'), nBooks = shelf.list.length, extra = shelf.extra || [], S = shelf.list.concat(extra);
+    var label = shelf.label.concat(extra.map(function (x, k) { return k && extra[k - 1].kind === x.kind ? '' : x.kind; }));
+    if (!S.length) { box.innerHTML = '<div class="empty" style="margin:14px 0">' + (state.sort === 'kitchen' ? 'Nothing on the Kitchen shelf' : 'No stories') + ' in this branch yet.</div>'; return; }
     var cs = getComputedStyle(box), phone = window.innerWidth <= 640;
     var room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - (phone ? 4 : 8), gap = phone ? 2 : 3;
     var rows = [[]], used = state.draft ? 60 : 0;   // draft: room for the gold "Surprise me" book at the start of the top shelf
     S.forEach(function (x, i) {
-      var z = bookSize(x), w = z.w + 4 + (shelf.label[i] ? 32 + gap : 0);
+      var z = bookSize(x), w = z.w + 4 + (label[i] ? 32 + gap : 0);
       if (used + w > room && rows[rows.length - 1].length) { rows.push([]); used = 0; }
       rows[rows.length - 1].push(i); used += w + gap;
     });
     box.innerHTML = rows.map(function (r, ri) {
       return '<div class="shelfrow"' + (shelf.hmax ? ' style="height:' + (shelf.hmax + 16) + 'px"' : '') + '>' + (state.draft && ri === 0 ? GOLDBOOK : '') + r.map(function (i) {
         var x = S[i], z = bookSize(x), h = 0; for (var c = 0; c < x.t.length; c++) h = (h * 31 + x.t.charCodeAt(c)) % 9973;   // steady per title, so a book looks the same however the shelf is sorted
-        return (shelf.label[i] ? '<div class="divider"><span>' + esc(shelf.label[i]) + '</span></div>' : '') +
-          '<button type="button" class="book s' + (h % 3) + '" data-b="' + esc(x.b) + '" data-book="' + i + '" aria-expanded="false" aria-label="' + esc(x.t + ', ' + (x.y || 'date not recorded') + ', ' + BRNAME[x.b] + ' branch') + '" style="--c:' + col(x.b) + ';--dk:' + [0, 6, 12, 3, 9][h % 5] + '%;width:' + (z.w + [0, 2, 4][h % 3]) + 'px;height:' + z.h + 'px"><span class="ttl" style="' + 'height:' + (z.h - 50) + 'px">'  + esc(x.t) + '</span><span class="yr">' + esc(x.y || '\u2014') + '</span></button>';
+        return (label[i] ? '<div class="divider"><span>' + esc(label[i]) + '</span></div>' : '') +
+          (i < nBooks ? '<button type="button" data-book="' + i + '" aria-expanded="false"' : '<a href="' + esc(x.href) + '"') + ' class="book s' + (h % 3) + '" data-b="' + esc(x.b) + '" aria-label="' + esc(x.t + ', ' + (x.say ? x.say + ', ' : '') + (x.y || (x.say ? '' : 'date not recorded')) + (x.y || !x.say ? ', ' : '') + BRNAME[x.b] + ' branch') + '" style="--c:' + col(x.b) + ';--dk:' + [0, 6, 12, 3, 9][h % 5] + '%;width:' + (z.w + [0, 2, 4][h % 3]) + 'px;height:' + z.h + 'px"><span class="ttl" style="' + 'height:' + (z.h - 50) + 'px">'  + esc(x.t) + '</span><span class="yr">' + esc(x.y || (i < nBooks ? '\u2014' : '?')) + '</span>' + (i < nBooks ? '</button>' : '</a>');
       }).join('') + '</div>';
     }).join('');
     shelf.width = box.clientWidth; shelf.vh = window.innerHeight;
@@ -2753,7 +2804,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   /*STORY-PEOPLE-JS: names link to the Wheel, "People in this story", "Back then" (tools/stories/story_people.py) */
   var SP_BY = {}, SP_PAR = {};
   PEOPLE.forEach(function (p) { SP_BY[p.id] = p; });
-  var SP_AKA = /*NAME-ALIASES*/{"P007":["Peggy Berg","Peggy Hiam"],"P052":["Isaac E. Hoisington"],"P053":["Margaret C. Hoisington","Margaret C. Neal"],"P093":["Mary Loomis"],"P127":["Marie Wunder"],"P141":["Kirsten Georgeson"],"P142":["John Yorkson"],"P143":["Gertrude Yorkson"]}/*NAME-ALIASES-END*/, SP_LINKS = /*NAME-LINKS*/[["Riverside Memorial Hospital","place","Waupaca, Wisconsin"],["Georg Henrich Zimmermann","person",""],["Fairhaven Memorial Park","place","Fairhaven Memorial Park, Santa Ana, California"],["U.S. Volunteer Cavalry","event","cavalry"],["French and Indian War","event",""],["Arlington High School","place","Arlington High School, Arlington, Washington"],["St. John's Cathedral","place","Cathedral of St. John the Evangelist, Milwaukee, Wisconsin"],["Zoar Moravian Church","place","Zoar Moravian Church, Laketown Township, Minnesota"],["Russell Bertram Lee","person",""],["Deacon John Loomis","person","John Loomis"],["Fort William Henry","place","Fort William Henry, Lake George, New York"],["Kitsap County Fair","place","Kitsap County Fairgrounds, Bremerton, Washington"],["Lisbon High School","place","Lisbon, North Dakota"],["Capt. John Strong","person","John Strong"],["George Hoisington","person",""],["King Philip's War","event",""],["Connecticut River","place","Connecticut River, Windsor, Connecticut"],["Laketown Township","place","Laketown Township, Carver County, Minnesota"],["Sacramento Avenue","place","Sacramento Avenue, Chicago, Illinois"],["Lakeside Cemetery","place","Lakeside Cemetery, Waupaca, Wisconsin"],["Gilbert Implement","place","Lisbon, North Dakota"],["Albert Hosington","person","Albert Hoisington"],["William Goodinge","person",""],["James Horsington","person",""],["Rajmanová Vilema","person",""],["William P. Cowie","person",""],["Henry Wunder Jr.","person",""],["Queen Anne's War","event",""],["Pioneer Infantry","event",""],["Northern Pacific","event",""],["Loomis Homestead","place","Loomis Homestead, Windsor, Connecticut"],["Dakota Territory","place","North Dakota, United States"],["Wisconsin Rapids","place","Wisconsin Rapids, Wisconsin"],["Roosevelt Avenue","place","Roosevelt Avenue, Pasadena, California"],["Ella Hoisington","person",""],["Richard Rosenow","person",""],["Levi Hoisington","person",""],["Louie Georgeson","person",""],["Cassie Georgson","person","Cassie"],["Harry Georgeson","person",""],["František Mareš","person",""],["Old Man’s Draft","event",""],["Old Man's Draft","event",""],["Richland County","place","Richland County, North Dakota"],["Danes Home Hall","place","Waupaca, Wisconsin"],["Rožnecké Paseky","place","Rožnecké Paseky, Czechia"],["Richland Center","place","Richland Center, Wisconsin"],["Nelson S. Neal","person","Nelson Neal"],["Ella M. Bobier","person","Ella Hoisington"],["James Z. Marsh","person",""],["Peder Johansen","person",""],["Louie Georgson","person","Louie"],["Maria Marešová","person",""],["Rutland Herald","event",""],["Portage County","place","Portage County, Wisconsin"],["South Lawndale","place","South Lawndale, Chicago, Illinois"],["Joseph Bobier","person",""],["Johann Nickel","person",""],["Amelia Wunder","person",""],["Roy Siegfried","person",""],["Iowa Infantry","event",""],["Ransom County","place","Ransom County, North Dakota"],["McLeod County","place","McLeod County, Minnesota"],["Sønder Alslev","place","Sønder Alslev, Falster, Denmark"],["Vilím Rajman","person",""],["David Pushor","person",""],["U.S. Cavalry","event","cavalry"],["North Dakota","place","North Dakota, United States"],["South Dakota","place","South Dakota, United States"],["Battle River","place","Hermosa, South Dakota"],["Battle Creek","place","Battle Creek, Hermosa, South Dakota"],["Newport News","place","Newport News, Virginia"],["Medicine Hat","place","Medicine Hat, Alberta"],["Nelson Neal","person",""],["Sarah Stroh","person",""],["Poul Larsen","person",""],["Mathew Bílý","person",""],["Fargo Forum","event",""],["Black Hills","place","Black Hills, South Dakota"],["New England","place","New England, United States"],["Mary Young","person",""],["Rapid City","place","Rapid City, South Dakota"],["West Grove","place","West Grove, Davis County, Iowa"],["Nové Město","place","Nové Město na Moravě, Czechia"],["Anna Bílá","person",""],["Civil War","event",""],["La Crosse","place","La Crosse, Wisconsin"],["Etta Mine","place","Keystone, South Dakota"],["Santa Ana","place","Santa Ana, California"],["Woodstock","place","Woodstock, Vermont"],["Tom Lee","person",""]]/*NAME-LINKS-END*/, SP_PLAIN = /*NAME-PLAIN*/["Mary Wunder Van De","a Peggy Hiam"]/*NAME-PLAIN-END*/;
+  var SP_AKA = /*NAME-ALIASES*/{"P007":["Peggy Berg","Peggy Hiam"],"P052":["Isaac E. Hoisington"],"P053":["Margaret C. Hoisington","Margaret C. Neal"],"P093":["Mary Loomis"],"P127":["Marie Wunder"],"P141":["Kirsten Georgeson"],"P142":["John Yorkson"],"P143":["Gertrude Yorkson"]}/*NAME-ALIASES-END*/, SP_LINKS = /*NAME-LINKS*/[["Riverside Memorial Hospital","place","Waupaca, Wisconsin"],["Georg Henrich Zimmermann","person",""],["Fairhaven Memorial Park","place","Fairhaven Memorial Park, Santa Ana, California"],["U.S. Volunteer Cavalry","event","cavalry"],["French and Indian War","event",""],["Arlington High School","place","Arlington High School, Arlington, Washington"],["St. John's Cathedral","place","Cathedral of St. John the Evangelist, Milwaukee, Wisconsin"],["Zoar Moravian Church","place","Zoar Moravian Church, Laketown Township, Minnesota"],["Russell Bertram Lee","person",""],["Deacon John Loomis","person","John Loomis"],["Fort William Henry","place","Fort William Henry, Lake George, New York"],["Kitsap County Fair","place","Kitsap County Fairgrounds, Bremerton, Washington"],["Lisbon High School","place","Lisbon, North Dakota"],["Capt. John Strong","person","John Strong"],["George Hoisington","person",""],["King Philip's War","event",""],["Connecticut River","place","Connecticut River, Windsor, Connecticut"],["Laketown Township","place","Laketown Township, Carver County, Minnesota"],["Sacramento Avenue","place","Sacramento Avenue, Chicago, Illinois"],["Lakeside Cemetery","place","Lakeside Cemetery, Waupaca, Wisconsin"],["Gilbert Implement","place","Lisbon, North Dakota"],["Albert Hosington","person","Albert Hoisington"],["William Goodinge","person",""],["James Horsington","person",""],["Rajmanová Vilema","person",""],["William P. Cowie","person",""],["Henry Wunder Jr.","person",""],["Queen Anne's War","event",""],["Pioneer Infantry","event",""],["Northern Pacific","event",""],["Loomis Homestead","place","Loomis Homestead, Windsor, Connecticut"],["Dakota Territory","place","North Dakota, United States"],["Wisconsin Rapids","place","Wisconsin Rapids, Wisconsin"],["Roosevelt Avenue","place","Roosevelt Avenue, Pasadena, California"],["Ella Hoisington","person",""],["Richard Rosenow","person",""],["Levi Hoisington","person",""],["Louie Georgeson","person",""],["Cassie Georgson","person","Cassie"],["Harry Georgeson","person",""],["František Mareš","person",""],["Old Man’s Draft","event",""],["Old Man's Draft","event",""],["Richland County","place","Richland County, North Dakota"],["Danes Home Hall","place","Waupaca, Wisconsin"],["Rožnecké Paseky","place","Rožnecké Paseky, Czechia"],["Richland Center","place","Richland Center, Wisconsin"],["Nelson S. Neal","person","Nelson Neal"],["Ella M. Bobier","person","Ella Hoisington"],["James Z. Marsh","person",""],["Peder Johansen","person",""],["Louie Georgson","person","Louie"],["Maria Marešová","person",""],["Rutland Herald","event",""],["Portage County","place","Portage County, Wisconsin"],["South Lawndale","place","South Lawndale, Chicago, Illinois"],["Joseph Bobier","person",""],["Johann Nickel","person",""],["Amelia Wunder","person",""],["Roy Siegfried","person",""],["Iowa Infantry","event",""],["Ransom County","place","Ransom County, North Dakota"],["McLeod County","place","McLeod County, Minnesota"],["Sønder Alslev","place","Sønder Alslev, Falster, Denmark"],["Vilím Rajman","person",""],["David Pushor","person",""],["U.S. Cavalry","event","cavalry"],["North Dakota","place","North Dakota, United States"],["South Dakota","place","South Dakota, United States"],["Battle River","place","Hermosa, South Dakota"],["Battle Creek","place","Battle Creek, Hermosa, South Dakota"],["Newport News","place","Newport News, Virginia"],["Medicine Hat","place","Medicine Hat, Alberta"],["Nelson Neal","person",""],["Sarah Stroh","person",""],["Poul Larsen","person",""],["Mathew Bílý","person",""],["Fargo Forum","event",""],["Black Hills","place","Black Hills, South Dakota"],["New England","place","New England, United States"],["Mary Young","person",""],["Rapid City","place","Rapid City, South Dakota"],["West Grove","place","West Grove, Davis County, Iowa"],["Nové Město","place","Nové Město na Moravě, Czechia"],["Anna Bílá","person",""],["Civil War","event",""],["La Crosse","place","La Crosse, Wisconsin"],["Etta Mine","place","Keystone, South Dakota"],["Santa Ana","place","Santa Ana, California"],["Woodstock","place","Woodstock, Vermont"],["Tom Lee","person",""]]/*NAME-LINKS-END*/, SP_PLACE_ALL = /*PLACE-ALL*/{"akron, ohio":["AKRON_OH","berg"],"anaheim, california":["ANAHEIM","georgeson"],"arendahl, minnesota":["ARENDAHL","hiam"],"bale, north dakota":["BALE_ND","hiam"],"bear grove, guthrie county, iowa":["GUTHRIE_IA","berg"],"belle river, minnesota":["BERGEN_DOUGLAS","berg"],"benton, illinois":["BENTON_IL","rosenow"],"berlin, germany":["BERLIN","rosenow"],"berlin-charlottenburg, germany":["BERLIN_CHARLOTTENBURG","rosenow"],"berlin-friedenau, germany":["FRIEDENAU","rosenow"],"beroun, minnesota":["BEROUN_MN","berg"],"bethel, vermont":["BETHEL_VT","georgeson"],"bolton, connecticut":["BOLTON_CT","georgeson"],"borgund, norway":["BORGUND_AAL","hiam"],"braintree, essex, united kingdom":["BRAINTREE_ESSEX","georgeson"],"bregninge, lolland, denmark":["BREGNINGE_LOL","georgeson"],"bremen, germany":["BREMEN","rosenow"],"brookfield, vermont":["BROOKFIELD_VT","georgeson"],"carver county, minnesota":["CARVER","berg"],"centerville, new york":["CENTERVILLE_NY","georgeson"],"centralia, washington":["CENTRALIA_WA","hiam"],"charles city area, iowa":["CHARLES_CITY","georgeson"],"chicago, illinois":["CHICAGO","rosenow"],"clay county, minnesota":["CLAY_MN","hiam"],"claydon, oxfordshire, united kingdom":["CLAYDON","georgeson"],"conrad, montana":["CONRAD_MT","berg"],"coon rapids, minnesota":["COON_RAPIDS","berg"],"crary, north dakota":["CRARY_ND","berg"],"damme, germany":["DAMME","rosenow"],"davik, norway":["DAVIK","hiam"],"delaware county":["DELAWARE_IA","georgeson"],"devils lake, north dakota":["DEVILS_LAKE","berg"],"dick cemetery, near englevale, north dakota":["DICK_CEM","hiam"],"doyon cemetery, north dakota":["DOYON_CEM","berg"],"doyon, north dakota":["DOYON","berg"],"eau claire, wisconsin":["EAU_CLAIRE","hiam"],"elliott, north dakota":["ELLIOTT_ND","hiam"],"englevale, north dakota":["ENGLEVALE","hiam"],"epping, essex, united kingdom":["EPPING","georgeson"],"eureka municipality, canada":["EUREKA_AB","hiam"],"fairhaven memorial park, santa ana, california":["FAIRHAVEN_SANTA_ANA","rosenow"],"fargo, north dakota":["FARGO","berg"],"farmington, connecticut":["FARMINGTON_CT","georgeson"],"fir lane memorial park, spanaway, washington":["SPANAWAY","hiam"],"fitchburg, massachusetts":["FITCHBURG","georgeson"],"fort wayne, indiana":["FORT_WAYNE","berg"],"fredersdorf, germany":["FREDERSDORF_UM","rosenow"],"freeman, wisconsin":["FREEMAN_WI","hiam"],"g.a.r. cemetery, devils lake, north dakota":["GAR_CEM_DL","berg"],"germany":["GERMANY","berg"],"glencoe, minnesota":["GLENCOE","berg"],"gol, norway":["GOL","hiam"],"grimm colony, volga, russia":["GRIMM","hiam"],"guilford, connecticut":["GUILFORD_CT","georgeson"],"haddam, connecticut":["HADDAM","georgeson"],"hafslo, norway":["HAFSLO","hiam"],"hamburg, germany":["HAMBURG","berg"],"hastings, minnesota":["HASTINGS_MN","berg"],"helen, minnesota":["HELEN_MCLEOD","berg"],"hemsedal church, norway":["HEMSEDAL","hiam"],"hermosa, south dakota":["HERMOSA","georgeson"],"hillside cemetery, canada":["HILLSIDE_CEM_MH","hiam"],"holmdel, new jersey":["HOLMDEL","georgeson"],"holmedal, värmland, sweden":["HOLMEDAL","berg"],"horn, germany":["HORN_HR","hiam"],"hussenbach colony, volga, russia":["HUSSENBACH","hiam"],"høyum farm, luster, norway":["HOYUM","hiam"],"iola, wisconsin":["IOLA","georgeson"],"ireland":["IRELAND","georgeson"],"jackson county, oregon":["JACKSON_CO_OR","berg"],"janowo, kreis kröben, poland":["JANOWO_KROBEN","rosenow"],"jimramov, moravia, czech republic":["JIMRAMOV","berg"],"jimramovské paseky, czech republic":["JIMRAMOVSKE_PASEKY","berg"],"jutrosin, kreis kröben, poland":["JUTROSIN","rosenow"],"karleby, falster, denmark":["KARLEBY_FALSTER","georgeson"],"kaukauna, wisconsin":["KAUKAUNA","georgeson"],"kierlingdal farm, norway":["KIERLINGDAL","hiam"],"kulen farm, vågsøy, norway":["KULEN","hiam"],"kurpfalz, village unknown, germany":["KURPFALZ","hiam"],"la crosse, wisconsin":["LACROSSE","hiam"],"lancaster, massachusetts":["LANCASTER_MA","georgeson"],"lanesboro, minnesota":["LANESBORO","hiam"],"leirmo farm, gaupne, norway":["LEIRMO","hiam"],"lester prairie, minnesota":["LESTER_PRAIRIE","berg"],"liblín, czech republic":["LIBLIN","rosenow"],"lind center cemetery, wisconsin":["LIND_CENTER_CEM_WI","rosenow"],"lisbon, north dakota":["LISBON_ND","berg"],"long prairie, minnesota":["LONG_PRAIRIE","berg"],"luster, norway":["LUSTER","hiam"],"manchester, delaware":["MANCHESTER_IA","berg"],"mcleod county, minnesota":["MCLEOD","berg"],"medicine hat, canada":["MEDICINE_HAT","hiam"],"messing, essex, united kingdom":["MESSING","georgeson"],"midgaard farm, vågsøy, norway":["MIDGAARD","hiam"],"milwaukee, wisconsin":["MILWAUKEE","georgeson"],"minneapolis, minnesota":["MINNEAPOLIS","berg"],"mission creek, minnesota":["MISSION_CREEK","berg"],"missoula, montana":["MISSOULA","hiam"],"moldrem farm, utvik, norway":["MOLDREM","hiam"],"moor colony, volga, russia":["MOOR","hiam"],"mutterschied, germany":["MUTTERSCHIED","hiam"],"mørkri farm, luster, norway":["MORKRI","hiam"],"near hayward, sawyer county, wisconsin":["HAYWARD_WI","rosenow"],"nes i hallingdal, norway":["NES_HALLINGDAL","hiam"],"neustadtl, moravia, czech republic":["NOVE_MESTO_MOR","berg"],"new york city":["NEW_YORK","georgeson"],"newbury, vermont":["NEWBURY_VT","georgeson"],"newport news, virginia":["NEWPORT_NEWS","berg"],"norwich, connecticut":["NORWICH_CT","georgeson"],"nysted, lolland, denmark":["NYSTED","georgeson"],"oakwood cemetery, north dakota":["OAKWOOD_LISBON","hiam"],"olympia, washington":["OLYMPIA","hiam"],"osakis, minnesota":["OSAKIS","berg"],"outagamie county, wisconsin":["OUTAGAMIE_WI","georgeson"],"parstein, germany":["PARSTEIN","rosenow"],"pasadena, california":["PASADENA","georgeson"],"pine city, minnesota":["PINE_CITY","berg"],"police nad metují, czech republic":["POLICE","rosenow"],"ponědrážka, bošilec parish, czech republic":["PONEDRAZKA","berg"],"portage county, wisconsin":["PORTAGE_CO_WI","rosenow"],"primrose, wisconsin":["PRIMROSE_WI","hiam"],"puyallup, washington":["PUYALLUP","hiam"],"quebec city, canada":["QUEBEC","hiam"],"raagelunde, kettinge parish, lolland, denmark":["KETTINGE_RAAGELUNDE","georgeson"],"racine, wisconsin":["RACINE_WI","georgeson"],"radnice, bohemia, czech republic":["RADNICE","rosenow"],"radsted, lolland, denmark":["RADSTED","georgeson"],"ramsey county, minnesota":["RAMSEY_MN","berg"],"rand farm, norway":["RAND","hiam"],"richland center, wisconsin":["RICHLAND_CENTER","georgeson"],"richland county, north dakota":["RICHLAND_DT","hiam"],"rochester, minnesota":["ROCHESTER_MN","hiam"],"rockerville, south dakota":["ROCKERVILLE","georgeson"],"roseburg, oregon":["ROSEBURG_OR","georgeson"],"rožnecké paseky, czech republic":["ROZENECKE_PASEKY","berg"],"rushford, minnesota":["RUSHFORD","hiam"],"rutland, vermont":["RUTLAND_VT","georgeson"],"saint-pierre-divion, france":["SAINT_PIERRE_DIVION","rosenow"],"santa ana, california":["SANTA_ANA_CA","georgeson"],"sault ste. marie, michigan":["SAULT_MI","hiam"],"selje parish, norway":["SELJE","hiam"],"shalford, essex, united kingdom":["SHALFORD","georgeson"],"sherburne, vermont":["SHERBURNE_VT","georgeson"],"silver lake, minnesota":["SILVER_LAKE_MN","berg"],"simmern, germany":["SIMMERN","hiam"],"skaar farm, luster, norway":["SKAAR","hiam"],"spilkevik, borgund, norway":["SPILKEVIK","hiam"],"st. paul, minnesota":["ST_PAUL","berg"],"stevens point, wisconsin":["STEVENS_POINT","rosenow"],"sweden":["SWEDEN","berg"],"szkaradowo, poland":["SZKARADOWO","rosenow"],"sønder alslev, falster, denmark":["SONDER_ALSLEV","georgeson"],"tacoma, washington":["TACOMA","hiam"],"town of almond, portage county, wisconsin":["ALMOND_WI","rosenow"],"town of buena vista, portage county, wisconsin":["BUENA_VISTA_WI","rosenow"],"town of farmington, wisconsin":["FARMINGTON_WI","georgeson"],"town of helvetia, wisconsin":["HELVETIA_WI","georgeson"],"town of st. lawrence, wisconsin":["ST_LAWRENCE_WI","georgeson"],"town of sterling, wisconsin":["STERLING_VERNON","hiam"],"town of waupaca, wisconsin":["WAUPACA_TOWN","georgeson"],"tuller, north dakota":["TULLER_ND","hiam"],"tunderup, karleby parish, falster, denmark":["TUNDERUP","georgeson"],"valhalla cemetery, milwaukee, wisconsin":["VALHALLA_MKE","rosenow"],"valley city, north dakota":["VALLEY_CITY","hiam"],"waconia, minnesota":["WACONIA","berg"],"wartin, germany":["WARTIN","rosenow"],"waterloo, iowa":["WATERLOO_IA","berg"],"waupaca, wisconsin":["WAUPACA","georgeson"],"weißwasser, germany":["WEISSWASSER","rosenow"],"west allis, wisconsin":["WEST_ALLIS_WI","rosenow"],"west grove, iowa":["WEST_GROVE_IA","rosenow"],"wethersfield, connecticut":["WETHERSFIELD","georgeson"],"williamstown, vermont":["WILLIAMSTOWN_VT","georgeson"],"windham, connecticut":["WINDHAM_CT","georgeson"],"windsor, connecticut":["WINDSOR_CT","georgeson"],"wollin, germany":["WOLLIN","rosenow"],"woodstock, vermont":["WOODSTOCK_VT","georgeson"],"zoar moravian church, laketown, minnesota":["LAKETOWN","berg"]}/*PLACE-ALL-END*/, SP_PLACE_IDS = /*PLACE-IDS*/{"Fairhaven Memorial Park, Santa Ana, California":["FAIRHAVEN_SANTA_ANA","rosenow"],"Hermosa, South Dakota":["HERMOSA","georgeson"],"La Crosse, Wisconsin":["LACROSSE","hiam"],"Lisbon, North Dakota":["LISBON_ND","berg"],"McLeod County, Minnesota":["MCLEOD","berg"],"Newport News, Virginia":["NEWPORT_NEWS","berg"],"Portage County, Wisconsin":["PORTAGE_CO_WI","rosenow"],"Richland Center, Wisconsin":["RICHLAND_CENTER","georgeson"],"Richland County, North Dakota":["RICHLAND_DT","hiam"],"Santa Ana, California":["SANTA_ANA_CA","georgeson"],"Sønder Alslev, Falster, Denmark":["SONDER_ALSLEV","georgeson"],"Waupaca, Wisconsin":["WAUPACA","georgeson"],"Woodstock, Vermont":["WOODSTOCK_VT","georgeson"],"Zoar Moravian Church, Laketown Township, Minnesota":["LAKETOWN","berg"]}/*PLACE-IDS-END*/, SP_PLAIN = /*NAME-PLAIN*/["Mary Wunder Van De","a Peggy Hiam"]/*NAME-PLAIN-END*/;
   PEOPLE.forEach(function (p) { (p.ev || []).forEach(function (e) { if (e[1] === 'child' && SP_BY[e[4]]) (SP_PAR[e[4]] = SP_PAR[e[4]] || []).push(p.id); }); });
   function spOf(p, kind) { var o = []; (p.ev || []).forEach(function (e) { if (e[1] === kind && SP_BY[e[4]] && o.indexOf(e[4]) < 0) o.push(e[4]); }); return o; }
   function spYears(p) {
@@ -2860,7 +2911,8 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     var nx = t.slice(e).match(/^ ([A-Z\u00C0-\u024F][a-z\u00C0-\u024F]+) ([A-Z\u00C0-\u024F][a-z\u00C0-\u024F-]+)/);
     return !!(nx && !spMine(nx[1], mine) && !spSur(nx[1]) && spSur(nx[2]));
   }
-  function spText(x) {   // the story text, with the first mention of each person linked to their Wheel card
+  function spText(x) { return window.FFLink ? FFLink.html(x.d, x.who, x.self, x.yr) : spTextLocal(x); }   // LINKER-25DEC: the one linking rule (ff-linker.js)
+  function spTextLocal(x) {   // the story text, with the first mention of each person linked to their Wheel card
     var t = String(x.d || ''), ids = (x.who || []).filter(function (id) { return SP_BY[id]; }), forms = [], owner = {};
     var own = {};
     ids.forEach(function (id) { var p = SP_BY[id]; spForms(p).forEach(function (f) { spOwn(own, f, id, spRank(p, f)); forms.push(f); }); });
@@ -2885,7 +2937,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
       if (!at) return;
       // a first name followed by one of the person's surnames, even spelled another way ("Elmer Georgsen"): link both words
       var nx = t.slice(at[1]).match(/^ (?:[A-Z][A-Za-zÀ-ɏ-]*\.? ){0,2}([A-Z][A-Za-zÀ-ɏ-]+)/);   // "Clitus Josef Georgsen", "Clinton B. Harris" too
-      if (nx && spSurnames(SP_BY[id]).some(function (sn) { return sn.slice(0, 4) === nx[1].slice(0, 4); })) at[1] += nx[0].length;
+      if (nx && spSurnames(SP_BY[id]).some(function (sn) { return sn.slice(0, 4).toLowerCase() === nx[1].slice(0, 4).toLowerCase(); })) at[1] += nx[0].length;
       // ...and a given name or initial of theirs just before a shorter form ("L. B. Harris", "Niels Johannesen", "Anna Jonsdatter Rand"): link it too (06 L-b2-c)
       var pv = t.slice(0, at[0]).match(/([A-Z][A-Za-zÀ-ɏ-]*)(\.?) $/), gw = spFull(SP_BY[id]).split(' ').slice(0, -1);
       var near = function (x, y) {   // the same given name, or one letter off ("Niels"/"Nils", "Anna"/"Anne")
@@ -2903,11 +2955,37 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     // goes to the Timeline search, a place or home to the map search; first mention only
     SP_LINKS.forEach(function (l) {
       var at = find(l[0]); if (!at) return;
-      add(at[0], at[1], l[1] === 'place' ? 'https://www.openstreetmap.org/search?query=' + encodeURIComponent(l[2] || l[0]) : 'storymap.html?view=timeline&tlq=' + encodeURIComponent(l[2] || l[0]), l[1]);
+      if (l[1] === 'place') {   // PLACE-LINKS-24DEC: the family map's own place, or plain text (no outside search)
+        var pp = SP_PLACE_IDS[l[2] || l[0]]; if (pp) add(at[0], at[1], 'storymap.html?place=' + encodeURIComponent(pp[0]) + '&branch=' + encodeURIComponent(pp[1]), 'place'); return;
+      }
+      add(at[0], at[1], 'storymap.html?view=timeline&tlq=' + encodeURIComponent(l[2] || l[0]), l[1]);
     });
+    // VIEWER-FOOTER-25DEC: a place chain ending in a state or country links to the most specific place on the family map (down to the state)
+    var SPRG = 'Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming|England|Scotland|Wales|Ireland|United Kingdom|Germany|Norway|Sweden|Denmark|Belgium|Netherlands|France|Luxembourg|Canada|Czech Republic|Bohemia|Moravia';
+    var spN = function (x) { return x.replace(/\b(Township|Twp\.?)(?![A-Za-z])/g, '').replace(/\s+/g, ' ').replace(/ ,/g, ',').trim().toLowerCase(); };
+    var reC = new RegExp('((?:[A-Z][\\w\\u00c0-\\u024f.\'-]*(?: [A-Z][\\w\\u00c0-\\u024f.\'-]*){0,3}, ){0,3})(' + SPRG + ')(?![\\w\\u00c0-\\u024f]| [A-Z])', 'g'), mc;
+    while ((mc = reC.exec(t))) {
+      var parts = (mc[1] + mc[2]).split(', '), st = mc.index, en = mc.index + mc[0].length, off = 0;
+      for (var pi = 0; pi < parts.length; pi++) { var pp2 = SP_PLACE_ALL[spN(parts.slice(pi).join(', '))];
+        if (pp2 && add(st + off, en, 'storymap.html?place=' + encodeURIComponent(pp2[0]) + '&branch=' + encodeURIComponent(pp2[1]), 'place')) break;
+        off += parts[pi].length + 2; }
+    }
+    // ...and a full date opens the Calendar on that day
+    var SPM = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], md;
+    var reD = /(?:\b(\d{1,2}) (January|February|March|April|May|June|July|August|September|October|November|December),? (\d{4})|\b(January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2}),? (\d{4}))\b/g;
+    while ((md = reD.exec(t))) { var mo = SPM.indexOf(md[2] || md[4]) + 1, dy = +(md[1] || md[5]); if (dy >= 1 && dy <= 31) add(md.index, md.index + md[0].length, 'calendar.html?d=' + mo + '-' + dy, 'date'); }
     hits.sort(function (a, b) { return a[0] - b[0]; });
     var html = '', at = 0;
     hits = hits.filter(function (h) { return h[2]; });
+    // VIEWER-FOOTER-25DEC (Halley: "need to be two different locations? no"): a place chain is one link, to its most specific place
+    var REGION = /^(Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming|USA|United States|England|Scotland|Wales|Ireland|United Kingdom|Germany|Norway|Sweden|Denmark|Belgium|Netherlands|France|Luxembourg|Canada|Czech Republic|Bohemia|Moravia)(?![A-Za-z\u00c0-\u024f])/;
+    var isPl = function (h) { return /^storymap\.html\?place=/.test(h[2]); };
+    for (var hi = 0; hi < hits.length; hi++) { var h0 = hits[hi]; if (!isPl(h0)) continue;
+      for (;;) { var nx = hits[hi + 1], gap = t.slice(h0[1], nx ? nx[0] : t.length);
+        if (nx && isPl(nx) && /^,\s+$/.test(gap)) { h0[1] = nx[1]; hits.splice(hi + 1, 1); continue; }
+        var rg = t.slice(h0[1]).match(/^,\s+/), rw = rg && t.slice(h0[1] + rg[0].length).match(REGION);
+        if (rw && (!nx || nx[0] >= h0[1] + rg[0].length + rw[0].length)) { h0[1] += rg[0].length + rw[0].length; continue; }
+        break; } }
     hits.forEach(function (h) {
       var out = /^https:/.test(h[2]) ? ' target="_blank" rel="noopener noreferrer"' : '';
       html += esc(t.slice(at, h[0])) + '<a class="who" href="' + esc(h[2]) + '"' + out + '>' + esc(t.slice(h[0], h[1])) + '</a>'; at = h[1];
@@ -3013,10 +3091,10 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
       '<div class="page"><h3 tabindex="-1">' + esc(x.t) + '</h3>' +
       '<div class="where">' + (x.pl ? PIN + '<span>' + esc(x.pl) + '</span>' : '') + ssHtml(x) + '</div>' + '<p>' + spText(x) + '</p>' + (x === window.DISCOVERY_STORIES[20] ?
     '<p><a href="discoveries.html?view=papers&amp;branch=georgeson&amp;paper=0">1823 Rutland notice</a> · <a href="discoveries.html?view=papers&amp;branch=georgeson&amp;paper=33">1881 Deadwood notice</a></p>' : '') + spWho(x) + storyReferences(x) + spBack(x) + '<div class="pfoot k">' + esc(x.y || 'Date not recorded') + ' &middot; ' + esc(BRNAME[x.b]) + ' branch</div></div>' +
-      (x.f ? '<div class="pic">' + x.f.map(function (f, n) { return '<button type="button" class="open" data-view-pic="' + n + '" aria-label="' + esc('Open in the viewer: ' + f.t) + '"><img alt="' + esc(f.t) + '" src="' + src(f.f) + '"></button>'; }).join('') +
+      (x.f && x.f.length ? '<div class="pic">' + x.f.map(function (f, n) { return '<button type="button" class="open" data-view-pic="' + n + '" aria-label="' + esc('Enlarge photo: ' + f.t) + '"><img alt="' + esc(f.t) + '" src="' + src(f.f) + '"></button><button type="button" class="ss-enl" data-view-pic="' + n + '" aria-label="' + esc('Enlarge photo: ' + f.t) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Enlarge photo</button>'; }).join('') +
         '<div class="pfoot">' + x.f.map(function (f) { return esc([f.t, f.k, f.kd].filter(Boolean).join(' \u00B7 ')); }).join('<br>') + '</div></div>'
         // A story with no picture still opens as two pages: the right-hand page shows the year and asks for a picture.
-        : x.credit ? '<div class="pic blank"><p>' + esc(x.credit) + '</p></div>' : '<div class="pic blank"><div class="by">' + esc(x.y || 'Date not recorded') + '</div><p>No picture goes with this story yet.</p><a class="btn" href="share.html">Share a photo or document</a></div>');
+        : x.credit ? '<div class="pic blank"><p>' + esc(x.credit) + '</p></div>' : '<div class="pic blank"><div class="by">' + esc(x.y || 'Date not recorded') + '</div><p>No picture goes with this story yet.</p><a class="btn" href="share.html?kind=photo' + ((x.who || []).filter(function (id) { return SP_BY[id]; })[0] ? '&amp;person=' + encodeURIComponent((x.who || []).filter(function (id) { return SP_BY[id]; })[0]) : '') + '">Add a photo</a></div>');
     // The book comes off the shelf: it flies from its place to the middle of the screen, then its cover swings open.
     // Stepping to the next book, a resize, or "reduce motion" skips the flight and just shows the open book.
     var stage = document.getElementById('bookstage');
@@ -3075,19 +3153,64 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (tx.n) h += '<div class="tx-note">' + esc(tx.n) + '</div>';
     return h;
   }
-  function setZoom(on) {
-    var img = document.getElementById('v-img'), box = img.parentNode;
-    img.classList.toggle('is-zoomed', on);
-    box.style.alignItems = on ? 'flex-start' : ''; box.style.justifyContent = on ? 'flex-start' : '';
-    if (!on) { box.scrollTop = 0; box.scrollLeft = 0; }
-    document.getElementById('v-zoom-btn').lastChild.textContent = on ? ' Fit to window' : ' Zoom in';
+  /* ZOOM-PREDICTABLE-24DEC */
+  // Founder QC item 24: fit (0) and three steps larger. Labels never change; the zoom group stays in one corner.
+  var ZSTEP = [0, 160, 240, 360];
+  function zLevel() { return +(document.getElementById('v-img').getAttribute('data-z') || 0); }
+  function setZoom(on, fx, fy) {
+    var img = document.getElementById('v-img'), box = img.parentNode, was = zLevel();
+    var z = on === true ? 1 : !on ? 0 : Math.max(0, Math.min(ZSTEP.length - 1, +on));
+    if (fx == null) {   // keep the middle of the view where it is
+      fx = was && img.offsetWidth ? (box.scrollLeft + box.clientWidth / 2) / img.offsetWidth : .5;
+      fy = was && img.offsetHeight ? (box.scrollTop + box.clientHeight / 2) / img.offsetHeight : .5;
+    }
+    img.setAttribute('data-z', String(z));
+    img.classList.toggle('is-zoomed', z > 0);
+    img.style.width = z ? ZSTEP[z] + '%' : '';
+    box.style.alignItems = z ? 'flex-start' : ''; box.style.justifyContent = z ? 'flex-start' : '';
+    if (!z) { box.scrollTop = 0; box.scrollLeft = 0; }
+    else requestAnimationFrame(function () { box.scrollLeft = img.offsetWidth * fx - box.clientWidth / 2; box.scrollTop = img.offsetHeight * fy - box.clientHeight / 2; });
+    zSync();
+  }
+  function zSync() {
+    var z = zLevel(), g = document.getElementById('v-zg'); if (!g) return;
+    var img = document.getElementById('v-img'), off = img.hidden, box = img.parentNode;
+    g.hidden = off;
+    if (!off) { g.style.left = (box.offsetLeft + 8) + 'px'; g.style.top = (box.offsetTop + 8) + 'px';
+      var pv = document.getElementById('v-prev');   // a short picture box: keep the row clear of Previous's column
+      if (pv && pv.offsetParent) { var a = pv.getBoundingClientRect(), r = g.getBoundingClientRect();
+        if (!(a.right <= r.left || a.left >= r.right || a.bottom <= r.top || a.top >= r.bottom)) g.style.left = (parseFloat(g.style.left) + a.right - r.left + 8) + 'px'; } }   // 06 F-zp-b: top corner of the picture, clear of Previous, Next and the button row
+    document.getElementById('v-zin').disabled = off || z >= ZSTEP.length - 1;
+    document.getElementById('v-zout').disabled = off || z <= 0;
+    document.getElementById('v-zfit').disabled = off || z <= 0;
   }
   function toggleZoom(ev) {
-    var img = document.getElementById('v-img'), on = !img.classList.contains('is-zoomed'), fx = .5, fy = .5;
-    if (on && ev && ev.target === img) { var r = img.getBoundingClientRect(); fx = (ev.clientX - r.left) / r.width; fy = (ev.clientY - r.top) / r.height; }
-    setZoom(on);
-    if (on) requestAnimationFrame(function () { var box = img.parentNode; box.scrollLeft = img.offsetWidth * fx - box.clientWidth / 2; box.scrollTop = img.offsetHeight * fy - box.clientHeight / 2; });
+    var img = document.getElementById('v-img'), z = zLevel(), fx = null, fy = null;
+    if (ev && ev.target === img) { var r = img.getBoundingClientRect(); fx = (ev.clientX - r.left) / r.width; fy = (ev.clientY - r.top) / r.height; }
+    setZoom(z >= ZSTEP.length - 1 ? 0 : z + 1, fx, fy);
   }
+  (function zGroup() {
+    var img = document.getElementById('v-img'), box = img.parentNode, host = box.parentNode;
+    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    var g = document.createElement('div'); g.id = 'v-zg'; g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'Zoom');
+    g.innerHTML = '<button type="button" id="v-zin"><span aria-hidden="true">+</span><b class="zl"> Zoom in</b></button>' +
+      '<button type="button" id="v-zout"><span aria-hidden="true">\u2212</span><b class="zl"> Zoom out</b></button>' +
+      '<button type="button" id="v-zfit">Fit<b class="zl"> to window</b></button>';
+    host.appendChild(g);
+    window.addEventListener('resize', zSync);
+    document.getElementById('v-zin').addEventListener('click', function (e) { e.stopPropagation(); setZoom(zLevel() + 1); });
+    document.getElementById('v-zout').addEventListener('click', function (e) { e.stopPropagation(); setZoom(zLevel() - 1); });
+    document.getElementById('v-zfit').addEventListener('click', function (e) { e.stopPropagation(); setZoom(0); });
+    var p0 = 0;   // two-finger pinch steps the zoom; one finger pans (the box scrolls)
+    function dist(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
+    box.addEventListener('touchstart', function (e) { if (e.touches.length === 2) p0 = dist(e.touches); }, { passive: true });
+    box.addEventListener('touchmove', function (e) {
+      if (e.touches.length !== 2 || !p0) return; e.preventDefault();
+      var r = dist(e.touches) / p0;
+      if (r > 1.3) { setZoom(zLevel() + 1); p0 = dist(e.touches); } else if (r < .77) { setZoom(zLevel() - 1); p0 = dist(e.touches); }
+    }, { passive: false });
+    box.addEventListener('touchend', function (e) { if (e.touches.length < 2) p0 = 0; });
+  })();
   function showPanel(k) {
     var d = viewer.list[viewer.pos], panel = document.getElementById('v-tx'), ppl = d.pp || [], src = (d.sx || '').replace(/^Source: /, '');
     viewer.open = viewer.open === k ? null : k;
@@ -3105,6 +3228,8 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     document.getElementById('v-title').textContent = d.t;
     setZoom(false);
     document.getElementById('v-img').src = fileSrc(d.f); document.getElementById('v-img').alt = d.t;
+    document.getElementById('v-zoom-btn').hidden = true;   // item 24: pictures use the zoom group; the row slot stays (typed articles show Bigger text there)
+    setTimeout(zSync, 0);
     document.getElementById('v-caption').textContent = d.c;
     document.getElementById('v-count').textContent = n > 1 ? (viewer.pos + 1) + ' / ' + n : '';
     document.getElementById('v-prev').hidden = document.getElementById('v-next').hidden = n < 2;
@@ -3116,13 +3241,15 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     ['read', 'src', 'ppl'].forEach(function (j) { document.getElementById('v-' + j + '-btn').setAttribute('aria-expanded', 'false'); });
   }
   function openViewer(list, pos, colour, from) {
-    viewer.list = list; viewer.pos = pos || 0; viewer.c = colour || ''; viewer.back = from || null;
+    var bs0 = document.getElementById('bookstage'); if (bs0 && bs0.innerHTML) bs0.inert = true;   // item 24: one dialog at a time
+    viewer.list = list; viewer.pos = pos || 0; viewer.c = colour || ''; viewer.back = from || null; viewer.pos0 = viewer.pos;   // VIEWER-RETURN-25DEC
     showInViewer();
     document.getElementById('viewer').hidden = false; document.body.style.overflow = 'hidden';
     document.getElementById('v-close').focus();
   }
   function closeViewer() {
     document.getElementById('viewer').hidden = true; document.body.style.overflow = '';
+    var bs1 = document.getElementById('bookstage'); if (bs1) bs1.inert = false;
     // The results grid may be redrawn while the photo is open.
     var back = viewer.back, key = back && back.getAttribute('data-fr');
     if (key && !back.isConnected) {
@@ -3130,7 +3257,16 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
         return el.getAttribute('data-fr') === key && el.getClientRects().length;
       }) || document.getElementById('fr-q');
     }
-    if (back && back.isConnected) back.focus();
+    var cur = viewer.list && viewer.list[viewer.pos];   // VIEWER-RETURN-25DEC: after Previous/Next, go back to the item on show
+    if (cur && viewer.pos !== viewer.pos0) {
+      var mine = null;
+      if (cur._pp != null) mine = document.querySelector('[data-pp="' + cur._pp + '"]');
+      if (!mine && cur.f) { var base = String(cur.f).split('/').pop();
+        mine = Array.prototype.find.call(document.querySelectorAll('button img, a img'), function (im) { return !im.closest('#viewer') && im.getClientRects().length && String(im.getAttribute('src') || '').split('/').pop() === base; });
+        if (mine) mine = mine.closest('button, a'); }
+      if (mine && mine.getClientRects().length) back = mine;
+    }
+    if (back && back.isConnected) { back.focus({ preventScroll: true }); if (back.scrollIntoView) back.scrollIntoView({ block: 'center' }); /* clear of the phone's bottom bar (06 L-vr-a) */ }
   }
   function stepViewer(by) { var n = viewer.list.length; if (n < 2) return; viewer.pos = (viewer.pos + by + n) % n; showInViewer(); }
   document.getElementById('v-close').addEventListener('click', closeViewer);
@@ -4329,6 +4465,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   paperList = function () { var L = ppBranchList(); return ppNarrow() ? L.filter(ppOnLine) : L; };
   var PP_NAMES = new RegExp('\\b(' + Object.keys(BRNAME).map(function (k) { return BRNAME[k]; }).join('|') + ')\\b', 'g');
   function ppText(t) { var h = esc(t); return papers.hl ? h.replace(PP_NAMES, '<mark>$1</mark>') : h; }
+  function ppParas(x) { return papers.hl || !window.FFLink ? x.body.map(function (t) { return ppText(t); }) : FFLink.paras(x.body, pdWho(x).map(function (w) { return w[1]; }).filter(Boolean), '', x.y); }   // LINKER-25DEC: the article is one text
   function renderPapers() {
     var L = paperList(), st = document.getElementById('pp-stage'), tx = document.getElementById('pp-tx');
     if (!L.length) { st.innerHTML = '<p class="pp-none">No clippings in the branches shown.</p>'; document.getElementById('pp-n').textContent = ''; tx.hidden = true; return; }
@@ -4339,7 +4476,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (scan) { renderScan(L, x, st, tx); return; }
     document.getElementById('pp-say').textContent = L.length + ' clipping' + (L.length === 1 ? '' : 's') + ', ' + L[0].y + ' to ' + L[L.length - 1].y;
     st.innerHTML = '<article class="clip" style="--z:' + papers.z + '" aria-label="' + esc('Newspaper clipping: ' + x.head + '. ' + head) + '"><p class="mast">' + esc(head) + '</p>' +
-      '<h2>' + ppText(x.head) + '</h2><span class="rule" aria-hidden="true"></span><p class="deck2">' + ppText(x.deck) + '</p><span class="rule" aria-hidden="true"></span><div class="body">' + x.body.map(function (t) { return '<p>' + ppText(t) + '</p>'; }).join('') + '</div></article>' +
+      '<h2>' + ppText(x.head) + '</h2><span class="rule" aria-hidden="true"></span><p class="deck2">' + ppText(x.deck) + '</p><span class="rule" aria-hidden="true"></span><div class="body">' + ppParas(x).map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</div></article>' +
       '<p class="pp-tag"><span class="dot" style="background:' + col(x.b) + '"></span>' + esc(BRNAME[x.b]) + ' branch, ' + x.y + (x.note ? '. ' + esc(x.note) : '') + '</p>' +
       ((x.who || []).length ? '<p class="pp-who">In this clipping: ' + x.who.map(function (id) { var q = PEOPLE.find(function (z) { return z.id === id; }); return q ? '<a href="wheel.html?person=' + encodeURIComponent(id) + '">' + esc(q.n) + '</a>' : ''; }).filter(Boolean).join(', ') + '</p>' : '');
     tx.innerHTML = '<h2>Transcript</h2><p><b>' + ppText(x.head) + '</b>. ' + ppText(x.deck) + '.</p>' + x.body.map(function (t) { return '<p>' + ppText(t) + '</p>'; }).join('') + '<p class="src">' + esc(head) + '.</p>';
@@ -4356,7 +4493,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     var bs = x.bs || (x.b ? [x.b] : []);
     st.innerHTML = '<figure class="clip-scan" style="--z:' + papers.z + '"><img src="' + esc(x.img) + '" alt="' + esc('Newspaper clipping: ' + x.head) + '" decoding="async"></figure>' +
       '<p class="pp-tag">' + bs.map(function (b) { return '<span class="dot" style="background:' + col(b) + '"></span>'; }).join('') + '<b>' + esc(x.head) + '</b></p>' +
-      (x.cap ? '<p class="pp-note">' + esc(x.cap) + '</p>' : '') + (who.length ? '<p class="pp-who">In this clipping: ' + who.join(', ') + '</p>' : '') +
+      (x.cap ? '<p class="pp-note">' + spText({ d: x.cap, who: pdWho(x).map(function (w) { return w[1]; }).filter(Boolean), yr: x.y }) + '</p>' : '') + (who.length ? '<p class="pp-who">In this clipping: ' + who.join(', ') + '</p>' : '') +
       (x.cite ? '<p class="pp-note src">' + esc(x.cite) + '</p>' : '');
     tx.innerHTML = x.tx ? '<h2>Transcript</h2><p>' + esc(x.tx) + '</p>' + (x.cite ? '<p class="src">' + esc(x.cite) + '</p>' : '') : ''; tx.hidden = !(x.tx && papers.tx);
     document.getElementById('pp-n').textContent = (papers.i + 1) + ' of ' + L.length;
@@ -4472,7 +4609,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     return PD_KIND[k] ? k : pdSecBase(x && x.head0 ? { head: x.head0, deck: x.deck } : x); };
   var PD_BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
   var pd = { pg: 0, dec: '', pages: [], keep: null, hl: false, at: null, all: false, has: {} };
-  function pdBase(f) { f = String(f || ''); return f.slice(f.lastIndexOf('/') + 1); }
+  function pdBase(f) { f = String(f || '').split('?')[0]; return f.slice(f.lastIndexOf('/') + 1); }   // PAPER-PEOPLE-22DEC: a file's ?r= cache tag is not part of its name
   function pdHeld(x) { return !!x.held || (!!x.img && ((x.y || 0) >= 1964 || (PD_TX.held || []).indexOf(pdBase(x.img)) >= 0)); }   // in copyright: the story in brief, never the scan
   function pdScan(x) { return !!x.img && !pdHeld(x); }
   function pdPaper(x) {
@@ -4494,9 +4631,9 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (pdHeld(x) || x.summaryOnly) return null;
     if (!x.img) return x.body ? { k: 'Transcript', p: [x.head + (x.deck ? '. ' + x.deck : '') + '.'].concat(x.body) } : null;
     var t = PD_TX.texts[pdBase(x.img)];
-    if (t) return { k: 'Transcript', p: t, n: 'Typed from the clipping by computer and tidied by hand. [?] marks a word we could not read for sure.' };
+    if (t) return { k: 'Transcript', p: t, n: 'Typed from the clipping by computer and tidied by hand. [?] marks a word we could not read for sure.' + (t.join(' ').indexOf('[...]') >= 0 ? ' [...] marks letters cut off at the edge of the clipping.' : '') };   // PAPER-PEOPLE-22DEC
     if (x.tx) return { k: 'Transcript', p: String(x.tx).split(/\n\s*\n/) };
-    return null;
+    return { k: 'Transcript', p: [], none: true, n: (x.txWhy || ((x.y || 0) >= 1964 ? 'Clippings from 1964 on are not typed out here.' : 'There is no typed text of this clipping yet.')) + ' The caption tells what it says.' };   // PAPER-PEOPLE-22DEC: say why, never a dimmed button
   }
   function pdNames(x) {   // the words the Highlight button marks: the tagged people's names and the family names
     var seen = {}, out = [];
@@ -4626,14 +4763,14 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     };
     if (!pdScan(x)) {
       d.art = '<p class="ms">' + esc(paper || 'Newspaper') + (x.date ? ' · ' + esc(x.date) : x.y ? ' · ' + x.y : '') + '</p><h4 class="lb">' + esc(x.head) + '</h4>' + (x.deck ? '<p class="dk">' + esc(x.deck) + '</p>' : '') +
-        (held ? '<p>' + esc(x.cap || '') + '</p><p class="why">The Gazette includes a summary and the source citation.</p><p class="ct">' + esc(x.cite || '') + '</p>'
-              : (x.body || []).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + (x.note ? '<p class="ct">' + esc(x.note) + '</p>' : ''));
+        (held ? '<p>' + spText({ d: x.cap || '', who: pdWho(x).map(function (w) { return w[1]; }).filter(Boolean), yr: x.y }) + '</p><p class="why">The Gazette includes a summary and the source citation.</p><p class="ct">' + esc(x.cite || '') + '</p>'
+              : (window.FFLink ? FFLink.paras(x.body || [], pdWho(x).map(function (w) { return w[1]; }).filter(Boolean), '', x.y) : (x.body || []).map(esc)).map(function (t) { return '<p>' + t + '</p>'; }).join('') + (x.note ? '<p class="ct">' + esc(x.note) + '</p>' : ''));
     }
     if (x.summaryOnly && /^https:\/\/www\.newspapers\.com\/image\/[0-9]+\/$/.test(x.sourceUrl || '')) {
       d.art += '<p class="ct">' + esc(x.cite || '') + ' <a href="' + esc(x.sourceUrl) + '">View the original newspaper page</a></p>';
     }
     if (Number.isInteger(x.storyIndex) && (window.DISCOVERY_STORIES || [])[x.storyIndex]) {
-      d.story = 'discoveries.html?view=stories&amp;branch=georgeson&amp;book=' + x.storyIndex;
+      d.story = 'discoveries.html?view=stories&amp;branch=' + window.DISCOVERY_STORIES[x.storyIndex].b + '&amp;book=' + x.storyIndex;
       if (d.art) d.art += '<p><a href="' + d.story + '">Read the related family story</a></p>';   // a scan keeps its picture: the link goes under the caption instead
     }
     return d;
@@ -4643,6 +4780,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     var L = pd.order.indexOf(x) >= 0 ? pd.order : pdList(), list = L.map(pdItem), at = L.indexOf(x);
     if (at < 0) return;   // KEEP-ARTICLE-21DEC: an article that is not in the list never opens as the first one in it (G3 20 Dec)
     pdGone(false);
+    list.forEach(function (d, j) { d._pp = ppGlobal(L[j]); });   // VIEWER-RETURN-25DEC: each article knows its tile
     pd.at = i; try { history.replaceState(null, '', url() + (url().indexOf('?') < 0 ? '?' : '&') + 'paper=' + i); } catch (e) {}
     openViewer(list, Math.max(0, at), '', from || null);
   }
@@ -4676,7 +4814,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     /* the "fixed" rule: in paper mode every button keeps its place; one that has nothing to show is dimmed, not removed */
     ['read', 'src', 'ppl'].forEach(function (j) { var b = document.getElementById('v-' + j + '-btn'); b.hidden = false; b.disabled = j === 'read' ? !d.tx : j === 'src' ? !d.sx : !d.pp.length; });
     VHL.disabled = !(d.bx.length || d.tx || d.art); VHL.setAttribute('aria-pressed', String(pd.hl && !VHL.disabled));
-    var zb = document.getElementById('v-zoom-btn'); zb.hidden = false; zb.disabled = false;
+    var zb = document.getElementById('v-zoom-btn'); zb.hidden = false; zb.disabled = !d.art; zb.style.visibility = d.art ? '' : 'hidden';   // item 24: scans use the zoom group; the slot keeps its place
     if (pd.keep && !document.getElementById('v-' + pd.keep + '-btn').disabled) showPanel(pd.keep);
     pdPlace(); if (!VIMG.complete) VIMG.addEventListener('load', pdPlace, { once: true });
   };
@@ -4882,8 +5020,8 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (w.length > 1 && /^[A-ZÀ-ɏ][a-zÀ-ɏ]{2,}$/.test(w[0])) out.push(w[0]);
     return out.filter(function (f, k) { return f && out.indexOf(f) === k; });
   }
-  function pcText(t, ids) {   // the caption, linked by the archive's one name linker (spText: married names, variants, places; sitewide QC 19 Dec)
-    return spText({ d: String(t || ''), who: ids || [] }).replace(/<a class="who" href="wheel\.html/g, '<a class="pc-n" href="wheel.html');
+  function pcText(t, ids, yr) {   // the caption, linked by the archive's one name linker (spText: married names, variants, places; sitewide QC 19 Dec)
+    return spText({ d: String(t || ''), who: ids || [], yr: yr }).replace(/<a class="who( ff-ln)?"( data-ln="person")? href="wheel\.html/g, '<a class="pc-n$1"$2 href="wheel.html');
   }
   function pcKey(d) { return d.np ? (d.x && d.x.img ? pdBase(d.x.img) : 'head:' + (d.x && (d.x.head0 || d.x.head) || '')) : pdBase(d.f); }
   var PC_US = /^(United States|USA|Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming|Dakota Territory)$/;
@@ -4902,7 +5040,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     var C = PD_TX.ctx || {}, c = C[pcKey(d)] || (!d.np && C[pcRecKey(d)]), back = c ? '<span class="pc-back"><span class="pc-h">Back then</span><span class="pc-t">' + esc(c.ctx) + '</span>' +
       ((c.src || []).length ? '<span class="pc-s">Source: ' + c.src.map(function (q) { return q[1] ? '<a href="' + esc(q[1]) + '" target="_blank" rel="noopener">' + esc(q[0]) + '</a>' : esc(q[0]); }).join('; ') + '</span>' : '') + '</span>' : '';
     var story = d.story && !d.art ? '<span class="pc-back pc-story"><a href="' + d.story + '">Read the related family story</a></span>' : '';   // a scan with a story: the link sits under the caption, the picture stays
-    return (d.c ? pcText(d.c, ids) : '') + who + back + story;
+    return (d.c ? pcText(d.c, ids, d.y || (d.x && d.x.y)) : '') + who + back + story;
   }
   var pcShowBase = showInViewer;
   showInViewer = function () {
@@ -4921,7 +5059,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   function vfUnmark(root) { root.querySelectorAll('mark').forEach(function (m) { var p = m.parentNode; p.replaceChild(document.createTextNode(m.textContent), m); p.normalize(); }); }
   function vfCaption() {
     var d = viewer.list[viewer.pos], cap = document.getElementById('v-caption'); if (!d || d.np) return;
-    vfUnmark(cap); if (pd.hl && d.hlx && d.names && d.names.length) vfMark(cap, d.names);
+    vfUnmark(cap);   // VIEWER-FOOTER-25DEC: the caption is never marked; names are marked on the scan itself
   }
   function vfMark(root, names) {   // like pdMark, but a name ending in a letter such as á or ý still counts as a whole word
     var alt = names.map(function (n) { return n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|');
@@ -4934,7 +5072,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   showInViewer = function () {
     vfShowBase();
     var d = viewer.list[viewer.pos]; if (!d || d.np) return;
-    if (d.pp && d.pp.length && !d.hlx) { if (!d.names) d.names = pdNames({ who: d.pp }); d.hlx = true; if (!d.bx) d.bx = []; }
+    if (!d.bx) d.bx = []; d.hlx = !!d.bx.length;   // VIEWER-FOOTER-25DEC (Halley: highlight the names in the image, not the caption): only scans with marked names
     VHL.hidden = !d.hlx; VHL.disabled = false; VHL.setAttribute('aria-pressed', String(!!(d.hlx && pd.hl)));
     vfCaption();
   };
@@ -4952,6 +5090,57 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     vfPanelBase(k);
   };
   /* /VIEWER-FIX-19DEC */
+
+  /* PAPER-PEOPLE-22DEC (Founder QC 21 Dec 2026, items 8 and 13; tools/paper_people_22dec.py): an article with nobody matched
+     yet. A printed name that could be more than one person reads "Which Taylor Ledford?" (papers-data "which") and never
+     links a profile; with nothing to ask, the People button is left out instead of a dimmed "People 0".
+     "see" links related articles, "myst" the Family Mystery about the article. */
+  function ppqIdx(id) { var L = window.DISCOVERY_PAPERS || []; for (var i = 0; i < L.length; i++) if (L[i].id === id) return i; return -1; }
+  function ppqExtra(d) {
+    var x = d.x || {}, out = '', my = x.myst || [];
+    if (!d.pp.length && x.which) out += '<span class="pc-who pc-which" tabindex="-1"><span class="pc-h">Which ' + esc(x.which) + '?</span><span>The paper prints the name ' + esc(x.which) + '. More than one person had that name, so this one is not matched to anyone in the family yet.' + (my.length ? ' The Family Mystery below asks which one it is.' : '') + '</span></span>';
+    var see = (x.see || []).map(ppqIdx).filter(function (i) { return i >= 0; });
+    if (see.length) out += '<span class="pc-see"><span class="pc-h">See also</span>' + see.map(function (i) { var y = window.DISCOVERY_PAPERS[i]; return '<a href="discoveries.html?view=papers&amp;paper=' + i + '" data-ppq-open="' + i + '">' + esc(y.head) + (y.y ? ' (' + y.y + ')' : '') + '</a>'; }).join('') + '</span>';
+    if (my.length) out += '<span class="pc-see"><span class="pc-h">Family Mystery</span>' + my.map(function (m) { return '<a href="mysteries.html?open=' + encodeURIComponent(m[0]) + '&amp;from=finds">' + esc(m[1]) + '</a>'; }).join('') + '</span>';
+    return out;
+  }
+  var ppqShowBase = showInViewer;
+  showInViewer = function () {
+    ppqShowBase();
+    var d = viewer.list[viewer.pos], b = document.getElementById('v-ppl-btn'); b.style.visibility = '';
+    b.setAttribute('aria-label', d && d.np ? 'People in this article' : 'People in this record');
+    if (!d || !d.np) return;
+    var extra = ppqExtra(d); if (extra) document.getElementById('v-caption').insertAdjacentHTML('beforeend', extra);
+    if (d.tx && d.tx.none && !d.bx.length && !d.art) { VHL.disabled = true; VHL.setAttribute('aria-pressed', 'false'); }   // nothing on this scan to mark
+    if (d.pp.length) return;
+    var w = d.x && d.x.which;
+    b.hidden = false; b.disabled = !w; b.style.visibility = w ? '' : 'hidden';   // left out, but its slot is kept (the "fixed" rule)
+    if (w) { b.lastChild.textContent = ' Which?'; b.setAttribute('aria-label', 'Which? ' + w); }
+  };
+  var ppqPanelBase = showPanel;
+  showPanel = function (k) {
+    var d = viewer.list[viewer.pos], cap = document.getElementById('v-caption'), w = cap && cap.querySelector('.pc-which');
+    if (k === 'ppl' && w && d && d.np && !d.pp.length) {
+      if (viewer.open) ppqPanelBase(viewer.open);   // close Source or Transcript, so the note is in view
+      cap.scrollTop += w.getBoundingClientRect().top - cap.getBoundingClientRect().top - 4;
+      w.focus({ preventScroll: true });
+      w.classList.add('vf-flash'); setTimeout(function () { w.classList.remove('vf-flash'); }, 1200);
+      return;
+    }
+    ppqPanelBase(k);
+  };
+  /* 06 F-pt-a: a private-store scan first shows a placeholder tile and the signed picture later, so the name boxes are
+     placed again whenever the picture loads or changes size, and never drawn over the tile */
+  var ppqPlace = pdPlace;
+  pdPlace = function () { ppqPlace(); if (/^data:/.test(VIMG.currentSrc || VIMG.src || '')) VMK.hidden = true; };
+  VIMG.addEventListener('load', function () { if (!V.hidden) { VMK.removeAttribute('data-for'); pdPlace(); } });
+  if (window.ResizeObserver) new ResizeObserver(function () { if (!V.hidden) pdPlace(); }).observe(VIMG);
+  document.getElementById('v-caption').addEventListener('click', function (e) {   // a related article opens in the same viewer
+    var a = e.target.closest('[data-ppq-open]'); if (!a) return;
+    var i = +a.getAttribute('data-ppq-open'), was = pd.at; pd.at = null;
+    pdOpen(i); if (pd.at === i) e.preventDefault(); else pd.at = was;
+  });
+  /* /PAPER-PEOPLE-22DEC */
 
   /* <!-- ALBUM-RECORDS-13DEC --> */
   /* ---- Family photo album + Family records (ALBUM-RECORDS-13DEC, Halley 13 Dec 2026) ---- */
@@ -5440,7 +5629,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (window.FFLines) FFLines.sync(isAll() ? [] : SEL());   // remember the branches for the other pages
   }
   function shareLink(kind, id) { return 'discoveries.html?view=' + (kind === 'book' ? 'stories&book=' : 'crossings&boat=') + encodeURIComponent(id); }
-  function url() { var q = []; if (state.view !== 'cards') q.push('view=' + state.view); if (state.branch !== 'all') q.push('branch=' + state.branch); if (state.view === 'numbers' && state.chart && state.chart !== 'age') q.push('chart=' + state.chart); if (state.draft) q.push('draft=1'); arUrl(q); frUrl(q); return 'discoveries.html' + (q.length ? '?' + q.join('&') : ''); }
+  function url() { var q = []; if (state.view !== 'cards') q.push('view=' + state.view); if (state.branch !== 'all') q.push('branch=' + state.branch); if (state.view === 'numbers' && state.chart && state.chart !== 'age') q.push('chart=' + state.chart); if (state.view === 'stories' && state.sort === 'kitchen') q.push('shelf=kitchen'); if (state.draft) q.push('draft=1'); arUrl(q); frUrl(q); return 'discoveries.html' + (q.length ? '?' + q.join('&') : ''); }
   function show() {
     var inside = !!VIEWS[state.view];   /* DISC-SPLIT-19DEC: 'all' (Collection) and 'cards' (Discoveries) both show the room */
     Object.keys(VIEWS).concat('cards').forEach(function (v) { document.getElementById('view-' + v).hidden = v !== state.view; });
@@ -5467,6 +5656,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     state.boat = q.get('boat') || null;
     state.paper = q.get('paper') !== null && q.get('paper') !== '' ? +q.get('paper') : null;
     arRead(q); frRead(q);
+    if (q.get('shelf') === 'kitchen' && KITCHEN.stories.length) state.sort = 'kitchen'; else if (state.sort === 'kitchen') state.sort = 'time';
     state.draft = q.get('draft') === '1';   // F13 draft controls on the Bookshelf, for Halley to judge first
   }
   function go(view, push) { if (view === 'papers' && (state.paper === null || state.paper === undefined)) papers.mode = 'front';   // PAPERS-FRONT-14DEC: the Newspapers tab opens on the paper
@@ -5484,17 +5674,17 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (back && state.view !== 'cards') { e.preventDefault(); state.branch = 'all'; go('cards', true); return; }
     var pill = e.target.closest('.pill');
     if (pill) { toggleBranch(pill.getAttribute('data-b')); history.replaceState(null, '', url()); renderPills(); if (VIEWS[state.view]) VIEWS[state.view][1](); else renderRoom(); return; }
-    var book = e.target.closest('.book');
+    var book = e.target.closest('.book[data-book]');
     if (book) { openBook(+book.getAttribute('data-book')); return; }
     if (e.target.closest('[data-close-book]')) { closeBook(true); return; }
     var vp = e.target.closest('[data-view-pic]');
     if (vp && shelf.open >= 0) { var st = shelf.list[shelf.open]; openViewer(st.f, +vp.getAttribute('data-view-pic'), col(st.b), vp); return; }
     if (e.target.id === 'bookstage') { closeBook(true); return; }   // a tap on the dark area beside the book puts it back
     var so = e.target.closest('[data-sort]');
-    if (so) { state.sort = so.getAttribute('data-sort'); renderStories(); return; }
+    if (so) { state.sort = so.getAttribute('data-sort'); history.replaceState(null, '', url()); renderStories(); var on = document.querySelector('[data-sort="' + state.sort + '"]'); if (on) on.focus({ preventScroll: true }); return; }
     if (e.target.closest('#st-surprise')) { surpriseBook(); return; }
     var arr = e.target.closest('[data-arr]');
-    if (arr) { var ks = ARRANGE.map(function (a) { return a[0]; }), at = ks.indexOf(SORTS[state.sort] ? state.sort : 'time'); state.sort = ks[(at + +arr.getAttribute('data-arr') + ks.length) % ks.length]; renderStories(); return; }
+    if (arr) { var ks = ARRANGE.map(function (a) { return a[0]; }), at = ks.indexOf(SORTS[state.sort] ? state.sort : 'time'); state.sort = ks[(at + +arr.getAttribute('data-arr') + ks.length) % ks.length]; history.replaceState(null, '', url()); renderStories(); return; }
     var step = e.target.closest('[data-book-step]');
     if (step) { if (!step.classList.contains('off')) stepBook(+step.getAttribute('data-book-step')); return; }   // F11: a dimmed arrow catches the tap and does nothing
     var lane = e.target.closest('.xrow, .ship');
@@ -5571,7 +5761,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 })();
 </script>
 <script id="picker-arrows-15dec" src="picker-arrows.js?v=a6bc6d31"></script>
-<!-- PHOTO-TAGS-14DEC --><script src="photo-tags-data.js?v=6e72a3ce"></script><script src="photo-tags.js?v=b4619e4d"></script><!-- /PHOTO-TAGS-14DEC -->
+<!-- PHOTO-TAGS-14DEC --><script src="photo-tags-data.js?v=6e72a3ce"></script><script src="photo-tags.js?v=99cc86ca"></script><!-- /PHOTO-TAGS-14DEC -->
 <script id="disc-journey-maps-21dec">
 /* Family journey maps on Discoveries (tools/journey_list_21dec.js; Halley 21 Dec 2026: "i didn't see it under discoveries").
    One closer-look map at a time, in the same kind of block as the others; the branches picked on the page are respected. */
@@ -5584,7 +5774,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     c.innerHTML = '<div class="dz-head"><h2 id="dz-maps-h"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 10l9-4 12 4 9-4v24l-9 4-12-4-9 4z" fill="none" stroke="#ffda8a" stroke-width="2.6" stroke-linejoin="round"/><path d="M14 6v24M26 10v24" stroke="#f4cb69" stroke-width="2"/></svg>Family journey maps</h2>' +
       '<span class="dz-nav"><button type="button" class="dz-prev" aria-label="Previous map">&#8249;</button><span class="dz-pos" aria-live="polite"></span><button type="button" class="dz-next" aria-label="Next map">&#8250;</button></span></div>' +
       '<div class="dz-row"><div class="dz-board" aria-hidden="true"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 30c6-10 12-4 16-12s8-8 12-10" fill="none" stroke="#ffda8a" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="1 5"/><circle cx="6" cy="30" r="3" fill="#ffda8a"/><circle cx="34" cy="8" r="3" fill="#ffe9b8"/></svg><b class="dz-t"></b></div>' +
-      '<div class="dz-copy"><p class="q"></p><p class="dz-acts"><a class="dz-go" href="#">Open this map</a><a class="dz-more" href="storymap.html#journeys">See every map</a></p></div></div>';
+      '<div class="dz-copy"><p class="q"></p><p class="dz-acts"><a class="dz-more" href="storymap.html#journeys">See every map</a></p></div><a class="dz-go" href="#">Open this map</a></div>';
     dz.appendChild(c);
     var i = 0, list = MAPS, row = c.querySelector('.dz-row');
     function $(s) { return c.querySelector(s); }
@@ -5624,6 +5814,16 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   new MutationObserver(function () { if (!V.hidden) requestAnimationFrame(pin); }).observe(V, { attributes: true, attributeFilter: ['hidden'] });
   window.addEventListener('resize', function () { V.style.removeProperty('--v-arrow-y'); requestAnimationFrame(pin); });
 })();
+</script>
+<script id="viewer-return-25dec">/* VIEWER-RETURN-25DEC: a story picture that fails to load is treated like no picture */
+document.addEventListener('error', function (e) {
+  var im = e.target; if (!im || im.tagName !== 'IMG' || !im.closest('#bookstage .pic')) return;
+  var pic = im.closest('.pic'), btn = im.closest('button.open'); if (btn) { var n = btn.getAttribute('data-view-pic'); btn.hidden = true;
+    Array.prototype.forEach.call(pic.querySelectorAll('.ss-enl[data-view-pic="' + n + '"]'), function (b) { b.hidden = true; }); }
+  if (pic.querySelector('button.open:not([hidden]) img')) return;
+  var who = (pic.closest('.openbook') || document).querySelector('a[href^="wheel.html?person="]'), id = who ? who.getAttribute('href').split('person=')[1] : '';
+  pic.className = 'pic blank'; pic.innerHTML = '<p>No picture goes with this story yet.</p><a class="btn" href="share.html?kind=photo' + (id ? '&amp;person=' + id : '') + '">Add a photo</a>';
+}, true);
 </script>
 </body>
 </html>
