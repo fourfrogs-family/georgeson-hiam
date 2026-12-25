@@ -88,6 +88,12 @@ js = sub1(js, OLD_FN, NEW_FN, 'detHtml')
 OLD_BODY = "    $$('.stg-ph img', stage).forEach(function (im) {"
 NEW_BODY = "    document.body.classList.toggle('stg-det-on', !!$('.stg-det', stage));   // MYST-TOP-25DEC: shown once\n" + OLD_BODY
 js = sub1(js, OLD_BODY, NEW_BODY, 'det flag')
+OLD_G = "    if (g) { if (g.getAttribute('data-stg') === 'next') deckGo(1, 'left', true); else deckGo(-1, 'right', true); return; }"
+NEW_G = ("    if (g) { var gk = g.getAttribute('data-stg'), gt = g.classList.contains('stg-cb'); if (gk === 'next') deckGo(1, 'left', true); else deckGo(-1, 'right', true);\n"
+         "      if (gt && !stage.hidden) { var ga = $('.stg-cb[data-stg=\"' + gk + '\"]', stage); if (!ga || ga.disabled) ga = $('.stg-cb:not([disabled])', stage); if (ga) ga.focus(); }   // 06 L-ct-a: the arrows keep focus (the live line says \"Question n of N\")\n"
+         "      return; }")
+assert js.count(OLD_G) == 1 or NEW_G in js, 'arrow handler'
+js = js.replace(OLD_G, NEW_G)
 wr('mysteries-page.js', js)
 
 CSS = """
@@ -100,14 +106,18 @@ CSS = """
 .stg-cb:disabled { opacity: .38; cursor: default; }
 .stg-cb:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .stg-pos { min-width: 5.5em; text-align: center; }
+.stg-top .stg-back { flex: 1 1 auto; min-width: 0; }
+.stg-top .stg-back a { display: block; max-width: 100%; line-height: 44px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* 06 F-ct-a: one line beside the arrows on a phone */
 .stg-card > .stg-det { box-sizing: border-box; height: var(--stg-media-h); margin: 0 0 12px; padding: 10px 14px; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--hair); border-left: 5px solid var(--c, var(--ink)); border-radius: 12px; background: #fff; text-align: left; }
 .stg-det .my-need { margin: 0 0 4px; }
 .stg-det h3:first-child { margin-top: 6px; }
 .stg-det-on #my-list > li.dk-on .my-band .my-need, .stg-det-on #my-list > li.dk-on .my-cols { display: none; }
 """
 css = rd('mysteries-page.css')
-if 'MYST-TOP-25DEC' not in css:
-    css = css.rstrip('\n') + '\n' + CSS
+old = re.search(r'\n/\* MYST-TOP-25DEC.*', css, flags=re.S)
+if old:
+    css = css[:old.start()]
+css = css.rstrip('\n') + '\n' + CSS
 wr('mysteries-page.css', css)
 
 # ------------------------------------------------------------------ mysteries.html: the leading Harris question (harris-ledford-archive)

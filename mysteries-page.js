@@ -1187,7 +1187,9 @@
     var v = e.target.closest && e.target.closest('.my-view button'); if (v) { setView(v.getAttribute('data-view'), true); if (deckOn) { var h = $('#stg-q', stage); if (h) h.focus(); } return; }
     if (eatClick && e.target.closest && e.target.closest('#my-stage')) return;
     var g = e.target.closest && e.target.closest('[data-stg]');
-    if (g) { if (g.getAttribute('data-stg') === 'next') deckGo(1, 'left', true); else deckGo(-1, 'right', true); return; }   // MYSTERIES-STABLE-23DEC: stay put
+    if (g) { var gk = g.getAttribute('data-stg'), gt = g.classList.contains('stg-cb'); if (gk === 'next') deckGo(1, 'left', true); else deckGo(-1, 'right', true);
+      if (gt && !stage.hidden) { var ga = $('.stg-cb[data-stg="' + gk + '"]', stage); if (!ga || ga.disabled) ga = $('.stg-cb:not([disabled])', stage); if (ga) ga.focus(); }   // 06 L-ct-a: the arrows keep focus (the live line says "Question n of N")
+      return; }   // MYSTERIES-STABLE-23DEC: stay put
     var m = e.target.closest && e.target.closest('.stg-more-b');
     if (m) { more = !more; deckShow(false); var mb = $('.stg-more-b', stage); if (mb) mb.focus(); return; }
     var p = e.target.closest && e.target.closest('[data-stg-ev]');
