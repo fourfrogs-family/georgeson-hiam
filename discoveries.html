@@ -2568,7 +2568,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (one) return n + ' ' + nm + ' tales on the shelf';
     return n + ' stories from the ' + selNames() + ' branches';
   }
-  var ARRANGE = [['time', 'Oldest first'], ['place', 'Place'], ['topic', 'Topic'], ['gen', 'Generation']];
+  var ARRANGE = [['time', 'Oldest first'], ['place', 'Place'], ['topic', 'Topic'], ['gen', 'Generation']].concat(KITCHEN.stories.length ? [['kitchen', 'Kitchen']] : []);
   function buildShelfDraft() {   // only with ?draft=1, so Halley can judge it before it replaces "Sort the shelf"
     var ctl = document.querySelector('#view-stories .crownctl'); if (!ctl || ctl.querySelector('.shelfdraft')) return;
     ctl.innerHTML = '<div class="shelfdraft"><div class="shelfsearch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>' +
@@ -2580,13 +2580,13 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     var q = document.getElementById('st-q');
     q.addEventListener('input', function () { document.getElementById('st-qx').hidden = !q.value; applySearch(); });
     document.getElementById('st-qx').addEventListener('click', function () { q.value = ''; this.hidden = true; applySearch(); q.focus(); });
-    document.getElementById('st-arr').addEventListener('change', function () { state.sort = this.value; renderStories(); });
+    document.getElementById('st-arr').addEventListener('change', function () { state.sort = this.value; history.replaceState(null, '', url()); renderStories(); });
   }
   function applySearch() {
     var q = document.getElementById('st-q'), hits = document.getElementById('st-hits'); if (!q) return;
     var w = q.value.trim().toLowerCase(), n = 0;
     Array.prototype.forEach.call(document.querySelectorAll('#st-list .book'), function (b) {
-      var x = shelf.list[+b.getAttribute('data-book')], on = false;
+      var x = b.hasAttribute('data-book') ? shelf.list[+b.getAttribute('data-book')] : { t: b.getAttribute('aria-label') }, on = false;   // an article or mystery on the Kitchen shelf is matched on its label
       if (w && x) { var hay = [x.t, x.pl, x.d, x.tp, String(x.y)].concat((x.who || []).map(function (id) { var p = PEOPLE.filter(function (o) { return o.id === id; })[0]; return p ? p.n : ''; })).join(' ').toLowerCase(); on = hay.indexOf(w) >= 0; }
       b.classList.toggle('hit', !!w && on); b.classList.toggle('dim', !!w && !on); if (on) n++;
     });
@@ -5515,7 +5515,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (so) { state.sort = so.getAttribute('data-sort'); history.replaceState(null, '', url()); renderStories(); var on = document.querySelector('[data-sort="' + state.sort + '"]'); if (on) on.focus({ preventScroll: true }); return; }
     if (e.target.closest('#st-surprise')) { surpriseBook(); return; }
     var arr = e.target.closest('[data-arr]');
-    if (arr) { var ks = ARRANGE.map(function (a) { return a[0]; }), at = ks.indexOf(SORTS[state.sort] ? state.sort : 'time'); state.sort = ks[(at + +arr.getAttribute('data-arr') + ks.length) % ks.length]; renderStories(); return; }
+    if (arr) { var ks = ARRANGE.map(function (a) { return a[0]; }), at = ks.indexOf(SORTS[state.sort] ? state.sort : 'time'); state.sort = ks[(at + +arr.getAttribute('data-arr') + ks.length) % ks.length]; history.replaceState(null, '', url()); renderStories(); return; }
     var step = e.target.closest('[data-book-step]');
     if (step) { if (!step.classList.contains('off')) stepBook(+step.getAttribute('data-book-step')); return; }   // F11: a dimmed arrow catches the tap and does nothing
     var lane = e.target.closest('.xrow, .ship');
