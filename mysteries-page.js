@@ -297,7 +297,7 @@
     $('#v-title').textContent = d.t;
     setZoom(false);
     $('#v-img').src = d.f; $('#v-img').alt = d.t;
-    $('#v-caption').textContent = d.c || '';
+    if (window.FFLink && d.c) $('#v-caption').innerHTML = FFLink.html(d.c, (d.pp || []).map(function (q) { return q[1]; }).filter(Boolean)); else $('#v-caption').textContent = d.c || '';
     $('#v-count').textContent = n > 1 ? (V.pos + 1) + ' / ' + n : '';
     $('#v-prev').hidden = $('#v-next').hidden = n < 2;
     $('#v-src-btn').hidden = !d.sx;
