@@ -196,7 +196,7 @@ JS = r'''  /*STORY-PEOPLE-JS: names link to the Wheel, "People in this story", "
     SP_LINKS.forEach(function (l) {
       var at = find(l[0]); if (!at) return;
       if (l[1] === 'place') {   // PLACE-LINKS-24DEC: the family map's own place, or plain text (no outside search)
-        var pid = SP_PLACE_IDS[l[2] || l[0]]; if (pid) add(at[0], at[1], 'storymap.html?branch=all&place=' + encodeURIComponent(pid), 'place'); return;
+        var pp = SP_PLACE_IDS[l[2] || l[0]]; if (pp) add(at[0], at[1], 'storymap.html?place=' + encodeURIComponent(pp[0]) + '&branch=' + encodeURIComponent(pp[1]), 'place'); return;
       }
       add(at[0], at[1], 'storymap.html?view=timeline&tlq=' + encodeURIComponent(l[2] || l[0]), l[1]);
     });

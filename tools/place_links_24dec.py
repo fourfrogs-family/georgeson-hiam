@@ -4,7 +4,7 @@ Same file in all three archives. Edits discoveries.html, tools/stories/story_peo
 story-name links) and tools/stories/name_links.json. Idempotent; re-run it after the StoryMap places or the name links
 change (it refreshes the place table). --check exits 1 if anything would change.
 
-- A place named in a story, caption or record ("Cumberland County") links to storymap.html?branch=all&place=<ID> when
+- A place named in a story, caption or record ("Cumberland County") links to storymap.html?place=<ID>&branch=<its family> when
   the StoryMap has a place whose full name is exactly the link's search words ("Cumberland County, New Jersey").
   Exact full names only, so two places with one short name ("Hopewell" in Mercer and in Cumberland County) never mix.
 - A place with no matching StoryMap place stays plain text, for reconciliation; there is no automatic OpenStreetMap search
@@ -18,7 +18,7 @@ EXTRA = [('Hopewell Township', 'Hopewell, Cumberland County, New Jersey')]
 
 OLD_SP = "      add(at[0], at[1], l[1] === 'place' ? 'https://www.openstreetmap.org/search?query=' + encodeURIComponent(l[2] || l[0]) : 'storymap.html?view=timeline&tlq=' + encodeURIComponent(l[2] || l[0]), l[1]);"
 NEW_SP = ("      if (l[1] === 'place') {   // PLACE-LINKS-24DEC: the family map's own place, or plain text (no outside search)\n"
-          "        var pid = SP_PLACE_IDS[l[2] || l[0]]; if (pid) add(at[0], at[1], 'storymap.html?branch=all&place=' + encodeURIComponent(pid), 'place'); return;\n"
+          "        var pp = SP_PLACE_IDS[l[2] || l[0]]; if (pp) add(at[0], at[1], 'storymap.html?place=' + encodeURIComponent(pp[0]) + '&branch=' + encodeURIComponent(pp[1]), 'place'); return;\n"
           "      }\n"
           "      add(at[0], at[1], 'storymap.html?view=timeline&tlq=' + encodeURIComponent(l[2] || l[0]), l[1]);")
 OLD_DECL = "SP_PLAIN = /*NAME-PLAIN*/"
@@ -30,7 +30,7 @@ NEW_FR = ":'';\n     if(!year&&!id){frag.append(t.slice(pos,m.index),s);pos=m.in
 def place_table(links):
     s = (ROOT / 'storymap.html').read_text(encoding='utf-8')
     ph = json.loads(re.search(r'const PH = (\[.*?\]);\n', s).group(1))
-    by_name = {p['n']: p['id'] for p in ph}
+    by_name = {p['n']: [p['id'], p['b']] for p in ph if p.get('b')}   # 06 F-pl-a: open with the place's own family (a place with none stays plain text)
     out = {}
     for l in links:
         if l[1] == 'place':
