@@ -5757,7 +5757,10 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
     try { if (img.id === 'lightbox-img' && typeof docLightbox !== 'undefined') { const raw = docLightbox.list[docLightbox.pos]; return typeof raw === 'number' ? DOCS[raw] : raw; } } catch (e) {}
     return null;
   }
-  function boxFor(img) { const it = item(img); return it && Array.isArray(it.hb) && it.hb.length === 4 ? it.hb : null; }
+  function boxFor(img) { const it = item(img); if (it && Array.isArray(it.hb) && it.hb.length === 4) return it.hb;
+    const B = window.FF_HL_BOXES || {}; let f = String(img.getAttribute('src') || '').split('?')[0]; f = f.slice(f.lastIndexOf('/') + 1);   // HIGHLIGHT-25DEC: else the shared boxes
+    const s = f.replace(/\.[a-z0-9]+$/i, ''); for (const k of [f, s + '.jpg', s + '.png', s + '.jpeg']) if (B[k]) return B[k];
+    return null; }
   function place(img) {
     const zb = img.closest('.zoom-box'); if (!zb) return;
     let band = zb.querySelector('.hl-band');
@@ -7677,5 +7680,6 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
   document.addEventListener('ff-map-scope-change', () => setTimeout(watch, 200));
 })();
 </script>
+<script src="ff-highlight-boxes.js?v=3d5494c0"></script>
 </body>
 </html>

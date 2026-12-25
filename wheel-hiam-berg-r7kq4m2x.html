@@ -3582,7 +3582,10 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     try { if (img.id === 'lightbox-img' && typeof docLightbox !== 'undefined') { const raw = docLightbox.list[docLightbox.pos]; return typeof raw === 'number' ? DOCS[raw] : raw; } } catch (e) {}
     return null;
   }
-  function boxFor(img) { const it = item(img); return it && Array.isArray(it.hb) && it.hb.length === 4 ? it.hb : null; }
+  function boxFor(img) { const it = item(img); if (it && Array.isArray(it.hb) && it.hb.length === 4) return it.hb;
+    const B = window.FF_HL_BOXES || {}; let f = String(img.getAttribute('src') || '').split('?')[0]; f = f.slice(f.lastIndexOf('/') + 1);   // HIGHLIGHT-25DEC: else the shared boxes
+    const s = f.replace(/\.[a-z0-9]+$/i, ''); for (const k of [f, s + '.jpg', s + '.png', s + '.jpeg']) if (B[k]) return B[k];
+    return null; }
   function place(img) {
     const zb = img.closest('.zoom-box'); if (!zb) return;
     let band = zb.querySelector('.hl-band');
@@ -3776,5 +3779,6 @@ function ffRecentBand(p) { const n = ffRecentAge(p); return n === null || n > 30
 </script>
 <script id="wheel-card-14dec" src="wheel-card.js?v=e049cfda"></script>
 <script id="wheel-edit-15dec" src="/ff-wheel-edit.js?v=eeb4dd0656"></script>
+<script src="ff-highlight-boxes.js?v=3d5494c0"></script>
 </body>
 </html>
