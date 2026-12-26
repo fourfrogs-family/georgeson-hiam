@@ -5185,7 +5185,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   function arSeen(x) { return x.bs.some(has) && matchesPerson(arPeople(x).map(function (q) { return q[1]; })); }
   function arPeople(x) { return x.pp.filter(function (q) { return !arShare() || has(q[2]); }); }
   function arWho(x) { return arPeople(x).map(function (q) { return '<a href="wheel.html?person=' + encodeURIComponent(q[1]) + '">' + esc(q[0]) + '</a>'; }).join(', '); }
-  function arView(x) { return { f: x.f, k: x.k, kd: [x.yl, arPlace(x.pl)].filter(Boolean).join(' · '), t: x.t, c: x.c, sx: x.sx, tx: x.tx, maybe: x.maybe, pp: arPeople(x).map(function (q) { return [q[0], q[1]]; }) }; }
+  function arView(x) { return { alt: x.alt, f: x.f, k: x.k, kd: [x.yl, arPlace(x.pl)].filter(Boolean).join(' · '), t: x.t, c: x.c, sx: x.sx, tx: x.tx, maybe: x.maybe, pp: arPeople(x).map(function (q) { return [q[0], q[1]]; }) }; }
   function arOpen(L, i, from) { openViewer(L.map(arView), i, col(L[i].bs.filter(has)[0] || L[i].bs[0]), from); }
   function arDots(x) { return x.bs.filter(has).map(function (b) { return '<span class="ar-dot" style="background:' + col(b) + '" aria-hidden="true"></span>'; }).join(''); }
   function arPics(L) { return L.map(function (x, i) { return '<img src="' + esc(x.th) + '" alt="" loading="lazy" decoding="async">'; }); }
@@ -5877,5 +5877,94 @@ document.addEventListener('error', function (e) {
   pic.className = 'pic blank'; pic.innerHTML = '<p>No picture goes with this story yet.</p><a class="btn" href="share.html?kind=photo' + (id ? '&amp;person=' + id : '') + '">Add a photo</a>';
 }, true);
 </script>
+<style id="viewer-steady-25dec">/* VIEWER-STEADY-25DEC (tools/viewer_steady_25dec.py): panels open over the picture, so the row never moves */
+#viewer:not(.np) .vbox { position: relative; }
+#viewer:not(.np) #v-tx.vs-over { position: absolute; left: 0; right: 0; z-index: 4; max-height: none; margin: 0; border-top: 0; border-bottom: 1px solid #e4dccf; overflow: auto; overscroll-behavior: contain; box-shadow: 0 6px 16px rgba(29,27,25,.12); }
+#viewer .vbar { position: relative; }
+#viewer .v-more { position: absolute; z-index: 5; display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 13px; border: 1px solid #2a1a2c; border-radius: 999px; background: #fffdf8; color: #2a1a2c; font: 600 12.5px/1 Inter, system-ui, sans-serif; cursor: pointer; box-shadow: 0 2px 6px rgba(29,27,25,.14); }
+#viewer .v-more[hidden] { display: none; }
+#viewer .v-more:hover { background: #f4efe4; }
+#viewer .v-more:focus-visible { outline: 3px solid #351f38; outline-offset: 2px; }
+#viewer .v-more span { font-size: 14px; }
+#v-caption .pc-alt { display: block; margin: 4px 0 0; }
+#v-caption .pc-alt a { font-weight: 600; color: inherit; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 2px; }
+</style>
+<script id="viewer-steady-25dec-js">/* VIEWER-STEADY-25DEC: see the style above */
+(function () {
+  var V = document.getElementById('viewer'); if (!V) return;
+  var tx = document.getElementById('v-tx'), cap = document.getElementById('v-caption'), img = document.getElementById('v-img');
+  var frame = V.querySelector('.viewer-frame') || V.querySelector('.vbox > .zoom-box'), bar = V.querySelector('.vbar'), title = document.getElementById('v-title');
+  if (!tx || !cap || !frame || !bar) return;
+  var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* 1. a panel lies over the picture box, the same size as it */
+  function place() {
+    var over = !V.classList.contains('np') && !tx.hidden;
+    tx.classList.toggle('vs-over', over);
+    if (over) { tx.style.top = frame.offsetTop + 'px'; tx.style.height = frame.offsetHeight + 'px'; }
+    else { tx.style.top = ''; tx.style.height = ''; }
+  }
+  new MutationObserver(place).observe(V, { attributes: true, attributeFilter: ['class'] });
+  /* 2. one photo, a link to its restored copy */
+  var alt = { on: false, d: null };
+  function item() {
+    var t = (title.textContent || '').trim(), A = window.FF_ALBUM || [];
+    if (alt.d && (alt.d.t === t || alt.d.t + ', restored copy' === t)) return alt.d;
+    for (var i = 0; i < A.length; i++) if (A[i].alt && A[i].t === t) return A[i];
+    return null;
+  }
+  function base(f) { return String(f || '').split('/').pop(); }
+  function link() {
+    var d = item(), have = cap.querySelector('.pc-alt');
+    if (!d) { if (have) have.remove(); alt.d = null; alt.on = false; return; }
+    if (alt.d !== d) { alt.d = d; alt.on = false; }
+    var words = alt.on ? 'See the original' : 'See the restored copy';
+    if (have && have.textContent === words) return;
+    if (have) have.remove();
+    var s = document.createElement('span'); s.className = 'pc-alt';
+    var a = document.createElement('a'); a.href = '#'; a.textContent = words; a.setAttribute('role', 'button');
+    a.addEventListener('click', function (e) { e.preventDefault(); swap(); });
+    s.appendChild(a);
+    var who = cap.querySelector('.pc-who, .pc-back, .pc-see');
+    cap.insertBefore(s, who || null);
+  }
+  function swap() {
+    var d = alt.d; if (!d) return;
+    alt.on = !alt.on;
+    var f = alt.on ? d.alt.f : d.f, src = img.getAttribute('src') || '';
+    img.src = src.replace(base(src), base(f));
+    title.textContent = alt.on ? d.t + ', restored copy' : d.t;
+    img.alt = title.textContent;
+    link();
+    var a = cap.querySelector('.pc-alt a'); if (a) a.focus();
+  }
+  /* 3. "More" at the foot of any box that holds more than it shows: the caption (People in this
+     photo, Back then, any details) and an open Read the text / Source / People panel */
+  function makeCue(box, host, label) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'v-more'; b.hidden = true;
+    b.innerHTML = 'More <span aria-hidden="true">\u2193</span>'; b.setAttribute('aria-label', label);
+    b.addEventListener('click', function () { box.scrollBy({ top: Math.max(40, box.clientHeight - 32), behavior: calm ? 'auto' : 'smooth' }); });
+    host.appendChild(b);
+    function upd() {
+      var left = box.scrollHeight - box.clientHeight - box.scrollTop;
+      var show = !V.hidden && !box.hidden && box.clientHeight > 0 && left > 6;
+      b.hidden = !show; if (!show) return;
+      b.style.top = (box.offsetTop + box.offsetHeight - b.offsetHeight - 8) + 'px';
+      b.style.left = (box.offsetLeft + box.offsetWidth - b.offsetWidth - 16) + 'px';
+    }
+    box.addEventListener('scroll', upd, { passive: true });
+    return upd;
+  }
+  var capCue = makeCue(cap, bar, 'Show more about this item'), txCue = makeCue(tx, tx.parentNode, 'Show more of this panel');
+  function cue() { capCue(); txCue(); }
+  var busy = false;
+  function all() { if (busy) return; busy = true; try { link(); place(); cue(); } finally { busy = false; } }
+  new MutationObserver(function () { setTimeout(all, 0); }).observe(cap, { childList: true, subtree: true, characterData: true });
+  new MutationObserver(function () { setTimeout(all, 0); }).observe(title, { childList: true, characterData: true, subtree: true });
+  new MutationObserver(function () { setTimeout(all, 60); }).observe(V, { attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver(function () { setTimeout(all, 0); }).observe(tx, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
+  window.addEventListener('resize', all);
+})();
+</script>
+<!-- /VIEWER-STEADY-25DEC -->
 </body>
 </html>
