@@ -55,7 +55,7 @@ CSS = CSS_A + """
   .ment ul { list-style:none; margin:0; padding:0; }
   .ment li { padding:8px 0; border-top:1px solid #E4DDCF; }
   .ment a { display:block; padding:6px 0; font:600 16px/1.4 Inter,sans-serif; color:var(--ink); text-underline-offset:.2em; }
-  .ment span { font:400 14px/1.4 Inter,sans-serif; color:var(--muted); }
+  .ment span { font:400 15px/1.4 Inter,sans-serif; color:var(--muted); }
 """ + CSS_Z
 s0 = s = open('calendar.html', encoding='utf-8').read()
 for a, z in ((A, Z), (CSS_A, CSS_Z)): s = re.sub(re.escape(a) + '.*?' + re.escape(z), '', s, flags=re.S)

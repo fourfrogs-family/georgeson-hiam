@@ -28,7 +28,7 @@ const STYLE = `<style id="${TAG}">
     display: flex; flex-wrap: nowrap; align-items: center; gap: 0 18px; flex: 1 1 0; min-width: 0; max-width: 100%; min-height: 44px; box-sizing: border-box;
     margin: 0 !important; padding: 0 14px !important; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin;
     background: #fff !important; border: 1px solid #e4dccf !important; border-radius: 10px !important; box-shadow: none !important; backdrop-filter: none !important;
-    font: 400 13px/1.3 Inter, system-ui, sans-serif !important; color: #2a1a2c; }
+    font: 400 15px/1.3 Inter, system-ui, sans-serif !important; color: #2a1a2c; }
   html body #mf-tools #map-legend.hidden { display: none !important; }
   html body #mf-tools #map-legend > * { margin: 0 !important; flex: none; white-space: nowrap; }
   html body #mf-tools #map-legend > .hidden, html body #mf-tools #map-legend .hidden { display: none !important; }

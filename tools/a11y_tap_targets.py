@@ -33,7 +33,7 @@ CSS = '''
 input[type="range"].time-slider { height: 44px !important; background: linear-gradient(#E2DDD3, #E2DDD3) center / 100% 10px no-repeat !important; }   /* 44 px to grab, 10 px track drawn */
 input[type="range"].time-slider::-webkit-slider-thumb { width: 30px !important; height: 30px !important; }
 input[type="range"].time-slider::-moz-range-thumb { width: 30px !important; height: 30px !important; }
-#zoom-in, #zoom-out { width: auto !important; min-width: 44px; height: 44px !important; padding: 0 12px !important; gap: 6px; font: 600 14px Inter, system-ui, sans-serif !important; }
+#zoom-in, #zoom-out { width: auto !important; min-width: 44px; height: 44px !important; padding: 0 12px !important; gap: 6px; font: 600 15px Inter, system-ui, sans-serif !important; }
 #zoom-reset { display: none !important; }
 :has(> #zoom-in) { bottom: 72px !important; }
 #geom-210, #geom-360, #wh-reset { min-height: 44px !important; }

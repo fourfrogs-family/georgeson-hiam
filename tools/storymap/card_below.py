@@ -18,7 +18,7 @@ CSS = r'''<style id="mockb-css">
   #mf-card .mf-read{background:none;border:0;padding:0;min-height:44px;margin:0;font:600 15px Inter,sans-serif;color:#1E2421;text-decoration:underline;text-underline-offset:3px}
   @media (min-width:1024px){
     #mf-strip{padding:0 8%} #mf-card{padding:10px 8px 10px!important}
-    #mf-card .mf-eyebrow{font-size:13px} #mf-card .mf-title{font-size:19px;margin:2px 0 0} #mf-card .mf-text{-webkit-line-clamp:2;font-size:15px;line-height:1.45;margin-top:4px}
+    #mf-card .mf-eyebrow{font-size:15px} #mf-card .mf-title{font-size:19px;margin:2px 0 0} #mf-card .mf-text{-webkit-line-clamp:2;font-size:15px;line-height:1.45;margin-top:4px}
     #mf-card .mf-place{display:inline-block!important;margin:4px 18px 0 0!important}
     #mf-strip .mf-arrow{flex-basis:48px;width:48px;height:48px}
   }

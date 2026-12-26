@@ -79,7 +79,7 @@ SM = [
 
 SM_CSS = """<style id="%s">
   /* Council map review pass 2 (tools/map_pass2_14dec.py) */
-  #ph-panel .ph-scope { display: flex; align-items: center; gap: 10px; min-height: 44px; font: 500 14px Inter, sans-serif; color: #2a1a2c; cursor: pointer; }
+  #ph-panel .ph-scope { display: flex; align-items: center; gap: 10px; min-height: 44px; font: 500 15px Inter, sans-serif; color: #2a1a2c; cursor: pointer; }
   #ph-panel .ph-scope[hidden], #ph-panel .ph-list li[hidden] { display: none; }
   #ph-panel .ph-scope input { width: 20px; height: 20px; accent-color: #351f38; }
   /* M07: map style + Fit live on the map, under + and - */
@@ -88,7 +88,7 @@ SM_CSS = """<style id="%s">
   .ffs-ctl { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
   .leaflet-top.ffs-raised { z-index: 1200; }
   .leaflet-container.ffs-map-raised { z-index: 30 !important; }   /* while the style menu is open the map sits above the bar's overflow (06 F-mm-a) */   /* the open menu sits above the play bar (C7, 14 Dec) */
-  .ffs-ctl > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid #C9C2B4; border-radius: 10px; background: #fff; color: #2a1a2c; font: 600 14px Inter, sans-serif; box-shadow: 0 1px 4px rgba(42,26,44,.18); cursor: pointer; }
+  .ffs-ctl > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid #C9C2B4; border-radius: 10px; background: #fff; color: #2a1a2c; font: 600 15px Inter, sans-serif; box-shadow: 0 1px 4px rgba(42,26,44,.18); cursor: pointer; }
   .ffs-ctl > button:focus-visible, .ffs-menu button:focus-visible { outline: 3px solid #b79fba; outline-offset: 2px; }
   .ffs-ctl svg { width: 18px; height: 18px; flex: none; }
   .ffs-menu { position: absolute; left: calc(100%% + 8px); top: 0; z-index: 2; display: flex; flex-direction: column; gap: 2px; padding: 4px; background: #fff; border: 1px solid #e4dccf; border-radius: 12px; box-shadow: 0 10px 28px rgba(42,26,44,.22); }

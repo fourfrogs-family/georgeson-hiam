@@ -22,7 +22,7 @@ CSS = '''<style id="phone-stage-css">
     #wh-bar { display: none !important; }
     #wh-bar.wh-open { display: block !important; }
     #wh-toggle-row { display: flex; align-items: center; gap: 8px; padding: 6px 12px 0; background: #FAF8F4; }
-    #wh-toggle { font: 600 12px/1 Inter, system-ui, sans-serif; color: #1E2421; background: #fff;
+    #wh-toggle { font: 600 15px/1 Inter, system-ui, sans-serif; color: #1E2421; background: #fff;
                  border: 1px solid #DDD6C8; border-radius: 999px; padding: 6px 12px; }
     #wh-toggle[aria-expanded="true"] { background: #351F38; border-color: #351F38; color: #fff; }
     /* the floating zoom controls sit at the bottom left of the stage: keep the fan above them */

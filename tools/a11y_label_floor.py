@@ -23,7 +23,7 @@ BLOCK = '''
   #wh-reset, #chart-hint, #day-title, #ov-info, label[for="gen-select"], #wh-bar .whb-box > span,
   #lens-btn > span, .dseg .site-tab, .wn-log h3, .wn-tally span, .ev .k,
   [style*=" 9px Inter"], [style*=" 9px/"], [style*="font-size:9px"], [style*="font-size: 9px"], [style*=" 10px Inter"], [style*=" 10px/"], [style*="font-size:10px"], [style*="font-size: 10px"], [style*=" 10.5px Inter"], [style*=" 10.5px/"], [style*="font-size:10.5px"], [style*="font-size: 10.5px"], [style*=" 11px Inter"], [style*=" 11px/"], [style*="font-size:11px"], [style*="font-size: 11px"], [style*=" 11.2px Inter"], [style*=" 11.2px/"], [style*="font-size:11.2px"], [style*="font-size: 11.2px"], [style*=" 11.5px Inter"], [style*=" 11.5px/"], [style*="font-size:11.5px"], [style*="font-size: 11.5px"], [style*=" 12px Inter"], [style*=" 12px/"], [style*="font-size:12px"], [style*="font-size: 12px"], [style*=" 12.5px Inter"], [style*=" 12.5px/"], [style*="font-size:12.5px"], [style*="font-size: 12.5px"]):not(header *, .sitebar *, nav.site-nav *, .fam *, .fam-phone *, .ff-band *, .ff-sr-only) {
-  font-size: 13px !important;
+  font-size: 15px !important;
 }
 '''
 

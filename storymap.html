@@ -334,14 +334,14 @@
 
 
     .tx-panel { max-height: 34vh; overflow: auto; padding: 14px 20px 16px; background: #fff; border-top: 1px solid #e4dccf; }
-    .tx-panel h4 { margin: 0 0 8px; font: 600 11px Inter, system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #4a4250; }
-    .tx-panel p { margin: 0 0 8px; font: 400 14px/1.6 Georgia, 'Times New Roman', serif; color: #2a1a2c; }
-    .tx-panel dl { margin: 0 0 8px; display: grid; grid-template-columns: minmax(120px, 30%) 1fr; gap: 6px 14px; font: 400 13px/1.5 Inter, system-ui, sans-serif; color: #2a1a2c; }
+    .tx-panel h4 { margin: 0 0 8px; font: 600 15px Inter, system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #4a4250; }
+    .tx-panel p { margin: 0 0 8px; font: 400 15px/1.6 Georgia, 'Times New Roman', serif; color: #2a1a2c; }
+    .tx-panel dl { margin: 0 0 8px; display: grid; grid-template-columns: minmax(120px, 30%) 1fr; gap: 6px 14px; font: 400 15px/1.5 Inter, system-ui, sans-serif; color: #2a1a2c; }
     .tx-panel dt { color: #4a4250; font-weight: 600; } .tx-panel dd { margin: 0; }
-    .tx-panel .tx-note { margin: 10px 0 0; font: 500 11px/1.4 Inter, system-ui, sans-serif; color: #7A5A12; }
+    .tx-panel .tx-note { margin: 10px 0 0; font: 500 15px/1.4 Inter, system-ui, sans-serif; color: #7A5A12; }
     .zoomable { cursor: zoom-in; }
     .zoomable.is-zoomed { cursor: zoom-out; max-width: none !important; max-height: none !important; width: 240% !important; }
-    .zoom-btn { display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 999px; border: 1px solid #2a1a2c; background: #fff; color: #2a1a2c; font: 600 12px Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+    .zoom-btn { display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 999px; border: 1px solid #2a1a2c; background: #fff; color: #2a1a2c; font: 600 15px Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
     .zoom-btn:hover { background: #F2EEE6; }
     .lore-icon { background: none; border: 0; }
     .lore-star { width: 19px; height: 19px; transform-origin: 50% 60%; transition: transform .3s ease, filter .3s ease; filter: drop-shadow(0 1px 2px rgba(0,0,0,.4)); cursor: pointer; }
@@ -447,7 +447,7 @@
        spot, so the pointer never has to move when changing section. */
     nav.site-nav { display: inline-flex; align-items: center; gap: 4px; padding: 4px; height: 38px; box-sizing: border-box;
       border-radius: 999px; border: 1px solid #e4dccf; background: #F3EFE6;
-      font: 500 12px/1 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+      font: 500 15px/1 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
     nav.site-nav > .site-tab { box-sizing: border-box; width: 86px; height: 28px; padding: 0; margin: 0; border: 0;
       display: inline-flex; align-items: center; justify-content: center; border-radius: 999px;
       font: inherit; letter-spacing: 0; text-decoration: none; white-space: nowrap; cursor: pointer;
@@ -464,14 +464,14 @@
     /* ---- phones ---- */
     @media (max-width: 640px) {
       body { height: 100dvh !important; }
-      .branch-tab, #all-branches-tab { padding: 5px 8px !important; font-size: 11px !important; gap: 4px !important; white-space: nowrap; justify-content: center; }
+      .branch-tab, #all-branches-tab { padding: 5px 8px !important; font-size: 15px !important; gap: 4px !important; white-space: nowrap; justify-content: center; }
       .pl-long { display: none; }
       /* Phones: the way out of the viewer is a labelled Back button, top left, where Home sits on every page */
       #photo-lightbox > div > div:first-child { align-items: center !important; gap: 0 !important; padding: 10px 14px !important; }
       #photo-lightbox > div > div:first-child > div:first-child { flex: 1 1 auto; min-width: 0; }
       #photo-lightbox > div > div:first-child > div:last-child { display: contents; }
       #lightbox-close-btn { order: -1; flex: none; margin-right: 10px; width: auto !important; height: auto !important; padding: 7px 10px; border: 1px solid #e4dccf; border-radius: 8px !important; background: #fff !important; font-size: 0 !important; }
-      #lightbox-close-btn::before { content: '\2190\00a0 Back'; font: 600 13px/1 Inter, system-ui, sans-serif; }
+      #lightbox-close-btn::before { content: '\2190\00a0 Back'; font: 600 15px/1 Inter, system-ui, sans-serif; }
       #lightbox-nav { order: 9; flex: none; margin-left: 10px; }
       #lightbox-title { font-size: 15px !important; }
       #tl-bar .tlb-row.tlb-lines .tlb-label { flex: 0 0 100%; padding-top: 0; }
@@ -499,7 +499,7 @@
 .site-home { box-sizing:border-box; flex:none; width:38px; height:38px; display:inline-flex; align-items:center; justify-content:center; border-radius:999px; border:1px solid #e4dccf; background:#fff; color:#2a1a2c; text-decoration:none; }
 .site-home:hover, .site-home:focus-visible { border-color:#2a1a2c; outline:none; }
 .site-home svg { width:18px; height:18px; display:block; }
-@media (max-width: 899px) { nav.site-nav { flex:1 1 auto; min-width:0; max-width:none !important; } nav.site-nav > .site-tab { flex:1 1 auto; width:auto !important; min-width:0; padding:0 !important; font-size:12.5px; } nav.site-nav { gap:2px; } }
+@media (max-width: 899px) { nav.site-nav { flex:1 1 auto; min-width:0; max-width:none !important; } nav.site-nav > .site-tab { flex:1 1 auto; width:auto !important; min-width:0; padding:0 !important; font-size:15px; } nav.site-nav { gap:2px; } }
 @media (min-width: 900px) { nav.site-nav { right:70px !important; } .site-home { position:fixed; top:9px; right:24px; z-index:45; } }
 header > div:has(> #branch-emblem) { display:none !important; }
 body > header { padding-top:9px !important; padding-bottom:9px !important; min-height:57px; }
@@ -507,7 +507,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
 </style>
 <style id="site-home-left-css">
 /* Home sits at the top left, as a word, on every page; Discoveries is a tab in the switch. (Owner's decision, 2 Dec 2026, late.) */
-.site-home { width:auto !important; padding:0 14px 0 11px; gap:7px; font:600 13px/1 Inter,system-ui,sans-serif; }
+.site-home { width:auto !important; padding:0 14px 0 11px; gap:7px; font:600 15px/1 Inter,system-ui,sans-serif; }
 .site-home::after { content:'Home'; }
 .site-home.is-here { background:#2a1a2c; border-color:#2a1a2c; color:#fff; cursor:default; }
 @media (min-width: 900px) {
@@ -522,7 +522,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
   .site-home { order:-3 !important; margin-left:0 !important; }
   nav.site-nav { order:-2 !important; margin-left:0 !important; }
   :is(header, header div, .sitebar):has(> .site-home) { column-gap:8px !important; }
-  nav.site-nav > .site-tab { font-size:11.5px !important; letter-spacing:-.01em; }
+  nav.site-nav > .site-tab { font-size:15px !important; letter-spacing:-.01em; }
 }
 @media (max-width: 520px) { .site-home { padding:0 !important; width:38px !important; } .site-home::after { content:none; } }
 /* The Wheel's and the StoryMap's headers are the same height, so everything under them (the search box) starts at the same spot. */
@@ -553,8 +553,8 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
 </style>
 <script>try{if(localStorage.getItem("ff-bigger-text")==="1")document.documentElement.classList.add("ff-big")}catch(e){}</script>
 <style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
-<link rel="stylesheet" href="brand.css?v=ffa6fd89" />
-<script src="brand.js?v=e10a36e9" defer></script>
+<link rel="stylesheet" href="brand.css?v=5fa890ab" />
+<script src="brand.js?v=d071dc49" defer></script>
 <script src="/assets/engine/v1.9.0/ff-footer.js" data-variant="archive" defer></script>
 <style id="pills-1024-css">
   /* 900-1199 px: pills on the second row, level with the Calendar's (owner, 3 Dec 2026) */
@@ -599,7 +599,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
 <style id="row-order-css">
   /* Viewer button row (rules §3). tools/viewer_row_order.py */
   .viewer-row { justify-content: flex-start !important; }
-  .viewer-row .zoom-btn { font-size: 11.5px; padding: 7px 10px; gap: 6px; }
+  .viewer-row .zoom-btn { font-size: 15px; padding: 7px 10px; gap: 6px; }
   .viewer-row .zoom-btn svg { width: 14px; height: 14px; }
   .viewer-row .hl-btn { margin-left: 0 !important; }
   .viewer-row .hl-btn.hl-none { display: none !important; }
@@ -616,20 +616,20 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
   #mf-tools{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
   #mf-tools .mf-space{flex:1}
   #mf-tools > *{flex-shrink:0}
-  #mf-bar .mf-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #e4dccf;background:#fff;font:500 14px Inter,sans-serif;color:#2a1a2c;text-decoration:none!important}
+  #mf-bar .mf-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #e4dccf;background:#fff;font:500 15px Inter,sans-serif;color:#2a1a2c;text-decoration:none!important}
   #mf-bar .mf-btn[aria-pressed="true"]{background:#2a1a2c;color:#fff;border-color:#2a1a2c}
-  #mf-bar #legend-toggle-btn,#mf-bar #reset-overview-btn{font-size:14px!important}
+  #mf-bar #legend-toggle-btn,#mf-bar #reset-overview-btn{font-size:15px!important}
   #sidecar-panel{position:absolute!important;z-index:600;top:12px;right:12px;bottom:92px;width:min(420px,calc(100% - 24px))!important;height:auto!important;border:1px solid #e4dccf!important;border-radius:16px;box-shadow:0 8px 28px rgba(30,36,33,.18);overflow:hidden}
   #sidecar-panel.sidecar-collapsed{display:none!important}
   #sidecar-show-btn{display:none!important}
   #view-storymap{flex-direction:column!important}
   #mf-card{position:absolute;z-index:450;left:80px;bottom:96px;width:min(460px,calc(100% - 160px));background:#fff;border:1px solid #e4dccf;border-radius:16px;box-shadow:0 6px 24px rgba(30,36,33,.16);padding:16px 18px}
-  #mf-card .mf-eyebrow{font:600 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mf-branch,#3B5B8C)}
+  #mf-card .mf-eyebrow{font:600 15px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mf-branch,#3B5B8C)}
   #mf-card .mf-title{margin:6px 0 2px;font:700 21px/1.25 "Playfair Display",Georgia,serif;color:#2a1a2c}
   #mf-card .mf-text{margin:6px 0 0;font:400 15px/1.55 Inter,sans-serif;color:#2a1a2c;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-  #mf-card .mf-read{margin-top:12px;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:#2a1a2c;color:#fff;font:600 14px Inter,sans-serif}
+  #mf-card .mf-read{margin-top:12px;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:#2a1a2c;color:#fff;font:600 15px Inter,sans-serif}
   #mf-bar .mf-maps{display:flex;gap:2px;padding:3px;border:1px solid #e4dccf;border-radius:10px;background:#F2EEE6}
-  #mf-bar .basemap-btn{font-size:14px!important;min-height:36px;padding:0 12px!important;border-radius:8px!important}
+  #mf-bar .basemap-btn{font-size:15px!important;min-height:36px;padding:0 12px!important;border-radius:8px!important}
   #play-pause-btn{width:48px!important;height:48px!important}
   .mf-arrow{position:absolute;z-index:450;top:42%;width:48px;height:48px;border-radius:50%;border:1px solid #e4dccf;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.14);font:600 24px/1 Inter,sans-serif;color:#2a1a2c;touch-action:manipulation}
   .mf-arrow:disabled{opacity:.35}
@@ -665,7 +665,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
   #mf-card .mf-read{background:none;border:0;padding:0;min-height:44px;margin:0;font:600 15px Inter,sans-serif;color:#2a1a2c;text-decoration:underline;text-underline-offset: .3em}
   @media (min-width:1024px){
     #mf-strip{padding:0 8%} #mf-card{padding:10px 8px 10px!important}
-    #mf-card .mf-eyebrow{font-size:13px} #mf-card .mf-title{font-size:19px;margin:2px 0 0} #mf-card .mf-text{-webkit-line-clamp:2;font-size:15px;line-height:1.45;margin-top:4px}
+    #mf-card .mf-eyebrow{font-size:15px} #mf-card .mf-title{font-size:19px;margin:2px 0 0} #mf-card .mf-text{-webkit-line-clamp:2;font-size:15px;line-height:1.45;margin-top:4px}
     #mf-card .mf-place{display:inline-block!important;margin:4px 18px 0 0!important}
     #mf-strip .mf-arrow{flex-basis:48px;width:48px;height:48px}
   }
@@ -826,7 +826,7 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
   /* Several branches picked: one row of line chips per branch, under its name; rows wrap (no sideways scroll) */
   html body:not(#ff-r4):not(.ff-r4) #line-filters.ov-grouped { flex-wrap: wrap !important; overflow: visible !important; -webkit-mask-image: none !important; mask-image: none !important; row-gap: 6px; }
   html body:not(#ff-r4):not(.ff-r4) #line-filters.ov-grouped .ov-fam { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: 0 0 100%; min-width: 0; }
-  html body:not(#ff-r4):not(.ff-r4) #line-filters.ov-grouped .ov-fam-name { display: inline-flex; align-items: center; gap: 6px; font: 700 14px/1.2 Inter, system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #4a4250; margin-right: 2px; }
+  html body:not(#ff-r4):not(.ff-r4) #line-filters.ov-grouped .ov-fam-name { display: inline-flex; align-items: center; gap: 6px; font: 700 15px/1.2 Inter, system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #4a4250; margin-right: 2px; }
   html body:not(#ff-r4):not(.ff-r4) #line-filters.ov-grouped .ov-count { min-height: 44px; padding: 0 4px; background: none; border: 0; font: 600 15px Inter, system-ui, sans-serif; color: #2a1a2c; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; margin-right: 12px; }
   /* map-first layout (georgeson): the bar normally hides the lines on the shared map; the grouped list stays */
   html body:not(#ff-r4):not(.ff-r4).mf-ov #mf-bar #line-filters.ov-grouped { display: flex !important; flex-basis: 100%; }
@@ -838,13 +838,13 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
 
 <style id="tl-key-css">/* TLKEY-13DEC: the Key button in the Timeline controls row (Halley, 13 Dec 2026) */
 #tl-key-w{position:relative;display:inline-flex;flex:none}
-#tl-key-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;border:1px solid #e4dccf;background:#fff;border-radius:999px;padding:4px 16px;font:600 14px Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;touch-action:manipulation}
+#tl-key-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;border:1px solid #e4dccf;background:#fff;border-radius:999px;padding:4px 16px;font:600 15px Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;touch-action:manipulation}
 #tl-key-btn[aria-expanded="true"]{background:#351f38;border-color:#351f38;color:#fff}
 #tl-key-btn:focus-visible,#tl-key-close:focus-visible{outline:3px solid #B47B2B;outline-offset:2px}
-#tl-key-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:40;width:340px;max-width:calc(100vw - 16px);background:#fff;border:1px solid #e4dccf;border-radius:12px;box-shadow:0 12px 32px rgba(42,26,44,.18);padding:12px 14px;overflow-y:auto;overscroll-behavior:contain;font:400 14px/1.4 Inter,system-ui,sans-serif;color:#2a1a2c;text-align:left}
+#tl-key-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:40;width:340px;max-width:calc(100vw - 16px);background:#fff;border:1px solid #e4dccf;border-radius:12px;box-shadow:0 12px 32px rgba(42,26,44,.18);padding:12px 14px;overflow-y:auto;overscroll-behavior:contain;font:400 15px/1.4 Inter,system-ui,sans-serif;color:#2a1a2c;text-align:left}
 #tl-key-pop[hidden]{display:none}
-#tl-key-pop h2{margin:0 0 8px;font:600 14px/1.2 Inter,system-ui,sans-serif;display:flex;justify-content:space-between;align-items:center}
-#tl-key-close{border:0;background:none;font:600 13px Inter,system-ui,sans-serif;color:#4a4250;min-height:44px;padding:0 6px;cursor:pointer;border-radius:6px}
+#tl-key-pop h2{margin:0 0 8px;font:600 15px/1.2 Inter,system-ui,sans-serif;display:flex;justify-content:space-between;align-items:center}
+#tl-key-close{border:0;background:none;font:600 15px Inter,system-ui,sans-serif;color:#4a4250;min-height:44px;padding:0 6px;cursor:pointer;border-radius:6px}
 #tl-key-pop ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 #tl-key-pop li{display:flex;gap:10px;align-items:flex-start}
 #tl-key-pop .sw{flex:none;width:26px;height:16px;border-radius:4px;margin-top:2px;box-sizing:border-box}
@@ -852,11 +852,11 @@ html body:not(#ff-r4):not(.ff-r4) #sm-opts-btn { display: none; }
 #tl-key-pop .sw-hist{background:#FDF6E9;border:1px solid rgba(180,123,43,.4)}
 #tl-key-pop .sw-lore{background:#EEF5F3;border:1px solid #9CC1BA}
 #tl-key-pop .sw-doc{background:#fff;border:1px solid rgba(42,26,44,.5);border-left-width:4px}
-#tl-key-pop .sw-loc{width:auto;height:auto;font:600 12px Inter,system-ui,sans-serif;color:#2a1a2c;margin-top:1px}
+#tl-key-pop .sw-loc{width:auto;height:auto;font:600 15px Inter,system-ui,sans-serif;color:#2a1a2c;margin-top:1px}
 @media (max-width:700px){#tl-key-w{margin-left:8px}#tl-key-pop{position:fixed;left:8px;right:8px;top:auto;bottom:64px;width:auto;max-width:none;max-height:65vh}}   /* a phone: a sheet above the site bar, never under it (06 L-tk-a); the script moves it to <body> there */
 </style>
 <script src="/assets/engine/v1.8.0/place-names.js"></script>
-<style id="moves-layout-14dec">@media (min-width:601px){html body:not(#ff-r4):not(.ff-r4) #mf-bar{padding:10px 24px 4px!important}html body:not(#ff-r4):not(.ff-r4) #mf-tools > #ff-lines{margin-left:0!important}}@media (max-width:600px){html body:not(#ff-r4):not(.ff-r4) #mf-bar{padding:4px 16px!important}html body:not(#ff-r4):not(.ff-r4) #mf-bar .mf-btn,html body:not(#ff-r4):not(.ff-r4) #legend-toggle-btn{padding:0 10px!important}}html body:not(#ff-r4):not(.ff-r4) #mf-bar .mf-maps{padding:0!important}html body:not(#ff-r4):not(.ff-r4) #mf-bar .mf-btn,html body:not(#ff-r4):not(.ff-r4) #mf-places,html body:not(#ff-r4):not(.ff-r4) #ffl-btn{min-height:44px!important}html body:not(#ff-r4):not(.ff-r4) .fl-more{width:44px!important}html body:not(#ff-r4):not(.ff-r4) #mf-tools > #ff-lines{order:-1!important}html body:not(#ff-r4):not(.ff-r4) #mf-side-lines{padding:6px 12px 0!important}html body:not(#ff-r4):not(.ff-r4) #ov-panel{padding:6px 12px 12px!important}html body:not(#ff-r4):not(.ff-r4) .ov-count.ff-counts{gap:8px!important;padding:0 8px!important;font-size:14px!important}@media (max-width:600px){html body:not(#ff-r4):not(.ff-r4) #reset-overview-btn{font-size:0!important;gap:0!important;width:44px;min-width:44px;justify-content:center;padding:0!important}html body:not(#ff-r4):not(.ff-r4) #reset-overview-btn svg{width:18px;height:18px}html body:not(#ff-r4):not(.ff-r4) #mf-tools{column-gap:6px!important}}@media (max-width:1023px){html body:not(#ff-r4):not(.ff-r4) #mf-tools .mf-maps .basemap-btn{flex:1 1 auto!important}}</style><!-- /moves-layout-14dec -->
+<style id="moves-layout-14dec">@media (min-width:601px){html body:not(#ff-r4):not(.ff-r4) #mf-bar{padding:10px 24px 4px!important}html body:not(#ff-r4):not(.ff-r4) #mf-tools > #ff-lines{margin-left:0!important}}@media (max-width:600px){html body:not(#ff-r4):not(.ff-r4) #mf-bar{padding:4px 16px!important}html body:not(#ff-r4):not(.ff-r4) #mf-bar .mf-btn,html body:not(#ff-r4):not(.ff-r4) #legend-toggle-btn{padding:0 10px!important}}html body:not(#ff-r4):not(.ff-r4) #mf-bar .mf-maps{padding:0!important}html body:not(#ff-r4):not(.ff-r4) #mf-bar .mf-btn,html body:not(#ff-r4):not(.ff-r4) #mf-places,html body:not(#ff-r4):not(.ff-r4) #ffl-btn{min-height:44px!important}html body:not(#ff-r4):not(.ff-r4) .fl-more{width:44px!important}html body:not(#ff-r4):not(.ff-r4) #mf-tools > #ff-lines{order:-1!important}html body:not(#ff-r4):not(.ff-r4) #mf-side-lines{padding:6px 12px 0!important}html body:not(#ff-r4):not(.ff-r4) #ov-panel{padding:6px 12px 12px!important}html body:not(#ff-r4):not(.ff-r4) .ov-count.ff-counts{gap:8px!important;padding:0 8px!important;font-size:15px!important}@media (max-width:600px){html body:not(#ff-r4):not(.ff-r4) #reset-overview-btn{font-size:0!important;gap:0!important;width:44px;min-width:44px;justify-content:center;padding:0!important}html body:not(#ff-r4):not(.ff-r4) #reset-overview-btn svg{width:18px;height:18px}html body:not(#ff-r4):not(.ff-r4) #mf-tools{column-gap:6px!important}}@media (max-width:1023px){html body:not(#ff-r4):not(.ff-r4) #mf-tools .mf-maps .basemap-btn{flex:1 1 auto!important}}</style><!-- /moves-layout-14dec -->
 <style>
 #mf-strip .mf-arrow:not(:disabled){background:#402945!important;color:white!important;min-width:44px;min-height:44px;border:2px solid white!important;box-shadow:0 0 0 1px #402945}
 #mf-strip .mf-arrow:focus-visible{outline:3px solid #ddaf39!important;outline-offset:3px}
@@ -966,7 +966,7 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
           </div>
           <div id="line-filters" class="flex flex-wrap gap-1.5"></div>
           <div id="line-key" class="hidden mt-2 flex items-center gap-2 text-[10px] text-inkMuted"></div>
-          <div class="mt-2"><button type="button" id="line-people-btn" title="See these people on the family wheel" style="border:1px solid #2a1a2c;background:#fff;border-radius:999px;padding:5px 12px;font:600 11px Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;white-space:nowrap;margin-right:6px"></button><button type="button" id="line-docs-btn" style="border:1px solid #2a1a2c;background:#2a1a2c;border-radius:999px;padding:5px 12px;font:600 11px Inter,system-ui,sans-serif;color:#fff;cursor:pointer;white-space:nowrap;margin-right:6px" title="See every document and photo for this family line">Documents &amp; photos</button><button type="button" id="share-line-btn" class="share-open-btn" style="border:1px dashed #B9B1A2;background:transparent;border-radius:999px;padding:5px 12px;font:600 11px Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;white-space:nowrap" title="Send a photo or record for this family line">+ Share a photo or record</button></div>
+          <div class="mt-2"><button type="button" id="line-people-btn" title="See these people on the family wheel" style="border:1px solid #2a1a2c;background:#fff;border-radius:999px;padding:5px 12px;font:600 15px Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;white-space:nowrap;margin-right:6px"></button><button type="button" id="line-docs-btn" style="border:1px solid #2a1a2c;background:#2a1a2c;border-radius:999px;padding:5px 12px;font:600 15px Inter,system-ui,sans-serif;color:#fff;cursor:pointer;white-space:nowrap;margin-right:6px" title="See every document and photo for this family line">Documents &amp; photos</button><button type="button" id="share-line-btn" class="share-open-btn" style="border:1px dashed #B9B1A2;background:transparent;border-radius:999px;padding:5px 12px;font:600 15px Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;white-space:nowrap" title="Send a photo or record for this family line">+ Share a photo or record</button></div>
         </div>
 
         <div class="flex items-center justify-between gap-3 pt-1">
@@ -1114,12 +1114,12 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
       #tl-bar .tlb-row.tlb-lines #tl-line-filters { flex: 1; min-width: 0; }
       #tl-bar .tlb-row.tlb-lines .tlb-right { flex-shrink: 0; }
       #tl-bar .tlb-row + .tlb-row { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(221,214,200,.7); }
-      #tl-bar .tlb-label { font: 600 10px/1 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #6a5f6d; margin-right: 2px; }
+      #tl-bar .tlb-label { font: 600 15px/1 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #6a5f6d; margin-right: 2px; }
       #tl-bar .tlb-gap { width: 14px; }
       #tl-bar .tlb-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
-      #tl-bar .tlb-switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; background: #fff; border: 1px solid #e4dccf; border-radius: 8px; padding: 5px 10px; font: 600 12px/1 Inter, system-ui, sans-serif; color: #2a1a2c; }
-      #tl-count-badge { font: 500 12px/1 Inter, system-ui, sans-serif; color: #4a4250; white-space: nowrap; }
-      #tl-docs-badge { font: 600 12px/1 Inter, system-ui, sans-serif; color: #2a1a2c; background: none; border: 0; padding: 0; cursor: pointer; white-space: nowrap; text-decoration: underline; text-underline-offset: .3em; }
+      #tl-bar .tlb-switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; background: #fff; border: 1px solid #e4dccf; border-radius: 8px; padding: 5px 10px; font: 600 15px/1 Inter, system-ui, sans-serif; color: #2a1a2c; }
+      #tl-count-badge { font: 500 15px/1 Inter, system-ui, sans-serif; color: #4a4250; white-space: nowrap; }
+      #tl-docs-badge { font: 600 15px/1 Inter, system-ui, sans-serif; color: #2a1a2c; background: none; border: 0; padding: 0; cursor: pointer; white-space: nowrap; text-decoration: underline; text-underline-offset: .3em; }
       #tl-docs-badge:hover { color: #000; }
       /* Search: the same box, in the same place, as on the Wheel */
       #tl-bar .tlb-row.tlb-lines { min-height: 34px; align-content: center; }
@@ -1135,7 +1135,7 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
       /* Phone: the three switches and Compact / Waterfall fold behind one button */
       #tl-opts-btn { display: none; }
       @media (max-width: 700px) {
-        #tl-opts-btn { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; border: 1px solid #e4dccf; background: #fff; border-radius: 999px; padding: 6px 12px; font: 600 13px Inter, system-ui, sans-serif; color: #2a1a2c; cursor: pointer; touch-action: manipulation; }
+        #tl-opts-btn { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; border: 1px solid #e4dccf; background: #fff; border-radius: 999px; padding: 6px 12px; font: 600 15px Inter, system-ui, sans-serif; color: #2a1a2c; cursor: pointer; touch-action: manipulation; }
         #tl-opts-btn[aria-expanded="true"] { background: #351f38; border-color: #351f38; color: #fff; }
         #tl-bar:not(.opts-open) .tlb-right { display: none !important; }
         /* the family-line pills are one sideways row that fades at the edge, like the Wheel's key */
@@ -1192,7 +1192,7 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
               <li><span class="sw sw-doc" aria-hidden="true"></span><span><b>Photos &amp; documents:</b> a photo or record you can open.</span></li>
               <li><span class="sw sw-loc" aria-hidden="true">Map &rarr;</span><span><b>Locate on Map:</b> shows the place on the map.</span></li>
             </ul>
-            <p style="margin:8px 0 0;font-size:13px;color:#4a4250">Use the Timeline toolbar to show or hide each kind of event.</p>
+            <p style="margin:8px 0 0;font-size:15px;color:#4a4250">Use the Timeline toolbar to show or hide each kind of event.</p>
           </div>
         </span>
       </div>
@@ -1206,12 +1206,12 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
           <p id="tl-intro" class="text-xs sm:text-sm text-inkMuted leading-relaxed">
             Every dated era and migration for this grandparent branch, interleaved with regional history. Click <a id="tl-open-map" href="storymap.html" class="font-semibold underline decoration-dotted hover:text-ink">Locate on Map &rarr;</a> on any entry to open that place on its line's StoryMap.
           </p>
-          <button type="button" id="share-tl-btn-top" class="share-open-btn" style="margin-top:14px;border:1px dashed #B9B1A2;background:#fff;border-radius:999px;padding:8px 16px;font:600 12px Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;white-space:nowrap" title="Send a photo or record for these families">+ Share a photo or record</button>
+          <button type="button" id="share-tl-btn-top" class="share-open-btn" style="margin-top:14px;border:1px dashed #B9B1A2;background:#fff;border-radius:999px;padding:8px 16px;font:600 15px Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;white-space:nowrap" title="Send a photo or record for these families">+ Share a photo or record</button>
         </div>
         <div id="timeline-content" class="relative pb-8"></div>
         <div class="text-center pb-16">
           <p class="text-xs sm:text-sm text-inkMuted mb-3">Add a photo or record to this timeline</p>
-          <button type="button" id="share-tl-btn" class="share-open-btn" style="border:1px dashed #B9B1A2;background:#fff;border-radius:999px;padding:9px 18px;font:600 13px Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;white-space:nowrap" title="Send a photo or record for these families">+ Share a photo or record</button>
+          <button type="button" id="share-tl-btn" class="share-open-btn" style="border:1px dashed #B9B1A2;background:#fff;border-radius:999px;padding:9px 18px;font:600 15px Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;white-space:nowrap" title="Send a photo or record for these families">+ Share a photo or record</button>
         </div>
       </div>
     </div>
@@ -1897,8 +1897,8 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
       const src = d.sx !== undefined ? d.sx : (d.s || d.citation ? 'Source: ' + (d.s || d.citation) : '');
       const ppl = d.pp || [];
       const parts = {
-        ppl: ppl.length ? '<h4>People in this record</h4><p style="font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.5;display:flex;flex-wrap:wrap;gap:6px 26px;margin:0 0 6px">' + ppl.map((p) => p[1] ? '<a href="wheel.html?person=' + esc(p[1]) + '" style="font-weight:600;text-decoration:underline;text-underline-offset: .3em;white-space:nowrap">' + esc(p[0]) + '</a>' : '<span style="white-space:nowrap">' + esc(p[0]) + '</span>').join('') + '</p>' + (ppl.some((p) => p[1]) ? '<div class="tx-note" style="color:#4a4250">An underlined name opens that person on the Wheel.</div>' : '') : '',
-        src: src ? '<h4>Where this comes from</h4><p style="font-family:Inter,system-ui,sans-serif;font-size:14px">' + esc(src.replace(/^Source: /, '')) + '</p>' : '',
+        ppl: ppl.length ? '<h4>People in this record</h4><p style="font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.5;display:flex;flex-wrap:wrap;gap:6px 26px;margin:0 0 6px">' + ppl.map((p) => p[1] ? '<a href="wheel.html?person=' + esc(p[1]) + '" style="font-weight:600;text-decoration:underline;text-underline-offset: .3em;white-space:nowrap">' + esc(p[0]) + '</a>' : '<span style="white-space:nowrap">' + esc(p[0]) + '</span>').join('') + '</p>' + (ppl.some((p) => p[1]) ? '<div class="tx-note" style="color:#4a4250">An underlined name opens that person on the Wheel.</div>' : '') : '',
+        src: src ? '<h4>Where this comes from</h4><p style="font-family:Inter,system-ui,sans-serif;font-size:15px">' + esc(src.replace(/^Source: /, '')) + '</p>' : '',
         read: d.tx ? txHtml(d.tx) : ''
       };
       const labels = { ppl: ' People ' + ppl.length, src: ' Source', read: ' Read the text' };
@@ -3891,12 +3891,12 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
         const doc = lo.f ? DOCS.find((d) => d.f === lo.f && !d.x) : null;
         // A story can carry more pictures (lo.more: file names in DOCS), for instance photos relatives sent.
         const pics = (doc && doc.u ? [doc] : []).concat((lo.more || []).map((f) => DOCS.find((d) => d.f === f && !d.x)).filter(Boolean));
-        const html = `<div style="max-width:260px;padding:14px 16px 16px"><div style="font:600 10px Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#7A5A12">&#9733; Family lore &middot; ${lo.year}</div>`
+        const html = `<div style="max-width:260px;padding:14px 16px 16px"><div style="font:600 15px Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#7A5A12">&#9733; Family lore &middot; ${lo.year}</div>`
           + `<div style="font:700 16px 'Playfair Display',Georgia,serif;color:#2a1a2c;margin:4px 0 2px">${lo.title}</div>`
-          + `<div style="font:500 11px Inter,system-ui,sans-serif;color:#4a4250;margin-bottom:6px">${lo.mp || lo.place}</div>`
+          + `<div style="font:500 15px Inter,system-ui,sans-serif;color:#4a4250;margin-bottom:6px">${lo.mp || lo.place}</div>`
           + (pics.length ? `<a href="${pics[0].u}" target="_blank" rel="noopener"><img class="lore-main" src="${pics[0].u}" alt="" style="width:100%;max-height:150px;object-fit:cover;border-radius:8px;margin-bottom:6px"></a>` : '')
           + (pics.length > 1 ? `<div style="display:flex;gap:6px;margin:0 0 8px;overflow-x:auto" role="group" aria-label="Pictures for this story">${pics.map((p, k) => `<button type="button" onclick="loreSwap(this)" data-u="${escAttr(p.u)}" title="${escAttr(p.t)}" aria-label="Picture ${k + 1}: ${escAttr(p.t)}" style="flex:none;width:44px;height:44px;padding:0;border:2px solid ${k === 0 ? '#2a1a2c' : '#e4dccf'};border-radius:8px;overflow:hidden;background:#fff;cursor:pointer"><img src="${escAttr(p.u)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></button>`).join('')}</div>` : '')
-          + `<div style="font:400 12px/1.5 Inter,system-ui,sans-serif;color:#2a1a2c">${lo.desc}</div></div>`;
+          + `<div style="font:400 15px/1.5 Inter,system-ui,sans-serif;color:#2a1a2c">${lo.desc}</div></div>`;
         const mk = (group) => {
           const m = L.marker(ll, { icon: L.divIcon({ className: 'lore-icon', html: `<div class="lore-star">${LORE_STAR}</div>`, iconSize: [19, 19], iconAnchor: [9.5, 26], popupAnchor: [0, -25] }), zIndexOffset: 400, title: 'Family lore: ' + lo.title });
           m.bindPopup(html, { maxWidth: 280, autoPan: true, autoPanPaddingTopLeft: [28, 56], autoPanPaddingBottomRight: [28, 120] });
@@ -5079,7 +5079,7 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
     <div style="background:#FBFAF6;border:1px solid #e4dccf;border-radius:14px;width:min(1100px,100%);height:min(760px,100%);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3)">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid #e4dccf;font-family:Inter,system-ui,sans-serif">
         <strong id="people-modal-title" style="font:600 15px 'Playfair Display',Georgia,serif;color:#2a1a2c"></strong>
-        <span style="display:flex;align-items:center;gap:12px"><a id="people-modal-open" href="wheel.html" style="font-size:12px;color:#2a1a2c;text-decoration:underline">Open the full Wheel</a>
+        <span style="display:flex;align-items:center;gap:12px"><a id="people-modal-open" href="wheel.html" style="font-size:15px;color:#2a1a2c;text-decoration:underline">Open the full Wheel</a>
         <button type="button" onclick="closePeople()" aria-label="Close" style="border:1px solid #e4dccf;background:#fff;border-radius:999px;width:28px;height:28px;font-size:16px;line-height:1;cursor:pointer">&times;</button></span>
       </div>
       <iframe id="people-frame" title="Family wheel" style="flex:1;border:0;width:100%"></iframe>
@@ -5124,19 +5124,19 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
         <h2 id="share-title" style="margin:0;font:600 19px/1.3 'Playfair Display',Georgia,serif">Share a photo or record</h2>
         <button type="button" onclick="closeShare()" aria-label="Close" style="border:1px solid #e4dccf;background:#fff;border-radius:999px;width:28px;height:28px;font-size:16px;line-height:1;cursor:pointer;color:#4a4250">&times;</button>
       </div>
-      <p id="share-for" style="margin:6px 0 12px;font-size:13px;color:#4a4250"></p>
-      <p style="margin:0 0 6px;font-size:13px;line-height:1.5">Add something that belongs with this family It helps to have ready:</p>
-      <ul style="margin:0 0 12px 18px;padding:0;font-size:13px;line-height:1.6">
+      <p id="share-for" style="margin:6px 0 12px;font-size:15px;color:#4a4250"></p>
+      <p style="margin:0 0 6px;font-size:15px;line-height:1.5">Add something that belongs with this family It helps to have ready:</p>
+      <ul style="margin:0 0 12px 18px;padding:0;font-size:15px;line-height:1.6">
         <li>who is in it, or whose record it is</li>
         <li>the year and place, as near as you know</li>
         <li>where it came from (a family album, a relative, an archive)</li>
         <li>whether it can be shown publicly or should stay with family</li>
       </ul>
-      <p style="margin:0 0 16px;font-size:12px;line-height:1.5;color:#4a4250">Please send your own photos and papers, not screenshots from Ancestry or other paid sites. Nothing appears on the site until it has been looked over.</p>
+      <p style="margin:0 0 16px;font-size:15px;line-height:1.5;color:#4a4250">Please send your own photos and papers, not screenshots from Ancestry or other paid sites. Nothing appears on the site until it has been looked over.</p>
       <div style="display:flex;justify-content:flex-end;gap:8px;align-items:center">
-        <span id="share-soon" style="font-size:12px;color:#4a4250;margin-right:auto">The upload form opens soon.</span>
-        <button type="button" onclick="closeShare()" style="border:1px solid #e4dccf;background:#fff;border-radius:999px;padding:7px 14px;font:500 12px Inter,system-ui,sans-serif;cursor:pointer;color:#2a1a2c">Close</button>
-        <a id="share-go" href="#" target="_blank" rel="noopener" style="display:none;border-radius:999px;padding:8px 16px;font:600 12px Inter,system-ui,sans-serif;text-decoration:none;color:#fff;background:#2a1a2c">Continue to the form &rarr;</a>
+        <span id="share-soon" style="font-size:15px;color:#4a4250;margin-right:auto">The upload form opens soon.</span>
+        <button type="button" onclick="closeShare()" style="border:1px solid #e4dccf;background:#fff;border-radius:999px;padding:7px 14px;font:500 15px Inter,system-ui,sans-serif;cursor:pointer;color:#2a1a2c">Close</button>
+        <a id="share-go" href="#" target="_blank" rel="noopener" style="display:none;border-radius:999px;padding:8px 16px;font:600 15px Inter,system-ui,sans-serif;text-decoration:none;color:#fff;background:#2a1a2c">Continue to the form &rarr;</a>
       </div>
     </div>
   </div>
@@ -5288,8 +5288,8 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
         m.bindTooltip(`${ovName(e.branch)}: ${ovShort(e.loc)}, ${e.era}`, { direction: 'top', offset: [0, -6] });
         m.on('click', () => {
           const box = document.createElement('div');
-          box.style.cssText = 'font:400 13px/1.45 Inter,system-ui,sans-serif;color:#2a1a2c;min-width:190px;max-width:240px';
-          box.innerHTML = `<div style="font:600 10.5px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:${col}">${ovName(e.branch)} &middot; ${escAttr(e.era)}</div>
+          box.style.cssText = 'font:400 15px/1.45 Inter,system-ui,sans-serif;color:#2a1a2c;min-width:190px;max-width:240px';
+          box.innerHTML = `<div style="font:600 15px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:${col}">${ovName(e.branch)} &middot; ${escAttr(e.era)}</div>
             <div style="margin-top:3px;font:700 15px/1.3 'Playfair Display',Georgia,serif">${escAttr(e.loc)}</div>
             <div style="margin-top:4px;color:#4a4250">${escAttr(String(e.lines || '').split(';').map((x) => x.trim()).filter(Boolean).join(', '))}</div>
             <button type="button" style="margin-top:9px;padding:6px 11px;border:0;border-radius:999px;background:${col};color:${readableOn(col)};font:600 15px Inter,system-ui,sans-serif;min-height:44px;cursor:pointer">Open the ${ovName(e.branch)} branch &rarr;</button>`;
@@ -5522,23 +5522,23 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
 
     function ovPanelHtml() {
       const every = OV.mode === 'everyone', lk = ovLineKeys(), all = ovIsAll() && !lk.length;
-      const seg = (m, label) => `<button type="button" data-ov-mode="${m}" aria-pressed="${OV.mode === m}" style="flex:1;height:30px;border:0;border-radius:999px;cursor:pointer;font:600 12.5px Inter,system-ui,sans-serif;${OV.mode === m ? 'background:#2a1a2c;color:#fff' : 'background:transparent;color:#4a4250'}">${label}</button>`;
-      const chip = (z, label) => `<button type="button" data-ov-zoom="${z}" style="padding:5px 11px;border:1px solid #e4dccf;border-radius:999px;background:#fff;color:#2a1a2c;font:500 12px Inter,system-ui,sans-serif;cursor:pointer">${label}</button>`;
+      const seg = (m, label) => `<button type="button" data-ov-mode="${m}" aria-pressed="${OV.mode === m}" style="flex:1;height:30px;border:0;border-radius:999px;cursor:pointer;font:600 15px Inter,system-ui,sans-serif;${OV.mode === m ? 'background:#2a1a2c;color:#fff' : 'background:transparent;color:#4a4250'}">${label}</button>`;
+      const chip = (z, label) => `<button type="button" data-ov-zoom="${z}" style="padding:5px 11px;border:1px solid #e4dccf;border-radius:999px;background:#fff;color:#2a1a2c;font:500 15px Inter,system-ui,sans-serif;cursor:pointer">${label}</button>`;
       const note = every ? 'A filled dot is a place the family was living in that year. A ring is a place they had already left. Tap a dot to see who lived there.'
         : 'Each coloured path follows the family the branch is named for. Short moves between neighbouring places are shown as one stop; each branch\'s own map shows every move. Tap a path to open that branch.';
       const waves = ovWaves();
       const rows = waves.map(({ w, n }) => `<button type="button" data-ov-wave="${n}" aria-pressed="false" style="display:block;width:100%;text-align:left;padding:9px 12px;border:1px solid #e4dccf;border-left:5px solid ${BRANCH_META[w.b].color};border-radius:10px;background:#fff;cursor:pointer">
-            <span style="display:block;font:600 13.5px/1.35 Inter,system-ui,sans-serif;color:#2a1a2c"><span style="display:inline-block;min-width:98px;margin-right:10px;font-variant-numeric:tabular-nums">${w.y0 === w.y1 ? w.y0 : w.y0 + '–' + w.y1}</span>${escAttr(w.from)} &rarr; ${escAttr(w.to)}</span>
-            <span style="display:block;margin-top:2px;font:400 12.5px/1.4 Inter,system-ui,sans-serif;color:#4a4250">${escAttr(w.who)}</span>
+            <span style="display:block;font:600 15px/1.35 Inter,system-ui,sans-serif;color:#2a1a2c"><span style="display:inline-block;min-width:98px;margin-right:10px;font-variant-numeric:tabular-nums">${w.y0 === w.y1 ? w.y0 : w.y0 + '–' + w.y1}</span>${escAttr(w.from)} &rarr; ${escAttr(w.to)}</span>
+            <span style="display:block;margin-top:2px;font:400 15px/1.4 Inter,system-ui,sans-serif;color:#4a4250">${escAttr(w.who)}</span>
           </button>`).join('');
       return `<div role="group" aria-label="What the map shows" style="display:flex;gap:4px;padding:4px;border:1px solid #e4dccf;border-radius:999px;background:#F3EFE6">${seg('journeys', 'Journeys')}${seg('everyone', 'Everyone')}</div>
-        ${every ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><span style="font:500 12px Inter,system-ui,sans-serif;color:#4a4250">Zoom to</span>${chip('midwest', 'Midwest')}${chip('europe', 'Europe')}${chip('all', 'Whole map')}</div>` : ''}
+        ${every ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><span style="font:500 15px Inter,system-ui,sans-serif;color:#4a4250">Zoom to</span>${chip('midwest', 'Midwest')}${chip('europe', 'Europe')}${chip('all', 'Whole map')}</div>` : ''}
         <div class="bg-parchmentDark/70 border border-hairline rounded-xl p-4">
-          <h2 style="margin:0;font:700 20px/1.2 Georgia,serif;display:flex;align-items:center;gap:8px">Ocean crossings · ${OV.min}–${OV.max} <button type="button" id="ov-info" aria-label="More about these journeys" aria-expanded="false" title="${escAttr(note)}" style="width:44px;height:44px;flex:none;border:1px solid #B9B2A3;border-radius:999px;background:transparent;color:#4a4250;font:italic 600 12px Georgia,serif;line-height:1;cursor:pointer;padding:0">i</button></h2>
-          <p id="ov-info-text" hidden style="margin:8px 0 0;font:400 12.5px/1.5 Inter,system-ui,sans-serif;color:#4a4250">Crossings are shown oldest first. ${all && !(window.FFShare && FFShare.on) ? `<span style="display:block;margin:0 0 8px;font-size:14.5px;line-height:1.6;color:#2a1a2c">${OV_SUMMARY}</span>` : ''}${note}</p>
-          ${every ? `<div id="ov-count" style="margin-top:10px;font:600 12.5px Inter,system-ui,sans-serif;color:#2a1a2c"></div>` : ''}
+          <h2 style="margin:0;font:700 20px/1.2 Georgia,serif;display:flex;align-items:center;gap:8px">Ocean crossings · ${OV.min}–${OV.max} <button type="button" id="ov-info" aria-label="More about these journeys" aria-expanded="false" title="${escAttr(note)}" style="width:44px;height:44px;flex:none;border:1px solid #B9B2A3;border-radius:999px;background:transparent;color:#4a4250;font:italic 600 15px Georgia,serif;line-height:1;cursor:pointer;padding:0">i</button></h2>
+          <p id="ov-info-text" hidden style="margin:8px 0 0;font:400 15px/1.5 Inter,system-ui,sans-serif;color:#4a4250">Crossings are shown oldest first. ${all && !(window.FFShare && FFShare.on) ? `<span style="display:block;margin:0 0 8px;font-size:15px;line-height:1.6;color:#2a1a2c">${OV_SUMMARY}</span>` : ''}${note}</p>
+          ${every ? `<div id="ov-count" style="margin-top:10px;font:600 15px Inter,system-ui,sans-serif;color:#2a1a2c"></div>` : ''}
         </div>
-        ${rows ? `<div style="padding:4px 2px 0;font:600 11px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#4a4250">${waves.length === 1 ? 'One wave' : waves.length + ' waves'}, oldest first &middot; tap one to see it</div>${rows}
+        ${rows ? `<div style="padding:4px 2px 0;font:600 15px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#4a4250">${waves.length === 1 ? 'One wave' : waves.length + ' waves'}, oldest first &middot; tap one to see it</div>${rows}
         <a href="discoveries.html?view=crossings" style="display:flex;align-items:center;min-height:44px;padding:0 2px 6px;font:600 15px Inter,system-ui,sans-serif;color:#2a1a2c;text-decoration:underline;text-underline-offset: .3em">See every crossing, with ships and ports &rarr;</a>` : ''}`;
     }
 
@@ -5651,7 +5651,7 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
       const ctl = document.createElement('div'); ctl.id = 'ov-controls';
       ctl.style.zIndex = '470';   // stays above the map while a dot's card is open
       ctl.className = 'absolute bottom-3 left-3 right-3 bg-parchment/95 backdrop-blur-md border border-hairline rounded-xl shadow-lg px-3.5 py-2.5 flex items-center gap-3';
-      ctl.innerHTML = `<button type="button" id="ov-play" aria-label="Play" style="width:44px;height:44px;flex:none;border:0;border-radius:999px;background:#2a1a2c;color:#fff;font:600 14px Inter,system-ui,sans-serif;cursor:pointer">▶</button>
+      ctl.innerHTML = `<button type="button" id="ov-play" aria-label="Play" style="width:44px;height:44px;flex:none;border:0;border-radius:999px;background:#2a1a2c;color:#fff;font:600 15px Inter,system-ui,sans-serif;cursor:pointer">▶</button>
         <div id="ov-speed" class="shrink-0 inline-flex items-center rounded-full border border-hairline bg-parchmentDark p-0.5" role="group" aria-label="Play speed" title="How fast Play runs">${[['0.6', 'Slow'], ['1', 'Medium'], ['1.9', 'Fast']].map(([v, n]) => `<button type="button" data-speed="${v}" aria-pressed="false" class="speed-btn px-2 py-1 rounded-full text-[10px] font-medium text-inkMuted">${n}</button>`).join('')}</div>
         <div style="flex:1;min-width:0"><div id="ov-year" style="font:700 15px 'Playfair Display',Georgia,serif;color:#2a1a2c;height:20px"></div>
         <input id="ov-slider" type="range" min="${OV.min}" max="${OV.max}" step="1" value="${OV.open}" class="time-slider w-full cursor-pointer" aria-label="Year" /></div>`;
@@ -5938,7 +5938,7 @@ window.addEventListener('load', () => setTimeout(() => {
   /* Places on the map (4 Dec 2026; side panel, list and Previous/Next 12 Dec 2026) */
   #map-stage.ph-on .leaflet-marker-pane, #map-stage.ph-on .leaflet-overlay-pane, #map-stage.ph-on .leaflet-tooltip-pane, #map-stage.ph-on .leaflet-popup-pane { display: none; }
   .ph-icon { background: none; border: 0; }
-  .ph-dot { position: absolute; inset: 0; margin: auto; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--c); border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); color: #fff; font: 700 14px/1 Inter, system-ui, sans-serif; cursor: pointer; }
+  .ph-dot { position: absolute; inset: 0; margin: auto; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--c); border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); color: #fff; font: 700 15px/1 Inter, system-ui, sans-serif; cursor: pointer; }
   .ph-small { width: 13px; height: 13px; }
   .ph-big { width: 36px; height: 36px; border-width: 3px; }
   .ph-big::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 3px solid var(--c); animation: ph-pulse 1.6s ease-out 4; opacity: 0; }
@@ -5951,7 +5951,7 @@ window.addEventListener('load', () => setTimeout(() => {
   #ph-panel { padding: 14px 18px 18px; font: 400 15px/1.5 Inter, system-ui, sans-serif; color: #2a1a2c; }
   #ph-panel[hidden] { display: none; }
   #ph-panel .ph-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-  #ph-panel .ph-label { font: 600 13px Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #4A524D; }
+  #ph-panel .ph-label { font: 600 15px Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #4A524D; }
   #ph-panel .ph-name { margin: 0; font: 700 21px/1.25 'Playfair Display', Georgia, serif; }
   #ph-panel .ph-meta { margin: 2px 0 6px; color: #4A524D; font-size: 15px; }
   #ph-panel p { margin: 0 0 6px; }
@@ -5970,8 +5970,8 @@ window.addEventListener('load', () => setTimeout(() => {
   #ph-panel .ph-list button:hover { background: #F2EEE6; }
   #ph-panel .ph-list button[aria-current="true"] { background: #EFE9F1; font-weight: 700; }
   #ph-panel .ph-list .ph-sw { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--c); }
-  #ph-panel .ph-list .ph-n { margin-left: auto; color: #4A524D; font-size: 14px; font-weight: 500; white-space: nowrap; }
-  @media (max-width: 700px) { .ph-big { width: 30px; height: 30px; font-size: 12px; } }
+  #ph-panel .ph-list .ph-n { margin-left: auto; color: #4A524D; font-size: 15px; font-weight: 500; white-space: nowrap; }
+  @media (max-width: 700px) { .ph-big { width: 30px; height: 30px; font-size: 15px; } }
   @media (max-width: 1023px) { #ph-panel { padding: 12px 14px 16px; } #ph-panel .ph-name { font-size: 19px; } }
 </style>
 <script id="ph-js">
@@ -6247,7 +6247,7 @@ window.addEventListener('load', () => setTimeout(() => {
   /* One Family lines row (12 Dec 2026): on the map it sits between the map styles and Places; on the Timeline
      it is the first row. Same chips, same order, same behaviour everywhere; it can be folded away. */
   #ff-lines { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; }
-  #ff-lines .fl-toggle { flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid #e4dccf; border-radius: 10px; background: #fff; color: #2a1a2c; font: 600 14px Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+  #ff-lines .fl-toggle { flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid #e4dccf; border-radius: 10px; background: #fff; color: #2a1a2c; font: 600 15px Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
   #ff-lines .fl-toggle .fl-sum { display: inline-block; min-width: 0; flex: 0 1 auto; font-weight: 500; color: #4a4250; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }   /* folded: the summary gives way, so Clear always fits (06 F-55b) */
   #ff-lines .fl-toggle[aria-expanded="true"] .fl-sum { display: none; }
   #ff-lines .fl-toggle[aria-expanded="true"] { flex: none; }
@@ -6258,7 +6258,7 @@ window.addEventListener('load', () => setTimeout(() => {
   #ff-lines #fl-chips { display: flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: thin; padding: 2px 2px 2px 0; }
   #ff-lines #fl-chips[hidden] { display: none; }
   #ff-lines #fl-chips > * { flex: none; }
-  #ff-lines .fl-chip { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid #e4dccf; background: #fff; color: #2a1a2c; font: 500 14px Inter, system-ui, sans-serif; cursor: pointer; box-shadow: inset 4px 0 0 var(--fl-c, #2a1a2c); white-space: nowrap; }
+  #ff-lines .fl-chip { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid #e4dccf; background: #fff; color: #2a1a2c; font: 500 15px Inter, system-ui, sans-serif; cursor: pointer; box-shadow: inset 4px 0 0 var(--fl-c, #2a1a2c); white-space: nowrap; }
   #ff-lines .fl-chip.fl-clear { flex: none; padding: 0 14px; box-shadow: none; background: #fff; border: 1.5px solid #2a1a2c; color: #2a1a2c; font-weight: 600; }
   #ff-lines .fl-chip.fl-clear span { font-size: 17px; line-height: 1; margin-right: 2px; }
   #ff-lines .fl-chip[aria-pressed="true"]::before { content: "\2713"; margin-right: 6px; font-weight: 700; }   /* a tick on a picked line, so on and off read at a glance */
@@ -6267,7 +6267,7 @@ window.addEventListener('load', () => setTimeout(() => {
   #ff-lines .fl-more:focus-visible { outline: 3px solid #2a1a2c; outline-offset: 2px; }
   #ff-lines .fl-chip[aria-pressed="true"] { background: var(--fl-c, #2a1a2c); border-color: var(--fl-c, #2a1a2c); color: var(--fl-on, #fff); font-weight: 600; box-shadow: none; }
   #ff-lines .fl-chip:focus-visible, #ff-lines .fl-toggle:focus-visible { outline: 3px solid #2a1a2c; outline-offset: 2px; }
-  #ff-lines .fl-fam { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; font: 600 12px Inter, system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #4a4250; }
+  #ff-lines .fl-fam { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; font: 600 15px Inter, system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #4a4250; }
   #ff-lines .fl-fam i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
   /* the old chip rows give way to this one; the counts (ancestors, photos) stay where they were */
   html body:not(#ff-r4):not(.ff-r4) #line-filters > :not(.ov-counts) { display: none !important; }
@@ -6524,7 +6524,7 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
 </script>
 <style id="map-pass2-14dec">
   /* Council map review pass 2 (tools/map_pass2_14dec.py) */
-  #ph-panel .ph-scope { display: flex; align-items: center; gap: 10px; min-height: 44px; font: 500 14px Inter, sans-serif; color: #2a1a2c; cursor: pointer; }
+  #ph-panel .ph-scope { display: flex; align-items: center; gap: 10px; min-height: 44px; font: 500 15px Inter, sans-serif; color: #2a1a2c; cursor: pointer; }
   #ph-panel .ph-scope[hidden], #ph-panel .ph-list li[hidden] { display: none; }
   #ph-panel .ph-scope input { width: 20px; height: 20px; accent-color: #351f38; }
   /* M07: map style + Fit live on the map, under + and - */
@@ -6533,7 +6533,7 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
   .ffs-ctl { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
   .leaflet-top.ffs-raised { z-index: 1200; }
   .leaflet-container.ffs-map-raised { z-index: 30 !important; }   /* while the style menu is open the map sits above the bar's overflow (06 F-mm-a) */   /* the open menu sits above the play bar (C7, 14 Dec) */
-  .ffs-ctl > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid #C9C2B4; border-radius: 10px; background: #fff; color: #2a1a2c; font: 600 14px Inter, sans-serif; box-shadow: 0 1px 4px rgba(42,26,44,.18); cursor: pointer; }
+  .ffs-ctl > button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid #C9C2B4; border-radius: 10px; background: #fff; color: #2a1a2c; font: 600 15px Inter, sans-serif; box-shadow: 0 1px 4px rgba(42,26,44,.18); cursor: pointer; }
   .ffs-ctl > button:focus-visible, .ffs-menu button:focus-visible { outline: 3px solid #b79fba; outline-offset: 2px; }
   .ffs-ctl svg { width: 18px; height: 18px; flex: none; }
   .ffs-menu { position: absolute; left: calc(100% + 8px); top: 0; z-index: 2; display: flex; flex-direction: column; gap: 2px; padding: 4px; background: #fff; border: 1px solid #e4dccf; border-radius: 12px; box-shadow: 0 10px 28px rgba(42,26,44,.22); }
@@ -6610,7 +6610,7 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
 </script>
 <style id="place-outlines-14dec">
   /* Council map review pass 3b (tools/place_outlines_14dec.js): the picked place's outline and its "Modern boundary" note */
-  .leaflet-tooltip.ffo-tip { padding: 2px 8px; border: 1px solid #351f38; border-radius: 999px; background: #fff; color: #2a1a2c; font: 600 12px Inter, system-ui, sans-serif; box-shadow: none; }
+  .leaflet-tooltip.ffo-tip { padding: 2px 8px; border: 1px solid #351f38; border-radius: 999px; background: #fff; color: #2a1a2c; font: 600 15px Inter, system-ui, sans-serif; box-shadow: none; }
   .leaflet-tooltip.ffo-tip::before { display: none; }
 </style>
 <script id="place-outlines-14dec-js">
@@ -6655,7 +6655,7 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
     display: flex; flex-wrap: nowrap; align-items: center; gap: 0 18px; flex: 1 1 0; min-width: 0; max-width: 100%; min-height: 44px; box-sizing: border-box;
     margin: 0 !important; padding: 0 14px !important; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin;
     background: #fff !important; border: 1px solid #e4dccf !important; border-radius: 10px !important; box-shadow: none !important; backdrop-filter: none !important;
-    font: 400 13px/1.3 Inter, system-ui, sans-serif !important; color: #2a1a2c; }
+    font: 400 15px/1.3 Inter, system-ui, sans-serif !important; color: #2a1a2c; }
   html body #mf-tools #map-legend.hidden { display: none !important; }
   html body #mf-tools #map-legend > * { margin: 0 !important; flex: none; white-space: nowrap; }
   html body #mf-tools #map-legend > .hidden, html body #mf-tools #map-legend .hidden { display: none !important; }
@@ -7151,7 +7151,7 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
   #mm-menu.mm-wide .mm-sec + .mm-sec { border-left: 1px solid #ece5d9; padding-left: 8px; }
   #mm-menu.mm-wide .mm-sec.mm-full { grid-column: 1 / -1; border-left: 0; border-top: 1px solid #ece5d9; padding-left: 0; margin-top: 4px; }
   #mm-menu.mm-wide .mm-full .mm-rows { display: grid; grid-template-columns: 1fr 1.2fr; column-gap: 16px; }
-  #mm-menu h3 { margin: 8px 8px 2px; font: 700 14px/1.3 Inter, system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: #5c5262; }
+  #mm-menu h3 { margin: 8px 8px 2px; font: 700 15px/1.3 Inter, system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: #5c5262; }
   #mm-menu .mm-row { display: flex; align-items: stretch; }
   #mm-menu .mm-pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 8px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
   #mm-menu .mm-pick:hover, #mm-menu .mm-side:hover { background: #f6f1e8; }
@@ -7161,7 +7161,7 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
   #mm-menu .mm-pick[aria-pressed="true"] .mm-ok { visibility: visible; }
   #mm-menu .ffx-ic { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: var(--c); color: var(--g, #fff); }
   #mm-menu .ffx-ic svg { width: 16px; height: 16px; }
-  #mm-menu .mm-side { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 8px; box-sizing: border-box; border: 0; border-radius: 10px; background: none; color: #2a1a2c; font: 500 14px/1.2 Inter, system-ui, sans-serif; text-decoration: underline; text-underline-offset: .25em; cursor: pointer; }
+  #mm-menu .mm-side { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 8px; box-sizing: border-box; border: 0; border-radius: 10px; background: none; color: #2a1a2c; font: 500 15px/1.2 Inter, system-ui, sans-serif; text-decoration: underline; text-underline-offset: .25em; cursor: pointer; }
   #mm-menu .mm-side svg { width: 18px; height: 18px; }
   #mm-menu .mm-foot { flex: none; border-top: 1px solid #ece5d9; padding: 4px 8px; }
   #mm-menu .mm-clear { width: 100%; min-height: 44px; border: 0; border-radius: 10px; background: none; color: #2a1a2c; font: 600 15px Inter, system-ui, sans-serif; text-align: left; padding: 0 8px; cursor: pointer; }
@@ -7176,7 +7176,7 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
   #fc-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 10px 14px 8px; }
   #fc-row button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 56px; padding: 4px 2px; border: 1px solid #ddd3c4; border-radius: 12px; background: #fff; color: #2a1a2c; cursor: pointer; }
   #fc-row button b { display: flex; align-items: center; gap: 6px; font: 700 16px/1.2 Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
-  #fc-row button span { font: 500 13px/1.2 Inter, system-ui, sans-serif; }
+  #fc-row button span { font: 500 15px/1.2 Inter, system-ui, sans-serif; }
   #fc-row svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   #fc-row button:hover:not(:disabled):not([aria-expanded="true"]) { background: #f6f1e8; }
   #fc-row button[aria-expanded="true"] { background: #2a1a2c; border-color: #2a1a2c; color: #fff; }
@@ -7191,7 +7191,7 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
   #fc-list li > a > b { font-weight: 500; text-decoration: underline; text-decoration-color: #b9b1a2; text-underline-offset: .3em; }
   #fc-list li > a:hover, #fc-list li > button:hover { background: #f6f1e8; }
   #fc-list li > button, #fc-list .fc-more { cursor: pointer; }
-  #fc-list small { flex: none; max-width: 45%; font: 400 14px/1.3 Inter, system-ui, sans-serif; color: #5c5262; }
+  #fc-list small { flex: none; max-width: 45%; font: 400 15px/1.3 Inter, system-ui, sans-serif; color: #5c5262; }
   #fc-list .fc-pics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 0 4px; }
   #fc-list .fc-pics li > button { padding: 0; aspect-ratio: 1; overflow: hidden; background: #f2ede4; }
   #fc-list .fc-pics img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }
@@ -7483,7 +7483,7 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
   html body #mf-tools > .mxf #gh-story-context, html body #mf-tools > .mxf #map-context { display: block; padding: 4px 10px 8px !important; background: transparent !important; }
   html body #mf-tools > .mxf #gh-story-context[hidden], html body #mf-tools > .mxf #map-context[hidden] { display: block !important; }
   html body #mf-tools > .mxf #gh-story-context summary { min-height: 44px !important; display: flex; align-items: center; cursor: pointer; font: 500 15px/1.3 Inter, system-ui, sans-serif; }
-  html body #mf-tools > .mxf #gh-story-context details > div p, html body #mf-tools > .mxf #map-context p { font: 400 14px/1.45 Inter, system-ui, sans-serif; margin: 4px 0 8px; white-space: normal; }
+  html body #mf-tools > .mxf #gh-story-context details > div p, html body #mf-tools > .mxf #map-context p { font: 400 15px/1.45 Inter, system-ui, sans-serif; margin: 4px 0 8px; white-space: normal; }
   html body #mf-tools > .mxf #map-context-panel { position: static !important; }
   html body #mf-tools > .mxf #gh-story-context a { text-decoration: underline; color: #5a3d6b; font-weight: 600; }
   html body #mf-tools > .mxf #gh-story-context p > button { display: block; min-height: 44px; padding: 0; border: 0; background: none; color: #351f38; font: 600 15px/1.3 Inter, system-ui, sans-serif; text-decoration: underline; text-align: left; cursor: pointer; }
@@ -7493,7 +7493,7 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
   html body #mf-tools .mxp-wrap { display: flex; align-items: center; gap: 4px; flex: none; order: -1; }
   html body #mf-tools .mxp-wrap #map-pick, html body #mf-tools #map-pick.mxp-fixed { flex: 0 0 190px !important; order: 0 !important; width: 190px; max-width: 190px;
     display: inline-flex !important; flex-direction: row !important; align-items: center; justify-content: center; text-align: center !important; height: 44px !important; min-height: 44px; padding: 0 10px !important; box-sizing: border-box;
-    font: 600 14px/1.2 Inter, system-ui, sans-serif !important; text-align: left; white-space: normal !important; overflow: hidden; word-break: normal; overflow-wrap: normal; hyphens: none; }
+    font: 600 15px/1.2 Inter, system-ui, sans-serif !important; text-align: left; white-space: normal !important; overflow: hidden; word-break: normal; overflow-wrap: normal; hyphens: none; }
   /* a long pattern name wraps onto a second line at a space, centred in the same 44 px pill; never cut mid-word (Halley 19 Dec) */
   /* the On the map panel offers Play only when something picked can play (a journey); Stories, Graveyards and other places have nothing to play (Halley 19 Dec: "why crowd up the screen?") */
   /* the label sits in the middle of its pill wherever the button stands (in the row of one line it has no arrows; 06 F-hf-a) */
@@ -7510,17 +7510,17 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
   html body .mxp-sec #gh-story-context, html body .mxp-sec #map-context { display: block; padding: 0 6px 4px !important; background: transparent !important; }
   html body .mxp-sec #gh-story-context[hidden], html body .mxp-sec #map-context[hidden] { display: none !important; }
   html body .mxp-sec #gh-story-context summary { min-height: 44px !important; display: flex; align-items: center; cursor: pointer; font: 500 15px/1.3 Inter, system-ui, sans-serif; }
-  html body .mxp-sec p { font: 400 14px/1.45 Inter, system-ui, sans-serif; margin: 4px 0 8px; white-space: normal; }
+  html body .mxp-sec p { font: 400 15px/1.45 Inter, system-ui, sans-serif; margin: 4px 0 8px; white-space: normal; }
   html body .mxp-sec #gh-story-context p > button { display: block; min-height: 44px; padding: 0; border: 0; background: none; color: #351f38; font: 600 15px/1.3 Inter, system-ui, sans-serif; text-decoration: underline; text-align: left; cursor: pointer; }
   html body .mxp-sec a { text-decoration: underline; color: #5a3d6b; font-weight: 600; }
   /* one look for the whole menu (Halley 19 Dec: "the pills and the patterns in the family don't look cohesive"): both
      sections get the same small heading, and the family's patterns are the same pills as the map layers */
-  html body .mxp-h, html body .mxp-sec > h3 { margin: 2px 4px 6px; font: 600 11px/1.3 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #6b5c6e; }
+  html body .mxp-h, html body .mxp-sec > h3 { margin: 2px 4px 6px; font: 600 15px/1.3 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #6b5c6e; }
   html body .mxp-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 2px; }
   /* slimmer pills inside the Explore patterns menu (Halley 19 Dec: "they need to be slimmer"); each still has a 44 px tap area */
   html body #ffx-bar.qc-picker .ffx-row, html body #ffx-bar.qc-picker .mxp-chips { gap: 10px 6px; }
   html body #ffx-bar.qc-picker button.ffx-chip, html body #ffx-bar.qc-picker #ffl-btn { position: relative; height: 34px !important; min-height: 34px !important; padding: 0 12px 0 5px !important; gap: 6px !important;
-    font: 600 14px/1.15 Inter, system-ui, sans-serif !important; box-shadow: none !important; }
+    font: 600 15px/1.15 Inter, system-ui, sans-serif !important; box-shadow: none !important; }
   html body #ffx-bar.qc-picker button.ffx-chip::after, html body #ffx-bar.qc-picker #ffl-btn::after { content: ''; position: absolute; left: 0; right: 0; top: -7px; bottom: -7px; }   /* 46 px tap area round a 34 px pill (C7, 19 Dec) */
   html body #ffx-bar.qc-picker .ffx-ic { width: 24px !important; height: 24px !important; }
   html body #ffx-bar.qc-picker .ffx-ic svg { width: 14px !important; height: 14px !important; }
@@ -7850,7 +7850,7 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
     max-height: 46%; overflow: auto; font: 400 15px/1.45 Inter, system-ui, sans-serif; color: #2a1a2c; }
   #mxp-card[hidden] { display: none !important; }
   #mxp-card .mxp-card-top { display: flex; align-items: flex-start; gap: 8px; }
-  #mxp-card .mxp-card-eb { margin: 0; font: 700 11px/1.3 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #5a3d6b; }
+  #mxp-card .mxp-card-eb { margin: 0; font: 700 15px/1.3 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #5a3d6b; }
   #mxp-card h2 { margin: 2px 0 6px; font: 700 18px/1.25 'Playfair Display', Georgia, serif; }
   #mxp-card .mxp-card-x { margin-left: auto; flex: none; width: 44px; height: 44px; margin-top: -6px; margin-right: -8px; border: 0; border-radius: 50%; background: transparent; color: #2a1a2c; font: 400 26px/1 Inter, system-ui, sans-serif; cursor: pointer; }
   #mxp-card .mxp-card-x:hover { background: #f3eee4; }
@@ -7934,7 +7934,7 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
 })();
 </script>
 <script src="ff-highlight-boxes.js?v=964add57"></script>
-<!-- FF-VIEWER2-26DEC --><script>window.FF_VIEWER2 = {"code":"GH","same":{}};</script><script src="ff-viewer2.js?v=1a05fe63" defer></script><!-- /FF-VIEWER2-26DEC -->
-<!-- PHOTO-TAGS-14DEC --><script src="photo-tags-data.js?v=6e72a3ce"></script><script src="photo-tags.js?v=c3ed44bb"></script><!-- /PHOTO-TAGS-14DEC -->
+<!-- FF-VIEWER2-26DEC --><script>window.FF_VIEWER2 = {"code":"GH","same":{}};</script><script src="ff-viewer2.js?v=9edf3cad" defer></script><!-- /FF-VIEWER2-26DEC -->
+<!-- PHOTO-TAGS-14DEC --><script src="photo-tags-data.js?v=6e72a3ce"></script><script src="photo-tags.js?v=fccfe524"></script><!-- /PHOTO-TAGS-14DEC -->
 </body>
 </html>

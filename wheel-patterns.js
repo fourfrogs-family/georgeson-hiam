@@ -291,17 +291,17 @@
       '#wh-lens-row.ffp-row .ffp-pick{display:inline-flex;align-items:stretch;flex:none}' +
       '#wh-lens-row.ffp-row .ffp-arr{width:44px;height:44px;border:1px solid #e4dccf;background:#fff;color:#2a1a2c;font:600 18px/1 Inter,system-ui,sans-serif;cursor:pointer}' +
       '#wh-lens-row.ffp-row .ffp-arr:first-child{border-radius:9px 0 0 9px}#wh-lens-row.ffp-row .ffp-arr:last-child{border-radius:0 9px 9px 0}' +
-      '#wh-lens-row.ffp-row #ffp-sel{box-sizing:border-box;width:210px;height:44px;margin:0 -1px;padding:0 10px;border:1px solid #e4dccf;border-radius:0;background:#fff;font:600 13px/1.2 Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;text-overflow:ellipsis}' +
+      '#wh-lens-row.ffp-row #ffp-sel{box-sizing:border-box;width:210px;height:44px;margin:0 -1px;padding:0 10px;border:1px solid #e4dccf;border-radius:0;background:#fff;font:600 15px/1.2 Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;text-overflow:ellipsis}' +
       '#wh-lens-row.ffp-row .ffp-arr:hover,#wh-lens-row.ffp-row #ffp-sel:hover{border-color:#2a1a2c;position:relative;z-index:1}' +
       '#wh-lens-row.ffp-row .ffp-lv{flex:none}#wh-lens-row.ffp-row .ffp-lv button{height:44px;padding:0 12px}' +
-      'html body #wh-bar #wh-lens-row.ffp-row > .ffp-desc{flex:1 1 220px!important;min-width:0;font:400 13px/1.35 Inter,system-ui,sans-serif;color:#3A423E}' +
+      'html body #wh-bar #wh-lens-row.ffp-row > .ffp-desc{flex:1 1 220px!important;min-width:0;font:400 15px/1.35 Inter,system-ui,sans-serif;color:#3A423E}' +
       '#wh-lens-row.ffp-row .ffp-desc b{font-weight:600;color:#2a1a2c}' +
       '#wh-lens-row.ffp-row .ffp-desc .ffp-key{display:inline-block;width:14px;height:10px;margin:0 4px 0 2px;border:2px solid #2a1a2c;border-radius:3px;vertical-align:-1px;background:#fff}' +
       '#wh-lens-row.ffp-row .ffp-desc .ffp-key.dash{border-style:dashed;border-color:#6a5f6d}' +
       'html body #wh-bar .ff-keyrow:has(> #wh-lens-row.ffp-row) > .ff-key-arr{display:none!important}' +
       'html body #wh-bar .ff-keyrow:has(> #wh-lens-row.ffp-row){height:auto!important;min-height:46px}' +
       'html body #wh-bar #wh-lens-row.ffp-row .a11y-more{white-space:normal!important;flex:0 1 auto!important;max-width:100%;min-width:0;box-sizing:border-box;height:auto;line-height:1.2;text-align:left}' +
-      '#wh-lens-row.ffp-row #lens-play{width:44px!important;height:44px!important;font-size:13px!important}' +
+      '#wh-lens-row.ffp-row #lens-play{width:44px!important;height:44px!important;font-size:15px!important}' +
       '.ff-keyrow:has(> #wh-lens-row.ffp-row) > #wh-lens-row{flex:1 1 auto;min-width:0;max-width:100%}' +
       // phones: each control takes the full width; the names are left to the Wheel itself, so the words stay one line
       '@media (max-width:640px){#wh-lens-row.ffp-row{width:100%;box-sizing:border-box}' +

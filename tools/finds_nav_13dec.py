@@ -125,7 +125,7 @@ SCAN_CSS = """
 .clip-scan { --z: 1; margin: 0; width: calc(460px * var(--z)); max-width: 100%; }
 .clip-scan img { display: block; width: 100%; height: auto; background: #ece8de; filter: drop-shadow(0 2px 6px rgba(0,0,0,.35)); }
 .pp-note { max-width: 460px; margin: 8px 0 0; font: 400 15px/1.5 Inter, system-ui, sans-serif; color: #f1e7cf; }
-.pp-note.src { font-size: 13px; color: #e4dccf; }
+.pp-note.src { font-size: 15px; color: #e4dccf; }
 .pp-bar .tb[hidden] { display: none; }
 """
 
@@ -456,7 +456,7 @@ ML = (ML_START +
       X + '#mf-tools > #ff-lines{order:-1!important}' +
       X + '#mf-side-lines{padding:6px 12px 0!important}' +
       X + '#ov-panel{padding:6px 12px 12px!important}' +
-      X + '.ov-count.ff-counts{gap:8px!important;padding:0 8px!important;font-size:14px!important}' +
+      X + '.ov-count.ff-counts{gap:8px!important;padding:0 8px!important;font-size:15px!important}' +
       '@media (max-width:600px){' + X + '#reset-overview-btn{font-size:0!important;gap:0!important;width:44px;min-width:44px;justify-content:center;padding:0!important}' +
       X + '#reset-overview-btn svg{width:18px;height:18px}' + X + '#mf-tools{column-gap:6px!important}}' +
       '@media (max-width:1023px){' + X + '#mf-tools .mf-maps .basemap-btn{flex:1 1 auto!important}}' + ML_END)

@@ -31,13 +31,13 @@ CSS_ANCHOR = '.openbook .pic .pfoot { text-align:center; }\n'
 CSS = '''/*STORY-PEOPLE-CSS*/
 .openbook .page p a.who { color:inherit; text-decoration:underline; text-decoration-color:var(--c, #4a4250); text-decoration-thickness:1.5px; text-underline-offset:2px; }
 .openbook .whois, .openbook .backthen { margin:12px 0 0; padding-top:10px; border-top:1px solid rgba(42,26,44,.14); }
-.openbook .whois h4, .openbook .backthen h4 { margin:0 0 4px; font:600 11px/1.4 Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#4a4250; }
+.openbook .whois h4, .openbook .backthen h4 { margin:0 0 4px; font:600 15px/1.4 Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#4a4250; }
 .openbook .whois ul { list-style:none; margin:0; padding:0; }
-.openbook .whois li { margin:0 0 3px; font:400 14px/1.45 Inter,sans-serif; }
+.openbook .whois li { margin:0 0 3px; font:400 15px/1.45 Inter,sans-serif; }
 .openbook .whois li a { font-weight:600; }
 .openbook .whois li span { color:#4a4250; }
 .openbook .backthen p { margin:0 0 4px; font-size:15px; line-height:1.5; }
-.openbook .backthen .src { font:400 13px/1.45 Inter,sans-serif; color:#4a4250; }
+.openbook .backthen .src { font:400 15px/1.45 Inter,sans-serif; color:#4a4250; }
 /*STORY-PEOPLE-CSS-END*/
 '''
 

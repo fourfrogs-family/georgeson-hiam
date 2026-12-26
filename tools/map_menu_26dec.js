@@ -31,7 +31,7 @@ const STYLE = `<style id="${TAG}">
   #mm-menu.mm-wide .mm-sec + .mm-sec { border-left: 1px solid #ece5d9; padding-left: 8px; }
   #mm-menu.mm-wide .mm-sec.mm-full { grid-column: 1 / -1; border-left: 0; border-top: 1px solid #ece5d9; padding-left: 0; margin-top: 4px; }
   #mm-menu.mm-wide .mm-full .mm-rows { display: grid; grid-template-columns: 1fr 1.2fr; column-gap: 16px; }
-  #mm-menu h3 { margin: 8px 8px 2px; font: 700 14px/1.3 Inter, system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: #5c5262; }
+  #mm-menu h3 { margin: 8px 8px 2px; font: 700 15px/1.3 Inter, system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: #5c5262; }
   #mm-menu .mm-row { display: flex; align-items: stretch; }
   #mm-menu .mm-pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 8px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
   #mm-menu .mm-pick:hover, #mm-menu .mm-side:hover { background: #f6f1e8; }
@@ -41,7 +41,7 @@ const STYLE = `<style id="${TAG}">
   #mm-menu .mm-pick[aria-pressed="true"] .mm-ok { visibility: visible; }
   #mm-menu .ffx-ic { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: var(--c); color: var(--g, #fff); }
   #mm-menu .ffx-ic svg { width: 16px; height: 16px; }
-  #mm-menu .mm-side { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 8px; box-sizing: border-box; border: 0; border-radius: 10px; background: none; color: #2a1a2c; font: 500 14px/1.2 Inter, system-ui, sans-serif; text-decoration: underline; text-underline-offset: .25em; cursor: pointer; }
+  #mm-menu .mm-side { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 8px; box-sizing: border-box; border: 0; border-radius: 10px; background: none; color: #2a1a2c; font: 500 15px/1.2 Inter, system-ui, sans-serif; text-decoration: underline; text-underline-offset: .25em; cursor: pointer; }
   #mm-menu .mm-side svg { width: 18px; height: 18px; }
   #mm-menu .mm-foot { flex: none; border-top: 1px solid #ece5d9; padding: 4px 8px; }
   #mm-menu .mm-clear { width: 100%; min-height: 44px; border: 0; border-radius: 10px; background: none; color: #2a1a2c; font: 600 15px Inter, system-ui, sans-serif; text-align: left; padding: 0 8px; cursor: pointer; }
@@ -56,7 +56,7 @@ const STYLE = `<style id="${TAG}">
   #fc-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 10px 14px 8px; }
   #fc-row button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 56px; padding: 4px 2px; border: 1px solid #ddd3c4; border-radius: 12px; background: #fff; color: #2a1a2c; cursor: pointer; }
   #fc-row button b { display: flex; align-items: center; gap: 6px; font: 700 16px/1.2 Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
-  #fc-row button span { font: 500 13px/1.2 Inter, system-ui, sans-serif; }
+  #fc-row button span { font: 500 15px/1.2 Inter, system-ui, sans-serif; }
   #fc-row svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   #fc-row button:hover:not(:disabled):not([aria-expanded="true"]) { background: #f6f1e8; }
   #fc-row button[aria-expanded="true"] { background: #2a1a2c; border-color: #2a1a2c; color: #fff; }
@@ -71,7 +71,7 @@ const STYLE = `<style id="${TAG}">
   #fc-list li > a > b { font-weight: 500; text-decoration: underline; text-decoration-color: #b9b1a2; text-underline-offset: .3em; }
   #fc-list li > a:hover, #fc-list li > button:hover { background: #f6f1e8; }
   #fc-list li > button, #fc-list .fc-more { cursor: pointer; }
-  #fc-list small { flex: none; max-width: 45%; font: 400 14px/1.3 Inter, system-ui, sans-serif; color: #5c5262; }
+  #fc-list small { flex: none; max-width: 45%; font: 400 15px/1.3 Inter, system-ui, sans-serif; color: #5c5262; }
   #fc-list .fc-pics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 0 4px; }
   #fc-list .fc-pics li > button { padding: 0; aspect-ratio: 1; overflow: hidden; background: #f2ede4; }
   #fc-list .fc-pics img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; }

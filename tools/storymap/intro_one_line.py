@@ -14,9 +14,9 @@ s = s[:m.end()] + '\n' + js_line + s[m.end():]
 old_p = "${all ? OV_SUMMARY : 'The ocean crossings in these branches"
 if old_p in s: s = s.replace(old_p, "${all ? OV_LINE : 'The ocean crossings in these branches", 1)
 elif "${all ? OV_LINE :" not in s: sys.exit('intro_one_line.py: panel paragraph not found in ' + p)
-old_i = '<p id="ov-info-text" hidden style="margin:8px 0 0;font:400 12.5px/1.5 Inter,system-ui,sans-serif;color:#545E58">${note}</p>'
-new_i = '<p id="ov-info-text" hidden style="margin:8px 0 0;font:400 12.5px/1.5 Inter,system-ui,sans-serif;color:#545E58">${all ? `<span style="display:block;margin:0 0 8px;font-size:14.5px;line-height:1.6;color:#1E2421">${OV_SUMMARY}</span>` : \'\'}${note}</p>'
+old_i = '<p id="ov-info-text" hidden style="margin:8px 0 0;font:400 15px/1.5 Inter,system-ui,sans-serif;color:#545E58">${note}</p>'
+new_i = '<p id="ov-info-text" hidden style="margin:8px 0 0;font:400 15px/1.5 Inter,system-ui,sans-serif;color:#545E58">${all ? `<span style="display:block;margin:0 0 8px;font-size:15px;line-height:1.6;color:#1E2421">${OV_SUMMARY}</span>` : \'\'}${note}</p>'
 if old_i in s: s = s.replace(old_i, new_i, 1)
-elif 'display:block;margin:0 0 8px;font-size:14.5px' not in s: sys.exit('intro_one_line.py: info text not found in ' + p)
+elif 'display:block;margin:0 0 8px;font-size:15px' not in s: sys.exit('intro_one_line.py: info text not found in ' + p)
 s = s.replace('id="ov-info" aria-label="How to read this map"', 'id="ov-info" aria-label="More about these journeys"', 1)
 open(p, 'w', encoding='utf-8').write(s); print('ok', p)

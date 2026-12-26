@@ -56,11 +56,11 @@ SYNC_OLD = "    g.hidden = off;\n    if (!off) { g.style.left"
 SYNC_NEW = "    g.hidden = false; g.style.visibility = off ? 'hidden' : '';   // VIEWER-FOOTER-25DEC: keeps its slot, so the row never moves\n    if (false) { g.style.left"
 CSS = """/* VIEWER-FOOTER-25DEC: zoom in the button row, styled like its neighbours; a taller fixed caption so its people list shows */
 #v-zg { position: static !important; left: auto !important; top: auto !important; box-shadow: none; border: 1px solid #2a1a2c; border-radius: 999px; background: #fff; order: -1; flex: none; }
-#v-zg button { min-height: 44px; min-width: 44px; padding: 0 11px; font: 600 12px Inter, system-ui, sans-serif; color: #2a1a2c; border-left-color: #d9d0bf; }
+#v-zg button { min-height: 44px; min-width: 44px; padding: 0 11px; font: 600 15px Inter, system-ui, sans-serif; color: #2a1a2c; border-left-color: #d9d0bf; }
 #v-zg button span { font-size: 15px; }
 #v-zg .zl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 #v-zfit { min-width: 44px; }
-#viewer #v-tag-btn.in-row { position: static !important; left: auto !important; top: auto !important; order: -1; background: #fff; color: #2a1a2c; border: 1px solid #2a1a2c; min-height: 44px; padding: 0 13px; font: 600 12px Inter, system-ui, sans-serif; box-shadow: none; }
+#viewer #v-tag-btn.in-row { position: static !important; left: auto !important; top: auto !important; order: -1; background: #fff; color: #2a1a2c; border: 1px solid #2a1a2c; min-height: 44px; padding: 0 13px; font: 600 15px Inter, system-ui, sans-serif; box-shadow: none; }
 #viewer #v-tag-btn.in-row[aria-pressed="true"] { background: #2a1a2c; color: #fff; }
 #viewer #v-tag-btn.in-row[hidden] { display: inline-flex !important; visibility: hidden; }   /* the slot stays, so the row never moves */
 @media (min-width: 641px) { #viewer .vbtns > #v-name-btn[hidden], #viewer .vbtns > #v-hl-btn[hidden] { display: inline-flex !important; visibility: hidden; } }   /* 06 F-vf-a: Names and Highlight keep their slots too */
@@ -83,7 +83,7 @@ PB_OLD = "    if (btn.hidden) return;\n    var at = boxAt()"
 PB_NEW = "    if (btn.hidden || ROW) return;   // VIEWER-FOOTER-25DEC: in the row, nothing to place\n    var at = boxAt()"
 PT_CSS_OLD = "    '#v-tag-btn[hidden]{display:none!important}',"
 PT_CSS_NEW = ("    '#v-tag-btn[hidden]{display:none!important}',\n"
-              "    '#v-tag-btn.in-row{position:static!important;background:#fff;color:#2a1a2c;border:1px solid #2a1a2c;box-shadow:none;min-height:44px;padding:0 13px;font:600 12px Inter,system-ui,sans-serif}#v-tag-btn.in-row:hover{background:#f4efe4}#v-tag-btn.in-row[aria-pressed=\"true\"]{background:#2a1a2c;color:#fff}#v-tag-btn.in-row[hidden]{display:inline-flex!important;visibility:hidden}',   /* VIEWER-FOOTER-25DEC */")
+              "    '#v-tag-btn.in-row{position:static!important;background:#fff;color:#2a1a2c;border:1px solid #2a1a2c;box-shadow:none;min-height:44px;padding:0 13px;font:600 15px Inter,system-ui,sans-serif}#v-tag-btn.in-row:hover{background:#f4efe4}#v-tag-btn.in-row[aria-pressed=\"true\"]{background:#2a1a2c;color:#fff}#v-tag-btn.in-row[hidden]{display:inline-flex!important;visibility:hidden}',   /* VIEWER-FOOTER-25DEC */")
 
 HL_OLD = "    if (d.pp && d.pp.length && !d.hlx) { if (!d.names) d.names = pdNames({ who: d.pp }); d.hlx = true; if (!d.bx) d.bx = []; }"
 HL_NEW = "    if (!d.bx) d.bx = []; d.hlx = !!d.bx.length;   // VIEWER-FOOTER-25DEC (Halley: highlight the names in the image, not the caption): only scans with marked names"

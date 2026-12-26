@@ -19,7 +19,7 @@ PH_CSS = r'''<style id="ph-css">
   /* Places on the map (4 Dec 2026; side panel, list and Previous/Next 12 Dec 2026) */
   #map-stage.ph-on .leaflet-marker-pane, #map-stage.ph-on .leaflet-overlay-pane, #map-stage.ph-on .leaflet-tooltip-pane, #map-stage.ph-on .leaflet-popup-pane { display: none; }
   .ph-icon { background: none; border: 0; }
-  .ph-dot { position: absolute; inset: 0; margin: auto; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--c); border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); color: #fff; font: 700 14px/1 Inter, system-ui, sans-serif; cursor: pointer; }
+  .ph-dot { position: absolute; inset: 0; margin: auto; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--c); border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); color: #fff; font: 700 15px/1 Inter, system-ui, sans-serif; cursor: pointer; }
   .ph-small { width: 13px; height: 13px; }
   .ph-big { width: 36px; height: 36px; border-width: 3px; }
   .ph-big::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 3px solid var(--c); animation: ph-pulse 1.6s ease-out 4; opacity: 0; }
@@ -32,7 +32,7 @@ PH_CSS = r'''<style id="ph-css">
   #ph-panel { padding: 14px 18px 18px; font: 400 15px/1.5 Inter, system-ui, sans-serif; color: #2a1a2c; }
   #ph-panel[hidden] { display: none; }
   #ph-panel .ph-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-  #ph-panel .ph-label { font: 600 13px Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #4A524D; }
+  #ph-panel .ph-label { font: 600 15px Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #4A524D; }
   #ph-panel .ph-name { margin: 0; font: 700 21px/1.25 'Playfair Display', Georgia, serif; }
   #ph-panel .ph-meta { margin: 2px 0 6px; color: #4A524D; font-size: 15px; }
   #ph-panel p { margin: 0 0 6px; }
@@ -51,8 +51,8 @@ PH_CSS = r'''<style id="ph-css">
   #ph-panel .ph-list button:hover { background: #F2EEE6; }
   #ph-panel .ph-list button[aria-current="true"] { background: #EFE9F1; font-weight: 700; }
   #ph-panel .ph-list .ph-sw { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--c); }
-  #ph-panel .ph-list .ph-n { margin-left: auto; color: #4A524D; font-size: 14px; font-weight: 500; white-space: nowrap; }
-  @media (max-width: 700px) { .ph-big { width: 30px; height: 30px; font-size: 12px; } }
+  #ph-panel .ph-list .ph-n { margin-left: auto; color: #4A524D; font-size: 15px; font-weight: 500; white-space: nowrap; }
+  @media (max-width: 700px) { .ph-big { width: 30px; height: 30px; font-size: 15px; } }
   @media (max-width: 1023px) { #ph-panel { padding: 12px 14px 16px; } #ph-panel .ph-name { font-size: 19px; } }
 </style>'''
 

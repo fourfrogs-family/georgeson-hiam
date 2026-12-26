@@ -92,7 +92,7 @@ MORE = """      // a11y B2 (Halley, 3 Dec 2026): on a phone the wheel doesn't op
         document.querySelectorAll('#wh-lens-row .a11y-more').forEach((x) => x.remove());
         const row = document.getElementById('wh-lens-row'), g = document.getElementById('gen-select'); if (!row || !n || !g) return;
         const b = document.createElement('button'); b.type = 'button'; b.className = 'a11y-more';
-        b.style.cssText = 'flex:none;min-height:36px;padding:0 14px;border:1px solid #1E2421;border-radius:999px;background:#fff;font:600 13px/1 Inter,system-ui,sans-serif;color:#1E2421;cursor:pointer;white-space:nowrap';
+        b.style.cssText = 'flex:none;min-height:36px;padding:0 14px;border:1px solid #1E2421;border-radius:999px;background:#fff;font:600 15px/1 Inter,system-ui,sans-serif;color:#1E2421;cursor:pointer;white-space:nowrap';
         b.textContent = n + (n === 1 ? ' more in an older generation' : ' more in older generations') + ' \\u00b7 Show';
         b.addEventListener('click', () => { b.remove(); g.value = String(depth); g.dispatchEvent(new Event('change', { bubbles: true })); });
         g.addEventListener('change', () => b.remove(), { once: true });   // gone once the depth changes another way

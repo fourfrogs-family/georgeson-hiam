@@ -11,7 +11,7 @@ CSS = """
 /* N14-WHEEL (Halley, 4 Dec 2026; tools/wheel_lines_n14.py): the "Now showing only ..." line is under the wheel and wraps;
    on a phone Colour by and Depth are as wide as the search box. */
 #root-banner { position: static !important; transform: none !important; translate: none !important; margin: 6px auto 0 !important; align-self: center; width: fit-content; max-width: calc(100% - 24px);
-  white-space: normal !important; text-align: center; flex-wrap: wrap; justify-content: center; border-radius: 14px !important; font-size: 13px !important; line-height: 1.4; }
+  white-space: normal !important; text-align: center; flex-wrap: wrap; justify-content: center; border-radius: 14px !important; font-size: 15px !important; line-height: 1.4; }
 #root-banner.hidden { display: none !important; }
 @media (max-width: 640px) {
   #wh-bar .lens-pick { display: flex !important; width: 100% !important; }

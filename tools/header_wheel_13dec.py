@@ -124,14 +124,14 @@ html body .ff-acct-menu { position: absolute; right: 0; top: calc(100% + 6px); z
   background: #fff; border: 1px solid #e4dccf; border-radius: 12px; box-shadow: 0 10px 28px rgba(42,26,44,.16); padding: 6px; box-sizing: border-box;
   font: 400 15px/1.3 Inter, system-ui, sans-serif; color: #2a1a2c; text-align: left; }
 html body .ff-acct-menu[hidden] { display: none; }
-html body .ff-acct-menu h2 { margin: 6px 10px 4px; font: 600 13px/1.2 Inter, system-ui, sans-serif; color: #4a4250; }
+html body .ff-acct-menu h2 { margin: 6px 10px 4px; font: 600 15px/1.2 Inter, system-ui, sans-serif; color: #4a4250; }
 html body .ff-acct-menu ul { list-style: none; margin: 0; padding: 0; }
 html body .ff-acct-menu :is(a, button, .ff-acct-soon) { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
   min-height: 44px; padding: 0 10px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left;
   text-decoration: none; box-sizing: border-box; cursor: pointer; }
 html body .ff-acct-menu :is(a, button):hover { background: #f3efe6; }
 html body .ff-acct-menu .ff-acct-soon { cursor: default; color: #4a4250; }
-html body .ff-acct-menu .ff-acct-soon em { font: 500 13px/1 Inter, system-ui, sans-serif; font-style: normal; color: #4a4250;
+html body .ff-acct-menu .ff-acct-soon em { font: 500 15px/1 Inter, system-ui, sans-serif; font-style: normal; color: #4a4250;
   background: #f3efe6; border-radius: 999px; padding: 4px 8px; }
 html body .ff-acct-menu .ff-acct-sep { height: 1px; background: #e4dccf; margin: 4px 6px; }
 @media (min-width: 900px) {
@@ -243,14 +243,14 @@ html body :is(#search-input, #tl-search-input, #pl-q) { font: 400 15px/1.2 Inter
    the Bookshelf's "Sort the shelf" label meets the 13 px floor (a11y B3). */
 html body a.ff-person { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
 html body a.ff-person:hover { text-decoration-thickness: 2px; }
-html body .sortlab { font-size: 13px !important; }
+html body .sortlab { font-size: 15px !important; }
 /* Journey maps (Halley, 13 Dec 3:00 pm PT: "this header is just still way too big ... use the real estate wisely"):
    Back, the title, the line under it and Map / Line diagram share one row; "The history behind these moves" sits at
    the right end of that row and opens as a panel over the map, so the map starts right under the site header. */
 @media (min-width: 760px) {
   html body .jmap > .jhead { display: flex !important; align-items: center; flex-wrap: wrap; gap: 4px 12px; min-height: 44px; margin: 0 !important; }
   html body .jmap > .jhead h1 { font-size: 24px !important; line-height: 1.1 !important; margin: 0 !important; flex: 0 1 auto; }
-  html body .jmap > .jhead > p { margin: 0 !important; font-size: 14px !important; line-height: 1.3; color: #4a4250; flex: 1 1 220px; min-width: 0; }
+  html body .jmap > .jhead > p { margin: 0 !important; font-size: 15px !important; line-height: 1.3; color: #4a4250; flex: 1 1 220px; min-width: 0; }
   html body .jmap > .jhead .j-views { flex: none !important; flex-basis: auto !important; margin: 0 !important; }
 }
 @media (min-width: 1000px) {
@@ -287,13 +287,13 @@ html body #wh-bar :is(#wh-lens-row, #wh-country-row.is-shown, .ff-keyrow) { heig
   html body #wh-bar :is(#cty-prev, #cty-next) { display: inline-flex !important; align-items: center; }
 }
 html body #wh-bar .ff-keyrow:has(> #wh-lens-row[style*="none"]) { display: none !important; }
-html body #ff-branch-note { display: none; align-items: center; gap: 8px; min-height: 46px; margin: 0; min-width: 0; font: 400 14px/1.3 Inter, system-ui, sans-serif; color: #4a4250; }
+html body #ff-branch-note { display: none; align-items: center; gap: 8px; min-height: 46px; margin: 0; min-width: 0; font: 400 15px/1.3 Inter, system-ui, sans-serif; color: #4a4250; }
 html body #wh-keys:has(#wh-lens-row[style*="none"]):not(:has(#wh-country-row.is-shown)) #ff-branch-note { display: flex; }
 /* the branch pills (Halley, 15 Dec 2026): the Origin pattern's pills and arrows, the same size and place */
 html body #ff-branch-note .ff-bp-row { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; scroll-behavior: smooth; }
 html body #ff-branch-note .ff-bp-row::-webkit-scrollbar { display: none; }
 html body #ff-branch-note .ff-bp-row.more { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
-html body #ff-branch-note .ff-bp { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font: 600 12px/1.3 Inter, system-ui, sans-serif; border: 1px solid #E2DDD3; background: #fff; color: #1E2421; cursor: pointer; white-space: nowrap; transition: background-color .15s, border-color .15s; }
+html body #ff-branch-note .ff-bp { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 999px; font: 600 15px/1.3 Inter, system-ui, sans-serif; border: 1px solid #E2DDD3; background: #fff; color: #1E2421; cursor: pointer; white-space: nowrap; transition: background-color .15s, border-color .15s; }
 html body #ff-branch-note .ff-bp[aria-pressed="true"] { background: var(--ff-purple); border-color: var(--ff-purple); color: #fff; }
 html body #ff-branch-note .ff-bp-sw { width: 18px; height: 18px; border-radius: 5px; border: 1px solid rgba(30,36,33,.25); flex-shrink: 0; }
 html body #ff-branch-note .ff-bp[aria-pressed="true"] .ff-bp-sw { box-shadow: 0 0 0 1.5px #fff; }
