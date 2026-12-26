@@ -36,7 +36,7 @@ OLD_ZOOM = """  function setZoom(on) {
 """
 NEW_ZOOM = """  """ + MARK + """
   // Founder QC item 24: fit (0) and three steps larger. Labels never change; the zoom group stays in one corner.
-  var ZSTEP = [0, 160, 240, 360];
+  var ZSTEP = [0, 125, 150, 200, 300];   /* VIEWER2-26DEC: smaller steps */
   function zLevel() { return +(document.getElementById('v-img').getAttribute('data-z') || 0); }
   function setZoom(on, fx, fy) {
     var img = document.getElementById('v-img'), box = img.parentNode, was = zLevel();
@@ -63,7 +63,7 @@ NEW_ZOOM = """  """ + MARK + """
         if (!(a.right <= r.left || a.left >= r.right || a.bottom <= r.top || a.top >= r.bottom)) g.style.left = (parseFloat(g.style.left) + a.right - r.left + 8) + 'px'; } }   // 06 F-zp-b: top corner of the picture, clear of Previous, Next and the button row
     document.getElementById('v-zin').disabled = off || z >= ZSTEP.length - 1;
     document.getElementById('v-zout').disabled = off || z <= 0;
-    document.getElementById('v-zfit').disabled = off || z <= 0;
+    document.getElementById('v-zfit').disabled = off || z <= 0; var zf = document.getElementById('v-zfit'); zf.firstChild.nodeValue = z ? ZSTEP[z] + '%' : 'Fit'; zf.setAttribute('aria-label', z ? 'Zoomed to ' + ZSTEP[z] + '%. Back to fit' : 'Fit to window');   /* VIEWER2-26DEC */
   }
   function toggleZoom(ev) {
     var img = document.getElementById('v-img'), z = zLevel(), fx = null, fy = null;
