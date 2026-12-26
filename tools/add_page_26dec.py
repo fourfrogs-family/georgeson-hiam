@@ -104,11 +104,30 @@ def build_add(date_src, brand):
     return head + body
 
 
+# PIN-1123: the menu's one "Add something" entry (add.html) comes from explore v1.1.23 (brand 205). Every page pins it,
+# so a merge that brings back main's v1.1.22 pins is put right on the next run (QA F-ad-a).
+PIN_FROM, PIN_TO = '/assets/engine/explore/v1.1.22/', '/assets/engine/explore/v1.1.23/'
+
+
+def pins(check):
+    import glob
+    stale = []
+    for f in sorted(glob.glob(os.path.join(os.path.dirname(OUT), '*.html'))):
+        t = open(f, encoding='utf-8').read()
+        if PIN_FROM in t:
+            stale.append(os.path.basename(f))
+            if not check: open(f, 'w', encoding='utf-8').write(t.replace(PIN_FROM, PIN_TO))
+    return stale
+
+
 def main():
+    if '--check' not in sys.argv: pins(False)
     date_src = open(DATE, encoding='utf-8').read()
     new_date = patch_date(date_src)
     new_add = build_add(new_date, brand_add())
     old_add = open(OUT, encoding='utf-8').read() if os.path.exists(OUT) else ''
+    if '--check' in sys.argv and pins(True):
+        print('add_page: pages still pin explore v1.1.22'); sys.exit(1)
     if '--check' in sys.argv:
         bad = [n for n, a, b in (('add-date.html', date_src, new_date), ('add.html', old_add, new_add)) if a != b]
         if bad:
