@@ -325,7 +325,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
   @media (max-width: 640px) {
     #wh-bar { display: none !important; }
     #wh-bar.wh-open { display: block !important; }
-    #wh-toggle-row { display: flex; align-items: center; gap: 8px; padding: 6px 12px 0; background: #f8f5ee; }
+    #wh-toggle-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 12px 0; background: #f8f5ee; } #wh-toggle-row > button { white-space: nowrap; }
     #wh-toggle { font: 600 15px/1 Inter, system-ui, sans-serif; color: #2a1a2c; background: #fff;
                  border: 1px solid #e4dccf; border-radius: 999px; padding: 6px 12px; }
     #wh-toggle[aria-expanded="true"] { background: #351F38; border-color: #351F38; color: #fff; }
