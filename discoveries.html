@@ -5663,7 +5663,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (window.FFLines) FFLines.sync(isAll() ? [] : SEL());   // remember the branches for the other pages
   }
   function shareLink(kind, id) { return 'discoveries.html?view=' + (kind === 'book' ? 'stories&book=' : 'crossings&boat=') + encodeURIComponent(id); }
-  function url() { var q = []; if (state.view !== 'cards') q.push('view=' + state.view); if (state.branch !== 'all') q.push('branch=' + state.branch); if (state.view === 'numbers' && state.chart && state.chart !== 'age') q.push('chart=' + state.chart); if (state.view === 'stories' && state.sort === 'kitchen') q.push('shelf=kitchen'); if (state.draft) q.push('draft=1'); arUrl(q); frUrl(q); return 'discoveries.html' + (q.length ? '?' + q.join('&') : ''); }
+  function url() { var q = []; if (state.view !== 'cards') q.push('view=' + state.view); if (state.branch !== 'all') q.push('branch=' + state.branch); if (state.view === 'numbers' && state.chart && state.chart !== 'age') q.push('chart=' + state.chart); if (state.view === 'stories' && state.sort === 'kitchen') q.push('shelf=kitchen'); if (state.draft) q.push('draft=1'); arUrl(q); frUrl(q); /* SHARE-URL-26DEC */ var sh0 = new URLSearchParams(location.search).get('share'); if (sh0 && !q.some(function (x) { return /^share=/.test(x); })) q.push('share=' + encodeURIComponent(sh0)); return 'discoveries.html' + (q.length ? '?' + q.join('&') : ''); }
   function show() {
     var inside = !!VIEWS[state.view];   /* DISC-SPLIT-19DEC: 'all' (Collection) and 'cards' (Discoveries) both show the room */
     Object.keys(VIEWS).concat('cards').forEach(function (v) { document.getElementById('view-' + v).hidden = v !== state.view; });
