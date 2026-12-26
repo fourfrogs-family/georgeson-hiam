@@ -267,7 +267,7 @@
       lensCounts(); describe();
     };
 
-    // Alive in…: tapping someone jumps to the year they were born ("Who was alive when Grandma was born?")
+    // Alive in…: tapping someone jumps to the year they were born (who was alive when Grandma was born)
     var innerSel = selectAncestor;
     window.selectAncestor = function (ahn) {
       var out = innerSel.apply(this, arguments), p = ANCESTORS[ahn], l = lensOf();

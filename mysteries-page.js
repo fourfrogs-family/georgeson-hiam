@@ -251,7 +251,7 @@
     '<button type="button" class="zoom-btn" id="v-src-btn" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.5"/></svg><span> Source</span></button>' +
     '<button type="button" class="zoom-btn" id="v-ppl-btn" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-7 8-7s8 2.600 8 7"/></svg><span> People</span></button>' +
     '<button type="button" class="zoom-btn" id="v-wrong-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2.500 4L17 12H5"/></svg><span> Something wrong here?</span></button>' +
-    '<button type="button" class="zoom-btn" id="v-hl-btn" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h7M14.500 4.500l5 5L10 19H5v-5z"/></svg><span> Highlight names</span></button>' +
+    '<button type="button" class="zoom-btn" id="v-hl-btn" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h7M14.500 4.500l5 5L10 19H5v-5z"/></svg><span> Highlight</span></button>' +
     '<button type="button" class="zoom-btn" id="v-zoom-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.300-4.300M11 8v6M8 11h6"/></svg><span> Zoom in</span></button></div>' +
     '<div id="v-tx" class="tx-panel" hidden></div></div>';
   document.body.appendChild(vEl);
@@ -1068,8 +1068,8 @@
   }
   function figHtml(d, data) {
     var ev = data.ev || [], imgs = [];
-    ev.forEach(function (e, i) { if (e && e.f) imgs.push(i); });
     var photo = !!(data.form && data.form.photo);
+    ev.forEach(function (e, i) { if (e && e.f && (photo || e.k !== 'Family Story')) imgs.push(i); });   // a typed title page is no picture: show the evidence instead
     function ph(i, extra) { var e = ev[i]; return '<button type="button" class="stg-ph" data-stg-ev="' + i + '"><img src="' + esc(e.f) + '" alt="' + esc(e.t) + '" /><span class="my-sr">Make it bigger</span>' + (extra || '') + '</button>'; }
     // One big picture. Records with several pages or copies say how many more there are; the viewer shows them all.
     if (imgs.length) return '<div class="stg-fig one">' + ph(imgs[0], !photo && imgs.length > 1 ? '<span class="stg-n">' + imgs.length + ' records</span>' : '') + '</div>';
@@ -1099,11 +1099,12 @@
     var s = ls(); if (s) try { s.setItem(K_AT, id); } catch (e) {}
     var sent = sentIds()[id];
     stage.style.setProperty('--c', d.style.getPropertyValue('--c'));
+    var fig = figHtml(d, data);
     stage.innerHTML = '<div class="stg-top">' + backHtml(d) + '<span class="stg-car" role="group" aria-label="Move between questions">' +   // MYST-TOP-25DEC: arrows as on the carousels
       '<button type="button" class="stg-cb" data-stg="prev" aria-label="Previous question"' + (dpos ? '' : ' disabled') + '>&#8249;</button>' +
       '<span class="stg-pos">' + (dpos + 1) + ' of ' + deck.length + '</span>' +
       '<button type="button" class="stg-cb" data-stg="next" aria-label="Next question">&#8250;</button></span></div>' +
-      '<div class="stg-card" role="group" aria-roledescription="question" aria-labelledby="stg-q">' + figHtml(d, data) +
+      '<div class="stg-card" role="group" aria-roledescription="question" aria-labelledby="stg-q">' + fig +
       '<h2 class="stg-q" id="stg-q" tabindex="-1">' + esc($('.q', d).textContent) + '</h2>' +
       '<div class="stg-slot"><form class="stg-ans" data-kind="share" novalidate>' +
         '<label class="my-sr" for="stg-a">Your answer</label><textarea id="stg-a" name="note" rows="2" maxlength="4000" placeholder="Your answer"></textarea>' +
@@ -1114,7 +1115,7 @@
         '<span class="stg-nav" role="group" aria-label="Move between questions">' +
           '<button type="button" class="btn stg-b" data-stg="next">' + (sent ? 'Next' : 'Skip') + '<span class="my-sr"> to the next question</span> <span aria-hidden="true">&rsaquo;</span></button>' +
         '</span></div></form></div>' +
-      '<button type="button" class="stg-more-b" aria-expanded="' + more + '" aria-controls="' + esc(id) + '">' + (more ? 'Hide the details' : 'More about this question') + ' <span aria-hidden="true">' + (more ? '&#9652;' : '&#9662;') + '</span></button>' +
+      '<button type="button" class="stg-more-b" aria-expanded="' + more + '" aria-controls="' + esc(id) + '">' + (/stg-det/.test(fig) ? (more ? 'Hide the details' : 'More about this question') : more ? 'Hide the evidence' : 'See the evidence') + ' <span aria-hidden="true">' + (more ? '&#9652;' : '&#9662;') + '</span></button>' +
       '</div>';
     document.body.classList.toggle('stg-det-on', !!$('.stg-det', stage));   // MYST-TOP-25DEC: shown once
     $$('.stg-ph img', stage).forEach(function (im) { function wide() { if (im.naturalWidth > im.naturalHeight * 2.2) im.parentNode.classList.add('wide'); } if (im.complete) wide(); else im.addEventListener('load', wide); });
