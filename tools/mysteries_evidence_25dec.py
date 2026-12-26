@@ -22,6 +22,8 @@ A, R, S = 'Read the article', 'See the record', 'Read the story'
 M = {
  'missing-fourteen': dict(h=U, t="The 1851 contract writes the total out in words as 237 gulden, but the 1970s translation's four amounts add up to 223. The contract lists five amounts, so the missing 14 is probably in the line the translation leaves out.",
    against=('Still unknown', 'What the fifth amount was for. Only the handwritten Czech pages can show it.')),
+ 'friedrich-rosenow-birth': dict(h=L, t="14 December 1824. His own sermon book of 1867 gives that day, and so does his gravestone.",
+   against=('Against it', 'The printed Rosenow family history gives 14 December 1823, the same day a year earlier. None of the three was written when he was born.')),
  'george-mules': dict(h=U, t="The Fargo Forum says George bought a team of mules in March 1907, when he was farming near Fairview. It doesn't say what he used them for."),
  'dailey-sisters-georgeson-brothers': dict(h=L, t="Probably yes. Lucy Dailey's 1964 obituary names daughters Mrs. Clitus Georgeson and Mrs. Harry Georgeson, and Clitus's 1978 obituary names his brother Harry of Ogdensburg.",
    against=('Still missing', "Harry's marriage record, which would name his wife.")),
