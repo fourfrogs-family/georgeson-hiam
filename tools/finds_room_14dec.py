@@ -190,8 +190,8 @@ CSS = r'''<style id="finds-room-14dec">
 .fr-th img { width:100%; height:100%; object-fit:cover; display:block; }
 /* a story with no picture: its first words on a page (Design Bible 04 §7a F7). The words size to the frame, so they never get cut. */
 .fr-th.page { display:flex; align-items:center; padding:10px 14px; box-sizing:border-box; background:#fbf7ee; border-top:5px solid var(--c, #4a4250); color:#3a2f3c; container-type:size; }
-.fr-th.page q { quotes:'“' '”'; font:italic 400 clamp(12px, 13cqh, 17px)/1.3 'Playfair Display',Georgia,serif; display:-webkit-box; -webkit-line-clamp:5; -webkit-box-orient:vertical; overflow:hidden; }
-.fr-feat .fr-th.page q { font-size:clamp(14px, 8cqh, 22px); -webkit-line-clamp:7; }
+.fr-th.page q { quotes:'“' '”'; font:italic 400 clamp(15px, 13cqh, 17px)/1.3 'Playfair Display',Georgia,serif; display:-webkit-box; -webkit-line-clamp:5; -webkit-box-orient:vertical; overflow:hidden; }
+.fr-feat .fr-th.page q { font-size:clamp(15px, 8cqh, 22px); -webkit-line-clamp:7; }
 .fr-th.paper { display:flex; flex-direction:column; justify-content:center; padding:10px 12px; box-sizing:border-box; background:#efe6d2; color:#2a1a2c; font:700 15px/1.15 'Playfair Display',Georgia,serif; text-align:center; }
 .fr-th.paper small { display:block; margin-bottom:6px; padding-bottom:4px; border-bottom:2px solid rgba(42,26,44,.6); font:600 15px/1.2 Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; }
 .fr-tx { display:flex; flex-direction:column; gap:3px; padding:8px 10px 10px; }

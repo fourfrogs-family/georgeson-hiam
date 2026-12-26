@@ -704,3 +704,6 @@ html body a.ff-add:focus-visible { outline: 3px solid #351F38; outline-offset: 2
   still scales it with the page. Keep this the last rule in the file. */
 html body:not(#ff-x):not(#ff-y):not(#ff-z) h1 { font-size: 20px !important; line-height: 1.3 !important; }
 /*COMPACT-TITLE-END*/
+
+/* text floor 26 Dec 2026: the map library's controls and credits at 15 px (vendor/leaflet/leaflet.css says 12) */
+.leaflet-container, .leaflet-container .leaflet-control-attribution, .leaflet-control-scale-line, .leaflet-popup-content-wrapper { font-size: 15px; }
