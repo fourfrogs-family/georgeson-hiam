@@ -1,7 +1,9 @@
 /* Family hide and seek (HIDE-SEEK-25DEC; Halley, 25 Dec 2026: a guessing game for the kids). Same file in every archive.
    One relative is hiding. Ask yes or no questions about the pictures and the family facts; the cards that don't fit turn
-   over; tap a card to see it large and guess. A wrong guess only turns that card over. No score, no count of questions,
-   no timer, nothing saved or sent.
+   over; then type who it is. No score, no count of questions, no timer, nothing saved or sent.
+   Halley, 26 Dec 2026: no names on the cards, only the years they lived; the guess is typed and found in the family tree
+   the way the site's search does it (FFSearch.find, the same index and spelling help). A name never shows, not even to a
+   screen reader, until it is guessed or the last card is opened.
    Data: hide-and-seek-data.js (tools/hide_and_seek.js): only people the public Wheel shows who have died.
    A question is offered only when every card still up has a known answer to it, and only when it would turn a card over. */
 (function () {
@@ -100,32 +102,38 @@
     var few = deck.length < 4;
     $('hs-few').hidden = !few; $('hs-play').hidden = few;
     if (few) return;
-    $('hs-know').textContent = '';
-    say('', 'Someone in the family is hiding. Ask a question to find them.');
+    $('hs-know').textContent = ''; $('hs-name').disabled = false; $('hs-name').value = ''; shut();
+    say('', 'Someone in the family is hiding. Ask questions, then type who it is.');
     board(); ask();
   }
 
   /* ---- drawing ---- */
-  function initials(p) { return p.n.split(' ').map(function (w) { return w.charAt(0); }).join('').slice(0, 2); }
+  function looks(p) {   // the picture in words, for someone who can't see it
+    if (!p.pic) return 'no picture';
+    var t = (p.see || '').split('').filter(function (c) { return SEE[c]; }).map(function (c) { return SEE[c][3].charAt(0).toLowerCase() + SEE[c][3].slice(1); });
+    return 'picture' + (t.length ? ': ' + t.join(', ') : '');
+  }
+  function label(p) { return 'Card ' + (deck.indexOf(p) + 1) + ', ' + p.l + ', '; }
   function face(p) {
     var w = el('span', 'hs-in'), f = el('span', 'hs-pic');
     if (p.pic) { var im = el('img'); im.alt = ''; im.src = p.pic.s || p.pic.src; im.decoding = 'async'; im.style.cssText = 'width:' + p.pic.at[0] + '%;left:' + p.pic.at[1] + '%;top:' + p.pic.at[2] + '%'; f.appendChild(im); }
-    else f.appendChild(el('i', '', initials(p)));
+    else { var i = el('i'); i.innerHTML = SHY; f.appendChild(i); }
     w.appendChild(f); return w;
   }
   var PAD = '<svg viewBox="0 0 100 84" aria-hidden="true"><path d="M50 14C78 14 96 30 96 48S76 80 50 80 4 66 4 48 22 14 50 14l-7 32z" fill="#688243"/><path d="M43 46 14 42M43 46l-14 24M43 46l12 30M43 46l38 20M43 46l46-6M43 46l26-24" stroke="#dfe6cd" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
   var FROG = '<svg class="hs-hop" viewBox="0 0 80 60" aria-hidden="true"><ellipse cx="40" cy="38" rx="30" ry="20" fill="#cad942"/><circle cx="24" cy="17" r="11" fill="#cad942"/><circle cx="56" cy="17" r="11" fill="#cad942"/><circle cx="24" cy="16" r="5" fill="#351f38"/><circle cx="56" cy="16" r="5" fill="#351f38"/><path d="M24 40q16 11 32 0" fill="none" stroke="#351f38" stroke-width="3" stroke-linecap="round"/></svg>';
+  var SHY = '<svg viewBox="0 0 80 60" aria-hidden="true"><g fill="#b7a58f"><ellipse cx="40" cy="38" rx="30" ry="20"/><circle cx="24" cy="17" r="11"/><circle cx="56" cy="17" r="11"/></g></svg>';   // no picture
   function board() {
     var b = $('hs-board'); b.textContent = '';
     deck.forEach(function (p) {
       var li = el('li'), c = el('button', 'hs-card'); c.type = 'button'; c.id = 'hs-' + p.id;
-      c.appendChild(face(p)); c.appendChild(el('span', 'hs-nm', p.n)); c.appendChild(el('span', 'hs-yr', p.l));
+      c.setAttribute('aria-label', label(p) + looks(p)); c.appendChild(face(p)); c.appendChild(el('span', 'hs-yr', p.l));
       var pad = el('span', 'hs-pad'); pad.innerHTML = PAD; c.appendChild(pad);
       c.addEventListener('click', function () { look(p, c); });
       li.appendChild(c); b.appendChild(li);
     });
   }
-  function turn(list) { list.forEach(function (p) { delete up[p.id]; var c = $('hs-' + p.id); c.disabled = true; c.setAttribute('aria-label', p.n + ', turned over'); }); }
+  function turn(list) { list.forEach(function (p) { delete up[p.id]; var c = $('hs-' + p.id); c.disabled = true; c.setAttribute('aria-label', label(p) + 'turned over'); }); }
   function say(strong, text) { var s = $('hs-say'), d = el('span'); s.textContent = ''; if (strong) { d.appendChild(el('b', '', strong)); d.appendChild(document.createTextNode(' ')); } d.appendChild(document.createTextNode(text)); s.appendChild(d); }
   function cards(n) { return n === 1 ? '1 card turned over.' : n + ' cards turned over.'; }
   function ask() {
@@ -144,34 +152,75 @@
     $('hs-know').appendChild(el('li', '', yes ? q.sy : q.sn));
     ask();
     var left = standing().length, none = !$('hs-qs').children.length;
-    say(yes ? 'Yes!' : 'No.', (yes ? q.yes : q.no) + ' ' + cards(out.length) + (left === 1 ? ' Only one card is left. Tap it!' : none ? ' Tap the card you think it is.' : ''));
+    say(yes ? 'Yes!' : 'No.', (yes ? q.yes : q.no) + ' ' + cards(out.length) + (left === 1 ? ' One card is left. Type who it is.' : none ? ' Type who you think it is.' : ''));
     var bs = $('hs-qs').querySelectorAll('button'), to = bs[Math.min(at, bs.length - 1)] || $('hs-' + standing()[0].id);
     to.focus({ preventScroll: bs.length > 0 });
   }
 
   /* ---- one card, large ---- */
-  function big(p, box) {
-    if (p.pic) { var im = el('img', 'hs-big'); im.alt = p.pic.alt || p.n; im.src = p.pic.src; box.appendChild(im); } else { var i = el('div', 'hs-init', initials(p)); i.setAttribute('aria-hidden', 'true'); box.appendChild(i); }
+  function big(p, box, named) {
+    if (p.pic) { var im = el('img', 'hs-big'); im.alt = named ? p.pic.alt || p.n : looks(p); im.src = p.pic.src; box.appendChild(im); } else { var i = el('div', 'hs-init'); i.innerHTML = SHY; box.appendChild(i); }
   }
   function look(p, c) {
     var d = $('hs-dlg'); opener = c; d.textContent = '';
-    if (over) { found(p === hidden ? p : null, p); return; }
-    big(p, d); var h = el('h2', '', p.n); h.id = 'hs-dlg-h'; d.appendChild(h); d.appendChild(el('p', '', p.l));
-    var a = el('div', 'hs-acts'), g = el('button', 'hs-btn go', 'Guess ' + p.n), k = el('button', 'hs-btn', 'Keep looking'); g.type = k.type = 'button';
-    g.addEventListener('click', function () { guess(p); }); k.addEventListener('click', function () { d.close(); });
-    a.appendChild(g); a.appendChild(k); d.appendChild(a); if (!d.open) d.showModal(); d.scrollTop = 0; k.focus({ preventScroll: true });
+    if (over) { found(null, p); return; }
+    big(p, d); var h = el('h2', '', p.l); h.id = 'hs-dlg-h'; d.appendChild(h);
+    var a = el('div', 'hs-acts'), last = standing().length === 1;
+    function act(cls, text, f) { var b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', f); a.appendChild(b); return b; }
+    act('hs-btn go', 'Type who it is', function () { opener = null; d.close(); $('hs-name').focus(); });
+    if (last) act('hs-btn', 'Show me who it is', function () { end(false); });   // nobody is stuck on a name they don't know
+    var k = act('hs-btn', 'Keep looking', function () { d.close(); });
+    d.appendChild(a); if (!d.open) d.showModal(); d.scrollTop = 0; k.focus({ preventScroll: true });
   }
-  function guess(p) {
-    if (p === hidden) { over = true; found(p, p); return; }
-    turn([p]); ask(); $('hs-dlg').close();
-    var left = standing().length;
-    say('Not ' + p.n + '.', 'That card is turned over.' + (left === 1 ? ' Only one card is left. Tap it!' : ' Keep looking!'));
-    var to = $('hs-qs').querySelector('button') || $('hs-' + standing()[0].id); to.focus();
+  function end(won) { over = true; shut(); $('hs-name').value = ''; $('hs-name').disabled = true; found(won ? hidden : null, hidden); }
+
+  /* ---- the typed guess: the same search as the one at the top of the page, people only ---- */
+  var seq = 0, timer = 0;
+  function shut() { seq++; clearTimeout(timer); $('hs-out').hidden = true; $('hs-out').textContent = ''; $('hs-hear').textContent = ''; }
+  function idOf(x) { var m = /[?&]person=([^&#]+)/.exec(x.u || ''); return m ? decodeURIComponent(m[1]) : ''; }
+  function people(q, then) {
+    if (!window.FFSearch) return then(null);
+    FFSearch.find(q, function (r) {
+      if (!window.FF_SEARCH) return then(null);
+      then({ loose: r.loose, list: (r.out.who || []).map(function (h) { return h.r.x; }).filter(function (x) { return x.y && idOf(x); }) });   // the game is about people who have died: no years, not offered
+    });
+  }
+  function hunt(enter) {
+    var q = $('hs-name').value.trim(), mine = ++seq, out = $('hs-out'); clearTimeout(timer);
+    if (!/[^\s\d.,'-]/.test(q)) { shut(); return; }
+    people(q, function (r) {
+      if (mine !== seq || over) return;
+      out.textContent = ''; out.hidden = false;
+      var list = r ? r.list : [], cap = 6, note = !r ? 'The names didn\u2019t load. Check the connection and type again.' : !list.length ? 'Nobody in the family tree is called \u201c' + q + '\u201d. Try a first name or a last name.' : r.loose ? 'Nothing is spelled that way. These are close.' : '';
+      if (enter && list.length === 1) { guess(list[0]); return; }
+      if (note) out.appendChild(el('p', '', note));
+      var ul = el('ul'); if (list.length) out.appendChild(ul);
+      function rows(from, to) {
+        list.slice(from, to).forEach(function (x) {
+          var li = el('li'), b = el('button', 'hs-who'); b.type = 'button'; b.appendChild(el('b', '', x.n)); b.appendChild(document.createTextNode(' ')); b.appendChild(el('small', '', x.y));
+          b.addEventListener('click', function () { guess(x); }); li.appendChild(b); ul.appendChild(li);
+        });
+      }
+      rows(0, cap);
+      if (list.length > cap) {
+        var m = el('button', 'hs-all', 'Show all ' + list.length); m.type = 'button'; out.appendChild(m);
+        m.addEventListener('click', function () { m.remove(); rows(cap, list.length); ul.children[cap].firstChild.focus(); });
+      }
+      $('hs-hear').textContent = note || list.length + (list.length === 1 ? ' name' : ' names');
+      if (enter && list.length) ul.querySelector('button').focus();   // Enter never guesses for you when there is more than one name
+    });
+  }
+  function guess(x) {
+    var id = idOf(x), p = deck.filter(function (d) { return d.id === id; })[0]; shut(); $('hs-name').value = '';
+    if (id === hidden.id) { opener = null; end(true); return; }
+    var on = p && up[id]; if (on) { turn([p]); ask(); }
+    say('Not ' + x.n + '.', on ? 'That card is turned over.' + (standing().length === 1 ? ' One card is left.' : ' Keep looking!') : p ? 'That card was already turned over.' : 'They are not on these cards.');
+    $('hs-name').focus({ preventScroll: true });
   }
   function found(win, p) {
     var d = $('hs-dlg'); d.textContent = '';
     if (win) { var f = el('div'); f.innerHTML = FROG; d.appendChild(f); }
-    big(p, d);
+    big(p, d, true);
     var h = el('h2', '', win ? 'You found ' + p.n + '!' : p.n); h.id = 'hs-dlg-h'; h.tabIndex = -1; d.appendChild(h);
     var t = el('p'); t.innerHTML = ''; var fact = p.t || '';
     if (window.FFLink && fact) t.innerHTML = FFLink.html(fact, [p.id], p.id); else t.textContent = fact;   // the one linking rule
@@ -180,7 +229,7 @@
     w.href = 'wheel.html?person=' + encodeURIComponent(p.id);
     n.addEventListener('click', function () { d.close(); deal(); $('hs-new').focus(); });
     a.appendChild(n); a.appendChild(w); d.appendChild(a); if (!d.open) d.showModal(); d.scrollTop = 0; h.focus({ preventScroll: true });
-    if (win) { $('hs-qs').textContent = ''; $('hs-more').hidden = true; say('You found ' + p.n + '!', 'Choose New game to play again.'); }
+    if (p === hidden) { $('hs-qs').textContent = ''; $('hs-more').hidden = true; say(win ? 'You found ' + p.n + '!' : p.n + ' was hiding.', 'Choose New game to play again.'); }
   }
 
   function start() {
@@ -190,6 +239,18 @@
     d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
     d.addEventListener('close', function () { if (opener && !opener.disabled && document.body.contains(opener)) opener.focus({ preventScroll: true }); opener = null; });
     document.addEventListener('ff-family-change', deal);
+    var inp = $('hs-name'), g = $('hs-guess');
+    inp.addEventListener('focus', function () { if (window.FFSearch) FFSearch.data(function () {}); if (SMALL.matches) g.scrollIntoView({ block: 'start' }); });   // room for the names above a phone's keyboard
+    inp.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(hunt, 90); });
+    g.addEventListener('keydown', function (e) {
+      var l = [].slice.call($('hs-out').querySelectorAll('button')), i = l.indexOf(document.activeElement);
+      if (e.key === 'Escape' && !$('hs-out').hidden) { e.preventDefault(); shut(); inp.focus({ preventScroll: true }); }
+      else if (e.key === 'ArrowDown' && l.length) { e.preventDefault(); l[Math.min(l.length - 1, i + 1)].focus(); }
+      else if (e.key === 'ArrowUp' && i >= 0) { e.preventDefault(); (i ? l[i - 1] : inp).focus(); }
+      else if (e.key === 'Enter' && e.target === inp) { e.preventDefault(); hunt(true); }
+    });
+    document.addEventListener('pointerdown', function (e) { if (!g.contains(e.target)) shut(); });
+    g.addEventListener('focusout', function (e) { if (e.relatedTarget && !g.contains(e.relatedTarget)) shut(); });
     SMALL.addEventListener('change', function () { if (!over && deck.length) { page = 0; ask(); } });
     deal();
   }

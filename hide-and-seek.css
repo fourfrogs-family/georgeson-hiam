@@ -18,17 +18,32 @@
 .hs-more { justify-self: start; border-color: transparent; background: none; text-decoration: underline; text-underline-offset: .25em; padding: 8px 4px; }
 .hs .hs-more[hidden] { display: inline-flex !important; visibility: hidden; }   /* keeps its place */
 .hs-know { grid-column: 1; margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
-.hs-know li { padding: 5px 10px; border-radius: 8px; background: #f2eee6; color: #2a1a2c; font: 500 14px/1.35 Inter, system-ui, sans-serif; }
-.hs-board { grid-column: 2; grid-row: 1 / span 2; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+.hs-know li { padding: 5px 10px; border-radius: 8px; background: #f2eee6; color: #2a1a2c; font: 500 15px/1.35 Inter, system-ui, sans-serif; }
+.hs-side { grid-column: 2; grid-row: 1 / span 2; min-width: 0; display: grid; gap: 10px; }
+.hs-guess { position: relative; box-sizing: border-box; max-width: 460px; scroll-margin-top: 130px; }
+.hs-guess label { display: block; margin: 0 0 4px; font: 650 16px/1.3 Inter, system-ui, sans-serif; color: #2a1a2c; }
+.hs-guess input { display: block; width: 100%; box-sizing: border-box; min-height: 48px; padding: 8px 14px; border: 1.5px solid #8a6a8d; border-radius: 12px; background: #fff; color: #2a1a2c; font: 500 17px/1.3 Inter, system-ui, sans-serif; }
+.hs-guess input::placeholder { color: #5c5262; opacity: 1; }
+.hs-guess input:disabled { background: #f2eee6; border-color: #d9cfbd; }
+.hs-out { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); max-height: 336px; overflow-y: auto; overscroll-behavior: contain; padding: 6px; border: 1px solid #d8cfc0; border-radius: 14px; background: #fff; box-shadow: 0 12px 32px rgba(42, 26, 44, .2); color: #2a1a2c; font: 500 16px/1.35 Inter, system-ui, sans-serif; }
+.hs-out ul { margin: 0; padding: 0; list-style: none; }
+.hs-out p { margin: 8px 10px; overflow-wrap: anywhere; }
+.hs-who, .hs-all { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; width: 100%; min-height: 48px; padding: 6px 10px; border: 0; border-radius: 10px; background: none; color: #2a1a2c; text-align: left; font: inherit; cursor: pointer; }
+.hs-who:hover, .hs-all:hover { background: #f6f1e8; }
+.hs-who b { font-weight: 650; }
+.hs-who small { font-size: 15px; color: #4a4250; }
+.hs-all { text-decoration: underline; text-underline-offset: .25em; }
+.hs .hs-out :focus-visible { outline-offset: -3px; }
+.hs-hear { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.hs-board { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
 .hs-board li { display: grid; min-width: 0; }
 .hs-card { position: relative; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; box-sizing: border-box; min-width: 0; width: 100%; padding: 6px 6px 8px; border: 1px solid #d9cfbd; border-radius: 14px; background: #fff; color: #2a1a2c; font: 600 15px/1.25 Inter, system-ui, sans-serif; text-align: center; cursor: pointer; transition: transform .25s; }
 .hs-card:not(:disabled):hover { border-color: #351f38; transform: translateY(-2px); }
 .hs-pic { position: relative; display: block; width: 100%; aspect-ratio: 1; max-height: 150px; overflow: hidden; border-radius: 10px; background: #e9dfd0; }
 .hs-pic img { position: absolute; max-width: none; height: auto; }
-.hs-pic i { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 700 30px/1 'Playfair Display', Georgia, serif; color: #5b4560; }
+.hs-pic i { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; } .hs-pic i svg { width: 58%; }
 .hs-in { display: block; width: 100%; max-width: 150px; margin: 0 auto; }
-.hs-nm { display: block; margin-top: 6px; }
-.hs-yr { display: block; font-weight: 500; font-size: 14px; color: #4a4250; }
+.hs-yr { display: block; margin-top: 6px; }
 .hs-pad { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; border-radius: 13px; background: #dfe6cd; }
 .hs-pad svg { width: 62%; max-width: 110px; height: auto; }
 .hs-card:disabled { cursor: default; color: #4a4250; background: #dfe6cd; border-color: #c3cfa6; }
@@ -41,7 +56,7 @@
 .hs-dlg h2 { margin: 10px 0 2px; font: 700 22px/1.25 'Playfair Display', Georgia, serif; }
 .hs-dlg p { margin: 4px 0 0; }
 .hs-big { display: block; min-width: min(190px, 100%); max-width: 100%; object-fit: contain; max-height: min(46vh, 420px); margin: 0 auto; border-radius: 10px; }
-.hs-init { display: flex; align-items: center; justify-content: center; width: 140px; height: 140px; margin: 0 auto; border-radius: 14px; background: #e9dfd0; color: #5b4560; font: 700 48px/1 'Playfair Display', Georgia, serif; }
+.hs-init { display: flex; align-items: center; justify-content: center; width: 140px; height: 140px; margin: 0 auto; border-radius: 14px; background: #e9dfd0; } .hs-init svg { width: 60%; }
 .hs-acts { display: grid; gap: 8px; margin-top: 14px; }
 .hs-hop { display: block; width: 72px; margin: 0 auto 4px; animation: hs-hop .7s ease 2; }
 @keyframes hs-hop { 40% { transform: translateY(-14px); } }
@@ -50,7 +65,8 @@ html.ff-big .hs-big { max-height: 34vh; }
 @media (max-width: 899px) {
   .hs { padding: 4px 12px 32px; }
   .hs-play { grid-template-columns: minmax(0, 1fr); }
-  .hs-board, .hs-know { grid-column: 1; grid-row: auto; }
+  .hs-side, .hs-know { grid-column: 1; grid-row: auto; }
+  .hs-guess { max-width: none; }
   .hs-board { gap: 8px; }
   .hs-play { grid-template-rows: none; }
   .hs-say { min-height: 88px; font-size: 16px; padding: 10px 12px; }
@@ -59,7 +75,7 @@ html.ff-big .hs-big { max-height: 34vh; }
   .hs-board { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; }
   .hs-in { max-width: 92px; }
   .hs-qs { min-height: 120px; }
-  .hs-card { padding: 4px 4px 6px; font-size: 14px; border-radius: 12px; }
+  .hs-card { padding: 4px 4px 6px; border-radius: 12px; }
   .hs-q { padding: 6px 12px; }
 }
 @media (max-width: 360px) {
