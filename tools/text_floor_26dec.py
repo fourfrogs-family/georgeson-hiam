@@ -34,7 +34,7 @@ PATS = [
 
 def files():
     out = set()
-    for pat in ('*.html', '*.css', '*.js', '**/*.css', '**/*.js', 'tools/*.py', 'tools/**/*.py', 'tools/**/*.json', 'tools/*.json'):
+    for pat in ('*.html', '**/*.html', '*.css', '*.js', '**/*.css', '**/*.js', 'tools/*.py', 'tools/**/*.py', 'tools/**/*.json', 'tools/*.json'):
         out.update(glob.glob(pat, recursive=True))
     return sorted(f for f in out if os.path.isfile(f) and not SKIP.search(f))
 

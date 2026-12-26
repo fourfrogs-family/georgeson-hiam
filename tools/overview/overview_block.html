@@ -103,11 +103,11 @@
         m.bindTooltip(`${ovName(e.branch)}: ${ovShort(e.loc)}, ${e.era}`, { direction: 'top', offset: [0, -6] });
         m.on('click', () => {
           const box = document.createElement('div');
-          box.style.cssText = 'font:400 13px/1.45 Inter,system-ui,sans-serif;color:#1E2421;min-width:190px;max-width:240px';
-          box.innerHTML = `<div style="font:600 10.5px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:${col}">${ovName(e.branch)} &middot; ${escAttr(e.era)}</div>
+          box.style.cssText = 'font:400 15px/1.45 Inter,system-ui,sans-serif;color:#1E2421;min-width:190px;max-width:240px';
+          box.innerHTML = `<div style="font:600 15px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:${col}">${ovName(e.branch)} &middot; ${escAttr(e.era)}</div>
             <div style="margin-top:3px;font:700 15px/1.3 'Playfair Display',Georgia,serif">${escAttr(e.loc)}</div>
             <div style="margin-top:4px;color:#545E58">${escAttr(String(e.lines || '').split(';').map((x) => x.trim()).filter(Boolean).join(', '))}</div>
-            <button type="button" style="margin-top:9px;padding:6px 11px;border:0;border-radius:999px;background:${col};color:#fff;font:600 12px Inter,system-ui,sans-serif;cursor:pointer">Open the ${ovName(e.branch)} branch &rarr;</button>`;
+            <button type="button" style="margin-top:9px;padding:6px 11px;border:0;border-radius:999px;background:${col};color:#fff;font:600 15px Inter,system-ui,sans-serif;cursor:pointer">Open the ${ovName(e.branch)} branch &rarr;</button>`;
           box.querySelector('button').addEventListener('click', () => { map.closePopup(); ovOpenBranch(e.branch); });
           m.closeTooltip();
           L.popup({ offset: [0, -4], autoPanPaddingTopLeft: [58, 12], autoPanPaddingBottomRight: [12, 92] }).setLatLng([e.lat, e.lng]).setContent(box).openOn(map);
@@ -166,7 +166,7 @@
         for (let guard = 0; guard < 12 && placed.some((q) => Math.abs(q.x - p.x) < 190 && Math.abs(q.y - (p.y + dy)) < 22); guard++) dy += 23;
         placed.push({ x: p.x, y: p.y + dy });
         const left = p.x > map.getSize().x - 170;
-        const html = `<button type="button" style="transform:translate(${left ? 'calc(-100% - 11px)' : '11px'},${dy}px);white-space:nowrap;font:600 11.5px Inter,system-ui,sans-serif;color:#fff;background:${BRANCH_META[h.c.b].color};padding:4px 9px;border:1.5px solid #fff;border-radius:999px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)">${ovName(h.c.b)} &middot; ${escAttr(ovShort(h.e.loc))}</button>`;
+        const html = `<button type="button" style="transform:translate(${left ? 'calc(-100% - 11px)' : '11px'},${dy}px);white-space:nowrap;font:600 15px Inter,system-ui,sans-serif;color:#fff;background:${BRANCH_META[h.c.b].color};padding:4px 9px;border:1.5px solid #fff;border-radius:999px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)">${ovName(h.c.b)} &middot; ${escAttr(ovShort(h.e.loc))}</button>`;
         L.marker([h.lat, h.lng], { icon: L.divIcon({ className: '', html, iconSize: [0, 0] }), zIndexOffset: 600 }).on('click', () => ovOpenBranch(h.c.b)).addTo(OV.labels);
       });
     }
@@ -276,26 +276,26 @@
 
     function ovPanelHtml() {
       const every = OV.mode === 'everyone', all = ovIsAll();
-      const seg = (m, label) => `<button type="button" data-ov-mode="${m}" aria-pressed="${OV.mode === m}" style="flex:1;height:30px;border:0;border-radius:999px;cursor:pointer;font:600 12.5px Inter,system-ui,sans-serif;${OV.mode === m ? 'background:#1E2421;color:#fff' : 'background:transparent;color:#57605B'}">${label}</button>`;
-      const chip = (z, label) => `<button type="button" data-ov-zoom="${z}" style="padding:5px 11px;border:1px solid #DDD6C8;border-radius:999px;background:#fff;color:#1E2421;font:500 12px Inter,system-ui,sans-serif;cursor:pointer">${label}</button>`;
+      const seg = (m, label) => `<button type="button" data-ov-mode="${m}" aria-pressed="${OV.mode === m}" style="flex:1;height:30px;border:0;border-radius:999px;cursor:pointer;font:600 15px Inter,system-ui,sans-serif;${OV.mode === m ? 'background:#1E2421;color:#fff' : 'background:transparent;color:#57605B'}">${label}</button>`;
+      const chip = (z, label) => `<button type="button" data-ov-zoom="${z}" style="padding:5px 11px;border:1px solid #DDD6C8;border-radius:999px;background:#fff;color:#1E2421;font:500 15px Inter,system-ui,sans-serif;cursor:pointer">${label}</button>`;
       const note = every ? 'A filled dot is a place the family was living in that year. A ring is a place they had already left. Tap a dot to see who lived there.'
         : 'Each coloured path follows the family the branch is named for. Short moves between neighbouring places are shown as one stop; each branch\'s own map shows every move. Tap a path to open that branch.';
       const waves = ovWaves();
       const rows = waves.map(({ w, n }) => `<button type="button" data-ov-wave="${n}" aria-pressed="false" style="display:block;width:100%;text-align:left;padding:9px 12px;border:1px solid #DDD6C8;border-left:5px solid ${BRANCH_META[w.b].color};border-radius:10px;background:#fff;cursor:pointer">
-            <span style="display:block;font:600 13.5px/1.35 Inter,system-ui,sans-serif;color:#1E2421"><span style="display:inline-block;min-width:98px;margin-right:10px;font-variant-numeric:tabular-nums">${w.y0 === w.y1 ? w.y0 : w.y0 + '–' + w.y1}</span>${escAttr(w.from)} &rarr; ${escAttr(w.to)}</span>
-            <span style="display:block;margin-top:2px;font:400 12.5px/1.4 Inter,system-ui,sans-serif;color:#545E58">${escAttr(w.who)}</span>
+            <span style="display:block;font:600 15px/1.35 Inter,system-ui,sans-serif;color:#1E2421"><span style="display:inline-block;min-width:98px;margin-right:10px;font-variant-numeric:tabular-nums">${w.y0 === w.y1 ? w.y0 : w.y0 + '–' + w.y1}</span>${escAttr(w.from)} &rarr; ${escAttr(w.to)}</span>
+            <span style="display:block;margin-top:2px;font:400 15px/1.4 Inter,system-ui,sans-serif;color:#545E58">${escAttr(w.who)}</span>
           </button>`).join('');
       return `<div role="group" aria-label="What the map shows" style="display:flex;gap:4px;padding:4px;border:1px solid #DDD6C8;border-radius:999px;background:#F3EFE6">${seg('journeys', 'Journeys')}${seg('everyone', 'Everyone')}</div>
-        ${every ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><span style="font:500 12px Inter,system-ui,sans-serif;color:#545E58">Zoom to</span>${chip('midwest', 'Midwest')}${chip('europe', 'Europe')}${chip('all', 'Whole map')}</div>` : ''}
+        ${every ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><span style="font:500 15px Inter,system-ui,sans-serif;color:#545E58">Zoom to</span>${chip('midwest', 'Midwest')}${chip('europe', 'Europe')}${chip('all', 'Whole map')}</div>` : ''}
         <div class="bg-parchmentDark/70 border border-hairline rounded-xl p-4">
-          <div style="font:600 11px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#545E58">${OV.min}–${OV.max}</div>
-          <h2 style="margin:4px 0 8px;font:700 24px/1.2 'Playfair Display',Georgia,serif;color:#1E2421;display:flex;align-items:center;gap:8px">${all ? 'All four branches' : ovList().map(ovName).join(' + ')} <button type="button" id="ov-info" aria-label="How to read this map" aria-expanded="false" title="${escAttr(note)}" style="width:20px;height:20px;flex:none;border:1px solid #B9B2A3;border-radius:999px;background:transparent;color:#545E58;font:italic 600 12px Georgia,serif;line-height:1;cursor:pointer;padding:0">i</button></h2>
-          <p style="margin:0;font:400 14.5px/1.6 Inter,system-ui,sans-serif;color:#1E2421">${all ? OV_SUMMARY : 'The ocean crossings in these branches, oldest first. Switch all four branches on for the whole story.'}</p>
-          <p id="ov-info-text" hidden style="margin:8px 0 0;font:400 12.5px/1.5 Inter,system-ui,sans-serif;color:#545E58">${note}</p>
-          ${every ? `<div id="ov-count" style="margin-top:10px;font:600 12.5px Inter,system-ui,sans-serif;color:#1E2421"></div>` : ''}
+          <div style="font:600 15px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#545E58">${OV.min}–${OV.max}</div>
+          <h2 style="margin:4px 0 8px;font:700 24px/1.2 'Playfair Display',Georgia,serif;color:#1E2421;display:flex;align-items:center;gap:8px">${all ? 'All four branches' : ovList().map(ovName).join(' + ')} <button type="button" id="ov-info" aria-label="How to read this map" aria-expanded="false" title="${escAttr(note)}" style="width:20px;height:20px;flex:none;border:1px solid #B9B2A3;border-radius:999px;background:transparent;color:#545E58;font:italic 600 15px Georgia,serif;line-height:1;cursor:pointer;padding:0">i</button></h2>
+          <p style="margin:0;font:400 15px/1.6 Inter,system-ui,sans-serif;color:#1E2421">${all ? OV_SUMMARY : 'The ocean crossings in these branches, oldest first. Switch all four branches on for the whole story.'}</p>
+          <p id="ov-info-text" hidden style="margin:8px 0 0;font:400 15px/1.5 Inter,system-ui,sans-serif;color:#545E58">${note}</p>
+          ${every ? `<div id="ov-count" style="margin-top:10px;font:600 15px Inter,system-ui,sans-serif;color:#1E2421"></div>` : ''}
         </div>
-        ${rows ? `<div style="padding:4px 2px 0;font:600 11px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#545E58">${waves.length === 1 ? 'One wave' : waves.length + ' waves'}, oldest first &middot; tap one to see it</div>${rows}
-        <a href="discoveries.html?view=crossings" style="display:block;padding:6px 2px 10px;font:600 13px Inter,system-ui,sans-serif;color:#1E2421;text-decoration:underline;text-underline-offset:3px">See every crossing, with ships and ports &rarr;</a>` : ''}`;
+        ${rows ? `<div style="padding:4px 2px 0;font:600 15px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#545E58">${waves.length === 1 ? 'One wave' : waves.length + ' waves'}, oldest first &middot; tap one to see it</div>${rows}
+        <a href="discoveries.html?view=crossings" style="display:block;padding:6px 2px 10px;font:600 15px Inter,system-ui,sans-serif;color:#1E2421;text-decoration:underline;text-underline-offset:3px">See every crossing, with ships and ports &rarr;</a>` : ''}`;
     }
 
     function ovPanelRender() {
@@ -360,7 +360,7 @@
       const ctl = document.createElement('div'); ctl.id = 'ov-controls';
       ctl.style.zIndex = '470';   // stays above the map while a dot's card is open
       ctl.className = 'absolute bottom-3 left-3 right-3 bg-parchment/95 backdrop-blur-md border border-hairline rounded-xl shadow-lg px-3.5 py-2.5 flex items-center gap-3';
-      ctl.innerHTML = `<button type="button" id="ov-play" aria-label="Play" style="width:40px;height:40px;flex:none;border:0;border-radius:999px;background:#1E2421;color:#fff;font:600 14px Inter,system-ui,sans-serif;cursor:pointer">▶</button>
+      ctl.innerHTML = `<button type="button" id="ov-play" aria-label="Play" style="width:40px;height:40px;flex:none;border:0;border-radius:999px;background:#1E2421;color:#fff;font:600 15px Inter,system-ui,sans-serif;cursor:pointer">▶</button>
         <div id="ov-speed" class="shrink-0 inline-flex items-center rounded-full border border-hairline bg-parchmentDark p-0.5" role="group" aria-label="Play speed" title="How fast Play runs">${[['0.6', 'Slow'], ['1', 'Medium'], ['1.9', 'Fast']].map(([v, n]) => `<button type="button" data-speed="${v}" aria-pressed="false" class="speed-btn px-2 py-1 rounded-full text-[10px] font-medium text-inkMuted">${n}</button>`).join('')}</div>
         <div style="flex:1;min-width:0"><div id="ov-year" style="font:700 15px 'Playfair Display',Georgia,serif;color:#1E2421;height:20px"></div>
         <input id="ov-slider" type="range" min="${OV.min}" max="${OV.max}" step="1" value="${OV.open}" class="time-slider w-full cursor-pointer" aria-label="Year" /></div>`;
