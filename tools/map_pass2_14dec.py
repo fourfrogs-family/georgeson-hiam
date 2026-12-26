@@ -7,7 +7,7 @@ Identical in all three archives; safe to run again; --check reports without writ
        Terrain / Satellite, and a Fit button. A phone loses a whole row of controls before the map; a computer keeps
        them in the same place on every page size (the "fixed" rule).
   M05  Places follows what the map shows (one branch, several, or All), with "Every place in the archive" to widen it,
-       and a "Find a place" box that searches the places the archive already has (no outside geocoder).
+       (its "Find a place" box went on 26 Dec 2026: the search at the top of every page finds places, ff-search.js).
   M08  The year range over the All panel says what it counts: "On the map, 1762-1987".
   -    "Reset the map" only ever re-framed the map, so it is called "Fit the map".
   -    The All panel's Play button is 44 px, like every other control.
@@ -30,9 +30,8 @@ SM = [
      '<button type="button" id="ov-play" aria-label="Play" style="width:44px;height:44px;'),
     # Fit, not Reset
     ('            Reset the map\n', '            Fit the map\n'),
-    # M05: Places follows the map, with a search box
+    # M05: Places follows the map
     ("      '<div class=\"ph-body\"></div>' +\n      '<details class=\"ph-listbox\"><summary>All places (' + PH.length + ')</summary>' +",
-     "      '<div class=\"ph-find\"><label for=\"ph-find\">Find a place</label><input id=\"ph-find\" type=\"search\" autocomplete=\"off\" spellcheck=\"false\" aria-describedby=\"ph-found\"><span id=\"ph-found\" class=\"ph-found\" aria-live=\"polite\"></span></div>' +\n"
      "      '<div class=\"ph-body\"></div>' +\n"
      "      '<details class=\"ph-listbox\"><summary><span class=\"ph-sum\">All places (' + PH.length + ')</span></summary>' +\n"
      "      '<label class=\"ph-scope\"><input type=\"checkbox\" id=\"ph-allp\"> Every place in the archive</label>' +"),
@@ -53,7 +52,8 @@ SM = [
      "  const norm = (t) => String(t || '').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();\n"
      "  function shownBranches() { try { return state.overview ? ovList() : [state.branch]; } catch (e) { return null; } }\n"
      "  function everyPlace() { const a = document.getElementById('ph-allp'); const s = shownBranches(); return (a && a.checked) || !s || s.length >= Object.keys(BRANCH_META).length; }\n"
-     "  function scoped() { const s = shownBranches(), all = everyPlace(); return PH.map((p, j) => j).filter((j) => all || (PH[j].br || [PH[j].b]).some((b) => s.includes(b))); }\n"
+     "  /* a shared link lists only the shared families' places */ const shares = (p) => !window.FFShare || !FFShare.on || FFShare.has(p.br || p.b);\n"
+     "  function scoped() { const s = shownBranches(), all = everyPlace(); return PH.map((p, j) => j).filter((j) => shares(PH[j]) && (all || (PH[j].br || [PH[j].b]).some((b) => s.includes(b)))); }\n"
      "  function stepPlace(d) { const sc = scoped(), k = sc.indexOf(cur); const n = k < 0 ? 0 : k + d; if (n >= 0 && n < sc.length) show(sc[n]); }\n"
      "  function refreshPlaces() {\n"
      "    if (!panel) return;\n"
@@ -67,9 +67,7 @@ SM = [
      "    const f = document.getElementById('ph-found'); if (f) f.textContent = q ? (found ? found + (found === 1 ? ' place' : ' places') : 'No place by that name here') : '';\n"
      "  }\n"
      "  function wireFind() {\n"
-     "    const box = document.getElementById('ph-find'), lb = panel.querySelector('.ph-listbox');\n"
-     "    box.addEventListener('input', () => { refreshPlaces(); if (box.value.trim()) lb.open = true; });\n"
-     "    box.addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; e.preventDefault(); const first = panel.querySelector('.ph-list li:not([hidden]) button'); if (first) first.click(); });\n"
+     "    panel.querySelector('.ph-listbox').addEventListener('toggle', () => document.dispatchEvent(new CustomEvent('ff-place-list')));\n"
      "    { const z = panel.querySelector('.ph-zoom'), z2 = z.cloneNode(true); z.replaceWith(z2);   // 'Show all on the map' shows the places in view, not every place\n"
      "      z2.addEventListener('click', () => map.flyToBounds(L.latLngBounds(scoped().map((j) => [PH[j].lat, PH[j].lng])), { padding: [24, 24], duration: 0.8, animate: !matchMedia('(prefers-reduced-motion: reduce)').matches })); }\n"
      "    document.getElementById('ph-allp').addEventListener('change', () => { refreshPlaces(); const sc = scoped(); if (sc.indexOf(cur) < 0 && sc.length) show(sc[0]); else show(cur, true); });\n"
@@ -81,11 +79,6 @@ SM = [
 
 SM_CSS = """<style id="%s">
   /* Council map review pass 2 (tools/map_pass2_14dec.py) */
-  #ph-panel .ph-find { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 10px; }
-  #ph-panel .ph-find label { font: 600 14px Inter, sans-serif; color: #2a1a2c; }
-  #ph-panel #ph-find { flex: 1 1 160px; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #C9C2B4; border-radius: 10px; background: #fff; font: 400 16px Inter, sans-serif; color: #2a1a2c; }
-  #ph-panel .ph-found { flex-basis: 100%%; font: 500 13px Inter, sans-serif; color: #4a4250; min-height: 0; }
-  #ph-panel .ph-found:empty { display: none; }
   #ph-panel .ph-scope { display: flex; align-items: center; gap: 10px; min-height: 44px; font: 500 14px Inter, sans-serif; color: #2a1a2c; cursor: pointer; }
   #ph-panel .ph-scope[hidden], #ph-panel .ph-list li[hidden] { display: none; }
   #ph-panel .ph-scope input { width: 20px; height: 20px; accent-color: #351f38; }
