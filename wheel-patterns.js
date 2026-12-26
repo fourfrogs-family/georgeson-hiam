@@ -1,5 +1,5 @@
-/* Explore patterns (Council review, Halley 19 Dec 2026; Star signs and seven more back by Halley's pick, 20 Dec).
-   Branch · Shared names · Birthplaces · Who crossed the ocean · Alive in… · Who lived longest · Same birthday ·
+/* Explore patterns (Council review, Halley 19 Dec 2026; Star signs and seven more back by Halley's pick, 20 Dec; Number of children 26 Dec).
+   Branch · Shared names · Birthplaces · Who crossed the ocean · Alive in… · Who lived longest · Number of children · Same birthday ·
    Birth month · Birth season · Star signs · Chinese zodiac · Occupation · Served in the military · One household.
    Every other colouring stays in the page but leaves the stepper (Council: much of it moves to the Map,
    Discoveries, Timeline or collections). Patterns that pick people keep each person's branch colour and
@@ -11,7 +11,7 @@
   'use strict';
   // Star signs back, then Halley's picks of 20 Dec 2026 for more conversation starters: Who lived longest, Occupation,
   // Who crossed the ocean, Served in the military (all already in the page), and Birth month, Birth season, Chinese zodiac (new)
-  var ORDER = ['branch', 'names', 'birthplace', 'crossed', 'alive', 'age', 'birthday', 'month', 'season', 'signs', 'zodiac', 'work', 'military', 'household'];
+  var ORDER = ['branch', 'names', 'birthplace', 'crossed', 'alive', 'age', 'kids', 'birthday', 'month', 'season', 'signs', 'zodiac', 'work', 'military', 'household'];
   var LABEL = { branch: 'Branch', names: 'Shared names', birthplace: 'Birthplaces', alive: 'Alive in\u2026', birthday: 'Same birthday', household: 'One household', age: 'Who lived longest' };
   // colourings from the page that come back as they are (their own key chips); the last band of each is "not known"
   var BACK = ['crossed', 'age', 'signs', 'work', 'military'];
@@ -99,12 +99,24 @@
     if (!m) return null;
     var mo = MONTHS.indexOf(m[2]); return mo < 0 ? null : { m: mo, d: m[1] ? +m[1] : null, y: +m[3] };
   }
+  // Number of children (Halley, 26 Dec 2026): the children named on each person's card (FAMILY[ahn].k). Fail-closed: "Private"
+  // stand-ins and group rows ("Clint & siblings") are never counted, and nobody who could still be living is coloured. Most
+  // lists come from the records found so far, so the key says "named in the records" rather than claiming a family size.
+  function kidCount(p) {
+    if (!p || p.private || maybeLiving(p) || typeof FAMILY === 'undefined') return null;
+    var k = (FAMILY[p.ahn] || {}).k || [];
+    var n = k.filter(function (c) { return c && c.n && c.n !== 'Private' && !/ & /.test(c.n); }).length;
+    return n || null;
+  }
   var ANIMALS = ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'];
   function newLenses() {
     var monthCols = ['#5E7FA8', '#7D93B8', '#7FA36A', '#5E9A5A', '#9CBF5E', '#E3B94A', '#E09A3E', '#C97A3A', '#B5604A', '#9A5A3A', '#7A5A4A', '#3F5F8A'];
     var seasonCols = ['#7FA36A', '#E3B94A', '#C97A3A', '#5E7FA8'];
     var zCols = ['#8C5A2B', '#6E8B3D', '#C8553D', '#E3C55A', '#3B6FA0', '#4F7A4A', '#A63A2A', '#CDAE3C', '#E07B39', '#B5544A', '#5E4E90', '#6FA3C7'];
     return [
+      { key: 'kids', label: 'Number of children', note: 'How many children are named in the records for each ancestor. Families were often larger than the records we have found.',
+        bands: [['10 or more children', '#1F4E6B'], ['6 to 9 children', '#3F7CA0'], ['3 to 5 children', '#7FB0CF'], ['1 or 2 children', '#C9DEEC'], ['Children not listed yet', LENS_BLANK]],
+        band: function (p) { var n = kidCount(p); return n === null ? 4 : n >= 10 ? 0 : n >= 6 ? 1 : n >= 3 ? 2 : 3; } },
       { key: 'month', label: 'Birth month', note: 'The month each ancestor was born, where the record gives it.',
         bands: MONTHS.map(function (n, i) { return [n, monthCols[i]]; }).concat([['Month not on record', LENS_BLANK]]),
         band: function (p) { var x = birthMonth(p); return x ? x.m : 12; } },
