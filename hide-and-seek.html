@@ -27,14 +27,14 @@
   a { color:inherit; }
   [hidden] { display:none !important; }
   header.top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:10px 24px; border-bottom:1px solid var(--hair); background:var(--parch); }
-  .home { display:inline-flex; align-items:center; gap:4px; padding:6px 10px; border:1px solid var(--hair); border-radius:8px; background:#fff; font:600 12px Inter,sans-serif; text-decoration:none; }
-  .badge { font:600 10px/1 Inter,sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#fff; background:var(--ink); padding:5px 8px; border-radius:4px; }
+  .home { display:inline-flex; align-items:center; gap:4px; padding:6px 10px; border:1px solid var(--hair); border-radius:8px; background:#fff; font:600 15px Inter,sans-serif; text-decoration:none; }
+  .badge { font:600 15px/1 Inter,sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#fff; background:var(--ink); padding:5px 8px; border-radius:4px; }
   nav.site-nav { display:inline-flex; align-items:center; gap:4px; padding:4px; height:38px; border:1px solid var(--hair); border-radius:999px; background:var(--parch2); }
-  nav.site-nav .site-tab { width:86px; height:28px; display:inline-flex; align-items:center; justify-content:center; border-radius:999px; font:500 12px Inter,sans-serif; color:var(--muted); text-decoration:none; }
+  nav.site-nav .site-tab { width:86px; height:28px; display:inline-flex; align-items:center; justify-content:center; border-radius:999px; font:500 15px Inter,sans-serif; color:var(--muted); text-decoration:none; }
   nav.site-nav .site-tab:hover { color:var(--ink); }
   .bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; padding:10px 24px 12px; border-bottom:1px solid var(--hair); background:var(--parch); }
   .switch { display:inline-flex; gap:4px; padding:4px; border:1px solid var(--hair); border-radius:12px; background:var(--parch2); margin-right:8px; }
-  .switch a { display:inline-flex; align-items:center; min-height:32px; padding:0 14px; border-radius:9px; font:600 13px Inter,sans-serif; color:var(--muted); text-decoration:none; white-space:nowrap; }
+  .switch a { display:inline-flex; align-items:center; min-height:32px; padding:0 14px; border-radius:9px; font:600 15px Inter,sans-serif; color:var(--muted); text-decoration:none; white-space:nowrap; }
   .switch a:hover { color:var(--ink); }
   .switch a.on { background:#fff; color:var(--ink); box-shadow:0 0 0 1px var(--hair); }
   #pills { display:flex; flex-wrap:wrap; gap:6px; }
@@ -42,7 +42,7 @@
   header.top .lead { display:flex; align-items:center; min-width:0; }
   nav.site-nav .site-tab.is-current { color:#fff; background:var(--ink); }
   nav.site-nav.three .site-tab { width:116px; }
-  .pill { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; border:1px solid var(--hair); background:#fff; font:600 12px/16px Inter,sans-serif; color:var(--ink); cursor:pointer; }
+  .pill { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; border:1px solid var(--hair); background:#fff; font:600 15px/16px Inter,sans-serif; color:var(--ink); cursor:pointer; }
   .pill .dot { width:8px; height:8px; border-radius:999px; background:var(--c); }
   .pill.on { background:color-mix(in srgb, var(--c) 12%, white); border-color:var(--c); box-shadow:inset 0 0 0 1px var(--c); }
   .pill.all.on { background:var(--ink); border-color:var(--ink); color:#fff; box-shadow:none; }
@@ -54,13 +54,13 @@
 .site-home { box-sizing:border-box; flex:none; width:38px; height:38px; display:inline-flex; align-items:center; justify-content:center; border-radius:999px; border:1px solid #e4dccf; background:#fff; color:#2a1a2c; text-decoration:none; }
 .site-home:hover, .site-home:focus-visible { border-color:#2a1a2c; outline:none; }
 .site-home svg { width:18px; height:18px; display:block; }
-@media (max-width: 899px) { nav.site-nav { flex:1 1 auto; min-width:0; max-width:none !important; } nav.site-nav > .site-tab { flex:1 1 auto; width:auto !important; min-width:0; padding:0 !important; font-size:12.5px; } nav.site-nav { gap:2px; } }
+@media (max-width: 899px) { nav.site-nav { flex:1 1 auto; min-width:0; max-width:none !important; } nav.site-nav > .site-tab { flex:1 1 auto; width:auto !important; min-width:0; padding:0 !important; font-size:15px; } nav.site-nav { gap:2px; } }
 header.top { padding-top:9px !important; padding-bottom:9px !important; min-height:57px; } header.top nav.site-nav { margin-left:auto; } header.top .site-home { margin-left:-4px; }
 @media (max-width: 899px) { header.top { padding-left:16px !important; padding-right:16px !important; } header.top nav.site-nav { order:-2; margin-left:0; } header.top .site-home { order:-1; } header.top > div:first-child { flex:0 0 100%; } }
 </style>
 <style id="site-home-left-css">
 /* Home sits at the top left, as a word, on every page; Discoveries is a tab in the switch. (Owner's decision, 2 Dec 2026, late.) */
-.site-home { width:auto !important; padding:0 14px 0 11px; gap:7px; font:600 13px/1 Inter,system-ui,sans-serif; }
+.site-home { width:auto !important; padding:0 14px 0 11px; gap:7px; font:600 15px/1 Inter,system-ui,sans-serif; }
 .site-home::after { content:'Home'; }
 .site-home.is-here { background:#2a1a2c; border-color:#2a1a2c; color:#fff; cursor:default; }
 @media (min-width: 900px) {
@@ -75,7 +75,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   .site-home { order:-3 !important; margin-left:0 !important; }
   nav.site-nav { order:-2 !important; margin-left:0 !important; }
   :is(header, header div, .sitebar):has(> .site-home) { column-gap:8px !important; }
-  nav.site-nav > .site-tab { font-size:11.5px !important; letter-spacing:-.01em; }
+  nav.site-nav > .site-tab { font-size:15px !important; letter-spacing:-.01em; }
 }
 @media (max-width: 520px) { .site-home { padding:0 !important; width:38px !important; } .site-home::after { content:none; } }
 /* The Wheel's and the StoryMap's headers are the same height, so everything under them (the search box) starts at the same spot. */
@@ -298,19 +298,22 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   <a class="site-home" href="index.html" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></a>
 </header>
 <!-- HIDE-SEEK-25DEC (tools/hide_and_seek.js) -->
-<link rel="stylesheet" href="hide-and-seek.css?v=deb94c9d" />
+<link rel="stylesheet" href="hide-and-seek.css?v=284ab89e" />
 <main class="hs">
   <div class="hs-head"><h1>Family hide and seek</h1><button type="button" class="hs-btn" id="hs-new">New game</button></div>
   <p class="hs-few" id="hs-few" hidden>There are not enough relatives here for a game. Choose Everyone at the top of the page to play.</p>
   <div class="hs-play" id="hs-play">
     <section class="hs-ask" aria-label="Questions"><p class="hs-say" id="hs-say" role="status"></p><ul class="hs-qs" id="hs-qs"></ul><button type="button" class="hs-btn hs-more" id="hs-more">Different questions</button></section>
-    <ul class="hs-board" id="hs-board" aria-label="Relatives"></ul>
+    <section class="hs-side" aria-label="Cards">
+      <div class="hs-guess" id="hs-guess"><label for="hs-name">Who is hiding?</label><input type="search" id="hs-name" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" placeholder="Type a name" aria-controls="hs-out" /><div class="hs-out" id="hs-out" hidden></div><span class="hs-hear" id="hs-hear" role="status"></span></div>
+      <ul class="hs-board" id="hs-board" aria-label="Relatives"></ul>
+    </section>
     <ul class="hs-know" id="hs-know" aria-label="What you know"></ul>
   </div>
 </main>
 <dialog class="hs-dlg" id="hs-dlg" aria-labelledby="hs-dlg-h"></dialog>
 <script src="ff-linker-data.js?v=4890cba7"></script><script src="ff-linker.js?v=e602e20b"></script>
-<script src="hide-and-seek-data.js?v=b4fc6014"></script><script src="hide-and-seek.js?v=3cd75874"></script>
+<script src="hide-and-seek-data.js?v=b4fc6014"></script><script src="hide-and-seek.js?v=9b1f3f4f"></script>
 <!-- /HIDE-SEEK-25DEC -->
 </body>
 </html>

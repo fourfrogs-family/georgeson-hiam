@@ -114,7 +114,9 @@ const GAME = '<!-- ' + M + ' (tools/hide_and_seek.js) -->\n<link rel="stylesheet
   + '  <p class="hs-few" id="hs-few" hidden>There are not enough relatives here for a game. Choose Everyone at the top of the page to play.</p>\n'
   + '  <div class="hs-play" id="hs-play">\n'
   + '    <section class="hs-ask" aria-label="Questions"><p class="hs-say" id="hs-say" role="status"></p><ul class="hs-qs" id="hs-qs"></ul><button type="button" class="hs-btn hs-more" id="hs-more">Different questions</button></section>\n'
-  + '    <ul class="hs-board" id="hs-board" aria-label="Relatives"></ul>\n'
+  + '    <section class="hs-side" aria-label="Cards">\n'
+  + '      <div class="hs-guess" id="hs-guess"><label for="hs-name">Who is hiding?</label><input type="search" id="hs-name" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" placeholder="Type a name" aria-controls="hs-out" /><div class="hs-out" id="hs-out" hidden></div><span class="hs-hear" id="hs-hear" role="status"></span></div>\n'
+  + '      <ul class="hs-board" id="hs-board" aria-label="Relatives"></ul>\n    </section>\n'
   + '    <ul class="hs-know" id="hs-know" aria-label="What you know"></ul>\n  </div>\n'
   + '</main>\n<dialog class="hs-dlg" id="hs-dlg" aria-labelledby="hs-dlg-h"></dialog>\n'
   + '<script src="ff-linker-data.js"></script><script src="ff-linker.js"></script>\n<script src="hide-and-seek-data.js"></script><script src="hide-and-seek.js"></script>\n<!-- /' + M + ' -->';
