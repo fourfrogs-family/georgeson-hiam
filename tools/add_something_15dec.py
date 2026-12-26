@@ -17,7 +17,7 @@ JS = r'''/* ADD-15DEC (Halley, 14 Dec 2026: "an immediately recognizable Add som
   function add() {
     if (document.querySelector(".ff-add")) return;
     var acct = document.querySelector(".ff-acct-w"); if (!acct) return false;
-    var a = document.createElement("a"); a.className = "ff-add"; a.href = "/add/";
+    var a = document.createElement("a"); a.className = "ff-add"; a.href = "add.html";   /* ADD-PAGE-26DEC: the family's own Add something page */
     a.innerHTML = ICON + '<span>Add something</span>'; a.title = 'Add something';
     acct.insertAdjacentElement("beforebegin", a);
     // keep it beside My account when the account button moves between the phone row and the menu bar

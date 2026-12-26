@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<script src="/assets/feedback/ff-feedback.js?v=e5cb07f7" defer></script>
+<title>Add something</title>
+<meta name="robots" content="noindex" />
+<link rel="icon" href="favicon.ico" sizes="48x48" />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Add a date: Family Ancestry Archive" />
+<meta property="og:description" content="Tell the Family Ancestry Archive about a birth, marriage, death or other family date. Nothing is shown on the site until it has been reviewed." />
+<meta property="og:url" content="https://fourfrogs.family/georgeson-hiam/add-date.html" />
+<meta property="og:image" content="https://fourfrogs.family/georgeson-hiam/site-preview.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="627" />
+<meta property="og:image:alt" content="A family fan chart on a sheet of paper, on a purple background scattered with leaves and plus signs" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="description" content="Tell the Family Ancestry Archive about a birth, marriage, death or other family date. Nothing is shown on the site until it has been reviewed." />
+<link rel="stylesheet" href="fonts/fonts.css?v=a0522903" />
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://nxxbizvubhudwqahkgbg.supabase.co wss://nxxbizvubhudwqahkgbg.supabase.co; frame-src 'self'; form-action 'none'" />
+<style>
+  :root { --ink:#2a1a2c; --muted:#4a4250; --hair:#e4dccf; --parch:#f8f5ee; --parch2:#F2EEE6; --georgeson:#3B5B8C; --rosenow:#7A3E5C; --hiam:#2E5E4E; --berg:#8C5A2B; --bad:#9B2C2C; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--parch); color:var(--ink); font:400 16px/1.5 Inter,system-ui,sans-serif; }
+  a { color:inherit; }
+  header.top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:10px 24px; border-bottom:1px solid var(--hair); background:var(--parch); }
+  nav.site-nav { display:inline-flex; align-items:center; gap:4px; padding:4px; height:38px; border:1px solid var(--hair); border-radius:999px; background:var(--parch2); }
+  nav.site-nav .site-tab { width:86px; height:28px; display:inline-flex; align-items:center; justify-content:center; border-radius:999px; font:500 12px Inter,sans-serif; color:var(--muted); text-decoration:none; }
+  nav.site-nav .site-tab:hover { color:var(--ink); }
+
+  [hidden] { display:none !important; }
+</style>
+<style id="site-home-css">
+/* One round button at the far right of every header: Home on every page, Discoveries on the home page.
+   Same size and same spot everywhere, so the section switch never moves from page to page. Branch pills start at the left edge.
+   On a phone: the switch and this button are the first row, the pills the second. (Owner's decision, 2 Dec 2026.) */
+.site-home { box-sizing:border-box; flex:none; width:38px; height:38px; display:inline-flex; align-items:center; justify-content:center; border-radius:999px; border:1px solid #e4dccf; background:#fff; color:#2a1a2c; text-decoration:none; }
+.site-home:hover, .site-home:focus-visible { border-color:#2a1a2c; outline:none; }
+.site-home svg { width:18px; height:18px; display:block; }
+@media (max-width: 899px) { nav.site-nav { flex:1 1 auto; min-width:0; max-width:none !important; } nav.site-nav > .site-tab { flex:1 1 auto; width:auto !important; min-width:0; padding:0 !important; font-size:12.5px; } nav.site-nav { gap:2px; } }
+header.top { padding-top:9px !important; padding-bottom:9px !important; min-height:57px; } header.top nav.site-nav { margin-left:auto; } header.top .site-home { margin-left:-4px; }
+@media (max-width: 899px) { header.top { padding-left:16px !important; padding-right:16px !important; } header.top nav.site-nav { order:-2; margin-left:0; } header.top .site-home { order:-1; } header.top > div:first-child { flex:0 0 100%; } }
+</style>
+<style id="site-home-left-css">
+/* Home sits at the top left, as a word, on every page; Discoveries is a tab in the switch. (Owner's decision, 2 Dec 2026, late.) */
+.site-home { width:auto !important; padding:0 14px 0 11px; gap:7px; font:600 13px/1 Inter,system-ui,sans-serif; }
+.site-home::after { content:'Home'; }
+.site-home.is-here { background:#2a1a2c; border-color:#2a1a2c; color:#fff; cursor:default; }
+@media (min-width: 900px) {
+  nav.site-nav { right:24px !important; }
+  .site-home { position:absolute !important; top:9px; left:24px; right:auto !important; margin-left:0 !important; z-index:45; }
+  body > header, .sitebar { padding-left:128px !important; }
+  body > header:has(> .site-nav-spacer) { padding-right:494px !important; }
+  header > div:has(> #branch-pills) { padding-right:470px !important; }
+}
+@media (max-width: 899px) {
+  /* On a phone Home comes first on every page, with the switch after it, so neither moves from page to page. */
+  .site-home { order:-3 !important; margin-left:0 !important; }
+  nav.site-nav { order:-2 !important; margin-left:0 !important; }
+  :is(header, header div, .sitebar):has(> .site-home) { column-gap:8px !important; }
+  nav.site-nav > .site-tab { font-size:11.5px !important; letter-spacing:-.01em; }
+}
+@media (max-width: 520px) { .site-home { padding:0 !important; width:38px !important; } .site-home::after { content:none; } }
+/* The Wheel's and the StoryMap's headers are the same height, so everything under them (the search box) starts at the same spot. */
+@media (min-width: 1152px) { body > header.shrink-0 { min-height:58px; } }
+@media (max-width: 1151px) { body > header.shrink-0 { min-height:98px; } }
+/* Narrow computer windows (900 to 1199 px): on the Calendar and Discoveries the switch keeps the top row, at the same spot as on
+   the Wheel and StoryMap, and the branch pills take the row under it, instead of the switch dropping to a second row. */
+@media (min-width: 900px) and (max-width: 1151px) { header.top > .lead { order:3; flex:0 0 100%; } header.top > nav.site-nav { order:2; margin-left:auto; } }
+/* The home page's bar is one row: there, at the same widths, the pills move to the row under the bar and the switch sits at the right. */
+@media (min-width: 900px) and (max-width: 1151px) { .sitebar > .fam { display:none !important; } .sitebar > nav.site-nav { margin-left:auto; flex:none; } .fam-phone { display:flex !important; justify-content:flex-start; flex-wrap:wrap; gap:6px; padding:10px 24px 0 128px; } }
+</style>
+<script id="branch-share-sides">
+/* A couple's two sides shared together (Halley, 19 Dec 2026: "when i'm in the hiam-berg view only, wunder and hiam
+   would appear under different lines instead of grouped under hiam"): on this page each side splits into its two
+   grandparent lines, so the children's four grandparents are four families of their own (Hiam, Wunder, Berg, Zbytovsky).
+   Runs before explore.js reads the families. Nothing runs without such a share link. Same people and ids. */
+(function () {
+  // runs the moment explore-people-data.js sets FF_PEOPLE (this script sits before the EXPLORE-NAV blocks, which
+  // explore_nav_14dec.py owns and rewrites), so the split is done before explore.js reads the families
+  // (on pages without the Family lines comment it sits before branch-share.js, so the share is read only then)
+  if (!window.FF_PEOPLE) { let v; Object.defineProperty(window, 'FF_PEOPLE', { configurable: true, enumerable: true, get: () => v,
+    set: (x) => { Object.defineProperty(window, 'FF_PEOPLE', { configurable: true, enumerable: true, writable: true, value: x }); try { split(); } catch (e) {} } }); return; }
+  split();
+  function split() {
+  if (!window.FFShare || !FFShare.on || FFShare.keys.length !== 2) return;
+  if (!window.FF_LINES_DATA || !Array.isArray(FF_LINES_DATA.branches)) return;
+  const COLOURS = {"georgeson": "#3B5B8C", "rosenow": "#7A3E5C", "hiam": "#2E5E4E", "berg": "#8C5A2B"};   // the archive's branch colours, in its order
+  const P = window.FF_PEOPLE || [], A = {}; P.forEach((p) => { if (p && p.id && p.a) A[p.id] = +p.a; });
+  const B = FF_LINES_DATA.branches, root = {};
+  B.forEach((b) => P.forEach((p) => { if (p.b === b.key && p.a && (!root[b.key] || p.a < root[b.key])) root[b.key] = +p.a; }));
+  const r = FFShare.keys.map((k) => root[k]).sort((x, y) => x - y);
+  if (r.length !== 2 || !r[0] || r[1] !== r[0] + 1 || r[0] % 2) return;
+  const home = r[0] / 2, top = (a) => { while (a > 4 * home + 3) a = Math.floor(a / 2); return a; };
+  const spare = Object.keys(COLOURS).filter((k) => FFShare.keys.indexOf(k) < 0).map((k) => COLOURS[k]);
+  const lines = {}, out = [], moved = {}, sub = {};
+  P.forEach((p) => { if (p.a && +p.a >= 4 * home) { const g = top(+p.a); if (g <= 4 * home + 3) (sub[g] = sub[g] || []).push(p); } });
+  const last = (n) => String(n || '').replace(/\s*\(.*?\)|,.*$/g, '').trim().split(/\s+/).filter((w) => !/^(jr|sr|ii|iii|iv)\.?$/i.test(w)).pop() || '';
+  [2 * home, 2 * home + 1].forEach((sideA, j) => {
+    const b = B.find((x) => root[x.key] === sideA); if (!b) return;
+    const by = {};   // grandparent slot -> its lines, each cut to that grandparent's people
+    (b.lines || []).forEach((l) => {
+      const as = (l.pids || []).map((i) => A[i]).filter((a) => a && a >= 4 * home); if (!as.length) return;
+      const g = top(Math.min.apply(null, as));
+      const pids = (l.pids || []).filter((i) => !A[i] || A[i] < 4 * home || top(A[i]) === g);
+      (by[g] = by[g] || []).push(Object.assign({}, l, { pids: pids }));
+    });
+    [2 * sideA, 2 * sideA + 1].forEach((g, i) => {
+      const who = (sub[g] || []).find((p) => +p.a === g);
+      let ls = by[g] || [];
+      const name = i === 0 ? b.name : (ls[0] ? (ls[0].label || ls[0].key) : last(who && who.n));
+      if (!name) return;
+      const key = i === 0 ? b.key : name.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '');
+      const color = i === 0 ? b.color : (spare[j] || b.color);
+      if (!ls.length) ls = [{ key: name.replace(/[^A-Za-z]/g, '') || 'Line', label: name, color: color, text: '#FFFFFF', pids: (sub[g] || []).map((p) => p.id) }];
+      lines[g] = { key: key, name: name, color: color, surnames: ls.map((l) => l.label).join(' • ') };
+      out.push({ key: key, name: name, color: color, lines: ls });
+      if (i) (sub[g] || []).forEach((p) => { moved[p.id] = key; });
+    });
+  });
+  if (out.length !== 4) return;
+  B.length = 0; out.forEach((x) => B.push(x));
+  P.forEach((p) => { if (moved[p.id]) p.b = moved[p.id]; });
+  const extra = out.map((x) => x.key), has = FFShare.has;
+  FFShare.has = (b) => (typeof b === 'string' && extra.indexOf(b.toLowerCase()) >= 0) || has(b);
+  const known = []; FFShare.known.forEach((k) => { known.push(k); const x = out.find((o, n) => n % 2 && out[n - 1].key === k); if (x) known.push(x.key); });
+  FFShare.known = known;   // the Branch key lists each side's two lines together, in the archive's order
+  // explore v1.1.12 drives a page's own tabs with this: each family is its side's tab plus (for a page with a Family lines
+  // row, the StoryMap) that family's lines, by the side's line keys
+  const native = {}; out.forEach((o, n) => { const side = out[n - (n % 2)].key; native[o.key] = { tab: side, lines: o.lines.map((l) => side + '|' + l.key) }; });
+  window.FF_SIDE = { home: home, lines: lines, native: native };
+  // Every page (Halley, 19 Dec 2026: "make sure it is carried onto the other pages, too"): a page's records still carry the
+  // side's key (a Wunder birth says hiam), so the keep() that pages ask goes by the people in the record: a record counts for
+  // each of the four families its people belong to.
+  const fam = {}, inLines = {};   // a relative off the Wheel (a sibling, a child) goes by the one family whose lines name them
+  out.forEach((o) => o.lines.forEach((l) => (l.pids || []).forEach((id) => { (inLines[id] = inLines[id] || {})[o.key] = 1; })));
+  Object.keys(inLines).forEach((id) => { const k = Object.keys(inLines[id]); if (k.length === 1) fam[id] = k[0]; });
+  P.forEach((p) => { if (p && p.id && p.b && (moved[p.id] || !fam[p.id])) fam[p.id] = p.b; });
+  const sides = FFShare.keys.slice();
+  const fkeys = out.map((o) => o.key);
+  const fams = (list, b) => { const f = []; (list || []).forEach((id) => { const k = fam[id]; if (k && fkeys.indexOf(k) >= 0 && f.indexOf(k) < 0) f.push(k); }); return f.length ? f : [b]; };
+  const wrap = (keep) => function (list, b) {
+    if (!b || sides.indexOf(b) < 0) return keep.apply(this, arguments);
+    const f = fams(list, b); return f.some((k) => keep.call(this, list, k));
+  };
+  // A page that asks keep() only while lines are picked (the journey maps) is told the picked families' lines, so
+  // picking Hiam, Wunder, Berg or Zbytovsky narrows it to that family's people too.
+  const famLines = () => {
+    const st = window.FFExplore && FFExplore.state ? FFExplore.state() : null; if (!st || st.p || st.l) return [];
+    const ks = st.cmp ? st.cmp : (st.b ? [st.b] : []);
+    if (!ks.length || !ks.every((k) => fkeys.indexOf(k) >= 0)) return [];
+    const r = []; ks.forEach((k) => (out.find((o) => o.key === k).lines || []).forEach((l) => r.push(k + '|' + l.key))); return r;
+  };
+  ['FFLines', 'FFExplore'].forEach((name) => {
+    let v = window[name];
+    const fix = (x) => {
+      if (x && typeof x.keep === 'function' && !x.keep.ffSides) { x.keep = wrap(x.keep); x.keep.ffSides = 1; }
+      if (x && name === 'FFLines' && typeof x.active === 'function' && !x.active.ffSides) { const a = x.active; x.active = function () { const r = a.apply(this, arguments); return r && r.length ? r : famLines(); }; x.active.ffSides = 1; }
+      return x;
+    };
+    if (v) { fix(v); return; }
+    Object.defineProperty(window, name, { configurable: true, enumerable: true, get: () => v, set: (x) => { v = fix(x); } });
+  });
+  window.FF_SIDE.fams = fams;
+  // The journey maps (Map of moves layers: JM_DATA) colour and filter by family: each journey takes the family of its
+  // people, or, with no people listed, the one family its surnames belong to; the map key gets all four families.
+  const sur = {}, note = (w, k) => { w = String(w || '').toLowerCase().normalize('NFD').replace(/[^a-z]/g, ''); if (w.length > 2) (sur[w] = sur[w] || {})[k] = 1; };
+  P.forEach((p) => { if (p && p.n && fkeys.indexOf(fam[p.id]) >= 0) note(last(p.n), fam[p.id]); });
+  out.forEach((o) => o.lines.forEach((l) => String(l.label || '').split(/[^A-Za-zÀ-ž]+/).forEach((w) => note(w, o.key))));
+  const byName = (t) => { const f = []; String(t || '').split(/[^A-Za-zÀ-ž]+/).forEach((w) => { const m = sur[w.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '')]; const k = m && Object.keys(m); if (k && k.length === 1 && f.indexOf(k[0]) < 0) f.push(k[0]); }); return f; };
+  const maps = (d) => {
+    if (!d || !Array.isArray(d.journeys) || !d.groups || Array.isArray(d.groups) || d.ffSides) return d;
+    const set = (j, k) => { if (k === j.group) return; const o = j.group; j.group = k; if (typeof j.groups === 'string') j.groups = k; else if (Array.isArray(j.groups)) j.groups = j.groups.map((x) => (x === o ? k : x)); };
+    const open = [], tally = {};
+    d.journeys.forEach((j) => {
+      if (!j || sides.indexOf(j.group) < 0) return;
+      let f = (j.pids || []).length ? fams(j.pids, j.group).filter((k) => fkeys.indexOf(k) >= 0) : [];
+      if (!(j.pids || []).length) f = byName(j.title + ' ' + (Array.isArray(j.people) ? j.people.map((x) => (x && (x.n || x.name)) || x).join(' ') : (j.people || '')));
+      if (f.length === 1) { (tally[j.group] = tally[j.group] || {})[f[0]] = (tally[j.group][f[0]] || 0) + 1; set(j, f[0]); }
+      else if (!f.length && !(j.pids || []).length) open.push([j, j.group]);
+    });
+    // a journey that names nobody in the tree (early settlers on a Volga map) goes with the family that most of this map's
+    // journeys from the same side went to
+    open.forEach(([j, g]) => { const t = tally[g] || {}, k = Object.keys(t).sort((a, b) => t[b] - t[a])[0]; if (k) set(j, k); });
+    const g = {}; out.forEach((o) => { if (d.groups[o.key] || d.journeys.some((j) => j && j.group === o.key)) g[o.key] = [o.name, o.color]; });
+    Object.keys(d.groups).forEach((k) => { if (!g[k] && fkeys.indexOf(k) < 0) g[k] = d.groups[k]; });
+    d.groups = g; d.ffSides = 1; return d;
+  };
+  // run fn on window[name] once its data file sets it (after branch-share.js has cut it)
+  const after = (name, fn) => {
+    const dsc = Object.getOwnPropertyDescriptor(window, name);
+    if (dsc && 'value' in dsc) { fn(dsc.value); return; }
+    if (dsc && !dsc.configurable) return;
+    let v;
+    Object.defineProperty(window, name, { configurable: true, enumerable: true,
+      get: () => (dsc && dsc.get ? dsc.get() : v),
+      set: (x) => { if (dsc && dsc.set) { dsc.set(x); fn(dsc.get()); } else { v = x; fn(v); } } });
+    if (dsc && dsc.get && dsc.get()) fn(dsc.get());
+  };
+  after('JM_DATA', maps);
+  // Discoveries (Halley 19 Dec: "carried onto the other pages"): its records name a side; each takes the family of its
+  // people (or, with none, of its surnames), and the page's own family list gains the two new families.
+  const one = (f, b) => (f.length && fkeys.indexOf(f[0]) >= 0 ? f[0] : b);
+  const reKey = (x, b, ids, text) => { if (sides.indexOf(b) < 0) return b; const f = ids && ids.length ? fams(ids, b).filter((k) => fkeys.indexOf(k) >= 0) : []; return one(f.length ? f : byName(text), b); };
+  after('DISCOVERY_PEOPLE', (d) => (d || []).forEach((p) => { if (p && p.br) p.br = reKey(p, p.br, [p.id], p.n); }));
+  // (DISCOVERY_CROSSINGS stay keyed by side: Across the ocean builds its map from them and the map step above re-keys it)
+  after('DISCOVERY_STORIES', (d) => (d || []).forEach((x) => { if (x && x.b) { const n = reKey(x, x.b, x.who, x.t + ' ' + x.d); if (Array.isArray(x.branches)) x.branches = x.branches.map((k) => (k === x.b ? n : k)); x.b = n; } }));
+  after('DISCOVERY_MOVES', (d) => (d || []).forEach((m) => { if (Array.isArray(m) && sides.indexOf(m[0]) >= 0) m[0] = reKey(m, m[0], null, m[5]); }));
+  after('FAMILY_FUN_FACTS', (d) => (d || []).forEach((x) => { if (x && x.b) x.b = reKey(x, x.b, null, x.t + ' ' + (x.pre || '')); }));
+  const only = FFShare.only;   // a page's own family table ([key, name] pairs, as Discoveries has) gains Wunder after Hiam etc.
+  FFShare.only = function (list, key) {
+    const r = only.apply(this, arguments);
+    if (Array.isArray(list) && list.length && Array.isArray(list[0]) && typeof list[0][0] === 'string' && typeof list[0][1] === 'string' && !list.ffSides) {
+      const o = list.slice(); list.length = 0;
+      o.forEach((x) => { list.push(x); const n = out.findIndex((y) => y.key === x[0]); if (n >= 0 && n % 2 === 0 && out[n + 1]) list.push([out[n + 1].key, out[n + 1].name].concat(x.slice(2))); });
+      list.ffSides = 1;
+    }
+    return r;
+  };
+  try {   // their colours, for pages that colour by var(--family)
+    const st = document.createElement('style'); st.id = 'branch-share-sides-colours';
+    st.textContent = ':root{' + out.map((o) => '--' + o.key + ':' + o.color).join(';') + '}';
+    (document.head || document.documentElement).appendChild(st);
+  } catch (e) {}
+  // Halley, 19 Dec 2026 (postcard scan showed only Hiam and Berg coloured): a side view opens on all four families. A family
+  // choice saved on the full archive (localStorage) must not narrow it, so this tab gets its own starting choice, Everyone,
+  // unless the visitor already picked something in this side view. A choice of exactly the two sides also means Everyone here.
+  try {
+    const base = location.pathname.replace(/[^/]*$/, ''), vk = 'ff-visit:ff-explore:' + base;
+    let v = null; try { v = JSON.parse(sessionStorage.getItem(vk) || 'null'); } catch (e) { v = null; }
+    const both = v && Array.isArray(v.cmp) && v.cmp.length === 2 && FFShare.keys.every((k) => v.cmp.indexOf(k) >= 0);
+    if (!v || both) {
+      sessionStorage.setItem(vk, '{}');
+      sessionStorage.setItem('ff-visit:ff-family-lines:' + base, JSON.stringify({ branches: known.slice(), lines: [] }));
+    }
+  } catch (e) { /* storage off: nothing saved to narrow it either */ }
+  }
+})();
+</script>
+<script src="/assets/engine/v1.9.3/branch-share.js" data-branches="georgeson:Georgeson,rosenow:Rosenow,hiam:Hiam,berg:Berg"></script><!-- EXPLORE-NAV-14DEC --><script src="family-lines-data.js?v=6cd10539"></script><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=cbc16fad"></script><script src="/assets/engine/explore/v1.1.23/explore.js"></script><script src="/assets/engine/explore/v1.1.23/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC --><!-- SITE-SEARCH-26DEC --><script src="/assets/engine/search/v1.0.0/ff-search.js" data-index="site-search-data.js?v=43f2f8cd"></script><!-- /SITE-SEARCH-26DEC -->
+<script>try{if(localStorage.getItem("ff-bigger-text")==="1")document.documentElement.classList.add("ff-big")}catch(e){}</script>
+<style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
+<link rel="stylesheet" href="brand.css?v=ffa6fd89" />
+<script src="pictures-web.js?v=71ab433b"></script><script src="pictures.js?v=025cdd3f"></script>
+<script src="brand.js?v=e10a36e9" defer></script>
+<script src="/assets/engine/v1.9.0/ff-footer.js" data-variant="archive" defer></script>
+<style id="hdr-one-row">
+  /* one header row from 1152 px (Halley, 4 Dec 2026): "All" for "All branches", slimmer pills */
+  @media (min-width: 1152px) and (max-width: 1279px) {
+    :is(.sitebar > .fam, #pills, #branch-pills, [aria-label="Grandparent Branches"]) .pl-long { display: none !important; }
+    html :is(.sitebar > .fam a, #pills .pill, #branch-pills > button, .branch-tab, #all-branches-tab) { padding-left: 10px !important; padding-right: 10px !important; }
+  }
+</style>
+<style id="focus-room-css">
+  /* Focus rings never cut off (owner's pick A, 4 Dec 2026). Nothing on screen moves. */
+  /* Header pill rows: on a phone and tablet they always fit (the pills share the width), so they need no clipping. */
+  @media (max-width: 899px) {
+    html body :is(.sitebar > .fam, .fam.fam-phone, #pills, #branch-pills, [aria-label="Grandparent Branches"]) { overflow: visible !important; }
+  }
+  /* Wheel Colour by key: still scrolls on a phone, so it gets room top and bottom (and at the ends on a computer). */
+  html body #wh-lens-row { padding: 6px !important; margin: -6px !important; scroll-padding-inline: 8px; }
+  #ov-panel { scroll-padding-block: 10px; }
+  /* Controls that fill a clipped frame: the ring sits just inside the edge. */
+  html body :is(#zoom-in, #zoom-out, .leaflet-container, .leaflet-control-zoom a, .leaflet-control-attribution a):focus-visible { outline-offset: -4px !important; }
+</style>
+<script src="/assets/engine/v1.8.0/place-names.js"></script>
+<link rel="stylesheet" href="/add/add-in-archive.css?v=837d122bc2e3" />
+</head>
+<body data-archive="georgeson-hiam" data-add-date="add-date.html?embed=1">
+<!-- ADD-PAGE-26DEC: built by tools/add_page_26dec.py; do not edit by hand -->
+<header class="top">
+  <nav class="site-nav" aria-label="Sections">
+    <a href="wheel.html" class="site-tab"><span class="ff-lg">Family Wheel</span><span class="ff-sm">Wheel</span></a>
+    <a href="storymap.html" class="site-tab"><span class="ff-lg">Map of moves</span><span class="ff-sm">Map</span></a>
+    <a href="storymap.html?view=timeline" class="site-tab">Timeline</a>
+    <a href="calendar.html" class="site-tab">Calendar</a>
+    <a href="discoveries.html" class="site-tab"><span class="ff-lg">Discoveries</span><span class="ff-sm">Discover</span></a>
+  </nav>
+  <a class="site-home" href="index.html" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></a>
+</header>
+<div class="ff-add-in">
+<main id="main" tabindex="-1">
+  <div class="head"><h1 id="h1">Add something</h1></div>
+  <label class="sr" for="arc">Adding to</label><select id="arc" hidden></select><button type="button" id="big" hidden aria-pressed="false">Bigger text</button>
+  <p id="gate" class="box" role="status">Opening…</p>
+
+  <!-- not signed in on this device -->
+  <section id="out" class="box" hidden>
+    <h2>Sign in to add something</h2>
+    <p>Use the invite link your family keeper sent you the first time. After that, this phone or computer remembers you.</p>
+    <div class="row"><a class="btn" href="/sign-in/?next=%2Fgeorgeson-hiam%2Fadd.html">Sign in</a></div>
+    <p class="mut">No invite yet: ask your keeper for your invite link.</p>
+  </section>
+
+  <!-- a draft whose archive this account can no longer add to: kept on this device, never moved without asking -->
+  <section id="held" class="box" hidden aria-labelledby="heldH">
+    <h2 id="heldH" tabindex="-1">Your things are still here</h2>
+    <p id="heldMsg"></p>
+    <p class="mut">Ask your keeper if you think this is a mistake.</p>
+  </section>
+
+  <!-- the form: one thing at a time; earlier things listed above it -->
+  <section id="form" hidden>
+    <div id="arcAsk" class="box ask" role="alert" hidden><p id="arcAskQ"></p><div class="row"><button type="button" id="arcYes"></button><button type="button" class="q" id="arcNo"></button></div></div>
+    <details id="doneW" class="donew"><summary id="doneS"></summary><ol id="done" class="done" aria-label="Ready to send"></ol></details>
+    <section class="box item" id="item" aria-labelledby="itemH">
+      <h2><span id="itemH" tabindex="-1">Thing 1</span> <span class="mut" id="to"></span></h2>
+      <div class="kindNow row" id="kindNow" hidden><span id="kindNowT"></span><button type="button" class="q sm" id="kindChange" aria-expanded="false">Change</button></div>
+      <fieldset class="kinds" id="kindsF"><legend>What kind of thing <span class="mut">(you can skip this)</span></legend><div id="kinds" class="tiles"></div></fieldset>
+      <p class="mut hint" id="kindHint" hidden></p>
+      <div class="pick">
+        <label class="btn big" for="cam"><span aria-hidden="true">📷</span> Take photos</label>
+        <input id="cam" class="sr" tabindex="-1" type="file" accept="image/*" capture="environment" multiple>
+        <label class="btn big q" for="pickF"><span aria-hidden="true">🖼️</span> Choose photos or files</label>
+        <input id="pickF" class="sr" tabindex="-1" type="file" accept="image/*,.heic,.heif,.tif,.tiff,application/pdf" multiple>
+      </div>
+      <p class="mut drop" id="drop">Or drop pictures here.</p>
+      <div id="split" class="split box" hidden role="group" aria-labelledby="splitQ">
+        <p id="splitQ"><b></b></p>
+        <div class="row"><button type="button" id="oneThing">One thing (front, back, pages)</button><button type="button" class="q" id="eachThing">Each is its own thing</button></div>
+      </div>
+      <ul id="thumbs" class="thumbs" aria-label="Pictures of this thing"></ul>
+      <details id="more" class="more">
+        <summary>Tell us about it <span class="mut">(all optional)</span></summary>
+        <label for="fTitle">Its name</label><input id="fTitle" type="text" maxlength="200" autocomplete="off" placeholder="Grandma’s cinnamon rolls">
+        <label for="fWhen">About when</label><input id="fWhen" type="text" maxlength="100" autocomplete="off" placeholder="1950s, or Christmas 1972, or not sure">
+        <label for="fWhere">Where?</label><input id="fWhere" type="text" maxlength="200" autocomplete="off">
+        <label for="fWho">Who is in it, or whose it was</label><input id="fWho" type="text" maxlength="300" autocomplete="off">
+        <label class="chk"><input type="checkbox" id="fWhoUnsure"> Some people I don’t know</label>
+        <label for="fMem">The memory or story</label><textarea id="fMem" maxlength="10000" rows="4"></textarea>
+        <label for="fDiff">How yours differs from another copy</label><input id="fDiff" type="text" maxlength="500" autocomplete="off" placeholder="Grandma always doubled the cinnamon">
+      </details>
+    </section>
+    <div class="bar" id="bar">
+      <button type="button" class="q" id="next">Next thing</button>
+      <button type="button" id="send">Send</button>
+      <span class="mut" id="count" aria-live="polite"></span>
+    </div>
+    <details id="sentW" class="donew sentw"><summary>What you’ve sent before</summary><div id="sent" aria-live="polite"></div></details>
+  </section>
+
+  <!-- before sending: the privacy answers (carried over from last time, shown so they can be changed) -->
+  <section id="before" class="box" hidden aria-labelledby="beforeH">
+    <h2 id="beforeH" tabindex="-1">Before you send</h2>
+    <fieldset class="yn"><legend>Shows someone who is still living</legend><div class="row" id="qLiving"></div></fieldset>
+    <fieldset class="yn"><legend>Shows a child (under 18)</legend><div class="row" id="qKids"></div></fieldset>
+    <label class="chk"><input type="checkbox" id="forOther"> I’m adding this for someone else</label>
+    <div id="forBox" hidden><label for="forName">Their name</label><input id="forName" type="text" maxlength="120" autocomplete="off"><label class="chk"><input type="checkbox" id="forOk"> They asked me to do it for them</label></div>
+    <p class="mut" id="bTo">Only your family keeper sees what you send. Nothing is shown to anyone else until they have looked at it.</p>
+    <p class="err" id="bErr" role="alert" hidden></p>
+    <div class="row"><button type="button" id="go">Send now</button><button type="button" class="q" id="back">Back</button></div>
+  </section>
+
+  <!-- sending: progress per file; keeps going after the phone sleeps (queue kept in this browser) -->
+  <section id="sending" class="box" hidden aria-labelledby="sendH">
+    <h2 id="sendH" tabindex="-1">Sending</h2>
+    <p id="prog" role="status" aria-live="polite"></p>
+    <div class="meter" aria-hidden="true"><span id="meter"></span></div>
+    <ul id="plist" class="plist"></ul>
+    <p class="mut">You can leave this page open. If your device goes to sleep, open this page again and it carries on.</p>
+    <div class="row" id="failRow" hidden><button type="button" id="retry">Try again</button><button type="button" class="q" id="without">Send without them</button></div>
+  </section>
+
+  <!-- receipt: counts only what the archive actually stored -->
+  <section id="receipt" class="box" hidden aria-labelledby="recH">
+    <h2 id="recH" tabindex="-1">Thank you. It arrived.</h2>
+    <p id="recSum" role="status"></p>
+    <ul id="recList" class="lst"></ul>
+    <p class="mut" id="recCode"></p>
+    <div class="row"><button type="button" id="again">Add more</button><a class="btn q" href="/account/">My account</a></div>
+  </section>
+</main>
+</div>
+<noscript><p class="gate">Adding pictures needs JavaScript switched on in your browser.</p></noscript>
+<script src="/keeper/vendor/supabase-2.45.4.js"></script>
+<script src="/fff-auth.js?v=7cd1f25ca5ef"></script>
+<script src="/add/add-store.js?v=feba94d17451"></script>
+<script src="/add/add.js?v=70a16a410016"></script>
+</body>
+</html>
