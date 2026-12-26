@@ -169,7 +169,7 @@ if not n:
 CSS = r'''<style id="finds-room-14dec">
 /* Finds as a family discovery room (Council Finds review, 14 Dec 2026). tools/finds_room_14dec.py */
 #view-cards { max-width:1180px; margin:0 auto; padding:12px 24px 40px; }
-#view-cards .fr-h { margin:0 0 8px; font:600 12px/1.2 Inter,sans-serif; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+#view-cards .fr-h { margin:0 0 8px; font:600 15px/1.2 Inter,sans-serif; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
 .fr-top { display:flex; flex-wrap:wrap; align-items:center; gap:6px 16px; margin:0 0 12px; }
 .fr-q { display:flex; align-items:center; gap:10px; flex:0 1 460px; min-width:0; position:relative; }
 .fr-q label { font:600 15px/1.2 Inter,sans-serif; white-space:nowrap; }
@@ -180,8 +180,8 @@ CSS = r'''<style id="finds-room-14dec">
 .fr-q .fr-wrap { position:relative; flex:1 1 auto; min-width:0; display:flex; }
 .fr-q .fr-mag { position:absolute; left:12px; top:50%; transform:translateY(-50%); width:18px; height:18px; color:var(--muted); pointer-events:none; }
 .fr-q #fr-qx { position:absolute; right:2px; top:50%; transform:translateY(-50%); width:44px; height:44px; border:0; background:none; font-size:22px; color:var(--muted); cursor:pointer; border-radius:999px; }
-.fr-scope { margin:0; font:14px/1.4 Inter,sans-serif; color:var(--muted); }
-.fr-scope button { min-height:44px; padding:0 4px; border:0; background:none; font:600 14px Inter,sans-serif; color:var(--ink); text-decoration:underline; cursor:pointer; }
+.fr-scope { margin:0; font:15px/1.4 Inter,sans-serif; color:var(--muted); }
+.fr-scope button { min-height:44px; padding:0 4px; border:0; background:none; font:600 15px Inter,sans-serif; color:var(--ink); text-decoration:underline; cursor:pointer; }
 .fr-grid { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(168px, 1fr)); gap:14px; }
 .fr-it { display:flex; flex-direction:column; width:100%; height:100%; padding:0; border:1px solid var(--hair); border-radius:12px; background:#fff; text-align:left; cursor:pointer; overflow:hidden; color:var(--ink); font:inherit; }
 .fr-it:hover { border-color:#b9ab95; }
@@ -190,12 +190,12 @@ CSS = r'''<style id="finds-room-14dec">
 .fr-th img { width:100%; height:100%; object-fit:cover; display:block; }
 /* a story with no picture: its first words on a page (Design Bible 04 §7a F7). The words size to the frame, so they never get cut. */
 .fr-th.page { display:flex; align-items:center; padding:10px 14px; box-sizing:border-box; background:#fbf7ee; border-top:5px solid var(--c, #4a4250); color:#3a2f3c; container-type:size; }
-.fr-th.page q { quotes:'“' '”'; font:italic 400 clamp(12px, 13cqh, 17px)/1.3 'Playfair Display',Georgia,serif; display:-webkit-box; -webkit-line-clamp:5; -webkit-box-orient:vertical; overflow:hidden; }
-.fr-feat .fr-th.page q { font-size:clamp(14px, 8cqh, 22px); -webkit-line-clamp:7; }
+.fr-th.page q { quotes:'“' '”'; font:italic 400 clamp(15px, 13cqh, 17px)/1.3 'Playfair Display',Georgia,serif; display:-webkit-box; -webkit-line-clamp:5; -webkit-box-orient:vertical; overflow:hidden; }
+.fr-feat .fr-th.page q { font-size:clamp(15px, 8cqh, 22px); -webkit-line-clamp:7; }
 .fr-th.paper { display:flex; flex-direction:column; justify-content:center; padding:10px 12px; box-sizing:border-box; background:#efe6d2; color:#2a1a2c; font:700 15px/1.15 'Playfair Display',Georgia,serif; text-align:center; }
-.fr-th.paper small { display:block; margin-bottom:6px; padding-bottom:4px; border-bottom:2px solid rgba(42,26,44,.6); font:600 10px/1.2 Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; }
+.fr-th.paper small { display:block; margin-bottom:6px; padding-bottom:4px; border-bottom:2px solid rgba(42,26,44,.6); font:600 15px/1.2 Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; }
 .fr-tx { display:flex; flex-direction:column; gap:3px; padding:8px 10px 10px; }
-.fr-k { display:flex; flex-wrap:wrap; align-items:center; gap:2px 6px; font:600 11px/1.2 Inter,sans-serif; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); }
+.fr-k { display:flex; flex-wrap:wrap; align-items:center; gap:2px 6px; font:600 15px/1.2 Inter,sans-serif; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); }
 .fr-k i { width:8px; height:8px; border-radius:50%; background:var(--c, #4a4250); flex:none; }
 .fr-t { font:600 15px/1.3 Inter,sans-serif; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
 .fr-grid > li.fr-feat { grid-column:span 2; grid-row:span 2; }
@@ -210,7 +210,7 @@ CSS = r'''<style id="finds-room-14dec">
 .fr-myst { display:flex; align-items:center; gap:12px; margin:22px 0 0; min-height:56px; padding:8px 16px; border:1px solid var(--hair); border-radius:12px; background:#fff; color:var(--ink); text-decoration:none; }
 .fr-myst svg { width:40px; height:40px; flex:none; }
 .fr-myst > span:not(.go) { display:flex; flex-direction:column; flex:1 1 auto; }
-.fr-myst b { font:600 16px/1.25 Inter,sans-serif; } .fr-myst small { font:14px/1.35 Inter,sans-serif; color:var(--muted); }
+.fr-myst b { font:600 16px/1.25 Inter,sans-serif; } .fr-myst small { font:15px/1.35 Inter,sans-serif; color:var(--muted); }
 .fr-myst .go { font:600 15px Inter,sans-serif; white-space:nowrap; }
 .fr-myst:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
 @media (max-width: 640px) { .fr-myst { flex-wrap:wrap; } .fr-myst .go { flex-basis:100%; padding-left:52px; white-space:normal; } }
@@ -229,12 +229,12 @@ CSS = r'''<style id="finds-room-14dec">
 .fr-play-l a:focus-visible { outline:3px solid var(--ink); outline-offset:2px; }
 .fr-play-l svg { grid-row:1 / 3; width:40px; height:40px; }
 .fr-play-l b { font:600 15px/1.2 Inter,sans-serif; }
-.fr-play-l small { font:13px/1.3 Inter,sans-serif; color:var(--muted); }
+.fr-play-l small { font:15px/1.3 Inter,sans-serif; color:var(--muted); }
 @media (max-width: 899px) { #view-cards { padding:10px 16px 32px; } }
 @media (max-width: 640px) {
   .fr-q { flex:1 1 100%; } .fr-q label { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
   .fr-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
-  .fr-t { font-size:14px; } .fr-k { font-size:10px; letter-spacing:.02em; }
+  .fr-t { font-size:15px; } .fr-k { font-size:15px; letter-spacing:.02em; }
   .fr-feat .fr-t { font-size:19px; } .fr-feat .fr-th { flex:none; min-height:0; aspect-ratio:16/10; }
   .fr-sur { grid-template-columns:1fr; } .fr-sur-next { justify-self:start; }
   .fr-sur-box { font-size:16px; }

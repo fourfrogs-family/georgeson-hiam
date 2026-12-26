@@ -4,7 +4,7 @@ Run from the repo root: python3 -I tools/home/header_home_left.py   (safe to run
 import re, sys
 CSS = """<style id="site-home-left-css">
 /* Home sits at the top left, as a word, on every page; Discoveries is a tab in the switch. (Owner's decision, 2 Dec 2026, late.) */
-.site-home { width:auto !important; padding:0 14px 0 11px; gap:7px; font:600 13px/1 Inter,system-ui,sans-serif; }
+.site-home { width:auto !important; padding:0 14px 0 11px; gap:7px; font:600 15px/1 Inter,system-ui,sans-serif; }
 .site-home::after { content:'Home'; }
 .site-home.is-here { background:#1E2421; border-color:#1E2421; color:#fff; cursor:default; }
 @media (min-width: 900px) {
@@ -19,7 +19,7 @@ CSS = """<style id="site-home-left-css">
   .site-home { order:-3 !important; margin-left:0 !important; }
   nav.site-nav { order:-2 !important; margin-left:0 !important; }
   :is(header, header div, .sitebar):has(> .site-home) { column-gap:8px !important; }
-  nav.site-nav > .site-tab { font-size:11.5px !important; letter-spacing:-.01em; }
+  nav.site-nav > .site-tab { font-size:15px !important; letter-spacing:-.01em; }
 }
 @media (max-width: 520px) { .site-home { padding:0 !important; width:38px !important; } .site-home::after { content:none; } }
 /* The Wheel's and the StoryMap's headers are the same height, so everything under them (the search box) starts at the same spot. */

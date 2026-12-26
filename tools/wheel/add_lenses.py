@@ -63,8 +63,8 @@ else:
   swap("""        <!-- Color Mode Toggle -->
           <div class="whb-seg">""",
        """        <!-- Colour by: one menu. The two original buttons stay in the page, hidden, and the menu presses them. -->
-          <label class="whb-box" style="gap:6px;cursor:pointer"><span style="font:600 10px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#6B736E;white-space:nowrap">Colour by</span>
-            <select id="color-by" aria-label="Colour the wheel by" style="border:0;background:transparent;font:600 12px/1.6 Inter,system-ui,sans-serif;color:#1E2421;cursor:pointer;outline:none;max-width:170px"></select></label>
+          <label class="whb-box" style="gap:6px;cursor:pointer"><span style="font:600 15px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#6B736E;white-space:nowrap">Colour by</span>
+            <select id="color-by" aria-label="Colour the wheel by" style="border:0;background:transparent;font:600 15px/1.6 Inter,system-ui,sans-serif;color:#1E2421;cursor:pointer;outline:none;max-width:170px"></select></label>
           <div class="whb-seg" style="display:none">""")
 BLOCK = r'''
   <!-- More ways to colour the wheel. One entry per lens: remove an entry to drop that option. -->
@@ -89,7 +89,7 @@ BLOCK = r'''
         sec.id = 'dossier-stories'; sec.className = 'pt-4 border-t border-hairline';
         sec.innerHTML = `<h3 class="text-[10px] uppercase tracking-widest font-semibold text-muted" style="margin-bottom:8px">Family stories (${titles.length})</h3>` +
           titles.slice().sort((a, b) => (STORY_TEXT[a].y || 0) - (STORY_TEXT[b].y || 0)).map((t) => { const x = STORY_TEXT[t];
-            return `<details style="border:1px solid #DDD6C8;border-radius:10px;background:#fff;margin-bottom:8px"><summary style="cursor:pointer;padding:10px 12px;font:600 13.5px/1.35 'Playfair Display',Georgia,serif;color:#1E2421"><span style="font:600 11px/1 Inter,system-ui,sans-serif;color:#B8860B;margin-right:8px">${esc(x.y)}</span>${esc(t)}</summary><div style="padding:0 12px 12px;font:400 13px/1.55 Inter,system-ui,sans-serif;color:#3A423E">${x.p ? `<div style="font-size:11px;color:#6B736E;margin-bottom:4px">${esc(x.p)}</div>` : ''}${esc(x.d)}</div></details>`; }).join('');
+            return `<details style="border:1px solid #DDD6C8;border-radius:10px;background:#fff;margin-bottom:8px"><summary style="cursor:pointer;padding:10px 12px;font:600 15px/1.35 'Playfair Display',Georgia,serif;color:#1E2421"><span style="font:600 15px/1 Inter,system-ui,sans-serif;color:#B8860B;margin-right:8px">${esc(x.y)}</span>${esc(t)}</summary><div style="padding:0 12px 12px;font:400 15px/1.55 Inter,system-ui,sans-serif;color:#3A423E">${x.p ? `<div style="font-size:15px;color:#6B736E;margin-bottom:4px">${esc(x.p)}</div>` : ''}${esc(x.d)}</div></details>`; }).join('');
         (at.closest('div') || at).before(sec);
         return out;
       }; }
@@ -296,7 +296,7 @@ BLOCK = r'''
         const ys = []; LENS_PEOPLE().forEach((p) => { const [b, d] = lensSpan(p); if (b !== null) ys.push(b); if (d !== null) ys.push(d); });
         const lo = Math.min(...ys), hi = Math.max(...ys);
         lensYearInit();
-        ctl = `<span style="display:inline-flex;align-items:center;gap:8px;flex:0 0 210px;margin-left:auto"><button type="button" id="lens-play" aria-label="Play" style="width:30px;height:30px;flex:none;border:0;border-radius:999px;background:#1E2421;color:#fff;font-size:11px;cursor:pointer">▶</button><b id="lens-year-out" style="font:700 16px 'Playfair Display',Georgia,serif;min-width:42px">${state.lensYear}</b><input id="lens-year" type="range" min="${lo}" max="${hi}" step="1" value="${state.lensYear}" aria-label="Year" style="flex:1;min-width:120px;accent-color:#1E2421;cursor:pointer"></span>`;
+        ctl = `<span style="display:inline-flex;align-items:center;gap:8px;flex:0 0 210px;margin-left:auto"><button type="button" id="lens-play" aria-label="Play" style="width:30px;height:30px;flex:none;border:0;border-radius:999px;background:#1E2421;color:#fff;font-size:15px;cursor:pointer">▶</button><b id="lens-year-out" style="font:700 16px 'Playfair Display',Georgia,serif;min-width:42px">${state.lensYear}</b><input id="lens-year" type="range" min="${lo}" max="${hi}" step="1" value="${state.lensYear}" aria-label="Year" style="flex:1;min-width:120px;accent-color:#1E2421;cursor:pointer"></span>`;
       }
       if (l.sets) ctl = `<span class="lens-sets" role="group" aria-label="Group by">${l.sets.map((x, i) => `<button type="button" data-set="${i}" class="${i === l.setAt ? 'on' : ''}">${x.name}</button>`).join('')}</span>`;
       row.title = l.note;
@@ -360,7 +360,7 @@ BLOCK = r'''
         #wh-bar #wh-keys #wh-country-row.is-shown { overflow:hidden; gap:8px; }
         #wh-bar #wh-country-row #legend-items { overflow-x:auto; scrollbar-width:none; scroll-behavior:smooth; }
         #wh-bar #wh-country-row #legend-items::-webkit-scrollbar { display:none; }
-        .cty-arr { flex:none; height:30px; padding:0 10px; border:1px solid #DDD6C8; border-radius:999px; background:#fff; font:600 12px/1 Inter,system-ui,sans-serif; color:#1E2421; cursor:pointer; white-space:nowrap; }
+        .cty-arr { flex:none; height:30px; padding:0 10px; border:1px solid #DDD6C8; border-radius:999px; background:#fff; font:600 15px/1 Inter,system-ui,sans-serif; color:#1E2421; cursor:pointer; white-space:nowrap; }
         .cty-arr[hidden] { display:none; }
         
         #wh-bar #wh-lens-row, #wh-bar #wh-keys #wh-country-row.is-shown { margin-top:0; padding-top:0; border-top:0; height:34px; box-sizing:content-box; display:flex; align-items:center; flex-wrap:nowrap; gap:14px; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; }
@@ -369,13 +369,13 @@ BLOCK = r'''
         #wh-bar #wh-country-row.is-shown #legend-items { flex-wrap:nowrap !important; }
         #wh-bar #wh-country-row.is-shown #legend-items > * { flex:none; white-space:nowrap; }
         #wh-lens-row > * { flex:none; }
-        #wh-lens-row .lens-note { flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:400 12px/1.3 Inter,system-ui,sans-serif; color:#6B736E; }
+        #wh-lens-row .lens-note { flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:400 15px/1.3 Inter,system-ui,sans-serif; color:#6B736E; }
         .lens-pick { position:relative; display:inline-flex; align-items:center; gap:4px; }
         .lens-pick .arr { width:30px; height:32px; border:1px solid #DDD6C8; border-radius:8px; background:#fff; color:#1E2421; font:600 16px/1 Inter,system-ui,sans-serif; cursor:pointer; }
         .lens-pick .arr:hover, #lens-btn:hover { border-color:#1E2421; }
         #gen-select { width:122px; }
         #lens-btn > span { flex:1 1 0; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:left; }
-        .lens-chip { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 10px 0 8px; border:1px solid #DDD6C8; border-radius:999px; background:#fff; font:500 12px/1 Inter,system-ui,sans-serif; color:#1E2421; white-space:nowrap; cursor:pointer; }
+        .lens-chip { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 10px 0 8px; border:1px solid #DDD6C8; border-radius:999px; background:#fff; font:500 15px/1 Inter,system-ui,sans-serif; color:#1E2421; white-space:nowrap; cursor:pointer; }
         .lens-chip > span { width:13px; height:13px; border-radius:4px; background:var(--c); border:1px solid rgba(30,36,33,.18); }
         .lens-chip b { font-weight:500; color:#6B736E; }
         .lens-chip.on { border-color:#1E2421; box-shadow:inset 0 0 0 1px #1E2421; font-weight:600; }
@@ -402,26 +402,26 @@ BLOCK = r'''
         /* On a phone the search box comes first, full width, as on the Timeline, so it never moves between the two (owner, 3 Dec 2026) */
         @media (max-width:700px) { #wh-bar > .tlb-row:first-child > .relative { order:-2; margin-left:0; width:100%; } #wh-bar > .tlb-row:first-child > .relative > div { width:100% !important; } }
         .lens-sets { display:inline-flex; padding:2px; border:1px solid #DDD6C8; border-radius:999px; background:#EFECE4; }
-        .lens-sets button { height:24px; padding:0 11px; border:0; border-radius:999px; background:transparent; font:600 11.5px/1 Inter,system-ui,sans-serif; color:#6B736E; cursor:pointer; }
+        .lens-sets button { height:24px; padding:0 11px; border:0; border-radius:999px; background:transparent; font:600 15px/1 Inter,system-ui,sans-serif; color:#6B736E; cursor:pointer; }
         .lens-sets button.on { background:#1E2421; color:#fff; }
         #wh-bar #wh-lens-row { gap:8px; }
         #wh-bar #wh-lens-row.more { -webkit-mask-image:linear-gradient(to right, #000 calc(100% - 40px), transparent); mask-image:linear-gradient(to right, #000 calc(100% - 40px), transparent); }
         #wh-lens-row .tlb-label { margin-right:4px; }
         #wh-bar #wh-country-row > .tlb-label { display:none; }   /* Colour by already says Country */
         #wh-dock { position:absolute; left:60px; bottom:16px; z-index:10; display:flex; align-items:center; gap:8px; }
-        #wh-dock .whb-seg { display:inline-flex; align-items:center; background:#EFECE4; border:1px solid #DDD6C8; border-radius:8px; padding:2px; font-size:12px; font-weight:500; box-shadow:0 1px 2px rgba(30,36,33,.06); }
-        #wh-reset { height:32px; padding:0 12px; border:1px solid #DDD6C8; border-radius:8px; background:#fff; font:600 12px/1 Inter,system-ui,sans-serif; color:#1E2421; cursor:pointer; box-shadow:0 1px 2px rgba(30,36,33,.06); }
+        #wh-dock .whb-seg { display:inline-flex; align-items:center; background:#EFECE4; border:1px solid #DDD6C8; border-radius:8px; padding:2px; font-size:15px; font-weight:500; box-shadow:0 1px 2px rgba(30,36,33,.06); }
+        #wh-reset { height:32px; padding:0 12px; border:1px solid #DDD6C8; border-radius:8px; background:#fff; font:600 15px/1 Inter,system-ui,sans-serif; color:#1E2421; cursor:pointer; box-shadow:0 1px 2px rgba(30,36,33,.06); }
         #wh-reset:hover { border-color:#1E2421; }
         #wh-bar #wh-country-row #legend-items.more { -webkit-mask-image:linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image:linear-gradient(to right, #000 calc(100% - 36px), transparent); }
-        #lens-btn { display:inline-flex; align-items:center; gap:8px; height:32px; padding:0 10px; width:252px; border:1px solid #DDD6C8; border-radius:8px; background:#fff; cursor:pointer; font:600 12px/1 Inter,system-ui,sans-serif; color:#1E2421; }
-        #lens-btn::before { content:'Colour by'; font:600 10px/1 Inter,system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#6B736E; }
+        #lens-btn { display:inline-flex; align-items:center; gap:8px; height:32px; padding:0 10px; width:252px; border:1px solid #DDD6C8; border-radius:8px; background:#fff; cursor:pointer; font:600 15px/1 Inter,system-ui,sans-serif; color:#1E2421; }
+        #lens-btn::before { content:'Colour by'; font:600 15px/1 Inter,system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#6B736E; }
         #lens-btn::after { content:''; margin-left:auto; width:7px; height:7px; border-right:1.6px solid #1E2421; border-bottom:1.6px solid #1E2421; transform:rotate(45deg) translateY(-2px); }
         #lens-panel { position:absolute; right:0; top:calc(100% + 6px); z-index:60; width:min(860px, calc(100vw - 28px)); padding:14px; border:1px solid #DDD6C8; border-radius:14px; background:#fff; box-shadow:0 12px 32px rgba(30,36,33,.16); display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px 14px; }
         @media (max-width:980px) { #lens-panel { grid-template-columns:repeat(2, minmax(0,1fr)); } }
         #lens-panel[hidden] { display:none; }
-        #lens-panel h4 { margin:6px 0 4px; font:600 10px/1 Inter,system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#6B736E; }
+        #lens-panel h4 { margin:6px 0 4px; font:600 15px/1 Inter,system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#6B736E; }
         #lens-panel .top { grid-column:1 / -1; }
-        #lens-panel [data-v] { display:flex; align-items:center; gap:9px; width:100%; padding:7px 9px; border:1px solid transparent; border-radius:9px; background:transparent; cursor:pointer; text-align:left; font:500 13px/1.25 Inter,system-ui,sans-serif; color:#1E2421; }
+        #lens-panel [data-v] { display:flex; align-items:center; gap:9px; width:100%; padding:7px 9px; border:1px solid transparent; border-radius:9px; background:transparent; cursor:pointer; text-align:left; font:500 15px/1.25 Inter,system-ui,sans-serif; color:#1E2421; }
         #lens-panel [data-v]:hover { background:#F6F3EC; }
         #lens-panel [data-v].on { background:#F3EFE6; border-color:#1E2421; font-weight:600; }
         #lens-panel .sw { display:inline-flex; flex:none; width:34px; height:14px; border-radius:4px; overflow:hidden; border:1px solid rgba(30,36,33,.15); }

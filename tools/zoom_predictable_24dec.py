@@ -121,7 +121,7 @@ CSS_AT = '</style>'
 CSS = MARK + """
 #v-zg { position: absolute; left: 10px; top: 10px; z-index: 3; display: flex; flex-direction: row; background: #fffdf8; border: 1px solid #d9d0bf; border-radius: 10px; box-shadow: 0 2px 8px rgba(29,27,25,.18); overflow: hidden; }
 #v-zg[hidden] { display: none !important; }
-#v-zg button { min-height: 44px; min-width: 44px; padding: 0 12px; border: 0; border-left: 1px solid #e4dccf; background: transparent; color: #1d1b19; font: 600 14px/1 Inter, system-ui, sans-serif; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; white-space: nowrap; }
+#v-zg button { min-height: 44px; min-width: 44px; padding: 0 12px; border: 0; border-left: 1px solid #e4dccf; background: transparent; color: #1d1b19; font: 600 15px/1 Inter, system-ui, sans-serif; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; white-space: nowrap; }
 #v-zg button:first-child { border-left: 0; }
 #v-zg b { font-weight: inherit; }
 #v-zg button span { display: inline-block; width: 1em; text-align: center; font-size: 17px; }
@@ -129,8 +129,8 @@ CSS = MARK + """
 #v-zg button:focus-visible { outline: 3px solid #351f38; outline-offset: -3px; }
 #v-zg button:disabled { color: #8a8290; cursor: default; }
 #v-img.is-zoomed { flex: none !important; max-width: none !important; max-height: none !important; }
-@media (max-width: 640px), (max-height: 480px) { #v-zg { left: 6px; top: 6px; } #v-zg button { padding: 0 10px; font-size: 13px; } #v-zg .zl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
-.openbook .pic .ss-enl { display: inline-flex; align-items: center; gap: 6px; margin: 8px auto 0; min-height: 40px; padding: 0 14px; border: 1px solid #1d1b19; border-radius: 999px; background: #fffdf8; color: #1d1b19; font: 600 13px/1 Inter, system-ui, sans-serif; cursor: pointer; }
+@media (max-width: 640px), (max-height: 480px) { #v-zg { left: 6px; top: 6px; } #v-zg button { padding: 0 10px; font-size: 15px; } #v-zg .zl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
+.openbook .pic .ss-enl { display: inline-flex; align-items: center; gap: 6px; margin: 8px auto 0; min-height: 40px; padding: 0 14px; border: 1px solid #1d1b19; border-radius: 999px; background: #fffdf8; color: #1d1b19; font: 600 15px/1 Inter, system-ui, sans-serif; cursor: pointer; }
 .openbook .pic .ss-enl svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .openbook .pic .ss-enl:focus-visible { outline: 3px solid #351f38; outline-offset: 2px; }
 .openbook .pic { text-align: center; }

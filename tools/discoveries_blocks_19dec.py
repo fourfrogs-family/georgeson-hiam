@@ -49,7 +49,7 @@ CSS = '''<style id="disc-blocks-19dec">/* ''' + M + ''': tools/discoveries_block
 .dz-card:after{content:"";position:absolute;inset:5px;border:1px solid #ffda8a45;border-radius:14px;pointer-events:none}
 .dz-card *{box-sizing:border-box}.dz-card h2,.dz-card p{margin:0}.dz-card[hidden]{display:none}
 .dz-head{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px}
-.dz-card h2{flex:1 0 auto;max-width:100%;display:flex;align-items:center;gap:9px;color:#ffda8a;font:700 13px/1.4 system-ui;letter-spacing:.13em;text-transform:uppercase}
+.dz-card h2{flex:1 0 auto;max-width:100%;display:flex;align-items:center;gap:9px;color:#ffda8a;font:700 15px/1.4 system-ui;letter-spacing:.13em;text-transform:uppercase}
 .dz-card h2 svg{width:30px;height:28px;flex:none}.dz-card h2:after{content:"";height:1px;flex:1;background:#ffda8a42;margin-left:9px}
 .dz-nav{display:flex;align-items:center;gap:6px;margin-left:auto;font:500 15px system-ui;font-variant-numeric:tabular-nums}
 .dz-nav button{padding:0;width:44px;min-height:44px;background:transparent;color:inherit;font-size:25px;border:0;cursor:pointer}
@@ -57,7 +57,7 @@ CSS = '''<style id="disc-blocks-19dec">/* ''' + M + ''': tools/discoveries_block
 .dz-row{display:grid;grid-template-columns:26% minmax(0,1fr);gap:clamp(16px,2vw,26px);align-items:center;margin:4px 0 2px}
 .dz-board{position:relative;display:flex;align-items:center;justify-content:center;gap:14px;width:100%;aspect-ratio:4.2;min-height:56px;max-height:84px;background:#171419;color:#ffda8a;box-shadow:0 0 0 2px #694831,0 4px 0 #91653d,0 9px 17px #16091680;border:4px solid #f2d095;border-radius:9px;overflow:hidden;padding:4px 10px}
 .dz-board svg{height:78%;width:auto;max-width:40%;flex:none}
-.dz-board b{font:700 clamp(14px,1.3vw,17px)/1.2 Georgia,serif;color:#fffdf4;text-align:left}
+.dz-board b{font:700 clamp(15px,1.3vw,17px)/1.2 Georgia,serif;color:#fffdf4;text-align:left}
 .dz-copy{display:grid;align-content:start;justify-items:start;gap:6px;min-width:0}
 .dz-copy .q{font:normal clamp(18px,1.45vw,22px)/1.22 Georgia,serif;overflow-wrap:anywhere}
 .dz-copy .need{font:15px/1.4 system-ui;color:#eadcf0}
@@ -67,7 +67,7 @@ CSS = '''<style id="disc-blocks-19dec">/* ''' + M + ''': tools/discoveries_block
 .dz-go:hover{background:#ffda8a}
 .dz-more{color:#ffe0a4!important;font:650 15px system-ui;text-decoration:underline;text-underline-offset:4px}
 .dz-card :focus-visible{outline:3px solid #ffda8a;outline-offset:3px}
-@media(max-width:680px){.dz-row{display:flex;flex-direction:column;gap:10px;align-items:stretch}.dz-board{max-width:300px;max-height:64px;align-self:center}.dz-card h2{font-size:12px;letter-spacing:.07em}.dz-nav{margin:auto}.dz-card h2 svg{width:35px}.dz-go{width:100%;justify-content:center}}
+@media(max-width:680px){.dz-row{display:flex;flex-direction:column;gap:10px;align-items:stretch}.dz-board{max-width:300px;max-height:64px;align-self:center}.dz-card h2{font-size:15px;letter-spacing:.07em}.dz-nav{margin:auto}.dz-card h2 svg{width:35px}.dz-go{width:100%;justify-content:center}}
 </style>
 '''
 

@@ -149,14 +149,14 @@
 
 
     .tx-panel { max-height: 34vh; overflow: auto; padding: 14px 20px 16px; background: #fff; border-top: 1px solid #E2DDD3; }
-    .tx-panel h4 { margin: 0 0 8px; font: 600 11px Inter, system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #545E58; }
-    .tx-panel p { margin: 0 0 8px; font: 400 14px/1.6 Georgia, 'Times New Roman', serif; color: #1E2421; }
-    .tx-panel dl { margin: 0 0 8px; display: grid; grid-template-columns: minmax(120px, 30%) 1fr; gap: 6px 14px; font: 400 13px/1.5 Inter, system-ui, sans-serif; color: #1E2421; }
+    .tx-panel h4 { margin: 0 0 8px; font: 600 15px Inter, system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #545E58; }
+    .tx-panel p { margin: 0 0 8px; font: 400 15px/1.6 Georgia, 'Times New Roman', serif; color: #1E2421; }
+    .tx-panel dl { margin: 0 0 8px; display: grid; grid-template-columns: minmax(120px, 30%) 1fr; gap: 6px 14px; font: 400 15px/1.5 Inter, system-ui, sans-serif; color: #1E2421; }
     .tx-panel dt { color: #545E58; font-weight: 600; } .tx-panel dd { margin: 0; }
-    .tx-panel .tx-note { margin: 10px 0 0; font: 500 11px/1.4 Inter, system-ui, sans-serif; color: #7A5A12; }
+    .tx-panel .tx-note { margin: 10px 0 0; font: 500 15px/1.4 Inter, system-ui, sans-serif; color: #7A5A12; }
     .zoomable { cursor: zoom-in; }
     .zoomable.is-zoomed { cursor: zoom-out; max-width: none !important; max-height: none !important; width: 240% !important; }
-    .zoom-btn { display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 999px; border: 1px solid #1E2421; background: #fff; color: #1E2421; font: 600 12px Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+    .zoom-btn { display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 999px; border: 1px solid #1E2421; background: #fff; color: #1E2421; font: 600 15px Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
     .zoom-btn:hover { background: #F2EEE6; }
     .lore-icon { background: none; border: 0; }
     .lore-star { width: 19px; height: 19px; transform-origin: 50% 60%; transition: transform .3s ease, filter .3s ease; filter: drop-shadow(0 1px 2px rgba(0,0,0,.4)); cursor: pointer; }
@@ -262,7 +262,7 @@
        spot, so the pointer never has to move when changing section. */
     nav.site-nav { display: inline-flex; align-items: center; gap: 4px; padding: 4px; height: 38px; box-sizing: border-box;
       border-radius: 999px; border: 1px solid #DDD6C8; background: #F3EFE6;
-      font: 500 12px/1 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+      font: 500 15px/1 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
     nav.site-nav > .site-tab { box-sizing: border-box; width: 86px; height: 28px; padding: 0; margin: 0; border: 0;
       display: inline-flex; align-items: center; justify-content: center; border-radius: 999px;
       font: inherit; letter-spacing: 0; text-decoration: none; white-space: nowrap; cursor: pointer;
@@ -279,14 +279,14 @@
     /* ---- phones ---- */
     @media (max-width: 640px) {
       body { height: 100dvh !important; }
-      .branch-tab, #all-branches-tab { padding: 5px 8px !important; font-size: 11px !important; gap: 4px !important; white-space: nowrap; justify-content: center; }
+      .branch-tab, #all-branches-tab { padding: 5px 8px !important; font-size: 15px !important; gap: 4px !important; white-space: nowrap; justify-content: center; }
       .pl-long { display: none; }
       /* Phones: the way out of the viewer is a labelled Back button, top left, where Home sits on every page */
       #photo-lightbox > div > div:first-child { align-items: center !important; gap: 0 !important; padding: 10px 14px !important; }
       #photo-lightbox > div > div:first-child > div:first-child { flex: 1 1 auto; min-width: 0; }
       #photo-lightbox > div > div:first-child > div:last-child { display: contents; }
       #lightbox-close-btn { order: -1; flex: none; margin-right: 10px; width: auto !important; height: auto !important; padding: 7px 10px; border: 1px solid #DDD6C8; border-radius: 8px !important; background: #fff !important; font-size: 0 !important; }
-      #lightbox-close-btn::before { content: '\2190\00a0 Back'; font: 600 13px/1 Inter, system-ui, sans-serif; }
+      #lightbox-close-btn::before { content: '\2190\00a0 Back'; font: 600 15px/1 Inter, system-ui, sans-serif; }
       #lightbox-nav { order: 9; flex: none; margin-left: 10px; }
       #lightbox-title { font-size: 15px !important; }
       #tl-bar .tlb-row.tlb-lines .tlb-label { flex: 0 0 100%; padding-top: 0; }
@@ -314,7 +314,7 @@
 .site-home { box-sizing:border-box; flex:none; width:38px; height:38px; display:inline-flex; align-items:center; justify-content:center; border-radius:999px; border:1px solid #DDD6C8; background:#fff; color:#1E2421; text-decoration:none; }
 .site-home:hover, .site-home:focus-visible { border-color:#1E2421; outline:none; }
 .site-home svg { width:18px; height:18px; display:block; }
-@media (max-width: 899px) { nav.site-nav { flex:1 1 auto; min-width:0; max-width:none !important; } nav.site-nav > .site-tab { flex:1 1 auto; width:auto !important; min-width:0; padding:0 !important; font-size:12.5px; } nav.site-nav { gap:2px; } }
+@media (max-width: 899px) { nav.site-nav { flex:1 1 auto; min-width:0; max-width:none !important; } nav.site-nav > .site-tab { flex:1 1 auto; width:auto !important; min-width:0; padding:0 !important; font-size:15px; } nav.site-nav { gap:2px; } }
 @media (min-width: 900px) { nav.site-nav { right:70px !important; } .site-home { position:fixed; top:9px; right:24px; z-index:45; } }
 header > div:has(> #branch-emblem) { display:none !important; }
 body > header { padding-top:9px !important; padding-bottom:9px !important; min-height:57px; }
@@ -322,7 +322,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
 </style>
 <style id="site-home-left-css">
 /* Home sits at the top left, as a word, on every page; Discoveries is a tab in the switch. (Owner's decision, 2 Dec 2026, late.) */
-.site-home { width:auto !important; padding:0 14px 0 11px; gap:7px; font:600 13px/1 Inter,system-ui,sans-serif; }
+.site-home { width:auto !important; padding:0 14px 0 11px; gap:7px; font:600 15px/1 Inter,system-ui,sans-serif; }
 .site-home::after { content:'Home'; }
 .site-home.is-here { background:#1E2421; border-color:#1E2421; color:#fff; cursor:default; }
 @media (min-width: 900px) {
@@ -337,7 +337,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
   .site-home { order:-3 !important; margin-left:0 !important; }
   nav.site-nav { order:-2 !important; margin-left:0 !important; }
   :is(header, header div, .sitebar):has(> .site-home) { column-gap:8px !important; }
-  nav.site-nav > .site-tab { font-size:11.5px !important; letter-spacing:-.01em; }
+  nav.site-nav > .site-tab { font-size:15px !important; letter-spacing:-.01em; }
 }
 @media (max-width: 520px) { .site-home { padding:0 !important; width:38px !important; } .site-home::after { content:none; } }
 /* The Wheel's and the StoryMap's headers are the same height, so everything under them (the search box) starts at the same spot. */
@@ -368,8 +368,8 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
 </style>
 <script>try{if(localStorage.getItem("ff-bigger-text")==="1")document.documentElement.classList.add("ff-big")}catch(e){}</script>
 <style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
-<link rel="stylesheet" href="brand.css?v=ffa6fd89" />
-<script src="brand.js?v=e10a36e9" defer></script>
+<link rel="stylesheet" href="brand.css?v=c5d41950" />
+<script src="brand.js?v=d071dc49" defer></script>
 <script src="/assets/engine/v1.9.0/ff-footer.js" data-variant="archive" defer></script>
 <style id="pills-1024-css">
   /* 900-1199 px: pills on the second row, level with the Calendar's (owner, 3 Dec 2026) */
@@ -410,20 +410,20 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
   #mf-tools{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
   #mf-tools .mf-space{flex:1}
   #mf-tools > *{flex-shrink:0}
-  #mf-bar .mf-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #E2DDD3;background:#fff;font:500 14px Inter,sans-serif;color:#1E2421;text-decoration:none!important}
+  #mf-bar .mf-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #E2DDD3;background:#fff;font:500 15px Inter,sans-serif;color:#1E2421;text-decoration:none!important}
   #mf-bar .mf-btn[aria-pressed="true"]{background:#1E2421;color:#fff;border-color:#1E2421}
-  #mf-bar #legend-toggle-btn,#mf-bar #reset-overview-btn{font-size:14px!important}
+  #mf-bar #legend-toggle-btn,#mf-bar #reset-overview-btn{font-size:15px!important}
   #sidecar-panel{position:absolute!important;z-index:600;top:12px;right:12px;bottom:92px;width:min(420px,calc(100% - 24px))!important;height:auto!important;border:1px solid #E2DDD3!important;border-radius:16px;box-shadow:0 8px 28px rgba(30,36,33,.18);overflow:hidden}
   #sidecar-panel.sidecar-collapsed{display:none!important}
   #sidecar-show-btn{display:none!important}
   #view-storymap{flex-direction:column!important}
   #mf-card{position:absolute;z-index:450;left:80px;bottom:96px;width:min(460px,calc(100% - 160px));background:#fff;border:1px solid #E2DDD3;border-radius:16px;box-shadow:0 6px 24px rgba(30,36,33,.16);padding:16px 18px}
-  #mf-card .mf-eyebrow{font:600 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mf-branch,#3B5B8C)}
+  #mf-card .mf-eyebrow{font:600 15px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mf-branch,#3B5B8C)}
   #mf-card .mf-title{margin:6px 0 2px;font:700 21px/1.25 "Playfair Display",Georgia,serif;color:#1E2421}
   #mf-card .mf-text{margin:6px 0 0;font:400 15px/1.55 Inter,sans-serif;color:#1E2421;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-  #mf-card .mf-read{margin-top:12px;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:#1E2421;color:#fff;font:600 14px Inter,sans-serif}
+  #mf-card .mf-read{margin-top:12px;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:#1E2421;color:#fff;font:600 15px Inter,sans-serif}
   #mf-bar .mf-maps{display:flex;gap:2px;padding:3px;border:1px solid #E2DDD3;border-radius:10px;background:#F2EEE6}
-  #mf-bar .basemap-btn{font-size:14px!important;min-height:36px;padding:0 12px!important;border-radius:8px!important}
+  #mf-bar .basemap-btn{font-size:15px!important;min-height:36px;padding:0 12px!important;border-radius:8px!important}
   #play-pause-btn{width:48px!important;height:48px!important}
   .mf-arrow{position:absolute;z-index:450;top:42%;width:48px;height:48px;border-radius:50%;border:1px solid #E2DDD3;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.14);font:600 24px/1 Inter,sans-serif;color:#1E2421;touch-action:manipulation}
   .mf-arrow:disabled{opacity:.35}
@@ -464,7 +464,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
 <script src="/assets/engine/v1.8.0/place-names.js"></script>
 </head>
 <body class="h-screen flex flex-col overflow-hidden">
-<!-- FF-VIEWER2-26DEC --><script>window.FF_VIEWER2 = {"code":"GH","same":{}};</script><script src="ff-viewer2.js?v=1a05fe63" defer></script><!-- /FF-VIEWER2-26DEC -->
+<!-- FF-VIEWER2-26DEC --><script>window.FF_VIEWER2 = {"code":"GH","same":{}};</script><script src="ff-viewer2.js?v=9edf3cad" defer></script><!-- /FF-VIEWER2-26DEC -->
 
   <!-- TOP NAVIGATION BAR: 4-Branch Switcher + View Mode Tabs -->
   <header class="bg-parchment border-b border-hairline px-4 lg:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 z-30 shrink-0">
@@ -537,7 +537,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
           </div>
           <div id="line-filters" class="flex flex-wrap gap-1.5"></div>
           <div id="line-key" class="hidden mt-2 flex items-center gap-2 text-[10px] text-inkMuted"></div>
-          <div class="mt-2"><button type="button" id="line-people-btn" title="See these people on the family wheel" style="border:1px solid #1E2421;background:#fff;border-radius:999px;padding:5px 12px;font:600 11px Inter,system-ui,sans-serif;color:#1E2421;cursor:pointer;white-space:nowrap;margin-right:6px"></button><button type="button" id="line-docs-btn" style="border:1px solid #1E2421;background:#1E2421;border-radius:999px;padding:5px 12px;font:600 11px Inter,system-ui,sans-serif;color:#fff;cursor:pointer;white-space:nowrap;margin-right:6px" title="See every document and photo for this family line">Documents &amp; photos</button><button type="button" id="share-line-btn" class="share-open-btn" style="border:1px dashed #B9B1A2;background:transparent;border-radius:999px;padding:5px 12px;font:600 11px Inter,system-ui,sans-serif;color:#1E2421;cursor:pointer;white-space:nowrap" title="Send a photo or record for this family line">+ Share a photo or record</button></div>
+          <div class="mt-2"><button type="button" id="line-people-btn" title="See these people on the family wheel" style="border:1px solid #1E2421;background:#fff;border-radius:999px;padding:5px 12px;font:600 15px Inter,system-ui,sans-serif;color:#1E2421;cursor:pointer;white-space:nowrap;margin-right:6px"></button><button type="button" id="line-docs-btn" style="border:1px solid #1E2421;background:#1E2421;border-radius:999px;padding:5px 12px;font:600 15px Inter,system-ui,sans-serif;color:#fff;cursor:pointer;white-space:nowrap;margin-right:6px" title="See every document and photo for this family line">Documents &amp; photos</button><button type="button" id="share-line-btn" class="share-open-btn" style="border:1px dashed #B9B1A2;background:transparent;border-radius:999px;padding:5px 12px;font:600 15px Inter,system-ui,sans-serif;color:#1E2421;cursor:pointer;white-space:nowrap" title="Send a photo or record for this family line">+ Share a photo or record</button></div>
         </div>
 
         <div class="flex items-center justify-between gap-3 pt-1">
@@ -683,12 +683,12 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
       #tl-bar .tlb-row.tlb-lines #tl-line-filters { flex: 1; min-width: 0; }
       #tl-bar .tlb-row.tlb-lines .tlb-right { flex-shrink: 0; }
       #tl-bar .tlb-row + .tlb-row { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(221,214,200,.7); }
-      #tl-bar .tlb-label { font: 600 10px/1 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #6B736E; margin-right: 2px; }
+      #tl-bar .tlb-label { font: 600 15px/1 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #6B736E; margin-right: 2px; }
       #tl-bar .tlb-gap { width: 14px; }
       #tl-bar .tlb-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
-      #tl-bar .tlb-switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; background: #fff; border: 1px solid #DDD6C8; border-radius: 8px; padding: 5px 10px; font: 600 12px/1 Inter, system-ui, sans-serif; color: #1E2421; }
-      #tl-count-badge { font: 500 12px/1 Inter, system-ui, sans-serif; color: #57605B; white-space: nowrap; }
-      #tl-docs-badge { font: 600 12px/1 Inter, system-ui, sans-serif; color: #1E2421; background: none; border: 0; padding: 0; cursor: pointer; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
+      #tl-bar .tlb-switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; background: #fff; border: 1px solid #DDD6C8; border-radius: 8px; padding: 5px 10px; font: 600 15px/1 Inter, system-ui, sans-serif; color: #1E2421; }
+      #tl-count-badge { font: 500 15px/1 Inter, system-ui, sans-serif; color: #57605B; white-space: nowrap; }
+      #tl-docs-badge { font: 600 15px/1 Inter, system-ui, sans-serif; color: #1E2421; background: none; border: 0; padding: 0; cursor: pointer; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
       #tl-docs-badge:hover { color: #000; }
       /* Search: the same box, in the same place, as on the Wheel */
       #tl-bar .tlb-row.tlb-lines { min-height: 34px; align-content: center; }
@@ -704,7 +704,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
       /* Phone: the three switches and Compact / Waterfall fold behind one button */
       #tl-opts-btn { display: none; }
       @media (max-width: 700px) {
-        #tl-opts-btn { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; border: 1px solid #DDD6C8; background: #fff; border-radius: 999px; padding: 6px 12px; font: 600 13px Inter, system-ui, sans-serif; color: #1E2421; cursor: pointer; touch-action: manipulation; }
+        #tl-opts-btn { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; border: 1px solid #DDD6C8; background: #fff; border-radius: 999px; padding: 6px 12px; font: 600 15px Inter, system-ui, sans-serif; color: #1E2421; cursor: pointer; touch-action: manipulation; }
         #tl-opts-btn[aria-expanded="true"] { background: #351f38; border-color: #351f38; color: #fff; }
         #tl-bar:not(.opts-open) .tlb-right { display: none !important; }
         /* the family-line pills are one sideways row that fades at the edge, like the Wheel's key */
@@ -761,12 +761,12 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
           <p id="tl-intro" class="text-xs sm:text-sm text-inkMuted leading-relaxed">
             Every dated era and migration for this grandparent branch, interleaved with regional history. Click <a id="tl-open-map" href="storymap.html" class="font-semibold underline decoration-dotted hover:text-ink">Locate on Map &rarr;</a> on any entry to open that place on its line's StoryMap.
           </p>
-          <button type="button" id="share-tl-btn-top" class="share-open-btn" style="margin-top:14px;border:1px dashed #B9B1A2;background:#fff;border-radius:999px;padding:8px 16px;font:600 12px Inter,system-ui,sans-serif;color:#1E2421;cursor:pointer;white-space:nowrap" title="Send a photo or record for these families">+ Share a photo or record</button>
+          <button type="button" id="share-tl-btn-top" class="share-open-btn" style="margin-top:14px;border:1px dashed #B9B1A2;background:#fff;border-radius:999px;padding:8px 16px;font:600 15px Inter,system-ui,sans-serif;color:#1E2421;cursor:pointer;white-space:nowrap" title="Send a photo or record for these families">+ Share a photo or record</button>
         </div>
         <div id="timeline-content" class="relative pb-8"></div>
         <div class="text-center pb-16">
           <p class="text-xs sm:text-sm text-inkMuted mb-3">Add a photo or record to this timeline</p>
-          <button type="button" id="share-tl-btn" class="share-open-btn" style="border:1px dashed #B9B1A2;background:#fff;border-radius:999px;padding:9px 18px;font:600 13px Inter,system-ui,sans-serif;color:#1E2421;cursor:pointer;white-space:nowrap" title="Send a photo or record for these families">+ Share a photo or record</button>
+          <button type="button" id="share-tl-btn" class="share-open-btn" style="border:1px dashed #B9B1A2;background:#fff;border-radius:999px;padding:9px 18px;font:600 15px Inter,system-ui,sans-serif;color:#1E2421;cursor:pointer;white-space:nowrap" title="Send a photo or record for these families">+ Share a photo or record</button>
         </div>
       </div>
     </div>
@@ -1421,8 +1421,8 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
       const src = d.sx !== undefined ? d.sx : (d.s || d.citation ? 'Source: ' + (d.s || d.citation) : '');
       const ppl = d.pp || [];
       const parts = {
-        ppl: ppl.length ? '<h4>People in this record</h4><p style="font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.5;display:flex;flex-wrap:wrap;gap:6px 26px;margin:0 0 6px">' + ppl.map((p) => p[1] ? '<a href="wheel.html?person=' + esc(p[1]) + '" style="font-weight:600;text-decoration:underline;text-underline-offset:3px;white-space:nowrap">' + esc(p[0]) + '</a>' : '<span style="white-space:nowrap">' + esc(p[0]) + '</span>').join('') + '</p>' + (ppl.some((p) => p[1]) ? '<div class="tx-note" style="color:#545E58">An underlined name opens that person on the Wheel.</div>' : '') : '',
-        src: src ? '<h4>Where this comes from</h4><p style="font-family:Inter,system-ui,sans-serif;font-size:14px">' + esc(src.replace(/^Source: /, '')) + '</p>' : '',
+        ppl: ppl.length ? '<h4>People in this record</h4><p style="font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.5;display:flex;flex-wrap:wrap;gap:6px 26px;margin:0 0 6px">' + ppl.map((p) => p[1] ? '<a href="wheel.html?person=' + esc(p[1]) + '" style="font-weight:600;text-decoration:underline;text-underline-offset:3px;white-space:nowrap">' + esc(p[0]) + '</a>' : '<span style="white-space:nowrap">' + esc(p[0]) + '</span>').join('') + '</p>' + (ppl.some((p) => p[1]) ? '<div class="tx-note" style="color:#545E58">An underlined name opens that person on the Wheel.</div>' : '') : '',
+        src: src ? '<h4>Where this comes from</h4><p style="font-family:Inter,system-ui,sans-serif;font-size:15px">' + esc(src.replace(/^Source: /, '')) + '</p>' : '',
         read: d.tx ? txHtml(d.tx) : ''
       };
       const labels = { ppl: ' People ' + ppl.length, src: ' Source', read: ' Read the text' };
@@ -3339,12 +3339,12 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
         const doc = lo.f ? DOCS.find((d) => d.f === lo.f && !d.x) : null;
         // A story can carry more pictures (lo.more: file names in DOCS), for instance photos relatives sent.
         const pics = (doc && doc.u ? [doc] : []).concat((lo.more || []).map((f) => DOCS.find((d) => d.f === f && !d.x)).filter(Boolean));
-        const html = `<div style="max-width:260px;padding:14px 16px 16px"><div style="font:600 10px Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#7A5A12">&#9733; Family lore &middot; ${lo.year}</div>`
+        const html = `<div style="max-width:260px;padding:14px 16px 16px"><div style="font:600 15px Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#7A5A12">&#9733; Family lore &middot; ${lo.year}</div>`
           + `<div style="font:700 16px 'Playfair Display',Georgia,serif;color:#1E2421;margin:4px 0 2px">${lo.title}</div>`
-          + `<div style="font:500 11px Inter,system-ui,sans-serif;color:#545E58;margin-bottom:6px">${lo.mp || lo.place}</div>`
+          + `<div style="font:500 15px Inter,system-ui,sans-serif;color:#545E58;margin-bottom:6px">${lo.mp || lo.place}</div>`
           + (pics.length ? `<a href="${pics[0].u}" target="_blank" rel="noopener"><img class="lore-main" src="${pics[0].u}" alt="" style="width:100%;max-height:150px;object-fit:cover;border-radius:8px;margin-bottom:6px"></a>` : '')
           + (pics.length > 1 ? `<div style="display:flex;gap:6px;margin:0 0 8px;overflow-x:auto" role="group" aria-label="Pictures for this story">${pics.map((p, k) => `<button type="button" onclick="loreSwap(this)" data-u="${escAttr(p.u)}" title="${escAttr(p.t)}" aria-label="Picture ${k + 1}: ${escAttr(p.t)}" style="flex:none;width:44px;height:44px;padding:0;border:2px solid ${k === 0 ? '#1E2421' : '#DDD6C8'};border-radius:8px;overflow:hidden;background:#fff;cursor:pointer"><img src="${escAttr(p.u)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block"></button>`).join('')}</div>` : '')
-          + `<div style="font:400 12px/1.5 Inter,system-ui,sans-serif;color:#1E2421">${lo.desc}</div></div>`;
+          + `<div style="font:400 15px/1.5 Inter,system-ui,sans-serif;color:#1E2421">${lo.desc}</div></div>`;
         const mk = (group) => {
           const m = L.marker(ll, { icon: L.divIcon({ className: 'lore-icon', html: `<div class="lore-star">${LORE_STAR}</div>`, iconSize: [19, 19], iconAnchor: [9.5, 26], popupAnchor: [0, -25] }), zIndexOffset: 400, title: 'Family lore: ' + lo.title });
           m.bindPopup(html, { maxWidth: 280, autoPan: true, autoPanPaddingTopLeft: [28, 56], autoPanPaddingBottomRight: [28, 120] });
@@ -4439,7 +4439,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
     <div style="background:#FBFAF6;border:1px solid #DDD6C8;border-radius:14px;width:min(1100px,100%);height:min(760px,100%);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3)">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid #DDD6C8;font-family:Inter,system-ui,sans-serif">
         <strong id="people-modal-title" style="font:600 15px 'Playfair Display',Georgia,serif;color:#1E2421"></strong>
-        <span style="display:flex;align-items:center;gap:12px"><a id="people-modal-open" href="wheel.html" style="font-size:12px;color:#1E2421;text-decoration:underline">Open the full Wheel</a>
+        <span style="display:flex;align-items:center;gap:12px"><a id="people-modal-open" href="wheel.html" style="font-size:15px;color:#1E2421;text-decoration:underline">Open the full Wheel</a>
         <button type="button" onclick="closePeople()" aria-label="Close" style="border:1px solid #DDD6C8;background:#fff;border-radius:999px;width:28px;height:28px;font-size:16px;line-height:1;cursor:pointer">&times;</button></span>
       </div>
       <iframe id="people-frame" title="Family wheel" style="flex:1;border:0;width:100%"></iframe>
@@ -4473,19 +4473,19 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
         <h2 id="share-title" style="margin:0;font:600 19px/1.3 'Playfair Display',Georgia,serif">Share a photo or record</h2>
         <button type="button" onclick="closeShare()" aria-label="Close" style="border:1px solid #DDD6C8;background:#fff;border-radius:999px;width:28px;height:28px;font-size:16px;line-height:1;cursor:pointer;color:#57605B">&times;</button>
       </div>
-      <p id="share-for" style="margin:6px 0 12px;font-size:13px;color:#57605B"></p>
-      <p style="margin:0 0 6px;font-size:13px;line-height:1.5">Add something that belongs with this family It helps to have ready:</p>
-      <ul style="margin:0 0 12px 18px;padding:0;font-size:13px;line-height:1.6">
+      <p id="share-for" style="margin:6px 0 12px;font-size:15px;color:#57605B"></p>
+      <p style="margin:0 0 6px;font-size:15px;line-height:1.5">Add something that belongs with this family It helps to have ready:</p>
+      <ul style="margin:0 0 12px 18px;padding:0;font-size:15px;line-height:1.6">
         <li>who is in it, or whose record it is</li>
         <li>the year and place, as near as you know</li>
         <li>where it came from (a family album, a relative, an archive)</li>
         <li>whether it can be shown publicly or should stay with family</li>
       </ul>
-      <p style="margin:0 0 16px;font-size:12px;line-height:1.5;color:#57605B">Please send your own photos and papers, not screenshots from Ancestry or other paid sites. Nothing appears on the site until it has been looked over.</p>
+      <p style="margin:0 0 16px;font-size:15px;line-height:1.5;color:#57605B">Please send your own photos and papers, not screenshots from Ancestry or other paid sites. Nothing appears on the site until it has been looked over.</p>
       <div style="display:flex;justify-content:flex-end;gap:8px;align-items:center">
-        <span id="share-soon" style="font-size:12px;color:#57605B;margin-right:auto">The upload form opens soon.</span>
-        <button type="button" onclick="closeShare()" style="border:1px solid #DDD6C8;background:#fff;border-radius:999px;padding:7px 14px;font:500 12px Inter,system-ui,sans-serif;cursor:pointer;color:#1E2421">Close</button>
-        <a id="share-go" href="#" target="_blank" rel="noopener" style="display:none;border-radius:999px;padding:8px 16px;font:600 12px Inter,system-ui,sans-serif;text-decoration:none;color:#fff;background:#1E2421">Continue to the form &rarr;</a>
+        <span id="share-soon" style="font-size:15px;color:#57605B;margin-right:auto">The upload form opens soon.</span>
+        <button type="button" onclick="closeShare()" style="border:1px solid #DDD6C8;background:#fff;border-radius:999px;padding:7px 14px;font:500 15px Inter,system-ui,sans-serif;cursor:pointer;color:#1E2421">Close</button>
+        <a id="share-go" href="#" target="_blank" rel="noopener" style="display:none;border-radius:999px;padding:8px 16px;font:600 15px Inter,system-ui,sans-serif;text-decoration:none;color:#fff;background:#1E2421">Continue to the form &rarr;</a>
       </div>
     </div>
   </div>
@@ -4617,11 +4617,11 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
         m.bindTooltip(`${ovName(e.branch)}: ${ovShort(e.loc)}, ${e.era}`, { direction: 'top', offset: [0, -6] });
         m.on('click', () => {
           const box = document.createElement('div');
-          box.style.cssText = 'font:400 13px/1.45 Inter,system-ui,sans-serif;color:#1E2421;min-width:190px;max-width:240px';
-          box.innerHTML = `<div style="font:600 10.5px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:${col}">${ovName(e.branch)} &middot; ${escAttr(e.era)}</div>
+          box.style.cssText = 'font:400 15px/1.45 Inter,system-ui,sans-serif;color:#1E2421;min-width:190px;max-width:240px';
+          box.innerHTML = `<div style="font:600 15px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:${col}">${ovName(e.branch)} &middot; ${escAttr(e.era)}</div>
             <div style="margin-top:3px;font:700 15px/1.3 'Playfair Display',Georgia,serif">${escAttr(e.loc)}</div>
             <div style="margin-top:4px;color:#545E58">${escAttr(String(e.lines || '').split(';').map((x) => x.trim()).filter(Boolean).join(', '))}</div>
-            <button type="button" style="margin-top:9px;padding:6px 11px;border:0;border-radius:999px;background:${col};color:#fff;font:600 12px Inter,system-ui,sans-serif;cursor:pointer">Open the ${ovName(e.branch)} branch &rarr;</button>`;
+            <button type="button" style="margin-top:9px;padding:6px 11px;border:0;border-radius:999px;background:${col};color:#fff;font:600 15px Inter,system-ui,sans-serif;cursor:pointer">Open the ${ovName(e.branch)} branch &rarr;</button>`;
           box.querySelector('button').addEventListener('click', () => { map.closePopup(); ovOpenBranch(e.branch); });
           m.closeTooltip();
           L.popup({ offset: [0, -4], autoPanPaddingTopLeft: [58, 12], autoPanPaddingBottomRight: [12, 92] }).setLatLng([e.lat, e.lng]).setContent(box).openOn(map);
@@ -4680,7 +4680,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
         for (let guard = 0; guard < 12 && placed.some((q) => Math.abs(q.x - p.x) < 190 && Math.abs(q.y - (p.y + dy)) < 22); guard++) dy += 23;
         placed.push({ x: p.x, y: p.y + dy });
         const left = p.x > map.getSize().x - 170;
-        const html = `<span style="display:inline-block;transform:translate(${left ? 'calc(-100% - 11px)' : '11px'},${dy}px);white-space:nowrap;font:600 11.5px Inter,system-ui,sans-serif;color:#fff;background:${BRANCH_META[h.c.b].color};padding:4px 9px;border:1.5px solid #fff;border-radius:999px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)">${ovName(h.c.b)} &middot; ${escAttr(ovShort(h.e.loc))}</span>`;
+        const html = `<span style="display:inline-block;transform:translate(${left ? 'calc(-100% - 11px)' : '11px'},${dy}px);white-space:nowrap;font:600 15px Inter,system-ui,sans-serif;color:#fff;background:${BRANCH_META[h.c.b].color};padding:4px 9px;border:1.5px solid #fff;border-radius:999px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.25)">${ovName(h.c.b)} &middot; ${escAttr(ovShort(h.e.loc))}</span>`;
         L.marker([h.lat, h.lng], { icon: L.divIcon({ className: '', html, iconSize: [0, 0] }), zIndexOffset: 600 }).on('click', () => ovOpenBranch(h.c.b)).on('keypress', (e) => { const k = e.originalEvent && e.originalEvent.key; if (k === 'Enter' || k === ' ') ovOpenBranch(h.c.b); }).addTo(OV.labels);   // a11y B6: Enter opens the branch from the marker itself
       });
     }
@@ -4791,26 +4791,26 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
 
     function ovPanelHtml() {
       const every = OV.mode === 'everyone', all = ovIsAll();
-      const seg = (m, label) => `<button type="button" data-ov-mode="${m}" aria-pressed="${OV.mode === m}" style="flex:1;height:30px;border:0;border-radius:999px;cursor:pointer;font:600 12.5px Inter,system-ui,sans-serif;${OV.mode === m ? 'background:#1E2421;color:#fff' : 'background:transparent;color:#57605B'}">${label}</button>`;
-      const chip = (z, label) => `<button type="button" data-ov-zoom="${z}" style="padding:5px 11px;border:1px solid #DDD6C8;border-radius:999px;background:#fff;color:#1E2421;font:500 12px Inter,system-ui,sans-serif;cursor:pointer">${label}</button>`;
+      const seg = (m, label) => `<button type="button" data-ov-mode="${m}" aria-pressed="${OV.mode === m}" style="flex:1;height:30px;border:0;border-radius:999px;cursor:pointer;font:600 15px Inter,system-ui,sans-serif;${OV.mode === m ? 'background:#1E2421;color:#fff' : 'background:transparent;color:#57605B'}">${label}</button>`;
+      const chip = (z, label) => `<button type="button" data-ov-zoom="${z}" style="padding:5px 11px;border:1px solid #DDD6C8;border-radius:999px;background:#fff;color:#1E2421;font:500 15px Inter,system-ui,sans-serif;cursor:pointer">${label}</button>`;
       const note = every ? 'A filled dot is a place the family was living in that year. A ring is a place they had already left. Tap a dot to see who lived there.'
         : 'Each coloured path follows the family the branch is named for. Short moves between neighbouring places are shown as one stop; each branch\'s own map shows every move. Tap a path to open that branch.';
       const waves = ovWaves();
       const rows = waves.map(({ w, n }) => `<button type="button" data-ov-wave="${n}" aria-pressed="false" style="display:block;width:100%;text-align:left;padding:9px 12px;border:1px solid #DDD6C8;border-left:5px solid ${BRANCH_META[w.b].color};border-radius:10px;background:#fff;cursor:pointer">
-            <span style="display:block;font:600 13.5px/1.35 Inter,system-ui,sans-serif;color:#1E2421"><span style="display:inline-block;min-width:98px;margin-right:10px;font-variant-numeric:tabular-nums">${w.y0 === w.y1 ? w.y0 : w.y0 + '–' + w.y1}</span>${escAttr(w.from)} &rarr; ${escAttr(w.to)}</span>
-            <span style="display:block;margin-top:2px;font:400 12.5px/1.4 Inter,system-ui,sans-serif;color:#545E58">${escAttr(w.who)}</span>
+            <span style="display:block;font:600 15px/1.35 Inter,system-ui,sans-serif;color:#1E2421"><span style="display:inline-block;min-width:98px;margin-right:10px;font-variant-numeric:tabular-nums">${w.y0 === w.y1 ? w.y0 : w.y0 + '–' + w.y1}</span>${escAttr(w.from)} &rarr; ${escAttr(w.to)}</span>
+            <span style="display:block;margin-top:2px;font:400 15px/1.4 Inter,system-ui,sans-serif;color:#545E58">${escAttr(w.who)}</span>
           </button>`).join('');
       return `<div role="group" aria-label="What the map shows" style="display:flex;gap:4px;padding:4px;border:1px solid #DDD6C8;border-radius:999px;background:#F3EFE6">${seg('journeys', 'Journeys')}${seg('everyone', 'Everyone')}</div>
-        ${every ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><span style="font:500 12px Inter,system-ui,sans-serif;color:#545E58">Zoom to</span>${chip('midwest', 'Midwest')}${chip('europe', 'Europe')}${chip('all', 'Whole map')}</div>` : ''}
+        ${every ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><span style="font:500 15px Inter,system-ui,sans-serif;color:#545E58">Zoom to</span>${chip('midwest', 'Midwest')}${chip('europe', 'Europe')}${chip('all', 'Whole map')}</div>` : ''}
         <div class="bg-parchmentDark/70 border border-hairline rounded-xl p-4">
-          <div style="font:600 11px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#545E58">${OV.min}–${OV.max}</div>
-          <h2 style="margin:4px 0 8px;font:700 24px/1.2 'Playfair Display',Georgia,serif;color:#1E2421;display:flex;align-items:center;gap:8px">${all ? 'All four branches' : ovList().map(ovName).join(' + ')} <button type="button" id="ov-info" aria-label="More about these journeys" aria-expanded="false" title="${escAttr(note)}" style="width:20px;height:20px;flex:none;border:1px solid #B9B2A3;border-radius:999px;background:transparent;color:#545E58;font:italic 600 12px Georgia,serif;line-height:1;cursor:pointer;padding:0">i</button></h2>
-          <p style="margin:0;font:400 14.5px/1.6 Inter,system-ui,sans-serif;color:#1E2421">${all ? OV_LINE : 'The ocean crossings in these branches, oldest first. Switch all four branches on for the whole story.'}</p>
-          <p id="ov-info-text" hidden style="margin:8px 0 0;font:400 12.5px/1.5 Inter,system-ui,sans-serif;color:#545E58">${all ? `<span style="display:block;margin:0 0 8px;font-size:14.5px;line-height:1.6;color:#1E2421">${OV_SUMMARY}</span>` : ''}${note}</p>
-          ${every ? `<div id="ov-count" style="margin-top:10px;font:600 12.5px Inter,system-ui,sans-serif;color:#1E2421"></div>` : ''}
+          <div style="font:600 15px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#545E58">${OV.min}–${OV.max}</div>
+          <h2 style="margin:4px 0 8px;font:700 24px/1.2 'Playfair Display',Georgia,serif;color:#1E2421;display:flex;align-items:center;gap:8px">${all ? 'All four branches' : ovList().map(ovName).join(' + ')} <button type="button" id="ov-info" aria-label="More about these journeys" aria-expanded="false" title="${escAttr(note)}" style="width:20px;height:20px;flex:none;border:1px solid #B9B2A3;border-radius:999px;background:transparent;color:#545E58;font:italic 600 15px Georgia,serif;line-height:1;cursor:pointer;padding:0">i</button></h2>
+          <p style="margin:0;font:400 15px/1.6 Inter,system-ui,sans-serif;color:#1E2421">${all ? OV_LINE : 'The ocean crossings in these branches, oldest first. Switch all four branches on for the whole story.'}</p>
+          <p id="ov-info-text" hidden style="margin:8px 0 0;font:400 15px/1.5 Inter,system-ui,sans-serif;color:#545E58">${all ? `<span style="display:block;margin:0 0 8px;font-size:15px;line-height:1.6;color:#1E2421">${OV_SUMMARY}</span>` : ''}${note}</p>
+          ${every ? `<div id="ov-count" style="margin-top:10px;font:600 15px Inter,system-ui,sans-serif;color:#1E2421"></div>` : ''}
         </div>
-        ${rows ? `<div style="padding:4px 2px 0;font:600 11px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#545E58">${waves.length === 1 ? 'One wave' : waves.length + ' waves'}, oldest first &middot; tap one to see it</div>${rows}
-        <a href="discoveries.html?view=crossings" style="display:block;padding:6px 2px 10px;font:600 13px Inter,system-ui,sans-serif;color:#1E2421;text-decoration:underline;text-underline-offset:3px">See every crossing, with ships and ports &rarr;</a>` : ''}`;
+        ${rows ? `<div style="padding:4px 2px 0;font:600 15px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#545E58">${waves.length === 1 ? 'One wave' : waves.length + ' waves'}, oldest first &middot; tap one to see it</div>${rows}
+        <a href="discoveries.html?view=crossings" style="display:block;padding:6px 2px 10px;font:600 15px Inter,system-ui,sans-serif;color:#1E2421;text-decoration:underline;text-underline-offset:3px">See every crossing, with ships and ports &rarr;</a>` : ''}`;
     }
 
     function ovPanelRender() {
@@ -4875,7 +4875,7 @@ body > header { padding-top:9px !important; padding-bottom:9px !important; min-h
       const ctl = document.createElement('div'); ctl.id = 'ov-controls';
       ctl.style.zIndex = '470';   // stays above the map while a dot's card is open
       ctl.className = 'absolute bottom-3 left-3 right-3 bg-parchment/95 backdrop-blur-md border border-hairline rounded-xl shadow-lg px-3.5 py-2.5 flex items-center gap-3';
-      ctl.innerHTML = `<button type="button" id="ov-play" aria-label="Play" style="width:40px;height:40px;flex:none;border:0;border-radius:999px;background:#1E2421;color:#fff;font:600 14px Inter,system-ui,sans-serif;cursor:pointer">▶</button>
+      ctl.innerHTML = `<button type="button" id="ov-play" aria-label="Play" style="width:40px;height:40px;flex:none;border:0;border-radius:999px;background:#1E2421;color:#fff;font:600 15px Inter,system-ui,sans-serif;cursor:pointer">▶</button>
         <div id="ov-speed" class="shrink-0 inline-flex items-center rounded-full border border-hairline bg-parchmentDark p-0.5" role="group" aria-label="Play speed" title="How fast Play runs">${[['0.6', 'Slow'], ['1', 'Medium'], ['1.9', 'Fast']].map(([v, n]) => `<button type="button" data-speed="${v}" aria-pressed="false" class="speed-btn px-2 py-1 rounded-full text-[10px] font-medium text-inkMuted">${n}</button>`).join('')}</div>
         <div style="flex:1;min-width:0"><div id="ov-year" style="font:700 15px 'Playfair Display',Georgia,serif;color:#1E2421;height:20px"></div>
         <input id="ov-slider" type="range" min="${OV.min}" max="${OV.max}" step="1" value="${OV.open}" class="time-slider w-full cursor-pointer" aria-label="Year" /></div>`;

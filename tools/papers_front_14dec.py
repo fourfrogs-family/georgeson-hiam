@@ -46,10 +46,10 @@ CSS = '''<style id="papers-front-css">
 #view-papers[data-mode="read"] .pp-bar > .pp-f { display: none !important; }
 #view-papers[data-mode="front"] .pp-view { display: none; }
 #view-papers[data-mode="read"] .pp-front { display: none; }
-.pp-bar .pp-f.lab { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; font: 600 13px/1 Inter, system-ui, sans-serif; color: #f1e7cf; }
-.pp-bar select { width: 9.5em; min-height: 36px; padding: 0 6px; border: 0; border-radius: 7px; background: #f1e7cf; color: #2a1a2c; font: 600 13px/1 Inter, system-ui, sans-serif; cursor: pointer; }
+.pp-bar .pp-f.lab { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; font: 600 15px/1 Inter, system-ui, sans-serif; color: #f1e7cf; }
+.pp-bar select { width: 9.5em; min-height: 36px; padding: 0 6px; border: 0; border-radius: 7px; background: #f1e7cf; color: #2a1a2c; font: 600 15px/1 Inter, system-ui, sans-serif; cursor: pointer; }
 .pp-bar select:focus-visible { outline: 3px solid #cad942; outline-offset: 1px; }
-#pp-fn { min-width: 6.6em; text-align: center; font: 600 13px/1 Inter, system-ui, sans-serif; color: #f1e7cf; }
+#pp-fn { min-width: 6.6em; text-align: center; font: 600 15px/1 Inter, system-ui, sans-serif; color: #f1e7cf; }
 .pp-bar .tb[disabled] { opacity: .45; cursor: default; }
 .pp-front { padding: 14px; background: #5a5257; border-radius: 0 0 10px 10px; }
 .pp-page { --cols: 4; --pic: 200px; box-sizing: border-box; margin: 0 auto; padding: 12px 16px 16px; color: #1d1b19;
@@ -58,7 +58,7 @@ CSS = '''<style id="papers-front-css">
 .pp-mast { margin: 0 0 10px; text-align: center; font-family: 'Times New Roman', Times, Georgia, serif; }
 .pp-mast .nm { margin: 0; font-weight: 700; font-size: 34px; line-height: 1.05; letter-spacing: -.01em; }
 .pp-mast .ln { display: flex; justify-content: space-between; gap: 12px; margin: 6px 0 0; padding: 3px 0; border-top: 3px double #1d1b19; border-bottom: 1px solid #1d1b19;
-  font-size: 13px; line-height: 1.3; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+  font-size: 15px; line-height: 1.3; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
 .pp-mast .ln span { overflow: hidden; text-overflow: ellipsis; }
 .pp-grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 0; }
 .pp-slot { display: flex; flex-direction: column; gap: 6px; min-width: 0; margin: 0; padding: 8px 10px 10px; border: 0; border-right: 1px solid #8f877a; border-bottom: 1px solid #8f877a;
@@ -71,12 +71,12 @@ CSS = '''<style id="papers-front-css">
 .pp-pic > img { position: absolute; inset: 0; margin: auto; max-width: calc(100% - 12px); max-height: calc(100% - 12px); object-fit: contain; }
 .pp-mini { position: absolute; inset: 6px; overflow: hidden; padding: 8px 10px; background: #f4f1ea; box-shadow: 0 1px 3px rgba(42,26,44,.28);
   font-family: 'Times New Roman', Times, Georgia, serif; text-align: center; }
-.pp-mini small { display: block; padding-bottom: 3px; border-bottom: 1px solid #1d1b19; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; }
+.pp-mini small { display: block; padding-bottom: 3px; border-bottom: 1px solid #1d1b19; font-size: 15px; letter-spacing: .05em; text-transform: uppercase; }
 .pp-mini b { display: block; margin: 8px 0 6px; font-size: 19px; line-height: 1.05; text-transform: uppercase; }
-.pp-mini i { display: block; font-style: normal; font-size: 13px; line-height: 1.25; text-transform: uppercase; }
+.pp-mini i { display: block; font-style: normal; font-size: 15px; line-height: 1.25; text-transform: uppercase; }
 .pp-h { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; height: 3.75em; margin: 0;
   font: 700 16px/1.25 'Times New Roman', Times, Georgia, serif; }
-.pp-m { display: block; overflow: hidden; height: 1.3em; white-space: nowrap; text-overflow: ellipsis; font: 400 13px/1.3 Inter, system-ui, sans-serif; color: #4a4250; }
+.pp-m { display: block; overflow: hidden; height: 1.3em; white-space: nowrap; text-overflow: ellipsis; font: 400 15px/1.3 Inter, system-ui, sans-serif; color: #4a4250; }
 .pp-m .dot { display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; vertical-align: 1px; }
 .pp-slot.empty > * { visibility: hidden; }
 .pp-page { position: relative; }

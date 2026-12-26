@@ -348,7 +348,7 @@ CSS = """<style id="album-records-css">
 .ar-clear { position:absolute; right:2px; top:50%; transform:translateY(-50%); width:40px; height:40px; border:0; border-radius:6px; background:transparent; color:var(--ink); font:400 22px/1 Inter,system-ui,sans-serif; cursor:pointer; }
 .ar-opts { position:absolute; left:0; top:calc(100% + 4px); z-index:30; width:max(100%, 260px); max-width:92vw; max-height:min(320px, 50vh); overflow:auto; margin:0; padding:4px; list-style:none; border:1px solid #8a8090; border-radius:8px; background:#fff; box-shadow:0 6px 18px rgba(42,26,44,.18); }
 .ar-opts li { display:flex; align-items:center; gap:8px; min-height:40px; padding:4px 8px; border-radius:6px; font:400 15px/1.3 Inter,system-ui,sans-serif; color:var(--ink); cursor:pointer; }
-.ar-opts li small { color:#5f5866; font-size:13px; }
+.ar-opts li small { color:#5f5866; font-size:15px; }
 .ar-opts li.ar-zero { color:#5f5866; }
 .ar-opts li .ar-plus { margin-left:auto; flex:0 0 auto; display:inline-grid; place-items:center; width:28px; height:28px; border:1px dashed #8a8090; border-radius:50%; color:#5f5866; font:600 17px/1 Inter,system-ui,sans-serif; }
 .ar-opts li[aria-selected="true"], .ar-opts li:hover { background:var(--parch2); outline:2px solid var(--ink); outline-offset:-2px; }
@@ -364,7 +364,7 @@ CSS = """<style id="album-records-css">
 .al-pic { display:block; width:100%; aspect-ratio:4 / 5; padding:0; border:1px solid var(--hair); border-radius:10px; overflow:hidden; background:#ece8de; cursor:zoom-in; }
 .al-pic img { display:block; width:100%; height:100%; object-fit:cover; }
 .al-who { margin:0; font:600 15px/1.35 Inter,system-ui,sans-serif; overflow-wrap:anywhere; }
-.al-who small, .rc-meta { display:block; font:400 14px/1.4 Inter,system-ui,sans-serif; color:var(--muted); }
+.al-who small, .rc-meta { display:block; font:400 15px/1.4 Inter,system-ui,sans-serif; color:var(--muted); }
 .al-who a, .rc-who a, .ar-table a { color:var(--ink); text-underline-offset:2px; }
 .ar-table { width:100%; border-collapse:collapse; font:400 15px/1.4 Inter,system-ui,sans-serif; }
 .ar-table th, .ar-table td { padding:8px 10px 8px 0; border-bottom:1px solid var(--hair); text-align:left; vertical-align:top; }

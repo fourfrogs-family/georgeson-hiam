@@ -38,13 +38,13 @@ else:
 
 TALLY_OLD = ['''  .wn-tally div { padding: 16px 14px; border: 1px solid var(--hair); border-radius: 14px; background: var(--paper); text-align: center; }
   .wn-tally b { display: block; font: 700 30px/1 'Playfair Display', Georgia, serif; color: var(--ink); }
-  .wn-tally span { display: block; margin-top: 8px; font: 500 12.5px/1.3 Inter, system-ui, sans-serif; color: var(--muted); }''']
+  .wn-tally span { display: block; margin-top: 8px; font: 500 15px/1.3 Inter, system-ui, sans-serif; color: var(--muted); }''']
 TALLY_NEW = '''  /* totals are doors (Halley, 3 Dec 2026): about half as tall as before, each one a link that looks tappable */
   .wn-tally a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 7px 8px; border: 1px solid var(--hair); border-radius: 12px; background: var(--paper); text-align: center; text-decoration: none; color: var(--ink); }
   .wn-tally a:hover { background: #F3EEE3; border-color: #B9B1A2; }
   .wn-tally a:focus-visible { outline: 3px solid #351f38; outline-offset: 2px; }
   .wn-tally b { font: 700 21px/1.05 'Playfair Display', Georgia, serif; color: var(--ink); }
-  .wn-tally span { font: 500 13px/1.25 Inter, system-ui, sans-serif; color: var(--ink); text-decoration: underline; text-decoration-color: #B9B1A2; text-underline-offset: 3px; }
+  .wn-tally span { font: 500 15px/1.25 Inter, system-ui, sans-serif; color: var(--ink); text-decoration: underline; text-decoration-color: #B9B1A2; text-underline-offset: 3px; }
   .wn-tally span::after { content: "\\00A0\\203A"; }'''
 
 

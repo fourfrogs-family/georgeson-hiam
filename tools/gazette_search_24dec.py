@@ -15,7 +15,7 @@ NEW_LABEL = '<label for="pd-q" class="sr-pd">Search the Gazette</label><input ty
 CSS_AT = '#pd-page mark.pd-qm {'
 CSS = MARK + '''
 #pd-page .pd-qw input::placeholder { color: #4a4250; opacity: 1; font-weight: 600; }
-#pd-page .pd-qs .pd-else { display: block; margin-top: 4px; font-size: 13px; color: #1d1b19; }
+#pd-page .pd-qs .pd-else { display: block; margin-top: 4px; font-size: 15px; color: #1d1b19; }
 #pd-page .pd-qs .pd-else a { color: #351f38; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 #pd-page .pd-qs .pd-else .nt { display: inline; }
 '''

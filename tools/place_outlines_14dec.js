@@ -93,7 +93,7 @@ PH.forEach((p) => {
 
 const STYLE = `<style id="${TAG}">
   /* Council map review pass 3b (tools/place_outlines_14dec.js): the picked place's outline and its "Modern boundary" note */
-  .leaflet-tooltip.ffo-tip { padding: 2px 8px; border: 1px solid #351f38; border-radius: 999px; background: #fff; color: #2a1a2c; font: 600 12px Inter, system-ui, sans-serif; box-shadow: none; }
+  .leaflet-tooltip.ffo-tip { padding: 2px 8px; border: 1px solid #351f38; border-radius: 999px; background: #fff; color: #2a1a2c; font: 600 15px Inter, system-ui, sans-serif; box-shadow: none; }
   .leaflet-tooltip.ffo-tip::before { display: none; }
 </style>
 `;

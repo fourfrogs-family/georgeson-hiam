@@ -17,7 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 F = os.path.join(ROOT, 'discoveries.html')
 CSS_AT = '#v-caption .pc-who.vf-flash {'
 CSS = ('#v-caption .pc-see { display: block; margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--hair, rgba(42,26,44,.14)); }  /* PAPER-PEOPLE-22DEC */\n'
-       '#v-caption .pc-see > a { display: block; padding: 4px 0; font-size: 13.5px; line-height: 1.45; font-weight: 600; }\n'
+       '#v-caption .pc-see > a { display: block; padding: 4px 0; font-size: 15px; line-height: 1.45; font-weight: 600; }\n'
        '#v-caption .pc-which > span:not(.pc-h) { font-weight: 400; }\n')
 JS_AT = '  /* /VIEWER-FIX-19DEC */\n'
 BASE_OLD = "function pdBase(f) { f = String(f || ''); return f.slice(f.lastIndexOf('/') + 1); }"

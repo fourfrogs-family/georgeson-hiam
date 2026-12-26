@@ -31,7 +31,7 @@ CSS = CSS_A + r"""
 .openbook .pic .spill p { font:400 16px/1.6 Georgia,'Times New Roman',serif; color:#2B241B; text-align:left; }
 .openbook .pic .spill > p.cont { margin:0; }
 .openbook .pic .spill .backthen p { margin:0 0 4px; font-size:15px; line-height:1.5; }
-.openbook .pic .spill .backthen p.src { font:400 13px/1.45 Inter,sans-serif; color:#4a4250; }
+.openbook .pic .spill .backthen p.src { font:400 15px/1.45 Inter,sans-serif; color:#4a4250; }
 .openbook .pic .spill p a.who { color:inherit; text-decoration:underline; text-decoration-color:var(--c, #4a4250); text-decoration-thickness:1.5px; text-underline-offset:2px; }
 .openbook .pic.flowed:not(.blank) .spill + button.open { margin-top:auto; padding-top:14px; }
 .openbook .pic:not(.blank) > button.open:first-of-type { margin-top:auto; }   /* a picture sits just above its caption, the same distance from the foot of the page every time */
@@ -39,7 +39,7 @@ CSS = CSS_A + r"""
 .openbook .pic.blank.flowed { align-items:stretch; }
 /* The year and branch sit in one place on every story: beside the place, under the title (Halley, 14 Dec 2026) */
 .openbook .where { flex-wrap:wrap; row-gap:2px; }
-.openbook .where > .yb { margin-left:8px; font:600 12px/1.3 Inter,sans-serif; letter-spacing:.07em; text-transform:uppercase; color:#4a4250; }
+.openbook .where > .yb { margin-left:8px; font:600 15px/1.3 Inter,sans-serif; letter-spacing:.07em; text-transform:uppercase; color:#4a4250; }
 .openbook .where > .yb:first-child { margin-left:0; }
 .openbook .where > .yb::before { content:''; display:inline-block; width:9px; height:9px; margin-right:7px; border-radius:999px; background:var(--c); box-shadow:inset 0 0 0 1px rgba(42,26,44,.5); vertical-align:0; }
 /* "No picture yet" and the share button sit the same distance from the foot of the page on every story;

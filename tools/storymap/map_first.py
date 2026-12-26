@@ -15,20 +15,20 @@ CSS = r'''<style id="mapfirst-css">
   #mf-tools{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
   #mf-tools .mf-space{flex:1}
   #mf-tools > *{flex-shrink:0}
-  #mf-bar .mf-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #E2DDD3;background:#fff;font:500 14px Inter,sans-serif;color:#1E2421;text-decoration:none!important}
+  #mf-bar .mf-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #E2DDD3;background:#fff;font:500 15px Inter,sans-serif;color:#1E2421;text-decoration:none!important}
   #mf-bar .mf-btn[aria-pressed="true"]{background:#1E2421;color:#fff;border-color:#1E2421}
-  #mf-bar #legend-toggle-btn,#mf-bar #reset-overview-btn{font-size:14px!important}
+  #mf-bar #legend-toggle-btn,#mf-bar #reset-overview-btn{font-size:15px!important}
   #sidecar-panel{position:absolute!important;z-index:600;top:12px;right:12px;bottom:92px;width:min(420px,calc(100% - 24px))!important;height:auto!important;border:1px solid #E2DDD3!important;border-radius:16px;box-shadow:0 8px 28px rgba(30,36,33,.18);overflow:hidden}
   #sidecar-panel.sidecar-collapsed{display:none!important}
   #sidecar-show-btn{display:none!important}
   #view-storymap{flex-direction:column!important}
   #mf-card{position:absolute;z-index:450;left:80px;bottom:96px;width:min(460px,calc(100% - 160px));background:#fff;border:1px solid #E2DDD3;border-radius:16px;box-shadow:0 6px 24px rgba(30,36,33,.16);padding:16px 18px}
-  #mf-card .mf-eyebrow{font:600 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mf-branch,#3B5B8C)}
+  #mf-card .mf-eyebrow{font:600 15px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mf-branch,#3B5B8C)}
   #mf-card .mf-title{margin:6px 0 2px;font:700 21px/1.25 "Playfair Display",Georgia,serif;color:#1E2421}
   #mf-card .mf-text{margin:6px 0 0;font:400 15px/1.55 Inter,sans-serif;color:#1E2421;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-  #mf-card .mf-read{margin-top:12px;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:#1E2421;color:#fff;font:600 14px Inter,sans-serif}
+  #mf-card .mf-read{margin-top:12px;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:#1E2421;color:#fff;font:600 15px Inter,sans-serif}
   #mf-bar .mf-maps{display:flex;gap:2px;padding:3px;border:1px solid #E2DDD3;border-radius:10px;background:#F2EEE6}
-  #mf-bar .basemap-btn{font-size:14px!important;min-height:36px;padding:0 12px!important;border-radius:8px!important}
+  #mf-bar .basemap-btn{font-size:15px!important;min-height:36px;padding:0 12px!important;border-radius:8px!important}
   #play-pause-btn{width:48px!important;height:48px!important}
   .mf-arrow{position:absolute;z-index:450;top:42%;width:48px;height:48px;border-radius:50%;border:1px solid #E2DDD3;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.14);font:600 24px/1 Inter,sans-serif;color:#1E2421;touch-action:manipulation}
   .mf-arrow:disabled{opacity:.35}

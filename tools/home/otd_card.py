@@ -21,7 +21,7 @@ CSS = """<style id="otd-tidy-css">
   #otd .ln{margin:0;padding-left:15px}
   #otd .ln i{margin-left:-15px}
   #otd .ln + .ln{margin-top:8px}
-  #otd .ln .sub{display:block;margin:1px 0 0;font-size:13px;line-height:1.35;color:var(--muted)}
+  #otd .ln .sub{display:block;margin:1px 0 0;font-size:15px;line-height:1.35;color:var(--muted)}
   #otd .ln.more a{color:var(--muted)}
 </style>"""
 

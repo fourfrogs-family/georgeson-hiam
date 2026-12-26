@@ -18,7 +18,7 @@ import sys
 CSS = '''<style id="row-order-css">
   /* Viewer button row (rules §3). tools/viewer_row_order.py */
   .viewer-row { justify-content: flex-start !important; }
-  .viewer-row .zoom-btn { font-size: 11.5px; padding: 7px 10px; gap: 6px; }
+  .viewer-row .zoom-btn { font-size: 15px; padding: 7px 10px; gap: 6px; }
   .viewer-row .zoom-btn svg { width: 14px; height: 14px; }
   .viewer-row .hl-btn { margin-left: 0 !important; }
   .viewer-row .hl-btn.hl-none { display: none !important; }

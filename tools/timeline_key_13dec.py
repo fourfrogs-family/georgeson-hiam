@@ -26,13 +26,13 @@ OLD_CSS_RE = re.compile(r'<style id="tl-key-css">.*?</style>', re.S)
 
 NEW_CSS = """<style id="tl-key-css">/* TLKEY-13DEC: the Key button in the Timeline controls row (Halley, 13 Dec 2026) */
 #tl-key-w{position:relative;display:inline-flex;flex:none}
-#tl-key-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;border:1px solid #e4dccf;background:#fff;border-radius:999px;padding:4px 16px;font:600 14px Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;touch-action:manipulation}
+#tl-key-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;border:1px solid #e4dccf;background:#fff;border-radius:999px;padding:4px 16px;font:600 15px Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;touch-action:manipulation}
 #tl-key-btn[aria-expanded="true"]{background:#351f38;border-color:#351f38;color:#fff}
 #tl-key-btn:focus-visible,#tl-key-close:focus-visible{outline:3px solid #B47B2B;outline-offset:2px}
-#tl-key-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:40;width:340px;max-width:calc(100vw - 16px);background:#fff;border:1px solid #e4dccf;border-radius:12px;box-shadow:0 12px 32px rgba(42,26,44,.18);padding:12px 14px;overflow-y:auto;overscroll-behavior:contain;font:400 14px/1.4 Inter,system-ui,sans-serif;color:#2a1a2c;text-align:left}
+#tl-key-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:40;width:340px;max-width:calc(100vw - 16px);background:#fff;border:1px solid #e4dccf;border-radius:12px;box-shadow:0 12px 32px rgba(42,26,44,.18);padding:12px 14px;overflow-y:auto;overscroll-behavior:contain;font:400 15px/1.4 Inter,system-ui,sans-serif;color:#2a1a2c;text-align:left}
 #tl-key-pop[hidden]{display:none}
-#tl-key-pop h2{margin:0 0 8px;font:600 14px/1.2 Inter,system-ui,sans-serif;display:flex;justify-content:space-between;align-items:center}
-#tl-key-close{border:0;background:none;font:600 13px Inter,system-ui,sans-serif;color:#4a4250;min-height:44px;padding:0 6px;cursor:pointer;border-radius:6px}
+#tl-key-pop h2{margin:0 0 8px;font:600 15px/1.2 Inter,system-ui,sans-serif;display:flex;justify-content:space-between;align-items:center}
+#tl-key-close{border:0;background:none;font:600 15px Inter,system-ui,sans-serif;color:#4a4250;min-height:44px;padding:0 6px;cursor:pointer;border-radius:6px}
 #tl-key-pop ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 #tl-key-pop li{display:flex;gap:10px;align-items:flex-start}
 #tl-key-pop .sw{flex:none;width:26px;height:16px;border-radius:4px;margin-top:2px;box-sizing:border-box}
@@ -40,7 +40,7 @@ NEW_CSS = """<style id="tl-key-css">/* TLKEY-13DEC: the Key button in the Timeli
 #tl-key-pop .sw-hist{background:#FDF6E9;border:1px solid rgba(180,123,43,.4)}
 #tl-key-pop .sw-lore{background:#EEF5F3;border:1px solid #9CC1BA}
 #tl-key-pop .sw-doc{background:#fff;border:1px solid rgba(42,26,44,.5);border-left-width:4px}
-#tl-key-pop .sw-loc{width:auto;height:auto;font:600 12px Inter,system-ui,sans-serif;color:#2a1a2c;margin-top:1px}
+#tl-key-pop .sw-loc{width:auto;height:auto;font:600 15px Inter,system-ui,sans-serif;color:#2a1a2c;margin-top:1px}
 @media (max-width:700px){#tl-key-w{margin-left:8px}#tl-key-pop{position:fixed;left:8px;right:8px;top:auto;bottom:64px;width:auto;max-width:none;max-height:65vh}}   /* a phone: a sheet above the site bar, never under it (06 L-tk-a); the script moves it to <body> there */
 </style>"""
 
@@ -56,7 +56,7 @@ BUTTON = """
               <li><span class="sw sw-doc" aria-hidden="true"></span><span><b>Photos &amp; documents:</b> a photo or record you can open.</span></li>
               <li><span class="sw sw-loc" aria-hidden="true">Map &rarr;</span><span><b>Locate on Map:</b> shows the place on the map.</span></li>
             </ul>
-            <p style="margin:8px 0 0;font-size:13px;color:#4a4250">The switches above turn each kind on or off.</p>
+            <p style="margin:8px 0 0;font-size:15px;color:#4a4250">The switches above turn each kind on or off.</p>
           </div>
         </span>"""
 
