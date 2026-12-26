@@ -24,7 +24,7 @@ REPO = os.path.basename(ROOT)
 CODE = {'georgeson-hiam': 'GH', 'harris-ledford-archive': 'HLA'}.get(REPO, '')
 SRC = os.path.join(ROOT, 'tools', 'viewer2', 'ff-viewer2.js')
 SAME = os.path.join(ROOT, 'tools', 'viewer2-same.json')
-MARK = re.compile(r'\n?<!-- FF-VIEWER2-26DEC -->.*?<!-- /FF-VIEWER2-26DEC -->', re.S)
+MARK2 = re.compile(r'\n?<!-- FF-VIEWER2-26DEC -->.*?<!-- /FF-VIEWER2-26DEC -->', re.S)
 VIEWER = re.compile(r'id="(?:v-img|lb-img|lightbox-img)"')
 FEED = re.compile(r'(/assets/feedback/ff-feedback\.js)(?:\?v=[0-9a-f]*)?')
 OLD_STEPS, NEW_STEPS = 'var ZSTEP = [0, 160, 240, 360];', 'var ZSTEP = [0, 125, 150, 200, 300];   /* VIEWER2-26DEC: smaller steps */'
@@ -42,11 +42,14 @@ def feedback_stamp():
 
 
 def page_text(t, cfg, fv):
-    t = MARK.sub('', t)
-    block = ('\n<!-- FF-VIEWER2-26DEC --><script>window.FF_VIEWER2 = ' + json.dumps(cfg, separators=(',', ':')) + ';</script>'
+    block = ('<!-- FF-VIEWER2-26DEC --><script>window.FF_VIEWER2 = ' + json.dumps(cfg, separators=(',', ':')) + ';</script>'
              '<script src="ff-viewer2.js" defer></script><!-- /FF-VIEWER2-26DEC -->')
-    m = re.search(r'<body[^>]*>', t)   # just inside <body>: other tools keep their blocks at the end of the page
-    t = t[:m.end()] + block + t[m.end():] if m else t + block
+    body = t.find('</head>')
+    t = MARK2.sub(lambda m: '' if m.start() < body else m.group(0), t)   # never in the head (an earlier build put one in a comment there)
+    t, k = re.subn(r'<!-- FF-VIEWER2-26DEC -->.*?<!-- /FF-VIEWER2-26DEC -->', lambda m: block, t, flags=re.S)   # in place, so other tools' end-of-page blocks keep their order
+    if not k:
+        i = t.rfind('</body>')
+        t = t[:i] + block + '\n' + t[i:] if i >= 0 else t + '\n' + block
     if fv:
         t = FEED.sub(lambda m: m.group(1) + '?v=' + fv, t)
     if OLD_STEPS in t:
