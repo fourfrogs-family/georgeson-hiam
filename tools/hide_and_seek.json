@@ -1,0 +1,17 @@
+{
+  "ask": "gbmtoahc",
+  "face": [50,34,64],
+  "names": {"P007":"Peggy Berg"},
+  "see": {
+    "P007": ["img-f2aarb5j88.jpg","gc","",[37,47,92]],
+    "P011": ["img-w3t355srkn.jpg","gca","",[59,36,55]],
+    "P014": ["img-6lttc0cen4.jpg","to","g",[47,38,62]],
+    "P015": ["img-ck8hidpfla.jpg","o","",[72,37,62]],
+    "P140": ["img-83g8vtnbx2.jpg","mt","",[32,30,64]],
+    "P141": ["img-gmg7h8xc40.jpg","","",[60,40,68]],
+    "P034": ["img-2k8h8hriou.jpg","gbmt","",[50,34,60]],
+    "P035": ["img-fgzce2bxwq.jpg","","",[50,35,62]],
+    "P046": ["img-hq9sod3ts4.jpg","mt","ho",[72,28,56]],
+    "P047": ["img-pzqa5pay34.jpg","","ho",[48,28,62]]
+  }
+}
