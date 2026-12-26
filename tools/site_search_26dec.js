@@ -4,7 +4,7 @@
      node tools/site_search_26dec.js --check    exit 1 if a file is out of date
    1. Writes site-search-data.js (window.FF_SEARCH) from what the archive's pages already show: the Wheel's people and the
       relatives on their cards, Everyone in the family tree, the map's places, graveyards, stories, photographs, records,
-      newspapers and Family Mysteries.
+      newspapers, and one door to Family Mysteries (never its questions).
    2. Loads the engine's ff-search.js after nav-shell.js on every page that has the shared header.
    Never searched (fail closed): private people and their relatives; living relatives; an undated close relative (06 H-fs-a);
    newspaper items held for privacy (one shown only in brief is found by its headline and brief); anything with no family named.
@@ -102,10 +102,8 @@ const item = (k, n, u, y, s, b, x) => { b = known(b); if (!b.length || !plain(n)
 const pic = (k) => (x) => { if (!x || x.privacyHold) return; item(k, x.t, 'discoveries.html?view=' + (k === 'photo' ? 'album' : 'records') + '&photo=' + encodeURIComponent(x.f.split('/').pop()), x.yl || x.y, x.pl, x.bs, [names(x.pp), x.k, x.c].join('; ')); };
 (D.FF_ALBUM || []).forEach(pic('photo')); (D.FF_RECORDS || []).forEach(pic('record'));
 (D.DISCOVERY_PAPERS || []).forEach((x, i) => { if (!x || x.privacyHold) return; item('paper', x.head, 'discoveries.html?view=papers&paper=' + i, x.date || x.y, x.mast || '', x.bs || x.b, [names(x.who), x.cap || x.deck, x.cite].join('; ')); });
-if (has('mysteries.html')) {
-  const re = /<li data-b="([^"]*)"[^>]*>\s*<details class="my"[^>]*id="([^"]+)"[\s\S]*?<h2 class="q">([\s\S]*?)<\/h2>([\s\S]*?)<\/li>\s*(?=<li|<\/ul>)/g; let m; const h = rd('mysteries.html');
-  while ((m = re.exec(h))) item('mystery', m[3], 'mysteries.html?open=' + encodeURIComponent(m[2]), '', fams(m[1].split(/[ ,]+/)), m[1].split(/[ ,]+/), '');
-}
+/* Family Mysteries: one plain door to the page. The questions themselves appear only in Family Mysteries (Halley, 25 Dec), so none is searched or listed here. */
+if (has('mysteries.html')) S.mystery.push({ n: 'Family Mysteries', u: 'mysteries.html', s: 'What the family is still working out', b: KEYS.slice(), a: 'mystery mysteries unsolved puzzle unknown' });
 
 const text = '/* Search index for ff-search.js: written by tools/site_search_26dec.js. Do not edit by hand. */\nwindow.FF_SEARCH = {\n' + Object.keys(S).map((k) => JSON.stringify(k) + ':[\n' + S[k].map((x) => JSON.stringify(x)).join(',\n') + ']').join(',\n') + '};\n';
 const stale = [];
