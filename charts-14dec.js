@@ -5,7 +5,7 @@
    Rules kept here: estimates show as ranges ("25 or 26", "about 26"); no death year = listed apart, never guessed;
    a person counts once; related spellings sit beside a name, never merged; every view has a Table at the same spot;
    no rankings of people; no autoplay. Whose family comes from the page (pick(): branch pills + FFLines, which
-   reads the shared "Who would you like to explore?" state once that lands), never a picker of its own. */
+   reads the shared "Choose who to explore" state once that lands), never a picker of its own. */
 (function () {
   'use strict';
   var MN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -119,7 +119,7 @@
     return t + (mark || '') + '</div>';
   }
 
-  /* ---- 2. Who shared the same world? ---- */
+  /* ---- 2. Who shared the same world ---- */
   function pairOk() { return S.a && S.b && S.a !== S.b && inScope(S.a) && inScope(S.b) && BY[S.a].b && BY[S.b].b; }
   function defaultPair() {
     if (pairOk()) return;
@@ -149,7 +149,7 @@
       say = hi >= lo ? link(A) + ' and ' + link(B) + ' were both alive from ' + ab + lo + ' to ' + ab + hi + ': ' + ab + plural(hi - lo, 'year', 'years') + ' in the same world.'
         : 'They never shared the world. ' + plural(lo - hi, 'year', 'years') + ' lie between ' + (ad < B.b.y ? link(A) + '&rsquo;s death and ' + link(B) + '&rsquo;s birth' : link(B) + '&rsquo;s death and ' + link(A) + '&rsquo;s birth') + '.';
     }
-    var h = '<h2 class="ffc-q">Who shared the same world?</h2><p class="ffc-how">Pick any two relatives. The outlined box marks the years they were both alive. Faded ends are estimated years; a dashed end means no death year is on record.</p><p class="ffc-say">' + say + '</p>';
+    var h = '<h2 class="ffc-q">Who shared the same world</h2><p class="ffc-how">Pick any two relatives. The outlined box marks the years they were both alive. Faded ends are estimated years; a dashed end means no death year is on record.</p><p class="ffc-say">' + say + '</p>';
     var ageThen = function (p, y) { return y >= p.b.y && (!p.d || y <= p.d.y) ? (est(p.b) ? 'about ' : '') + (y - p.b.y) : 'Not living then'; };
     if (S.tbl) return h + table(['Person', 'Born', 'Died', 'Age when the other was born'], [[A, B], [B, A]].map(function (x) { var p = x[0], q = x[1]; return [link(p), (est(p.b) ? 'about ' : '') + p.b.y, p.d ? (est(p.d) ? 'about ' : '') + p.d.y : 'Not recorded', ageThen(p, q.b.y)]; }));
     var y0 = Math.min(A.b.y, B.b.y) - 5, y1 = Math.max(ad !== null ? ad : A.b.y + 60, bd !== null ? bd : B.b.y + 60) + 5;

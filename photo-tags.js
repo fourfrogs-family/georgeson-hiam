@@ -20,7 +20,7 @@
   /* 19 Dec 2026 (Halley: "the tag option should also appear in carousel view and ideally on any carousel sitewide that
      shows a photo where we don't know everyone in it"): the same tagger runs in each site picture viewer. Finds keeps
      Tag on every album photo (FF_ALBUM); a page without the album (Family Mysteries, the Wheel, StoryMap) offers Tag
-     only on photos with people nobody has named yet (FF_TAGS.unk: the photos with a "Who else is in this photo?" question).
+     only on photos with people nobody has named yet (FF_TAGS.unk: the photos with people nobody has named).
      Viewers: [box, picture, caption]. The first one on the page is used. */
   var T = window.FF_TAGS, VIEWERS = [['viewer', 'v-img', 'v-caption'], ['lightbox-modal', 'lb-img', 'lb-caption'], ['photo-lightbox', 'lightbox-img', 'lightbox-caption']], V = null, IMG = null, CAP = null;
   VIEWERS.some(function (v) { var a = document.getElementById(v[0]), b = document.getElementById(v[1]), c = document.getElementById(v[2]); if (a && b && c && a.contains(b)) { V = a; IMG = b; CAP = c; return true; } return false; });
@@ -292,11 +292,11 @@
   function openPop(s) {
     closePop(true); spot = s; draw();
     var noSpot = s.x == null;
-    pop = document.createElement('div'); pop.id = 'pt-pop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Who is this?');
+    pop = document.createElement('div'); pop.id = 'pt-pop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Name this person');
     pop.innerHTML = '<div class="pt-q"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5b5360" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>' +
-      '<input id="pt-who" type="text" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="pt-list" autocomplete="off" spellcheck="false" placeholder="Type any name" aria-label="Who is this? Type any name" /></div>' +
+      '<input id="pt-who" type="text" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="pt-list" autocomplete="off" spellcheck="false" placeholder="Type any name" aria-label="Name this person: type any name" /></div>' +
       '<ul id="pt-list" role="listbox" aria-label="Names"></ul>' +
-      (noSpot ? '<label class="pt-wl" for="pt-where">Where are they?</label><select id="pt-where"><option value="">Not saying</option>' +
+      (noSpot ? '<label class="pt-wl" for="pt-where">Where they are</label><select id="pt-where"><option value="">Not saying</option>' +
         ['Front, left', 'Front, middle', 'Front, right', 'Back, left', 'Back, middle', 'Back, right', 'On their own'].map(function (w) { return '<option>' + w + '</option>'; }).join('') + '</select>' : '') +
       '<p class="pt-foot">A keeper checks each name before others see it.</p>';
     VB.appendChild(pop);
