@@ -675,7 +675,7 @@
     if (exploreRow) kidsHtml = kidsHtml ? kidsHtml.replace(/<\/section>$/, exploreRow + '</section>') : '<section class="wc-family" aria-label="Explore">' + exploreRow + '</section>';
     l1.innerHTML = '<div class="wc-top"><div class="wc-eyebrow">' + (br ? '<i style="background:' + esc(br.color) + '"></i>' : '') + '<span>' + esc(line) + '</span></div>' +
       (browse ? '<div class="wc-nav">' + browse + '</div>' : '') + '</div>' +
-      '<div class="wc-id"><div class="wc-pic"></div><div style="min-width:0;flex:1"><h2 id="wc-name" tabindex="-1">' + esc(p.name) + '</h2>' +
+      '<div class="wc-id"><div class="wc-pic"></div><div style="min-width:0;flex:1"><h2 id="wc-name" tabindex="-1">' + esc(p.name) + '</h2>' + (p.goesBy ? '<p style="margin:2px 0;font-size:14px">Goes by ' + esc(p.goesBy) + '</p>' : '') +
       (p.lifespan && !(yearOf(p.birthDate) && yearOf(p.deathDate)) ? '<p class="wc-life">' + esc(String(p.lifespan).replace(/\s*[–-]\s*/, '–')) + '</p>' : '') +
       (sum.length ? '<p class="wc-sum">' + sum.map(function (v) { return '<span>' + esc(v) + '</span>'; }).join('') + '</p>' : '') +
       (anchor || rel ? '<p class="wc-anchor">' + esc([anchor, rel].filter(Boolean).join(' · ')) + '</p>' : '') + '<div class="wc-cousin"></div>' +
