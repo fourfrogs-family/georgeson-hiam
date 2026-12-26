@@ -62,6 +62,42 @@ def js_value(src, name, prefix='window.'):
 DD = rd('discoveries-data.js')
 PEOPLE = js_value(DD, 'DISCOVERY_PEOPLE')[0]
 PUBLIC = {q['id']: q for q in PEOPLE}
+# 25 Dec 2026 (Halley: "why isn't this suggesting different clintons?"). TAG-NAMES-25DEC: the names a visitor may
+# pick are everyone the archive already shows who has died: the Discoveries people, every dated Wheel card
+# (explore-people-data.js FF_PEOPLE) and, where the archive has it, the whole family tree (whole-family-data.js:
+# only people with a death date, never one the tree marks living). Never a card the archive keeps off the Wheel
+# (calendar.html NO_WHEEL_PROFILE). Whole-tree people carry no branch, so a ?share= link leaves them out, and a tag
+# for one of them stays with the keeper until the person has a Wheel card.
+def _dy(y):
+    m = re.search(r'[\u2013-]\s*(?:c\.\s*)?(\d{4})', str(y or '')) or re.search(r'^d\.\s*(?:c\.\s*)?(\d{4})', str(y or ''))
+    return int(m.group(1)) if m else None
+def _by(y):
+    m = re.match(r'\s*(?:b\.\s*)?(?:c\.\s*)?(\d{4})', str(y or ''))
+    return int(m.group(1)) if m else None
+NO_CARD = set()
+if os.path.exists(p('calendar.html')):
+    for _m in re.finditer(r'NO_WHEEL_PROFILE = new Set\((\[[^\]]*\])\)', rd('calendar.html')):
+        NO_CARD |= set(json.loads(_m.group(1)))
+PEOPLE = [q for q in PEOPLE if q['id'] not in NO_CARD]
+PUBLIC = {q['id']: q for q in PEOPLE}
+MORE = []   # [id, name, years, branch, born, died]
+_seen = set(PUBLIC)
+if os.path.exists(p('explore-people-data.js')):
+    _fp = js_value(rd('explore-people-data.js'), 'FF_PEOPLE')[0]
+    for _q in (_fp if isinstance(_fp, list) else list(_fp.values())):
+        if not isinstance(_q, dict) or not _q.get('id') or _q['id'] in _seen or _q['id'] in NO_CARD or not _dy(_q.get('y')):
+            continue
+        _seen.add(_q['id'])
+        _yy = re.sub(r'\s*[\u2013-]\s*', '\u2013', str(_q['y']).strip())
+        MORE.append([_q['id'], _q.get('n', ''), _yy, _q.get('b') or '', _by(_q['y']), _dy(_q['y'])])
+        PUBLIC[_q['id']] = _q
+if os.path.exists(p('whole-family-data.js')):
+    for _q in js_value(rd('whole-family-data.js'), 'FF_WHOLE_FAMILY')[0].get('people', []):
+        if _q.get('a') or _q.get('lv') or not _q.get('d') or not _q.get('n') or _q['id'] in _seen:
+            continue
+        _seen.add(_q['id'])
+        _yy = str(_q.get('y') or '')
+        MORE.append([_q['id'], _q['n'], _yy, '', _by(_yy), _dy(_yy) or _by((_q.get('d') or [''])[0][-4:])])
 AR = rd('album-records-data.js')
 ALBUM = js_value(AR, 'FF_ALBUM')[0]
 ALBUM_F = {re.sub(r'^\./', '', a['f']): a for a in ALBUM}
@@ -100,6 +136,8 @@ for t in TAGS.get('approved', []):
     why = None
     if not pid:
         why = 'no family-tree person (typed name): keeper adds the person first'
+    elif pid not in PUBLIC and not str(pid).startswith('P'):
+        why = 'person is only in the whole family tree: keeper gives them a Wheel card first'
     elif pid not in PUBLIC:
         why = 'person is private or may be living: not shown (hidden profile later)'
     elif f not in ALBUM_F:
@@ -145,7 +183,7 @@ for _q in _SD.get('questions', []):
 JS = open(p('tools/photo_tags/photo-tags.js'), encoding='utf-8').read()
 wr('photo-tags.js', JS)
 data = {'ep': EP, 'demo': DEMO,
-        'P': [[q['id'], q['n'], yrs(q), q.get('br', ''), (q.get('b') or {}).get('y'), (q.get('d') or {}).get('y'), AKA.get(q['id'], [])] for q in PEOPLE],   # birth/death years: who could be in a photo of that year; other names
+        'P': [[q['id'], q['n'], yrs(q), q.get('br', ''), (q.get('b') or {}).get('y'), (q.get('d') or {}).get('y'), AKA.get(q['id'], [])] for q in PEOPLE] + [m + [AKA.get(m[0], [])] for m in MORE],   # birth/death years: who could be in a photo of that year; other names
         'col': BRCOL, 'faces': FACES, 'q': {k: v for k, v in JY_Q.items() if k in ALBUM_F}, 'ok': ok, 'unk': UNK}
 DATA = ('/* Tag people in photos (tools/photo_tags_14dec.py). Do not edit by hand.\n'
         '   P = people a visitor may pick [id, name, years, branch, born, died, other names] (public, not possibly living); ok = keeper-approved tags [pid, x%, y%];\n'
