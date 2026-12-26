@@ -1,0 +1,160 @@
+/* FF-VIEWER2-26DEC: written by tools/viewer_round2_26dec.py, identical in every archive. Halley, 26 Dec 2026, every picture viewer:
+   - zoom in steps (125, 150, 200, 300 %) with +, − and Fit, never all-or-nothing;
+   - a caption is never empty, and never says who is not named (Tag and People already cover who is in a picture);
+     a short caption ends with an invitation, "Share some information about this photo", that opens Add something for it;
+   - a small red flag in the button row: a note about this picture to the family's review list (no remove button);
+   - one picture shown twice (a small and a large copy) is one item.
+   Viewers: Collection and Discoveries (#v-img), the Wheel (#lb-img) and the StoryMap (#lightbox-img). */
+(function () {
+  if (window.__ffViewer2) return; window.__ffViewer2 = 1;
+  var CFG = window.FF_VIEWER2 || {};
+  var STEPS = [0, 125, 150, 200, 300];
+  var SAME = CFG.same || {};   // small copy -> large copy of the same picture
+  var V = [
+    { img: 'v-img', cap: 'v-caption', meta: 'v-meta', title: 'v-title', row: function () { return document.querySelector('#viewer .vbtns'); }, own: true },
+    { img: 'lb-img', cap: 'lb-caption', meta: 'lb-type', title: 'lb-title', row: function () { var b = document.getElementById('lb-src-btn'); return b && b.parentNode; } },
+    { img: 'lightbox-img', cap: 'lightbox-caption', meta: 'lightbox-meta', title: 'lightbox-title', row: function () { var b = document.getElementById('lightbox-src-btn'); return b && b.parentNode; } }
+  ];
+  var $ = function (id) { return document.getElementById(id); };
+  var bare = function (u) { return String(u || '').split('?')[0].split('#')[0].split('/').pop(); };
+
+  /* ---------- captions ---------- */
+  // Sentences that only say who is (or is not) in the picture: Tag and People already show that.
+  var STOCK = [
+    /(?:^|\s)[^.]*\b(?:is|are) in this (?:picture|photo|photograph)\./gi,
+    /(?:^|\s)(?:The|Their|Her|His)?\s*(?:other\s)?(?:others?|people|rest|men|women|children|daughters|sons|friends|guests|names)(?: in (?:the|this) (?:picture|photo))? (?:is|are) not (?:named|known|identified)\./gi
+  ];
+  function clean(t) { t = String(t || ''); STOCK.forEach(function (re) { t = t.replace(re, ' '); }); return t.replace(/\s+/g, ' ').trim(); }
+  function isPhoto(meta) { return /photo|portrait|grave|headstone|monument|place|homestead|picture/i.test(meta || ''); }
+  function shareHref(f) {
+    if (!/^img-[a-z0-9]{6,16}\.(jpg|jpeg|png|webp)$/.test(f) || !CFG.code) return 'add.html';
+    return 'add.html?archive=' + CFG.code + '&kind=photo&photo=' + encodeURIComponent(f);
+  }
+  function fixCaption(v) {
+    var cap = $(v.cap), img = $(v.img); if (!cap || !img) return;
+    var txt = '', node, link = cap.querySelector('.ff2-share');
+    for (node = cap.firstChild; node; node = node.nextSibling) if (node.nodeType === 3) txt += node.nodeValue;
+    var meta = ($(v.meta) || {}).textContent || '', title = (($(v.title) || {}).textContent || '').trim();
+    var t = clean(txt), year = (meta.match(/\b(1[5-9]\d\d|20\d\d)\b/) || [])[1];
+    if (!t && title) t = title.replace(/[.\s]+$/, '') + (year && title.indexOf(year) < 0 ? ', ' + year : '') + '.';
+    var src = img.getAttribute('src'), want = t.length < 90 && src ? shareHref(bare(src)) : '';
+    var words = 'Share some information about this ' + (isPhoto(meta) ? 'photo' : 'record');
+    if (t === txt.trim() && (want ? link && link.getAttribute('href') === want && link.textContent === words : !link)) return;   // already right
+    [].slice.call(cap.childNodes).forEach(function (n) { if (n.nodeType === 3) n.remove(); });
+    cap.insertBefore(document.createTextNode(t), cap.firstChild);
+    if (link) link.remove();
+    if (want) { var a = document.createElement('a'); a.className = 'ff2-share'; a.href = want; a.textContent = words; cap.appendChild(a); }
+  }
+
+  /* ---------- zoom in steps ---------- */
+  function lvl(img) { return +(img.getAttribute('data-z') || 0); }
+  function setLevel(id, z, fx, fy) {
+    var img = $(id); if (!img) return;
+    var box = img.closest('.zoom-box') || img.parentNode, was = lvl(img);
+    z = Math.max(0, Math.min(STEPS.length - 1, z | 0));
+    if (fx == null) { fx = was && img.offsetWidth ? (box.scrollLeft + box.clientWidth / 2) / img.offsetWidth : .5; fy = was && img.offsetHeight ? (box.scrollTop + box.clientHeight / 2) / img.offsetHeight : .5; }
+    img.setAttribute('data-z', String(z));
+    img.classList.toggle('is-zoomed', z > 0);
+    if (z && !(z === 1 && img.classList.contains('zoom-family'))) img.style.setProperty('width', STEPS[z] + '%', 'important'); else img.style.removeProperty('width');
+    box.style.alignItems = z ? 'flex-start' : ''; box.style.justifyContent = z ? 'flex-start' : ''; box.style.overflow = 'auto';
+    if (!z) { box.scrollTop = 0; box.scrollLeft = 0; }
+    else requestAnimationFrame(function () { box.scrollLeft = img.offsetWidth * fx - box.clientWidth / 2; box.scrollTop = img.offsetHeight * fy - box.clientHeight / 2; });
+    sync(id);
+  }
+  function sync(id) {
+    var g = document.querySelector('.ff2-zg[data-for="' + id + '"]'), img = $(id); if (!g || !img) return;
+    var z = lvl(img);
+    g.querySelector('.ff2-in').disabled = z >= STEPS.length - 1;
+    g.querySelector('.ff2-out').disabled = z <= 0;
+    var fit = g.querySelector('.ff2-fit'); fit.disabled = z <= 0;
+    fit.firstChild.textContent = z ? STEPS[z] + '%' : 'Fit';
+    fit.setAttribute('aria-label', z ? 'Zoomed to ' + STEPS[z] + '%. Back to fit' : 'Fit to window');
+  }
+  function zoomGroup(id) {
+    var old = document.querySelector('.zoom-btn[data-zoom-for="' + id + '"]'); if (!old || document.querySelector('.ff2-zg[data-for="' + id + '"]')) return;
+    var g = document.createElement('div'); g.className = 'ff2-zg'; g.setAttribute('data-for', id); g.setAttribute('role', 'group'); g.setAttribute('aria-label', 'Zoom');
+    g.innerHTML = '<button type="button" class="ff2-in" aria-label="Zoom in"><span aria-hidden="true">+</span></button>' +
+      '<button type="button" class="ff2-out" aria-label="Zoom out"><span aria-hidden="true">\u2212</span></button>' +
+      '<button type="button" class="ff2-fit"><span>Fit</span></button>';
+    old.parentNode.insertBefore(g, old); old.hidden = true; old.style.display = 'none'; old.setAttribute('aria-hidden', 'true'); old.tabIndex = -1;
+    var img = $(id);
+    g.querySelector('.ff2-in').addEventListener('click', function (e) { e.stopPropagation(); setLevel(id, lvl(img) + 1); });
+    g.querySelector('.ff2-out').addEventListener('click', function (e) { e.stopPropagation(); setLevel(id, lvl(img) - 1); });
+    g.querySelector('.ff2-fit').addEventListener('click', function (e) { e.stopPropagation(); setLevel(id, 0); });
+    sync(id);
+  }
+  // The Wheel and the StoryMap call these from their own code and from the picture's onclick
+  if (typeof window.setDocZoom === 'function') window.setDocZoom = function (id, on) { setLevel(id, on ? 1 : 0); };
+  if (typeof window.toggleDocZoom === 'function') window.toggleDocZoom = function (id, ev) {
+    var img = $(id); if (!img) return; var z = lvl(img), fx = null, fy = null;
+    if (ev && ev.target === img) { var r = img.getBoundingClientRect(); fx = (ev.clientX - r.left) / r.width; fy = (ev.clientY - r.top) / r.height; }
+    setLevel(id, z >= STEPS.length - 1 ? 0 : z + 1, fx, fy);
+  };
+
+  /* ---------- the red flag ---------- */
+  var FLAG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5" fill="currentColor"/></svg>';
+  function flagButton(v) {
+    var row = v.row(); if (!row || row.querySelector('.ff2-flag')) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'zoom-btn ff2-flag';
+    b.setAttribute('aria-label', 'Flag this picture'); b.title = 'Flag this picture: tell us if something seems wrong';
+    b.innerHTML = FLAG + '<span class="ff2-sr">Flag this picture</span>';
+    b.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var img = $(v.img), f = bare(img && img.getAttribute('src')), title = (($(v.title) || {}).textContent || '').trim();
+      if (window.FFFeedback) window.FFFeedback.open({ heading: 'Flag this picture', back: b,
+        intro: 'Tell us anything that seems wrong. We read every note, and nothing changes until it has been checked.',
+        label: 'What seems wrong', hint: 'For example: a wrong name or date, or a picture that does not belong here.',
+        about: 'Flag · ' + (title ? title + ' · ' : '') + f });
+      else location.href = shareHref(f);
+    });
+    row.appendChild(b);
+  }
+
+  /* ---------- one picture shown twice ---------- */
+  function sameCopies() {
+    if (!Object.keys(SAME).length) return;
+    var key = function (x) { return x && bare(x.f || x.u || x.url); };
+    var cap = function (x) { return x && (x.c || x.caption) || ''; };
+    function fold(list, get) {   // keep the large copy, carry the small copy's caption to it, drop the small copy
+      var have = {}; list.forEach(function (x) { var k = key(get(x)); if (k) have[k] = get(x); });
+      return list.filter(function (x) {
+        var d = get(x), k = key(d), big = SAME[k];
+        if (big && have[big]) { var B = have[big]; if (!cap(B) && cap(d)) { if ('caption' in B || B.url) B.caption = cap(d); else B.c = cap(d); } return false; }
+        return true;
+      });
+    }
+    if (typeof window.getImages === 'function') { var gi = window.getImages; window.getImages = function (p) { return fold(gi.apply(this, arguments), function (x) { return x; }); }; }
+    if (typeof window.openDocs === 'function') { var od = window.openDocs; window.openDocs = function (list, pos) {
+      var docs = typeof DOCS !== 'undefined' ? DOCS : [], get = function (i) { return typeof i === 'number' ? docs[i] : i; };
+      var tapped = list[pos || 0], t = get(tapped), out = fold(list.slice(), get);
+      if (out.indexOf(tapped) < 0 && t) { var big = SAME[key(t)]; tapped = out.filter(function (i) { return key(get(i)) === big; })[0]; }
+      return od.call(this, out, Math.max(0, out.indexOf(tapped)));
+    }; }
+    if (typeof window.docWords === 'function') { var dw = window.docWords; window.docWords = function (list) { var docs = typeof DOCS !== 'undefined' ? DOCS : []; return dw.call(this, fold(list.slice(), function (i) { return typeof i === 'number' ? docs[i] : i; })); }; }
+  }
+
+  var CSS = '.ff2-share{display:block;margin-top:.3em;font-style:italic;font-weight:400;color:#756b78;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}' +
+    '.ff2-share:hover,.ff2-share:focus-visible{color:#2a1a2c}' +
+    '.ff2-zg{display:inline-flex;flex:none;align-items:stretch;border:1px solid #2a1a2c;border-radius:999px;background:#fff;overflow:hidden}' +
+    '.ff2-zg button{min-height:36px;min-width:40px;padding:0 10px;border:0;border-left:1px solid #d9d0bf;background:transparent;color:#2a1a2c;font:600 12px/1 Inter,system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center}' +
+    '.ff2-zg button:first-child{border-left:0}.ff2-zg button span{font-size:15px}.ff2-zg .ff2-fit span{font-size:12px;min-width:2.9em;text-align:center}' +
+    '.ff2-zg button:hover:not(:disabled){background:#f4efe4}.ff2-zg button:disabled{color:#8a8290;cursor:default}.ff2-zg button:focus-visible{outline:3px solid #351f38;outline-offset:-3px}' +
+    '.ff2-flag{color:#b3261e!important;justify-content:center}.ff2-flag svg{width:16px;height:16px}.ff2-flag:hover{background:#fdecea!important}' +
+    '.ff2-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}' +
+    '#lightbox-caption,#photo-lightbox #pt-with{order:-1}' +   /* StoryMap: the caption sits right under the picture; Tag joins the button row */
+    '@media (pointer:coarse){.ff2-zg button{min-height:44px;min-width:44px}}';
+  function start() {
+    var st = document.createElement('style'); st.id = 'ff-viewer2-css'; st.textContent = CSS; document.head.appendChild(st);
+    sameCopies();
+    V.forEach(function (v) {
+      var img = $(v.img), cap = $(v.cap); if (!img || !cap) return;
+      if (!v.own) zoomGroup(v.img);
+      flagButton(v);
+      var run = function () { fixCaption(v); if (!v.own) sync(v.img); };
+      new MutationObserver(run).observe(img, { attributes: true, attributeFilter: ['src'] });
+      new MutationObserver(run).observe(cap, { childList: true, characterData: true, subtree: true });
+      run();
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();

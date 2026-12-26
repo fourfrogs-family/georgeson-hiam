@@ -170,8 +170,9 @@ def build():
     new = page
     if AR_OLD in new and AR_NEW not in new:
         new = new.replace(AR_OLD, AR_NEW, 1)
-    new = re.sub(r'<style id="viewer-steady-25dec">.*?<!-- /VIEWER-STEADY-25DEC -->\n', '', new, flags=re.S)
-    new = new.replace('</body>', BLOCK + '</body>', 1)
+    new, k = re.subn(r'<style id="viewer-steady-25dec">.*?<!-- /VIEWER-STEADY-25DEC -->\n', lambda m: BLOCK, new, flags=re.S)   # in place: other tools' end-of-page blocks keep their order
+    if not k:
+        new = new.replace('</body>', BLOCK + '</body>', 1)
     data = open(DATA, encoding='utf-8').read() if os.path.exists(DATA) else ''
     ndata, n = pair_album(data) if data else (data, 0)
     return page, new, data, ndata, n
