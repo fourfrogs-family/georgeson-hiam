@@ -107,6 +107,14 @@
    "alt": "Kirsten (Kate) Georgson",
    "note": "Crop from the studio couple portrait (Kate left); Pasadena solo is full-figure with a small face.",
    "crop": "img-gmg7h8xc40.jpg"
+  },
+  "P007": {
+   "src": "held",
+   "held": true,
+   "crop": "img-f2aarb5j88.jpg",
+   "alt": "Margaret (Peggy) Berg",
+   "note": "Crop from a family snapshot that is not on the site. The crop shows only as her card picture (crop rule 25 Dec).",
+   "whole": false
   }
  },
  "groups": [
