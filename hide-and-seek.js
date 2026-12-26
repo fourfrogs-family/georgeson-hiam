@@ -93,8 +93,10 @@
     if (out.length < MIN) take(shuffle(all.filter(function (p) { return !p.pic; }).slice(0, 16)), MIN);
     return shuffle(out);
   }
+  var from = '';   // who the cards were dealt from
+  function ids(l) { return l.map(function (p) { return p.id; }).join(); }
   function deal() {
-    var all = pool(), best = null, score = -1;
+    var all = pool(), best = null, score = -1; from = ids(all);
     asked = {}; page = 0; order = {}; over = false;
     for (var i = 0; i < 6; i++) { var d = pick(all), s = questions(d).length; if (s > score) { score = s; best = d; } }   // of six deals, the one with the most to ask
     deck = best || []; up = {}; deck.forEach(function (p) { up[p.id] = 1; });
@@ -239,7 +241,7 @@
     var d = $('hs-dlg');
     d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
     d.addEventListener('close', function () { if (opener && !opener.disabled && document.body.contains(opener)) opener.focus({ preventScroll: true }); opener = null; });
-    document.addEventListener('ff-family-change', deal);
+    document.addEventListener('ff-family-change', function () { if (ids(pool()) !== from) deal(); });   // the header also sends this once as the page settles: the game in play stays
     var inp = $('hs-name'), g = $('hs-guess');
     inp.addEventListener('focus', function () { if (window.FFSearch) FFSearch.data(function () {}); if (SMALL.matches) g.scrollIntoView({ block: 'start' }); });   // room for the names above a phone's keyboard
     inp.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(hunt, 90); });
