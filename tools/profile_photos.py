@@ -20,6 +20,8 @@ Data: tools/profile_photos.json in the archive.
   picks:   { PID: {"src": original file, "box": [x0, y0, x1, y1] as shares of the original, or null,
                    "crop": generated file name (kept once made), "alt": picture text, "note": internal} }
            A pick of {"none": true} keeps the placeholder for that person.
+           "held": true (25 Dec 2026, crop rule): the original is not on the site, only the crop is; "src" names
+           the original for the record. The card shows the crop alone and nothing links to the original.
   groups:  files that show more than one person and must never be used whole as a profile picture.
   context: [ {"f": file, "t": caption, "credit": credit line, "source": url, "places": [PLACE ids],
               "from": year, "to": year} ]  (from/to: the years the picture fits; omit for a building that stood
@@ -181,6 +183,11 @@ def main():
         if pk.get('crop') or pk.get('box'): cut_from.setdefault(pk.get('src'), set()).add(pid)
     for pid, pk in data['picks'].items():
         if pk.get('none') or not (pk.get('crop') or pk.get('box')): continue
+        if pk.get('held'):   # the original is not on the site (someone in it is not shown): the crop alone, always
+            if pk.get('whole') is not False:
+                pk['whole'] = False; changed_json = True
+                if not apply: bad.append('%s: whole-photo audience changed (run --apply)' % pid)
+            continue
         recs = [im for p in by_pid.values() for im in (p.get('images') or []) + [people['SRC'][k] for k in (p.get('src') or []) if k in people['SRC']]
                 if os.path.basename(str(im.get('url') or im.get('f') or '').split('?')[0]) == pk['src']]
         known = set(cut_from.get(pk['src'], ())) | {q[1] for im in recs for q in (im.get('pp') or []) if len(q) > 1}
@@ -195,6 +202,10 @@ def main():
         if not ok: print('%s: crop only, the whole photo is not linked (someone in it may not be shown)' % pid)
     for pid, pk in data['picks'].items():
         if pk.get('none'):
+            continue
+        if pk.get('held'):   # 25 Dec (crop rule): the crop file is the only copy on the site
+            if not pk.get('crop') or not os.path.exists(os.path.join(repo, d, pk['crop'])):
+                bad.append('%s: held original needs its crop file' % pid)
             continue
         orig = os.path.join(repo, d, pk['src'])
         if not os.path.exists(orig):
