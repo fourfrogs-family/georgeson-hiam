@@ -32,16 +32,23 @@
   }
   function fixCaption(v) {
     var cap = $(v.cap), img = $(v.img); if (!cap || !img) return;
-    var txt = '', node, link = cap.querySelector('.ff2-share');
-    for (node = cap.firstChild; node; node = node.nextSibling) if (node.nodeType === 3) txt += node.nodeValue;
+    var node, link = cap.querySelector('.ff2-share'), plain = true, txt = '', all = '';
+    for (node = cap.firstChild; node; node = node.nextSibling) {
+      if (node === link) continue;
+      if (node.nodeType === 3) txt += node.nodeValue; else if (node.nodeType === 1) plain = false;
+      all += node.textContent;
+    }
     var meta = ($(v.meta) || {}).textContent || '', title = (($(v.title) || {}).textContent || '').trim();
-    var t = clean(txt), year = (meta.match(/\b(1[5-9]\d\d|20\d\d)\b/) || [])[1];
+    var t = plain ? clean(txt) : all.replace(/\s+/g, ' ').trim(), year = (meta.match(/\b(1[5-9]\d\d|20\d\d)\b/) || [])[1];
     if (!t && title) t = title.replace(/[.\s]+$/, '') + (year && title.indexOf(year) < 0 ? ', ' + year : '') + '.';
     var src = img.getAttribute('src'), want = t.length < 90 && src ? shareHref(bare(src)) : '';
     var words = 'Share some information about this ' + (isPhoto(meta) ? 'photo' : 'record');
-    if (t === txt.trim() && (want ? link && link.getAttribute('href') === want && link.textContent === words : !link)) return;   // already right
-    [].slice.call(cap.childNodes).forEach(function (n) { if (n.nodeType === 3) n.remove(); });
-    cap.insertBefore(document.createTextNode(t), cap.firstChild);
+    var textOk = plain ? t === txt.trim() : true;   // 06 F-v2-a: a caption with linked names is never rebuilt, so its names stay in place
+    if (textOk && (want ? link && link.getAttribute('href') === want && link.textContent === words : !link)) return;   // already right
+    if (!textOk) {
+      [].slice.call(cap.childNodes).forEach(function (n) { if (n.nodeType === 3) n.remove(); });
+      cap.insertBefore(document.createTextNode(t), cap.firstChild);
+    }
     if (link) link.remove();
     if (want) { var a = document.createElement('a'); a.className = 'ff2-share'; a.href = want; a.textContent = words; cap.appendChild(a); }
   }
@@ -56,6 +63,9 @@
     img.setAttribute('data-z', String(z));
     img.classList.toggle('is-zoomed', z > 0);
     if (z && !(z === 1 && img.classList.contains('zoom-family'))) img.style.setProperty('width', STEPS[z] + '%', 'important'); else img.style.removeProperty('width');
+    // 06 F-v2-b: a page cap (max-width/max-height) must not stop the steps at the picture's own size
+    ['max-width', 'max-height'].forEach(function (k) { if (z) img.style.setProperty(k, 'none', 'important'); else img.style.removeProperty(k); });
+    if (z) { img.style.setProperty('height', 'auto', 'important'); img.style.setProperty('flex', 'none', 'important'); } else { img.style.removeProperty('height'); img.style.removeProperty('flex'); }
     box.style.alignItems = z ? 'flex-start' : ''; box.style.justifyContent = z ? 'flex-start' : ''; box.style.overflow = 'auto';
     if (!z) { box.scrollTop = 0; box.scrollLeft = 0; }
     else requestAnimationFrame(function () { box.scrollLeft = img.offsetWidth * fx - box.clientWidth / 2; box.scrollTop = img.offsetHeight * fy - box.clientHeight / 2; });
@@ -139,10 +149,12 @@
     '.ff2-zg button{min-height:36px;min-width:40px;padding:0 10px;border:0;border-left:1px solid #d9d0bf;background:transparent;color:#2a1a2c;font:600 12px/1 Inter,system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center}' +
     '.ff2-zg button:first-child{border-left:0}.ff2-zg button span{font-size:15px}.ff2-zg .ff2-fit span{font-size:12px;min-width:2.9em;text-align:center}' +
     '.ff2-zg button:hover:not(:disabled){background:#f4efe4}.ff2-zg button:disabled{color:#8a8290;cursor:default}.ff2-zg button:focus-visible{outline:3px solid #351f38;outline-offset:-3px}' +
-    '.ff2-flag{color:#b3261e!important;justify-content:center}.ff2-flag svg{width:16px;height:16px}.ff2-flag:hover{background:#fdecea!important}' +
+    '.ff2-flag{color:#b3261e!important;justify-content:center;min-width:40px!important;min-height:36px!important}.ff2-flag svg{width:16px;height:16px}.ff2-flag:hover{background:#fdecea!important}' +
     '.ff2-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}' +
     '#lightbox-caption,#photo-lightbox #pt-with{order:-1}' +   /* StoryMap: the caption sits right under the picture; Tag joins the button row */
-    '@media (pointer:coarse){.ff2-zg button{min-height:44px;min-width:44px}}';
+    '@media (pointer:coarse){.ff2-zg button,.ff2-flag{min-height:44px!important;min-width:44px!important}}';
+  // 06 L-v2-d: Escape on the flag card closes only the card, not the viewer underneath
+  window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.querySelector('dialog.fffd[open]')) e.stopPropagation(); }, true);
   function start() {
     var st = document.createElement('style'); st.id = 'ff-viewer2-css'; st.textContent = CSS; document.head.appendChild(st);
     sameCopies();
