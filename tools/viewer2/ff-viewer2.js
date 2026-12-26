@@ -30,24 +30,44 @@
     if (!/^img-[a-z0-9]{6,16}\.(jpg|jpeg|png|webp)$/.test(f) || !CFG.code) return 'add.html';
     return 'add.html?archive=' + CFG.code + '&kind=photo&photo=' + encodeURIComponent(f);
   }
+  var SKIP = '.ff2-share, .pc-who, .pc-alt';   // not the caption's own words: the share link, the "People in this photo" list, the other-copy line
+  function own(cap) { return [].slice.call(cap.childNodes).filter(function (n) { return n.nodeType === 3 || (n.nodeType === 1 && !n.matches(SKIP)); }); }
+  // 06 F-v2-g: in a caption with linked names, cut a stock sentence where it sits, names inside it included, and leave the rest in place
+  function cutStock(cap) {
+    var nodes = own(cap), full = '', at = [];
+    nodes.forEach(function (n) { at.push([n, full.length]); full += n.textContent; });
+    var spans = [];
+    STOCK.forEach(function (re) { re.lastIndex = 0; var m; while ((m = re.exec(full))) spans.push([m.index, m.index + m[0].length]); });
+    if (!spans.length) return false;
+    spans.sort(function (x, y) { return y[0] - x[0]; });
+    spans.forEach(function (sp) {
+      at.slice().reverse().forEach(function (e) {
+        var n = e[0], a = e[1], z = a + n.textContent.length;
+        if (z <= sp[0] || a >= sp[1] || !n.parentNode) return;
+        if (n.nodeType === 1) { if (a >= sp[0] && z <= sp[1]) n.remove(); return; }
+        var t = n.nodeValue, i = Math.max(0, sp[0] - a), j = Math.min(t.length, sp[1] - a);
+        n.nodeValue = t.slice(0, i) + (i && j < t.length ? ' ' : '') + t.slice(j);
+      });
+    });
+    return true;
+  }
   function fixCaption(v) {
     var cap = $(v.cap), img = $(v.img); if (!cap || !img) return;
-    var node, link = cap.querySelector('.ff2-share'), plain = true, txt = '', all = '';
-    for (node = cap.firstChild; node; node = node.nextSibling) {
-      if (node === link) continue;
-      if (node.nodeType === 3) txt += node.nodeValue; else if (node.nodeType === 1) plain = false;
-      all += node.textContent;
-    }
+    var link = cap.querySelector('.ff2-share'), nodes = own(cap);
+    var plain = nodes.every(function (n) { return n.nodeType === 3; });
+    if (!plain) cutStock(cap);
+    var txt = own(cap).map(function (n) { return n.textContent; }).join('');
     var meta = ($(v.meta) || {}).textContent || '', title = (($(v.title) || {}).textContent || '').trim();
-    var t = plain ? clean(txt) : all.replace(/\s+/g, ' ').trim(), year = (meta.match(/\b(1[5-9]\d\d|20\d\d)\b/) || [])[1];
+    var t = plain ? clean(txt) : txt.replace(/\s+/g, ' ').trim(), year = (meta.match(/\b(1[5-9]\d\d|20\d\d)\b/) || [])[1];
     if (!t && title) t = title.replace(/[.\s]+$/, '') + (year && title.indexOf(year) < 0 ? ', ' + year : '') + '.';
     var src = img.getAttribute('src'), want = t.length < 90 && src ? shareHref(bare(src)) : '';
     var words = 'Share some information about this ' + (isPhoto(meta) ? 'photo' : 'record');
-    var textOk = plain ? t === txt.trim() : true;   // 06 F-v2-a: a caption with linked names is never rebuilt, so its names stay in place
+    var textOk = plain ? t === txt.trim() : !!txt.trim() || !t;   // 06 F-v2-a: a caption with linked names is never rebuilt
     if (textOk && (want ? link && link.getAttribute('href') === want && link.textContent === words : !link)) return;   // already right
     if (!textOk) {
-      [].slice.call(cap.childNodes).forEach(function (n) { if (n.nodeType === 3) n.remove(); });
-      cap.insertBefore(document.createTextNode(t), cap.firstChild);
+      var tx = own(cap).filter(function (n) { return n.nodeType === 3; });
+      cap.insertBefore(document.createTextNode(t), tx[0] || cap.firstChild);
+      tx.forEach(function (n) { n.remove(); });
     }
     if (link) link.remove();
     if (want) { var a = document.createElement('a'); a.className = 'ff2-share'; a.href = want; a.textContent = words; cap.appendChild(a); }
@@ -114,7 +134,7 @@
       if (window.FFFeedback) window.FFFeedback.open({ heading: 'Flag this picture', back: b,
         intro: 'Tell us anything that seems wrong. We read every note, and nothing changes until it has been checked.',
         label: 'What seems wrong', hint: 'For example: a wrong name or date, or a picture that does not belong here.',
-        about: 'Flag · ' + (title ? title + ' · ' : '') + f });
+        about: 'Flag · ' + (title || '') + (/^img-[a-z0-9]{6,16}\.(jpg|jpeg|png|webp)$/.test(f) ? (title ? ' · ' : '') + f : '') });   // 06 L-v2-i: never a data: URL
       else location.href = shareHref(f);
     });
     row.appendChild(b);
