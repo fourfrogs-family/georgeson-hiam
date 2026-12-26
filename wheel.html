@@ -2507,6 +2507,19 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       el.classList.remove('hidden');
     }
     // Put any ancestor at the centre: their own fan then runs as far back as the Depth setting.
+    // WHEEL-OPEN-26DEC: the closest view of this person with enough family in it to be worth opening.
+    const WHEEL_ENOUGH = 6;
+    function wheelRootFor(ahn) {
+      const known = (a) => { let n = 0, level = [a]; while (level.length && n < WHEEL_ENOUGH) { level = level.flatMap((x) => [x * 2, x * 2 + 1]).filter((x) => ANCESTORS[x]); n += level.length; } return n; };
+      let root = ahn;
+      while (root > WHEEL_HOME && (!ANCESTORS[root] || ANCESTORS[root].private || known(root) < WHEEL_ENOUGH)) root = Math.floor(root / 2);
+      return root;
+    }
+    function openWheelOn(ahn, openCard = true) {
+      const root = underHome(ahn) ? wheelRootFor(ahn) : ahn;
+      centreWheelOn(root, openCard && root === ahn);
+      if (root !== ahn) selectAncestor(ahn, openCard);
+    }
     function centreWheelOn(ahn, openCard = true, keepSeveral = false) {
       state.depthPickedFor = null;   // a hand-picked depth lasts only for the person it was picked on
       state.rootAhn = ahn && ahn >= 1 && underHome(ahn) ? ahn : WHEEL_HOME;
@@ -3190,7 +3203,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       const wantAhn = wantPid ? Object.keys(ANCESTORS).find(k => !ANCESTORS[k].private && String(ANCESTORS[k].pid || '').toUpperCase() === wantPid) : null;
       syncSectionLinks();
       fitChartToViewport(false);
-      if (wantAhn) { if (isOnWheel(+wantAhn)) selectAncestor(+wantAhn, true); else centreWheelOn(+wantAhn); }
+      if (wantAhn) { if (isOnWheel(+wantAhn)) selectAncestor(+wantAhn, true); else openWheelOn(+wantAhn); }
       // id="open-doc-link": ?doc=FILE opens that picture in the viewer; &from=places sends Back to the page before
       const wantDoc = new URLSearchParams(location.search).get('doc');
       if (wantAhn && wantDoc) {
@@ -3207,7 +3220,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
       // ?centre=P024 opens the wheel fanned out from that ancestor (used by the StoryMap's people window)
       const centrePid = (new URLSearchParams(location.search).get('centre') || '').toUpperCase();
       const centreAhn = centrePid ? Object.keys(ANCESTORS).find(k => !ANCESTORS[k].private && String(ANCESTORS[k].pid || '').toUpperCase() === centrePid) : null;
-      if (centreAhn) centreWheelOn(+centreAhn, false);
+      if (centreAhn) openWheelOn(+centreAhn, false);
     });
     // A link that opens the wheel with this person's card showing.
     window.copyPersonLink = function (pid, btn) {
