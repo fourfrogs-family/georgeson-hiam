@@ -173,9 +173,11 @@ CSS_A, CSS_Z = '/* MYST-EVIDENCE-25DEC */', '/* MYST-EVIDENCE-25DEC-END */'
 CSS = CSS_A + ' .my .inf-alt{margin-top:.35em} .my a.rec-see{text-decoration:underline;text-underline-offset:2px;min-height:28px} ' + CSS_Z
 s0 = s = open('mysteries.html', encoding='utf-8').read()
 n = 0
+MISSING = []
 def sub(x):
     global n
-    if x[1] not in M: raise SystemExit('no wording for ' + x[1])
+    if x[1] not in M:   # a mystery added after the wording file: left as it is, listed for Research
+        MISSING.append(x[1]); return x[0]
     n += 1; return block(x[0], x[1])
 s = re.sub(r'<details class="my" id="([^"]+)".*?</script>', sub, s, flags=re.S)
 s = re.sub(re.escape(CSS_A) + '.*?' + re.escape(CSS_Z), '', s, flags=re.S)
@@ -192,4 +194,4 @@ for f, (a, b) in out.items():
         bad = 1
         if not CHECK: open(f, 'w', encoding='utf-8').write(b)
     print(f, 'up to date' if a == b else ('would change' if CHECK else 'updated'))
-print(n, 'questions'); sys.exit(CHECK and bad)
+print(n, 'questions' + ('; no wording yet (left as is): ' + ', '.join(MISSING) if MISSING else '')); sys.exit(CHECK and bad)
