@@ -11,13 +11,13 @@
 
    Who: only people the public Wheel names (never a private one) who have a death date, or were born before 1900.
    Picture: the Wheel's own pick (its ffProfile code is run here), so a new profile picture is picked up on the next run.
-   Facts: a year, month or age counts only when the Wheel gives it exactly; anything else is left unknown, and the game
-   never asks a question whose answer isn't known for every card still up.
-   What the pictures show is kept by hand in tools/hide_and_seek.json, tied to the picture's file name:
-     "ask"     the picture questions this archive uses (letters: see SEE in hide-and-seek.js)
+   Facts: a year, month or age counts only when the Wheel gives it exactly, a state only when the place name ends in one, and
+   an ocean crossing only when the places of a life show it; anything else is left unknown and never answered in the game.
+   Kept by hand in tools/hide_and_seek.json, tied to the picture's file name:
      "names"   the name on the card where the Wheel's known-as name isn't in quotes
      "see"     person id -> [picture file, letters that are true, letters nobody can tell, [face centre x %, y %, width %]]
-   If a person's picture changes, its line no longer matches: the tool says so, and picture questions wait until it is redone. */
+               the letters are only the words a screen reader gives for the picture (SEE in hide-and-seek.js); nothing is asked about them
+   If a person's picture changes, its line no longer matches and the tool says so. */
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ROOT = process.cwd(), CHECK = process.argv.includes('--check'), M = 'HIDE-SEEK-25DEC';
@@ -51,7 +51,19 @@ function size(f) {   // width and height of a JPEG or PNG
   }
   die('cannot read the size of ' + f);
 }
-const COUNTRY = { 'United States': 'the United States', 'Czech Republic/Bohemia/Moravia': 'the Czech Republic', Netherlands: 'the Netherlands', Unknown: '', '': '' };
+const COUNTRY = { 'United States': 'the United States', 'Czech Republic/Bohemia/Moravia': 'the Czech Republic', Netherlands: 'the Netherlands', 'Russia/Volga': 'Russia', 'British America (colony)': 'a British colony in America', Unknown: '', '': '' };
+const PLACES = vm.runInNewContext('(' + json('PLACES') + ')');
+const STATE = 'Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming';
+const state = (s) => (new RegExp('(?:^|[,(] ?)(' + STATE + ')(?: \\([^()]*\\))?\\)*$').exec(String(s || '').trim()) || [])[1] || '';   // the state a place name ends in
+const west = (code) => PLACES[code] && typeof PLACES[code].lon === 'number' ? PLACES[code].lon < -30 : undefined;   // which side of the Atlantic
+function crossed(a, c) {   // did they cross the ocean to live? undefined when the records don't say
+  if (a.emigrationYear) return true;
+  const ev = (a.life || []).map((x) => [x[0], west(x[2])]).filter((x) => x[1] !== undefined), born = ev.find((x) => x[0] === 'Born');
+  const from = born ? born[1] : c === 'the United States' ? true : undefined, later = ev.filter((x) => x[0] !== 'Born');
+  if (from === undefined || !later.length) return undefined;
+  if (later.some((x) => x[1] !== from)) return true;
+  return from || later.some((x) => x[0] === 'Died' || x[0] === 'Buried') ? false : undefined;
+}
 const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const exact = (d) => { const m = /^(?:(\d{1,2}) )?(?:([A-Z][a-z]+) )?(\d{4})$/.exec(String(d || '').trim()); return m && (!m[2] || MON.includes(m[2])) ? { d: +m[1] || 0, m: m[2] ? MON.indexOf(m[2]) + 1 : 0, y: +m[3] } : null; };
 function short(a) {
@@ -74,13 +86,19 @@ box.out.sort((x, y) => x.a.ahn - y.a.ahn).forEach(({ a, f }) => {
   const p = { id: a.pid, n, l: String(a.lifespan || '').replace(/\s*[–-]\s*/, '–').replace(/^b\. /, 'born '), b: key };
   if (b) { p.y = b.y; if (b.m) p.m = b.m; }
   if (age) p.age = age;
+  if (d) p.d = d.y;
   if (c) p.c = c;
+  const st = /^(United States|British America)/.test(a.country) && state(a.birthPlace); if (st) p.s = st;
+  const wed = (a.life || []).filter((x) => x[0] === 'Married').map((x) => state((PLACES[x[2]] || {}).n) || (west(x[2]) === false ? '-' : ''));
+  if (wed.length && wed.every(Boolean)) p.w = [...new Set(wed)].filter((x) => x !== '-');   // [] = every wedding was across the ocean
+  const sea = crossed(a, c); if (sea !== undefined) p.sea = +sea;
   const full = a.name;   // the card's sentence when the relative is found
-  p.t = full + (b ? ' was born ' + (b.d ? 'on ' : 'in ') + a.birthDate + (c ? ' in ' + c : '') : c ? ' was born in ' + c : '') + (age >= 60 ? (b || c ? ' and lived to be ' : ' lived to be ') + age : '') + '.';
+  const at = st || c;
+  p.t = full + (b ? ' was born ' + (b.d ? 'on ' : 'in ') + a.birthDate + (at ? ' in ' + at : '') : at ? ' was born in ' + at : '') + (age >= 60 ? (b || at ? ' and lived to be ' : ' lived to be ') + age : '') + '.';
   if (f) {
     const url = f.url.replace(/^\.\//, ''), file = url.split('/').pop(), s = cfg.see[a.pid], ok = s && s[0] === file;
     if (!ok) todo.push(a.pid + ' ' + n + ' (' + file + ')');
-    p.see = ok ? s[1] : null; p.un = ok ? s[2] : '';
+    p.see = ok ? s[1] : '';
     const [w, h] = size(url), [cx, cy, fw] = (ok && s[3]) || cfg.face, side = Math.min(w * fw / 100, h), r = (x) => Math.round(x * 10) / 10;
     const x0 = Math.max(0, Math.min(w - side, w * cx / 100 - side / 2)), y0 = Math.max(0, Math.min(h - side, h * cy / 100 - side / 2));
     const fr = FRAMES[file.replace(/\.\w+$/, '')], sm = fr && fr[4] && fr[4].m && has(fr[4].m) ? fr[4].m : null;
@@ -91,7 +109,7 @@ box.out.sort((x, y) => x.a.ahn - y.a.ahn).forEach(({ a, f }) => {
 const J = (o) => JSON.stringify(o);
 const DATA = '/* Family hide and seek (' + M + '). Built by tools/hide_and_seek.js from wheel.html and tools/hide_and_seek.json; do not edit by hand.\n'
   + '   Only people the public Wheel names who have died. FF_PROFILE: the Wheel\'s own profile pictures. */\n'
-  + 'window.FF_PROFILE = ' + J(pics) + ';\nwindow.FF_HIDE = ' + J({ ask: cfg.ask, people }) + ';\n';
+  + 'window.FF_PROFILE = ' + J(pics) + ';\nwindow.FF_HIDE = ' + J({ people }) + ';\n';
 
 /* ---- the page: the same head and header as the archive's other pages (copied once from across.html, then kept up by the shared tools) ---- */
 function shell() {
@@ -115,7 +133,7 @@ const GAME = '<!-- ' + M + ' (tools/hide_and_seek.js) -->\n<link rel="stylesheet
   + '  <div class="hs-play" id="hs-play">\n'
   + '    <section class="hs-ask" aria-label="Questions"><p class="hs-say" id="hs-say" role="status"></p><ul class="hs-qs" id="hs-qs"></ul><button type="button" class="hs-btn hs-more" id="hs-more">Different questions</button></section>\n'
   + '    <section class="hs-side" aria-label="Cards">\n'
-  + '      <div class="hs-guess" id="hs-guess"><label for="hs-name">Who is hiding?</label><input type="search" id="hs-name" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search" placeholder="Type a name" aria-controls="hs-out" /><div class="hs-out" id="hs-out" hidden></div><span class="hs-hear" id="hs-hear" role="status"></span></div>\n'
+  + '      <span class="hs-hear" id="hs-hear" role="status"></span>\n'
   + '      <ul class="hs-board" id="hs-board" aria-label="Relatives"></ul>\n    </section>\n'
   + '    <ul class="hs-know" id="hs-know" aria-label="What you know"></ul>\n  </div>\n'
   + '</main>\n<dialog class="hs-dlg" id="hs-dlg" aria-labelledby="hs-dlg-h"></dialog>\n'

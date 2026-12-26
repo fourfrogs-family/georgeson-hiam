@@ -20,12 +20,11 @@
 .hs-know { grid-column: 1; margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
 .hs-know li { padding: 5px 10px; border-radius: 8px; background: #f2eee6; color: #2a1a2c; font: 500 15px/1.35 Inter, system-ui, sans-serif; }
 .hs-side { grid-column: 2; grid-row: 1 / span 2; min-width: 0; display: grid; gap: 10px; }
-.hs-guess { position: relative; box-sizing: border-box; max-width: 460px; scroll-margin-top: 130px; }
-.hs-guess label { display: block; margin: 0 0 4px; font: 650 16px/1.3 Inter, system-ui, sans-serif; color: #2a1a2c; }
-.hs-guess input { display: block; width: 100%; box-sizing: border-box; min-height: 48px; padding: 8px 14px; border: 1.5px solid #8a6a8d; border-radius: 12px; background: #fff; color: #2a1a2c; font: 500 17px/1.3 Inter, system-ui, sans-serif; }
+.hs-one { position: relative; display: flex; flex-direction: column; min-width: 0; box-sizing: border-box; border: 1px solid #d9cfbd; border-radius: 14px; background: #fff; scroll-margin-top: 12px; }
+.hs-guess { position: relative; padding: 0 6px 6px; margin-top: auto; }
+.hs-guess input { display: block; width: 100%; box-sizing: border-box; min-height: 48px; padding: 6px 8px; border: 1.5px solid #8a6a8d; border-radius: 10px; background: #fff; color: #2a1a2c; font: 500 16px/1.3 Inter, system-ui, sans-serif; }
 .hs-guess input::placeholder { color: #5c5262; opacity: 1; }
-.hs-guess input:disabled { background: #f2eee6; border-color: #d9cfbd; }
-.hs-out { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); max-height: 336px; overflow-y: auto; overscroll-behavior: contain; padding: 6px; border: 1px solid #d8cfc0; border-radius: 14px; background: #fff; box-shadow: 0 12px 32px rgba(42, 26, 44, .2); color: #2a1a2c; font: 500 16px/1.35 Inter, system-ui, sans-serif; }
+.hs-out { position: absolute; z-index: 30; left: 0; width: 300px; box-sizing: border-box; top: calc(100% + 2px); max-height: 336px; overflow-y: auto; overscroll-behavior: contain; padding: 6px; border: 1px solid #d8cfc0; border-radius: 14px; background: #fff; box-shadow: 0 12px 32px rgba(42, 26, 44, .2); color: #2a1a2c; font: 500 16px/1.35 Inter, system-ui, sans-serif; }
 .hs-out ul { margin: 0; padding: 0; list-style: none; }
 .hs-out p { margin: 8px 10px; overflow-wrap: anywhere; }
 .hs-who, .hs-all { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; width: 100%; min-height: 48px; padding: 6px 10px; border: 0; border-radius: 10px; background: none; color: #2a1a2c; text-align: left; font: inherit; cursor: pointer; }
@@ -36,9 +35,8 @@
 .hs .hs-out :focus-visible { outline-offset: -3px; }
 .hs-hear { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .hs-board { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
-.hs-board li { display: grid; min-width: 0; }
-.hs-card { position: relative; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; box-sizing: border-box; min-width: 0; width: 100%; padding: 6px 6px 8px; border: 1px solid #d9cfbd; border-radius: 14px; background: #fff; color: #2a1a2c; font: 600 15px/1.25 Inter, system-ui, sans-serif; text-align: center; cursor: pointer; transition: transform .25s; }
-.hs-card:not(:disabled):hover { border-color: #351f38; transform: translateY(-2px); }
+.hs-card { position: relative; display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; box-sizing: border-box; min-width: 0; width: 100%; padding: 6px 6px 8px; border: 0; border-radius: 13px; background: none; color: #2a1a2c; font: 600 15px/1.25 Inter, system-ui, sans-serif; text-align: center; cursor: pointer; }
+.hs-one:not(.is-out):has(.hs-card:hover) { border-color: #351f38; }
 .hs-pic { position: relative; display: block; width: 100%; aspect-ratio: 1; max-height: 150px; overflow: hidden; border-radius: 10px; background: #e9dfd0; }
 .hs-pic img { position: absolute; max-width: none; height: auto; }
 .hs-pic i { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; } .hs-pic i svg { width: 58%; }
@@ -46,9 +44,12 @@
 .hs-yr { display: block; margin-top: 6px; }
 .hs-pad { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; border-radius: 13px; background: #dfe6cd; }
 .hs-pad svg { width: 62%; max-width: 110px; height: auto; }
-.hs-card:disabled { cursor: default; color: #4a4250; background: #dfe6cd; border-color: #c3cfa6; }
-.hs-card:disabled .hs-pad { display: flex; animation: hs-turn .45s ease both; }
-.hs-card:disabled > :not(.hs-pad) { visibility: hidden; }
+.hs-one.is-out { background: #dfe6cd; border-color: #c3cfa6; }
+.is-out .hs-pad { display: flex; animation: hs-turn .45s ease both; }
+.is-out > :not(.hs-pad) { visibility: hidden; }
+.hs-one.is-named { background: #fff6df; border-color: #c9a24a; }
+.hs-nm { display: flex; align-items: center; justify-content: center; min-height: 46px; margin-top: 2px; font-weight: 700; overflow-wrap: anywhere; }
+.hs-mark { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 2px; background: #351f38; color: #fffbef; font: 600 15px/1.2 Inter, system-ui, sans-serif; }
 @keyframes hs-turn { from { transform: rotateY(90deg); } to { transform: none; } }
 .hs-few { margin: 24px 0; font: 500 17px/1.5 Inter, system-ui, sans-serif; }
 .hs-dlg { width: min(460px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); box-sizing: border-box; overflow: auto; padding: 16px; border: 0; border-radius: 18px; background: #fffdf7; color: #2a1a2c; text-align: center; font: 500 16px/1.45 Inter, system-ui, sans-serif; }
@@ -66,7 +67,6 @@ html.ff-big .hs-big { max-height: 34vh; }
   .hs { padding: 4px 12px 32px; }
   .hs-play { grid-template-columns: minmax(0, 1fr); }
   .hs-side, .hs-know { grid-column: 1; grid-row: auto; }
-  .hs-guess { max-width: none; scroll-margin-top: 12px; }
   .hs-board { gap: 8px; }
   .hs-play { grid-template-rows: none; }
   .hs-say { min-height: 88px; font-size: 16px; padding: 10px 12px; }
@@ -76,6 +76,7 @@ html.ff-big .hs-big { max-height: 34vh; }
   .hs-in { max-width: 92px; }
   .hs-qs { min-height: 120px; }
   .hs-card { padding: 4px 4px 6px; border-radius: 12px; }
+  .hs-guess { padding: 0 4px 4px; }
   .hs-q { padding: 6px 12px; }
 }
 @media (max-width: 360px) {
