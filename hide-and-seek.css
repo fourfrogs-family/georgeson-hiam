@@ -66,7 +66,7 @@ html.ff-big .hs-big { max-height: 34vh; }
   .hs { padding: 4px 12px 32px; }
   .hs-play { grid-template-columns: minmax(0, 1fr); }
   .hs-side, .hs-know { grid-column: 1; grid-row: auto; }
-  .hs-guess { max-width: none; }
+  .hs-guess { max-width: none; scroll-margin-top: 12px; }
   .hs-board { gap: 8px; }
   .hs-play { grid-template-rows: none; }
   .hs-say { min-height: 88px; font-size: 16px; padding: 10px 12px; }

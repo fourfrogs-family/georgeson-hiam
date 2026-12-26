@@ -177,12 +177,13 @@
   /* ---- the typed guess: the same search as the one at the top of the page, people only ---- */
   var seq = 0, timer = 0;
   function shut() { seq++; clearTimeout(timer); $('hs-out').hidden = true; $('hs-out').textContent = ''; $('hs-hear').textContent = ''; }
-  function idOf(x) { var m = /[?&]person=([^&#]+)/.exec(x.u || ''); return m ? decodeURIComponent(m[1]) : ''; }
+  // the search files a relative's brothers, sisters and children under that relative's own link: they are not the person on the card
+  function idOf(x) { if (/^\S+ of /.test(x.s || '')) return ''; var m = /[?&]person=([^&#]+)/.exec(x.u || ''); return m ? decodeURIComponent(m[1]) : ''; }
   function people(q, then) {
     if (!window.FFSearch) return then(null);
     FFSearch.find(q, function (r) {
       if (!window.FF_SEARCH) return then(null);
-      then({ loose: r.loose, list: (r.out.who || []).map(function (h) { return h.r.x; }).filter(function (x) { return x.y && idOf(x); }) });   // the game is about people who have died: no years, not offered
+      then({ loose: r.loose, list: (r.out.who || []).map(function (h) { return h.r.x; }).filter(function (x) { return x.y && !/^b\.\D*(19|20)/.test(x.y); }) });   // the game is about people who have died: no years, or only a birth since 1900, not offered
     });
   }
   function hunt(enter) {
@@ -211,7 +212,7 @@
     });
   }
   function guess(x) {
-    var id = idOf(x), p = deck.filter(function (d) { return d.id === id; })[0]; shut(); $('hs-name').value = '';
+    var id = idOf(x), p = deck.filter(function (d) { return id && d.id === id; })[0]; shut(); $('hs-name').value = '';
     if (id === hidden.id) { opener = null; end(true); return; }
     var on = p && up[id]; if (on) { turn([p]); ask(); }
     say('Not ' + x.n + '.', on ? 'That card is turned over.' + (standing().length === 1 ? ' One card is left.' : ' Keep looking!') : p ? 'That card was already turned over.' : 'They are not on these cards.');
