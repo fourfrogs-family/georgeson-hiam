@@ -27,7 +27,7 @@ CSS = """<style id="space-tidy-css">
   .disc-links a { flex: 1 1 auto !important; min-width: 0; justify-content: center; text-align: center; padding: 0 10px !important; line-height: 1.2; white-space: nowrap; gap: 6px !important; }
   #disc p { margin-bottom: 12px !important; }
   @media (max-width: 760px) {
-    .disc-links a { flex: 1 1 0 !important; flex-direction: column; gap: 4px !important; padding: 8px 4px !important; min-height: 44px; font-size: 13px !important; white-space: normal; }
+    .disc-links a { flex: 1 1 0 !important; flex-direction: column; gap: 4px !important; padding: 8px 4px !important; min-height: 44px; font-size: 15px !important; white-space: normal; }
   }
   .proof-foot .proof-note { padding: 8px 14px !important; margin-top: 8px !important; margin-bottom: 16px !important; font-size: 15px !important; }
   .proof-foot .proof-note svg.seal { width: 26px !important; height: 28px !important; }

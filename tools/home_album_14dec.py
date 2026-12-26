@@ -505,8 +505,8 @@ CSS = '<style id="home-album-14dec-css">\n/* Home as the Living Family Album (Co
 .fa .fa-top.fa-top-none { padding: 0; margin: 0; border: 0; min-height: 0; }
 .fa .fa-top { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 12px; text-align: center; padding: 8px 0 8px; }
 .fa .fa-top h1 { font-family: "Playfair Display", Georgia, serif; font-size: clamp(1.25rem, 2.4vw, 1.6rem); line-height: 1.2; margin: 0; color: var(--fa-burg); }
-.fa .fa-kicker { display: inline; font: 600 12px/1.4 Inter, system-ui, sans-serif; letter-spacing: .18em; text-transform: uppercase; color: var(--fa-mut); margin-bottom: 2px; }
-.fa .fa-top .lede, .fa .fa-top .orient { flex-basis: 100%; margin: 4px auto 0; max-width: 72ch; font-size: .9rem; line-height: 1.45; }
+.fa .fa-kicker { display: inline; font: 600 15px/1.4 Inter, system-ui, sans-serif; letter-spacing: .18em; text-transform: uppercase; color: var(--fa-mut); margin-bottom: 2px; }
+.fa .fa-top .lede, .fa .fa-top .orient { flex-basis: 100%; margin: 4px auto 0; max-width: 72ch; font-size: .9375rem; line-height: 1.45; }
 .fa .fa-h { font-family: "Playfair Display", Georgia, serif; font-size: 1.15rem; margin: 0 0 8px; color: var(--fa-burg); }
 .fa-album { position: relative; margin: 0 0 10px; }
 /* The book: a burgundy leather cover, cream pages, a ring spine, coloured tabs on the right edge. */
@@ -549,14 +549,14 @@ CSS = '<style id="home-album-14dec-css">\n/* Home as the Living Family Album (Co
 .fa-rec-t { font: 700 1.05rem/1.3 "Playfair Display", Georgia, serif; margin: 0 0 6px; color: var(--fa-burg); }
 .fa-rec dl { margin: 0; }
 .fa-rec dl div { display: grid; grid-template-columns: minmax(6.5em, 36%) minmax(0, 1fr); gap: 10px; padding: 5px 0; border-bottom: 1px dashed #d6c39c; }
-.fa-rec dt { color: var(--fa-mut); font-size: .9rem; }
+.fa-rec dt { color: var(--fa-mut); font-size: .9375rem; }
 .fa-rec dd { margin: 0; font-family: "Courier Prime", "Courier New", monospace; font-size: 1.02rem; overflow-wrap: anywhere; }
-.fa-rec-s { margin: 8px 0 0; font-size: .85rem; color: var(--fa-mut); }
+.fa-rec-s { margin: 8px 0 0; font-size: .9375rem; color: var(--fa-mut); }
 .fa-rec-w { text-align: center; } .fa-rec-w svg { width: 100%; max-width: 340px; height: auto; }
 /* The story: a typed card taped to the page. */
 .fa-card { position: relative; background: var(--fa-paper); border: 1px solid #e0cfab; box-shadow: 0 3px 10px rgba(40, 20, 20, .14); padding: 22px 24px 20px; max-width: 34rem; width: 100%; }
 .fa-card::before { content: ""; position: absolute; top: -11px; left: 22px; width: 74px; height: 22px; background: rgba(226, 210, 170, .78); transform: rotate(-4deg); box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
-.fa-eyebrow { font: 600 12px/1.4 Inter, system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--fa-mut); margin: 0 0 4px; }
+.fa-eyebrow { font: 600 15px/1.4 Inter, system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--fa-mut); margin: 0 0 4px; }
 .fa-card h2 { font-family: "Caveat", "Segoe Print", cursive; font-weight: 600; font-size: clamp(2rem, 3vw, 2.5rem); line-height: 1.02; color: var(--fa-burg); margin: 0 0 8px; padding-bottom: 8px; border-bottom: 1.5px solid #c9b48a; outline: none; }
 .fa-text { margin: 0 0 12px; font-family: "Courier Prime", "Courier New", monospace; font-size: 1.02rem; line-height: 1.5; }
 .fa-q { margin: 0 0 10px; font-weight: 600; }
@@ -572,7 +572,7 @@ CSS = '<style id="home-album-14dec-css">\n/* Home as the Living Family Album (Co
 .fa-cal .fa-left { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
 .fa-leaf { display: flex; flex-direction: column; align-items: center; width: 170px; border-radius: 10px; overflow: hidden; background: #fffdf6; color: #2a1a12;
   text-decoration: none; box-shadow: 0 3px 0 #d9c9a6, 0 8px 18px rgba(60, 30, 10, .18); transform: rotate(-2deg); }
-.fa-leaf-mo { align-self: stretch; text-align: center; background: var(--fa-burg); color: #fff; font: 600 14px/1 Inter, system-ui, sans-serif; letter-spacing: .2em; text-transform: uppercase; padding: 9px 0 8px; }
+.fa-leaf-mo { align-self: stretch; text-align: center; background: var(--fa-burg); color: #fff; font: 600 15px/1 Inter, system-ui, sans-serif; letter-spacing: .2em; text-transform: uppercase; padding: 9px 0 8px; }
 .fa-leaf-dd { font: 700 72px/1 "Playfair Display", Georgia, serif; padding: 14px 0 2px; font-variant-numeric: lining-nums; }
 .fa-leaf-dd span { display: block; }
 .fa-leaf-wd { font: 600 1.15rem/1.2 Caveat, "Segoe Print", cursive; color: #6b5444; padding: 0 0 12px; }
@@ -580,13 +580,13 @@ CSS = '<style id="home-album-14dec-css">\n/* Home as the Living Family Album (Co
 .fa-leaf:focus-visible { outline: 3px solid var(--fa-burg); outline-offset: 3px; }
 .fa-month { width: min(100%, 300px); }
 .fa-month[hidden] { display: none; }
-.fa-month-h { font: 600 12px/1.3 Inter, system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #6b5444; margin: 0 0 6px; }
+.fa-month-h { font: 600 15px/1.3 Inter, system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #6b5444; margin: 0 0 6px; }
 .fa-month ul { list-style: none; margin: 0; padding: 0; }
 .fa-month li + li { margin-top: 2px; }
 .fa-month li a { display: inline-block; min-height: 24px; padding: 2px 0; }
 .fa-month a { color: #2a1a12; font: 400 .95rem/1.4 Inter, system-ui, sans-serif; text-decoration: underline; text-decoration-color: #b9a88c; text-underline-offset: .25em; }
 .fa-month b { font-weight: 600; margin-right: 4px; }
-.fa-month-s { color: #6b5444; font: 400 .85rem/1.4 Inter, system-ui, sans-serif; margin-left: 6px; }
+.fa-month-s { color: #6b5444; font: 400 .9375rem/1.4 Inter, system-ui, sans-serif; margin-left: 6px; }
 .fa #otd.fa-otd { display: block; max-width: none; margin: 4px 0 14px; padding: 0; border: 0; background: none; }
 .fa #otd.fa-otd .ln { display: block !important; margin: 0 0 8px !important; padding-left: 15px; font: 400 15px/1.45 Inter, system-ui, sans-serif; }
 .fa #otd.fa-otd .ln i { margin-left: -15px; }
@@ -595,9 +595,9 @@ CSS = '<style id="home-album-14dec-css">\n/* Home as the Living Family Album (Co
 .fa-cal #otd.fa-otd .ln { margin: 0 !important; line-height: 28px; }
 .fa-cal .fa-spine { display: flex; align-items: center; justify-content: center; }
 .fa-gdate { display: block; width: 26px; padding: 4px 0 3px; background: #fffdf6; border: 1px solid #d9c9a6; border-radius: 4px; text-align: center; color: #6b5444;
-  font: 600 9px/1.1 Inter, system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; box-shadow: 0 1px 2px rgba(60, 30, 10, .15); }
+  font: 600 15px/1.1 Inter, system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase; box-shadow: 0 1px 2px rgba(60, 30, 10, .15); }
 .fa-gdate:empty { display: none; }
-.fa-gdate b { display: block; font: 700 13px/1.1 "Playfair Display", Georgia, serif; color: var(--fa-burg); letter-spacing: 0; }
+.fa-gdate b { display: block; font: 700 15px/1.1 "Playfair Display", Georgia, serif; color: var(--fa-burg); letter-spacing: 0; }
 .fa-alt[hidden], .fa-left > .fa-rec[hidden] { display: none; }
 .fa-rec-p { margin: 0 0 6px; font-size: .95rem; line-height: 1.4; }
 .fa-tabs { padding: 6px 0; }
@@ -634,7 +634,7 @@ CSS = '<style id="home-album-14dec-css">\n/* Home as the Living Family Album (Co
 .fa-cover-in { text-align: center; border: 2px solid rgba(217, 164, 65, .6); border-radius: 8px; padding: 26px 34px; max-width: 580px; }
 .fa-cover-pic { display: block; position: relative; box-sizing: border-box; width: min(192px, 100%); height: 132px; margin-inline: auto; background: #fffdf6; padding: 6px; transform: rotate(-1.5deg); margin-bottom: 14px; }
 .fa-cover-pic img { display: block; width: 100%; height: 100%; object-fit: contain; }   /* Halley 19 Dec "bad cropping": the whole photo, never a cut-off head */
-.fa-cover-k { margin: 0; font: 600 12px/1.4 Inter, system-ui, sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #ecc97a; }
+.fa-cover-k { margin: 0; font: 600 15px/1.4 Inter, system-ui, sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #ecc97a; }
 .fa-cover-t { margin: 6px 0 18px; font: 700 clamp(1.5rem, 3.4vw, 2.3rem)/1.15 "Playfair Display", Georgia, serif; color: #f2d58f; text-shadow: 0 1px 0 rgba(0, 0, 0, .45), 0 -1px 0 rgba(255, 255, 255, .12); }
 .fa-open { min-height: 48px; padding: 0 24px; border-radius: 10px; border: 0; background: var(--fa-ochre); color: #2e1a0c; font: 700 16px/1 Inter, system-ui, sans-serif; cursor: pointer; }
 .fa-by { display: flex; align-items: center; justify-content: center; width: max-content; min-height: 44px; margin: 8px auto -12px; padding: 0 12px; font: 600 16px/1.2 Inter, system-ui, sans-serif; color: #f6e3b4; text-decoration: underline; text-underline-offset: 4px; }
@@ -657,9 +657,9 @@ html.ff-calm .fa-ph, html.ff-calm .fa-rec, html.ff-calm .fa-th { transform: none
 .fa-3i { flex: none; color: var(--fa-burg); }
 .fa-three a { display: inline-flex; align-items: center; min-height: 36px; font: 700 1.1rem/1.2 "Playfair Display", Georgia, serif; color: var(--fa-burg); text-decoration: none; }
 .fa-three a:hover { text-decoration: underline; }
-.fa-three small { display: block; font-size: .875rem; color: var(--fa-mut); }
-.fa-three small a.fa-3x { font: 600 .875rem/1.2 Inter, system-ui, sans-serif; color: inherit; text-decoration: underline; text-underline-offset: 3px; min-height: 24px; }
-.fa-review { margin: 4px 0 0; text-align: center; font-size: .85rem; color: var(--fa-mut); }
+.fa-three small { display: block; font-size: .9375rem; color: var(--fa-mut); }
+.fa-three small a.fa-3x { font: 600 .9375rem/1.2 Inter, system-ui, sans-serif; color: inherit; text-decoration: underline; text-underline-offset: 3px; min-height: 24px; }
+.fa-review { margin: 4px 0 0; text-align: center; font-size: .9375rem; color: var(--fa-mut); }
 .fa #otd { margin: 0 0 12px; max-width: none; padding: 6px 12px; }
 .fa #otd .lines .ln:not(:first-child) { display: none !important; }
 .fa-new { margin: 0 0 12px; }
@@ -669,15 +669,15 @@ html.ff-calm .fa-ph, html.ff-calm .fa-rec, html.ff-calm .fa-th { transform: none
 .fa .fa-nthumb img { width: 100%; height: 100%; object-fit: cover; }
 .fa .fa-nt { display: flex; flex-direction: column; min-width: 0; }
 .fa .fa-nt b { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-.fa .fa-nt small { color: var(--fa-mut); font-size: .85rem; }
-.fa .fa-foot { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 20px; margin: 4px 0 20px; font-size: .9rem; color: var(--fa-mut); }
+.fa .fa-nt small { color: var(--fa-mut); font-size: .9375rem; }
+.fa .fa-foot { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 20px; margin: 4px 0 20px; font-size: .9375rem; color: var(--fa-mut); }
 .fa .fa-foot a { color: inherit; display: inline-flex; min-height: 44px; align-items: center; }
 .fa .fa-foot a[hidden] { display: none; }
 html body:has(.fa-album) .fam-phone { display: none !important; } /* the header's Exploring bar already chooses the family */
 @media (max-width: 899px) {
   .fa-cal .fa-right { order: -1; }
   .fa-cal .fa-left { flex-direction: row; flex-wrap: wrap; align-items: flex-start; gap: 14px; }
-  .fa-leaf { width: 104px; } .fa-leaf-dd { font-size: 46px; padding-top: 8px; } .fa-leaf-mo { font-size: 12px; padding: 6px 0 5px; } .fa-leaf-wd { font-size: 1rem; padding-bottom: 8px; }
+  .fa-leaf { width: 104px; } .fa-leaf-dd { font-size: 46px; padding-top: 8px; } .fa-leaf-mo { font-size: 15px; padding: 6px 0 5px; } .fa-leaf-wd { font-size: 1rem; padding-bottom: 8px; }
   .fa-month { flex: 1 1 160px; }
   .fa .fa-top { display: block; padding: 8px 0 6px; text-align: left; }
   .fa .fa-kicker { display: block; }

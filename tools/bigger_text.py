@@ -42,8 +42,8 @@ SR = '<style>.ff-sr-only{position:absolute!important;width:1px!important;height:
 CSS = '''
 /* Bigger text (Dec 2026, Halley's calls; brief-bigger-text-button-3dec). Whole page 25% bigger, remembered in this browser. */
 html.ff-big { zoom: 1.25; }
-.ff-textsize { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 140px; height: 38px; padding: 0 12px; border: 1px solid #DDD6C8; border-radius: 999px; background: #fff; color: #1E2421; font: 600 14px/1 Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; flex: none; touch-action: manipulation; }
-.ff-textsize .aa { font: 700 13px/1 Georgia, serif; letter-spacing: -.5px; } .ff-textsize .aa span { font-size: 18px; }
+.ff-textsize { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 140px; height: 38px; padding: 0 12px; border: 1px solid #DDD6C8; border-radius: 999px; background: #fff; color: #1E2421; font: 600 15px/1 Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; flex: none; touch-action: manipulation; }
+.ff-textsize .aa { font: 700 15px/1 Georgia, serif; letter-spacing: -.5px; } .ff-textsize .aa span { font-size: 18px; }
 .ff-textsize:hover { border-color: var(--ff-purple); }
 .ff-textsize[aria-pressed="true"] { background: var(--ff-purple); color: #fff; border-color: var(--ff-purple); }
 @media (min-width: 900px) {
@@ -56,12 +56,12 @@ html.ff-big { zoom: 1.25; }
   /* three rows on every page: Home and Bigger text; the section switch; the branch pills */
   .ff-textsize { order: -3 !important; margin-left: auto !important; height: 44px; }
   html nav.site-nav { order: -2 !important; flex: 0 0 100% !important; max-width: none !important; height: 46px !important; }
-  html nav.site-nav > .site-tab { font-size: 14px !important; }   /* 'html' so it outranks older phone squeezes (Clint's 400 px rule) */
+  html nav.site-nav > .site-tab { font-size: 15px !important; }   /* 'html' so it outranks older phone squeezes (Clint's 400 px rule) */
   html :is(header > div > div:has(> nav.site-nav), .sitebar) { flex-wrap: wrap !important; }
   header > div > div:has(> nav.site-nav) { row-gap: 12px !important; }   /* the Wheel's and Home's rows let the switch drop */
   .sitebar { height: auto !important; padding-top: 9px !important; padding-bottom: 9px !important; row-gap: 12px !important; }
   html :is(#pills, #branch-pills, [aria-label="Grandparent Branches"], .fam-phone) { flex-wrap: wrap !important; row-gap: 6px !important; column-gap: 5px !important; }
-  html :is(#pills .pill, #branch-pills > button, .branch-tab, #all-branches-tab, .fam-phone a) { flex: 1 1 auto !important; font-size: 13px !important; padding-left: 7px !important; padding-right: 7px !important; gap: 4px !important; margin: 0 !important; max-width: calc(50% - 3px); }
+  html :is(#pills .pill, #branch-pills > button, .branch-tab, #all-branches-tab, .fam-phone a) { flex: 1 1 auto !important; font-size: 15px !important; padding-left: 7px !important; padding-right: 7px !important; gap: 4px !important; margin: 0 !important; max-width: calc(50% - 3px); }
 }
 /* Bigger text: the header keeps its normal on-screen size at every width (so nothing in it moves or wraps); only the page below grows */
 html.ff-big body > header, html.ff-big .sitebar, html.ff-big .fam-phone { zoom: .8; }

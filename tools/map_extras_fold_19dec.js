@@ -30,7 +30,7 @@ const STYLE = `<style id="${TAG}">
   html body #mf-tools > .mxf #gh-story-context, html body #mf-tools > .mxf #map-context { display: block; padding: 4px 10px 8px !important; background: transparent !important; }
   html body #mf-tools > .mxf #gh-story-context[hidden], html body #mf-tools > .mxf #map-context[hidden] { display: block !important; }
   html body #mf-tools > .mxf #gh-story-context summary { min-height: 44px !important; display: flex; align-items: center; cursor: pointer; font: 500 15px/1.3 Inter, system-ui, sans-serif; }
-  html body #mf-tools > .mxf #gh-story-context details > div p, html body #mf-tools > .mxf #map-context p { font: 400 14px/1.45 Inter, system-ui, sans-serif; margin: 4px 0 8px; white-space: normal; }
+  html body #mf-tools > .mxf #gh-story-context details > div p, html body #mf-tools > .mxf #map-context p { font: 400 15px/1.45 Inter, system-ui, sans-serif; margin: 4px 0 8px; white-space: normal; }
   html body #mf-tools > .mxf #map-context-panel { position: static !important; }
   html body #mf-tools > .mxf #gh-story-context a { text-decoration: underline; color: #5a3d6b; font-weight: 600; }
   html body #mf-tools > .mxf #gh-story-context p > button { display: block; min-height: 44px; padding: 0; border: 0; background: none; color: #351f38; font: 600 15px/1.3 Inter, system-ui, sans-serif; text-decoration: underline; text-align: left; cursor: pointer; }
@@ -40,7 +40,7 @@ const STYLE = `<style id="${TAG}">
   html body #mf-tools .mxp-wrap { display: flex; align-items: center; gap: 4px; flex: none; order: -1; }
   html body #mf-tools .mxp-wrap #map-pick, html body #mf-tools #map-pick.mxp-fixed { flex: 0 0 190px !important; order: 0 !important; width: 190px; max-width: 190px;
     display: inline-flex !important; flex-direction: row !important; align-items: center; justify-content: center; text-align: center !important; height: 44px !important; min-height: 44px; padding: 0 10px !important; box-sizing: border-box;
-    font: 600 14px/1.2 Inter, system-ui, sans-serif !important; text-align: left; white-space: normal !important; overflow: hidden; word-break: normal; overflow-wrap: normal; hyphens: none; }
+    font: 600 15px/1.2 Inter, system-ui, sans-serif !important; text-align: left; white-space: normal !important; overflow: hidden; word-break: normal; overflow-wrap: normal; hyphens: none; }
   /* a long pattern name wraps onto a second line at a space, centred in the same 44 px pill; never cut mid-word (Halley 19 Dec) */
   /* the On the map panel offers Play only when something picked can play (a journey); Stories, Graveyards and other places have nothing to play (Halley 19 Dec: "why crowd up the screen?") */
   /* the label sits in the middle of its pill wherever the button stands (in the row of one line it has no arrows; 06 F-hf-a) */
@@ -57,17 +57,17 @@ const STYLE = `<style id="${TAG}">
   html body .mxp-sec #gh-story-context, html body .mxp-sec #map-context { display: block; padding: 0 6px 4px !important; background: transparent !important; }
   html body .mxp-sec #gh-story-context[hidden], html body .mxp-sec #map-context[hidden] { display: none !important; }
   html body .mxp-sec #gh-story-context summary { min-height: 44px !important; display: flex; align-items: center; cursor: pointer; font: 500 15px/1.3 Inter, system-ui, sans-serif; }
-  html body .mxp-sec p { font: 400 14px/1.45 Inter, system-ui, sans-serif; margin: 4px 0 8px; white-space: normal; }
+  html body .mxp-sec p { font: 400 15px/1.45 Inter, system-ui, sans-serif; margin: 4px 0 8px; white-space: normal; }
   html body .mxp-sec #gh-story-context p > button { display: block; min-height: 44px; padding: 0; border: 0; background: none; color: #351f38; font: 600 15px/1.3 Inter, system-ui, sans-serif; text-decoration: underline; text-align: left; cursor: pointer; }
   html body .mxp-sec a { text-decoration: underline; color: #5a3d6b; font-weight: 600; }
   /* one look for the whole menu (Halley 19 Dec: "the pills and the patterns in the family don't look cohesive"): both
      sections get the same small heading, and the family's patterns are the same pills as the map layers */
-  html body .mxp-h, html body .mxp-sec > h3 { margin: 2px 4px 6px; font: 600 11px/1.3 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #6b5c6e; }
+  html body .mxp-h, html body .mxp-sec > h3 { margin: 2px 4px 6px; font: 600 15px/1.3 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #6b5c6e; }
   html body .mxp-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 2px; }
   /* slimmer pills inside the Explore patterns menu (Halley 19 Dec: "they need to be slimmer"); each still has a 44 px tap area */
   html body #ffx-bar.qc-picker .ffx-row, html body #ffx-bar.qc-picker .mxp-chips { gap: 10px 6px; }
   html body #ffx-bar.qc-picker button.ffx-chip, html body #ffx-bar.qc-picker #ffl-btn { position: relative; height: 34px !important; min-height: 34px !important; padding: 0 12px 0 5px !important; gap: 6px !important;
-    font: 600 14px/1.15 Inter, system-ui, sans-serif !important; box-shadow: none !important; }
+    font: 600 15px/1.15 Inter, system-ui, sans-serif !important; box-shadow: none !important; }
   html body #ffx-bar.qc-picker button.ffx-chip::after, html body #ffx-bar.qc-picker #ffl-btn::after { content: ''; position: absolute; left: 0; right: 0; top: -7px; bottom: -7px; }   /* 46 px tap area round a 34 px pill (C7, 19 Dec) */
   html body #ffx-bar.qc-picker .ffx-ic { width: 24px !important; height: 24px !important; }
   html body #ffx-bar.qc-picker .ffx-ic svg { width: 14px !important; height: 14px !important; }

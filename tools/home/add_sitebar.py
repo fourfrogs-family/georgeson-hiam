@@ -11,14 +11,14 @@ CSS = """
     padding: 0 24px; background: rgba(249,247,242,.95); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid var(--hair); }
   .sitebar .brand { font: 600 15px/1 'Playfair Display', Georgia, serif; color: var(--ink); text-decoration: none; white-space: nowrap; }
   nav.site-nav { display: inline-flex; align-items: center; gap: 4px; padding: 4px; height: 38px; box-sizing: border-box;
-    border-radius: 999px; border: 1px solid #DDD6C8; background: #F3EFE6; font: 500 12px/1 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+    border-radius: 999px; border: 1px solid #DDD6C8; background: #F3EFE6; font: 500 15px/1 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
   nav.site-nav > .site-tab { box-sizing: border-box; width: 86px; height: 28px; display: inline-flex; align-items: center; justify-content: center;
     border-radius: 999px; text-decoration: none; white-space: nowrap; color: #57605B; }
   nav.site-nav > .site-tab:hover { color: #1E2421; background: #fff; }
   @media (max-width: 640px) {
     .sitebar { justify-content: center; padding: 0 8px; height: 52px; }
     .sitebar .brand { display: none; }
-    nav.site-nav > .site-tab { width: auto; padding: 0 13px; font-size: 13px; }
+    nav.site-nav > .site-tab { width: auto; padding: 0 13px; font-size: 15px; }
   }
   header.top { padding-top: 40px !important; }
   /* Family pills in the bar, between the name and the section switch, as in the header of the other pages. */
@@ -26,7 +26,7 @@ CSS = """
   .sitebar nav.site-nav { margin-left: auto; }
   .fam { display: flex; align-items: center; gap: 6px; }
   .fam a { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid #E2DDD3; background: #fff;
-    font: 600 12px/16px Inter, system-ui, sans-serif; color: var(--ink); text-decoration: none; white-space: nowrap; }
+    font: 600 15px/16px Inter, system-ui, sans-serif; color: var(--ink); text-decoration: none; white-space: nowrap; }
   .fam a i { width: 8px; height: 8px; border-radius: 999px; background: var(--c); }
   .fam a:hover, .fam a:focus-visible { border-color: var(--c, var(--ink)); box-shadow: inset 0 0 0 1px var(--c, var(--ink)); outline: none; }
   .fam a.all { background: var(--ink); border-color: var(--ink); color: #fff; }
@@ -37,7 +37,7 @@ CSS = """
     .sitebar { justify-content: center; }
     .sitebar nav.site-nav { margin-left: 0; }
     .fam-phone { display: flex; justify-content: center; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 10px 8px 0; }
-    .fam-phone a { padding: 5px 9px; font-size: 11.5px; gap: 5px; }
+    .fam-phone a { padding: 5px 9px; font-size: 15px; gap: 5px; }
     .fam-phone .pl-long { display: none; }
   }
   .quick { justify-content: center; }

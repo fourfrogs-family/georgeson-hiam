@@ -31,16 +31,16 @@ CSS_ANCHOR = '/*STORY-PEOPLE-CSS-END*/\n'
 CSS = '''/*STORY-SOURCE-CSS: the "Source" button on an open book (tools/stories/story_sources.py) */
 .openbook .page { position:relative; }
 .openbook .page > h3 { padding-right:84px; }   /* the button sits at the title's right, so it never takes a row of its own (06 L-ss-c) */
-.openbook .where > .ss-btn { position:absolute; top:4px; right:0; margin:0; min-height:28px; padding:3px 12px; border:1px solid #8a7f8c; border-radius:999px; background:transparent; color:#4a4250; font:600 12px/1.2 Inter,sans-serif; letter-spacing:.04em; cursor:pointer; }
+.openbook .where > .ss-btn { position:absolute; top:4px; right:0; margin:0; min-height:28px; padding:3px 12px; border:1px solid #8a7f8c; border-radius:999px; background:transparent; color:#4a4250; font:600 15px/1.2 Inter,sans-serif; letter-spacing:.04em; cursor:pointer; }
 .openbook .where > .ss-btn::after { content:''; position:absolute; inset:-8px -4px; }
 .openbook .where > .ss-btn:hover, .openbook .where > .ss-btn[aria-expanded="true"] { background:#f1ebdf; border-color:#4a4250; }
 .openbook .where > .ss-btn:focus-visible { outline:3px solid #2a1a2c; outline-offset:2px; }
-.openbook .where > .ss-pop { position:absolute; top:42px; right:0; z-index:6; width:min(360px, 100%); padding:12px 14px; background:#FFFDF8; border:1px solid #cfc3ae; border-radius:8px; box-shadow:0 12px 28px -12px rgba(42,26,44,.45); color:#2a1a2c; font:400 14px/1.45 Inter,sans-serif; text-transform:none; letter-spacing:0; }
+.openbook .where > .ss-pop { position:absolute; top:42px; right:0; z-index:6; width:min(360px, 100%); padding:12px 14px; background:#FFFDF8; border:1px solid #cfc3ae; border-radius:8px; box-shadow:0 12px 28px -12px rgba(42,26,44,.45); color:#2a1a2c; font:400 15px/1.45 Inter,sans-serif; text-transform:none; letter-spacing:0; }
 .openbook .where > .ss-pop[hidden] { display:none; }
-.openbook .where > .ss-pop h4 { margin:0 0 6px; font:600 12px/1.3 Inter,sans-serif; letter-spacing:.07em; text-transform:uppercase; color:#4a4250; }
+.openbook .where > .ss-pop h4 { margin:0 0 6px; font:600 15px/1.3 Inter,sans-serif; letter-spacing:.07em; text-transform:uppercase; color:#4a4250; }
 .openbook .where > .ss-pop p { margin:0 0 6px; }
 .openbook .where > .ss-pop p:last-child { margin-bottom:0; }
-.openbook .where > .ss-pop a, .openbook .where > .ss-pop .ss-see { display:inline-block; margin-left:4px; padding:0; border:0; background:none; color:#2a1a2c; font:600 14px/1.45 Inter,sans-serif; text-decoration:underline; text-underline-offset:2px; cursor:pointer; }
+.openbook .where > .ss-pop a, .openbook .where > .ss-pop .ss-see { display:inline-block; margin-left:4px; padding:0; border:0; background:none; color:#2a1a2c; font:600 15px/1.45 Inter,sans-serif; text-decoration:underline; text-underline-offset:2px; cursor:pointer; }
 @media (max-width:640px) {   /* a phone: the button goes back into the place row, so long titles keep the full width (06 L-ss-e) */
   .openbook .page > h3 { padding-right:0; }
   .openbook .page > .where { position:relative; }

@@ -111,7 +111,7 @@ TL_CSS = '''    <style id="tl-tidy-css">
       /* Phone: the three switches and Compact / Waterfall fold behind one button */
       #tl-opts-btn { display: none; }
       @media (max-width: 700px) {
-        #tl-opts-btn { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; border: 1px solid #DDD6C8; background: #fff; border-radius: 999px; padding: 6px 12px; font: 600 13px Inter, system-ui, sans-serif; color: #1E2421; cursor: pointer; touch-action: manipulation; }
+        #tl-opts-btn { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; border: 1px solid #DDD6C8; background: #fff; border-radius: 999px; padding: 6px 12px; font: 600 15px Inter, system-ui, sans-serif; color: #1E2421; cursor: pointer; touch-action: manipulation; }
         #tl-opts-btn[aria-expanded="true"] { background: #351f38; border-color: #351f38; color: #fff; }
         #tl-bar:not(.opts-open) .tlb-right { display: none !important; }
         /* the family-line pills are one sideways row that fades at the edge, like the Wheel's key */

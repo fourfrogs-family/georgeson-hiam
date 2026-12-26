@@ -414,7 +414,7 @@
 (function () {
   var css = document.createElement("style");
   css.textContent = ".ff-img-family{position:relative;background:#efe8da!important}.ff-img-family>img.ff-img-gone{visibility:hidden!important}" +
-    ".ff-img-family::after{content:attr(data-ff-note);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;font:600 12px/1.35 Inter,system-ui,sans-serif;color:#4a4250;pointer-events:none}";
+    ".ff-img-family::after{content:attr(data-ff-note);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;font:600 15px/1.35 Inter,system-ui,sans-serif;color:#4a4250;pointer-events:none}";
   document.head.appendChild(css);
   document.addEventListener("error", function (e) {
     var im = e.target;

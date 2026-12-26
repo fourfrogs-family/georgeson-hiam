@@ -166,8 +166,8 @@
   var CSS = '.ff2-share{display:block;margin-top:.3em;font-style:italic;font-weight:400;color:#756b78;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}' +
     '.ff2-share:hover,.ff2-share:focus-visible{color:#2a1a2c}' +
     '.ff2-zg{display:inline-flex;flex:none;align-items:stretch;border:1px solid #2a1a2c;border-radius:999px;background:#fff;overflow:hidden}' +
-    '.ff2-zg button{min-height:36px;min-width:40px;padding:0 10px;border:0;border-left:1px solid #d9d0bf;background:transparent;color:#2a1a2c;font:600 12px/1 Inter,system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center}' +
-    '.ff2-zg button:first-child{border-left:0}.ff2-zg button span{font-size:15px}.ff2-zg .ff2-fit span{font-size:12px;min-width:2.9em;text-align:center}' +
+    '.ff2-zg button{min-height:36px;min-width:40px;padding:0 10px;border:0;border-left:1px solid #d9d0bf;background:transparent;color:#2a1a2c;font:600 15px/1 Inter,system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center}' +
+    '.ff2-zg button:first-child{border-left:0}.ff2-zg button span{font-size:15px}.ff2-zg .ff2-fit span{font-size:15px;min-width:2.9em;text-align:center}' +
     '.ff2-zg button:hover:not(:disabled){background:#f4efe4}.ff2-zg button:disabled{color:#8a8290;cursor:default}.ff2-zg button:focus-visible{outline:3px solid #351f38;outline-offset:-3px}' +
     '.ff2-flag{color:#b3261e!important;justify-content:center;min-width:40px!important;min-height:36px!important}.ff2-flag svg{width:16px;height:16px}.ff2-flag:hover{background:#fdecea!important}' +
     '.ff2-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}' +

@@ -41,7 +41,7 @@ const BLOCK = `<style id="${TAG}">
     max-height: 46%; overflow: auto; font: 400 15px/1.45 Inter, system-ui, sans-serif; color: #2a1a2c; }
   #mxp-card[hidden] { display: none !important; }
   #mxp-card .mxp-card-top { display: flex; align-items: flex-start; gap: 8px; }
-  #mxp-card .mxp-card-eb { margin: 0; font: 700 11px/1.3 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #5a3d6b; }
+  #mxp-card .mxp-card-eb { margin: 0; font: 700 15px/1.3 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #5a3d6b; }
   #mxp-card h2 { margin: 2px 0 6px; font: 700 18px/1.25 'Playfair Display', Georgia, serif; }
   #mxp-card .mxp-card-x { margin-left: auto; flex: none; width: 44px; height: 44px; margin-top: -6px; margin-right: -8px; border: 0; border-radius: 50%; background: transparent; color: #2a1a2c; font: 400 26px/1 Inter, system-ui, sans-serif; cursor: pointer; }
   #mxp-card .mxp-card-x:hover { background: #f3eee4; }

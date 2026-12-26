@@ -58,11 +58,11 @@ if "const text = `${ovName(h.c.b)} \\u00b7 ${ovShort(h.e.loc)}`;" in s:
     rep("const text = `${ovName(h.c.b)} \\u00b7 ${ovShort(h.e.loc)}`;", "const text = `${h.c.label || ovName(h.c.b)} \\u00b7 ${ovShort(h.e.loc)}`;")
 m = re.search(r"        const html = `<span style=\"display:inline-block;transform:translate.*?</span>`;\n", s)
 assert m
-line = m.group(0).replace('font:600 11.5px Inter', 'font:600 15px Inter').replace('color:${inkOn(BRANCH_META[h.c.b].color)};', 'color:#fff;').replace('color:#fff;background:${BRANCH_META[h.c.b].color}', 'color:${readableOn(h.c.col || BRANCH_META[h.c.b].color)};background:${BRANCH_META[h.c.b].color}').replace('BRANCH_META[h.c.b].color', '(h.c.col || BRANCH_META[h.c.b].color)').replace('${ovName(h.c.b)} &middot;', '${escAttr(h.c.label || ovName(h.c.b))} &middot;')
+line = m.group(0).replace('font:600 15px Inter', 'font:600 15px Inter').replace('color:${inkOn(BRANCH_META[h.c.b].color)};', 'color:#fff;').replace('color:#fff;background:${BRANCH_META[h.c.b].color}', 'color:${readableOn(h.c.col || BRANCH_META[h.c.b].color)};background:${BRANCH_META[h.c.b].color}').replace('BRANCH_META[h.c.b].color', '(h.c.col || BRANCH_META[h.c.b].color)').replace('${ovName(h.c.b)} &middot;', '${escAttr(h.c.label || ovName(h.c.b))} &middot;')
 s = s[:m.start()] + line + s[m.end():]
 
 # 2b. one look (founder, 12 Dec 2026): the "Open the X branch" button in a dot's card is the same readable size everywhere
-s = s.replace("color:#fff;font:600 12px Inter,system-ui,sans-serif;cursor:pointer\">Open the ${ovName(e.branch)} branch", "color:${readableOn(col)};font:600 15px Inter,system-ui,sans-serif;min-height:44px;cursor:pointer\">Open the ${ovName(e.branch)} branch")
+s = s.replace("color:#fff;font:600 15px Inter,system-ui,sans-serif;cursor:pointer\">Open the ${ovName(e.branch)} branch", "color:${readableOn(col)};font:600 15px Inter,system-ui,sans-serif;min-height:44px;cursor:pointer\">Open the ${ovName(e.branch)} branch")
 
 # 3. counts and people follow the picked lines
 rep("      if (state.overview) return ovList().reduce((n, b) => { const seen = new Set(); BRANCH_META[b].lineFilters.forEach((f) => ((LINE_PEOPLE[b + '|' + f.key] || {}).a || []).forEach((x) => seen.add(x))); return n + seen.size; }, 0);",

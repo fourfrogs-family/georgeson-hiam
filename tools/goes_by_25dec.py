@@ -59,7 +59,7 @@ for pid, w in WHO.items():
 wr('wheel.html', s0, s)
 
 s0 = s = rd('wheel-card.js')   # the short card, under the full name
-a, b = "tabindex=\"-1\">' + esc(p.name) + '</h2>' +", "tabindex=\"-1\">' + esc(p.name) + '</h2>' + (p.goesBy ? '<p style=\"margin:2px 0;font-size:14px\">Goes by ' + esc(p.goesBy) + '</p>' : '') +"
+a, b = "tabindex=\"-1\">' + esc(p.name) + '</h2>' +", "tabindex=\"-1\">' + esc(p.name) + '</h2>' + (p.goesBy ? '<p style=\"margin:2px 0;font-size:15px\">Goes by ' + esc(p.goesBy) + '</p>' : '') +"
 if b not in s:
     if s.count(a) != 1: sys.exit('wheel-card.js: expected once')
     s = s.replace(a, b)

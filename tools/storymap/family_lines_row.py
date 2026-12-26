@@ -15,7 +15,7 @@ CSS = r'''<style id="famlines-css">
   /* One Family lines row (12 Dec 2026): on the map it sits between the map styles and Places; on the Timeline
      it is the first row. Same chips, same order, same behaviour everywhere; it can be folded away. */
   #ff-lines { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; min-width: 0; }
-  #ff-lines .fl-toggle { flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid #e4dccf; border-radius: 10px; background: #fff; color: #2a1a2c; font: 600 14px Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+  #ff-lines .fl-toggle { flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px; border: 1px solid #e4dccf; border-radius: 10px; background: #fff; color: #2a1a2c; font: 600 15px Inter, system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
   #ff-lines .fl-toggle .fl-sum { display: inline-block; min-width: 0; flex: 0 1 auto; font-weight: 500; color: #4a4250; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }   /* folded: the summary gives way, so Clear always fits (06 F-55b) */
   #ff-lines .fl-toggle[aria-expanded="true"] .fl-sum { display: none; }
   #ff-lines .fl-toggle[aria-expanded="true"] { flex: none; }
@@ -26,11 +26,11 @@ CSS = r'''<style id="famlines-css">
   #ff-lines #fl-chips { display: flex; align-items: center; gap: 6px; flex: 0 1 auto; min-width: 0; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: thin; padding: 2px 2px 2px 0; }
   #ff-lines #fl-chips[hidden] { display: none; }
   #ff-lines #fl-chips > * { flex: none; }
-  #ff-lines .fl-chip { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid #e4dccf; background: #fff; color: #2a1a2c; font: 500 14px Inter, system-ui, sans-serif; cursor: pointer; box-shadow: inset 4px 0 0 var(--fl-c, #2a1a2c); white-space: nowrap; }
+  #ff-lines .fl-chip { min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid #e4dccf; background: #fff; color: #2a1a2c; font: 500 15px Inter, system-ui, sans-serif; cursor: pointer; box-shadow: inset 4px 0 0 var(--fl-c, #2a1a2c); white-space: nowrap; }
   #ff-lines .fl-chip.fl-clear { flex: none; padding: 0 8px; box-shadow: none; background: none; border-color: transparent; text-decoration: underline; text-underline-offset: .3em; }
   #ff-lines .fl-chip[aria-pressed="true"] { background: var(--fl-c, #2a1a2c); border-color: var(--fl-c, #2a1a2c); color: var(--fl-on, #fff); font-weight: 600; box-shadow: none; }
   #ff-lines .fl-chip:focus-visible, #ff-lines .fl-toggle:focus-visible { outline: 3px solid #2a1a2c; outline-offset: 2px; }
-  #ff-lines .fl-fam { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; font: 600 12px Inter, system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #4a4250; }
+  #ff-lines .fl-fam { display: inline-flex; align-items: center; gap: 6px; margin-left: 6px; font: 600 15px Inter, system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: #4a4250; }
   #ff-lines .fl-fam i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
   /* the old chip rows give way to this one; the counts (ancestors, photos) stay where they were */
   html body:not(#ff-r4):not(.ff-r4) #line-filters > :not(.ov-counts) { display: none !important; }

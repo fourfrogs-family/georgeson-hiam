@@ -35,11 +35,11 @@ BLOCK = r'''<style id="viewer-steady-25dec">/* VIEWER-STEADY-25DEC (tools/viewer
 #viewer:not(.np) .vbox { position: relative; }
 #viewer:not(.np) #v-tx.vs-over { position: absolute; left: 0; right: 0; z-index: 4; max-height: none; margin: 0; border-top: 0; border-bottom: 1px solid #e4dccf; overflow: auto; overscroll-behavior: contain; box-shadow: 0 6px 16px rgba(29,27,25,.12); }
 #viewer .vbar { position: relative; }
-#viewer .v-more { position: absolute; z-index: 5; display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 13px; border: 1px solid #2a1a2c; border-radius: 999px; background: #fffdf8; color: #2a1a2c; font: 600 12.5px/1 Inter, system-ui, sans-serif; cursor: pointer; box-shadow: 0 2px 6px rgba(29,27,25,.14); }
+#viewer .v-more { position: absolute; z-index: 5; display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 13px; border: 1px solid #2a1a2c; border-radius: 999px; background: #fffdf8; color: #2a1a2c; font: 600 15px/1 Inter, system-ui, sans-serif; cursor: pointer; box-shadow: 0 2px 6px rgba(29,27,25,.14); }
 #viewer .v-more[hidden] { display: none; }
 #viewer .v-more:hover { background: #f4efe4; }
 #viewer .v-more:focus-visible { outline: 3px solid #351f38; outline-offset: 2px; }
-#viewer .v-more span { font-size: 14px; }
+#viewer .v-more span { font-size: 15px; }
 #v-caption .pc-alt { display: block; margin: 4px 0 0; }
 #v-caption .pc-alt a { font-weight: 600; color: inherit; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 2px; }
 </style>

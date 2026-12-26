@@ -88,7 +88,7 @@ CSS = r"""
 :is(#pills .pill, #branch-pills > button, #legend-items > button, .branch-tab)[aria-pressed="true"] :is(.dot, span[style*="border-radius:999px"], span[style*="border-radius: 999px"]) {
   box-shadow: 0 0 0 1.5px #fff; }
 /* the line under the pills naming what is on (brand.js) */
-.ff-showing { flex: 0 0 100%; display: block; margin: 4px 0 0; font: 500 13px/18px Inter, system-ui, sans-serif; color: #3D4541; white-space: normal; }
+.ff-showing { flex: 0 0 100%; display: block; margin: 4px 0 0; font: 500 15px/18px Inter, system-ui, sans-serif; color: #3D4541; white-space: normal; }
 .ff-showing b { font-weight: 600; color: #1E2421; }
 /* every two-way switch and colour key: the same purple "on"; nothing unselected fades */
 .seg-btn.active, [data-ov-mode][aria-pressed="true"], .speed-btn[aria-pressed="true"], .tl-layout-btn.bg-ink,

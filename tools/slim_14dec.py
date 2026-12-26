@@ -52,7 +52,7 @@ CSS = f"""/* SLIM-14DEC (Halley, 14 Dec 2026: "slim what can be slimmed while st
 {S} #timeline-content .space-y-2\\.5 > * + * {{ margin-top: 8px !important; }}
 {S} #timeline-content .rounded-xl.border.p-3\\.5 {{ padding: 10px 12px !important; }}
 /* count chips: closer icons, one size down */
-{S} :is(#line-people-btn, #line-docs-btn, #tl-docs-badge, #tl-count-badge).ff-counts {{ gap: 8px !important; padding-left: 8px !important; padding-right: 8px !important; font-size: 14px !important; }}
+{S} :is(#line-people-btn, #line-docs-btn, #tl-docs-badge, #tl-count-badge).ff-counts {{ gap: 8px !important; padding-left: 8px !important; padding-right: 8px !important; font-size: 15px !important; }}
 {S} :is(#line-people-btn, #line-docs-btn, #tl-docs-badge, #tl-count-badge) .ff-cnt-row {{ gap: 8px !important; }}
 @media (max-width: 640px) {{
   {S} :is(#tl-docs-badge, #tl-count-badge).ff-counts {{ padding-left: 4px !important; padding-right: 4px !important; gap: 6px !important; }}
@@ -106,9 +106,9 @@ CSS = f"""/* SLIM-14DEC (Halley, 14 Dec 2026: "slim what can be slimmed while st
 {END}"""
 
 WHEEL = [
-    ("        b.style.cssText = 'flex:none;min-height:36px;padding:0 14px;border:1px solid #2a1a2c;border-radius:999px;background:#fff;font:600 13px/1 Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;white-space:nowrap';\n"
+    ("        b.style.cssText = 'flex:none;min-height:36px;padding:0 14px;border:1px solid #2a1a2c;border-radius:999px;background:#fff;font:600 15px/1 Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;white-space:nowrap';\n"
      "        b.textContent = n + (n === 1 ? ' more in an older generation' : ' more in older generations') + ' \\u00b7 Show';\n",
-     "        b.style.cssText = 'flex:none;min-height:44px;padding:0 14px;border:1px solid #2a1a2c;border-radius:999px;background:#fff;font:600 13px/1 Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;white-space:nowrap';\n"
+     "        b.style.cssText = 'flex:none;min-height:44px;padding:0 14px;border:1px solid #2a1a2c;border-radius:999px;background:#fff;font:600 15px/1 Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;white-space:nowrap';\n"
      "        const full = n + (n === 1 ? ' more in an older generation' : ' more in older generations');\n"
      "        // SLIM-14DEC (Halley, 14 Dec 5:45 pm PT): on a computer it sits up by the Depth arrows as \"6 older · Show\"\n"
      "        const nav = a11yPhone() ? null : g.closest('.whb-box'), after = nav && nav.nextElementSibling;\n"

@@ -51,7 +51,7 @@ CSS = r'''<style id="ph-css">
   /* Places on the map (trial, 4 Dec 2026) */
   #map-stage.ph-on .leaflet-marker-pane, #map-stage.ph-on .leaflet-overlay-pane, #map-stage.ph-on .leaflet-tooltip-pane, #map-stage.ph-on .leaflet-popup-pane { display: none; }
   .ph-icon { background: none; border: 0; }
-  .ph-dot { position: absolute; inset: 0; margin: auto; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--c); border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); color: #fff; font: 700 14px/1 Inter, system-ui, sans-serif; cursor: pointer; }
+  .ph-dot { position: absolute; inset: 0; margin: auto; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--c); border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.35); color: #fff; font: 700 15px/1 Inter, system-ui, sans-serif; cursor: pointer; }
   .ph-small { width: 13px; height: 13px; }
   .ph-big { width: 36px; height: 36px; border-width: 3px; }
   .ph-big::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 3px solid var(--c); animation: ph-pulse 1.6s ease-out 4; opacity: 0; }
@@ -66,15 +66,15 @@ CSS = r'''<style id="ph-css">
   #ph-panel[hidden] { display: none; }
   #ph-panel .ph-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
   #ph-panel .ph-name { margin: 0; font: 700 21px/1.25 'Playfair Display', Georgia, serif; }
-  #ph-panel .ph-meta { margin: 2px 0 6px; color: #4A524D; font-size: 14px; }
+  #ph-panel .ph-meta { margin: 2px 0 6px; color: #4A524D; font-size: 15px; }
   #ph-panel p { margin: 0 0 6px; }
   #ph-panel a { color: #1E2421; font-weight: 600; text-decoration: underline; text-decoration-color: #B9B1A2; text-underline-offset: 3px; }
   #ph-panel .ph-all { display: inline-block; margin-top: 4px; }
-  #ph-back { flex: none; min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #E2DDD3; background: #fff; font: 500 14px Inter, sans-serif; color: #1E2421; cursor: pointer; }
-  #ph-panel .ph-top { margin-top: 12px; padding-top: 10px; border-top: 1px solid #E2DDD3; font-size: 14px; color: #4A524D; }
-  #ph-panel .ph-top button { min-height: 32px; padding: 0 2px; margin: 0 2px; border: 0; background: none; font: 600 14px Inter, sans-serif; color: #1E2421; text-decoration: underline; text-decoration-color: #B9B1A2; text-underline-offset: 3px; cursor: pointer; }
+  #ph-back { flex: none; min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #E2DDD3; background: #fff; font: 500 15px Inter, sans-serif; color: #1E2421; cursor: pointer; }
+  #ph-panel .ph-top { margin-top: 12px; padding-top: 10px; border-top: 1px solid #E2DDD3; font-size: 15px; color: #4A524D; }
+  #ph-panel .ph-top button { min-height: 32px; padding: 0 2px; margin: 0 2px; border: 0; background: none; font: 600 15px Inter, sans-serif; color: #1E2421; text-decoration: underline; text-decoration-color: #B9B1A2; text-underline-offset: 3px; cursor: pointer; }
   #ph-panel .ph-top button[aria-current="true"] { text-decoration-color: #351f38; text-decoration-thickness: 2px; }
-  @media (max-width: 700px) { .ph-big { width: 30px; height: 30px; font-size: 12px; } }
+  @media (max-width: 700px) { .ph-big { width: 30px; height: 30px; font-size: 15px; } }
   @media (max-width: 1023px) { #ph-panel { padding: 12px 14px 16px; } #ph-panel .ph-name { font-size: 19px; } }
 </style>
 '''
