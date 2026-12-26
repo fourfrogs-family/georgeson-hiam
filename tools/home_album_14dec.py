@@ -334,7 +334,7 @@ def album_html():
               if cover_pic else '')
         cover = (f'<div class="fa-cover" hidden><div class="fa-cover-in">{cp}<p class="fa-cover-k">The living family album</p>'
                  f'<p class="fa-cover-t">{E(SITE["family"])}</p>'
-                 '<button type="button" class="fa-open">Open the album</button></div></div>')
+                 '<button type="button" class="fa-open">Open the album</button><a class="fa-by" href="https://fourfrogs.family/about/">Built by Halley</a></div></div>')
     many = len(spreads) > 1
     nav = (f'<nav class="fa-tabs" aria-label="Turn to" hidden><ul>{"".join(tabs)}</ul></nav>' if many else '')
     bar = ('<div class="fa-bar" hidden><button type="button" class="fa-prev" aria-label="Previous page"><span aria-hidden="true">‹</span></button>'
@@ -637,6 +637,9 @@ CSS = '<style id="home-album-14dec-css">\n/* Home as the Living Family Album (Co
 .fa-cover-k { margin: 0; font: 600 12px/1.4 Inter, system-ui, sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #ecc97a; }
 .fa-cover-t { margin: 6px 0 18px; font: 700 clamp(1.5rem, 3.4vw, 2.3rem)/1.15 "Playfair Display", Georgia, serif; color: #f2d58f; text-shadow: 0 1px 0 rgba(0, 0, 0, .45), 0 -1px 0 rgba(255, 255, 255, .12); }
 .fa-open { min-height: 48px; padding: 0 24px; border-radius: 10px; border: 0; background: var(--fa-ochre); color: #2e1a0c; font: 700 16px/1 Inter, system-ui, sans-serif; cursor: pointer; }
+.fa-by { display: flex; align-items: center; justify-content: center; width: max-content; min-height: 44px; margin: 8px auto -12px; padding: 0 12px; font: 600 16px/1.2 Inter, system-ui, sans-serif; color: #f6e3b4; text-decoration: underline; text-underline-offset: 4px; }
+.fa-by:hover { color: #fff; }
+.fa .fa-by:focus-visible { outline: 3px solid #f6e3b4; outline-offset: 2px; }
 /* Page-turn effect: only for those who have not asked for less motion. */
 @media (prefers-reduced-motion: no-preference) {
   html:not(.ff-calm) .fa-spread.fa-fwd { animation: fa-fwd .32s ease-out; transform-origin: left center; }
