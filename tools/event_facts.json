@@ -1,0 +1,64 @@
+{
+ "text": [
+  [
+   "calendar.html",
+   "\"y\":1823,\"e\":\"Birth\",\"p\":[[\"Friedrich Wilhelm Rosenow\",\"P032\"]]",
+   "\"y\":1824,\"e\":\"Birth\",\"p\":[[\"Friedrich Wilhelm Rosenow\",\"P032\"]]"
+  ],
+  [
+   "calendar-data.js",
+   "\"y\":1823,\"e\":\"Birth\",\"p\":[[\"Friedrich Wilhelm Rosenow\",\"P032\"]]",
+   "\"y\":1824,\"e\":\"Birth\",\"p\":[[\"Friedrich Wilhelm Rosenow\",\"P032\"]]"
+  ]
+ ],
+ "mysteries": [
+  {
+   "id": "friedrich-rosenow-birth",
+   "near": "walter-arrival",
+   "b": "rosenow",
+   "c": "#7A3E5C",
+   "fam": "Rosenow family",
+   "q": "Was Friedrich Wilhelm Rosenow born in 1823 or 1824?",
+   "s2": "His baptism record",
+   "s3": "Records disagree",
+   "need": "Does anyone have his baptism record, or another paper with his birthday?",
+   "recs": [
+    [
+     "none",
+     "",
+     "His sermon book, 1867",
+     "Gives his birthday as 14 December 1824."
+    ],
+    [
+     "none",
+     "",
+     "His gravestone",
+     "Also gives 14 December 1824."
+    ],
+    [
+     "none",
+     "",
+     "The printed Rosenow family history",
+     "Gives 14 December 1823."
+    ]
+   ],
+   "h": "What seems likely",
+   "t": "1824. The sermon book was his own, and his gravestone gives the same date.",
+   "alt": [
+    "Against it",
+    "The printed family history gives the same day a year earlier."
+   ],
+   "nxt": [
+    "His baptism in December 1824 or early 1825, in the church book for Damme, near Prenzlau."
+   ],
+   "links": [
+    [
+     "wheel.html?person=P032",
+     "Friedrich on the Family Wheel"
+    ]
+   ],
+   "person": "P032",
+   "ev": []
+  }
+ ]
+}
