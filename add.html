@@ -292,7 +292,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     <h2>Sign in to add something</h2>
     <p>Use the invite link your family keeper sent you the first time. After that, this phone or computer remembers you.</p>
     <div class="row"><a class="btn" href="/sign-in/?next=%2Fgeorgeson-hiam%2Fadd.html">Sign in</a></div>
-    <p class="mut">No invite yet? Ask your keeper for your invite link.</p>
+    <p class="mut">No invite yet: ask your keeper for your invite link.</p>
   </section>
 
   <!-- a draft whose archive this account can no longer add to: kept on this device, never moved without asking -->
@@ -309,7 +309,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     <section class="box item" id="item" aria-labelledby="itemH">
       <h2><span id="itemH" tabindex="-1">Thing 1</span> <span class="mut" id="to"></span></h2>
       <div class="kindNow row" id="kindNow" hidden><span id="kindNowT"></span><button type="button" class="q sm" id="kindChange" aria-expanded="false">Change</button></div>
-      <fieldset class="kinds" id="kindsF"><legend>What is it? <span class="mut">(you can skip this)</span></legend><div id="kinds" class="tiles"></div></fieldset>
+      <fieldset class="kinds" id="kindsF"><legend>What kind of thing <span class="mut">(you can skip this)</span></legend><div id="kinds" class="tiles"></div></fieldset>
       <p class="mut hint" id="kindHint" hidden></p>
       <div class="pick">
         <label class="btn big" for="cam"><span aria-hidden="true">📷</span> Take photos</label>
@@ -325,13 +325,13 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       <ul id="thumbs" class="thumbs" aria-label="Pictures of this thing"></ul>
       <details id="more" class="more">
         <summary>Tell us about it <span class="mut">(all optional)</span></summary>
-        <label for="fTitle">What is it called?</label><input id="fTitle" type="text" maxlength="200" autocomplete="off" placeholder="Grandma’s cinnamon rolls">
-        <label for="fWhen">About when?</label><input id="fWhen" type="text" maxlength="100" autocomplete="off" placeholder="1950s, or Christmas 1972, or not sure">
+        <label for="fTitle">Its name</label><input id="fTitle" type="text" maxlength="200" autocomplete="off" placeholder="Grandma’s cinnamon rolls">
+        <label for="fWhen">About when</label><input id="fWhen" type="text" maxlength="100" autocomplete="off" placeholder="1950s, or Christmas 1972, or not sure">
         <label for="fWhere">Where?</label><input id="fWhere" type="text" maxlength="200" autocomplete="off">
-        <label for="fWho">Who is in it, or whose was it?</label><input id="fWho" type="text" maxlength="300" autocomplete="off">
+        <label for="fWho">Who is in it, or whose it was</label><input id="fWho" type="text" maxlength="300" autocomplete="off">
         <label class="chk"><input type="checkbox" id="fWhoUnsure"> Some people I don’t know</label>
         <label for="fMem">The memory or story</label><textarea id="fMem" maxlength="10000" rows="4"></textarea>
-        <label for="fDiff">Is yours different from another copy? How?</label><input id="fDiff" type="text" maxlength="500" autocomplete="off" placeholder="Grandma always doubled the cinnamon">
+        <label for="fDiff">How yours differs from another copy</label><input id="fDiff" type="text" maxlength="500" autocomplete="off" placeholder="Grandma always doubled the cinnamon">
       </details>
     </section>
     <div class="bar" id="bar">
@@ -345,8 +345,8 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   <!-- before sending: the privacy answers (carried over from last time, shown so they can be changed) -->
   <section id="before" class="box" hidden aria-labelledby="beforeH">
     <h2 id="beforeH" tabindex="-1">Before you send</h2>
-    <fieldset class="yn"><legend>Does any of it show someone who is still living?</legend><div class="row" id="qLiving"></div></fieldset>
-    <fieldset class="yn"><legend>Does any of it show a child (under 18)?</legend><div class="row" id="qKids"></div></fieldset>
+    <fieldset class="yn"><legend>Shows someone who is still living</legend><div class="row" id="qLiving"></div></fieldset>
+    <fieldset class="yn"><legend>Shows a child (under 18)</legend><div class="row" id="qKids"></div></fieldset>
     <label class="chk"><input type="checkbox" id="forOther"> I’m adding this for someone else</label>
     <div id="forBox" hidden><label for="forName">Their name</label><input id="forName" type="text" maxlength="120" autocomplete="off"><label class="chk"><input type="checkbox" id="forOk"> They asked me to do it for them</label></div>
     <p class="mut" id="bTo">Only your family keeper sees what you send. Nothing is shown to anyone else until they have looked at it.</p>
@@ -378,6 +378,6 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
 <script src="/keeper/vendor/supabase-2.45.4.js"></script>
 <script src="/fff-auth.js?v=7cd1f25ca5ef"></script>
 <script src="/add/add-store.js?v=feba94d17451"></script>
-<script src="/add/add.js?v=db670057dd23"></script>
+<script src="/add/add.js?v=a0a74055dd3f"></script>
 </body>
 </html>
