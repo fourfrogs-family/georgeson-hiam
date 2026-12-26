@@ -7173,8 +7173,8 @@ document.addEventListener('click',function(e){if(!p.hidden&&!document.getElement
   html body:not(#mm-a):not(#mm-b):not(#mm-c) #mf-side > #ffl-panel[hidden] { display: none !important; }
   html body:not(#mm-a):not(#mm-b):not(#mm-c) #mf-side > #ffl-panel .ffl-body { overflow: visible; }
   /* the four count buttons */
-  #fc-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 10px 14px 8px; }
-  #fc-row button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 56px; padding: 4px 2px; border: 1px solid #ddd3c4; border-radius: 12px; background: #fff; color: #2a1a2c; cursor: pointer; }
+  #fc-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr); gap: 4px; padding: 10px 10px 8px; }
+  #fc-row button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; min-height: 56px; padding: 4px; border: 1px solid #ddd3c4; border-radius: 12px; background: #fff; color: #2a1a2c; cursor: pointer; }
   #fc-row button b { display: flex; align-items: center; gap: 6px; font: 700 16px/1.2 Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
   #fc-row button span { font: 500 15px/1.2 Inter, system-ui, sans-serif; }
   #fc-row svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
