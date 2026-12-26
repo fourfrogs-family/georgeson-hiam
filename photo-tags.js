@@ -89,8 +89,7 @@
     '#viewer .vbox{position:relative}',
     '#viewer .vbar .zoom-btn{min-height:44px}',
     '#v-tag-btn{position:absolute;z-index:6;display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.7);background:rgba(24,28,26,.78);color:#fff;font:600 14px/1 Inter,system-ui,sans-serif;cursor:pointer}',
-    '#v-tag-btn[hidden]{display:none!important}',
-    '#v-tag-btn.in-row{position:static!important;background:#fff;color:#2a1a2c;border:1px solid #2a1a2c;box-shadow:none;min-height:44px;padding:0 13px;font:600 12px Inter,system-ui,sans-serif}#v-tag-btn.in-row:hover{background:#f4efe4}#v-tag-btn.in-row[aria-pressed="true"]{background:#2a1a2c;color:#fff}#v-tag-btn.in-row[hidden]{display:inline-flex!important;visibility:hidden}',   /* VIEWER-FOOTER-25DEC */   /* 06 F-tv-a: a page rule (the Wheel lightbox) must not show a hidden Tag */
+    '#v-tag-btn[hidden]{display:none!important}',   /* 06 F-tv-a: a page rule (the Wheel lightbox) must not show a hidden Tag */
     '#v-tag-btn:hover{background:rgba(24,28,26,.92)}',
     '#v-tag-btn[aria-pressed="true"]{background:#fff;color:#2a1a2c;border-color:#2a1a2c}',
     '#v-tag-btn:focus-visible{outline:3px solid #F2C14E;outline-offset:2px}',
@@ -165,27 +164,17 @@
   btn.type = 'button'; btn.id = 'v-tag-btn'; btn.setAttribute('aria-pressed', 'false'); btn.hidden = true;
   var ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>';
   function label() { btn.innerHTML = ICON + '<span>' + (on ? 'Done tagging' : 'Tag') + '</span>'; if (typeof placeBtn === 'function' && btn.parentNode) { placeBtn(); requestAnimationFrame(placeBtn); } }   // 06 L-tg3-a: the wider label stays on the photo
-  var ROW = (function () { var r = V.querySelector('#v-read-btn, #lb-read-btn, #lightbox-read-btn, .vbtns'); return r ? (r.classList.contains('vbtns') ? r : r.parentNode) : null; })();   // VIEWER-FOOTER-25DEC: Tag sits in the button row with the other controls (Halley: everything in the footer, sitewide)
-  if (ROW) { btn.classList.add('in-row', 'zoom-btn'); label(); ROW.insertBefore(btn, (ROW.querySelector('#v-zg') || {}).nextSibling || ROW.firstChild); }
-  else { label(); VB.insertBefore(btn, (function (n) { while (n && n.parentNode !== VB) n = n.parentNode; return n; })(BOX)); }   // before the photo in Tab order: Tag, then the photo (the photo may sit in a wrapper, e.g. the paper's zoom box)
+  label(); VB.insertBefore(btn, (function (n) { while (n && n.parentNode !== VB) n = n.parentNode; return n; })(BOX));   // before the photo in Tab order: Tag, then the photo (the photo may sit in a wrapper, e.g. the paper's zoom box)
   btn.addEventListener('click', function () { setOn(!on); if (on && kbd) layer.focus(); });
-  function boxAt() {   // where the photo box sits inside the viewer: it can be in a positioned wrapper of its own (the paper's zoom box), and then its own offset is 0
-    var x = 0, y = 0;
-    for (var n = BOX; n && n !== VB && n !== VB.offsetParent; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
-    return { x: x, y: y };
-  }
   function placeBtn() {   // on the photo's own top-right corner (inside what can be seen of it when zoomed)
-    if (btn.hidden || ROW) return;   // VIEWER-FOOTER-25DEC: in the row, nothing to place
-    var at = boxAt(), top = at.y + Math.max(IMG.offsetTop - BOX.scrollTop, 0), right = at.x + Math.min(IMG.offsetLeft + IMG.offsetWidth - BOX.scrollLeft, BOX.clientWidth);
+    if (btn.hidden) return;
+    var top = BOX.offsetTop + Math.max(IMG.offsetTop - BOX.scrollTop, 0), right = BOX.offsetLeft + Math.min(IMG.offsetLeft + IMG.offsetWidth - BOX.scrollLeft, BOX.clientWidth);
     btn.style.right = 'auto';
     // when the photo leaves room above it (phones), Tag sits just above its corner so it never covers a face; otherwise in the corner
     var room = IMG.offsetTop - BOX.scrollTop - btn.offsetHeight - 12;
-    btn.style.top = (room >= 0 ? top - btn.offsetHeight - 6 : top + 8) + 'px'; btn.style.left = Math.max(at.x + 8, right - btn.offsetWidth - 8) + 'px';
+    btn.style.top = (room >= 0 ? top - btn.offsetHeight - 6 : top + 8) + 'px'; btn.style.left = Math.max(BOX.offsetLeft + 8, right - btn.offsetWidth - 8) + 'px';
   }
   BOX.addEventListener('scroll', function () { placeBtn(); }, { passive: true });
-  // 21 Dec 2026: the photo gets its size after the viewer opens (and the title can wrap), so seat Tag again then
-  IMG.addEventListener('load', function () { requestAnimationFrame(placeBtn); });
-  if (window.ResizeObserver) { var ro = new ResizeObserver(function () { placeBtn(); }); ro.observe(IMG); ro.observe(BOX); }
 
   var layer = document.createElement('div'); layer.className = 'pt-layer'; BOX.appendChild(layer);
   var withP = document.createElement('p'); withP.id = 'pt-with'; withP.hidden = true;
@@ -194,7 +183,7 @@
   function say(t) { live.textContent = ''; setTimeout(function () { live.textContent = t; }, 30); }
   var toast = document.createElement('p'); toast.id = 'pt-toast'; toast.hidden = true; VB.appendChild(toast);
   var tt = null;
-  function showToast(h, ms) { toast.innerHTML = h; toast.hidden = false; toast.style.top = (boxAt().y + BOX.clientHeight - toast.offsetHeight - 12) + 'px'; clearTimeout(tt); if (ms) tt = setTimeout(function () { toast.hidden = true; }, ms); }
+  function showToast(h, ms) { toast.innerHTML = h; toast.hidden = false; toast.style.top = (BOX.offsetTop + BOX.clientHeight - toast.offsetHeight - 12) + 'px'; clearTimeout(tt); if (ms) tt = setTimeout(function () { toast.hidden = true; }, ms); }
 
   function sync() {
     var was = cur && bare(cur.f); cur = current();
