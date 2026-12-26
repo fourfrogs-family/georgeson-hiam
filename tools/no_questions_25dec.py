@@ -22,7 +22,7 @@ import html, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONF = os.path.join(ROOT, 'tools', 'no-questions.json')
-SKIP = re.compile(r'^(tools/|vendor/|node_modules/|x-[^/]+/|solve[^/]*|[^/]*mysteries[^/]*|papers-text\.js$|_site/)')
+SKIP = re.compile(r'^(tools/|vendor/|node_modules/|x-[^/]+/|solve[^/]*|[^/]*mysteries[^/]*|papers-text\.js$|hide-and-seek[^/]*|_site/)')   # the kids' guessing game asks yes/no questions by design (Halley 25 Dec)
 SERVED = re.compile(r'\.(html|js|json)$')
 
 
