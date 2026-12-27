@@ -90,6 +90,26 @@ def exists(p):
     return os.path.exists(os.path.join(ROOT, p.lstrip('./')))
 
 
+# Pictures kept in the archive's private store and open to anyone with the archive link (family-media-list.js, "open"):
+# not files in the repo, but ff-family-media.js shows them on the page from a short-lived link. Member-only files stay off Home.
+def _open_family():
+    p = os.path.join(ROOT, 'family-media-list.js')
+    if not os.path.exists(p):
+        return set()
+    t = open(p, encoding='utf-8').read()
+    def ks(k):
+        m = re.search(r'\b' + k + r"\s*:\s*'([^']*)'", t)
+        return set(m.group(1).split()) if m else set()
+    return {'img-' + k + '.jpg' for k in ks('open') & ks('keys')}
+
+
+OPEN_FAMILY = _open_family()
+
+
+def in_archive(img):
+    return exists(img) or os.path.basename(img) in OPEN_FAMILY
+
+
 # Galleries show whole photographs only (Design Bible 04 §7a F10): a crop never shows on Home, cleared or not.
 _CJ = os.path.join(ROOT, 'tools', 'photo-crops.json')
 CROPS = set((json.load(open(_CJ, encoding='utf-8')).get('crops') or {}) if os.path.exists(_CJ) else ())
@@ -100,7 +120,7 @@ def cleared(item):
     img = item.get('img')
     if not img:
         return False
-    if not exists(img):
+    if not in_archive(img):
         raise SystemExit(f'picture not in the archive: {img}')
     if os.path.basename(img) in CROPS or CROP_WORDS.search(' '.join(str(item.get(k) or '') for k in ('alt', 'hand', 'note'))):
         return False
