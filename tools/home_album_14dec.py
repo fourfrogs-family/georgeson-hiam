@@ -458,10 +458,12 @@ ALBUM_JS = '''<script id="fa-album-js">(function () {
     if (e.key === 'ArrowRight' && at < ok.length - 1) { show(at + 1, 1); e.preventDefault(); }
     if (e.key === 'ArrowLeft' && at > 0) { show(at - 1, 1); e.preventDefault(); }
   });
-  function openCover(on) {
+  function openCover(on, asked) {
     if (!cover) return;
     cover.hidden = !on; al.classList.toggle('fa-covered', on);
-    if (on) cover.querySelector('.fa-open').focus({ preventScroll: true });   /* TAB-BAR-FIXED-15DEC */
+    // focus moves to "Open the album" only when the visitor asked for the cover; a new arrival keeps the page's own
+    // focus order, so the header, the Wheel and the Map stay the first stops (G1 QC 15 Dec: no forced focus)
+    if (on && asked) cover.querySelector('.fa-open').focus({ preventScroll: true });   /* TAB-BAR-FIXED-15DEC */
   }
   if (cover) {
     cover.querySelector('.fa-open').addEventListener('click', function () {
@@ -472,7 +474,7 @@ ALBUM_JS = '''<script id="fa-album-js">(function () {
     var navigation = performance.getEntriesByType('navigation')[0];
     if (!navigation || navigation.type === 'navigate' || (!get(SEEN, localStorage) && !saved)) openCover(true);
     var vc = document.querySelector('.fa-view-cover');
-    if (vc) { vc.hidden = false; vc.addEventListener('click', function (e) { e.preventDefault(); openCover(true); al.scrollIntoView({ block: 'nearest' }); }); }
+    if (vc) { vc.hidden = false; vc.addEventListener('click', function (e) { e.preventDefault(); openCover(true, true); al.scrollIntoView({ block: 'nearest' }); }); }
   }
 })();</script>'''
 
@@ -523,7 +525,7 @@ CSS = '<style id="home-album-14dec-css">\n/* Home as the Living Family Album (Co
 .wrap.fa { max-width: 1180px; }
 .fa main { max-width: 1180px; margin: 0 auto; }
 .fa .fa-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.fa .fa-top.fa-top-none { padding: 0; margin: 0; border: 0; min-height: 0; }
+.fa .fa-top.fa-top-none { display: block; height: 0; padding: 0 !important; margin: 0 0 12px !important; border: 0; min-height: 0 !important; overflow: hidden; }   /* no empty band above the album (G1 QC: leftover space) */
 .fa .fa-top { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 12px; text-align: center; padding: 8px 0 8px; }
 .fa .fa-top h1 { font-family: "Playfair Display", Georgia, serif; font-size: clamp(1.25rem, 2.4vw, 1.6rem); line-height: 1.2; margin: 0; color: var(--fa-burg); }
 .fa .fa-kicker { display: inline; font: 600 15px/1.4 Inter, system-ui, sans-serif; letter-spacing: .18em; text-transform: uppercase; color: var(--fa-mut); margin-bottom: 2px; }
@@ -723,6 +725,27 @@ html body:has(.fa-album) .fam-phone { display: none !important; } /* the header'
   .fa-three li + li { border-left: 0; border-top: 1px solid #e2d3b2; }
   .fa-cover { min-height: 340px; padding: 18px; }
   .fa-cover-in { padding: 20px 16px; }
+}
+/* G1 QC 15 Dec: the cover gets shorter when space is tight, so "Open the album" stays in view above the phone tabs
+   and the Tell us button (805 x 596, 320 x 568, Bigger text, a phone on its side). */
+@media (max-height: 760px), (max-width: 480px) {
+  .fa-cover { min-height: 0; padding: 12px; }
+  .fa-cover-in { padding: 14px 16px; }
+  .fa-cover-pic { width: min(150px, 100%); height: 96px; }
+  .fa-cover-k { font-size: 12px; }
+  .fa-cover-t { margin: 4px 0 12px; font-size: clamp(1.2rem, 3vw, 1.7rem); }
+}
+@media (max-height: 520px), (max-width: 480px) and (max-height: 700px) {
+  .fa-cover-pic { display: none; }
+}
+@media (max-height: 700px) { html.ff-big .fa-cover-pic { display: none; } }
+@media (max-height: 600px) and (max-width: 480px) { html.ff-big .fa-cover-k { display: none; } }
+@media (max-height: 420px) {   /* a phone on its side: the family name is in the header already, so the cover is just the way in */
+  .fa-cover { padding: 8px; }
+  .fa-cover-k { display: none; }
+  .fa-cover-t { font-size: 1.1rem; margin: 0 0 8px; }
+  .fa-cover-in { padding: 8px 14px; }
+  html.ff-big .fa-cover-t { display: none; }
 }
 @media (max-width: 599px) {   /* FQC-013 on phones: Previous left, the named Next right, the dots under them */
   .fa-bar { flex-wrap: wrap; justify-content: space-between; row-gap: 0; }

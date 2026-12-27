@@ -99,21 +99,6 @@
       "b": "hiam",
       "title": "“George Hiam has bought a team of mules”",
       "text": "Out on the prairie, even a team of mules was news. On 19 March 1907 the Fairview neighbourhood column of The Fargo Forum noted that George Hiam had bought one.",
-      "look": "paper:img-snzgb7883v.jpg",
-      "look_label": "Read the clipping",
-      "pics": [
-        {
-          "img": "img-snzgb7883v.jpg",
-          "size": "big",
-          "hand": "The Fargo Forum, 19 March 1907",
-          "alt": "The Fairview neighbourhood news column from The Fargo Forum, 19 March 1907.",
-          "cleared": {
-            "by": "Claude (CTO), within delegation",
-            "date": "2026-12-14",
-            "basis": "A 1907 newspaper item about a man who died in 1934; already public in Finds and on the Bookshelf."
-          }
-        }
-      ],
       "wheel": [
         "George",
         "P021"
@@ -122,6 +107,25 @@
       "map": {
         "href": "storymap.html?branch=hiam&line=Hiam&stop=58",
         "label": "Ransom County on the map"
+      },
+      "_withheld": "The clipping picture (img-snzgb7883v.jpg) left the public source in the 18 Dec media audit, so this spread is a typed record until it is back.",
+      "record": {
+        "title": "The Fargo Forum, 19 March 1907",
+        "fields": [
+          [
+            "Column",
+            "Fairview neighbourhood news"
+          ],
+          [
+            "Item",
+            "George Hiam has bought a team of mules."
+          ],
+          [
+            "Place",
+            "Fairview, Ransom County, North Dakota"
+          ]
+        ],
+        "source": "The Fargo Forum, 19 March 1907, Fairview column"
       }
     },
     {
