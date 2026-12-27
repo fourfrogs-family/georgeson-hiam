@@ -1,7 +1,7 @@
 /* Family-only pictures on archive pages (Wheel, secret-link Wheels, Finds).
    A picture whose file is in FF_FAMILY_MEDIA (family-media-list.js) is not in the public site.
    Clippings in FF_FAMILY_MEDIA.open (anyone with the archive link, code word or QR; Halley 19 Dec 2026):
-   shown through a 10-minute link from the gh-clipping-links function.
+   shown through a 10-minute link from the archive's clipping-links function (FF_FAMILY_MEDIA.links).
    Other family-only files: signed in as a member of this archive, fetched from the private store and shown.
    Anyone else: a plain "family clipping" tile is shown instead, never the file.
    The database decides who is a member; this script only asks. 19 Dec 2026. */
@@ -81,18 +81,30 @@
       timer = setTimeout(function () {
         var batch = wanted; wanted = {}; timer = null;
         var names = Object.keys(batch);
-        fetch(M.links + '?n=' + names.map(encodeURIComponent).join(','), { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' })
-          .then(function (r) { return r.ok ? r.json() : {}; })
-          .catch(function () { return {}; })
-          .then(function (got) {
-            names.forEach(function (n) {
-              var u = got && typeof got[n] === 'string' && got[n].indexOf('https://') === 0 ? got[n] : null;
-              if (u) links[n] = { url: u, at: Date.now() };
-              batch[n].forEach(function (res) { res(u); });
-            });
-          });
+        for (var i = 0; i < names.length; i += 30) ask(names.slice(i, i + 30), batch);   // the function answers 30 names at a time
       }, 30);
     });
+  }
+
+  function ask(names, batch) {
+    fetch(M.links + '?n=' + names.map(encodeURIComponent).join(','), { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .catch(function () { return {}; })
+      .then(function (got) {
+        names.forEach(function (n) {
+          var u = got && typeof got[n] === 'string' && got[n].indexOf('https://') === 0 ? got[n] : null;
+          if (u) links[n] = { url: u, at: Date.now() };
+          batch[n].forEach(function (res) { res(u); });
+        });
+      });
+  }
+
+  // SMALL-COPY-27DEC: a picture in a list needs no more than its frame can show. When the store holds a mid-size copy
+  // ("web--img-….jpg", within 760 x 1000 px) a frame that small on this screen gets it; without one, the full file as before.
+  // The viewer always gets the full file.
+  function small(img) {
+    var box = img.parentElement, d = window.devicePixelRatio || 1;
+    return !!box && box.clientWidth > 0 && box.clientWidth * d <= 1000 && box.clientHeight * d <= 1300;
   }
 
   // thumbs/frames/web copies are stored as "thumbs--img-….jpg"; fall back to the full file.
@@ -167,6 +179,7 @@
     if (img.alt && !/family account/.test(img.alt)) img.setAttribute('data-ff-family-alt', img.alt);
     if (near) img.removeAttribute('data-ff-family-src');
     img.src = near && OPEN[hit.name.slice(4, 14)] ? BLANK : tile();
+    if (near && !hit.kind && OPEN[hit.name.slice(4, 14)] && small(img)) hit.kind = 'web';
     get(hit).then(function (url) {
       if (img.getAttribute('data-ff-family-req') !== token) return;
       if (url) {
