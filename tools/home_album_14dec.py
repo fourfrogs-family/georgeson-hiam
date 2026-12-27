@@ -110,7 +110,28 @@ def cleared(item):
 
 def thumb_of(img):
     name = os.path.basename(img)
-    return 'thumbs/' + name if exists('thumbs/' + name) else img
+    th = os.path.join(os.path.dirname(img), 'thumbs', name)   # PAGE-SPEED-27DEC: Harris-Ledford keeps its thumbs in images/thumbs
+    return th if exists(th) else img
+
+
+def small_of(img):
+    """PAGE-SPEED-27DEC: the picture an album page shows, about 640 px tall (sharp on a phone's screen at the album's
+    300 px), beside the originals in home/. The original is never changed and one tap still opens it. A picture that is
+    already light, or kept in the family-only store, is used as it is."""
+    src = os.path.join(ROOT, img)
+    if not os.path.isfile(src) or os.path.getsize(src) < 90000:
+        return img
+    out = os.path.join(os.path.dirname(img), 'home', os.path.splitext(os.path.basename(img))[0] + '.jpg')
+    dst = os.path.join(ROOT, out)
+    if not os.path.isfile(dst) and not CHECK:
+        from PIL import Image, ImageOps
+        im = Image.open(src)
+        icc = im.info.get('icc_profile')
+        im = ImageOps.exif_transpose(im).convert('RGB')
+        im.thumbnail((1000, 640), Image.LANCZOS)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        im.save(dst, 'JPEG', quality=80, progressive=True, icc_profile=icc)
+    return out if os.path.isfile(dst) else img
 
 
 def battr(x):
@@ -191,7 +212,7 @@ def actions(s, pics):
 
 def pic_html(p, look, n):
     tilt = ('fa-tl', 'fa-tr', 'fa-t0')[n % 3]
-    img = f'<img src="{E(p["img"])}" alt="{E(p.get("alt", ""))}" decoding="async">'
+    img = f'<img src="{E(small_of(p["img"]))}" alt="{E(p.get("alt", ""))}" decoding="async">'
     to = p.get('look') or look or p['img']
     if not p.get('look') and to.startswith('discoveries.html?photo='):
         to = 'discoveries.html?photo=' + os.path.basename(p['img'])   # each picture opens its own record (06 F-hm-a)

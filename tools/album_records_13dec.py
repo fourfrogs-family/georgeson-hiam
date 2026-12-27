@@ -433,7 +433,7 @@ JS = r"""
   function renderAlbum() {
     var L = ALBUM.filter(arSeen); arCur.album = L;
     Array.prototype.forEach.call(document.querySelectorAll('[data-al-mode]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-al-mode') === arx.mode)); });
-    document.getElementById('al-say').textContent = L.length ? L.length + ' photograph' + (L.length === 1 ? '' : 's') + selIn() + '. Tap a picture to see it bigger, or a name to open that person.' : '';
+    document.getElementById('al-say').textContent = L.length ? L.length + ' photograph' + (L.length === 1 ? '' : 's') + selIn() + '.' : '';
     var out = document.getElementById('al-out'), pics = arPics(L);
     if (!L.length) { out.innerHTML = '<p class="ar-none">No family photographs' + selIn() + ' yet.</p>'; return; }
     if (arx.mode === 'list') {

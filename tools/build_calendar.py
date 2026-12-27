@@ -376,7 +376,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     <div id="day-list"></div>
   </aside>
 </main>
-<p class="adddate">Know a family date that is missing? <a href="add-date.html">Add a date</a></p>
+<p class="adddate"><a href="add-date.html">Add a missing family date</a></p>
 <script>
 const EVENTS = __EVENTS__;
 const UNDATED = __UNDATED__;

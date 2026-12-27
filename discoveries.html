@@ -176,7 +176,7 @@
 
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<script src="family-media-list.js?v=33efe8f2"></script><script src="ff-family-media.js?v=2c5399f2"></script>
+<script src="family-media-list.js?v=33efe8f2"></script><script src="ff-family-media.js?v=3b1c4ea0"></script>
 <script src="/assets/feedback/ff-feedback.js?v=241562ab" defer></script>
 <title>Discoveries</title>
 <meta name="robots" content="noindex" />
@@ -1230,7 +1230,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
 </style>
 <script>try{if(localStorage.getItem("ff-bigger-text")==="1")document.documentElement.classList.add("ff-big")}catch(e){}</script>
 <style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
-<link rel="stylesheet" href="brand.css?v=c5d41950" />
+<link rel="stylesheet" href="brand.css?v=ade4451f" />
 <script src="pictures-web.js?v=71ab433b"></script><script src="pictures.js?v=025cdd3f"></script>
 <script src="brand.js?v=d071dc49" defer></script>
 <script src="/assets/engine/v1.9.0/ff-footer.js" data-variant="archive" defer></script>
@@ -1356,7 +1356,7 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
 </style>
 <script src="/assets/engine/v1.8.0/place-names.js"></script>
 <style id="finds-cards-14dec">.cards{gap:16px!important}.card{padding:18px!important}.card svg{height:80px!important;margin-bottom:10px!important}.card h2{margin:4px 0 6px!important;font-size:22px!important}.card p{flex:0 0 auto!important;margin:0 0 10px!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.card .go{margin-top:auto}@media (min-width:1200px){html:not(.ff-big) .cards{grid-template-columns:repeat(5,1fr)!important;width:min(1232px,calc(100vw - 48px));position:relative;left:50%;transform:translateX(-50%)}}html body #disc-sub > #ff-lines{order:-1!important;margin-left:0!important}</style><!-- /finds-cards-14dec -->
-<!-- PICTURE-FRAMES-14DEC --><script src="picture-frames-data.js?v=32b753e8"></script><script src="ff-pictures.js?v=27f8b274"></script><!-- /PICTURE-FRAMES-14DEC -->
+<!-- PICTURE-FRAMES-14DEC --><script src="picture-frames-data.js?v=32b753e8"></script><script src="ff-pictures.js?v=466e412f"></script><!-- /PICTURE-FRAMES-14DEC -->
 <style id="finds-room-14dec">
 /* Finds as a family discovery room (Council Finds review, 14 Dec 2026). tools/finds_room_14dec.py */
 #view-cards { max-width:1180px; margin:0 auto; padding:12px 24px 40px; }
@@ -2407,11 +2407,11 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 </div>
 
 <script src="calendar-data.js?v=b93a54f2"></script>
-<script src="discoveries-data.js?v=3fb744b2"></script><script src="ff-linker-data.js?v=4890cba7"></script><script src="ff-linker.js?v=e602e20b"></script><script src="archive-name-counts.js?v=1e5031de"></script>
-<script src="charts-14dec.js?v=b4edf12e"></script>
-<script src="papers-data.js?v=c6bce822"></script>
+<script src="discoveries-data.js?v=8db2053a"></script><script src="ff-linker-data.js?v=4890cba7"></script><script src="ff-linker.js?v=e602e20b"></script><script src="archive-name-counts.js?v=1e5031de"></script>
+<script src="charts-14dec.js?v=4b101dde"></script>
+<script src="papers-data.js?v=cf92673a"></script>
 <script src="papers-text.js?v=b0380819"></script><script src="ff-highlight-boxes.js?v=964add57"></script>
-<script src="album-records-data.js?v=647c573a"></script>
+<script src="album-records-data.js?v=284be956"></script>
 <script>if (window.FFPlace) FFPlace.tidyData();</script>
 <script>
 (function () {
@@ -2716,7 +2716,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
       return '<div class="shelfrow"' + (shelf.hmax ? ' style="height:' + (shelf.hmax + 16) + 'px"' : '') + '>' + (state.draft && ri === 0 ? GOLDBOOK : '') + r.map(function (i) {
         var x = S[i], z = bookSize(x), h = 0; for (var c = 0; c < x.t.length; c++) h = (h * 31 + x.t.charCodeAt(c)) % 9973;   // steady per title, so a book looks the same however the shelf is sorted
         return (label[i] ? '<div class="divider"><span>' + esc(label[i]) + '</span></div>' : '') +
-          (i < nBooks ? '<button type="button" data-book="' + i + '" aria-expanded="false"' : '<a href="' + esc(x.href) + '"') + ' class="book s' + (h % 3) + '" data-b="' + esc(x.b) + '" aria-label="' + esc(x.t + ', ' + (x.say ? x.say + ', ' : '') + (x.y || (x.say ? '' : 'date not recorded')) + (x.y || !x.say ? ', ' : '') + BRNAME[x.b] + ' branch') + '" style="--c:' + col(x.b) + ';--dk:' + [0, 6, 12, 3, 9][h % 5] + '%;width:' + (z.w + [0, 2, 4][h % 3]) + 'px;height:' + z.h + 'px"><span class="ttl" style="' + 'height:' + (z.h - 50) + 'px">'  + esc(x.t) + '</span><span class="yr">' + esc(x.y || (i < nBooks ? '\u2014' : '?')) + '</span>' + (i < nBooks ? '</button>' : '</a>');
+          (i < nBooks ? '<button type="button" data-book="' + i + '" aria-expanded="false"' : '<a href="' + esc(x.href) + '"') + ' class="book s' + (h % 3) + '" data-b="' + esc(x.b) + '" aria-label="' + esc(x.t + ', ' + (x.say ? x.say + ', ' : '') + (x.y || (x.say ? '' : 'date not recorded')) + (x.y || !x.say ? ', ' : '') + BRNAME[x.b] + ' branch') + '" style="--c:' + col(x.b) + ';--dk:' + [0, 6, 12, 3, 9][h % 5] + '%;width:' + (z.w + [0, 2, 4][h % 3]) + 'px;height:' + z.h + 'px"><span class="ttl" style="' + 'height:' + (z.h - 50) + 'px">'  + esc(x.t) + '</span> <span class="yr">' + esc(x.y || (i < nBooks ? '\u2014' : '?')) + '</span>' + (i < nBooks ? '</button>' : '</a>');
       }).join('') + '</div>';
     }).join('');
     shelf.width = box.clientWidth; shelf.vh = window.innerHeight;
@@ -5218,7 +5218,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   function renderAlbum() {
     var L = ALBUM.filter(arSeen); arCur.album = L;
     Array.prototype.forEach.call(document.querySelectorAll('[data-al-mode]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-al-mode') === arx.mode)); });
-    document.getElementById('al-say').textContent = L.length ? L.length + ' photograph' + (L.length === 1 ? '' : 's') + selIn() + '. Tap a picture to see it bigger, or a name to open that person.' : '';
+    document.getElementById('al-say').textContent = L.length ? L.length + ' photograph' + (L.length === 1 ? '' : 's') + selIn() + '.' : '';
     var out = document.getElementById('al-out'), pics = arPics(L);
     if (!L.length) { out.innerHTML = '<p class="ar-none">No family photographs' + selIn() + ' yet.</p>'; return; }
     if (arx.mode === 'list') {

@@ -92,7 +92,7 @@
     M.forEach(function (m) { for (var k = m.r.lo; k <= m.r.hi; k++) has[k] = (has[k] || 0) + 1; });
     if (S.age === null) { var best = 26; Object.keys(has).forEach(function (k) { if (has[k] > (has[best] || 0)) best = +k; }); S.age = best; }
     var a = S.age, here = M.filter(function (m) { return m.r.lo <= a && a <= m.r.hi; }).sort(function (x, y) { return x.e[2] - y.e[2]; });
-    var h = '<h2 class="ffc-q">At ' + a + ', what were you doing?</h2><p class="ffc-how">What the records show for ' + esc(C.where) + ' at ' + a + '. Only the moments written down, not everything in their lives.</p>';
+    var h = '<h2 class="ffc-q">Our ancestors at ' + a + '</h2><p class="ffc-how">What the records show for ' + esc(C.where) + ' at ' + a + '. Only the moments written down, not everything in their lives.</p>';
     h += '<div class="ffc-strip" aria-hidden="true">' + Array.apply(null, Array(101)).map(function (_, k) { return '<b class="' + (k === a ? 'cur' : has[k] ? 'on' : '') + '"></b>'; }).join('') + '</div><div class="ffc-stripl" aria-hidden="true"><span>0</span><span>Darker: ages with something on record</span><span>100</span></div>';
     if (!here.length) {
       var n = null; for (var d = 1; d <= 100 && n === null; d++) [a - d, a + d].forEach(function (t) { if (n === null && has[t]) n = t; });
