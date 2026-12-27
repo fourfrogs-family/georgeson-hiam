@@ -699,6 +699,25 @@ html body a.ff-add:focus-visible { outline: 3px solid #351F38; outline-offset: 2
 @media (max-width: 640px) { html body .stg-row { padding-right: 52px; } }
 /* /PHONE-21DEC */
 
+/* TAP-TARGETS-27DEC: small links and buttons get a bigger place to tap; nothing moves or looks larger. Same block in every archive. */
+html body :is(.al-who, .rc-who) a, html body dl.facts dd a { position: relative; padding-block: 3px; }
+html body .al-who a:only-of-type { padding-block: 13px; }
+html body a.ff-ln { padding-block: 3px; margin-block: -3px; }
+html body .rc-who { position: relative; }
+html body .rc-who a:only-of-type { padding-block: 3px 12px; }
+html body .rc-list .ar-link { position: relative; }
+html body .rc-list .ar-link::after { content: ""; position: absolute; inset: -12px 0 -8px; }
+html body #ff-branch-note .ff-bp-row { padding-block: 7px; margin-block: -7px; }
+html body #ff-branch-note .ff-bp, html body .cty-arr { position: relative; }
+html body #ff-branch-note .ff-bp::after { content: ""; position: absolute; inset: -8px 0; }
+html body .cty-arr::after { content: ""; position: absolute; inset: -8px; }
+html body .dz-more, html body #archive-name-counts > summary, html body a.ff-home-link { min-height: 44px; line-height: 44px; }
+html body .dz-more, html body a.ff-home-link { display: inline-block; }
+html body .my-view button { min-width: 44px; }
+html body #ff-pos { min-height: 44px; }
+html body a.tl-skip { padding-block: 13px; }
+/* /TAP-TARGETS-27DEC */
+
 /*COMPACT-TITLE: one slim page title on every archive page, never over 20 px (Halley 14 Dec standing rule; brand
   tools/compact_header_check.js L3; sitewide QC 19 Dec found 14 gh / 15 hl / 9 mv pages at 24–36 px). Bigger text
   still scales it with the page. Keep this the last rule in the file. */

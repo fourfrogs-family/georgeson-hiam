@@ -54,6 +54,17 @@
     return px + '% ' + py + '%';
   }
 
+  /* PAGE-SPEED-27DEC: a small frame keeps its 360 px thumbnail when that is already sharp enough on this screen; the
+     bigger preview is fetched only when it is needed, and only once the frame is near the screen. */
+  var IO = window.IntersectionObserver ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (!e.isIntersecting) return; IO.unobserve(e.target); sharp(e.target); });
+  }, { rootMargin: '400px 0px' }) : null;
+  function sharp(img) { var w = img.getAttribute('data-ffbig'); if (!w) return; img.removeAttribute('data-ffbig'); if (img.getAttribute('src') !== w) img.setAttribute('src', w); }
+  function thumbNeed(p, tw, th, at, fw, fh) {   // device pixels wanted per thumbnail pixel (1 or less = the thumbnail is sharp)
+    var k = at ? Math.max(fw / tw, fh / th) : Math.min(fw / tw, fh / th, p.w / tw);
+    return { css: k, dev: k * (window.devicePixelRatio || 1) };
+  }
+
   function frame(img) {
     var src = img.getAttribute('data-ffsrc') || img.getAttribute('src'), p = get(src);
     if (!p) return;
@@ -74,7 +85,18 @@
       img.style.setProperty('max-width', 'min(calc(100% - ' + (fw < 120 ? 4 : 12) + 'px), ' + p.w + 'px)', 'important');
       img.style.setProperty('max-height', 'min(calc(100% - ' + (fw < 120 ? 4 : 12) + 'px), ' + p.h + 'px)', 'important');
     }
-    if (want && img.getAttribute('src') !== want) img.setAttribute('src', want);
+    if (!want || img.getAttribute('src') === want) return;
+    if (!big && /(^|\/)thumbs\//.test(src) && want !== src && !img.hasAttribute('data-ffsmall')) {
+      var s = Math.min(1, 360 / Math.max(p.w, p.h)), need = thumbNeed(p, p.w * s, p.h * s, at, fw, fh);
+      if (!img.hasAttribute('data-ffchk')) {   // a few thumbnails are smaller than 360 px: those get the preview
+        img.setAttribute('data-ffchk', '');
+        var chk = function () { if (img.getAttribute('src') === src && img.naturalWidth && Math.max(img.naturalWidth, img.naturalHeight) < Math.max(p.w, p.h) * s * 0.9) { img.setAttribute('data-ffsmall', ''); img.setAttribute('src', want); } };
+        if (img.complete && img.naturalWidth) chk(); else img.addEventListener('load', chk);
+      }
+      if (need.dev <= 1.1) { img.removeAttribute('data-ffbig'); if (IO) IO.unobserve(img); return; }
+      if (need.css <= 1 && IO) { img.setAttribute('data-ffbig', want); IO.unobserve(img); IO.observe(img); return; }
+    }
+    img.removeAttribute('data-ffbig'); img.setAttribute('src', want);
   }
   function apply(root) {
     var list = (root && root.querySelectorAll) ? root.querySelectorAll(SEL) : [];

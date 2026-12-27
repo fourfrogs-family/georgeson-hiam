@@ -239,7 +239,7 @@ function page() {
   function later() { clearTimeout(t); t = setTimeout(paint, 40); }
   function countsStart() {
     row = document.createElement('div'); row.id = 'fc-row'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'What is here');
-    row.innerHTML = KIND.map((k) => '<button type="button" data-k="' + k[0] + '" aria-expanded="false"' + (k[0] === 'places' ? '' : ' aria-controls="fc-list"') + '><b><svg viewBox="0 0 24 24" aria-hidden="true">' + IC[k[0]] + '</svg><i style="font-style:normal">0</i></b><span>' + k[1] + '</span></button>').join('');
+    row.innerHTML = KIND.map((k) => '<button type="button" data-k="' + k[0] + '" aria-expanded="false"' + (k[0] === 'places' ? '' : ' aria-controls="fc-list"') + '><b><svg viewBox="0 0 24 24" aria-hidden="true">' + IC[k[0]] + '</svg><i style="font-style:normal">0</i></b> <span>' + k[1] + '</span></button>').join('');
     list = document.createElement('div'); list.id = 'fc-list'; list.hidden = true; side.prepend(row, list);
     row.addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k, box = document.querySelector('#ph-panel .ph-listbox');

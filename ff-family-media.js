@@ -133,17 +133,40 @@
     return TILE;
   }
 
-  function handle(img) {
-    var raw = img.getAttribute('src');
+  // PAGE-SPEED-27DEC: a lazy picture in a long list (the Gazette, the album) is fetched when it comes near the screen,
+  // not for the whole list at once. Until then it is a blank card of the tile's size.
+  var BLANK = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400"><rect width="600" height="400" fill="#f4efe3"/></svg>');
+  var later = window.IntersectionObserver ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      later.unobserve(e.target);
+      var raw = e.target.getAttribute('data-ff-family-src');
+      if (raw) { e.target.removeAttribute('data-ff-family-src'); handle(e.target, raw); }
+    });
+  }, { rootMargin: '500px 0px' }) : null;
+
+  function handle(img, near) {
+    var raw = near || img.getAttribute('src');
     if (!raw || /^(data:|blob:)/.test(raw)) return;
     var hit = match(raw);
-    if (!hit) return;
+    if (!hit) { img.removeAttribute('data-ff-family-src'); return; }
+    if (!near && later && img.loading === 'lazy') {
+      img.setAttribute('data-ff-family', hit.name);
+      img.setAttribute('data-ff-family-req', '');
+      img.setAttribute('data-ff-family-src', raw);
+      img.removeAttribute('srcset');
+      if (img.alt && !/family account/.test(img.alt)) img.setAttribute('data-ff-family-alt', img.alt);
+      img.src = BLANK;
+      later.unobserve(img); later.observe(img);
+      return;
+    }
     var token = String(Math.random());
     img.setAttribute('data-ff-family', hit.name);
     img.setAttribute('data-ff-family-req', token);
     img.removeAttribute('srcset');
     if (img.alt && !/family account/.test(img.alt)) img.setAttribute('data-ff-family-alt', img.alt);
-    img.src = tile();
+    if (near) img.removeAttribute('data-ff-family-src');
+    img.src = near && OPEN[hit.name.slice(4, 14)] ? BLANK : tile();
     get(hit).then(function (url) {
       if (img.getAttribute('data-ff-family-req') !== token) return;
       if (url) {
@@ -151,6 +174,7 @@
         img.src = url;
         var a = img.getAttribute('data-ff-family-alt'); if (a) img.alt = a;
       } else {
+        if (near) img.src = tile();
         img.alt = 'Family clipping. Sign in with your family account to see it.';
       }
     });

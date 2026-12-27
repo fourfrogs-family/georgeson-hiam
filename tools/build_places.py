@@ -294,7 +294,7 @@ function idxRow(id, p) {
 function renderIndex() {
   let list = Object.entries(PLACES).filter(([id, p]) => (!state.sel.size || p.br.some((b) => state.sel.has(b))));
   list.sort((a, b) => b[1].ev.length - a[1].ev.length || a[1].n.localeCompare(b[1].n));
-  document.getElementById('pl').innerHTML = `<h1 style="margin-bottom:6px">Places</h1><p class="lede">Every town in the family story, the busiest first. Tap one to see who lived there and what happened.</p><div class="idx">${list.map(([id, p]) => idxRow(id, p)).join('')}</div>`;
+  document.getElementById('pl').innerHTML = `<h1 style="margin-bottom:6px">Places</h1><p class="lede">Every town in the family story, the busiest first.</p><div class="idx">${list.map(([id, p]) => idxRow(id, p)).join('')}</div>`;
 }
 function renderPerson(pid) {
   const who = PEOPLE.find((x) => x.id === pid);
