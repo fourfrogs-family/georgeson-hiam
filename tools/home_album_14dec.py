@@ -766,6 +766,10 @@ html body:has(.fa-album) .fam-phone { display: none !important; } /* the header'
   .fa-cover-t { font-size: 1.1rem; margin: 0 0 8px; }
   .fa-cover-in { padding: 8px 14px; }
   html.ff-big .fa-cover-t { display: none; }
+  html.ff-big .fa-cover { padding: 0; }   /* 06 F-hm-a: with Bigger text under a two-line example banner, Open stays clear of the phone tabs */
+  html.ff-big .fa-cover-in { padding: 0 14px; }
+  html.ff-big .fa .fa-top.fa-top-none { margin-bottom: 0 !important; }
+  html.ff-big .fa-open { min-height: 36px; height: 36px; }   /* 36 px at the Bigger-text zoom is a 45 px target */
 }
 @media (max-width: 599px) {   /* FQC-013 on phones: Previous left, the named Next right, the dots under them */
   .fa-bar { flex-wrap: wrap; justify-content: space-between; row-gap: 0; }
