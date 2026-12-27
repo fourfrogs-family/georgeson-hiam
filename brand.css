@@ -702,7 +702,7 @@ html body a.ff-add:focus-visible { outline: 3px solid #351F38; outline-offset: 2
 /* TAP-TARGETS-27DEC: small links and buttons get a bigger place to tap; nothing moves or looks larger. Same block in every archive. */
 html body :is(.al-who, .rc-who) a, html body dl.facts dd a { position: relative; padding-block: 3px; }
 html body .al-who a:only-of-type { padding-block: 13px; }
-html body a.ff-ln { padding-block: 3px; }
+html body a.ff-ln { padding-block: 3px; margin-block: -3px; }
 html body .rc-who { position: relative; }
 html body .rc-who a:only-of-type { padding-block: 3px 12px; }
 html body .rc-list .ar-link { position: relative; }
