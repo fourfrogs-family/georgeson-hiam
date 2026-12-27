@@ -249,7 +249,7 @@ html body .sortlab { font-size: 15px !important; }
    the right end of that row and opens as a panel over the map, so the map starts right under the site header. */
 @media (min-width: 760px) {
   html body .jmap > .jhead { display: flex !important; align-items: center; flex-wrap: wrap; gap: 4px 12px; min-height: 44px; margin: 0 !important; }
-  html body .jmap > .jhead h1 { font-size: 24px !important; line-height: 1.1 !important; margin: 0 !important; flex: 0 1 auto; }
+  html body .jmap > .jhead h1 { font-size: 20px !important; line-height: 1.3 !important; margin: 0 !important; flex: 0 1 auto; }
   html body .jmap > .jhead > p { margin: 0 !important; font-size: 15px !important; line-height: 1.3; color: #4a4250; flex: 1 1 220px; min-width: 0; }
   html body .jmap > .jhead .j-views { flex: none !important; flex-basis: auto !important; margin: 0 !important; }
 }
