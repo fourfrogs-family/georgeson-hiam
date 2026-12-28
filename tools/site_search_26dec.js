@@ -12,7 +12,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto');
 const ROOT = path.resolve(__dirname, '..'), CHECK = process.argv.includes('--check');
-const ENGINE = '/assets/engine/search/v1.0.1/ff-search.js', A = '<!-- SITE-SEARCH-26DEC -->', B = '<!-- /SITE-SEARCH-26DEC -->', OUT = 'site-search-data.js';
+const ENGINE = '/assets/engine/search/v1.0.2/ff-search.js', A = '<!-- SITE-SEARCH-26DEC -->', B = '<!-- /SITE-SEARCH-26DEC -->', OUT = 'site-search-data.js';
 const has = (f) => fs.existsSync(path.join(ROOT, f)), rd = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 const die = (m) => { console.error('site_search: ' + m); process.exit(1); };
 function data(files) { const w = {}; w.window = w; vm.createContext(w); files.filter(has).forEach((f) => vm.runInContext(rd(f), w)); return w; }
