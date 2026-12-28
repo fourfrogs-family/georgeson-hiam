@@ -21,7 +21,7 @@
   <meta property="og:image:height" content="627" />
   <meta property="og:image:alt" content="A family fan chart on a sheet of paper, on a purple background scattered with leaves and plus signs" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="stylesheet" href="fonts/fonts.css?v=a0522903" />
+  <link rel="stylesheet" href="fonts/fonts.css?v=95e2b124" />
 <script src="/assets/engine/v1.9.3/branch-share.js" data-branches="georgeson:Georgeson,rosenow:Rosenow,hiam:Hiam,berg:Berg"></script>
 <script src="pictures-web.js?v=71ab433b"></script><script src="pictures.js?v=025cdd3f"></script>
 <link rel="stylesheet" href="vendor/tailwind-wheel.css?v=60a20a85" />
@@ -258,7 +258,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
 </style>
 <script>try{if(localStorage.getItem("ff-bigger-text")==="1")document.documentElement.classList.add("ff-big")}catch(e){}</script>
 <style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
-<link rel="stylesheet" href="brand.css?v=1a8e4f57" />
+<link rel="stylesheet" href="brand.css?v=0e200bac" />
 <script src="brand.js?v=d071dc49" defer></script>
 <script src="/assets/engine/v1.9.0/ff-footer.js" data-variant="archive" defer></script>
 <style id="pills-1024-css">
@@ -1641,7 +1641,7 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
         document.getElementById('fan-svg').appendChild(ffMeasure);
       }
       ffMeasure.setAttribute('font-size', '100px'); ffMeasure.setAttribute('font-weight', weight || 400); ffMeasure.textContent = str;
-      let w = 0; try { w = ffMeasure.getComputedTextLength(); if (w) ffWidths[key] = w; w = w * px / 100; } catch (e) { w = 0; }
+      let w = 0; try { w = ffMeasure.getComputedTextLength(); if (+weight === 500) { ffMeasure.setAttribute('font-weight', 600); w = (w + ffMeasure.getComputedTextLength()) / 2; } if (w) ffWidths[key] = w; w = w * px / 100; } catch (e) { w = 0; }
       ffMeasure.textContent = '';
       return w;
     }

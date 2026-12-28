@@ -58,7 +58,7 @@ CSS = r'''<style id="papers-daily-15dec">
 #pd-date, #pd-pg { display: none; }
 .pd-sel { flex: none; min-height: 44px; padding: 0 12px; border-radius: 999px; border: 1px solid #1d1b19; background: transparent; color: #1d1b19; font: 600 15px/1 Inter, system-ui, sans-serif; letter-spacing: 0; text-transform: none; cursor: pointer; }
 .pd-page { --c: 4; --pic: 150px; --lpic: 330px; box-sizing: border-box; padding: 12px 18px 16px; color: #1d1b19; font-family: Georgia, 'Times New Roman', serif;
-  background-color: #efebe1; background-image: linear-gradient(170deg, #f4f1e9, #e9e4d8 60%, #e2dbcc); box-shadow: 0 1px 2px rgba(0,0,0,.18), 0 6px 18px rgba(42,26,44,.14); }
+  background-color: #efebe1; background-image: linear-gradient(#efebe1, #efebe1); box-shadow: 0 1px 2px rgba(0,0,0,.18), 0 6px 18px rgba(42,26,44,.14); }
 .pd-mast { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 10px; }
 .pd-ear { margin: 0 0 6px; padding: 4px 6px; border: 1px solid #1d1b19; font: 600 15px/1.25 Inter, system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; justify-self: start; max-width: 11em; }
 .pd-ear.r { justify-self: end; text-align: right; }

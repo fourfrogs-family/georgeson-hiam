@@ -7,7 +7,7 @@ import sys, pathlib
 MARK = '/* RECENT-CARDS-24DEC */'
 CSS = MARK + """
 .fa .fa-new-list > li { display: flex; min-width: 0; }
-.fa .fa-new-list > li > a { flex: 1 1 auto; align-items: flex-start; padding: 8px 10px 8px 8px; }
+.fa .fa-new-list > li > a { flex: 1 1 auto; align-items: flex-start; padding: 8px 0; }
 .fa .fa-new-list .fa-nt { padding-top: 2px; }
 .fa .fa-new-list .fa-nt small { margin-top: 2px; }
 """

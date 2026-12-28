@@ -45,7 +45,7 @@ CSS = '''<style id="disc-blocks-19dec">/* ''' + M + ''': tools/discoveries_block
 #view-cards[data-part="disc"] .fr-myst,#view-cards[data-part="disc"] .fr-play{display:none!important}
 #view-cards[data-part="coll"] .dz{display:none!important}
 .dz{display:grid;gap:12px;margin:0 0 14px}
-.dz-card{position:relative;overflow:hidden;border-radius:20px;background:radial-gradient(ellipse at 20% -40%,#613950,transparent 68%),#2e1b32;color:#fffbef;padding:12px clamp(14px,1.8vw,22px);box-shadow:0 4px 9px #39243c19}   /* slim (Halley 19 Dec 3:55 pm: more above the fold) */
+.dz-card{position:relative;overflow:hidden;border-radius:20px;background:#2e1b32;color:#fffbef;padding:12px clamp(14px,1.8vw,22px);box-shadow:0 4px 9px #39243c19}   /* slim (Halley 19 Dec 3:55 pm: more above the fold) */
 .dz-card:after{content:"";position:absolute;inset:5px;border:1px solid #ffda8a45;border-radius:14px;pointer-events:none}
 .dz-card *{box-sizing:border-box}.dz-card h2,.dz-card p{margin:0}.dz-card[hidden]{display:none}
 .dz-head{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px}
@@ -55,7 +55,7 @@ CSS = '''<style id="disc-blocks-19dec">/* ''' + M + ''': tools/discoveries_block
 .dz-nav button{padding:0;width:44px;min-height:44px;background:transparent;color:inherit;font-size:25px;border:0;cursor:pointer}
 .dz-nav button:disabled{opacity:.38;cursor:default}
 .dz-row{display:grid;grid-template-columns:26% minmax(0,1fr);gap:clamp(16px,2vw,26px);align-items:center;margin:4px 0 2px}
-.dz-board{position:relative;display:flex;align-items:center;justify-content:center;gap:14px;width:100%;aspect-ratio:4.2;min-height:56px;max-height:84px;background:#171419;color:#ffda8a;box-shadow:0 0 0 2px #694831,0 4px 0 #91653d,0 9px 17px #16091680;border:4px solid #f2d095;border-radius:9px;overflow:hidden;padding:4px 10px}
+.dz-board{position:relative;display:flex;align-items:center;justify-content:center;gap:14px;width:100%;aspect-ratio:4.2;min-height:56px;max-height:84px;color:#ffda8a;overflow:hidden;padding:4px 10px}
 .dz-board svg{height:78%;width:auto;max-width:40%;flex:none}
 .dz-board b{font:700 clamp(15px,1.3vw,17px)/1.2 Georgia,serif;color:#fffdf4;text-align:left}
 .dz-copy{display:grid;align-content:start;justify-items:start;gap:6px;min-width:0}
