@@ -378,6 +378,8 @@
       '.ffc-btn { font:600 15px Inter,sans-serif; padding:0 14px; } .ffc-tbl[aria-pressed="true"] { background:var(--ink); color:#fff; border-color:var(--ink); }',
       '.ffc-step input, .ffc-pick select { font:600 16px Inter,sans-serif; color:var(--ink); background:#fff; border:1px solid var(--hair); border-radius:10px; min-height:44px; padding:0 10px; }',
       '.ffc-step input { width:84px; text-align:center; }',
+      '.ffc-step input { -moz-appearance:textfield; appearance:textfield; }',
+      '.ffc-step input::-webkit-outer-spin-button, .ffc-step input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }',
       '.ffc-pick { display:inline-flex; align-items:center; gap:8px; flex:0 1 330px; min-width:0; font:600 15px Inter,sans-serif; color:var(--muted); } .ffc-pick select { width:100%; min-width:0; }',
       '.ffc-kinds { display:flex; gap:6px; flex-wrap:wrap; }',
       '.ffc-q { margin:0 0 4px; font:700 32px/1.12 "Playfair Display",Georgia,serif; } @media (max-width:640px){ .ffc-q { font-size:26px; } }',
