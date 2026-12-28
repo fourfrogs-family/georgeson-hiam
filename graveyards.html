@@ -19,7 +19,7 @@
 <meta property="og:image:height" content="627" />
 <meta property="og:image:alt" content="A family fan chart on a sheet of paper, on a purple background scattered with leaves and plus signs" />
 <meta name="twitter:card" content="summary_large_image" />
-<link rel="stylesheet" href="fonts/fonts.css?v=a0522903" />
+<link rel="stylesheet" href="fonts/fonts.css?v=95e2b124" />
 <style>
   :root { --ink:#2a1a2c; --muted:#4a4250; --hair:#e4dccf; --parch:#f8f5ee; --parch2:#F2EEE6; --georgeson:#3B5B8C; --rosenow:#7A3E5C; --hiam:#2E5E4E; --berg:#8C5A2B; }
   * { box-sizing: border-box; }
@@ -249,7 +249,7 @@
   .vs .mid { align-self:center; font:700 22px 'Playfair Display',Georgia,serif; color:var(--muted); }
   .vs .ev { margin:0; }
   .vsbar { margin-top:12px; height:16px; border-radius:999px; background:var(--parch2); position:relative; }
-  .vsbar b { position:absolute; top:0; bottom:0; border-radius:999px; background:linear-gradient(90deg, var(--ca), var(--cb)); left:0; width:0; transition:left 1s cubic-bezier(.2,.7,.2,1), width 1s cubic-bezier(.2,.7,.2,1); }
+  .vsbar b { position:absolute; top:0; bottom:0; border-radius:999px; background:linear-gradient(90deg, var(--ca) 50%, var(--cb) 50%); left:0; width:0; transition:left 1s cubic-bezier(.2,.7,.2,1), width 1s cubic-bezier(.2,.7,.2,1); }
   .vscap { margin-top:6px; font:600 15px/1.4 Inter,sans-serif; color:#4a4250; text-align:center; }
   @media (max-width:640px){
     .hero { grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; } .hero .tile b { font-size:36px; }
@@ -315,15 +315,15 @@
   /* Bookshelf: a bookcase. Each story is a book; tapping one pulls it down and opens it under its shelf. */
   /* The bookcase. The crown is its top board: name plate left, "Sort the shelf" and "Surprise me" right. */
   main#view-stories { padding-top:18px; }
-  .crown { position:sticky; top:0; z-index:6; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 18px; padding:10px 18px; border-radius:12px 12px 0 0; background:linear-gradient(#7A5C3E, #6E5237 60%, #5E452D); box-shadow:inset 0 1px 0 rgba(255,235,200,.3), inset 0 -2px 0 #4E3A26, 0 6px 10px -6px rgba(40,25,10,.6); }
+  .crown { position:sticky; top:0; z-index:6; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 18px; padding:10px 18px; border-radius:12px 12px 0 0; background:#6E5237; box-shadow:inset 0 1px 0 rgba(255,235,200,.3), inset 0 -2px 0 #4E3A26, 0 6px 10px -6px rgba(40,25,10,.6); }
   /* The name is lettered straight onto the wood, so it cannot be mistaken for a button. */
   .crown .name { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 14px; }
   .crown h1 { margin:0; font:700 24px/1.1 'Playfair Display',Georgia,serif; letter-spacing:.01em; color:#F3E3B0; text-shadow:0 1px 0 rgba(0,0,0,.45); }
   .crown .name p { margin:0; font:500 15px/1.3 Inter,sans-serif; color:#EADBB5; }
   .crownctl { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
   .sortlab { font:600 15px/1 Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#F3E3B0; }
-  .sortseg { display:inline-flex; gap:3px; padding:3px; border-radius:999px; background:rgba(30,18,6,.45); }
-  .sortseg button { min-height:32px; padding:0 13px; border:0; border-radius:999px; background:none; font:600 15px Inter,sans-serif; color:#F6EBD0; cursor:pointer; }
+  .sortseg { display:inline-flex; gap:3px; padding:3px; border-radius:12px; background:rgba(30,18,6,.45); }
+  .sortseg button { min-height:32px; padding:0 13px; border:0; border-radius:9px; background:none; font:600 15px Inter,sans-serif; color:#F6EBD0; cursor:pointer; }
   .sortseg button.on { background:#F6EBD0; color:#2A2010; }
   .surprise { min-height:38px; padding:0 16px; border:1px solid #F3E3B0; border-radius:999px; background:#F6EBD0; font:700 15px Inter,sans-serif; color:#2A2010; cursor:pointer; }
   .surprise:hover { background:#fff; }
@@ -337,7 +337,7 @@
      so white lettering keeps at least 4.5:1 contrast on every spine. */
   .book { flex:none; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:space-between; margin:0; padding:22px 0 7px; border:0; border-radius:5px 5px 1px 1px; cursor:pointer; color:#fff; font:inherit;
     background-color:color-mix(in srgb, var(--c, #4a4250) calc(100% - var(--dk, 0%)), #120D08);
-    background-image:linear-gradient(90deg, rgba(0,0,0,.30), rgba(255,255,255,.10) 16%, rgba(255,255,255,0) 42%, rgba(0,0,0,0) 72%, rgba(0,0,0,.26));
+    background-image:linear-gradient(90deg, rgba(0,0,0,.24) 0 5px, transparent 5px);
     box-shadow:inset 0 0 0 1px rgba(0,0,0,.22), 1px 0 0 rgba(0,0,0,.18); transition:transform .18s ease; }
   .book::before, .book::after { content:''; position:absolute; left:0; right:0; pointer-events:none; }
   .book::before { top:9px; height:4px; border-top:2px solid #E6CB7C; border-bottom:1px solid #E6CB7C; }
@@ -350,7 +350,7 @@
   .book .ttl { flex:none; box-sizing:border-box; overflow:hidden; writing-mode:vertical-rl; font:600 15px/1.25 Inter,sans-serif; text-align:left; padding:6px 0; }
   .book .yr { flex:none; font:700 15px/1 Inter,sans-serif; letter-spacing:.03em; color:#F6E3A6; }
   /* A wooden block stands on the shelf where each group starts (a century, a branch or a place). */
-  .divider { flex:none; align-self:flex-end; width:26px; height:140px; display:flex; align-items:center; justify-content:center; border-radius:3px 3px 0 0; background:linear-gradient(90deg, #4E3A26, #7A5C3E 45%, #5A4129); box-shadow:inset 0 0 0 1px #3A2A1A, inset 0 2px 0 rgba(255,235,200,.25); }
+  .divider { flex:none; align-self:flex-end; width:26px; height:140px; display:flex; align-items:center; justify-content:center; border-radius:3px 3px 0 0; background:#6E5237; box-shadow:inset 0 0 0 1px #3A2A1A, inset 0 2px 0 rgba(255,235,200,.25); }
   .divider span { writing-mode:vertical-rl; max-height:130px; overflow:hidden; white-space:nowrap; font:700 15px/1 Inter,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:#F3E3B0; }
   .openbook { margin:14px 0 18px; border-radius:8px; background:#FFFDF8; border:1px solid #CFC3AC; box-shadow:0 10px 22px -10px rgba(40,25,10,.55), inset 0 0 0 5px #FFFDF8, inset 0 0 0 6px #E6DCC6; padding:22px 22px 18px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 28px; position:relative; }
   /* The open book sits in the middle of the screen over the darkened bookcase. */
@@ -366,7 +366,7 @@
   .openbook .cover > div { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; border-radius:4px 10px 10px 4px; }
   .openbook .cv-front { display:flex; align-items:center; justify-content:center; padding:26px 30px 26px 56px; color:#E9CF80;
     background-color:var(--c, #4a4250);
-    background-image:linear-gradient(90deg, rgba(0,0,0,.42) 0, rgba(0,0,0,.18) 22px, rgba(255,255,255,.10) 26px, rgba(0,0,0,.25) 30px, rgba(0,0,0,0) 44px, rgba(0,0,0,0) 85%, rgba(0,0,0,.22)),
+    background-image:linear-gradient(90deg, rgba(0,0,0,.24) 0 26px, transparent 26px),
       repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 1px, transparent 1px 3px);
     box-shadow:inset 0 0 40px rgba(0,0,0,.35), inset -3px 0 0 rgba(255,255,255,.08); }
   .openbook .cv-frame { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; width:100%; height:100%; padding:18px; text-align:center;
@@ -391,12 +391,12 @@
   /* Page turn when stepping to another book */
   .openbook.turning > :not(.pgturn) { animation:pgfade .7s ease both; }
   @keyframes pgfade { 0%, 35% { opacity:0; } 100% { opacity:1; } }
-  .pgturn { position:absolute; top:0; bottom:0; z-index:4; width:50%; background:linear-gradient(90deg, #F3EBDA, #FFFDF8 55%, #EDE3CE); box-shadow:0 0 30px rgba(60,40,20,.35); pointer-events:none; transition:transform .68s cubic-bezier(.4,.1,.3,1), opacity .2s ease .5s; }
+  .pgturn { position:absolute; top:0; bottom:0; z-index:4; width:50%; background:#FFFCF4; box-shadow:0 0 30px rgba(60,40,20,.35); pointer-events:none; transition:transform .68s cubic-bezier(.4,.1,.3,1), opacity .2s ease .5s; }
   .pgturn.fwd { left:50%; transform-origin:left center; } .pgturn.fwd.go { transform:rotateY(-180deg); opacity:0; }
   .pgturn.back { left:0; transform-origin:right center; } .pgturn.back.go { transform:rotateY(180deg); opacity:0; }
   .pgturn.full { width:100%; left:0; }
   .pgturn.riff { transition:transform .55s cubic-bezier(.35,.1,.35,1), opacity .14s ease; box-shadow:-2px 0 6px rgba(60,40,20,.18); }
-  .pgturn.riff:nth-of-type(even) { background:linear-gradient(90deg, #EFE6D2, #FBF6EA 55%, #EAE0CA); }
+  .pgturn.riff:nth-of-type(even) { background:#FBF6EA; }
   .openbook.riffling > .page, .openbook.riffling > .pic, .openbook.riffling > .bar2 { opacity:0; }
   .openbook > .page, .openbook > .pic, .openbook > .bar2 { transition:opacity .35s ease; }
   /* the page block: thin lines down the right and along the bottom, so the book has thickness */
@@ -415,7 +415,7 @@
   @media (max-width:640px) { .turnpg { top:50%; bottom:auto; transform:translateY(-50%); } .turnpg span { width:42px; height:42px; font-size:30px; } .turnpg.tp-prev { left:2px; } .turnpg.tp-next { right:2px; }
     #bookstage .openbook { height:calc(100vh - 32px); max-height:calc(100vh - 32px); height:calc(100dvh - 32px); max-height:calc(100dvh - 32px); margin-bottom:0; } .openbook .cv-t { font-size:26px; } .openbook .cv-front { padding:20px 20px 20px 44px; } }
   .book.out { opacity:0; }
-  .openbook::before { content:''; position:absolute; top:12px; bottom:12px; left:50%; width:1px; background:linear-gradient(#E6DCC6, #CFC3AC, #E6DCC6); box-shadow:0 0 12px 4px rgba(120,100,70,.12); }
+  .openbook::before { content:''; position:absolute; top:12px; bottom:12px; left:50%; width:1px; background:#D8CBAE; box-shadow:0 0 12px 4px rgba(120,100,70,.12); }
   .openbook .k { font:600 15px Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--c, #4a4250); }
   .openbook h3 { margin:6px 0 0; font:700 24px/1.2 'Playfair Display',Georgia,serif; }
   .openbook h3:focus { outline:none; }
@@ -625,8 +625,8 @@
   header.top > #disc-sub ~ .lead { flex:0 0 100%; } }
 </style>
 <style id="disc-sub-css">
-.dseg { display:inline-flex; padding:3px; border:1px solid var(--hair); border-radius:999px; background:var(--parch2); }
-.dseg .site-tab { display:inline-flex; align-items:center; padding:7px 14px; border-radius:999px; font:600 15px Inter,sans-serif; color:var(--muted); text-decoration:none; white-space:nowrap; }
+.dseg { display:inline-flex; padding:3px; border:1px solid var(--hair); border-radius:13px; background:var(--parch2); }
+.dseg .site-tab { display:inline-flex; align-items:center; padding:7px 14px; border-radius:9px; font:600 15px Inter,sans-serif; color:var(--muted); text-decoration:none; white-space:nowrap; }
 .dseg .site-tab:hover { color:var(--ink); }
 .dseg .site-tab.is-current { background:var(--ink); color:#fff; }
 </style>
@@ -648,7 +648,7 @@
 /* The open book has a block of pages under it, edge by edge, on both sides and along the bottom, with the cover board showing at the very edge,
    and its paper is warm cream that darkens a little towards the spine, like a real book (owner, 3 Dec: "looks like a leaflet"). Kept quiet so the text stays easy to read. */
 #bookstage .openbook { background-color:#FFFCF4; background-repeat:no-repeat; background-size:100% 100%;
-  background-image:linear-gradient(90deg, #F3EBD9 0, #FFFCF4 7%, #FFFCF4 41%, #F1E8D4 48.6%, #E2D5BA 50%, #F1E8D4 51.4%, #FFFCF4 59%, #FFFCF4 93%, #F3EBD9 100%);
+  background-image:linear-gradient(90deg, #FFFCF4 calc(50% - 1px), #D8CBAE calc(50% - 1px) calc(50% + 1px), #FFFCF4 calc(50% + 1px));
   box-shadow:1px 1px 0 #CDBFA2,
     -1px 1px 0 #CDBFA2,
     2px 2px 0 #F6EFE0,
@@ -686,7 +686,7 @@
   #bookstage .openbook.closedbk { clip-path:inset(-40px -40px -80px 50% round 8px); }
 }
 @media (max-width:640px) {
-  #bookstage .openbook { background-image:linear-gradient(90deg, #F3EBD9 0, #FFFCF4 6%, #FFFCF4 94%, #F3EBD9 100%); }
+  #bookstage .openbook { background-image:linear-gradient(#FFFCF4, #FFFCF4); }
   #bookstage .openbook > .bar2 { background:#FFFCF4; }
 }
 </style>
@@ -712,7 +712,7 @@ button, a, .pill, input, select, label { touch-action:manipulation; }
   .turnpg span { width:44px; height:44px; font-size:32px; }
   /* F5, F31: a one-page book on a phone: a dark spine down the left, a deep block of page edges down the right and along the bottom */
   #bookstage .openbook { border-left:7px solid #351f38; border-radius:4px 8px 8px 4px;
-    background-image:linear-gradient(90deg, #E9DEC6 0, #FFFCF4 5%, #FFFCF4 95%, #F1E8D4 100%);
+    background-image:linear-gradient(#FFFCF4, #FFFCF4);
     box-shadow:1px 1px 0 #CDBFA2, 2px 2px 0 #F6EFE0, 3px 3px 0 #CDBFA2, 4px 4px 0 #F6EFE0, 5px 5px 0 #CDBFA2, 6px 6px 0 #F6EFE0, 7px 7px 0 #CDBFA2, 8px 8px 0 #F6EFE0, 9px 9px 0 #CDBFA2, 10px 10px 0 #F6EFE0, 11px 11px 0 #CDBFA2, 12px 12px 0 #F6EFE0, 14px 14px 0 #4a2f4e, 15px 15px 0 #351f38, 0 26px 50px -16px rgba(0,0,0,.75); }
   /* the cover swings fully open on the spine (no fade), then the marbled endpaper turns, then the pages riffle */
   .openbook.opened .cover { transform:rotateY(-178deg); opacity:1; transition:transform .95s cubic-bezier(.45,.05,.3,1); }
@@ -739,7 +739,7 @@ button, a, .pill, input, select, label { touch-action:manipulation; }
 .arrange .arrico { flex:none; color:#6B5238; }
 /* "Surprise me" as a big gold book standing first on the top shelf */
 .goldbook { flex:none; align-self:flex-end; position:relative; width:52px; height:210px; margin:0 6px 0 2px; padding:22px 0 10px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; border:0; border-radius:5px 5px 1px 1px; cursor:pointer; color:#3A2A10;
-  background:linear-gradient(90deg, #8E6A1E 0, #D9B354 18%, #F6DD8E 42%, #E2BE62 64%, #A97E26 100%); box-shadow:inset 0 0 0 1px rgba(80,55,10,.5), 0 0 14px rgba(246,221,142,.55); transition:transform .18s ease; touch-action:manipulation; }
+  background:#E2BE62; box-shadow:inset 0 0 0 1px rgba(80,55,10,.5), 0 0 14px rgba(246,221,142,.55); transition:transform .18s ease; touch-action:manipulation; }
 .goldbook::before, .goldbook::after { content:''; position:absolute; left:0; right:0; border-top:2px solid #6E4E10; }
 .goldbook::before { top:10px; height:4px; border-bottom:1px solid #6E4E10; } .goldbook::after { bottom:34px; }
 .goldbook .ttl { writing-mode:vertical-rl; font:800 15px/1 'Playfair Display',Georgia,serif; letter-spacing:.04em; }
@@ -770,13 +770,13 @@ button, a, .pill, input, select, label { touch-action:manipulation; }
 .crown :focus-visible { outline:3px solid #cad942 !important; outline-offset:2px !important; }
 /* the case: purple sides, a ribbon-cream back with a soft shadow under each shelf */
 .bookcase { border:8px solid #351f38; border-top-width:0; border-bottom-width:10px; border-radius:0 0 12px 12px; padding:0 8px;
-  background:linear-gradient(#ebdfc2, #f1e7cf 22px); box-shadow:none; }
+  background:#f1e7cf; box-shadow:none; }
 .shelfrow { height:216px; gap:3px; border-bottom:10px solid #351f38; box-shadow:0 8px 10px -8px rgba(53,31,56,.55);
-  background:linear-gradient(transparent calc(100% - 26px), rgba(53,31,56,.07)); }
+  background:none; }
 .shelfrow::after { bottom:-10px; height:2px; background:#8a6a8d; }
 /* books: deep cloth, a mustard gilt band near the head and foot, cream lettering; no gold branch here, so every spine is lettered in cream */
 .book { padding:20px 0 7px; border-radius:4px 4px 2px 2px; color:#F8F5EE;
-  background-image:linear-gradient(90deg, rgba(0,0,0,.28), rgba(255,255,255,.12) 18%, rgba(255,255,255,0) 45%, rgba(0,0,0,0) 74%, rgba(0,0,0,.24));
+  background-image:linear-gradient(90deg, rgba(0,0,0,.24) 0 5px, transparent 5px);
   box-shadow:inset 0 0 0 1px rgba(42,26,44,.55), 0 1px 0 rgba(42,26,44,.3); }
 .book::before { top:8px; border-color:var(--gilt); }
 .book::after { bottom:28px; border-top-color:var(--gilt); }
@@ -1024,7 +1024,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
 <script>try{if(localStorage.getItem("ff-bigger-text")==="1")document.documentElement.classList.add("ff-big")}catch(e){}</script>
 <style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
 <link rel="stylesheet" href="/assets/engine/v1.9.2/journeys.css" />
-<link rel="stylesheet" href="brand.css?v=1a8e4f57" />
+<link rel="stylesheet" href="brand.css?v=0e200bac" />
 <script src="pictures-web.js?v=71ab433b"></script><script src="pictures.js?v=025cdd3f"></script>
 <script src="brand.js?v=d071dc49" defer></script>
 <script src="/assets/engine/v1.9.0/ff-footer.js" data-variant="archive" defer></script>
@@ -1044,11 +1044,11 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
 .openbook { --marble:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 700' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.018' numOctaves='3' seed='11' result='n'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='n' scale='140' xChannelSelector='R' yChannelSelector='G'/%3E%3C/filter%3E%3Cpattern id='s' width='400' height='54' patternUnits='userSpaceOnUse'%3E%3Crect width='400' height='54' fill='%23f1e7cf'/%3E%3Crect y='2' width='400' height='11' fill='%23351f38' fill-opacity='.5'/%3E%3Crect y='17' width='400' height='9' fill='%238a6a8d' fill-opacity='.45'/%3E%3Crect y='30' width='400' height='7' fill='%23688243' fill-opacity='.42'/%3E%3Crect y='41' width='400' height='4' fill='%23d9982b' fill-opacity='.6'/%3E%3Crect y='48' width='400' height='2' fill='%234a2f4e' fill-opacity='.35'/%3E%3C/pattern%3E%3C/defs%3E%3Crect x='-80' y='-80' width='560' height='860' fill='url(%23s)' filter='url(%23m)'/%3E%3C/svg%3E"); --blurtext:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 564' preserveAspectRatio='none'%3E%3Cfilter id='b' x='-5%' y='-5%' width='110%' height='110%'%3E%3CfeGaussianBlur stdDeviation='3.2 2.1'/%3E%3C/filter%3E%3Cg fill='%233a2e22' fill-opacity='.27' filter='url(%23b)'%3E%3Crect x='0' y='8' width='250' height='13' rx='4'/%3E%3Crect x='0' y='30' width='170' height='13' rx='4'/%3E%3Crect x='22' y='66' width='34' height='7' rx='3'/%3E%3Crect x='62' y='66' width='23' height='7' rx='3'/%3E%3Crect x='91' y='66' width='39' height='7' rx='3'/%3E%3Crect x='136' y='66' width='55' height='7' rx='3'/%3E%3Crect x='197' y='66' width='17' height='7' rx='3'/%3E%3Crect x='220' y='66' width='18' height='7' rx='3'/%3E%3Crect x='244' y='66' width='48' height='7' rx='3'/%3E%3Crect x='298' y='66' width='20' height='7' rx='3'/%3E%3Crect x='324' y='66' width='37' height='7' rx='3'/%3E%3Crect x='367' y='66' width='33' height='7' rx='3'/%3E%3Crect x='0' y='92' width='17' height='7' rx='3'/%3E%3Crect x='23' y='92' width='46' height='7' rx='3'/%3E%3Crect x='75' y='92' width='27' height='7' rx='3'/%3E%3Crect x='108' y='92' width='16' height='7' rx='3'/%3E%3Crect x='130' y='92' width='19' height='7' rx='3'/%3E%3Crect x='155' y='92' width='41' height='7' rx='3'/%3E%3Crect x='202' y='92' width='40' height='7' rx='3'/%3E%3Crect x='248' y='92' width='18' height='7' rx='3'/%3E%3Crect x='272' y='92' width='29' height='7' rx='3'/%3E%3Crect x='307' y='92' width='19' height='7' rx='3'/%3E%3Crect x='332' y='92' width='49' height='7' rx='3'/%3E%3Crect x='387' y='92' width='13' height='7' rx='3'/%3E%3Crect x='0' y='118' width='17' height='7' rx='3'/%3E%3Crect x='23' y='118' width='50' height='7' rx='3'/%3E%3Crect x='79' y='118' width='21' height='7' rx='3'/%3E%3Crect x='106' y='118' width='28' height='7' rx='3'/%3E%3Crect x='140' y='118' width='54' height='7' rx='3'/%3E%3Crect x='200' y='118' width='54' height='7' rx='3'/%3E%3Crect x='260' y='118' width='51' height='7' rx='3'/%3E%3Crect x='317' y='118' width='17' height='7' rx='3'/%3E%3Crect x='340' y='118' width='50' height='7' rx='3'/%3E%3Crect x='0' y='144' width='51' height='7' rx='3'/%3E%3Crect x='57' y='144' width='39' height='7' rx='3'/%3E%3Crect x='102' y='144' width='17' height='7' rx='3'/%3E%3Crect x='125' y='144' width='28' height='7' rx='3'/%3E%3Crect x='159' y='144' width='16' height='7' rx='3'/%3E%3Crect x='181' y='144' width='49' height='7' rx='3'/%3E%3Crect x='236' y='144' width='22' height='7' rx='3'/%3E%3Crect x='264' y='144' width='32' height='7' rx='3'/%3E%3Crect x='302' y='144' width='40' height='7' rx='3'/%3E%3Crect x='348' y='144' width='23' height='7' rx='3'/%3E%3Crect x='377' y='144' width='23' height='7' rx='3'/%3E%3Crect x='0' y='170' width='21' height='7' rx='3'/%3E%3Crect x='27' y='170' width='50' height='7' rx='3'/%3E%3Crect x='83' y='170' width='33' height='7' rx='3'/%3E%3Crect x='122' y='170' width='49' height='7' rx='3'/%3E%3Crect x='177' y='170' width='57' height='7' rx='3'/%3E%3Crect x='240' y='170' width='25' height='7' rx='3'/%3E%3Crect x='271' y='170' width='20' height='7' rx='3'/%3E%3Crect x='297' y='170' width='51' height='7' rx='3'/%3E%3Crect x='354' y='170' width='46' height='7' rx='3'/%3E%3Crect x='0' y='196' width='26' height='7' rx='3'/%3E%3Crect x='32' y='196' width='37' height='7' rx='3'/%3E%3Crect x='75' y='196' width='20' height='7' rx='3'/%3E%3Crect x='101' y='196' width='49' height='7' rx='3'/%3E%3Crect x='156' y='196' width='18' height='7' rx='3'/%3E%3Crect x='180' y='196' width='50' height='7' rx='3'/%3E%3Crect x='236' y='196' width='17' height='7' rx='3'/%3E%3Crect x='259' y='196' width='24' height='7' rx='3'/%3E%3Crect x='22' y='232' width='27' height='7' rx='3'/%3E%3Crect x='55' y='232' width='45' height='7' rx='3'/%3E%3Crect x='106' y='232' width='57' height='7' rx='3'/%3E%3Crect x='169' y='232' width='48' height='7' rx='3'/%3E%3Crect x='223' y='232' width='41' height='7' rx='3'/%3E%3Crect x='270' y='232' width='34' height='7' rx='3'/%3E%3Crect x='310' y='232' width='43' height='7' rx='3'/%3E%3Crect x='359' y='232' width='41' height='7' rx='3'/%3E%3Crect x='0' y='258' width='43' height='7' rx='3'/%3E%3Crect x='49' y='258' width='37' height='7' rx='3'/%3E%3Crect x='92' y='258' width='33' height='7' rx='3'/%3E%3Crect x='131' y='258' width='29' height='7' rx='3'/%3E%3Crect x='166' y='258' width='25' height='7' rx='3'/%3E%3Crect x='197' y='258' width='58' height='7' rx='3'/%3E%3Crect x='261' y='258' width='29' height='7' rx='3'/%3E%3Crect x='296' y='258' width='19' height='7' rx='3'/%3E%3Crect x='321' y='258' width='50' height='7' rx='3'/%3E%3Crect x='377' y='258' width='23' height='7' rx='3'/%3E%3Crect x='0' y='284' width='47' height='7' rx='3'/%3E%3Crect x='53' y='284' width='45' height='7' rx='3'/%3E%3Crect x='104' y='284' width='35' height='7' rx='3'/%3E%3Crect x='145' y='284' width='42' height='7' rx='3'/%3E%3Crect x='193' y='284' width='32' height='7' rx='3'/%3E%3Crect x='231' y='284' width='52' height='7' rx='3'/%3E%3Crect x='289' y='284' width='18' height='7' rx='3'/%3E%3Crect x='313' y='284' width='21' height='7' rx='3'/%3E%3Crect x='340' y='284' width='46' height='7' rx='3'/%3E%3Crect x='0' y='310' width='40' height='7' rx='3'/%3E%3Crect x='46' y='310' width='24' height='7' rx='3'/%3E%3Crect x='76' y='310' width='35' height='7' rx='3'/%3E%3Crect x='117' y='310' width='23' height='7' rx='3'/%3E%3Crect x='146' y='310' width='45' height='7' rx='3'/%3E%3Crect x='197' y='310' width='40' height='7' rx='3'/%3E%3Crect x='243' y='310' width='16' height='7' rx='3'/%3E%3Crect x='265' y='310' width='56' height='7' rx='3'/%3E%3Crect x='327' y='310' width='18' height='7' rx='3'/%3E%3Crect x='351' y='310' width='49' height='7' rx='3'/%3E%3Crect x='0' y='336' width='34' height='7' rx='3'/%3E%3Crect x='40' y='336' width='35' height='7' rx='3'/%3E%3Crect x='81' y='336' width='58' height='7' rx='3'/%3E%3Crect x='145' y='336' width='36' height='7' rx='3'/%3E%3Crect x='187' y='336' width='52' height='7' rx='3'/%3E%3Crect x='245' y='336' width='21' height='7' rx='3'/%3E%3Crect x='22' y='372' width='51' height='7' rx='3'/%3E%3Crect x='79' y='372' width='43' height='7' rx='3'/%3E%3Crect x='128' y='372' width='18' height='7' rx='3'/%3E%3Crect x='152' y='372' width='19' height='7' rx='3'/%3E%3Crect x='177' y='372' width='31' height='7' rx='3'/%3E%3Crect x='214' y='372' width='44' height='7' rx='3'/%3E%3Crect x='264' y='372' width='58' height='7' rx='3'/%3E%3Crect x='328' y='372' width='56' height='7' rx='3'/%3E%3Crect x='0' y='398' width='18' height='7' rx='3'/%3E%3Crect x='24' y='398' width='17' height='7' rx='3'/%3E%3Crect x='47' y='398' width='58' height='7' rx='3'/%3E%3Crect x='111' y='398' width='33' height='7' rx='3'/%3E%3Crect x='150' y='398' width='55' height='7' rx='3'/%3E%3Crect x='211' y='398' width='50' height='7' rx='3'/%3E%3Crect x='267' y='398' width='57' height='7' rx='3'/%3E%3Crect x='330' y='398' width='42' height='7' rx='3'/%3E%3Crect x='378' y='398' width='22' height='7' rx='3'/%3E%3Crect x='0' y='424' width='38' height='7' rx='3'/%3E%3Crect x='44' y='424' width='56' height='7' rx='3'/%3E%3Crect x='106' y='424' width='36' height='7' rx='3'/%3E%3Crect x='148' y='424' width='15' height='7' rx='3'/%3E%3Crect x='169' y='424' width='43' height='7' rx='3'/%3E%3Crect x='218' y='424' width='36' height='7' rx='3'/%3E%3Crect x='260' y='424' width='24' height='7' rx='3'/%3E%3Crect x='290' y='424' width='53' height='7' rx='3'/%3E%3Crect x='349' y='424' width='21' height='7' rx='3'/%3E%3Crect x='376' y='424' width='24' height='7' rx='3'/%3E%3Crect x='0' y='450' width='17' height='7' rx='3'/%3E%3Crect x='23' y='450' width='27' height='7' rx='3'/%3E%3Crect x='56' y='450' width='32' height='7' rx='3'/%3E%3Crect x='94' y='450' width='22' height='7' rx='3'/%3E%3Crect x='122' y='450' width='29' height='7' rx='3'/%3E%3Crect x='157' y='450' width='39' height='7' rx='3'/%3E%3Crect x='202' y='450' width='39' height='7' rx='3'/%3E%3Crect x='247' y='450' width='45' height='7' rx='3'/%3E%3Crect x='298' y='450' width='19' height='7' rx='3'/%3E%3Crect x='323' y='450' width='24' height='7' rx='3'/%3E%3Crect x='353' y='450' width='42' height='7' rx='3'/%3E%3Crect x='0' y='476' width='39' height='7' rx='3'/%3E%3Crect x='45' y='476' width='49' height='7' rx='3'/%3E%3Crect x='100' y='476' width='31' height='7' rx='3'/%3E%3Crect x='137' y='476' width='22' height='7' rx='3'/%3E%3Crect x='165' y='476' width='41' height='7' rx='3'/%3E%3Crect x='212' y='476' width='49' height='7' rx='3'/%3E%3Crect x='267' y='476' width='31' height='7' rx='3'/%3E%3Crect x='304' y='476' width='40' height='7' rx='3'/%3E%3Crect x='350' y='476' width='36' height='7' rx='3'/%3E%3Crect x='0' y='502' width='57' height='7' rx='3'/%3E%3Crect x='63' y='502' width='38' height='7' rx='3'/%3E%3Crect x='107' y='502' width='28' height='7' rx='3'/%3E%3Crect x='141' y='502' width='23' height='7' rx='3'/%3E%3Crect x='170' y='502' width='19' height='7' rx='3'/%3E%3Crect x='195' y='502' width='25' height='7' rx='3'/%3E%3Crect x='226' y='502' width='23' height='7' rx='3'/%3E%3Crect x='255' y='502' width='28' height='7' rx='3'/%3E%3Crect x='289' y='502' width='56' height='7' rx='3'/%3E%3Crect x='351' y='502' width='28' height='7' rx='3'/%3E%3Crect x='385' y='502' width='14' height='7' rx='3'/%3E%3Crect x='0' y='528' width='51' height='7' rx='3'/%3E%3Crect x='57' y='528' width='25' height='7' rx='3'/%3E%3Crect x='88' y='528' width='30' height='7' rx='3'/%3E%3Crect x='124' y='528' width='32' height='7' rx='3'/%3E%3Crect x='162' y='528' width='14' height='7' rx='3'/%3E%3Crect x='182' y='528' width='23' height='7' rx='3'/%3E%3Crect x='211' y='528' width='33' height='7' rx='3'/%3E%3C/g%3E%3C/svg%3E"); }
 .openbook .blurpg, .pgturn.riff { background-color:#FFFCF4; background-repeat:repeat-y, no-repeat; background-origin:content-box, border-box; background-clip:content-box, border-box; }
 .openbook .blurpg { position:absolute; z-index:-1; top:0; bottom:0; box-sizing:border-box; padding:30px 22px 70px 14px; pointer-events:none; transition:opacity .35s ease;
-  background-image:var(--blurtext), linear-gradient(90deg, #F1E8D4 0, #FFFCF4 9%, #FFFCF4 92%, #F3EBD9 100%); background-size:100% 564px, 100% 100%; }
+  background-image:var(--blurtext), linear-gradient(#FFFCF4, #FFFCF4); background-size:100% 564px, 100% 100%; }
 .openbook .blurpg.r { left:50%; right:0; }
-.openbook .blurpg.l { left:0; right:50%; padding:30px 14px 70px 22px; background-image:var(--blurtext), linear-gradient(90deg, #F3EBD9 0, #FFFCF4 8%, #FFFCF4 91%, #F1E8D4 100%); }
-.pgturn.riff { box-sizing:border-box; padding:30px 22px 70px 14px; background-image:var(--blurtext), linear-gradient(90deg, #EFE6D2 0, #FBF6EA 14%, #FFFCF4 60%, #F3EBD9 100%); background-size:100% 564px, 100% 100%; }
-.pgturn.riff:nth-of-type(even) { background-color:#FBF6EA; background-image:var(--blurtext), linear-gradient(90deg, #EAE0CA 0, #F8F2E4 14%, #FCF8EE 60%, #EFE5CF 100%); background-size:100% 564px, 100% 100%; background-position:0 -26px, 0 0; background-repeat:repeat-y, no-repeat; background-origin:content-box, border-box; background-clip:content-box, border-box; }
+.openbook .blurpg.l { left:0; right:50%; padding:30px 14px 70px 22px; background-image:var(--blurtext), linear-gradient(#FFFCF4, #FFFCF4); }
+.pgturn.riff { box-sizing:border-box; padding:30px 22px 70px 14px; background-image:var(--blurtext), linear-gradient(#FBF6EA, #FBF6EA); background-size:100% 564px, 100% 100%; }
+.pgturn.riff:nth-of-type(even) { background-color:#FBF6EA; background-image:var(--blurtext), linear-gradient(#F8F2E4, #F8F2E4); background-size:100% 564px, 100% 100%; background-position:0 -26px, 0 0; background-repeat:repeat-y, no-repeat; background-origin:content-box, border-box; background-clip:content-box, border-box; }
 .pgturn.riff.keep { opacity:1 !important; transition:transform .55s cubic-bezier(.35,.1,.35,1), opacity .35s ease; }   /* on a computer a turned page lies on the left until the story shows */
 .openbook.settle .pgturn, .openbook.settle .blurpg { opacity:0 !important; transition:opacity .35s ease !important; transition-delay:0s !important; }
 .openbook.turning .blurpg { animation:blurout .7s ease both; }

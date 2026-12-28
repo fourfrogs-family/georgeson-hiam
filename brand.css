@@ -622,7 +622,7 @@ html body:not(#ff-x):not(#ff-y) main#calmain { padding-top: 10px !important; }
 @media (max-width: 640px) { html body:not(#ff-x):not(#ff-y) .monthhead :is(#prev, #next) { min-width: 118px !important; justify-content: center; } }
 html body:not(#ff-x):not(#ff-y) #calmain #grid { grid-template-rows: auto repeat(6, minmax(50px, auto)) !important; }
 @media (min-width: 900px) { html body:not(#ff-x):not(#ff-y) #calmain #grid { grid-template-rows: auto repeat(6, 60px) !important; } }
-html body:not(#ff-x):not(#ff-y) #calmain #day-list article.ev { padding: 10px 14px !important; margin-bottom: 8px !important; }
+html body:not(#ff-x):not(#ff-y) #calmain #day-list article.ev { padding: 8px 0 0 !important; margin-bottom: 24px !important; }
 /* Trading cards and journey pages: the title row */
 html body:not(#ff-x):not(#ff-y) main#cd { padding-top: 8px !important; }
 html body:not(#ff-x):not(#ff-y) .cd-head { margin-bottom: 8px !important; }

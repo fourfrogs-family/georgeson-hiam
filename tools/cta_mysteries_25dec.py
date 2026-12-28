@@ -170,8 +170,8 @@ if MARK not in d:
             '   Surprising Find\'s slot, right of the text, at the same size and look; tablet under the picture box; phone full width. */\n'
             '.dz-card{padding-left:20px;padding-right:20px}\n'
             '.dz-row{grid-template-columns:26% minmax(0,1fr) 13em;column-gap:clamp(20px,2.6vw,34px)}\n'
-            '.dz-row>.dz-go{grid-column:3;grid-row:1;align-self:center;box-sizing:border-box;width:13em;min-height:48px;margin:0;padding:0 14px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;background:#efcb72;color:#2a1a2c!important;font:700 16px/1.2 system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n'
-            '.dz-row>.dz-go:hover{background:#f6d98f}.dz-row>.dz-go:focus-visible{outline:3px solid #ffe0a4;outline-offset:3px}\n'
+            '.dz-row>.dz-go{grid-column:3;grid-row:1;align-self:center;box-sizing:border-box;width:13em;min-height:48px;margin:0;padding:0 14px;display:flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid #efcb72;border-radius:10px;background:transparent;color:#ffe0a4!important;font:600 16px/1.2 system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}\n'
+            '.dz-row>.dz-go:hover{background:#4a2f4e}.dz-row>.dz-go:focus-visible{outline:3px solid #ffe0a4;outline-offset:3px}\n'
             '@media(max-width:980px){.dz-row{grid-template-columns:32% minmax(0,1fr);gap:14px 24px}.dz-row>.dz-board{grid-column:1;grid-row:1}.dz-row>.dz-copy{grid-column:2;grid-row:1/3}.dz-row>.dz-go{grid-column:1;grid-row:2;justify-self:center}}\n'
             '@media(max-width:680px){.dz-row>.dz-go{width:100%;margin-top:auto}}\n')
     anchor = '.dz-card :focus-visible{outline:3px solid #ffda8a;outline-offset:3px}\n'

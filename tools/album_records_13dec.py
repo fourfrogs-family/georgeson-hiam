@@ -334,8 +334,8 @@ CSS = """<style id="album-records-css">
 .ar-head { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; margin:0 0 12px; }
 .ar-head h1 { margin:0; font:700 24px/1.2 Inter,system-ui,sans-serif; }
 .ar-say { margin:0; flex:1 1 220px; font:400 15px/1.4 Inter,system-ui,sans-serif; color:var(--muted); }
-.ar-seg { display:inline-flex; gap:2px; padding:3px; border:1px solid var(--hair); border-radius:999px; background:var(--parch2); }
-.ar-seg button, .ar-kinds button { min-height:44px; padding:0 14px; border:0; border-radius:999px; background:transparent; color:var(--ink); font:600 15px Inter,system-ui,sans-serif; cursor:pointer; }
+.ar-seg { display:inline-flex; gap:2px; padding:3px; border:1px solid var(--hair); border-radius:13px; background:var(--parch2); }
+.ar-seg button, .ar-kinds button { min-height:44px; padding:0 14px; border:0; border-radius:9px; background:transparent; color:var(--ink); font:600 15px Inter,system-ui,sans-serif; cursor:pointer; }
 .ar-seg button[aria-pressed="true"], .ar-kinds button[aria-pressed="true"] { background:var(--ink); color:#fff; }
 .ar-kinds { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px; }
 .ar-kinds button { border:1px solid var(--hair); background:#fff; }

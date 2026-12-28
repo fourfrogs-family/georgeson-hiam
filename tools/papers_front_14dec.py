@@ -53,7 +53,7 @@ CSS = '''<style id="papers-front-css">
 .pp-bar .tb[disabled] { opacity: .45; cursor: default; }
 .pp-front { padding: 14px; background: #5a5257; border-radius: 0 0 10px 10px; }
 .pp-page { --cols: 4; --pic: 200px; box-sizing: border-box; margin: 0 auto; padding: 12px 16px 16px; color: #1d1b19;
-  background-color: #ece8de; background-image: linear-gradient(170deg, #f1eee6, #e6e1d5 60%, #ddd6c6);
+  background-color: #ece8de; background-image: linear-gradient(#e6e1d5, #e6e1d5);
   box-shadow: 0 2px 8px rgba(0,0,0,.35); }
 .pp-mast { margin: 0 0 10px; text-align: center; font-family: 'Times New Roman', Times, Georgia, serif; }
 .pp-mast .nm { margin: 0; font-weight: 700; font-size: 34px; line-height: 1.05; letter-spacing: -.01em; }
