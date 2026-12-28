@@ -100,7 +100,8 @@ EMPHASIS = {
 # The Wheel's medium names now draw in the regular weight (two weights, not three). They are 2% narrower, so the fitting code
 # is told their old width: every ring keeps the size and the form of the name it already had ("Kirsten "Kate" Rasmussen").
 WHEEL = {
-    'if (w) ffWidths[key] = w; w = w * px / 100;': 'if (+weight === 500) w *= 1.023; if (w) ffWidths[key] = w; w = w * px / 100;',
+    'w = ffMeasure.getComputedTextLength(); if (w) ffWidths[key] = w;':
+        "w = ffMeasure.getComputedTextLength(); if (+weight === 500) { ffMeasure.setAttribute('font-weight', 600); w = (w + ffMeasure.getComputedTextLength()) / 2; } if (w) ffWidths[key] = w;",
 }
 ALL = {**FADES, **CORNERS, **BOXES, **EMPHASIS, **WHEEL}
 
@@ -115,7 +116,7 @@ def fix(s):
     for old, new in ALL.items():
         if new in s and old in new:   # already done
             continue
-        for o, n in ((old, new), (old.replace('\n', '\\n'), new.replace('\n', '\\n')) if '\n' in old else (old, new)):
+        for o, n in dict.fromkeys(((old, new), (old.replace('\n', '\\n'), new.replace('\n', '\\n')))):   # each pair once
             s = s.replace(o, n)
     return s
 

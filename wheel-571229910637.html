@@ -1641,7 +1641,7 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
         document.getElementById('fan-svg').appendChild(ffMeasure);
       }
       ffMeasure.setAttribute('font-size', '100px'); ffMeasure.setAttribute('font-weight', weight || 400); ffMeasure.textContent = str;
-      let w = 0; try { w = ffMeasure.getComputedTextLength(); if (+weight === 500) w *= 1.023; if (+weight === 500) w *= 1.023; if (w) ffWidths[key] = w; w = w * px / 100; } catch (e) { w = 0; }
+      let w = 0; try { w = ffMeasure.getComputedTextLength(); if (+weight === 500) { ffMeasure.setAttribute('font-weight', 600); w = (w + ffMeasure.getComputedTextLength()) / 2; } if (w) ffWidths[key] = w; w = w * px / 100; } catch (e) { w = 0; }
       ffMeasure.textContent = '';
       return w;
     }
