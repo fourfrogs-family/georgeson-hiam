@@ -90,6 +90,26 @@ def exists(p):
     return os.path.exists(os.path.join(ROOT, p.lstrip('./')))
 
 
+# Pictures kept in the archive's private store and open to anyone with the archive link (family-media-list.js, "open"):
+# not files in the repo, but ff-family-media.js shows them on the page from a short-lived link. Member-only files stay off Home.
+def _open_family():
+    p = os.path.join(ROOT, 'family-media-list.js')
+    if not os.path.exists(p):
+        return set()
+    t = open(p, encoding='utf-8').read()
+    def ks(k):
+        m = re.search(r'\b' + k + r"\s*:\s*'([^']*)'", t)
+        return set(m.group(1).split()) if m else set()
+    return {'img-' + k + '.jpg' for k in ks('open') & ks('keys')}
+
+
+OPEN_FAMILY = _open_family()
+
+
+def in_archive(img):
+    return exists(img) or os.path.basename(img) in OPEN_FAMILY
+
+
 # Galleries show whole photographs only (Design Bible 04 §7a F10): a crop never shows on Home, cleared or not.
 _CJ = os.path.join(ROOT, 'tools', 'photo-crops.json')
 CROPS = set((json.load(open(_CJ, encoding='utf-8')).get('crops') or {}) if os.path.exists(_CJ) else ())
@@ -100,7 +120,7 @@ def cleared(item):
     img = item.get('img')
     if not img:
         return False
-    if not exists(img):
+    if not in_archive(img):
         raise SystemExit(f'picture not in the archive: {img}')
     if os.path.basename(img) in CROPS or CROP_WORDS.search(' '.join(str(item.get(k) or '') for k in ('alt', 'hand', 'note'))):
         return False
@@ -458,10 +478,12 @@ ALBUM_JS = '''<script id="fa-album-js">(function () {
     if (e.key === 'ArrowRight' && at < ok.length - 1) { show(at + 1, 1); e.preventDefault(); }
     if (e.key === 'ArrowLeft' && at > 0) { show(at - 1, 1); e.preventDefault(); }
   });
-  function openCover(on) {
+  function openCover(on, asked) {
     if (!cover) return;
     cover.hidden = !on; al.classList.toggle('fa-covered', on);
-    if (on) cover.querySelector('.fa-open').focus({ preventScroll: true });   /* TAB-BAR-FIXED-15DEC */
+    // focus moves to "Open the album" only when the visitor asked for the cover; a new arrival keeps the page's own
+    // focus order, so the header, the Wheel and the Map stay the first stops (G1 QC 15 Dec: no forced focus)
+    if (on && asked) cover.querySelector('.fa-open').focus({ preventScroll: true });   /* TAB-BAR-FIXED-15DEC */
   }
   if (cover) {
     cover.querySelector('.fa-open').addEventListener('click', function () {
@@ -472,7 +494,7 @@ ALBUM_JS = '''<script id="fa-album-js">(function () {
     var navigation = performance.getEntriesByType('navigation')[0];
     if (!navigation || navigation.type === 'navigate' || (!get(SEEN, localStorage) && !saved)) openCover(true);
     var vc = document.querySelector('.fa-view-cover');
-    if (vc) { vc.hidden = false; vc.addEventListener('click', function (e) { e.preventDefault(); openCover(true); al.scrollIntoView({ block: 'nearest' }); }); }
+    if (vc) { vc.hidden = false; vc.addEventListener('click', function (e) { e.preventDefault(); openCover(true, true); al.scrollIntoView({ block: 'nearest' }); }); }
   }
 })();</script>'''
 
@@ -523,7 +545,7 @@ CSS = '<style id="home-album-14dec-css">\n/* Home as the Living Family Album (Co
 .wrap.fa { max-width: 1180px; }
 .fa main { max-width: 1180px; margin: 0 auto; }
 .fa .fa-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.fa .fa-top.fa-top-none { padding: 0; margin: 0; border: 0; min-height: 0; }
+.fa .fa-top.fa-top-none { display: block; height: 0; padding: 0 !important; margin: 0 0 12px !important; border: 0; min-height: 0 !important; overflow: hidden; }   /* no empty band above the album (G1 QC: leftover space) */
 .fa .fa-top { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 12px; text-align: center; padding: 8px 0 8px; }
 .fa .fa-top h1 { font-family: "Playfair Display", Georgia, serif; font-size: clamp(1.25rem, 2.4vw, 1.6rem); line-height: 1.2; margin: 0; color: var(--fa-burg); }
 .fa .fa-kicker { display: inline; font: 600 15px/1.4 Inter, system-ui, sans-serif; letter-spacing: .18em; text-transform: uppercase; color: var(--fa-mut); margin-bottom: 2px; }
@@ -723,6 +745,31 @@ html body:has(.fa-album) .fam-phone { display: none !important; } /* the header'
   .fa-three li + li { border-left: 0; border-top: 1px solid #e2d3b2; }
   .fa-cover { min-height: 340px; padding: 18px; }
   .fa-cover-in { padding: 20px 16px; }
+}
+/* G1 QC 15 Dec: the cover gets shorter when space is tight, so "Open the album" stays in view above the phone tabs
+   and the Tell us button (805 x 596, 320 x 568, Bigger text, a phone on its side). */
+@media (max-height: 760px), (max-width: 480px) {
+  .fa-cover { min-height: 0; padding: 12px; }
+  .fa-cover-in { padding: 14px 16px; }
+  .fa-cover-pic { width: min(150px, 100%); height: 96px; }
+  .fa-cover-k { font-size: 12px; }
+  .fa-cover-t { margin: 4px 0 12px; font-size: clamp(1.2rem, 3vw, 1.7rem); }
+}
+@media (max-height: 520px), (max-width: 480px) and (max-height: 700px) {
+  .fa-cover-pic { display: none; }
+}
+@media (max-height: 700px) { html.ff-big .fa-cover-pic { display: none; } }
+@media (max-height: 600px) and (max-width: 480px) { html.ff-big .fa-cover-k { display: none; } }
+@media (max-height: 420px) {   /* a phone on its side: the family name is in the header already, so the cover is just the way in */
+  .fa-cover { padding: 8px; }
+  .fa-cover-k { display: none; }
+  .fa-cover-t { font-size: 1.1rem; margin: 0 0 8px; }
+  .fa-cover-in { padding: 8px 14px; }
+  html.ff-big .fa-cover-t { display: none; }
+  html.ff-big .fa-cover { padding: 0; }   /* 06 F-hm-a: with Bigger text under a two-line example banner, Open stays clear of the phone tabs */
+  html.ff-big .fa-cover-in { padding: 0 14px; }
+  html.ff-big .fa .fa-top.fa-top-none { margin-bottom: 0 !important; }
+  html.ff-big .fa-open { min-height: 36px; height: 36px; }   /* 36 px at the Bigger-text zoom is a 45 px target */
 }
 @media (max-width: 599px) {   /* FQC-013 on phones: Previous left, the named Next right, the dots under them */
   .fa-bar { flex-wrap: wrap; justify-content: space-between; row-gap: 0; }
