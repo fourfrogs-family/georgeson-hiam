@@ -526,7 +526,7 @@ def recent_html():
 
 
 def foot_html():
-    links = ['<a href="share-branches.html">Share just some branches</a>']
+    links = ['<a href="share-branches.html" class="ffs-whole">Share part of this Wheel</a>']
     if SITE.get('cover', True):
         links.append('<a href="#" class="fa-view-cover" hidden>View album cover</a>')
     if SITE.get('extras_link'):   # off since 14 Dec (Halley: pricing lives in the footer and the account page)
@@ -790,16 +790,13 @@ html body:has(.fa-album) .fam-phone { display: none !important; } /* the header'
 
 SHARE_PAGE_MAIN = '''<main class="fd-share" id="main">
   <style id="share-branches-css">
-  .fd-share { max-width: 760px; margin: 0 auto; padding: 18px 16px 40px; }
-  .fd-share h1 { font-family: "Playfair Display", Georgia, serif; font-size: clamp(1.5rem, 3vw, 2rem); margin: 0 0 8px; }
-  .fd-share .lead { margin: 0 0 14px; }
-  .fd-share .ffs-pick > summary { display: none; }
+  .fd-share { max-width: 760px; margin: 0 auto; padding: 14px 16px 40px; }
+  .fd-share h1 { font: 600 20px/1.3 Inter, system-ui, sans-serif; margin: 0 0 12px; }
+  .fd-share > p a { display: inline-flex; align-items: center; min-height: 44px; }
   </style>
-  <h1>Share just some branches</h1>
-  <p class="lead">Make a link that opens this archive on the branches you pick. It changes what the visitor sees first. It does not lock anything: the whole archive is still at its usual address.</p>
+  <h1>Share part of this Wheel</h1>
   <div data-ffs-picker></div>
   <p><a href="index.html">Back to the home page</a></p>
-  <script>document.addEventListener('DOMContentLoaded', function () { var d = document.querySelector('.ffs-pick'); if (d) d.open = true; });</script>
 </main>
 '''
 
@@ -832,7 +829,7 @@ def build_index(page):
 def build_share(share_src):
     head = share_src[:share_src.index('<main')]
     head = re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>\n?', '', head)
-    head = re.sub(r'<title>[^<]*</title>', '<title>Share just some branches: ' + E(SITE['family']) + '</title>', head, count=1)
+    head = re.sub(r'<title>[^<]*</title>', '<title>Share part of this Wheel: ' + E(SITE['family']) + '</title>', head, count=1)
     return head + SHARE_PAGE_MAIN + '</body>\n</html>\n'
 
 
