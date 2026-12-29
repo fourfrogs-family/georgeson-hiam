@@ -179,7 +179,7 @@
         if (k === 'ppl' && !on && b.lastChild.textContent !== ' People') b.lastChild.textContent = ' People';   // never "People 0"
       });
       var pb = get('ppl'), pt = pb ? pb.textContent.trim() : '';
-      if (/^People/.test(pt)) put(pb, 'aria-label', pt + ' in this picture');   // the spoken name starts with the words on the button
+      if (/^People/.test(pt)) put(pb, 'aria-label', pb.getAttribute('aria-disabled') ? 'People, no one named yet' : pt + ' in this picture');   // the spoken name starts with the words on the button
       var ppl = get('ppl'), tag = get('tag'), can = !!tag && !tag.hidden, tagging = can && tag.getAttribute('aria-pressed') === 'true';
       var art = $('v-art'), typed = !!art && !art.hidden && has(get('big'));
       put(el, 'data-who', can && (tagging || !has(ppl)) ? 'tag' : 'ppl');
@@ -205,6 +205,7 @@
       if (!el.clientWidth) return;
       el.classList.toggle('is-narrow', el.clientWidth < 740);   // phones, small tablets, the newspaper side column: two fixed rows
       el.classList.toggle('is-tiny', el.clientWidth < 480);   // words only, so every word fits
+      el.classList.toggle('is-mini', el.clientWidth < 268);   // a 320 phone with Bigger text: three fixed rows, two buttons wide
       var need = 0; [].forEach.call(el.children, function (b) { if (b.offsetWidth) need += b.offsetWidth + 8; });
       el.classList.toggle('is-two', need - 8 > el.clientWidth);   // the few pictures with an extra button that does not fit: it goes on a line above, the rest stay put
     }
@@ -263,6 +264,13 @@
       B + '.is-narrow>[data-ff2="more"]{grid-column:1/-1!important}' + B + '.is-narrow>[data-ff2="read"]{grid-column:span 5!important}' + B + '.is-narrow>[data-ff2="src"]{grid-column:span 3!important}' +
       B + '.is-narrow>:is([data-ff2="zg"],[data-ff2="big"]){grid-column:span 6!important;width:100%}' + B + '.is-narrow>[data-ff2="zg"]>button{flex:1 1 0;min-width:0!important;padding:0 4px}' + B + '.is-narrow>[data-ff2="flag"]{grid-column:span 2!important}' +
       B + '.is-tiny>.zoom-btn:not(.ff2-flag)>svg{display:none!important}' + S('flag') + '>svg{display:block!important;width:16px;height:16px}' +
+      B + '.is-mini>:is([data-ff2="read"],[data-ff2="hl"],[data-ff2="src"],[data-ff2="ppl"],[data-ff2="tag"]){grid-column:span 6!important}' + B + '.is-mini>:is([data-ff2="zg"],[data-ff2="big"]){grid-column:span 9!important}' + B + '.is-mini>[data-ff2="flag"]{grid-column:span 3!important}' +
+      // Bigger text draws a quarter larger, so 36 is still a 45 px button; three rows then take little more room than two did
+      'html.ff-big ' + B + '.is-mini{gap:5px}html.ff-big ' + B + '.is-mini>.zoom-btn,html.ff-big ' + B + '.is-mini>[data-ff2="zg"]>button{min-height:36px!important}' +
+      // where Bigger text makes the viewer taller than the screen, the row stays in view and the words scroll behind it
+      'html.ff-big #viewer:not(.np) ' + B + '.is-narrow{position:sticky;bottom:10px;z-index:4;background:var(--parch,#f7f3ec);box-shadow:0 0 0 6px var(--parch,#f7f3ec),0 8px 0 6px var(--parch,#f7f3ec)}' +
+      // Family Mysteries on a computer: one height for every picture, so the row under it never moves
+      '@media (min-width:641px){#viewer.ff2-my .vbox{height:min(92vh,860px)}#viewer.ff2-my .zoom-box{flex:1 1 0;min-height:120px}}' +
       '#viewer .vbar>.vbtns{display:none!important}' +
       B + ' .pt-dt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}' +
       B + '.is-two:not(.is-narrow)::before{content:"";flex:0 0 100%;order:1}' + B + '.is-two:not(.is-narrow)>:not([data-ff2="more"]){order:2!important}' +
@@ -280,6 +288,7 @@
     V.forEach(function (v) {
       var img = $(v.img), cap = $(v.cap); if (!img || !cap) return;
       var myst = !!$('v-wrong-btn');   // Family Mysteries: its captions belong to the question, and its flag opens the question's own form
+      if (myst) $('viewer').classList.add('ff2-my');
       zoomGroup(v.img);   // Collection and Discoveries have a zoom group of their own, so nothing is added there
       flagButton(v);
       bar(v);
