@@ -554,7 +554,7 @@
   function showMedia(id) {
     var sec = document.getElementById('wc-sec-' + id), box = document.getElementById('dossier-content'); if (!sec) return;
     var h = sec.querySelector('h3'); if (h) h.focus({ preventScroll: true });
-    var top = Math.max(0, box.scrollTop + sec.getBoundingClientRect().top - box.getBoundingClientRect().top - 26);   // the heading sits beside the close button, the first row of pictures below it
+    var top = Math.max(0, sec.offsetTop - box.offsetTop - 26);   // offsets, not screen positions: Bigger text zooms the page; the heading sits beside the close button, the first row of pictures below it
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) box.scrollTop = top; else box.scrollTo({ top: top, behavior: 'smooth' });
   }
 
