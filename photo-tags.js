@@ -164,7 +164,7 @@
   var btn = document.createElement('button');
   btn.type = 'button'; btn.id = 'v-tag-btn'; btn.setAttribute('aria-pressed', 'false'); btn.hidden = true;
   var ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg>';
-  function label() { btn.innerHTML = ICON + '<span>' + (on ? 'Done tagging' : 'Tag') + '</span>'; if (typeof placeBtn === 'function' && btn.parentNode) { placeBtn(); requestAnimationFrame(placeBtn); } }   // 06 L-tg3-a: the wider label stays on the photo
+  function label() { btn.innerHTML = ICON + '<span>' + (on ? 'Done<span class="pt-dt"> tagging</span>' : 'Tag') + '</span>'; if (typeof placeBtn === 'function' && btn.parentNode) { placeBtn(); requestAnimationFrame(placeBtn); } }   // 06 L-tg3-a: the wider label stays on the photo
   var ROW = (function () { var r = V.querySelector('#v-read-btn, #lb-read-btn, #lightbox-read-btn, .vbtns'); return r ? (r.classList.contains('vbtns') ? r : r.parentNode) : null; })();   // VIEWER-FOOTER-25DEC: Tag sits in the button row with the other controls (Halley: everything in the footer, sitewide)
   if (ROW) { btn.classList.add('in-row', 'zoom-btn'); label(); ROW.insertBefore(btn, (ROW.querySelector('#v-zg') || {}).nextSibling || ROW.firstChild); }
   else { label(); VB.insertBefore(btn, (function (n) { while (n && n.parentNode !== VB) n = n.parentNode; return n; })(BOX)); }   // before the photo in Tab order: Tag, then the photo (the photo may sit in a wrapper, e.g. the paper's zoom box)

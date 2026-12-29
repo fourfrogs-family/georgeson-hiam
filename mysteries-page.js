@@ -247,17 +247,19 @@
   vEl.innerHTML = '<div class="vbox"><div class="vtop"><div class="vhead"><div id="v-meta"></div><h3 id="v-title"></h3></div><span id="v-count"></span>' +
     '<button type="button" id="v-close" aria-label="Close"><span class="x" aria-hidden="true">&times;</span><span class="bk"><span aria-hidden="true">&larr;</span>&nbsp;Back</span></button></div>' +
     '<div class="zoom-box"><img id="v-img" alt=""><div id="v-marks" class="v-marks" hidden aria-hidden="true"></div><button type="button" class="varrow" id="v-prev" aria-label="Previous picture">&lsaquo;</button><button type="button" class="varrow" id="v-next" aria-label="Next picture">&rsaquo;</button></div>' +
-    '<div class="vbar"><p id="v-caption"></p>' +
+    '<div class="vbar"><p id="v-caption"></p><div class="vbtns">' +   // MYST-VIEWER-29DEC: the shared row (ff-viewer2.js)
+    '<button type="button" class="zoom-btn" id="v-read-btn" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v13M12 6C9.500 4.300 6.500 4.300 4 5.500v13c2.500-1.200 5.500-1.200 8 .5M12 6c2.500-1.700 5.500-1.700 8-.5v13c-2.500-1.200-5.500-1.200-8 .5"/></svg><span> Read the text</span></button>' +
     '<button type="button" class="zoom-btn" id="v-src-btn" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.5"/></svg><span> Source</span></button>' +
     '<button type="button" class="zoom-btn" id="v-ppl-btn" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-7 8-7s8 2.600 8 7"/></svg><span> People</span></button>' +
-    '<button type="button" class="zoom-btn" id="v-wrong-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2.500 4L17 12H5"/></svg><span> Something wrong here?</span></button>' +
+    '<button type="button" class="zoom-btn ff2-flag" id="v-wrong-btn" title="Something wrong here?"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h12l-2.500 4L17 12H5"/></svg><span class="my-sr">Something wrong here?</span></button>' +
     '<button type="button" class="zoom-btn" id="v-hl-btn" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h7M14.500 4.500l5 5L10 19H5v-5z"/></svg><span> Highlight</span></button>' +
-    '<button type="button" class="zoom-btn" id="v-zoom-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.300-4.300M11 8v6M8 11h6"/></svg><span> Zoom in</span></button></div>' +
+    '<button type="button" class="zoom-btn" id="v-zoom-btn" data-zoom-for="v-img"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.300-4.300M11 8v6M8 11h6"/></svg><span> Zoom in</span></button></div></div>' +
     '<div id="v-tx" class="tx-panel" hidden></div></div>';
   document.body.appendChild(vEl);
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function setZoom(on) {
     var img = $('#v-img'), box = img.parentNode;
+    if (window.FFViewer2) { FFViewer2.level('v-img', on ? 1 : 0); requestAnimationFrame(placeMarks); return; }   // zoom in steps, as in every viewer
     img.classList.toggle('is-zoomed', on);
     box.style.alignItems = on ? 'flex-start' : ''; box.style.justifyContent = on ? 'flex-start' : '';
     if (!on) { box.scrollTop = 0; box.scrollLeft = 0; }
@@ -269,7 +271,8 @@
   var HL = false;
   function boxesFor(d) { var T = window.FF_PAPER_TEXT || {}, f = String(d && d.f || ''); f = f.slice(f.lastIndexOf('/') + 1).split('?')[0]; return (T.boxes || {})[f] || []; }
   function isTile() { return /^data:/.test($('#v-img').getAttribute('src') || ''); }   // 06 L-ms-a: the "Family clipping, sign in" tile has no names to mark
-  function hlButton() { var b = $('#v-hl-btn'); b.hidden = !boxesFor(V.list[V.pos]).length || isTile(); b.setAttribute('aria-pressed', String(HL && !b.hidden)); }
+  function textOf(d) { var T = window.FF_PAPER_TEXT || {}, f = String(d && d.f || ''); return isTile() ? [] : (T.texts || {})[f.slice(f.lastIndexOf('/') + 1).split('?')[0]] || []; }
+  function hlButton() { $('#v-read-btn').hidden = !textOf(V.list[V.pos]).length; var b = $('#v-hl-btn'); b.hidden = !boxesFor(V.list[V.pos]).length || isTile(); b.setAttribute('aria-pressed', String(HL && !b.hidden)); }
   function placeMarks() {
     var d = V.list[V.pos], mk = $('#v-marks'), img = $('#v-img'), bx = boxesFor(d), on = HL && bx.length && !vEl.hidden && !isTile();
     hlButton();
@@ -279,6 +282,7 @@
   }
   function toggleZoom(ev) {
     var img = $('#v-img'), on = !img.classList.contains('is-zoomed'), fx = .5, fy = .5;
+    if (window.FFViewer2) { FFViewer2.step('v-img', ev); return; }
     if (on && ev && ev.target === img) { var r = img.getBoundingClientRect(); fx = (ev.clientX - r.left) / r.width; fy = (ev.clientY - r.top) / r.height; }
     setZoom(on);
     if (on) requestAnimationFrame(function () { var box = img.parentNode; box.scrollLeft = img.offsetWidth * fx - box.clientWidth / 2; box.scrollTop = img.offsetHeight * fy - box.clientHeight / 2; });
@@ -286,10 +290,11 @@
   function showPanel(k) {
     var d = V.list[V.pos], panel = $('#v-tx'), h = '';
     V.open = V.open === k ? null : k;
+    if (V.open === 'read') h = '<h4>The text</h4>' + textOf(d).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
     if (V.open === 'src') h = '<h4>Where this comes from</h4><p class="plain">' + esc(d.sx) + '</p>';
     if (V.open === 'ppl') h = '<h4>People in this record</h4><p class="people">' + (d.pp || []).map(function (q) { return q[1] ? '<a href="wheel.html?person=' + esc(q[1]) + '">' + esc(q[0]) + '</a>' : '<span>' + esc(q[0]) + '</span>'; }).join('') + '</p>';
     panel.hidden = !V.open; panel.innerHTML = h; panel.scrollTop = 0;
-    ['src', 'ppl'].forEach(function (j) { $('#v-' + j + '-btn').setAttribute('aria-expanded', String(V.open === j)); });
+    ['read', 'src', 'ppl'].forEach(function (j) { $('#v-' + j + '-btn').setAttribute('aria-expanded', String(V.open === j)); });
   }
   function showInViewer() {
     var d = V.list[V.pos], n = V.list.length;
@@ -305,7 +310,7 @@
     $('#v-ppl-btn').lastChild.textContent = ' People ' + ((d.pp && d.pp.length) || '');
     $('#v-marks').removeAttribute('data-for'); placeMarks();
     V.open = null; $('#v-tx').hidden = true;
-    ['src', 'ppl'].forEach(function (j) { $('#v-' + j + '-btn').setAttribute('aria-expanded', 'false'); });
+    ['read', 'src', 'ppl'].forEach(function (j) { $('#v-' + j + '-btn').setAttribute('aria-expanded', 'false'); });
   }
   function openViewer(list, pos, colour, from) {
     V.list = list; V.pos = pos || 0; V.back = from || null;
@@ -322,6 +327,8 @@
   $('#v-hl-btn').addEventListener('click', function () { HL = !HL; this.setAttribute('aria-pressed', String(HL)); placeMarks(); });
   window.addEventListener('resize', function () { if (!vEl.hidden) placeMarks(); });
   $('#v-img').addEventListener('load', function () { if (!vEl.hidden) placeMarks(); });   // the scan, or the family tile that stands in for it
+  if (window.ResizeObserver) new ResizeObserver(function () { if (!vEl.hidden) placeMarks(); }).observe($('#v-img'));   // marks follow the zoom steps
+  $('#v-read-btn').addEventListener('click', function () { showPanel('read'); });
   $('#v-src-btn').addEventListener('click', function () { showPanel('src'); });
   $('#v-ppl-btn').addEventListener('click', function () { showPanel('ppl'); });
   vEl.addEventListener('click', function (e) { if (e.target === vEl) closeViewer(); });
@@ -352,7 +359,7 @@
       var add = INV && d.id && INV[d.id]; if (add && add.length) d._data.ev = (d._data.ev || []).concat(add.filter(function (x) { return x && typeof x.f === 'string' && /^x-[0-9a-f]+\/[^/]+$/.test(x.f); })); } return d._data; }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-ev]'); if (!b) return;
-    var d = b.closest('details.my'); if (!d) return;
+    var d = b.closest('details.my') || (b.closest('#my-stage') && curD()); if (!d) return;   // the open question's card is a copy outside the list, and its records did nothing
     var data = qdata(d); if (!data.ev.length) return;
     openViewer(data.ev, +b.getAttribute('data-ev'), d.style.getPropertyValue('--c'), b);
   });
