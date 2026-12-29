@@ -319,7 +319,7 @@
     '.wc-story svg{flex:none;color:#8A5A00}.wc-story span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline;text-decoration-color:#B9B1A2;text-underline-offset:3px}',
     '.wc-story small{flex:none;font:600 15px Inter,system-ui,sans-serif;color:#594c57}.wc-story:hover{border-color:#2a1a2c}',
     '.wc-l1 .wc-family{margin:8px 0 0;padding-top:2px;border-top:1px solid #e4dccf;border-bottom:0}.wc-l1 .wc-row{border-top:0}',
-    '.wc-l1 .wc-row{grid-template-columns:76px minmax(0,1fr);padding:1px 0}',
+    '.wc-l1 .wc-row{grid-template-columns:80px minmax(0,1fr);column-gap:8px;padding:1px 0}',
     '.wc-l1 .wc-row strong{font-size:15px;color:#4a4250;padding-top:14px;line-height:1.2}',
     '.wc-l1 .wc-row>div{display:flex;flex-wrap:wrap;column-gap:14px;align-items:center;padding:0}',
     '.wc-l1 .wc-family .wc-kid{display:inline-flex;margin:0;padding:0;font-size:15px}',
@@ -333,7 +333,14 @@
     '.wc-l1 .wc-go .wc-kid{font-weight:500}',
     '.wc-l1 .wc-acts{gap:4px;margin-top:8px}.wc-l1 .wc-btn{padding:0 11px;font-size:15px}',
     '.wc-l1 .wc-help{margin-top:6px;padding-top:6px}',
-    '@media(max-width:480px){.wc-id>.shrink-0{width:56px!important;height:70px!important}.wc-id h2{font-size:19px}.wc-l1 .wc-row{grid-template-columns:68px minmax(0,1fr)}}'
+    '@media(max-width:480px){.wc-id>.shrink-0{width:56px!important;height:70px!important}.wc-id h2{font-size:19px}}',
+    // MEDIA-29DEC: photos and records at the bottom of the card
+    '.wc-media{margin-top:10px;border-top:1px solid #e4dccf;font:400 15px/1.5 Inter,system-ui,sans-serif;color:#2a1a2c}.wc-media[hidden],.wc-media .ff-img-family>div{display:none}',
+    '.wc-media .wc-sec{margin-top:8px;padding-top:4px;border-top:0}.wc-media .wc-sec button:focus-visible{outline:3px solid #cad942;outline-offset:2px}',
+    // SHORT-WINDOW-29DEC (Halley 29 Dec 2026, "it brings me to the top of the page and it looks like it broke"): in a short
+    // window the page is as tall as its content, and the open card stretched it to the card's whole length, so the Wheel was
+    // centred far below the screen and the card had nothing to scroll. The card now takes the Wheel's height and scrolls inside it.
+    '@media (min-width:640px) and (max-height:700px){#dossier-panel.wc-on{height:auto!important;align-self:stretch;min-height:0}#dossier-panel.wc-on>#dossier-content{flex:1 1 0px!important;height:0;min-height:0}}'
   ].join('\n');
   document.head.appendChild(css);
 
@@ -512,6 +519,45 @@
     if (back) back.focus({ preventScroll: true });
   }
 
+  // MEDIA-29DEC (Halley 29 Dec 2026: "i miss being able to see all of someone's photos and documents at the bottom of their
+  // detailed slice card"): every photo, then every record, always open, at the very bottom of the card on both levels. The
+  // Explore links scroll down to them in the same card. The pictures are the buttons wheel.html already drew, in its order.
+  function mediaBlock(p, who, imgs, nodes) {
+    var thumbs = [];
+    nodes.forEach(function (r) { [].slice.call(r.querySelectorAll('button[onclick^="openLightbox"]')).forEach(function (b) { thumbs.push(b); }); });
+    if (!thumbs.length) return null;
+    var group = { photos: [], records: [] };
+    thumbs.forEach(function (b) {
+      var n = /openLightbox\(\s*\d+\s*,\s*(\d+)/.exec(b.getAttribute('onclick')), im = n && imgs[+n[1]], pic = b.querySelector('img');
+      b.setAttribute('aria-label', 'See the original: ' + (pic ? pic.alt : b.textContent.trim()));
+      // Design Bible 04 §7a (ff-pictures.js): a document is shown whole, a photo is cropped only if every face stays in.
+      // Turned or cut-out pictures keep the page's own framing. Until that file is here, a photo is cropped toward the top.
+      if (pic && !pic.dataset.turn && !/transform|width|height|clip/.test(pic.getAttribute('style') || '')) pic.setAttribute('data-ffpic', '');
+      if (im && isPhoto(im) && pic && /^(50% 50%)?$/.test(pic.style.objectPosition)) pic.style.objectPosition = '50% 8%';
+      group[im && isPhoto(im) ? 'photos' : 'records'].push(b);
+    });
+    var out = document.createElement('div'); out.className = 'wc-media';
+    [['photos', 'Photos'], ['records', 'Records']].forEach(function (g) {
+      var list = group[g[0]]; if (!list.length) return;
+      var grid = document.createElement('div'); grid.className = 'grid grid-cols-2 gap-2.5';
+      list.forEach(function (b) { grid.appendChild(b); });
+      var s = section(g[0], g[1] + ' (' + list.length + ')', [grid]);
+      if (g[0] === 'records' && p.pid) {
+        var rl = document.createElement('a'); rl.className = 'wc-link'; rl.dataset.wcLeave = '1';
+        rl.href = 'discoveries.html?view=records&person=' + encodeURIComponent(p.pid); rl.textContent = 'Open ' + who + '’s records in Records';
+        s.appendChild(rl);
+      }
+      out.appendChild(s);
+    });
+    return out;
+  }
+  function showMedia(id) {
+    var sec = document.getElementById('wc-sec-' + id), box = document.getElementById('dossier-content'); if (!sec) return;
+    var h = sec.querySelector('h3'); if (h) h.focus({ preventScroll: true });
+    var top = Math.max(0, box.scrollTop + sec.getBoundingClientRect().top - box.getBoundingClientRect().top - 26);   // the heading sits beside the close button, the first row of pictures below it
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) box.scrollTop = top; else box.scrollTo({ top: top, behavior: 'smooth' });
+  }
+
   function build(ahn) {
     var box = document.getElementById('dossier-content'), root = box && box.firstElementChild;
     if (!root || root.classList.contains('wc-card')) return;
@@ -551,8 +597,7 @@
 
     var who = firstName(p), his = pron(p);
     var imgs = typeof getImages === 'function' ? getImages(p) : [];
-    var own = imgs.filter(function (im) { return !im.shared; });
-    var nPhotos = imgs.filter(isPhoto).length, nRecords = own.filter(function (im) { return !isPhoto(im); }).length;
+    var nPhotos = imgs.filter(isPhoto).length, nRecords = imgs.length - nPhotos;
     var stops = typeof getLifeStops === 'function' ? getLifeStops(p) : [];
     var titles = (typeof STORY_PEOPLE !== 'undefined' && typeof STORY_TEXT !== 'undefined') ? (STORY_PEOPLE[p.pid] || []).filter(function (t) { return STORY_TEXT[t]; }) : [];
     var hasFamily = !!(ANCESTORS[ahn * 2] || ANCESTORS[ahn * 2 + 1] || (ahn > 1 && ANCESTORS[Math.floor(ahn / 2)]) || (by.family || []).length > 1);
@@ -588,31 +633,6 @@
       var hd = pl.querySelector('.flex.items-center.justify-between'); if (hd) hd.classList.add('wc-old-h');
       var ml = document.createElement('a'); ml.className = 'wc-link'; ml.href = 'storymap.html'; ml.textContent = 'Open the Map of moves'; ml.dataset.wcLeave = '1';
       secs.push(section('places', 'Places (' + stops.length + ')', [pl, ml]));
-    }
-    if (by.records) {
-      by.records.forEach(function (r) {
-        [].slice.call(r.querySelectorAll('span')).forEach(function (s) { if (/Click to inspect/.test(s.textContent)) s.remove(); });
-        var h = r.querySelector('h3'); if (h && /Primary Sources/.test(h.textContent)) h.classList.add('wc-old-h');
-        var grid = r.querySelector('.grid'); if (!grid) return;
-        var th = [].slice.call(grid.children);
-        th.forEach(function (b) { var t = b.querySelector('img'); b.setAttribute('aria-label', 'See the original: ' + (t ? t.alt : b.textContent.trim())); });
-        if (th.length > 4) {
-          th.slice(4).forEach(function (b) { b.classList.add('wc-extra'); b.hidden = true; });
-          var more = document.createElement('button'); more.type = 'button'; more.className = 'wc-btn wc-more';
-          more.textContent = 'See all ' + th.length; more.setAttribute('aria-expanded', 'false');
-          more.addEventListener('click', function () {
-            var open = more.getAttribute('aria-expanded') !== 'true';
-            th.slice(4).forEach(function (b) { b.hidden = !open; });
-            more.setAttribute('aria-expanded', String(open)); more.textContent = open ? 'Show fewer' : 'See all ' + th.length;
-            if (open && th[4]) th[4].focus();
-          });
-          grid.after(more);
-        }
-      });
-      var recLab = nPhotos && nRecords ? 'Records and photographs' : nPhotos ? 'Photographs' : 'Records';
-      var extra = [];
-      if (nRecords && p.pid) { var rl = document.createElement('a'); rl.className = 'wc-link'; rl.href = 'discoveries.html?view=records&person=' + encodeURIComponent(p.pid); rl.textContent = 'Open ' + who + '’s records in Records'; rl.dataset.wcLeave = '1'; extra.push(rl); }
-      secs.push(section('records', recLab + ' (' + imgs.length + ')', by.records.concat(extra)));
     }
     if (by.context) secs.push(section('context', 'The place', by.context.map(function (c) { var h = c.querySelector('h3'); if (h) h.classList.add('wc-old-h'); return c; })));
     if (by.deeper) secs.push(section('deeper', 'Further back', by.deeper.map(function (d) { var h = d.querySelector('h3'); if (h) h.classList.add('wc-old-h'); return d; })));
@@ -662,7 +682,7 @@
     // "Explore" is one row of plain links in the same label column as the family rows
     var tiles = [];
     if (titles.length > 1) tiles.push(['stories', titles.length + ' stories']);
-    if (nPhotos) tiles.push(['records', nPhotos + (nPhotos === 1 ? ' photo' : ' photos')]);
+    if (nPhotos) tiles.push(['photos', nPhotos + (nPhotos === 1 ? ' photo' : ' photos')]);
     if (nRecords) tiles.push(['records', nRecords + (nRecords === 1 ? ' record' : ' records')]);
     if (stops.length) tiles.push(['places', stops.length + (stops.length === 1 ? ' place' : ' places')]);
     if (hasFamily && by.family) tiles.push(['family', 'Family details']);
@@ -705,12 +725,14 @@
     root.innerHTML = '';
     root.className = 'wc-card';
     root.appendChild(l1); root.appendChild(l2);
+    var media = by.records ? mediaBlock(p, who, imgs, by.records) : null;
+    if (media) root.appendChild(media);
     tidyL2Lists(root);
     if (typeof fixTurns === 'function') fixTurns(root);
 
     root.addEventListener('click', function (e) {
       var go = e.target.closest('[data-wc-go]');
-      if (go) { e.preventDefault(); if (go.classList.contains('wc-tile') || go.classList.contains('wc-gol')) lastTile = go; showL2(root, go.getAttribute('data-wc-go')); return; }
+      if (go) { e.preventDefault(); if (go.classList.contains('wc-tile') || go.classList.contains('wc-gol')) lastTile = go; var to = go.getAttribute('data-wc-go'); if (to === 'photos' || to === 'records') showMedia(to); else showL2(root, to); return; }
       var st = e.target.closest('[data-wc-story]');
       if (st) {
         lastTile = st; showL2(root, 'stories');
@@ -728,9 +750,9 @@
         detail.innerHTML = '<button type="button" class="wc-prev" aria-label="Back to ' + esc(who) + '">‹ Back</button><h2 tabindex="-1" class="wc-life">' +
           esc(info.name) + '</h2><p>' + esc(info.years || '') + '</p><p>' + esc(who) + '’s family · ' + esc(info.group) + '</p>' +
           (!(window.FFShare && FFShare.on) && allowMemory ? '<a class="wc-link" data-wc-leave="1" href="share.html?person=' + encodeURIComponent(info.name) + '&amp;kind=memory">Share a memory</a>' : '');
-        root.appendChild(detail); l1.hidden = true; box.scrollTop = 0;
+        root.appendChild(detail); l1.hidden = true; if (media) media.hidden = true; box.scrollTop = 0;
         detail.querySelector('h2').focus({preventScroll:true});
-        function restore() { detail.remove(); l1.hidden = false; box.scrollTop = scroll; extra.focus({preventScroll:true}); }
+        function restore() { detail.remove(); l1.hidden = false; if (media) media.hidden = false; box.scrollTop = scroll; extra.focus({preventScroll:true}); }
         detail.querySelector('button').onclick = restore;
         detail.onkeydown = function(ev) { if (ev.key === 'Escape') { ev.stopPropagation(); restore(); } };
         return;
@@ -757,7 +779,20 @@
   };
   window.renderDossier = renderDossier;
 
+  // the shared picture rules, fetched once the Wheel is up (only the card uses them on this page)
+  function loadPictures() {
+    if (window.FFPic || document.getElementById('wc-frames')) return;
+    var d = document.createElement('script'); d.id = 'wc-frames'; d.src = 'picture-frames-data.js';
+    // Faces found by machine are sometimes hands or a collar, which cut the head off a tall portrait: on the card every
+    // photo taller than its frame is shown whole.
+    d.onload = function () {
+      var D = window.FF_FRAMES || {}; Object.keys(D).forEach(function (k) { if (D[k][1] > D[k][0] * 0.8) D[k][5] = 'whole'; });
+      var s = document.createElement('script'); s.src = 'ff-pictures.js'; document.head.appendChild(s);
+    };
+    document.head.appendChild(d);
+  }
   function start() {
+    loadPictures();
     tidyControls(); sheetBounds();
     setTimeout(tidyControls, 600);
     // a card already open when this loads (a ?person= link) is redrawn in the new layout
