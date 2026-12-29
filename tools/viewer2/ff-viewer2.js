@@ -125,6 +125,13 @@
     setLevel(id, z >= STEPS.length - 1 ? 0 : z + 1, fx, fy);
   };
 
+  // Family Mysteries draws its own viewer and asks for the same zoom steps here
+  window.FFViewer2 = { level: setLevel, step: function (id, ev) {
+    var img = $(id), z = lvl(img), fx = null, fy = null;
+    if (ev && ev.target === img) { var r = img.getBoundingClientRect(); fx = (ev.clientX - r.left) / r.width; fy = (ev.clientY - r.top) / r.height; }
+    setLevel(id, z >= STEPS.length - 1 ? 0 : z + 1, fx, fy);
+  } };
+
   /* ---------- the red flag ---------- */
   var FLAG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5" fill="currentColor"/></svg>';
   function flagButton(v) {
@@ -178,7 +185,7 @@
       put(el, 'data-who', can && (tagging || !has(ppl)) ? 'tag' : 'ppl');
       put(el, 'data-zoom', typed ? 'big' : 'zg');   // a typed newspaper article has Bigger text where a picture has zoom
       // some people are named already: Tag waits under their names
-      var names = ppl && (v.own ? ($(v.cap) || el).querySelector('.pc-who:not(.pc-which)') : ppl.getAttribute('aria-expanded') === 'true' ? $(v.img.split('-')[0] + '-tx') : null);
+      var names = ppl && ((v.own && ($(v.cap) || el).querySelector('.pc-who:not(.pc-which)')) || (ppl.getAttribute('aria-expanded') === 'true' ? $(v.img.split('-')[0] + '-tx') : null));
       var more = v.box && v.box.querySelector('.ff2-more');
       if (more && !(can && names && names.contains(more))) { more.remove(); more = null; }
       if (can && names && !more && has(ppl)) {
@@ -272,10 +279,11 @@
     sameCopies();
     V.forEach(function (v) {
       var img = $(v.img), cap = $(v.cap); if (!img || !cap) return;
-      if (!v.own) zoomGroup(v.img);
+      var myst = !!$('v-wrong-btn');   // Family Mysteries: its captions belong to the question, and its flag opens the question's own form
+      zoomGroup(v.img);   // Collection and Discoveries have a zoom group of their own, so nothing is added there
       flagButton(v);
       bar(v);
-      var run = function () { fixCaption(v); if (!v.own) sync(v.img); };
+      var run = function () { if (!myst) fixCaption(v); sync(v.img); };
       new MutationObserver(run).observe(img, { attributes: true, attributeFilter: ['src'] });
       new MutationObserver(run).observe(cap, { childList: true, characterData: true, subtree: true });
       run();
