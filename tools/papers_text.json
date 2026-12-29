@@ -2027,6 +2027,17 @@
    ],
    "desk": true,
    "id": "R19"
+  },
+  "img-k7dw3r9xqz.jpg": {
+   "ctx": "The third draft registration was held on 16 February 1942. It was for men aged 20 to 44, born between 17 February 1897 and 31 December 1921, who had not already registered.",
+   "src": [
+    [
+     "Proclamation 2535, Third Registration Day, 5 January 1942 (The American Presidency Project)",
+     "https://www.presidency.ucsb.edu/documents/proclamation-2535-third-registration-day"
+    ]
+   ],
+   "desk": true,
+   "id": "R20"
   }
  },
  "_about_context": "\"Back then\" notes (Halley 15 Dec 2026): Research Desk verdicts in project file papers-daily-15dec/back-then-desk-verdicts.md; ship only Desk wording (desk:true). Key = image file, \"head:<headline>\", or \"rec:<kind>:<year>:<US|country>\".",
