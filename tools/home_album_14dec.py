@@ -503,7 +503,7 @@ def three_html():
     """The quiet three-item row under the album."""
     items = [('wheel.html', 'people', 'Explore the family', 'People, places and generations', ''),
              ('share.html', 'book', 'Share a memory', 'Add your photos and stories',
-              ' <a class="fa-3x" href="add-date.html">or add a date</a>'),
+              ' <a class="fa-3x" href="add-date.html">or add an event</a>'),
              ('mysteries.html', 'glass', 'Help solve a mystery', 'Name faces and fill in the gaps', '')]
     lis = ''.join(f'<li><span class="fa-3i">{icon(ic, 34)}</span><span><a href="{h}">{t} <span aria-hidden="true">→</span></a>'
                   f'<small>{d}{x}</small></span></li>' for h, ic, t, d, x in items)

@@ -17,21 +17,21 @@ html.ff-embed main#main { margin: 0 !important; padding: 12px 14px 18px !importa
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <script src="/assets/feedback/ff-feedback.js?v=e5cb07f7" defer></script>
-<title>Add a date: Family Ancestry Archive</title>
+<title>Add an event: Family Ancestry Archive</title>
 <meta name="robots" content="noindex" />
 <link rel="icon" href="favicon.ico" sizes="48x48" />
 <link rel="icon" href="favicon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Add a date: Family Ancestry Archive" />
-<meta property="og:description" content="Tell the Family Ancestry Archive about a birth, marriage, death or other family date. Nothing is shown on the site until it has been reviewed." />
+<meta property="og:title" content="Add an event: Family Ancestry Archive" />
+<meta property="og:description" content="Tell the Family Ancestry Archive about a birth, marriage, death or other family event. Nothing is shown on the site until it has been reviewed." />
 <meta property="og:url" content="https://fourfrogs.family/georgeson-hiam/add-date.html" />
 <meta property="og:image" content="https://fourfrogs.family/georgeson-hiam/site-preview.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="627" />
 <meta property="og:image:alt" content="A family fan chart on a sheet of paper, on a purple background scattered with leaves and plus signs" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="description" content="Tell the Family Ancestry Archive about a birth, marriage, death or other family date. Nothing is shown on the site until it has been reviewed." />
+<meta name="description" content="Tell the Family Ancestry Archive about a birth, marriage, death or other family event. Nothing is shown on the site until it has been reviewed." />
 <link rel="stylesheet" href="fonts/fonts.css?v=95e2b124" />
 <link rel="stylesheet" href="/assets/engine/v1.8.0/forms.css" />
 <meta http-equiv="Content-Security-Policy" content="connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'" />
@@ -298,8 +298,8 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   <a class="sh-back" id="back" href="calendar.html"><span aria-hidden="true">&larr;</span> <span id="back-t">Back to the Calendar</span></a>
 
   <div id="formwrap">
-    <h1>Add a date</h1>
-    <p class="sh-lede">Share a birth, a wedding, a move or another family date you know, even if you only know part of it.</p>
+    <h1>Add an event</h1>
+    <p class="sh-lede">Share a birth, a wedding, a move or another family event you know, even if you only know part of it.</p>
     <div class="sh-practice practice-only" id="practice" role="note">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></svg>
       <p><b>This is a practice form.</b> Nothing you enter is sent or saved.</p>
@@ -310,7 +310,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     <form id="f" novalidate>
       <!-- 1. Who -->
       <fieldset class="q" id="q-who">
-        <legend><span class="num" aria-hidden="true"></span>Whose date it is</legend>
+        <legend><span class="num" aria-hidden="true"></span>Who it happened to</legend>
         <span class="hint" id="who-hint">Search by name, or choose from the family tree. For a wedding, add the other person if you know who they were.</span>
         <ul class="chips" id="chips" aria-label="People"></ul>
         <p class="note" id="pnote" role="status" hidden></p>
@@ -399,7 +399,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
         </div>
         <p class="note priv" id="liv-note2" hidden>Their date stays private. It helps the family tree but isn't shown on the Calendar or the Timeline.</p>
         <div class="choices" style="margin-top:4px">
-          <label class="choice"><input type="checkbox" id="credit" /><span>Credit me for sharing this date</span></label>
+          <label class="choice"><input type="checkbox" id="credit" /><span>Credit me for sharing this event</span></label>
         </div>
         <p class="hint practice-only" style="margin:6px 0 0">In a real archive you'd be signed in, so your name comes from your account. This practice page never asks for your name, email or phone.</p>
       </fieldset>
@@ -414,30 +414,30 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       <p class="sumerr" id="fail" role="alert" hidden></p>
       <p class="note" id="wait" role="status" hidden></p>
       <div class="actions">
-        <button type="submit" class="btn go" id="send">Add the date (practice)</button>
+        <button type="submit" class="btn go" id="send">Add the event (practice)</button>
         <a class="btn" id="cancel" href="calendar.html" hidden>Cancel</a>
         <span class="small practice-only">Nothing is sent from this page.</span>
       </div>
     </form>
-    <p class="alt live-only" hidden>If it won't send, email it to <a href="mailto:ribbit@fourfrogs.family?subject=Family%20date">ribbit@fourfrogs.family</a> and say whose date it is.</p>
+    <p class="alt live-only" hidden>If it won't send, email it to <a href="mailto:ribbit@fourfrogs.family?subject=Family%20event">ribbit@fourfrogs.family</a> and say who it happened to.</p>
     <p class="alt">A photo, a memory or a correction: <a href="share.html">Share with the family</a></p>
   </div>
 
   <section id="done" tabindex="-1" aria-labelledby="done-t" hidden>
     <div class="done-h"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m7.5 12.5 3 3 6-6.5"/></svg><h1 id="done-t">Practice finished</h1></div>
-    <p class="sh-lede" id="done-lede"><b>Nothing was sent or saved.</b> Here is the date you would have added.</p>
+    <p class="sh-lede" id="done-lede"><b>Nothing was sent or saved.</b> Here is the event you would have added.</p>
     <div class="q"><dl class="recap" id="recap"></dl></div>
     <div class="q">
       <h2 class="qh" id="done-sh">What happens in a real family archive</h2>
       <ol class="steps" style="clear:both">
         <li id="done-1">The archive’s caretakers check it before adding it.</li>
         <li id="done-where">Once added, it shows on the Calendar, the Timeline and the person's page.</li>
-        <li id="done-3">You can find the date under your contributions and ask for it to be removed.</li>
+        <li id="done-3">You can find the event under your contributions and ask for it to be removed.</li>
       </ol>
     </div>
     <div class="actions">
       <a class="btn go" id="done-back" href="calendar.html">Back to the Calendar</a>
-      <button type="button" class="btn" id="again">Add another date</button>
+      <button type="button" class="btn" id="again">Add another event</button>
       <button type="button" class="btn" id="again-new">Choose someone else</button>
     </div>
   </section>
@@ -707,7 +707,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     var errs = [], e = eventVal();
     var dayT = txt('day'), yearT = txt('year'), month = Number($('month').value) || 0;
     var day = dayT === '' ? 0 : Number(dayT), year = yearT === '' ? 0 : Number(yearT);
-    if (!picked.length) errs.push(['who', 'Add the person whose date it is.', 'who']);
+    if (!picked.length) errs.push(['who', 'Add the person it happened to.', 'who']);
     if (!e) errs.push(['event', 'Choose what happened.', 'ev0']);
     else if (e === 'Something else' && !txt('other')) errs.push(['event', 'Say what it was.', 'other']);
     var w = '', wf = 'year';
@@ -757,12 +757,12 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     else if (day) where = 'Once added, it shows on the Calendar on ' + day + ' ' + MN[month - 1] + ' and on ' + page + guess + '. Without a year it can\u2019t go on the Timeline yet.';
     else where = 'Once added, it shows on ' + page + guess + '. With only a month it can\u2019t go on the Calendar or the Timeline yet.';
     $('done-where').textContent = where;
-    $('again').textContent = picked.length === 1 ? 'Add another date for ' + picked[0].name : 'Add another date for the same people';
+    $('again').textContent = picked.length === 1 ? 'Add another event for ' + picked[0].name : 'Add another event for the same people';
     if (LIVE) {
-      $('done-t').textContent = 'Date received';
+      $('done-t').textContent = 'Event received';
       $('done-lede').textContent = 'Here is what you sent.';
       $('done-sh').textContent = 'What happens next';
-      $('done-1').textContent = 'We’ll review the date before adding it to the archive.';
+      $('done-1').textContent = 'We’ll review the event before adding it to the archive.';
       $('done-3').textContent = 'If there is a question, the email or phone you gave is the only way you will be contacted.';
     }
     $('formwrap').hidden = true; $('done').hidden = false; window.scrollTo(0, 0); $('done').focus({ preventScroll: true });
@@ -770,7 +770,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
 
   // ---- Sending (only when ENDPOINT is set), in the shape the family's Google script expects (kind: 'date')
   var WHY = { busy: 'A lot has been sent today. Please try again tomorrow.', sender: 'You have sent a lot today. Please try again tomorrow.',
-    name: 'Please add your name, then choose Send date again.', date: 'Please give the person, what happened, and at least a year or a month.' };
+    name: 'Please add your name, then choose Send event again.', date: 'Please give the person, what happened, and at least a year or a month.' };
   // A birth or death year that differs from the one on the Wheel: say so calmly, keep both, let a keeper decide
   // (a conflict that can't be settled becomes a Family Mystery with both sources; never silently overwritten)
   function treeDiff(e, year) {
@@ -806,15 +806,15 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
       .then(function (res) { if (!res.ok) throw new Error('http'); return res.json(); })
       .then(function (out) { if (!out || out.ok !== true) { var x = new Error('refused'); x.why = out && out.error; throw x; } showRecap(e, day, month, year); })
       .catch(function (err) {
-        $('fail').textContent = (err.why && WHY[err.why]) || 'It didn\u2019t go through. Everything you typed is still here. Check your connection and choose Send date again, or use the email address below.';
+        $('fail').textContent = (err.why && WHY[err.why]) || 'It didn\u2019t go through. Everything you typed is still here. Check your connection and choose Send event again, or use the email address below.';
         $('fail').hidden = false; $('fail').setAttribute('tabindex', '-1'); $('fail').focus();
       })
-      .then(function () { btn.disabled = false; btn.textContent = 'Send date'; $('wait').hidden = true; });
+      .then(function () { btn.disabled = false; btn.textContent = 'Send event'; $('wait').hidden = true; });
   }
   if (LIVE) {
     Array.prototype.forEach.call(document.querySelectorAll('.practice-only'), function (x) { x.hidden = true; });
     Array.prototype.forEach.call(document.querySelectorAll('.live-only'), function (x) { x.hidden = false; });
-    $('send').textContent = 'Send date';
+    $('send').textContent = 'Send event';
     $('living-note').innerHTML = 'Someone you picked is <b>living</b>. Living people\u2019s dates stay private: they help the family tree, but they aren\u2019t shown on the site.';
     $('liv-note2').textContent = 'Their date stays private. It helps the family tree but isn\u2019t shown on the site.';
   }

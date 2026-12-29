@@ -362,7 +362,8 @@ if os.path.exists(os.path.join(ROOT, 'calendar.html')):
     NEW_WHO = "`<a class=\"ff-ln\" data-ln=\"person\" href=\"wheel.html?person=${esc(p[1])}\" title=\"Open on the Wheel\">"
     if OLD_WHO in t:
         t = t.replace(OLD_WHO, NEW_WHO)
-    t = sub1(t, "${e.t ? `<p>${esc(e.t)}</p>` : ''}${(e.n || []).map((x) => `<div class=\"bap\">${esc(x)}</div>`).join('')}",
+    if 'CAL-DAY-29DEC' not in t:   # the day card is written, with its links, by calendar_day_29dec.py
+     t = sub1(t, "${e.t ? `<p>${esc(e.t)}</p>` : ''}${(e.n || []).map((x) => `<div class=\"bap\">${esc(x)}</div>`).join('')}",
              "${e.t ? `<p>${calText(e.t, e)}</p>` : ''}${(e.n || []).map((x) => `<div class=\"bap\">${calText(x, e)}</div>`).join('')}", 'calendar text')
     t = tags(t, 'calendar.html')
     wr('calendar.html', t)
