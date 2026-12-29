@@ -1416,7 +1416,6 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
       }
       if (!pick) return false;
       if (!labelG) return true;
-      if (p.lifespan && !p.private && effGen(d) <= 3) { const more = pick.concat([[String(p.lifespan).replace(/ – /g, '–'), a11yPx(10.5), 400]]); if (along ? fitsAlong(more) : fitsOut(more)) pick = more; }
       const g = labelG.append('g').attr('class', 'wedge-label').attr('data-ahn', d.ahn);
       const style = (sel, l) => sel.attr('dominant-baseline', 'central').attr('fill', textColor).attr('opacity', l[2] === 400 ? 0.9 : 1)
         .attr('font-size', `${l[1]}px`).attr('font-weight', l[2]).attr('font-family', 'Inter, sans-serif');
@@ -1457,10 +1456,12 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
       Wilhelmina: ['Minnie', 'Mina'], Johanna: ['Jenny', 'Hanna'], Kirsten: ['Kate'], Benjamin: ['Ben'], Samuel: ['Sam'], Theodore: ['Ted', 'Teddy'],
       Frederick: ['Fred', 'Freddie'], Albert: ['Al', 'Bert'], Alfred: ['Alf', 'Fred'], Rebecca: ['Becky'], Patricia: ['Pat', 'Patty'], Barbara: ['Barb'],
       Helen: ['Nell', 'Nellie'], Eleanor: ['Nell', 'Nellie', 'Ellie'], Ellen: ['Nell', 'Nellie'], Isabella: ['Bella'], Virginia: ['Ginny'], Lucinda: ['Lucy', 'Cindy'] };
+    // UNKNOWN-SURNAME-29DEC: a slice leaves out "(maiden name unknown)"; the card says it.
+    function ffKnownPart(name) { return String(name || '').replace(/\s*\((?:maiden |birth |family |last )?(?:sur)?names? (?:is )?(?:unknown|not known)\)/gi, '').trim(); }
     function ffNameChoices(p) {
       if (!p) return [];
       if (p.private) return ['Private'];
-      const raw = String(p.name || '').replace(/\s+/g, ' ').trim(), q = raw.match(/["\u201C]([^"\u201D]+)["\u201D]/);
+      const raw = ffKnownPart(p.name).replace(/\s+/g, ' ').trim(), q = raw.match(/["\u201C]([^"\u201D]+)["\u201D]/);
       let known = q ? q[1].trim() : '';
       // an other name counts as "known as" only when it is a usual short form of the first name (Margaret: Peggy), never
       // a spelling, a translation or a surname (06 F-bp-b, 14 Dec)
@@ -1700,7 +1701,7 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
           if (!p.private) {
             const hub = labelG.select('text.wedge-label[data-ahn="' + d.ahn + '"]').attr('fill', textColor).attr('font-size', ffScreenNames() ? a11yPx(12) + 'px' : '9px');
             const first = (p.given || p.name || '').split(' ')[0];
-            const rest = p.surname || (p.name || '').split(' ').slice(1).join(' ');
+            const rest = p.surname || ffKnownPart(p.name).split(' ').slice(1).join(' ');
             hub.append('tspan').attr('x', 0).attr('dy', rest ? '-0.55em' : 0).text(truncateLabel(first, 14));
             if (rest) hub.append('tspan').attr('x', 0).attr('dy', '1.15em').text(truncateLabel(rest, 14));
             if (ffScreenNames()) { const box = hub.node().getBBox(), max = d.outerR * 1.6; if (box.width > max) hub.attr('font-size', (a11yPx(12) * max / box.width) + 'px'); }   // a11y B2: a long centre label (siblings) shrinks to fit the centre
@@ -1727,7 +1728,7 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
           // bends with the wedge instead of cutting across its corners.
           const upright = !ffArcFlip(d.midAngle);       // DEEPLBL-13DEC: never downhill
           const fontPx = d.gen === 2 ? 10.5 : d.gen === 3 ? 10.5 : 9;
-          const twoLines = !!(p.lifespan && !p.private && d.gen === 3);
+          const twoLines = false;   // NO-YEARS-29DEC: the years are on the card
           const nameR = rMid + (twoLines ? (upright ? 5 : -5) : 0);
           const padAngle = Math.min(0.06, (d.endAngle - d.startAngle) * 0.08);
           const a0 = d.startAngle + padAngle;
