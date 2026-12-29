@@ -41,9 +41,11 @@ FN = r"""    // MILITARY-29DEC: a draft registration is not service (tools/milit
       if (kind === 'service') { if (v.line && m.dates) v.line += ` (${m.dates})`; return v; }
       const cited = /cited in an? [^)]*application/i.test(v.war);
       v.head = kind === 'draft' ? 'Draft registration' : cited ? 'Named in an application' : 'Possible military service';
+      v.line = v.line.replace(/^Not stated\b.*$/i, '');
+      if (cited) v.war = v.war.replace(/\s*\(cited in an? [^)]*application\)/i, '');
       if (kind === 'draft') {
         v.war = v.war.replace(/\s*\(draft registration\)/i, '');
-        v.line = v.line.replace(/^Not stated\b.*$/i, '').replace(/^Draft registration(?: only)?(?: \(not service\))?,?\s*/i, '').replace(/^\((.*)\)$/, '$1');
+        v.line = v.line.replace(/^Draft registration(?: only)?(?: \(not service\))?,?\s*/i, '').replace(/^\((.*)\)$/, '$1');
       }
       if (m.dates && !v.line.includes(m.dates)) v.line += v.line ? ` (${m.dates})` : m.dates;
       return v;

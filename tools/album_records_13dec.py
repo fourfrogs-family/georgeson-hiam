@@ -474,7 +474,7 @@ JS = r"""
     document.getElementById('rc-dec').innerHTML = '<option value="">Any year</option>' + Object.keys(decs).sort().map(function (d) { return '<option value="' + d + '"' + (String(arx.dec) === d ? ' selected' : '') + '>' + d + 's</option>'; }).join('');
     var L = byKind.filter(function (x) { return (!arx.person || arPeople(x).some(function (q) { return q[1] === arx.person; })) && (!arx.dec || arDec(x) === +arx.dec); });
     arCur.records = L;
-    var kl = arx.kind === 'all' ? 'record' : (kinds.filter(function (k) { return k[0] === arx.kind; })[0] || ['', 'record'])[1].toLowerCase() + ' record';
+    var kl = arx.kind === 'all' ? 'record' : (kinds.filter(function (k) { return k[0] === arx.kind; })[0] || ['', 'record'])[1].toLowerCase().replace(' cards', '') + ' record';
     var pn = arx.person ? names[arx.person] : '';
     document.getElementById('rc-say').textContent = (L.length ? L.length : 'No') + ' ' + kl + (L.length === 1 ? '' : 's') + selIn() + (pn ? ' for ' + pn : '') + (arx.dec ? ' from the ' + arx.dec + 's' : '') + (L.length || !pn || all[arx.person] ? '' : ' yet') + '.';
     var addA = pn ? '<a class="ar-add" href="' + arAddHref(arx.person) + '"><span aria-hidden="true">+</span> Add a record for ' + esc(pn) + '</a>' : '';
