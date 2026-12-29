@@ -27,18 +27,20 @@ SIZE = """    // WHEEL-RING-25DEC (Halley, 25 Dec 2026): each ring chooses once 
         const pick = (a, b) => (b.n > a.n * 1.03 || (b.n >= a.n * 0.97 && b.fs > a.fs * 1.04) ? b : a);
         const along = plans.slice(0, 3).reduce(pick), out = plans.slice(3).reduce(pick);
         const use = along.n >= out.n * 0.97 && (along.fs >= a11yPx(10) || along.fs >= out.fs * 0.85) ? along : out;
-        // years under the name on the inner rings, only when every name in the ring has room for them
-        const years = gen <= 3 && ds.every((d) => d.person.private || !d.person.lifespan || ffBestFit(d, ffWholeNames(d.person), use.way, use.at, use.fs, use.fs, ffYears(d.person)));
-        ffRingPx[gen] = Object.assign({ floor, years }, use);
+        // NO-YEARS-29DEC: the inner rings sit at the depth where their names are fullest, at the same size
+        if (gen <= 3) {
+          const full = (at) => ds.map((d) => ffBestFit(d, ffWholeNames(d.person), use.way, at, use.fs, use.fs)).reduce((n, b) => n + (b ? 100 + b.lines.reduce((t, x) => t + x.t.length, 0) : 0), 0);
+          use.at = [use.at, 0, 0.25, 0.5, 0.75, 1].reduce((a, b) => (full(b) > full(a) ? b : a));
+        }
+        ffRingPx[gen] = Object.assign({ floor }, use);
       });
     }
 """
-FIT = """    function ffYears(p) { return p.lifespan && !p.private ? String(p.lifespan).replace(/ – /g, '–') : ''; }
-    function ffWholeNames(p) { const c = ffNameChoices(p), w = c.filter((x) => / /.test(x)); return w.length ? w : c; }
+FIT = """    function ffWholeNames(p) { const c = ffNameChoices(p), w = c.filter((x) => / /.test(x)); return w.length ? w : c; }
     const FF_LH = 1.12;
     function ffWeight(d) { return a11yPhone() || d.gen <= 3 ? 600 : 500; }
     // The lines of one name at one size, with the radius of each line, or null where they don't fit the slice.
-    function ffPlace(d, text, fs, way, at, years) {
+    function ffPlace(d, text, fs, way, at) {
       const depth = d.outerR - d.innerR, span = d.endAngle - d.startAngle, W = ffWeight(d), pad = Math.min(0.05, span * 0.06), w = text.split(' ');
       const splits = [[text]];
       if (w.length > 1) {   // two lines, at the space that makes them most even
@@ -47,7 +49,7 @@ FIT = """    function ffYears(p) { return p.lifespan && !p.private ? String(p.li
         splits.push(best);
       }
       for (const l of splits) {
-        const lines = l.map((t) => ({ t, fs, w: W })); if (years) lines.push({ t: years, fs: Math.min(a11yPx(10.5), fs * 0.8), w: 400 });
+        const lines = l.map((t) => ({ t, fs, w: W }));
         const tall = lines.reduce((s, x) => s + x.fs * FF_LH, 0), wide = Math.max(...lines.map((x) => ffTextW(x.t, x.fs, x.w)));
         if (way === 'along') {
           if (tall > depth * 0.92) continue;
@@ -65,15 +67,15 @@ FIT = """    function ffYears(p) { return p.lifespan && !p.private ? String(p.li
       return null;
     }
     // The first of these names that fits at the largest size from max down to min.
-    function ffBestFit(d, names, way, at, max, min, years) {
-      for (let fs = max; fs >= min * 0.999; fs *= 0.96) for (const t of names) { const lines = ffPlace(d, t, fs, way, at, years); if (lines) return { fs, lines }; }
+    function ffBestFit(d, names, way, at, max, min) {
+      for (let fs = max; fs >= min * 0.999; fs *= 0.96) for (const t of names) { const lines = ffPlace(d, t, fs, way, at); if (lines) return { fs, lines }; }
       return null;
     }
     // Draws one person's name the way their ring stands. The fullest form that fits at the ring's size, then a little smaller,
     // then the first name alone, then smaller still. With no room at all the person stays in the list, search and card.
     function ffRingName(labelG, d, p, textColor) {
       const ring = ffRingPx[d.gen]; if (!ring || !ring.fs) return;
-      const all = ffNameChoices(p), whole = ffWholeNames(p), one = all.filter((c) => !/ /.test(c)), fit = (n, max, min) => (n.length ? ffBestFit(d, n, ring.way, ring.at, max, min, ring.years ? ffYears(p) : '') : null);
+      const all = ffNameChoices(p), whole = ffWholeNames(p), one = all.filter((c) => !/ /.test(c)), fit = (n, max, min) => (n.length ? ffBestFit(d, n, ring.way, ring.at, max, min) : null);
       const low = Math.max(ring.floor, ring.fs * 0.6), got = fit(whole, ring.fs, Math.min(low, ring.fs)) || fit(one, ring.fs, Math.min(low, ring.fs)) || fit(whole, low, ring.floor) || fit(one, low, ring.floor);
       if (!got) return;
       const g = labelG.append('g').attr('class', 'wedge-label').attr('data-ahn', d.ahn);
