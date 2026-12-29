@@ -555,11 +555,13 @@
     });
     return out;
   }
+  var packer = null;   // one watcher, for the card that is open
   function packRows(l1) {
     [].slice.call(l1.querySelectorAll('.wc-row:not(.wc-long)>div')).forEach(function (d) {
       var names = [].slice.call(d.children).filter(function (n) { return n.offsetParent; }); if (!names.length) return;
       var tops = names.map(function (n) { return n.offsetTop; }), a = Math.min.apply(null, tops), z = Math.max.apply(null, tops);
-      names.forEach(function (n, i) { n.classList.toggle('wc-lo', z > a && tops[i] === a); n.classList.toggle('wc-hi', z > a && tops[i] === z); });
+      var few = tops.filter(function (t, i) { return tops.indexOf(t) === i; }).length < 4;   // four lines or more: only the ends could close up, so leave them even
+      names.forEach(function (n, i) { n.classList.toggle('wc-lo', few && z > a && tops[i] === a); n.classList.toggle('wc-hi', few && z > a && tops[i] === z); });
     });
   }
   function showMedia(id) {
@@ -739,7 +741,7 @@
     var media = by.records ? mediaBlock(p, who, imgs, by.records) : null;
     if (media) root.appendChild(media);
     tidyL2Lists(root);
-    packRows(l1); if (window.ResizeObserver) new ResizeObserver(function () { packRows(l1); }).observe(l1);
+    packRows(l1); if (packer) packer.disconnect(); if (window.ResizeObserver) { packer = new ResizeObserver(function () { packRows(l1); }); packer.observe(l1); }
     if (typeof fixTurns === 'function') fixTurns(root);
 
     root.addEventListener('click', function (e) {
