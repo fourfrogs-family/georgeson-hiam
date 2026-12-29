@@ -25,7 +25,7 @@ CODE = {'georgeson-hiam': 'GH', 'harris-ledford-archive': 'HLA'}.get(REPO, '')
 SRC = os.path.join(ROOT, 'tools', 'viewer2', 'ff-viewer2.js')
 SAME = os.path.join(ROOT, 'tools', 'viewer2-same.json')
 MARK2 = re.compile(r'\n?<!-- FF-VIEWER2-26DEC -->.*?<!-- /FF-VIEWER2-26DEC -->', re.S)
-VIEWER = re.compile(r'id="(?:v-img|lb-img|lightbox-img)"')
+VIEWER = re.compile(r'id="(?:v-img|lb-img|lightbox-img)"|src="mysteries-page\.js')   # Family Mysteries draws #v-img from its script
 FEED = re.compile(r'(/assets/feedback/ff-feedback\.js)(?:\?v=[0-9a-f]*)?')
 OLD_STEPS, NEW_STEPS = 'var ZSTEP = [0, 160, 240, 360];', 'var ZSTEP = [0, 125, 150, 200, 300];   /* VIEWER2-26DEC: smaller steps */'
 OLD_FIT = "document.getElementById('v-zfit').disabled = off || z <= 0;"

@@ -4,6 +4,10 @@
      a short caption ends with an invitation, "Share some information about this photo", that opens Add something for it;
    - a small red flag in the button row: a note about this picture to the family's review list (no remove button);
    - one picture shown twice (a small and a large copy) is one item.
+   Halley, 29 Dec 2026 (BAR-29DEC): one row of buttons, the same in every viewer, at the right:
+     Read the text, Highlight, Source, People, zoom, flag. Every button is always there, in the same place; one that has
+     nothing to show for this picture is dimmed (still readable, and announced as unavailable), never taken away.
+     People turns into Tag when nobody is named yet; when some are named, "Tag someone else" is under the names.
    Viewers: Collection and Discoveries (#v-img), the Wheel (#lb-img) and the StoryMap (#lightbox-img). */
 (function () {
   if (window.__ffViewer2) return; window.__ffViewer2 = 1;
@@ -121,6 +125,13 @@
     setLevel(id, z >= STEPS.length - 1 ? 0 : z + 1, fx, fy);
   };
 
+  // Family Mysteries draws its own viewer and asks for the same zoom steps here
+  window.FFViewer2 = { level: setLevel, step: function (id, ev) {
+    var img = $(id), z = lvl(img), fx = null, fy = null;
+    if (ev && ev.target === img) { var r = img.getBoundingClientRect(); fx = (ev.clientX - r.left) / r.width; fy = (ev.clientY - r.top) / r.height; }
+    setLevel(id, z >= STEPS.length - 1 ? 0 : z + 1, fx, fy);
+  } };
+
   /* ---------- the red flag ---------- */
   var FLAG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5" fill="currentColor"/></svg>';
   function flagButton(v) {
@@ -138,6 +149,67 @@
       else location.href = shareHref(f);
     });
     row.appendChild(b);
+  }
+
+  /* ---------- the button row (BAR-29DEC) ----------
+     The pages and their tools still say what a picture has, each in its own way (hidden, display:none, disabled, .hl-none).
+     This reads that and never writes it, so those tools stay as they are; the buttons move into one row of their own. */
+  var SLOTS = [['read', '#v-read-btn,#lb-read-btn,#lightbox-read-btn'], ['hl', '#v-hl-btn,.hl-btn,.ff-hl-btn'], ['src', '#v-src-btn,#lb-src-btn,#lightbox-src-btn'],
+    ['ppl', '#v-ppl-btn,#lb-ppl-btn,#lightbox-ppl-btn'], ['tag', '#v-tag-btn'], ['big', '#v-zoom-btn'], ['old', '.zoom-btn[data-zoom-for]'], ['zg', '#v-zg,.ff2-zg'], ['flag', '.ff2-flag']];
+  function slotOf(el) { for (var i = 0; i < SLOTS.length; i++) if (el.matches(SLOTS[i][1])) return i; return -1; }   // -1: something only a few pictures have; it goes first, so nothing else moves
+  function has(b) { return !!b && !b.hidden && !b.disabled && b.style.display !== 'none' && b.style.visibility !== 'hidden' && !b.classList.contains('hl-none'); }
+  function put(el, k, val) { if (val == null) { if (el.hasAttribute(k)) el.removeAttribute(k); } else if (el.getAttribute(k) !== val) el.setAttribute(k, val); }
+  function bar(v) {
+    var old = v.row(); if (!old) return;
+    v.box = document.getElementById(v.own ? 'viewer' : v.img === 'lb-img' ? 'lightbox-modal' : 'photo-lightbox');   // every control of this viewer, wherever it was (one zoom group still floated on the picture)
+    var el = document.createElement('div'); el.className = 'ff2-bar'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Picture buttons');
+    if (v.own) old.parentNode.insertBefore(el, old.nextSibling); else old.appendChild(el);
+    function gather() {
+      [].slice.call((v.box || old).querySelectorAll('.zoom-btn, #v-zg, .ff2-zg')).forEach(function (b) { if (b.parentNode !== el && !b.parentNode.closest('.ff2-bar')) el.appendChild(b); });
+      var now = [].slice.call(el.children), want = now.slice().sort(function (a, b) { return slotOf(a) - slotOf(b) || now.indexOf(a) - now.indexOf(b); });
+      if (want.some(function (b, i) { return b !== now[i]; })) want.forEach(function (b) { el.appendChild(b); });
+      now.forEach(function (b) { var i = slotOf(b); put(b, 'data-ff2', i < 0 ? 'more' : SLOTS[i][0]); });
+    }
+    function get(k) { return el.querySelector('[data-ff2="' + k + '"]'); }
+    function state() {
+      gather();
+      ['read', 'hl', 'src', 'ppl'].forEach(function (k) {
+        var b = get(k); if (!b) return; var on = has(b);
+        put(b, 'aria-disabled', on ? null : 'true'); put(b, 'tabindex', on ? null : '-1'); put(b, 'aria-hidden', null);
+        if (k === 'ppl' && !on && b.lastChild.textContent !== ' People') b.lastChild.textContent = ' People';   // never "People 0"
+      });
+      var pb = get('ppl'), pt = pb ? pb.textContent.trim() : '';
+      if (/^People/.test(pt)) put(pb, 'aria-label', pb.getAttribute('aria-disabled') ? 'People, no one named yet' : pt + ' in this picture');   // the spoken name starts with the words on the button
+      var ppl = get('ppl'), tag = get('tag'), can = !!tag && !tag.hidden, tagging = can && tag.getAttribute('aria-pressed') === 'true';
+      var art = $('v-art'), typed = !!art && !art.hidden && has(get('big'));
+      put(el, 'data-who', can && (tagging || !has(ppl)) ? 'tag' : 'ppl');
+      put(el, 'data-zoom', typed ? 'big' : 'zg');   // a typed newspaper article has Bigger text where a picture has zoom
+      // some people are named already: Tag waits under their names
+      var names = ppl && ((v.own && ($(v.cap) || el).querySelector('.pc-who:not(.pc-which)')) || (ppl.getAttribute('aria-expanded') === 'true' ? $(v.img.split('-')[0] + '-tx') : null));
+      var more = v.box && v.box.querySelector('.ff2-more');
+      if (more && !(can && names && names.contains(more))) { more.remove(); more = null; }
+      if (can && names && !more && has(ppl)) {
+        more = document.createElement('button'); more.type = 'button'; more.className = 'ff2-more'; more.textContent = 'Tag someone else';
+        more.addEventListener('click', function (e) { e.stopPropagation(); if (tag.getAttribute('aria-pressed') !== 'true') tag.click(); state(); tag.focus({ preventScroll: true }); });
+        names.appendChild(more);
+      }
+      fit();
+    }
+    el.addEventListener('click', function (e) { if (e.target.closest('[aria-disabled="true"]')) { e.preventDefault(); e.stopPropagation(); } }, true);
+    state();
+    var opt = { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'style', 'disabled', 'class', 'aria-pressed', 'aria-expanded', 'aria-hidden', 'tabindex'] };
+    new MutationObserver(state).observe(el, opt);
+    new MutationObserver(state).observe(old, { childList: true });
+    var cap = $(v.cap); if (cap && v.own) new MutationObserver(state).observe(cap, { childList: true });
+    function fit() {
+      if (!el.clientWidth) return;
+      el.classList.toggle('is-narrow', el.clientWidth < 740);   // phones, small tablets, the newspaper side column: two fixed rows
+      el.classList.toggle('is-tiny', el.clientWidth < 480);   // words only, so every word fits
+      el.classList.toggle('is-mini', el.clientWidth < 268);   // a 320 phone with Bigger text: three fixed rows, two buttons wide
+      var need = 0; [].forEach.call(el.children, function (b) { if (b.offsetWidth) need += b.offsetWidth + 8; });
+      el.classList.toggle('is-two', need - 8 > el.clientWidth);   // the few pictures with an extra button that does not fit: it goes on a line above, the rest stay put
+    }
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(el); window.addEventListener('resize', fit); fit();
   }
 
   /* ---------- one picture shown twice ---------- */
@@ -172,7 +244,42 @@
     '.ff2-flag{color:#b3261e!important;justify-content:center;min-width:40px!important;min-height:36px!important}.ff2-flag svg{width:16px;height:16px}.ff2-flag:hover{background:#fdecea!important}' +
     '.ff2-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}' +
     '#lightbox-caption,#photo-lightbox #pt-with{order:-1}' +   /* StoryMap: the caption sits right under the picture; Tag joins the button row */
-    '@media (pointer:coarse){.ff2-zg button,.ff2-flag{min-height:44px!important;min-width:44px!important}}';
+    '@media (pointer:coarse){.ff2-zg button,.ff2-flag{min-height:44px!important;min-width:44px!important}}' + BARCSS();
+  function BARCSS() {
+    var B = ':is(.ff2-bar,#a#a#a#a)', S = function (k) { return B + '>[data-ff2="' + k + '"]'; };   // :is() lifts these above the older per-viewer rules
+    return B + '{display:flex!important;flex:1 1 100%;width:100%;box-sizing:border-box;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px}' +
+      B + '>*{order:0!important;margin:0!important;grid-row:auto!important}' +
+      B + '>.zoom-btn{display:inline-flex!important;visibility:visible!important;align-items:center;justify-content:center;min-height:44px!important;min-width:0;padding:0 13px!important;box-sizing:border-box;opacity:1!important}' +
+      S('more') + '[hidden]{display:none!important}' +
+      B + '>:is([data-ff2="ppl"],[data-ff2="tag"]){min-width:122px!important}' +   // one slot: People 12, Tag and Done are the same width
+      B + '[data-who="ppl"]>[data-ff2="tag"],' + B + '[data-who="tag"]>[data-ff2="ppl"],' + B + '[data-zoom="zg"]>[data-ff2="big"],' + B + '[data-zoom="big"]>[data-ff2="zg"],' + S('old') + '{display:none!important}' +
+      S('big') + '{min-width:155px!important}' + S('zg') + '{display:inline-flex!important;visibility:visible!important;position:static!important;flex:none;align-items:stretch;border:1px solid #2a1a2c!important;border-radius:999px!important;background:#fff!important;box-shadow:none!important;overflow:hidden}' +
+      S('zg') + '>button{min-height:42px!important;min-width:44px!important;padding:0 10px;border-left-color:#d9d0bf;color:#2a1a2c;font:600 15px/1 Inter,system-ui,sans-serif}' + S('zg') + '>button:last-child{min-width:65px!important}' +
+      S('zg') + ' .zl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}' +
+      S('flag') + '{min-width:44px!important;padding:0!important}' +
+      B + ' [aria-disabled="true"],' + B + ' button:disabled{color:#756b78!important;background:#fff!important;cursor:default!important}' + B + '>[aria-disabled="true"]{border-color:#cdc4cb!important}' +
+      B + '>.zoom-btn:focus-visible{outline:3px solid #351f38;outline-offset:2px}' +
+      B + '.is-narrow{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}' +
+      B + '.is-narrow>.zoom-btn{width:100%;min-width:0!important;padding:0 4px!important;grid-column:span 4!important;white-space:nowrap}' + B + '.is-narrow>.zoom-btn>svg{flex:none}' +
+      B + '.is-narrow>[data-ff2="more"]{grid-column:1/-1!important}' + B + '.is-narrow>[data-ff2="read"]{grid-column:span 5!important}' + B + '.is-narrow>[data-ff2="src"]{grid-column:span 3!important}' +
+      B + '.is-narrow>:is([data-ff2="zg"],[data-ff2="big"]){grid-column:span 6!important;width:100%}' + B + '.is-narrow>[data-ff2="zg"]>button{flex:1 1 0;min-width:0!important;padding:0 4px}' + B + '.is-narrow>[data-ff2="flag"]{grid-column:span 2!important}' +
+      B + '.is-tiny>.zoom-btn:not(.ff2-flag)>svg{display:none!important}' + S('flag') + '>svg{display:block!important;width:16px;height:16px}' +
+      B + '.is-mini>:is([data-ff2="read"],[data-ff2="hl"],[data-ff2="src"],[data-ff2="ppl"],[data-ff2="tag"]){grid-column:span 6!important}' + B + '.is-mini>:is([data-ff2="zg"],[data-ff2="big"]){grid-column:span 9!important}' + B + '.is-mini>[data-ff2="flag"]{grid-column:span 3!important}' +
+      // Bigger text draws a quarter larger, so 36 is still a 45 px button; three rows then take little more room than two did (not on the Wheel or Map, whose viewers undo that enlarging)
+      'html.ff-big #viewer ' + B + '.is-mini{gap:5px}html.ff-big #viewer ' + B + '.is-mini>.zoom-btn,html.ff-big #viewer ' + B + '.is-mini>[data-ff2="zg"]>button{min-height:36px!important}' +
+      // where Bigger text makes the viewer taller than the screen, the row stays in view and the words scroll behind it
+      'html.ff-big #viewer:not(.np) ' + B + '.is-narrow{position:sticky;bottom:10px;z-index:4;background:var(--parch,#f7f3ec);box-shadow:0 0 0 6px var(--parch,#f7f3ec),0 8px 0 6px var(--parch,#f7f3ec)}' +
+      // Family Mysteries on a computer: one height for every picture, so the row under it never moves
+      '@media (min-width:641px){#viewer.ff2-my .vbox{height:min(92vh,860px)}#viewer.ff2-my .zoom-box{flex:1 1 0;min-height:120px}}' +
+      '#viewer .vbar>.vbtns{display:none!important}' +
+      B + ' .pt-dt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}' +
+      B + '.is-two:not(.is-narrow)::before{content:"";flex:0 0 100%;order:1}' + B + '.is-two:not(.is-narrow)>:not([data-ff2="more"]){order:2!important}' +
+      // tagging on a phone: the photo gets the room, and Done stays in reach
+      '@media (max-width:640px){#viewer.pt-on.pt-on .vbar{display:flex!important}#viewer.pt-on .vbar>:not(.ff2-bar){display:none!important}#viewer.pt-on ' + B + '>:not([data-ff2="tag"]){display:none!important}#viewer.pt-on ' + B + '>[data-ff2="tag"]{grid-column:1/-1!important}}' +
+      '@media (min-width:1000px){#viewer.np ' + B + '{grid-column:2!important;grid-row:4!important;padding:12px 20px 14px;border-top:1px solid var(--hair,#d9d0bf)}}' +
+      '.ff2-more{display:inline-flex;align-items:center;min-height:44px;margin:4px 0 0;padding:0 13px;border:1px solid #2a1a2c;border-radius:999px;background:#fff;color:#2a1a2c;font:600 15px/1 Inter,system-ui,sans-serif;cursor:pointer}.ff2-more:hover{background:#f4efe4}.ff2-more:focus-visible{outline:3px solid #351f38;outline-offset:2px}' +
+      '@media (forced-colors:active){' + B + ' [aria-disabled="true"],' + B + ' button:disabled{color:GrayText!important;border-color:GrayText!important}}';
+  }
   // 06 L-v2-d: Escape on the flag card closes only the card, not the viewer underneath
   window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.querySelector('dialog.fffd[open]')) e.stopPropagation(); }, true);
   function start() {
@@ -180,9 +287,12 @@
     sameCopies();
     V.forEach(function (v) {
       var img = $(v.img), cap = $(v.cap); if (!img || !cap) return;
-      if (!v.own) zoomGroup(v.img);
+      var myst = !!$('v-wrong-btn');   // Family Mysteries: its captions belong to the question, and its flag opens the question's own form
+      if (myst) $('viewer').classList.add('ff2-my');
+      zoomGroup(v.img);   // Collection and Discoveries have a zoom group of their own, so nothing is added there
       flagButton(v);
-      var run = function () { fixCaption(v); if (!v.own) sync(v.img); };
+      bar(v);
+      var run = function () { if (!myst) fixCaption(v); sync(v.img); };
       new MutationObserver(run).observe(img, { attributes: true, attributeFilter: ['src'] });
       new MutationObserver(run).observe(cap, { childList: true, characterData: true, subtree: true });
       run();
