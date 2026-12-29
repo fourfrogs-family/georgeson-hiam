@@ -323,6 +323,10 @@
     '.wc-l1 .wc-row strong{font-size:15px;color:#4a4250;padding-top:14px;line-height:1.2}',
     '.wc-l1 .wc-row>div{display:flex;flex-wrap:wrap;column-gap:14px;align-items:center;padding:0}',
     '.wc-l1 .wc-family .wc-kid{display:inline-flex;margin:0;padding:0;font-size:15px}',
+    // CARD-ROWS-29DEC (Halley 29 Dec 2026, "bad padding"): names in one row that run onto a second line sit close together and
+    // the space goes between the rows (Design Bible 04 §10). Each name still has its own full 44px tap area, none overlap:
+    // only the word moves inside it, down on the first line and up on the last (packRows).
+    '.wc-l1 .wc-family .wc-kid.wc-lo{align-items:flex-end;padding-bottom:6px;box-sizing:border-box}.wc-l1 .wc-family .wc-kid.wc-hi{align-items:flex-start;padding-top:6px;box-sizing:border-box}',
     // a long list: its label on top, the names in 2-3 columns across the whole card, one 44px tap line per name
     '.wc-l1 .wc-row.wc-long{grid-template-columns:1fr}.wc-l1 .wc-long strong{padding-top:4px}',
     '.wc-l1 .wc-long>div{display:block;columns:3 124px;column-gap:12px}',
@@ -551,6 +555,13 @@
     });
     return out;
   }
+  function packRows(l1) {
+    [].slice.call(l1.querySelectorAll('.wc-row:not(.wc-long)>div')).forEach(function (d) {
+      var names = [].slice.call(d.children).filter(function (n) { return n.offsetParent; }); if (!names.length) return;
+      var tops = names.map(function (n) { return n.offsetTop; }), a = Math.min.apply(null, tops), z = Math.max.apply(null, tops);
+      names.forEach(function (n, i) { n.classList.toggle('wc-lo', z > a && tops[i] === a); n.classList.toggle('wc-hi', z > a && tops[i] === z); });
+    });
+  }
   function showMedia(id) {
     var sec = document.getElementById('wc-sec-' + id), box = document.getElementById('dossier-content'); if (!sec) return;
     var h = sec.querySelector('h3'); if (h) h.focus({ preventScroll: true });
@@ -728,6 +739,7 @@
     var media = by.records ? mediaBlock(p, who, imgs, by.records) : null;
     if (media) root.appendChild(media);
     tidyL2Lists(root);
+    packRows(l1); if (window.ResizeObserver) new ResizeObserver(function () { packRows(l1); }).observe(l1);
     if (typeof fixTurns === 'function') fixTurns(root);
 
     root.addEventListener('click', function (e) {
