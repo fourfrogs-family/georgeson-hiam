@@ -265,8 +265,8 @@
       B + '.is-narrow>:is([data-ff2="zg"],[data-ff2="big"]){grid-column:span 6!important;width:100%}' + B + '.is-narrow>[data-ff2="zg"]>button{flex:1 1 0;min-width:0!important;padding:0 4px}' + B + '.is-narrow>[data-ff2="flag"]{grid-column:span 2!important}' +
       B + '.is-tiny>.zoom-btn:not(.ff2-flag)>svg{display:none!important}' + S('flag') + '>svg{display:block!important;width:16px;height:16px}' +
       B + '.is-mini>:is([data-ff2="read"],[data-ff2="hl"],[data-ff2="src"],[data-ff2="ppl"],[data-ff2="tag"]){grid-column:span 6!important}' + B + '.is-mini>:is([data-ff2="zg"],[data-ff2="big"]){grid-column:span 9!important}' + B + '.is-mini>[data-ff2="flag"]{grid-column:span 3!important}' +
-      // Bigger text draws a quarter larger, so 36 is still a 45 px button; three rows then take little more room than two did
-      'html.ff-big ' + B + '.is-mini{gap:5px}html.ff-big ' + B + '.is-mini>.zoom-btn,html.ff-big ' + B + '.is-mini>[data-ff2="zg"]>button{min-height:36px!important}' +
+      // Bigger text draws a quarter larger, so 36 is still a 45 px button; three rows then take little more room than two did (not on the Wheel or Map, whose viewers undo that enlarging)
+      'html.ff-big #viewer ' + B + '.is-mini{gap:5px}html.ff-big #viewer ' + B + '.is-mini>.zoom-btn,html.ff-big #viewer ' + B + '.is-mini>[data-ff2="zg"]>button{min-height:36px!important}' +
       // where Bigger text makes the viewer taller than the screen, the row stays in view and the words scroll behind it
       'html.ff-big #viewer:not(.np) ' + B + '.is-narrow{position:sticky;bottom:10px;z-index:4;background:var(--parch,#f7f3ec);box-shadow:0 0 0 6px var(--parch,#f7f3ec),0 8px 0 6px var(--parch,#f7f3ec)}' +
       // Family Mysteries on a computer: one height for every picture, so the row under it never moves
