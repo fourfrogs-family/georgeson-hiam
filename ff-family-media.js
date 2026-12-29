@@ -196,7 +196,7 @@
   function scan(root) {
     if (!root || root.nodeType !== 1) return;
     if (root.tagName === 'IMG') handle(root);
-    else if (root.querySelectorAll) root.querySelectorAll('img[src]').forEach(handle);
+    else if (root.querySelectorAll) root.querySelectorAll('img[src]').forEach(function (i) { handle(i); });   // one argument only: forEach's index would arrive as `near`
   }
 
   new MutationObserver(function (list) {
