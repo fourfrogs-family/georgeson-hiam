@@ -8,7 +8,8 @@ Run after goes_by_25dec, before version_tags; then secret_share.py pages."""
 import glob, os, sys
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CHECK = '--check' in sys.argv
-HEAD = "    function ffNameChoices(p) {\n"
+HEAD = "    // GOES-BY-25DEC: the name someone goes by"   # goes_by_25dec looks for its own lines together, so go above them
+NAMES = "    function ffNameChoices(p) {\n"
 FN = ("    // UNKNOWN-SURNAME-29DEC: a slice leaves out \"(maiden name unknown)\"; the card says it.\n"
       "    function ffKnownPart(name) { return String(name || '').replace(/\\s*\\((?:maiden |birth |family |last )?(?:sur)?names? (?:is )?(?:unknown|not known)\\)/gi, '').trim(); }\n")
 EDITS = [
@@ -18,10 +19,11 @@ EDITS = [
 changed, bad = [], []
 for f in sorted(glob.glob('wheel*.html')):
     old = new = open(f, encoding='utf-8').read()
-    if HEAD not in new:
+    if NAMES not in new:
         continue
     if 'function ffKnownPart' not in new:
-        new = new.replace(HEAD, FN + HEAD, 1)
+        at = HEAD if HEAD in new else NAMES
+        new = new.replace(at, FN + at, 1)
     for a, b in EDITS:
         new = new.replace(a, b)
     if any(b not in new for _, b in EDITS):

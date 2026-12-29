@@ -1416,7 +1416,6 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
       }
       if (!pick) return false;
       if (!labelG) return true;
-      if (p.lifespan && !p.private && effGen(d) <= 3) { const more = pick.concat([[String(p.lifespan).replace(/ – /g, '–'), a11yPx(10.5), 400]]); if (along ? fitsAlong(more) : fitsOut(more)) pick = more; }
       const g = labelG.append('g').attr('class', 'wedge-label').attr('data-ahn', d.ahn);
       const style = (sel, l) => sel.attr('dominant-baseline', 'central').attr('fill', textColor).attr('opacity', l[2] === 400 ? 0.9 : 1)
         .attr('font-size', `${l[1]}px`).attr('font-weight', l[2]).attr('font-family', 'Inter, sans-serif');
@@ -1729,7 +1728,7 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
           // bends with the wedge instead of cutting across its corners.
           const upright = !ffArcFlip(d.midAngle);       // DEEPLBL-13DEC: never downhill
           const fontPx = d.gen === 2 ? 10.5 : d.gen === 3 ? 10.5 : 9;
-          const twoLines = !!(p.lifespan && !p.private && d.gen === 3);
+          const twoLines = false;   // NO-YEARS-29DEC: the years are on the card
           const nameR = rMid + (twoLines ? (upright ? 5 : -5) : 0);
           const padAngle = Math.min(0.06, (d.endAngle - d.startAngle) * 0.08);
           const a0 = d.startAngle + padAngle;
