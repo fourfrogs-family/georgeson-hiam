@@ -2880,13 +2880,13 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
           ` : ''}
 
           <!-- Military Service (if any; one card per conflict) -->
-          ${(p.military || []).map(m => `
-            <div class="p-3.5 rounded-lg border border-hairline bg-[#F6F3EC]">
-              <div class="text-[10px] uppercase tracking-widest font-semibold text-muted">Military Service &bull; ${escapeHtml(m.conflict)}</div>
-              ${m.unit ? `<div class="text-xs font-semibold text-ink mt-1">${escapeHtml(m.unit)}${m.dates ? ` (${escapeHtml(m.dates)})` : ''}</div>` : ''}
+          ${(p.military || []).map((m) => { const v = ffMilView(m); return !v ? '' : `
+            <div data-mil class="p-3.5 rounded-lg border border-hairline bg-[#F6F3EC]">
+              <div class="text-[10px] uppercase tracking-widest font-semibold text-muted">${v.head} &bull; ${escapeHtml(v.war)}</div>
+              ${v.line ? `<div class="text-xs font-semibold text-ink mt-1">${escapeHtml(v.line)}</div>` : ''}
               ${m.notes ? `<p class="text-xs text-muted leading-relaxed mt-1">${ffNoteHtml(window.FFPlace ? FFPlace.prose(m.notes) : m.notes, p.pid)}</p>` : ''}
             </div>
-          `).join('')}
+          `; }).join('')}
 
           <!-- Research Uncertainty Note (only when uncertain) -->
           ${p.uncertainty && p.proofNote ? `
@@ -3531,6 +3531,33 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
     }
     // The menu: Branch first, then three sections. Country (built into the page) leads 'origin'.
     const LENS_GROUPS = [['origin', 'Where they came from'], ['when', 'When they lived'], ['who', 'Who they were'], ['know', 'What we know']];
+    // MILITARY-29DEC: a draft registration is not service (tools/military_29dec.py)
+    function ffMilKind(m) {
+      const unit = String(m.unit || ''), all = unit + ' ' + String(m.conflict || '');
+      if (/draft registration/i.test(all)) return /to check/i.test(unit) ? 'todo' : 'draft';
+      if (/to check|^possible/i.test(unit) || /cited in an? [^)]*application|from a story title/i.test(all)) return 'lead';
+      return 'service';
+    }
+    function ffMilBand(p) {
+      const m = (p.military || []).find((x) => ffMilKind(x) === 'service'); if (!m) return 7;
+      const c = String(m.conflict || '').replace('First World War', 'World War I').replace('Second World War', 'World War II');
+      if (c.includes('World War II')) return 5;
+      const i = ['French and Indian', 'American Revolution', '1812', 'Civil War', 'World War I'].findIndex((w) => c.includes(w));
+      return i < 0 ? 6 : i;
+    }
+    function ffMilView(m) {
+      const kind = ffMilKind(m); if (kind === 'todo') return null;
+      const v = { head: 'Military Service', war: String(m.conflict || ''), line: String(m.unit || '') };
+      if (kind === 'service') { if (v.line && m.dates) v.line += ` (${m.dates})`; return v; }
+      const cited = /cited in an? [^)]*application/i.test(v.war);
+      v.head = kind === 'draft' ? 'Draft registration' : cited ? 'Named in an application' : 'Possible military service';
+      if (kind === 'draft') {
+        v.war = v.war.replace(/\s*\(draft registration\)/i, '');
+        v.line = v.line.replace(/^Not stated\b.*$/i, '').replace(/^Draft registration(?: only)?(?: \(not service\))?,?\s*/i, '').replace(/^\((.*)\)$/, '$1');
+      }
+      if (m.dates && !v.line.includes(m.dates)) v.line += v.line ? ` (${m.dates})` : m.dates;
+      return v;
+    }
     const WHEEL_LENSES = [
       // Branch, drawn as a colouring so its key pills work like every other key: tap one to see only that branch.
       // Hidden from the list: the menu's own "Branch" entry selects it.
@@ -3566,7 +3593,7 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
       { key: 'names', group: 'who', label: 'Shared first names', note: 'First names as the records spell them.', names: true, bands: [], band: () => 0 },
       { key: 'military', group: 'who', label: 'Served in the military', note: 'Ancestors with service on record, by the war or era of their first service.',
         bands: [['French & Indian War', '#5B3A29'], ['Revolution', '#8A3B3B'], ['War of 1812', '#B5544A'], ['Civil War', '#3B5B8C'], ['World War I', '#6E8B3D'], ['World War II era', '#2E5E4E'], ['Other service', '#8C7BB5'], ['No service on record', '#E9E4DA']],
-        band: (p) => { const m = (p.military || [])[0]; if (!m) return 7; const c = String(m.conflict || ''); const i = ['French and Indian', 'American Revolution', '1812', 'Civil War', 'World War I', 'World War II'].findIndex((w) => c.includes(w)); return c.includes('World War II') ? 5 : i < 0 ? 6 : i; } },
+        band: ffMilBand },
       { key: 'signs', group: 'who', label: 'Star signs', note: 'Sun signs, for ancestors whose full birth date is on record. No birth times were recorded, so there are no rising signs.',
         sets: [
           { name: 'Signs', bands: STAR_NAMES.map((n, i) => [n, STAR_COLS[i]]).concat([['On the cusp', '#B9B2A6'], ['No full birth date', LENS_BLANK]]),
@@ -4292,7 +4319,7 @@ function ffRecentBand(p) { const n = ffRecentAge(p); return n === null || n > 30
 })();
 </script>
 <script type="application/json" id="card-children-data">{"families": [{"children": [{"n": "Tammie"}, {"n": "Richard"}, {"pid": "P003"}, {"n": "Rebecca"}], "parents": ["P006", "P007"]}], "people": {"P003": {"name": "Shelby Ann Hiam"}}}</script>
-<script id="wheel-card-14dec" src="wheel-card.js?v=c2e554de"></script>
+<script id="wheel-card-14dec" src="wheel-card.js?v=742a474e"></script>
 <script id="wheel-edit-15dec" src="/ff-wheel-edit.js?v=eeb4dd0656"></script>
 <script src="ff-highlight-boxes.js?v=964add57"></script>
 <!-- FF-VIEWER2-26DEC --><script>window.FF_VIEWER2 = {"code":"GH","same":{}};</script><script src="ff-viewer2.js?v=9edf3cad" defer></script><!-- /FF-VIEWER2-26DEC -->

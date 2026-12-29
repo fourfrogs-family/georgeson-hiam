@@ -140,7 +140,7 @@ KINDS = [   # key, label on the page, the Wheel's kind words (first part of "hk"
     ('bmd', 'Births, marriages, deaths', {'Baptism', 'Birth certificate', 'Birth record', 'Burial', 'Church record', 'Confirmation',
                                           'Death certificate', 'Death record', 'Marriage', 'Marriage certificate', 'Vital/Church Record'}),
     ('move', 'Moving and citizenship', {'Passenger list', 'Citizenship record', 'Immigration record', 'Naturalization'}),
-    ('mil', 'Military', {'Draft card', 'Military record'}),
+    ('mil', 'Military and draft cards', {'Draft card', 'Military record'}),
     ('school', 'School', {'Report card'}),
     ('other', 'Other papers', {'Book page', 'Land record', 'Land patent', 'Will', 'Letter', 'Map', 'Record'}),
 ]
