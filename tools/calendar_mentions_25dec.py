@@ -45,7 +45,7 @@ function mentions(m, d) {
   return MENTIONS.filter((x) => x.m === m && x.d === d && (!fam.length || x.b.some((b) => fam.includes(b))) && !(S && S.on && !x.b.some((b) => S.keys.includes(b))));
 }
 function mentionList(list) {
-  return `<div class="ment"><h3>Named in the collection</h3><ul>${list.map((x) => `<li><a href="${esc(x.h)}">${esc(x.t)}</a> <span>${x.k} \\u00b7 ${x.d} ${MN[x.m - 1]} ${x.y}</span></li>`).join('')}</ul></div>`;
+  return `<div class="ment"><h3>Named in the collection</h3><ul>${list.map((x) => `<li><a href="${esc(x.h)}">${esc(x.t)}</a> <span>${x.k} \\u00b7 ${x.y}</span></li>`).join('')}</ul></div>`;
 }
 """ % json.dumps(out, ensure_ascii=False, separators=(',', ':')) + Z
 CSS_A, CSS_Z = '/* CAL-MENTIONS-CSS */', '/* CAL-MENTIONS-CSS-END */\n'

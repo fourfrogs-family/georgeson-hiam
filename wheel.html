@@ -2882,7 +2882,7 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
 
           <div class="pt-3 border-t border-hairline">
             <button type="button" class="share-open-btn" onclick="openShare({ person: ANCESTORS[${ahn}].name, pid: ANCESTORS[${ahn}].pid, branch: getBranchForSlot(${ahn}) })" style="border:1px dashed #B9B1A2;background:transparent;border-radius:999px;padding:5px 12px;font:600 15px Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;white-space:nowrap" title="Send a photo or record of this person">+ Share a photo or record of ${escapeHtml(p.given ? p.given.split(' ')[0] : p.name)}</button>
-            <a class="share-open-btn" href="add-date.html?person=${encodeURIComponent(p.pid || '')}" style="display:inline-flex;align-items:center;margin-left:6px;border:1px dashed #B9B1A2;background:transparent;border-radius:999px;padding:5px 12px;font:600 15px Inter,system-ui,sans-serif;color:#2a1a2c;text-decoration:none;white-space:nowrap" title="Add a birthday, wedding day or other date for this person">+ Add a date</a>
+            <a class="share-open-btn" href="add-date.html?person=${encodeURIComponent(p.pid || '')}" style="display:inline-flex;align-items:center;margin-left:6px;border:1px dashed #B9B1A2;background:transparent;border-radius:999px;padding:5px 12px;font:600 15px Inter,system-ui,sans-serif;color:#2a1a2c;text-decoration:none;white-space:nowrap" title="Add a birthday, wedding day or other event for this person">+ Add an event</a>
             ${window.FFAddRel ? FFAddRel.buttons(p, ahn) : ''}
           </div>
 

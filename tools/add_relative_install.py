@@ -25,9 +25,9 @@ orig = t
 
 HOOK = "${window.FFAddRel ? FFAddRel.buttons(p, ahn) : ''}"
 if 'FFAddRel.buttons' not in t:
-    m = re.search(r'(<a class="share-open-btn" href="add-date\.html\?person=[^\n]*?\+ Add a date</a>)', t)
+    m = re.search(r'(<a class="share-open-btn" href="add-date\.html\?person=[^\n]*?\+ Add an event</a>)', t)
     if not m:
-        sys.exit('wheel.html: no "+ Add a date" link found in the card template')
+        sys.exit('wheel.html: no "+ Add an event" link found in the card template')
     t = t[:m.end()] + '\n            ' + HOOK + t[m.end():]
 
 attrs = ''.join(f' data-{k}="{html.escape(str(cfg.get(k) or ""), quote=True)}"' for k in ('endpoint', 'keeper', 'email') if cfg.get(k))
