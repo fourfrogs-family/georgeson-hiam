@@ -98,6 +98,7 @@ def build_events(rows):
         ev = r['Event'].strip()
         e = {'y': int(r['Year']), 'm': int(r['Month']) if r['Month'].isdigit() else 0, 'd': int(r['Day']) if r['Day'].isdigit() else 0,
              'e': ev, 'p': people(r), 'b': branch(r.get('Grandparent branch', '')), 'k': SAY.get(ev, '')}
+        if ev == 'Military' and re.search(r'\bdraft\b', r.get('Description', ''), re.I): e['k'] = '{w} registered for the draft'   # not service (military_29dec.py)
         if not e['k']: e['k'] = '{w}: ' + ev.lower()
         # a burial (or baptism) of the same people at the same place joins the line it follows
         for o in rows[i + 1:]:

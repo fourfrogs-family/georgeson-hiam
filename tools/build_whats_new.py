@@ -35,7 +35,7 @@ WORDS = [
     (r'baptism|baptis|christen', 'baptism record'), (r'confirmation', 'confirmation record'),
     (r'engagement|banns', 'engagement record'), (r'marriage|wedding|married', 'marriage record'),
     (r'burial|buried|funeral', 'burial record'), (r'gravestone|headstone|grave|tombstone', 'gravestone photo'),
-    (r'census', 'census record'), (r'draft card|military|enlist|muster|regiment|pension', 'military record'),
+    (r'census', 'census record'), (r'draft (card|regist)', 'draft card'), (r'military|enlist|muster|regiment|pension', 'military record'),
     (r'passenger|manifest|ship list|emigra|immigra', 'passenger record'),
     (r'naturali[sz]|declaration of intention|citizenship', 'naturalization paper'),
     (r'\bwill\b|probate|estate', 'will or probate record'), (r'homestead|land patent|deed|plat\b', 'land record'),

@@ -455,7 +455,7 @@
     if (/^\s*(Siblings|Half-siblings|Children)/.test(el.textContent)) return 'family';
     if (el.matches('.ff-context')) return 'context';
     if (/Biographical Notes/.test(el.textContent)) return 'about';
-    if (/Military Service/.test(el.textContent)) return 'military';
+    if (el.hasAttribute('data-mil')) return 'military';
     if (/Research Note/.test(el.textContent)) return 'research';
     if (el.matches('a.ff-myst-link') || el.querySelector('a.ff-myst-link')) return 'mystery';
     if (/Primary Sources &|Primary Sources \(|Shared by family|Primary Sources & Photos/.test(el.textContent) && el.querySelector('button[onclick^="openLightbox"]')) return 'records';
