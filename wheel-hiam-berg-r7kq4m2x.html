@@ -2310,10 +2310,10 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
       // Vital facts grid
       const facts = [];
       if (p.birthDate || p.birthPlace) {
-        facts.push({ label: 'Born', value: [p.birthDate, window.FFPlace ? FFPlace.full(p.birthPlace) : p.birthPlace].filter(Boolean).join(' • ') });
+        facts.push({ label: window.FFFacts ? FFFacts.bornWord(p) : 'Born', value: [p.birthDate, window.FFPlace ? FFPlace.full(p.birthPlace) : p.birthPlace].filter(Boolean).join(' • ') });
       }
       if (p.deathDate || p.deathPlace) {
-        const ageStr = p.ageAtDeath ? ` (age ~${p.ageAtDeath})` : '';
+        const ageStr = window.FFFacts ? (FFFacts.age(p) ? ` (${FFFacts.age(p)})` : '') : (p.ageAtDeath ? ` (age ~${p.ageAtDeath})` : '');   // FACTS-30DEC
         facts.push({ label: 'Died', value: [p.deathDate, window.FFPlace ? FFPlace.full(p.deathPlace) : p.deathPlace].filter(Boolean).join(' • ') + ageStr });
       }
       if (p.burial) {
@@ -2322,9 +2322,11 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
       if (p.emigrationYear) {
         facts.push({ label: 'Emigration', value: `c. ${p.emigrationYear}` });
       }
-      if (p.occupation) {
+      if (window.FFFacts && window.FF_WORK) { const w = FFFacts.work(p); if (w) facts.push({ label: 'Work', value: w }); }   // FACTS-30DEC
+      else if (p.occupation) {
         facts.push({ label: 'Occupation', value: p.occupation });
       }
+      if (window.FFFacts && FFFacts.kids(p)) facts.push({ label: 'Number of children', value: FFFacts.kids(p) });
 
       // Images gallery HTML
       let imagesHtml = '';
@@ -2921,9 +2923,9 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
 
   <!-- More ways to colour the wheel. One entry per lens: remove an entry to drop that option. -->
 <script id="households-19dec" src="households-data.js?v=946a65fe"></script>
-<script id="children-30dec" src="children-data.js?v=212e0ff2"></script>
-<script id="birthkind-30dec" src="birth-kind-data.js?v=b30c892d"></script>
-<script id="work-30dec" src="work-data.js?v=c34df7dc"></script>
+<script id="children-30dec" src="children-data.js?v=7932308b"></script>
+<script id="birthkind-30dec" src="birth-kind-data.js?v=5db7479c"></script>
+<script id="work-30dec" src="work-data.js?v=84fc657f"></script>
 <script id="wheel-patterns-19dec" src="wheel-patterns.js?v=92a44fb3"></script>
   <script>
     const LENS_BLANK = '#EFEBE2';   // nothing known, or a living person
@@ -3000,7 +3002,7 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
       if (kind === 'service') { if (v.line && m.dates) v.line += ` (${m.dates})`; return v; }
       const cited = /cited in an? [^)]*application/i.test(v.war);
       v.head = kind === 'draft' ? 'Draft registration' : cited ? 'Named in an application' : 'Possible military service';
-      v.line = v.line.replace(/^Not stated\b.*$/i, '');
+      v.line = v.line.replace(/^Not stated\b.*$/i, '').replace(/^Possible(?::\s*|$)/i, '');   // FACTS-30DEC
       if (cited) v.war = v.war.replace(/\s*\(cited in an? [^)]*application\)/i, '');
       if (kind === 'draft') {
         v.war = v.war.replace(/\s*\(draft registration\)/i, '');
@@ -3733,7 +3735,9 @@ function ffRecentBand(p) { const n = ffRecentAge(p); return n === null || n > 30
   } } catch (e) {}
 })();
 </script>
-<script id="wheel-card-14dec" src="wheel-card.js?v=8a92cd1f"></script>
+<script id="card-facts-30dec" src="card-facts-data.js?v=3efd0cf5"></script>
+<script id="wheel-facts-30dec" src="wheel-facts.js?v=0ec6d65b"></script>
+<script id="wheel-card-14dec" src="wheel-card.js?v=5ba87e27"></script>
 <script id="wheel-edit-15dec" src="/ff-wheel-edit.js?v=eeb4dd0656"></script>
 <script src="ff-highlight-boxes.js?v=964add57"></script>
 <script id="wheel-selected-30dec" src="wheel-selected.js?v=ab315c6a"></script>
