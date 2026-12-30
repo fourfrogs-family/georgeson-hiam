@@ -155,21 +155,40 @@
     ];
   }
 
+  // ---- Work (Council fix 07, Halley's pick B): reviewed, dated entries from window.FF_WORK (work-data.js) ----
+  // One choice per trade name; a person can sit under several. What the family remembers is its own choice, never a
+  // recorded trade. Fail-closed: anyone who could still be living is left out.
+  var MEM = ' (remembered)';
+  function workList() {
+    var by = {}, W = window.FF_WORK || {};
+    pool().forEach(function (p) {
+      if (maybeLiving(p)) return;
+      (W[p.pid] || []).forEach(function (e) {
+        (e.g || [e.t]).forEach(function (g) {
+          var id = g + (e.k === 'memory' ? MEM : ''), c = by[id] || (by[id] = { id: id, label: id, ids: {}, n: 0, people: [], ent: {}, mem: e.k === 'memory' });
+          if (c.ids[p.pid]) return; c.ids[p.pid] = 1; c.n++; c.people.push(p); c.ent[p.pid] = e;
+        });
+      });
+    });
+    return Object.keys(by).map(function (k) { var c = by[k]; c.people.sort(function (a, b) { return (lensSpan(a)[0] || 0) - (lensSpan(b)[0] || 0); }); return c; }).sort(alpha);
+  }
+
   // ---- the pattern objects ----
   var PICK = {
     names: { list: namesList, what: 'name', open: biggest },
     birthplace: { list: function (l) { return placeList(l.level); }, what: 'place', open: biggest, levels: true },
     birthday: { list: birthdayList, what: 'birthday', open: biggest },
-    household: { list: householdList, what: 'household', open: function () { return 0; } }
+    household: { list: householdList, what: 'household', open: function () { return 0; } },
+    work: { list: workList, what: 'trade', open: biggest }
   };
   function current(l) { return l.ffList && l.ffList[l.ffAt]; }
   // only choices with people on this Wheel as it is centred now (C7 L-wp-b: no "0 people" choices)
-  var NEED = { names: 2, birthday: 2, household: 2, birthplace: 1 };
+  var NEED = { names: 2, birthday: 2, household: 2, birthplace: 1, work: 1 };
   function onThis(l) {
     return PICK[l.key].list(l).map(function (c) {
       var ps = c.people.filter(function (p) { return lensRing(p) !== null; }), ids = {};
       ps.forEach(function (p) { ids[p.pid] = 1; });
-      return { id: c.id, label: c.label, ids: ids, n: ps.length, people: ps, ord: c.ord };
+      return { id: c.id, label: c.label, ids: ids, n: ps.length, people: ps, ord: c.ord, ent: c.ent, mem: c.mem };
     }).filter(function (c) { return c.n >= NEED[l.key]; });
   }
   function refresh(l, keep) {
@@ -202,7 +221,7 @@
     WHEEL_LENSES.forEach(function (l) { if (ORDER.indexOf(l.key) < 0) l.hidden = true; });
     var names = WHEEL_LENSES.find(function (l) { return l.key === 'names'; });
     makePick('names', names || (WHEEL_LENSES.push({ key: 'names' }), WHEEL_LENSES[WHEEL_LENSES.length - 1]));
-    ['birthplace', 'birthday', 'household'].forEach(function (k) {
+    ['birthplace', 'birthday', 'household'].concat(window.FF_WORK ? ['work'] : []).forEach(function (k) {
       var old = WHEEL_LENSES.find(function (l) { return l.key === k; });
       if (!old) { old = { key: k }; WHEEL_LENSES.push(old); }
       makePick(k, old);
@@ -215,7 +234,7 @@
     // 06 L-p7-a: fail-closed like the new patterns: anyone who could still be living stays in "not known".
     // Star signs (Council fix 03): a sign needs a recorded day of birth, so a year-only entry such as "1696" gets none.
     WHEEL_LENSES.forEach(function (l) {
-      if (l.key !== 'work' && l.key !== 'signs') return;
+      if (l.key !== 'signs') return;
       var inner = l.band; l.band = function (p) { return p && (maybeLiving(p) || (l.key === 'signs' && !exactDay(p))) ? l.bands.length - 1 : inner.apply(this, arguments); };
     });
     var alive = WHEEL_LENSES.find(function (l) { return l.key === 'alive'; });
@@ -227,7 +246,12 @@
       // Children (Council fix 06, Halley's pick B): only when two different documented family sizes can be compared
       if (l.key === 'kids') { var ns = {}; pool().forEach(function (p) { var n = kidCount(p); if (n && lensRing(p) !== null) ns[n] = 1; }); return Object.keys(ns).length >= 2; }
       // Work (fix 07): only from reviewed, dated entries (work-data.js); the old occupation buckets are not offered
-      if (l.key === 'work' && !window.FF_WORK) return false;
+      if (l.key === 'work') {
+        if (!window.FF_WORK) return false;
+        // a comparison needs two people with work on this Wheel
+        var who = {}; onThis(l).forEach(function (c) { c.people.forEach(function (p) { who[p.pid] = 1; }); });
+        return Object.keys(who).length >= 2;
+      }
       if (l.ffPat !== 'pick') {
         if (l.ffPat || l.year || !l.bands || !l.bands.length) return true;
         // a colouring with its own key: someone on the Wheel now must be in a band other than the last ("not known")
@@ -415,6 +439,14 @@
       if (more) t += (t ? '. ' : '') + more + ' further back';
       return t;
     };
+    // Work: each person with the trade as their record gives it, and when
+    var workWho = function (c) {
+      var ps = c.people.filter(inWheel), shown = ps.filter(onWheel), more = ps.length - shown.length;
+      var t = shown.slice(0, 6).map(function (p) { var e = c.ent[p.pid] || {}, d = [e.t, e.y].filter(Boolean).join(', '); return esc(p.name) + (d ? ' (' + esc(d) + ')' : ''); }).join('; ');
+      if (shown.length > 6) t += '; and ' + (shown.length - 6) + ' more';
+      if (more) t += (t ? '. ' : '') + more + ' further back';
+      return t;
+    };
     var html = '';
     if (l.ffPat === 'alive') {
       var y = state.lensYear, alive = [], maybe = [];
@@ -430,7 +462,8 @@
       else {
         var nw = c.people.filter(inWheel).length;
         var lead = l.key === 'names' ? 'Named ' : l.key === 'birthplace' ? 'Born in ' : l.key === 'birthday' ? 'Born on ' : '';
-        html = '<span class="ffp-key" aria-hidden="true"></span>' + lead + '<b>' + esc(c.label) + '</b>: ' + nw + ' ' + (nw === 1 ? 'person' : 'people') + (nw ? '<span class="ffp-list"> \u00b7 ' + list(c.people) + '</span>' : '');
+        var lab = l.key === 'work' && c.mem ? c.label.replace(MEM, '') : c.label;
+        html = '<span class="ffp-key" aria-hidden="true"></span>' + lead + '<b>' + esc(lab) + '</b>' + (l.key === 'work' && c.mem ? ', as the family remembers' : '') + ': ' + nw + ' ' + (nw === 1 ? 'person' : 'people') + (nw ? '<span class="ffp-list"> \u00b7 ' + (l.key === 'work' ? workWho(c) : list(c.people)) + '</span>' : '');
       }
     }
     if (el.innerHTML !== html) el.innerHTML = html;
