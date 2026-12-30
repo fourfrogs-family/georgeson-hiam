@@ -22,8 +22,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TAG = '<script id="wheel-patterns-19dec" src="wheel-patterns.js"></script>\n'
 TAG_RE = re.compile(r'<script id="wheel-patterns-19dec" src="wheel-patterns\.js(?:\?v=[^"]*)?"></script>\n')
 # Optional data files, loaded before wheel-patterns.js when the archive has them:
-#   households-data.js (FF_HOUSEHOLDS, One household) and children-data.js (FF_CHILDREN_TOTALS, Number of children)
-DATA = [('households-19dec', 'households-data.js'), ('children-30dec', 'children-data.js')]
+#   households-data.js (FF_HOUSEHOLDS, One household), children-data.js (FF_CHILDREN_TOTALS, Children),
+#   birth-kind-data.js (FF_BIRTH_KIND, Birthdays) and work-data.js (FF_WORK, Work), all Council 30 Dec
+DATA = [('households-19dec', 'households-data.js'), ('children-30dec', 'children-data.js'), ('birthkind-30dec', 'birth-kind-data.js'), ('work-30dec', 'work-data.js')]
 def data_tag(i, f): return '<script id="%s" src="%s"></script>\n' % (i, f)
 def data_re(i, f): return re.compile(r'<script id="%s" src="%s(?:\?v=[^"]*)?"></script>\n' % (re.escape(i), re.escape(f)))
 LENS_OPEN = re.compile(r'(  <!-- More ways to colour the wheel\.[^\n]*\n)?(  <script>\n    const LENS_BLANK = )')

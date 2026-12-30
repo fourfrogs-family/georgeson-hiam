@@ -1,6 +1,8 @@
-/* Explore patterns (Council review, Halley 19 Dec 2026; Star signs and seven more back by Halley's pick, 20 Dec; Number of children 26 Dec).
-   Branch · Shared names · Birthplaces · Who crossed the ocean · Alive in… · Who lived longest · Number of children · Same birthday ·
-   Birth month · Birth season · Star signs · Chinese zodiac · Occupation · Served in the military · One household.
+/* Explore patterns (Council review, Halley 19 Dec 2026; Star signs and seven more back by Halley's pick, 20 Dec; Number of children 26 Dec;
+   Council's whole-Wheel review 30 Dec 2026, Halley agreed its three picks the same day).
+   Branch · Shared names · Birthplaces · Alive in… · Birthdays (Same day, Month, Star signs, Chinese zodiac), plus Children and Work
+   only where they compare. Who crossed the ocean (Map), Who lived longest (cards), Served in the military (cards and Timeline),
+   One household (Records) and Birth season leave the Wheel: Council fixes 01, 02, 04, 06 and 09.
    Every other colouring stays in the page but leaves the stepper (Council: much of it moves to the Map,
    Discoveries, Timeline or collections). Patterns that pick people keep each person's branch colour and
    add an outline, so a colour never changes meaning. The visitor's Depth is never changed for them; the
@@ -11,10 +13,16 @@
   'use strict';
   // Star signs back, then Halley's picks of 20 Dec 2026 for more conversation starters: Who lived longest, Occupation,
   // Who crossed the ocean, Served in the military (all already in the page), and Birth month, Birth season, Chinese zodiac (new)
-  var ORDER = ['branch', 'names', 'birthplace', 'crossed', 'alive', 'age', 'kids', 'birthday', 'month', 'season', 'signs', 'zodiac', 'work', 'military', 'household'];
-  var LABEL = { branch: 'Branch', names: 'Shared names', birthplace: 'Birthplaces', alive: 'Alive in\u2026', birthday: 'Same birthday', household: 'One household', age: 'Who lived longest' };
+  // Council 30 Dec: five on every Wheel, then Children and Work where a fair comparison exists. Birthdays is one pattern with a
+  // switch (Same day, Month, Star signs, Chinese zodiac); the switch names Star signs so it is easy to find.
+  var ORDER = ['branch', 'names', 'birthplace', 'alive', 'birthday', 'kids', 'work'];
+  var BDAY = [['birthday', 'Same day'], ['month', 'Month'], ['signs', 'Star signs'], ['zodiac', 'Chinese zodiac']];
+  var GONE = ['crossed', 'age', 'military', 'household', 'season'];
+  var BKEYS = BDAY.map(function (x) { return x[0]; });
+  function stepKey(k) { return BKEYS.indexOf(k) >= 0 ? 'birthday' : k; }
+  var LABEL = { branch: 'Branch', names: 'Shared names', birthplace: 'Birthplaces', alive: 'Alive in\u2026', birthday: 'Birthdays', household: 'One household', age: 'Who lived longest', kids: 'Children', work: 'Work' };
   // colourings from the page that come back as they are (their own key chips); the last band of each is "not known"
-  var BACK = ['crossed', 'age', 'signs', 'work', 'military'];
+  var BACK = ['signs', 'work'];
   var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var esc = function (x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
@@ -29,8 +37,12 @@
     return d === null && (b === null || b > new Date().getFullYear() - 110) && !p.deathDate;
   }
   function first(p) { return String(p.given || '').trim().split(/\s+/)[0] || ''; }
+  // Council fix 03: a birthday needs a birth. window.FF_BIRTH_KIND = { pid: 'baptism' | 'estimate' | 'year' | 'month' | 'tree' | 'inferred' }
+  // (birth-kind-data.js, from the Research frog) marks dates that are not a recorded birth; those never make a birthday.
+  function birthOK(p, lvl) { var k = (window.FF_BIRTH_KIND || {})[p.pid]; return !k || k === 'birth' || (lvl === 'month' && k === 'month'); }
   // an exact day of birth: "10 December 1905"; estimates (c., bef., about) and month-or-year-only dates don't count
   function exactDay(p) {
+    if (!birthOK(p, 'day')) return null;
     var m = /^(\d{1,2}) ([A-Z][a-z]+) (\d{4})$/.exec(String(p.birthDate || '').trim());
     if (!m) return null;
     var mo = MONTHS.indexOf(m[2]), d = +m[1];
@@ -94,7 +106,7 @@
   // A month counts only when the record gives it ("10 December 1905" or "December 1905"); estimates don't. Fail-closed like
   // Same birthday: anyone who could still be living stays in "not known".
   function birthMonth(p) {
-    if (maybeLiving(p)) return null;
+    if (maybeLiving(p) || !birthOK(p, 'month')) return null;
     var b = String(p.birthDate || '').trim(), m = /^(?:(\d{1,2}) )?([A-Z][a-z]+) (\d{4})$/.exec(b);
     if (!m) return null;
     var mo = MONTHS.indexOf(m[2]); return mo < 0 ? null : { m: mo, d: m[1] ? +m[1] : null, y: +m[3] };
@@ -117,22 +129,18 @@
     var mix = function (t) { var a=[0xD6,0xE6,0xF1], b=[0x16,0x3A,0x55]; return '#'+a.map(function(x,i){return ('0'+Math.round(x+(b[i]-x)*t).toString(16)).slice(-2);}).join(''); };
     var bands = nums.map(function (n) { return [n + (n === 1 ? ' child' : ' children'), mix(max > 1 ? (n - 1) / (max - 1) : 1)]; });
     bands.push(['Not counted yet', LENS_BLANK]);
-    return { key: 'kids', label: 'Number of children', note: 'How many children each couple had, where a record gives the whole family.',
+    return { key: 'kids', label: LABEL.kids, note: 'How many children each couple had, where a record gives the whole family.',
       bands: bands, band: function (p) { var n = kidCount(p); return n === null ? nums.length : nums.indexOf(n); } };
   }
   var ANIMALS = ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'];
   function newLenses() {
     var monthCols = ['#5E7FA8', '#7D93B8', '#7FA36A', '#5E9A5A', '#9CBF5E', '#E3B94A', '#E09A3E', '#C97A3A', '#B5604A', '#9A5A3A', '#7A5A4A', '#3F5F8A'];
-    var seasonCols = ['#7FA36A', '#E3B94A', '#C97A3A', '#5E7FA8'];
     var zCols = ['#8C5A2B', '#6E8B3D', '#C8553D', '#E3C55A', '#3B6FA0', '#4F7A4A', '#A63A2A', '#CDAE3C', '#E07B39', '#B5544A', '#5E4E90', '#6FA3C7'];
     return [
       kidsLens(),
       { key: 'month', label: 'Birth month', note: 'The month each ancestor was born, where the record gives it.',
         bands: MONTHS.map(function (n, i) { return [n, monthCols[i]]; }).concat([['Month not on record', LENS_BLANK]]),
         band: function (p) { var x = birthMonth(p); return x ? x.m : 12; } },
-      { key: 'season', label: 'Birth season', note: 'The season each ancestor was born in, where the record gives the month. Seasons as in Europe and North America.',
-        bands: [['Spring (March to May)', seasonCols[0]], ['Summer (June to August)', seasonCols[1]], ['Autumn (September to November)', seasonCols[2]], ['Winter (December to February)', seasonCols[3]], ['Month not on record', LENS_BLANK]],
-        band: function (p) { var x = birthMonth(p); return x ? [3, 3, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3][x.m] : 4; } },
       // Lunar New Year falls between 21 January and 20 February, so a birth in that window (or "January 1880" without a day)
       // is "Near the Lunar New Year" rather than a guess
       { key: 'zodiac', label: 'Chinese zodiac', note: 'The animal of the Chinese year each ancestor was born in. Births near the Lunar New Year, which moves between 21 January and 20 February, are shown on their own.',
@@ -147,21 +155,40 @@
     ];
   }
 
+  // ---- Work (Council fix 07, Halley's pick B): reviewed, dated entries from window.FF_WORK (work-data.js) ----
+  // One choice per trade name; a person can sit under several. What the family remembers is its own choice, never a
+  // recorded trade. Fail-closed: anyone who could still be living is left out.
+  var MEM = ' (remembered)';
+  function workList() {
+    var by = {}, W = window.FF_WORK || {};
+    pool().forEach(function (p) {
+      if (maybeLiving(p)) return;
+      (W[p.pid] || []).forEach(function (e) {
+        (e.g || [e.t]).forEach(function (g) {
+          var id = g + (e.k === 'memory' ? MEM : ''), c = by[id] || (by[id] = { id: id, label: id, ids: {}, n: 0, people: [], ent: {}, mem: e.k === 'memory' });
+          if (c.ids[p.pid]) return; c.ids[p.pid] = 1; c.n++; c.people.push(p); c.ent[p.pid] = e;
+        });
+      });
+    });
+    return Object.keys(by).map(function (k) { var c = by[k]; c.people.sort(function (a, b) { return (lensSpan(a)[0] || 0) - (lensSpan(b)[0] || 0); }); return c; }).sort(alpha);
+  }
+
   // ---- the pattern objects ----
   var PICK = {
     names: { list: namesList, what: 'name', open: biggest },
     birthplace: { list: function (l) { return placeList(l.level); }, what: 'place', open: biggest, levels: true },
     birthday: { list: birthdayList, what: 'birthday', open: biggest },
-    household: { list: householdList, what: 'household', open: function () { return 0; } }
+    household: { list: householdList, what: 'household', open: function () { return 0; } },
+    work: { list: workList, what: 'trade', open: biggest }
   };
   function current(l) { return l.ffList && l.ffList[l.ffAt]; }
   // only choices with people on this Wheel as it is centred now (C7 L-wp-b: no "0 people" choices)
-  var NEED = { names: 2, birthday: 2, household: 2, birthplace: 1 };
+  var NEED = { names: 2, birthday: 2, household: 2, birthplace: 1, work: 1 };
   function onThis(l) {
     return PICK[l.key].list(l).map(function (c) {
       var ps = c.people.filter(function (p) { return lensRing(p) !== null; }), ids = {};
       ps.forEach(function (p) { ids[p.pid] = 1; });
-      return { id: c.id, label: c.label, ids: ids, n: ps.length, people: ps, ord: c.ord };
+      return { id: c.id, label: c.label, ids: ids, n: ps.length, people: ps, ord: c.ord, ent: c.ent, mem: c.mem };
     }).filter(function (c) { return c.n >= NEED[l.key]; });
   }
   function refresh(l, keep) {
@@ -194,23 +221,37 @@
     WHEEL_LENSES.forEach(function (l) { if (ORDER.indexOf(l.key) < 0) l.hidden = true; });
     var names = WHEEL_LENSES.find(function (l) { return l.key === 'names'; });
     makePick('names', names || (WHEEL_LENSES.push({ key: 'names' }), WHEEL_LENSES[WHEEL_LENSES.length - 1]));
-    ['birthplace', 'birthday', 'household'].forEach(function (k) {
+    ['birthplace', 'birthday', 'household'].concat(window.FF_WORK ? ['work'] : []).forEach(function (k) {
       var old = WHEEL_LENSES.find(function (l) { return l.key === k; });
       if (!old) { old = { key: k }; WHEEL_LENSES.push(old); }
       makePick(k, old);
     });
     newLenses().forEach(function (n) { if (!WHEEL_LENSES.some(function (l) { return l.key === n.key; })) { n.group = 'patterns'; WHEEL_LENSES.push(n); } });
-    WHEEL_LENSES.forEach(function (l) { if (BACK.indexOf(l.key) >= 0 && l.key !== 'signs') l.hidden = false; if (LABEL[l.key] && BACK.indexOf(l.key) >= 0) l.label = LABEL[l.key]; });
-    // 06 L-p7-a: fail-closed like the new patterns: anyone who could still be living stays in "not known"
     WHEEL_LENSES.forEach(function (l) {
-      if (l.key !== 'crossed' && l.key !== 'work') return;
-      var inner = l.band; l.band = function (p) { return p && maybeLiving(p) ? l.bands.length - 1 : inner.apply(this, arguments); };
+      if (BKEYS.indexOf(l.key) >= 0) { l.hidden = false; l.label = LABEL.birthday; l.group = 'patterns'; }
+      if (l.key === 'kids' || l.key === 'work') { l.hidden = false; l.label = LABEL[l.key]; }
+    });
+    // 06 L-p7-a: fail-closed like the new patterns: anyone who could still be living stays in "not known".
+    // Star signs (Council fix 03): a sign needs a recorded day of birth, so a year-only entry such as "1696" gets none.
+    WHEEL_LENSES.forEach(function (l) {
+      if (l.key !== 'signs') return;
+      var inner = l.band; l.band = function (p) { return p && (maybeLiving(p) || (l.key === 'signs' && !exactDay(p))) ? l.bands.length - 1 : inner.apply(this, arguments); };
     });
     var alive = WHEEL_LENSES.find(function (l) { return l.key === 'alive'; });
     if (alive) { alive.label = LABEL.alive; alive.ffPat = 'alive'; alive.group = 'patterns'; alive.hidden = false; alive.litBands = [0]; }
     // a pattern is offered only while someone on the Wheel, as it is centred and filtered now, fits it
     // (C7 L-hh-b: a saved family filter re-centres the Wheel after this runs, so this is asked each time)
     function has(l) {
+      if (!l) return false;
+      // Children (Council fix 06, Halley's pick B): only when two different documented family sizes can be compared
+      if (l.key === 'kids') { var ns = {}; pool().forEach(function (p) { var n = kidCount(p); if (n && lensRing(p) !== null) ns[n] = 1; }); return Object.keys(ns).length >= 2; }
+      // Work (fix 07): only from reviewed, dated entries (work-data.js); the old occupation buckets are not offered
+      if (l.key === 'work') {
+        if (!window.FF_WORK) return false;
+        // a comparison needs two people with work on this Wheel
+        var who = {}; onThis(l).forEach(function (c) { c.people.forEach(function (p) { who[p.pid] = 1; }); });
+        return Object.keys(who).length >= 2;
+      }
       if (l.ffPat !== 'pick') {
         if (l.ffPat || l.year || !l.bands || !l.bands.length) return true;
         // a colouring with its own key: someone on the Wheel now must be in a band other than the last ("not known")
@@ -220,6 +261,8 @@
       if (l.key !== 'birthplace') return onThis(l).length > 0;
       return [0, 1, 2].some(function (i) { var was = l.level; l.level = i; var n = onThis(l).length; l.level = was; return n > 0; });
     }
+    var lensBy = function (k) { return WHEEL_LENSES.find(function (x) { return x.key === k; }); };
+    var bdayHas = function () { return BDAY.filter(function (x) { var l = lensBy(x[0]); return l && has(l); }); };
     function syncMenu() {
       var ok = {}; lensOptions().forEach(function (o) { ok[o.v] = 1; });
       document.querySelectorAll('#lens-panel [data-v]').forEach(function (b) { b.hidden = !ok[b.dataset.v]; });
@@ -228,7 +271,7 @@
     document.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('#lens-prev, #lens-next'); if (!b) return;
       e.stopImmediatePropagation(); e.preventDefault();
-      var opts = lensOptions(), i = opts.findIndex(function (o) { return o.v === lensCurrent(); }), d = b.id === 'lens-next' ? 1 : -1;
+      var opts = lensOptions(), i = opts.findIndex(function (o) { return o.v === stepKey(lensCurrent()); }), d = b.id === 'lens-next' ? 1 : -1;
       if (i < 0) i = d > 0 ? -1 : 0;
       setColour(opts[(i + d + opts.length) % opts.length].v);
     }, true);
@@ -238,11 +281,45 @@
       var out = [];
       ORDER.forEach(function (k) {
         if (k === 'branch') { out.push({ v: 'branch', label: LABEL.branch, group: 'Explore patterns', sw: Object.values(BRANCHES).map(function (b) { return b.color; }) }); return; }
+        if (k === 'birthday') { if (bdayHas().length || stepKey(lensCurrent()) === 'birthday') out.push({ v: 'birthday', label: LABEL.birthday, group: 'Explore patterns', sw: Object.values(BRANCHES).map(function (b) { return b.color; }) }); return; }
         var l = WHEEL_LENSES.find(function (x) { return x.key === k; });
         if (l && !l.hidden && (has(l) || k === lensCurrent())) out.push({ v: k, label: l.label, group: 'Explore patterns', sw: Object.values(BRANCHES).map(function (b) { return b.color; }) });
       });
       return out;
     };
+
+    // Birthdays: the menu and stepper hold one entry; the switch above the key picks Same day, Month, Star signs or Chinese zodiac.
+    // Opening Birthdays starts on the first of those with people on this Wheel.
+    var innerSet = setColour;
+    window.setColour = function (v) {
+      // patterns that left the Wheel (Council 30 Dec) stay closed, even from an old link: their claims were not supported
+      if (GONE.indexOf(v) >= 0) v = 'branch';
+      if (v === 'birthday') { var ok = bdayHas(); if (ok.length && !ok.some(function (x) { return x[0] === 'birthday'; })) v = ok[0][0]; }
+      return innerSet.call(this, v);
+    };
+    var innerPaint = lensMenuPaint;
+    window.lensMenuPaint = function () {
+      var cur = stepKey(lensCurrent()), o = lensOptions().find(function (x) { return x.v === cur; });
+      var b = document.getElementById('lens-btn'); if (b && o) b.firstElementChild.textContent = o.label;
+      document.querySelectorAll('#lens-panel [data-v]').forEach(function (x) { x.classList.toggle('on', x.dataset.v === cur); });
+    };
+    function bdaySwitch() {
+      var row = document.getElementById('wh-lens-row'), kr = row && row.parentNode, el = document.getElementById('ffp-bday');
+      var cur = lensCurrent(), on = BKEYS.indexOf(cur) >= 0;
+      if (!on) { if (el) el.hidden = true; return; }
+      if (!el && kr && kr.parentNode) { el = document.createElement('div'); el.id = 'ffp-bday'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Birthdays: show by'); kr.parentNode.insertBefore(el, kr); }
+      if (!el) return;
+      var ok = bdayHas(); if (!ok.some(function (x) { return x[0] === cur; })) ok = ok.concat(BDAY.filter(function (x) { return x[0] === cur; }));
+      ok = BDAY.filter(function (x) { return ok.indexOf(x) >= 0; });
+      el.hidden = false;
+      el.innerHTML = ok.map(function (x) { return '<button type="button" data-bd="' + x[0] + '" aria-pressed="' + (x[0] === cur) + '" class="' + (x[0] === cur ? 'on' : '') + '">' + x[1] + '</button>'; }).join('');
+      el.querySelectorAll('[data-bd]').forEach(function (b) { b.addEventListener('click', function () {
+        if (b.dataset.bd === lensCurrent()) return;
+        setColour(b.dataset.bd);
+        // 06 F-cw-a: the switch is redrawn, so keep focus on the view just chosen
+        var again = document.querySelector('#ffp-bday [data-bd="' + b.dataset.bd + '"]'); if (again) again.focus();
+      }); });
+    }
 
     // colours: a picked person keeps their branch colour; everyone else goes pale
     var innerFill = lensFill;
@@ -289,6 +366,9 @@
       lensCounts(); describe();
     };
 
+    var keyNow = window.lensKey;
+    window.lensKey = function () { var o = keyNow.apply(this, arguments); bdaySwitch(); return o; };
+
     // Alive in…: tapping someone jumps to the year they were born (who was alive when Grandma was born)
     var innerSel = selectAncestor;
     window.selectAncestor = function (ahn) {
@@ -311,6 +391,9 @@
     css.textContent =
       'html body #wh-bar #wh-lens-row.ffp-row{height:auto!important;min-height:44px;flex-wrap:wrap!important;row-gap:4px;overflow:visible!important;-webkit-mask-image:none;mask-image:none}' +
       '#wh-lens-row.ffp-row .ffp-pick{display:inline-flex;align-items:stretch;flex:none}' +
+      '#ffp-bday{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}#ffp-bday[hidden]{display:none}' +
+      '#ffp-bday button{min-height:44px;min-width:44px;padding:0 14px;border:1px solid #e4dccf;border-radius:9px;background:#fff;color:#2a1a2c;font:600 15px/1.2 Inter,system-ui,sans-serif;cursor:pointer}' +
+      '#ffp-bday button.on{background:#F3EFE6;border-color:#2a1a2c}#ffp-bday button:focus-visible{outline:3px solid #2a1a2c;outline-offset:2px}' +
       '#wh-lens-row.ffp-row .ffp-arr{width:44px;height:44px;border:1px solid #e4dccf;background:#fff;color:#2a1a2c;font:600 18px/1 Inter,system-ui,sans-serif;cursor:pointer}' +
       '#wh-lens-row.ffp-row .ffp-arr:first-child{border-radius:9px 0 0 9px}#wh-lens-row.ffp-row .ffp-arr:last-child{border-radius:0 9px 9px 0}' +
       '#wh-lens-row.ffp-row #ffp-sel{box-sizing:border-box;width:210px;height:44px;margin:0 -1px;padding:0 10px;border:1px solid #e4dccf;border-radius:0;background:#fff;font:600 15px/1.2 Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;text-overflow:ellipsis}' +
@@ -361,6 +444,14 @@
       if (more) t += (t ? '. ' : '') + more + ' further back';
       return t;
     };
+    // Work: each person with the trade as their record gives it, and when
+    var workWho = function (c) {
+      var ps = c.people.filter(inWheel), shown = ps.filter(onWheel), more = ps.length - shown.length;
+      var t = shown.slice(0, 6).map(function (p) { var e = c.ent[p.pid] || {}, d = [e.t, e.y].filter(Boolean).join(', '); return esc(p.name) + (d ? ' (' + esc(d) + ')' : ''); }).join('; ');
+      if (shown.length > 6) t += '; and ' + (shown.length - 6) + ' more';
+      if (more) t += (t ? '. ' : '') + more + ' further back';
+      return t;
+    };
     var html = '';
     if (l.ffPat === 'alive') {
       var y = state.lensYear, alive = [], maybe = [];
@@ -376,7 +467,8 @@
       else {
         var nw = c.people.filter(inWheel).length;
         var lead = l.key === 'names' ? 'Named ' : l.key === 'birthplace' ? 'Born in ' : l.key === 'birthday' ? 'Born on ' : '';
-        html = '<span class="ffp-key" aria-hidden="true"></span>' + lead + '<b>' + esc(c.label) + '</b>: ' + nw + ' ' + (nw === 1 ? 'person' : 'people') + (nw ? '<span class="ffp-list"> \u00b7 ' + list(c.people) + '</span>' : '');
+        var lab = l.key === 'work' && c.mem ? c.label.replace(MEM, '') : c.label;
+        html = '<span class="ffp-key" aria-hidden="true"></span>' + lead + '<b>' + esc(lab) + '</b>' + (l.key === 'work' && c.mem ? ', as the family remembers' : '') + ': ' + nw + ' ' + (nw === 1 ? 'person' : 'people') + (nw ? '<span class="ffp-list"> \u00b7 ' + (l.key === 'work' ? workWho(c) : list(c.people)) + '</span>' : '');
       }
     }
     if (el.innerHTML !== html) el.innerHTML = html;
