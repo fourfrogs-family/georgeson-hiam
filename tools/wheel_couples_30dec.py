@@ -17,8 +17,20 @@ NEW_TURN = """    // COUPLES-30DEC (Halley, 30 Dec 2026): a couple's two names f
     // nearest gap between two couples, at most FF_TURN_MAX degrees away; a ring keeps the line of the ring inside it if it can.
     const FF_TURN_MAX = 30;
     let ffTurns = {};   // 'way|generation|o'clock in degrees' -> how far the turn has moved, in degrees
-    function ffSetTurns(slots, way, gens) {
-      (way === 'out' ? [0, 180] : [90, -90]).forEach((home) => {
+    // Names along the ring: turning one round puts its lines on other curves, so the line moves only where every name in the ring
+    // keeps its words, and its size to within one step (4%).
+    function ffSetAlongTurns(slots, gens) {
+      gens.forEach((gen) => [90, -90].forEach((home) => {
+        const ds = slots.filter((d) => d.gen === gen && d.person), fits = () => ds.map((d) => ffNameFit(d, d.person, ffRingPx[gen]));
+        const was = ds.map((d) => ffArcFlip(d)), key = [['along', gen, home]].join();
+        ffSetTurns(slots, 'along', [gen], [home]);
+        const now = ds.map((d) => ffArcFlip(d)); if (!now.some((x, i) => x !== was[i])) return;
+        const line = ffTurns[key], b = fits(); ffTurns[key] = 0; const a = fits(), words = (x) => (x ? x.lines.map((l) => l.t).join(' ') : '');
+        if (ds.every((d, i) => words(a[i]) === words(b[i]) && (!b[i] || b[i].fs >= a[i].fs * 0.95))) ffTurns[key] = line;
+      }));
+    }
+    function ffSetTurns(slots, way, gens, homes) {
+      (homes || [0, 180]).forEach((home) => {
         const off = (a) => ffDeg(a - home * Math.PI / 180); let line = 0;
         gens.forEach((gen) => {
           const pairs = {}; slots.filter((d) => d.gen === gen && d.person).forEach((d) => (pairs[d.ahn >> 1] = pairs[d.ahn >> 1] || []).push(d));
@@ -41,13 +53,28 @@ EDITS = [
     (OLD_TURN, NEW_TURN),
     ("      ffRingPx = {}; ffDrawnAt = a11yFitScale();\n",
      "      ffRingPx = {}; ffDrawnAt = a11yFitScale(); ffTurns = {};\n"
-     "      const ffGens = [...new Set(slots.filter((d) => d.person && d.gen > 1).map((d) => d.gen))].sort((a, b) => a - b); ffSetTurns(slots, 'along', ffGens);\n"),
+     "      const ffGens = [...new Set(slots.filter((d) => d.person && d.gen > 1).map((d) => d.gen))].sort((a, b) => a - b);\n"),
     ("        ffRingPx[gen] = Object.assign({ floor }, use);\n      });\n    }\n",
      "        ffRingPx[gen] = Object.assign({ floor }, use);\n      });\n"
-     "      ffSetTurns(slots, 'out', ffGens.filter((g) => ffRingPx[g].way === 'out'));\n    }\n"),
+     "      ffSetTurns(slots, 'out', ffGens.filter((g) => ffRingPx[g].way === 'out'));   // after the sizes, so they stay as they were\n"
+     "      if (state.geometry !== '210') ffSetAlongTurns(slots, ffGens.filter((g) => ffRingPx[g].way === 'along'));\n    }\n"),
     ("ffArcFlip(d.midAngle)", "ffArcFlip(d)"),
     ("ffRadialIn(d.midAngle)", "ffRadialIn(d)"),
 ]
+FIT_A = "    function ffRingName(labelG, d, p, textColor) {\n      const ring = ffRingPx[d.gen]; if (!ring || !ring.fs) return;\n"
+FIT_END = " || fit(one, low, ring.floor);\n      if (!got) return;\n"
+
+
+def split_fit(s):
+    """The part of ffRingName that picks the words and the size becomes ffNameFit, so it can be asked before drawing."""
+    if FIT_A not in s:
+        return s
+    i = s.index(FIT_A); j = s.index(FIT_END, i) + len(FIT_END)
+    body = s[i + len(FIT_A):j - len("      if (!got) return;\n")]
+    return (s[:i] + "    function ffNameFit(d, p, ring) {\n      if (!ring || !ring.fs) return null;\n" + body + "      return got;\n    }\n"
+            "    function ffRingName(labelG, d, p, textColor) {\n      const ring = ffRingPx[d.gen], got = ffNameFit(d, p, ring);\n      if (!got) return;\n" + s[j:])
+
+
 changed, bad = [], []
 for f in sorted(glob.glob('wheel*.html')) + ['tools/wheel_ring_direction_25dec.py']:
     old = new = open(f, encoding='utf-8').read()
@@ -57,6 +84,9 @@ for f in sorted(glob.glob('wheel*.html')) + ['tools/wheel_ring_direction_25dec.p
         new = new.replace(a, b)
         if a in new or b not in new:
             bad.append(f + ': ' + b.strip()[:50])
+    new = split_fit(new)
+    if 'function ffNameFit' not in new:
+        bad.append(f + ': ffRingName')
     if new != old:
         changed.append(f)
         if not CHECK:

@@ -16,7 +16,7 @@ SIZE = """    // WHEEL-RING-25DEC (Halley, 25 Dec 2026): each ring chooses once 
     // (0) or towards its outer edge (1), where a slice is widest. Every size here is in the chart's own units.
     function ffSizeRings(slots) {
       ffRingPx = {}; ffDrawnAt = a11yFitScale(); ffTurns = {};
-      const ffGens = [...new Set(slots.filter((d) => d.person && d.gen > 1).map((d) => d.gen))].sort((a, b) => a - b); ffSetTurns(slots, 'along', ffGens);
+      const ffGens = [...new Set(slots.filter((d) => d.person && d.gen > 1).map((d) => d.gen))].sort((a, b) => a - b);
       const floor = Math.min(ffDeepPx() * 0.6, a11yPx(4.5)), read = a11yPhoneNames() ? a11yPx(10.2) : floor;   // on a phone a whole name counts only where it can be read
       d3.group(slots.filter((d) => d.person && d.gen > 1), (d) => d.gen).forEach((ds, gen) => {
         const max = Math.max(a11yPx(a11yPhone() ? (gen <= 3 ? 14 : 12) : gen <= 3 ? 15 : 13), ffDeepPx());
@@ -35,7 +35,8 @@ SIZE = """    // WHEEL-RING-25DEC (Halley, 25 Dec 2026): each ring chooses once 
         }
         ffRingPx[gen] = Object.assign({ floor }, use);
       });
-      ffSetTurns(slots, 'out', ffGens.filter((g) => ffRingPx[g].way === 'out'));
+      ffSetTurns(slots, 'out', ffGens.filter((g) => ffRingPx[g].way === 'out'));   // after the sizes, so they stay as they were
+      if (state.geometry !== '210') ffSetAlongTurns(slots, ffGens.filter((g) => ffRingPx[g].way === 'along'));
     }
 """
 FIT = """    function ffWholeNames(p) { const c = ffNameChoices(p), w = c.filter((x) => / /.test(x)); return w.length ? w : c; }
@@ -75,10 +76,14 @@ FIT = """    function ffWholeNames(p) { const c = ffNameChoices(p), w = c.filter
     }
     // Draws one person's name the way their ring stands. The fullest form that fits at the ring's size, then a little smaller,
     // then the first name alone, then smaller still. With no room at all the person stays in the list, search and card.
-    function ffRingName(labelG, d, p, textColor) {
-      const ring = ffRingPx[d.gen]; if (!ring || !ring.fs) return;
+    function ffNameFit(d, p, ring) {
+      if (!ring || !ring.fs) return null;
       const all = ffNameChoices(p), whole = ffWholeNames(p), one = all.filter((c) => !/ /.test(c)), fit = (n, max, min) => (n.length ? ffBestFit(d, n, ring.way, ring.at, max, min) : null);
       const low = Math.max(ring.floor, ring.fs * 0.6), got = fit(whole, ring.fs, Math.min(low, ring.fs)) || fit(one, ring.fs, Math.min(low, ring.fs)) || fit(whole, low, ring.floor) || fit(one, low, ring.floor);
+      return got;
+    }
+    function ffRingName(labelG, d, p, textColor) {
+      const ring = ffRingPx[d.gen], got = ffNameFit(d, p, ring);
       if (!got) return;
       const g = labelG.append('g').attr('class', 'wedge-label').attr('data-ahn', d.ahn);
       const style = (sel, x) => sel.attr('dominant-baseline', 'central').attr('fill', textColor).attr('opacity', x.w === 400 ? 0.9 : 1)
@@ -105,8 +110,20 @@ TURN = """    // WHEEL-RING-25DEC: along the fan nothing turns round, so a ring 
     // nearest gap between two couples, at most FF_TURN_MAX degrees away; a ring keeps the line of the ring inside it if it can.
     const FF_TURN_MAX = 30;
     let ffTurns = {};   // 'way|generation|o'clock in degrees' -> how far the turn has moved, in degrees
-    function ffSetTurns(slots, way, gens) {
-      (way === 'out' ? [0, 180] : [90, -90]).forEach((home) => {
+    // Names along the ring: turning one round puts its lines on other curves, so the line moves only where every name in the ring
+    // keeps its words, and its size to within one step (4%).
+    function ffSetAlongTurns(slots, gens) {
+      gens.forEach((gen) => [90, -90].forEach((home) => {
+        const ds = slots.filter((d) => d.gen === gen && d.person), fits = () => ds.map((d) => ffNameFit(d, d.person, ffRingPx[gen]));
+        const was = ds.map((d) => ffArcFlip(d)), key = [['along', gen, home]].join();
+        ffSetTurns(slots, 'along', [gen], [home]);
+        const now = ds.map((d) => ffArcFlip(d)); if (!now.some((x, i) => x !== was[i])) return;
+        const line = ffTurns[key], b = fits(); ffTurns[key] = 0; const a = fits(), words = (x) => (x ? x.lines.map((l) => l.t).join(' ') : '');
+        if (ds.every((d, i) => words(a[i]) === words(b[i]) && (!b[i] || b[i].fs >= a[i].fs * 0.95))) ffTurns[key] = line;
+      }));
+    }
+    function ffSetTurns(slots, way, gens, homes) {
+      (homes || [0, 180]).forEach((home) => {
         const off = (a) => ffDeg(a - home * Math.PI / 180); let line = 0;
         gens.forEach((gen) => {
           const pairs = {}; slots.filter((d) => d.gen === gen && d.person).forEach((d) => (pairs[d.ahn >> 1] = pairs[d.ahn >> 1] || []).push(d));
