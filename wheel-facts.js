@@ -63,7 +63,8 @@
     var es = (window.FF_WORK || {})[p.pid]; if (!es || !es.length) return '';
     var r = es.filter(function (e) { return e.k !== 'memory'; }); if (!r.length) r = es;
     var t = []; r.forEach(function (e) { var g = (e.g && e.g[0]) || e.t; if (t.indexOf(g) < 0) t.push(g); });
-    return t.length > 2 ? t[0] + ', then ' + t[t.length - 1] : t.join(', then ');
+    var lo = function (x) { return /^[A-Z][a-z]/.test(x) ? x.charAt(0).toLowerCase() + x.slice(1) : x; };   // 06 L-cf-h
+    return t.length > 1 ? t[0] + ', then ' + lo(t[t.length - 1]) : t[0];
   }
   function kids(p) {
     var t = (window.FF_CHILDREN_TOTALS || {})[p.pid]; if (!t || !t.n) return '';
