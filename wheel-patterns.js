@@ -99,14 +99,26 @@
     if (!m) return null;
     var mo = MONTHS.indexOf(m[2]); return mo < 0 ? null : { m: mo, d: m[1] ? +m[1] : null, y: +m[3] };
   }
-  // Number of children (Halley, 26 Dec 2026): the children named on each person's card (FAMILY[ahn].k). Fail-closed: "Private"
-  // stand-ins and group rows ("Clint & siblings") are never counted, and nobody who could still be living is coloured. Most
-  // lists come from the records found so far, so the key says "named in the records" rather than claiming a family size.
+  // Number of children (Halley, 26 Dec 2026; exact numbers 30 Dec): only the totals a record gives, from
+  // window.FF_CHILDREN_TOTALS = { pid: { n, source } } (children-data.js, families the Research frog marked complete).
+  // A list of named children is not a total (most hold only the child on this Wheel), so nobody else gets a number.
+  // Fail-closed: private people and anyone who could still be living get none.
   function kidCount(p) {
-    if (!p || p.private || maybeLiving(p) || typeof FAMILY === 'undefined') return null;
-    var k = (FAMILY[p.ahn] || {}).k || [];
-    var n = k.filter(function (c) { return c && c.n && c.n !== 'Private' && !/ & /.test(c.n); }).length;
-    return n || null;
+    if (!p || p.private || maybeLiving(p)) return null;
+    var t = (window.FF_CHILDREN_TOTALS || {})[p.pid];
+    return t && t.n > 0 ? t.n : null;
+  }
+  // exact numbers (Halley, 30 Dec 2026: "should be 1, 2, 3, 4"): one chip per number found on this Wheel, light to dark
+  function kidsLens() {
+    // only the numbers that occur (06 L-kd-b), light to dark by size
+    var seen = {}, max = 0;
+    pool().forEach(function (p) { var n = kidCount(p); if (n) { seen[n] = 1; if (n > max) max = n; } });
+    var nums = Object.keys(seen).map(Number).sort(function (x, y) { return x - y; });
+    var mix = function (t) { var a=[0xD6,0xE6,0xF1], b=[0x16,0x3A,0x55]; return '#'+a.map(function(x,i){return ('0'+Math.round(x+(b[i]-x)*t).toString(16)).slice(-2);}).join(''); };
+    var bands = nums.map(function (n) { return [n + (n === 1 ? ' child' : ' children'), mix(max > 1 ? (n - 1) / (max - 1) : 1)]; });
+    bands.push(['Not counted yet', LENS_BLANK]);
+    return { key: 'kids', label: 'Number of children', note: 'How many children each couple had, where a record gives the whole family.',
+      bands: bands, band: function (p) { var n = kidCount(p); return n === null ? nums.length : nums.indexOf(n); } };
   }
   var ANIMALS = ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'];
   function newLenses() {
@@ -114,9 +126,7 @@
     var seasonCols = ['#7FA36A', '#E3B94A', '#C97A3A', '#5E7FA8'];
     var zCols = ['#8C5A2B', '#6E8B3D', '#C8553D', '#E3C55A', '#3B6FA0', '#4F7A4A', '#A63A2A', '#CDAE3C', '#E07B39', '#B5544A', '#5E4E90', '#6FA3C7'];
     return [
-      { key: 'kids', label: 'Number of children', note: 'How many children are named in the records for each ancestor. Families were often larger than the records we have found.',
-        bands: [['10 or more children', '#1F4E6B'], ['6 to 9 children', '#3F7CA0'], ['3 to 5 children', '#7FB0CF'], ['1 or 2 children', '#C9DEEC'], ['Children not listed yet', LENS_BLANK]],
-        band: function (p) { var n = kidCount(p); return n === null ? 4 : n >= 10 ? 0 : n >= 6 ? 1 : n >= 3 ? 2 : 3; } },
+      kidsLens(),
       { key: 'month', label: 'Birth month', note: 'The month each ancestor was born, where the record gives it.',
         bands: MONTHS.map(function (n, i) { return [n, monthCols[i]]; }).concat([['Month not on record', LENS_BLANK]]),
         band: function (p) { var x = birthMonth(p); return x ? x.m : 12; } },
