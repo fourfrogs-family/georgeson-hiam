@@ -186,7 +186,7 @@
    "y": 1863,
    "line": "Sailed from Hamburg, Germany",
    "when": "23 May 1863",
-   "note": "Johan, Gjertrud and at least nine of their children sailed on the *Best Bower* to Leith, in Scotland. From there they crossed to Glasgow to board an ocean ship, whose name isn’t known.",
+   "note": "Johan, Gjertrud and most of their nine living children sailed on the *Best Bower* to Leith, in Scotland. From there they crossed to Glasgow to board an ocean ship, whose name isn’t known.",
    "more": "By the family’s account they landed at Quebec, spent a year in Racine, Wisconsin, and then bought a farm near Waupaca.",
    "src": "Hamburg passenger list; the family’s own account",
    "ppl": [
@@ -925,7 +925,7 @@
    "y": 1923,
    "line": "Sailed from Bremen, Germany, for New York",
    "when": "October 1923",
-   "note": "Brother and sister Helmuth and Johanna sailed together. They were going to their aunt Sarah Siegfried at West Grove, Iowa.",
+   "note": "Brother and sister Helmuth and Johanna sailed together. They were going to their half-aunt Sarah Siegfried at West Grove, Iowa.",
    "src": "Passenger list",
    "ppl": [
     "P508",
@@ -991,7 +991,7 @@
    "y": 1923,
    "line": "Left Germany",
    "when": "1923",
-   "note": "By the family’s account, Rudolf left Berlin for Chicago in 1923. Roy Siegfried of West Grove, Iowa, his aunt Sarah’s husband, was his sponsor.",
+   "note": "By the family’s account, Rudolf left Berlin for Chicago in 1923. Roy Siegfried of West Grove, Iowa, his half-aunt Sarah’s husband, was his sponsor.",
    "src": "Family account",
    "ppl": [
     "P510"
@@ -1429,7 +1429,7 @@
    "storyNote": "Erick and his brother Christian grew up in Luster, in Sogn. Both made their homes in western Wisconsin, Erick at Sterling and Christian at Freeman."
   },
   "GEO-M01": {
-   "storyNote": "Johan, Gjertrud and at least nine of their children sailed on the Best Bower to Leith, in Scotland. From there they crossed to Glasgow to board an ocean ship, whose name isn’t known."
+   "storyNote": "Johan, Gjertrud and most of their nine living children sailed on the Best Bower to Leith, in Scotland. From there they crossed to Glasgow to board an ocean ship, whose name isn’t known."
   },
   "GEO-M04": {
    "storyNote": "Lars came a year after his parents. He was 19."
@@ -1474,10 +1474,10 @@
    "storyNote": "The Wunders left Hussenbach, a German village on the Volga in Russia, and reached Quebec on the Lake Michigan. The next day they entered the United States at Sault Ste. Marie."
   },
   "ROS-M01": {
-   "storyNote": "Brother and sister Helmuth and Johanna sailed together. They were going to their aunt Sarah Siegfried at West Grove, Iowa."
+   "storyNote": "Brother and sister Helmuth and Johanna sailed together. They were going to their half-aunt Sarah Siegfried at West Grove, Iowa."
   },
   "ROS-M02": {
-   "storyNote": "By the family’s account, Rudolf left Berlin for Chicago in 1923. Roy Siegfried of West Grove, Iowa, his aunt Sarah’s husband, was his sponsor."
+   "storyNote": "By the family’s account, Rudolf left Berlin for Chicago in 1923. Roy Siegfried of West Grove, Iowa, his half-aunt Sarah’s husband, was his sponsor."
   },
   "M13": {
    "storyNote": "The 1930 census gives 1923 as the year Walter came. He turned 20 that July."
