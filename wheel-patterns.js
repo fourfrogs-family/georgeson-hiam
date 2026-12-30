@@ -99,14 +99,14 @@
     if (!m) return null;
     var mo = MONTHS.indexOf(m[2]); return mo < 0 ? null : { m: mo, d: m[1] ? +m[1] : null, y: +m[3] };
   }
-  // Number of children (Halley, 26 Dec 2026): the children named on each person's card (FAMILY[ahn].k). Fail-closed: "Private"
-  // stand-ins and group rows ("Clint & siblings") are never counted, and nobody who could still be living is coloured. Most
-  // lists come from the records found so far, so the key says "named in the records" rather than claiming a family size.
+  // Number of children (Halley, 26 Dec 2026; exact numbers 30 Dec): only the totals a record gives, from
+  // window.FF_CHILDREN_TOTALS = { pid: { n, source } } (children-data.js, families the Research frog marked complete).
+  // A list of named children is not a total (most hold only the child on this Wheel), so nobody else gets a number.
+  // Fail-closed: private people and anyone who could still be living get none.
   function kidCount(p) {
-    if (!p || p.private || maybeLiving(p) || typeof FAMILY === 'undefined') return null;
-    var k = (FAMILY[p.ahn] || {}).k || [];
-    var n = k.filter(function (c) { return c && c.n && c.n !== 'Private' && !/ & /.test(c.n); }).length;
-    return n || null;
+    if (!p || p.private || maybeLiving(p)) return null;
+    var t = (window.FF_CHILDREN_TOTALS || {})[p.pid];
+    return t && t.n > 0 ? t.n : null;
   }
   // exact numbers (Halley, 30 Dec 2026: "should be 1, 2, 3, 4"): one chip per number found on this Wheel, light to dark
   function kidsLens() {
@@ -117,8 +117,8 @@
     };
     var bands = [];
     for (var i = 1; i <= max; i++) bands.push([i + (i === 1 ? ' child' : ' children'), mix(max > 1 ? (i - 1) / (max - 1) : 1)]);
-    bands.push(['Children not listed yet', LENS_BLANK]);
-    return { key: 'kids', label: 'Number of children', note: 'How many children are named in the records for each ancestor. Families were often larger than the records we have found.',
+    bands.push(['Not counted yet', LENS_BLANK]);
+    return { key: 'kids', label: 'Number of children', note: 'How many children each couple had, where a record gives the whole family.',
       bands: bands, band: function (p) { var n = kidCount(p); return n === null ? max : n - 1; } };
   }
   var ANIMALS = ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'];
