@@ -15,7 +15,8 @@ SIZE = """    // WHEEL-RING-25DEC (Halley, 25 Dec 2026): each ring chooses once 
     // never face different ways. 'along' = round the ring, 'out' = out from the centre; at = in the middle of the ring's depth
     // (0) or towards its outer edge (1), where a slice is widest. Every size here is in the chart's own units.
     function ffSizeRings(slots) {
-      ffRingPx = {}; ffDrawnAt = a11yFitScale();
+      ffRingPx = {}; ffDrawnAt = a11yFitScale(); ffTurns = {};
+      const ffGens = [...new Set(slots.filter((d) => d.person && d.gen > 1).map((d) => d.gen))].sort((a, b) => a - b); ffSetTurns(slots, 'along', ffGens);
       const floor = Math.min(ffDeepPx() * 0.6, a11yPx(4.5)), read = a11yPhoneNames() ? a11yPx(10.2) : floor;   // on a phone a whole name counts only where it can be read
       d3.group(slots.filter((d) => d.person && d.gen > 1), (d) => d.gen).forEach((ds, gen) => {
         const max = Math.max(a11yPx(a11yPhone() ? (gen <= 3 ? 14 : 12) : gen <= 3 ? 15 : 13), ffDeepPx());
@@ -34,6 +35,7 @@ SIZE = """    // WHEEL-RING-25DEC (Halley, 25 Dec 2026): each ring chooses once 
         }
         ffRingPx[gen] = Object.assign({ floor }, use);
       });
+      ffSetTurns(slots, 'out', ffGens.filter((g) => ffRingPx[g].way === 'out'));
     }
 """
 FIT = """    function ffWholeNames(p) { const c = ffNameChoices(p), w = c.filter((x) => / /.test(x)); return w.length ? w : c; }
@@ -53,7 +55,7 @@ FIT = """    function ffWholeNames(p) { const c = ffNameChoices(p), w = c.filter
         const tall = lines.reduce((s, x) => s + x.fs * FF_LH, 0), wide = Math.max(...lines.map((x) => ffTextW(x.t, x.fs, x.w)));
         if (way === 'along') {
           if (tall > depth * 0.92) continue;
-          const mid = (d.innerR + d.outerR) / 2, c = mid + at * Math.max(0, d.outerR - tall / 2 - fs * 0.35 - mid), up = !ffArcFlip(d.midAngle); let top = 0;
+          const mid = (d.innerR + d.outerR) / 2, c = mid + at * Math.max(0, d.outerR - tall / 2 - fs * 0.35 - mid), up = !ffArcFlip(d); let top = 0;
           lines.forEach((x) => { const m = top + x.fs * FF_LH / 2; top += x.fs * FF_LH; x.r = up ? c + tall / 2 - m : c - tall / 2 + m; });
           if (lines.every((x) => ffTextW(x.t, x.fs, x.w) <= (span - 2 * pad) * x.r * 0.98 - x.fs * 0.25)) return lines;   // a straight letter leans over a short arc's end
         } else {
@@ -82,7 +84,7 @@ FIT = """    function ffWholeNames(p) { const c = ffNameChoices(p), w = c.filter
       const style = (sel, x) => sel.attr('dominant-baseline', 'central').attr('fill', textColor).attr('opacity', x.w === 400 ? 0.9 : 1)
         .attr('font-size', `${x.fs}px`).attr('font-weight', x.w).attr('font-family', 'Inter, sans-serif').attr('text-anchor', 'middle');
       if (ring.way === 'along') {
-        const up = !ffArcFlip(d.midAngle), from = up ? d.startAngle : d.endAngle, to = up ? d.endAngle : d.startAngle, big = d.endAngle - d.startAngle > Math.PI ? 1 : 0;
+        const up = !ffArcFlip(d), from = up ? d.startAngle : d.endAngle, to = up ? d.endAngle : d.startAngle, big = d.endAngle - d.startAngle > Math.PI ? 1 : 0;
         got.lines.forEach((x, i) => {
           const id = `ffring-${d.ahn}-${i}`;
           g.append('path').attr('id', id).attr('fill', 'none').attr('stroke', 'none')
@@ -91,7 +93,7 @@ FIT = """    function ffWholeNames(p) { const c = ffNameChoices(p), w = c.filter
         });
       } else {
         const r = got.lines[0].r, tall = got.lines.reduce((s, x) => s + x.fs * FF_LH, 0); let top = -tall / 2;
-        g.attr('transform', `translate(${r * Math.sin(d.midAngle)}, ${-r * Math.cos(d.midAngle)}) rotate(${d.midAngle * 180 / Math.PI - 90 + (ffRadialIn(d.midAngle) ? 180 : 0)})`);
+        g.attr('transform', `translate(${r * Math.sin(d.midAngle)}, ${-r * Math.cos(d.midAngle)}) rotate(${d.midAngle * 180 / Math.PI - 90 + (ffRadialIn(d) ? 180 : 0)})`);
         got.lines.forEach((x) => { style(g.append('text'), x).attr('y', top + x.fs * FF_LH / 2).text(x.t); top += x.fs * FF_LH; });
       }
     }
@@ -99,8 +101,29 @@ FIT = """    function ffWholeNames(p) { const c = ffNameChoices(p), w = c.filter
 """
 TURN = """    // WHEEL-RING-25DEC: along the fan nothing turns round, so a ring reads one way from end to end. On the full circle names turn
     // at the two sides. Names standing out from the centre turn at the top (and the bottom), and nowhere else.
-    function ffArcFlip(a) { const x = ffDeg(a); return state.geometry !== '210' && !(x > -90 && x <= 90); }
-    function ffRadialIn(a) { const x = ffDeg(a); return x > -180 && x <= 0; }
+    // COUPLES-30DEC (Halley, 30 Dec 2026): a couple's two names face the same way. The turn moves off 12 (6, 3, 9) o'clock to the
+    // nearest gap between two couples, at most FF_TURN_MAX degrees away; a ring keeps the line of the ring inside it if it can.
+    const FF_TURN_MAX = 30;
+    let ffTurns = {};   // 'way|generation|o'clock in degrees' -> how far the turn has moved, in degrees
+    function ffSetTurns(slots, way, gens) {
+      (way === 'out' ? [0, 180] : [90, -90]).forEach((home) => {
+        const off = (a) => ffDeg(a - home * Math.PI / 180); let line = 0;
+        gens.forEach((gen) => {
+          const pairs = {}; slots.filter((d) => d.gen === gen && d.person).forEach((d) => (pairs[d.ahn >> 1] = pairs[d.ahn >> 1] || []).push(d));
+          const near = Object.values(pairs).filter((c) => c.every((d) => Math.abs(off(d.midAngle)) < 90));
+          const splits = (t) => near.some((c) => c.length === 2 && (off(c[0].midAngle) > t) !== (off(c[1].midAngle) > t));
+          if (splits(line)) {
+            const gaps = near.flatMap((c) => [off(Math.min(...c.map((d) => d.startAngle))), off(Math.max(...c.map((d) => d.endAngle)))])
+              .filter((t) => Math.abs(t) <= FF_TURN_MAX && !splits(t)).sort((a, b) => Math.abs(a) - Math.abs(b));
+            line = gaps.length ? gaps[0] : 0;
+          }
+          ffTurns[[way, gen, home]] = line;
+        });
+      });
+    }
+    const ffTurnAt = (way, d, home) => home + (ffTurns[[way, d.gen, home]] || 0);
+    function ffArcFlip(d) { const x = ffDeg(d.midAngle); return state.geometry !== '210' && (x > 0 ? x > ffTurnAt('along', d, 90) : x <= ffTurnAt('along', d, -90)); }
+    function ffRadialIn(d) { const x = ffDeg(d.midAngle); return Math.abs(x) <= 90 ? x <= ffTurnAt('out', d, 0) : (x > 0 ? x : x + 360) > ffTurnAt('out', d, 180); }
 
 """
 DRAW = """        ffRingName(labelG, d, p, textColor);   // WHEEL-RING-25DEC: every ring, at every size and Depth
