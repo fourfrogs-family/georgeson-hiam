@@ -28,8 +28,10 @@
       var a = +b.getAttribute('data-ahn'), p = ANCESTORS[String(a)], o = !!(p && out(a, p, whole));
       li.hidden = o; if (o) hid++;
     });
-    sec.querySelectorAll('li:not([hidden]) > button.tl-p[data-ahn]').forEach(function (b) { if (!b.closest('li[hidden]')) shown++; });
-    if (!hid) { sub.textContent = base; return; }
+    // count people, not places on the Wheel: someone who appears twice is one person (Council fix 05, 30 Dec 2026)
+    var seen = {};
+    sec.querySelectorAll('li:not([hidden]) > button.tl-p[data-ahn]').forEach(function (b) { if (b.closest('li[hidden]')) return; var q = ANCESTORS[b.getAttribute('data-ahn')], k = q && q.pid ? q.pid : 'a' + b.getAttribute('data-ahn'); if (!seen[k]) { seen[k] = 1; shown++; } });
+    if (!hid) { sub.textContent = base.replace(/^\d+ people/, shown + ' people'); return; }
     var label = window.FFExplore && FFExplore.label ? FFExplore.label() : 'the family you chose';
     sub.innerHTML = '';
     sub.appendChild(document.createTextNode(label + ': ' + shown + ' people. The first generations are here too, as the way in. Under each person are their parents. Choose a name to open their page. '));

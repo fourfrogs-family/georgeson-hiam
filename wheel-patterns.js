@@ -384,13 +384,20 @@
 
     // outline every matching slice (the cue that doesn't rely on colour), and keep the words in step
     var innerChart = renderChart;
-    window.renderChart = function () { var o = innerChart.apply(this, arguments); outline(); describe(); syncMenu(); return o; };
+    window.renderChart = function () { var o = innerChart.apply(this, arguments); outline(); describe(); syncMenu(); patternList(); return o; };
+    document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#tree-list-toggle, .tl-toggle, .tl-skip, [data-tl-toggle], #wh-list-btn')) setTimeout(patternList, 0); });
+    var tl = document.getElementById('tree-list');
+    if (tl && window.MutationObserver) new MutationObserver(function () { setTimeout(patternList, 0); }).observe(tl, { attributes: true, attributeFilter: ['hidden'] });
+    else document.addEventListener('click', function () { setTimeout(patternList, 0); });
 
     var css = document.createElement('style');
     css.id = 'ffp-css';
     css.textContent =
       'html body #wh-bar #wh-lens-row.ffp-row{height:auto!important;min-height:44px;flex-wrap:wrap!important;row-gap:4px;overflow:visible!important;-webkit-mask-image:none;mask-image:none}' +
       '#wh-lens-row.ffp-row .ffp-pick{display:inline-flex;align-items:stretch;flex:none}' +
+      '#ffp-listpick{margin:8px 0 14px;padding:10px 12px;border:2px solid #2a1a2c;border-radius:10px;background:#fff}' +
+      '#ffp-listpick .ffp-lh{margin:0;font:600 17px/1.3 Inter,system-ui,sans-serif;color:#2a1a2c}#ffp-listpick .ffp-ln{margin:2px 0 6px;font:400 15px/1.35 Inter,system-ui,sans-serif;color:#3A423E}' +
+      '#ffp-listpick .ffp-lg{margin:8px 0 2px;font:600 15px/1.3 Inter,system-ui,sans-serif;color:#2a1a2c}#ffp-listpick .tl-p{min-height:44px}' +
       '#ffp-bday{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}#ffp-bday[hidden]{display:none}' +
       '#ffp-bday button{min-height:44px;min-width:44px;padding:0 14px;border:1px solid #e4dccf;border-radius:9px;background:#fff;color:#2a1a2c;font:600 15px/1.2 Inter,system-ui,sans-serif;cursor:pointer}' +
       '#ffp-bday button.on{background:#F3EFE6;border-color:#2a1a2c}#ffp-bday button:focus-visible{outline:3px solid #2a1a2c;outline-offset:2px}' +
@@ -473,6 +480,44 @@
     }
     if (el.innerHTML !== html) el.innerHTML = html;
     el.title = el.textContent;
+  }
+
+  // ---- Council fix 05: "Show as a list" keeps what the pattern picked ----
+  // Above the family tree, the list names the distinct people the pattern lights up (one line each, however many places
+  // they have on the Wheel), grouped as the key groups them, so the list never loses the discovery the visitor chose.
+  function patternList() {
+    var sec = document.getElementById('tree-list'), old = document.getElementById('ffp-listpick');
+    var l = typeof lensOf === 'function' ? lensOf() : null;
+    if (!sec || sec.hidden || !l) { if (old) old.remove(); return; }
+    var inWheel = function (p) { return lensRing(p) !== null; };
+    var line = function (p, extra) {
+      var y = lensSpan(p), yy = y[0] !== null || y[1] !== null ? (y[0] !== null ? y[0] : '') + '\u2013' + (y[1] !== null ? y[1] : '') : '';
+      return '<button type="button" class="tl-p" data-ahn="' + p.ahn + '"><span class="tl-n">' + esc(p.name) + '</span> <span class="tl-m">' + esc([yy, extra].filter(Boolean).join(' \u00b7 ')) + '</span></button>';
+    };
+    var groups = [], title = '';
+    if (l.ffPat === 'pick') {
+      var c = current(l); if (!c) { if (old) old.remove(); return; }
+      var ps = c.people.filter(inWheel);
+      title = (LABEL[stepKey(l.key)] || l.label) + ': ' + (l.key === 'work' && c.mem ? c.label.replace(MEM, '') + ', as the family remembers' : c.label);
+      groups.push({ h: '', ps: ps, extra: function (p) { var e = c.ent && c.ent[p.pid]; return e ? [e.t, e.y].filter(Boolean).join(', ') : ''; } });
+    } else if (l.ffPat === 'alive') {
+      var a = [], m = [];
+      pool().forEach(function (p) { if (!inWheel(p)) return; var i = l.band(p); if (i === 0) a.push(p); else if (i === 3) m.push(p); });
+      title = 'Alive in ' + state.lensYear;
+      groups.push({ h: '', ps: a }); if (m.length) groups.push({ h: 'Born by then, death year not on record', ps: m });
+    } else if (l.bands && l.bands.length && ORDER.indexOf(stepKey(l.key)) >= 0 && l.key !== 'branch') {
+      title = l.label + (BKEYS.indexOf(l.key) >= 0 ? ': ' + BDAY[BKEYS.indexOf(l.key)][1] : '');
+      var by = l.bands.map(function () { return []; });
+      pool().forEach(function (p) { if (inWheel(p)) { var i = l.band(p); if (by[i]) by[i].push(p); } });
+      by.forEach(function (ps, i) { if (ps.length && i < l.bands.length - 1) groups.push({ h: l.bands[i][0], ps: ps }); });
+    } else { if (old) old.remove(); return; }
+    var n = {}; groups.forEach(function (g) { g.ps.forEach(function (p) { n[p.pid] = 1; }); });
+    var cnt = Object.keys(n).length;
+    var html = '<h3 class="ffp-lh">' + esc(title) + '</h3><p class="ffp-ln">' + cnt + ' ' + (cnt === 1 ? 'person' : 'people') + '. The family tree follows.</p>' +
+      groups.map(function (g) { return (g.h ? '<h4 class="ffp-lg">' + esc(g.h) + ' (' + g.ps.length + ')</h4>' : '') + g.ps.map(function (p) { return line(p, g.extra ? g.extra(p) : ''); }).join(''); }).join('');
+    var box = old || document.createElement('div');
+    if (!old) { box.id = 'ffp-listpick'; box.setAttribute('role', 'region'); box.setAttribute('aria-label', 'People this pattern picks'); var sub = sec.querySelector('.tl-sub'); (sub && sub.nextSibling ? sec.insertBefore(box, sub.nextSibling) : sec.appendChild(box)); }
+    if (box.innerHTML !== html) box.innerHTML = html;
   }
 
   window.FFPatterns = { install: install, order: ORDER, _t: { exactDay: exactDay, region: region, town: town, maybeLiving: maybeLiving } };
