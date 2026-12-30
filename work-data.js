@@ -75,7 +75,7 @@ window.FF_WORK = {
  ],
  "P011": [
   {
-   "t": "Farm laborer",
+   "t": "Farm labourer",
    "g": [
     "Farm labourer"
    ],
