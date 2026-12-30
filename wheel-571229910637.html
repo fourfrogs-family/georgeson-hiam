@@ -1741,12 +1741,9 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
       Helen: ['Nell', 'Nellie'], Eleanor: ['Nell', 'Nellie', 'Ellie'], Ellen: ['Nell', 'Nellie'], Isabella: ['Bella'], Virginia: ['Ginny'], Lucinda: ['Lucy', 'Cindy'] };
     // UNKNOWN-SURNAME-29DEC: a slice leaves out "(maiden name unknown)"; the card says it.
     function ffKnownPart(name) { return String(name || '').replace(/\s*\((?:maiden |birth |family |last )?(?:sur)?names? (?:is )?(?:unknown|not known)\)/gi, '').trim(); }
-    // GOES-BY-25DEC: the name someone goes by comes first on their slice; the full recorded name stays the card's title.
-    function ffCallName(p) { return p.goesBy ? `${p.goesBy} (${p.name})` : p.name; }
-    function ffNameChoices(p) {
-      if (!p) return [];
-      if (p.private) return ['Private'];
-      if (p.goesBy) { const w = p.goesBy.split(' '); return [...new Set([p.goesBy, w[0] + ' ' + w[w.length - 1], w[0]])]; }
+    // KNOWN-AS-30DEC: the name someone was known by, from the record: in quotes in the name, a usual short form in brackets,
+    // or a usual short form among the other names.
+    function ffKnownAs(p) {
       const raw = ffKnownPart(p.name).replace(/\s+/g, ' ').trim(), q = raw.match(/["\u201C]([^"\u201D]+)["\u201D]/);
       let known = q ? q[1].trim() : '';
       // an other name counts as "known as" only when it is a usual short form of the first name (Margaret: Peggy), never
@@ -1755,12 +1752,24 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
         const first0 = String(p.given || '').split(' ')[0], nicks = FF_NICK[first0] || [];
         String(p.otherNames).split(/[;,]/).map((x) => x.trim()).some((o) => (nicks.includes(o) ? (known = o, true) : false));
       }
+      if (!known) { const b = raw.match(/\(([^)\s]+)\)/); if (b && (FF_NICK[raw.split(' ')[0]] || []).includes(b[1])) known = b[1]; }
+      return known;
+    }
+    // GOES-BY-25DEC: the name someone goes by comes first on their slice; the full recorded name stays the card's title.
+    function ffCallName(p) { return p.goesBy ? `${p.goesBy} (${p.name})` : p.name; }
+    function ffNameChoices(p) {
+      if (!p) return [];
+      if (p.private) return ['Private'];
+      if (p.goesBy) { const w = p.goesBy.split(' '); return [...new Set([p.goesBy, w[0] + ' ' + w[w.length - 1], w[0]])]; }
+      const raw = ffKnownPart(p.name).replace(/\s+/g, ' ').trim();
+      const known = ffKnownAs(p);
       const words = raw.replace(/["\u201C][^"\u201D]+["\u201D]/, ' ').replace(/\([^)]*\)/g, ' ').split(' ').filter((w) => w && !FF_TITLE.test(w));
       const first = words[0] || '', sur = String(p.surname || '').trim();
       const si = sur ? words.lastIndexOf(sur.split(' ')[0]) : -1;
       const last = si > 0 ? words.slice(si).join(' ') : (sur || (words.length > 1 ? words[words.length - 1] : ''));
-      const out = [raw.split(' ').filter((w) => !FF_TITLE.test(w)).join(' '), words.join(' ')];
-      if (known && last) out.push(known + ' ' + last);
+      const out = [raw.split(' ').filter((w) => !FF_TITLE.test(w)).join(' ')];
+      if (known && last) out.push(known + ' ' + last);   // KNOWN-AS-30DEC: before the first name
+      out.push(words.join(' '));
       if (first && last) out.push(first + ' ' + last);
       if (known) out.push(known);
       out.push(first);
@@ -2007,8 +2016,8 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
           }
           if (!p.private) {
             const hub = labelG.select('text.wedge-label[data-ahn="' + d.ahn + '"]').attr('fill', textColor).attr('font-size', ffScreenNames() ? a11yPx(12) + 'px' : '9px');
-            const first = (p.given || p.name || '').split(' ')[0];
-            const rest = p.surname || ffKnownPart(p.name).split(' ').slice(1).join(' ');
+            const first = (p.goesBy || ffKnownAs(p) || p.given || p.name || '').split(' ')[0];
+            const rest = (p.goesBy ? p.goesBy.split(' ').pop() : '') || p.surname || ffKnownPart(p.name).split(' ').slice(1).join(' ');
             hub.append('tspan').attr('x', 0).attr('dy', rest ? '-0.55em' : 0).text(truncateLabel(first, 14));
             if (rest) hub.append('tspan').attr('x', 0).attr('dy', '1.15em').text(truncateLabel(rest, 14));
             if (ffScreenNames()) { const box = hub.node().getBBox(), max = d.outerR * 1.6; if (box.width > max) hub.attr('font-size', (a11yPx(12) * max / box.width) + 'px'); }   // a11y B2: a long centre label (siblings) shrinks to fit the centre
