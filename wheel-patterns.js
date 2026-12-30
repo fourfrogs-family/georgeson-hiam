@@ -110,16 +110,15 @@
   }
   // exact numbers (Halley, 30 Dec 2026: "should be 1, 2, 3, 4"): one chip per number found on this Wheel, light to dark
   function kidsLens() {
-    var max = 0; pool().forEach(function (p) { var n = kidCount(p); if (n && n > max) max = n; });
-    var mix = function (t) {
-      var a = [0xD6, 0xE6, 0xF1], b = [0x16, 0x3A, 0x55];
-      return '#' + a.map(function (x, i) { return ('0' + Math.round(x + (b[i] - x) * t).toString(16)).slice(-2); }).join('');
-    };
-    var bands = [];
-    for (var i = 1; i <= max; i++) bands.push([i + (i === 1 ? ' child' : ' children'), mix(max > 1 ? (i - 1) / (max - 1) : 1)]);
+    // only the numbers that occur (06 L-kd-b), light to dark by size
+    var seen = {}, max = 0;
+    pool().forEach(function (p) { var n = kidCount(p); if (n) { seen[n] = 1; if (n > max) max = n; } });
+    var nums = Object.keys(seen).map(Number).sort(function (x, y) { return x - y; });
+    var mix = function (t) { var a=[0xD6,0xE6,0xF1], b=[0x16,0x3A,0x55]; return '#'+a.map(function(x,i){return ('0'+Math.round(x+(b[i]-x)*t).toString(16)).slice(-2);}).join(''); };
+    var bands = nums.map(function (n) { return [n + (n === 1 ? ' child' : ' children'), mix(max > 1 ? (n - 1) / (max - 1) : 1)]; });
     bands.push(['Not counted yet', LENS_BLANK]);
     return { key: 'kids', label: 'Number of children', note: 'How many children each couple had, where a record gives the whole family.',
-      bands: bands, band: function (p) { var n = kidCount(p); return n === null ? max : n - 1; } };
+      bands: bands, band: function (p) { var n = kidCount(p); return n === null ? nums.length : nums.indexOf(n); } };
   }
   var ANIMALS = ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'];
   function newLenses() {
