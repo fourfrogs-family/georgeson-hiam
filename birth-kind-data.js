@@ -4,6 +4,7 @@
    Birthdays (Same day, Star signs) use none of these; Month and Chinese zodiac allow "month". The card keeps the date as it is.
    Non-private Wheel pids only. wheel-patterns.js reads it; tools/wheel_patterns_19dec.py loads it. */
 window.FF_BIRTH_KIND = {
+ "P618": "baptism",
  "P016": "year",
  "P021": "estimate",
  "P028": "estimate",
