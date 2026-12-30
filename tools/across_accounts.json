@@ -144,9 +144,9 @@
    "b": "hiam",
    "who": "Erick Christophersen Hoyum",
    "y": 1855,
-   "w": "1850s",
+   "w": "Probably the 1850s",
    "line": "Came from Norway",
-   "when": "1850s",
+   "when": "Probably the 1850s",
    "note": "Erick and his brother Christian grew up in Luster, in Sogn. Both made their homes in western Wisconsin, Erick at Sterling and Christian at Freeman.",
    "src": "Family research",
    "ppl": [
@@ -369,7 +369,7 @@
    "y": 1873,
    "line": "Registered to leave from Nysted, Denmark",
    "when": "28 April 1873",
-   "note": "The Nysted entry lists a 16-year-old Kirsten Rasmussen. She is on the list of a ship that reached New York on 19 May.",
+   "note": "The Nysted entry lists a 16-year-old Kirsten Rasmussen. She is probably the Kirsten Rasmussen on the list of a ship that reached New York on 19 May.",
    "more": "Two older brothers were already in Waupaca, Wisconsin. She settled there too, and raised 11 children.",
    "src": "Danish emigration register; New York passenger list",
    "ppl": [
@@ -392,7 +392,7 @@
       40.71,
       -74.01
      ],
-     "t": "Arrived 19 May 1873"
+     "t": "Probably arrived 19 May 1873"
     },
     {
      "n": "Waupaca, Wisconsin",
@@ -1242,7 +1242,7 @@
    "line": "In Wisconsin by 1860",
    "b": "georgeson",
    "who": "Barney and Jane Dailey",
-   "note": "Barney and Jane were born in Ireland. The 1860 census finds them in the Town of St. Lawrence, Waupaca County, Wisconsin, with their son Edward.",
+   "note": "Barney and Jane were born in Ireland. The 1860 census finds them in the Town of St. Lawrence, Waupaca County, Wisconsin, with Edward, probably their son.",
    "src": "1860 census",
    "ppl": [
     "P600",
@@ -1438,7 +1438,7 @@
    "storyNote": "Friedrich signed his sermon book at Prenzlau early in 1867. That year he left for America as a widower. His son Ernst, who was three, stayed behind."
   },
   "GEO-M06": {
-   "storyNote": "The Nysted entry lists a 16-year-old Kirsten Rasmussen. She is on the list of a ship that reached New York on 19 May."
+   "storyNote": "The Nysted entry lists a 16-year-old Kirsten Rasmussen. She is probably the Kirsten Rasmussen on the list of a ship that reached New York on 19 May."
   },
   "ZBYT-M03": {
    "storyNote": "The Putzkes came with their daughter Maria, who was about ten. By 1880 they were farming in Carver County, Minnesota."
@@ -1492,7 +1492,7 @@
    "storyNote": "The 1930 census gives 1925 as the year Jenny came. She was about 16. Her mother, Wilhelmine, landed at New York that October."
   },
   "DAIL-M11": {
-   "storyNote": "Barney and Jane were born in Ireland. The 1860 census finds them in the Town of St. Lawrence, Waupaca County, Wisconsin, with their son Edward.",
+   "storyNote": "Barney and Jane were born in Ireland. The 1860 census finds them in the Town of St. Lawrence, Waupaca County, Wisconsin, with Edward, probably their son.",
    "yL": 1860,
    "yA": 1860
   },
