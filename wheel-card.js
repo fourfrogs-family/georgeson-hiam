@@ -677,9 +677,9 @@
     // Who they are, without describing them relative to a viewer (visitor-text rule): parent of their child on this line
     var kid = visibleChild(ahn);
     var anchor = kid && !kid.private && kid.name ? (p.sex === 'M' ? 'Father' : p.sex === 'F' ? 'Mother' : 'Parent') + ' of ' + kid.name : '';
-    var rel = p.occupation || '';
+    var rel = window.FFFacts && window.FF_WORK ? FFFacts.workShort(p) : (p.occupation || '');   // FACTS-30DEC
     var sum = [];
-    if (p.birthDate || p.birthPlace) sum.push('Born' + (yearOf(p.birthDate) ? ' ' + yearOf(p.birthDate) : '') + (p.birthPlace ? ' in ' + place(p.birthPlace) : ''));
+    if (p.birthDate || p.birthPlace) sum.push((window.FFFacts ? FFFacts.bornWord(p) : 'Born') + (yearOf(p.birthDate) ? ' ' + yearOf(p.birthDate) : '') + (p.birthPlace ? ' in ' + place(p.birthPlace) : ''));
     if (p.deathDate || p.deathPlace) sum.push('Died' + (yearOf(p.deathDate) ? ' ' + yearOf(p.deathDate) : '') + (p.deathPlace ? ' in ' + place(p.deathPlace) : ''));
     var extras = [], kidsHtml = familyRows(+ahn,extras), previous = trail[trail.length-1];
     var allowMemory = true;
@@ -708,7 +708,7 @@
     if (exploreRow) kidsHtml = kidsHtml ? kidsHtml.replace(/<\/section>$/, exploreRow + '</section>') : '<section class="wc-family" aria-label="Explore">' + exploreRow + '</section>';
     l1.innerHTML = '<div class="wc-top"><div class="wc-eyebrow">' + (br ? '<i style="background:' + esc(br.color) + '"></i>' : '') + '<span>' + esc(line) + '</span></div>' +
       (browse ? '<div class="wc-nav">' + browse + '</div>' : '') + '</div>' +
-      '<div class="wc-id"><div class="wc-pic"></div><div style="min-width:0;flex:1"><h2 id="wc-name" tabindex="-1">' + esc(p.name) + '</h2>' + (p.goesBy ? '<p style="margin:2px 0;font-size:15px">Goes by ' + esc(p.goesBy) + '</p>' : '') +
+      '<div class="wc-id"><div class="wc-pic"></div><div style="min-width:0;flex:1"><h2 id="wc-name" tabindex="-1">' + esc(window.FFFacts ? FFFacts.heading(p).h : p.name) + '</h2>' + (window.FFFacts && FFFacts.heading(p).sub ? '<p class="wc-rec" style="margin:2px 0;font-size:15px">' + esc(FFFacts.heading(p).sub) + '</p>' : '') + (p.goesBy ? '<p style="margin:2px 0;font-size:15px">Goes by ' + esc(p.goesBy) + '</p>' : '') +
       (p.lifespan && !(yearOf(p.birthDate) && yearOf(p.deathDate)) ? '<p class="wc-life">' + esc(String(p.lifespan).replace(/\s*[–-]\s*/, '–')) + '</p>' : '') +
       (sum.length ? '<p class="wc-sum">' + sum.map(function (v) { return '<span>' + esc(v) + '</span>'; }).join('') + '</p>' : '') +
       (anchor || rel ? '<p class="wc-anchor">' + esc([anchor, rel].filter(Boolean).join(' · ')) + '</p>' : '') + '<div class="wc-cousin"></div>' +
