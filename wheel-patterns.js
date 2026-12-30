@@ -367,7 +367,37 @@
     };
 
     var keyNow = window.lensKey;
-    window.lensKey = function () { var o = keyNow.apply(this, arguments); bdaySwitch(); return o; };
+    window.lensKey = function () { var o = keyNow.apply(this, arguments); bdaySwitch(); playButton(); return o; };
+
+    // ---- Council fix 10: the control bar on phones and keyboard ----
+    // Play says Pause while it plays; with Less motion (or the system's reduced motion) it steps 5 years per press instead of
+    // animating. Escape on the pattern menu puts focus back on its button.
+    var calm = function () { return document.documentElement.classList.contains('ff-calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); };
+    function playButton() {
+      var b = document.getElementById('lens-play'); if (!b || b.dataset.ffp) return;
+      b.dataset.ffp = '1';
+      var paint = function () {
+        if (calm()) { if (b.textContent !== '+5') b.textContent = '+5'; b.setAttribute('aria-label', 'Forward 5 years'); b.title = 'Forward 5 years'; b.removeAttribute('aria-pressed'); return; }
+        var on = /\u275A/.test(b.textContent); b.setAttribute('aria-label', on ? 'Pause' : 'Play'); b.title = on ? 'Pause' : 'Play'; b.setAttribute('aria-pressed', String(on));
+      };
+      if (window.MutationObserver) new MutationObserver(paint).observe(b, { childList: true, characterData: true, subtree: true });   // paint only writes text when it differs, so this settles
+      // 06 L-ct-a: Less motion can be switched on after the Wheel loads, so repaint when it changes and before each press
+      if (window.MutationObserver) new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      b.addEventListener('click', function (e) {
+        paint();
+        if (!calm()) return;
+        e.stopImmediatePropagation(); e.preventDefault();
+        var sl = document.getElementById('lens-year'); if (!sl) return;
+        var y = +state.lensYear + 5; if (y > +sl.max) y = +sl.min;
+        lensSetYear(y);
+      }, true);
+      paint();
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var panel = document.getElementById('lens-panel'), btn = document.getElementById('lens-btn');
+      if (panel && !panel.hidden && btn) setTimeout(function () { btn.focus(); }, 0);
+    }, true);
 
     // Alive in…: tapping someone jumps to the year they were born (who was alive when Grandma was born)
     var innerSel = selectAncestor;
@@ -398,6 +428,10 @@
       '#ffp-listpick{margin:8px 0 14px;padding:10px 12px;border:2px solid #2a1a2c;border-radius:10px;background:#fff}' +
       '#ffp-listpick .ffp-lh{margin:0;font:600 17px/1.3 Inter,system-ui,sans-serif;color:#2a1a2c}#ffp-listpick .ffp-ln{margin:2px 0 6px;font:400 15px/1.35 Inter,system-ui,sans-serif;color:#3A423E}' +
       '#ffp-listpick .ffp-lg{margin:8px 0 2px;font:600 15px/1.3 Inter,system-ui,sans-serif;color:#2a1a2c}#ffp-listpick .tl-p{min-height:44px}' +
+      // 44 px targets at every width and text size (Council fix 10)
+      'html body #wh-bar #gen-select{min-height:44px!important}' +
+      'html body #wh-bar #lens-year{height:44px!important;min-height:44px;margin-top:0;margin-bottom:0;background:transparent;cursor:pointer}' +
+      'html body #wh-bar #lens-play{min-width:44px!important;min-height:44px!important}' +
       '#ffp-bday{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}#ffp-bday[hidden]{display:none}' +
       '#ffp-bday button{min-height:44px;min-width:44px;padding:0 14px;border:1px solid #e4dccf;border-radius:9px;background:#fff;color:#2a1a2c;font:600 15px/1.2 Inter,system-ui,sans-serif;cursor:pointer}' +
       '#ffp-bday button.on{background:#F3EFE6;border-color:#2a1a2c}#ffp-bday button:focus-visible{outline:3px solid #2a1a2c;outline-offset:2px}' +
