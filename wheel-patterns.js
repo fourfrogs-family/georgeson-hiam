@@ -108,15 +108,26 @@
     var n = k.filter(function (c) { return c && c.n && c.n !== 'Private' && !/ & /.test(c.n); }).length;
     return n || null;
   }
+  // exact numbers (Halley, 30 Dec 2026: "should be 1, 2, 3, 4"): one chip per number found on this Wheel, light to dark
+  function kidsLens() {
+    var max = 0; pool().forEach(function (p) { var n = kidCount(p); if (n && n > max) max = n; });
+    var mix = function (t) {
+      var a = [0xD6, 0xE6, 0xF1], b = [0x16, 0x3A, 0x55];
+      return '#' + a.map(function (x, i) { return ('0' + Math.round(x + (b[i] - x) * t).toString(16)).slice(-2); }).join('');
+    };
+    var bands = [];
+    for (var i = 1; i <= max; i++) bands.push([i + (i === 1 ? ' child' : ' children'), mix(max > 1 ? (i - 1) / (max - 1) : 1)]);
+    bands.push(['Children not listed yet', LENS_BLANK]);
+    return { key: 'kids', label: 'Number of children', note: 'How many children are named in the records for each ancestor. Families were often larger than the records we have found.',
+      bands: bands, band: function (p) { var n = kidCount(p); return n === null ? max : n - 1; } };
+  }
   var ANIMALS = ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'];
   function newLenses() {
     var monthCols = ['#5E7FA8', '#7D93B8', '#7FA36A', '#5E9A5A', '#9CBF5E', '#E3B94A', '#E09A3E', '#C97A3A', '#B5604A', '#9A5A3A', '#7A5A4A', '#3F5F8A'];
     var seasonCols = ['#7FA36A', '#E3B94A', '#C97A3A', '#5E7FA8'];
     var zCols = ['#8C5A2B', '#6E8B3D', '#C8553D', '#E3C55A', '#3B6FA0', '#4F7A4A', '#A63A2A', '#CDAE3C', '#E07B39', '#B5544A', '#5E4E90', '#6FA3C7'];
     return [
-      { key: 'kids', label: 'Number of children', note: 'How many children are named in the records for each ancestor. Families were often larger than the records we have found.',
-        bands: [['10 or more children', '#1F4E6B'], ['6 to 9 children', '#3F7CA0'], ['3 to 5 children', '#7FB0CF'], ['1 or 2 children', '#C9DEEC'], ['Children not listed yet', LENS_BLANK]],
-        band: function (p) { var n = kidCount(p); return n === null ? 4 : n >= 10 ? 0 : n >= 6 ? 1 : n >= 3 ? 2 : 3; } },
+      kidsLens(),
       { key: 'month', label: 'Birth month', note: 'The month each ancestor was born, where the record gives it.',
         bands: MONTHS.map(function (n, i) { return [n, monthCols[i]]; }).concat([['Month not on record', LENS_BLANK]]),
         band: function (p) { var x = birthMonth(p); return x ? x.m : 12; } },
