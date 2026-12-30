@@ -79,5 +79,7 @@
     var h = known + ' ' + sur;
     return h === name ? { h: name, sub: '' } : { h: h, sub: 'Recorded as ' + name.replace(/\s*["\u201C][^"\u201D]+["\u201D]/, '').replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim() };
   }
-  window.FFFacts = { age: age, work: work, workShort: workShort, kids: kids, heading: heading, _parse: parse };
+  // a birth date that is really a baptism says so (Research, 30 Dec: e.g. "Baptized 20 August 1615")
+  function bornWord(p) { return kind(p) === 'baptism' ? 'Baptized' : 'Born'; }
+  window.FFFacts = { bornWord: bornWord, age: age, work: work, workShort: workShort, kids: kids, heading: heading, _parse: parse };
 })();
