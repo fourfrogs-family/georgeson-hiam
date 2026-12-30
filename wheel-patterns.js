@@ -37,12 +37,12 @@
     return d === null && (b === null || b > new Date().getFullYear() - 110) && !p.deathDate;
   }
   function first(p) { return String(p.given || '').trim().split(/\s+/)[0] || ''; }
-  // Council fix 03: a birthday needs a birth. window.FF_BIRTH_KIND = { pid: 'baptism' | 'christening' | 'estimate' | 'birth' }
+  // Council fix 03: a birthday needs a birth. window.FF_BIRTH_KIND = { pid: 'baptism' | 'estimate' | 'year' | 'month' | 'tree' | 'inferred' }
   // (birth-kind-data.js, from the Research frog) marks dates that are not a recorded birth; those never make a birthday.
-  function birthOK(p) { var k = (window.FF_BIRTH_KIND || {})[p.pid]; return !k || k === 'birth'; }
+  function birthOK(p, lvl) { var k = (window.FF_BIRTH_KIND || {})[p.pid]; return !k || k === 'birth' || (lvl === 'month' && k === 'month'); }
   // an exact day of birth: "10 December 1905"; estimates (c., bef., about) and month-or-year-only dates don't count
   function exactDay(p) {
-    if (!birthOK(p)) return null;
+    if (!birthOK(p, 'day')) return null;
     var m = /^(\d{1,2}) ([A-Z][a-z]+) (\d{4})$/.exec(String(p.birthDate || '').trim());
     if (!m) return null;
     var mo = MONTHS.indexOf(m[2]), d = +m[1];
@@ -106,7 +106,7 @@
   // A month counts only when the record gives it ("10 December 1905" or "December 1905"); estimates don't. Fail-closed like
   // Same birthday: anyone who could still be living stays in "not known".
   function birthMonth(p) {
-    if (maybeLiving(p) || !birthOK(p)) return null;
+    if (maybeLiving(p) || !birthOK(p, 'month')) return null;
     var b = String(p.birthDate || '').trim(), m = /^(?:(\d{1,2}) )?([A-Z][a-z]+) (\d{4})$/.exec(b);
     if (!m) return null;
     var mo = MONTHS.indexOf(m[2]); return mo < 0 ? null : { m: mo, d: m[1] ? +m[1] : null, y: +m[3] };
