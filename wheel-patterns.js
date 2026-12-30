@@ -381,7 +381,10 @@
         var on = /\u275A/.test(b.textContent); b.setAttribute('aria-label', on ? 'Pause' : 'Play'); b.title = on ? 'Pause' : 'Play'; b.setAttribute('aria-pressed', String(on));
       };
       if (window.MutationObserver) new MutationObserver(paint).observe(b, { childList: true, characterData: true, subtree: true });   // paint only writes text when it differs, so this settles
+      // 06 L-ct-a: Less motion can be switched on after the Wheel loads, so repaint when it changes and before each press
+      if (window.MutationObserver) new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
       b.addEventListener('click', function (e) {
+        paint();
         if (!calm()) return;
         e.stopImmediatePropagation(); e.preventDefault();
         var sl = document.getElementById('lens-year'); if (!sl) return;
