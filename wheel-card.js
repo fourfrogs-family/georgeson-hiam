@@ -679,7 +679,7 @@
     var anchor = kid && !kid.private && kid.name ? (p.sex === 'M' ? 'Father' : p.sex === 'F' ? 'Mother' : 'Parent') + ' of ' + kid.name : '';
     var rel = window.FFFacts && window.FF_WORK ? FFFacts.workShort(p) : (p.occupation || '');   // FACTS-30DEC
     var sum = [];
-    if (p.birthDate || p.birthPlace) sum.push('Born' + (yearOf(p.birthDate) ? ' ' + yearOf(p.birthDate) : '') + (p.birthPlace ? ' in ' + place(p.birthPlace) : ''));
+    if (p.birthDate || p.birthPlace) sum.push((window.FFFacts ? FFFacts.bornWord(p) : 'Born') + (yearOf(p.birthDate) ? ' ' + yearOf(p.birthDate) : '') + (p.birthPlace ? ' in ' + place(p.birthPlace) : ''));
     if (p.deathDate || p.deathPlace) sum.push('Died' + (yearOf(p.deathDate) ? ' ' + yearOf(p.deathDate) : '') + (p.deathPlace ? ' in ' + place(p.deathPlace) : ''));
     var extras = [], kidsHtml = familyRows(+ahn,extras), previous = trail[trail.length-1];
     var allowMemory = true;

@@ -22,11 +22,15 @@ HTML = [
      "      if (window.FFFacts && window.FF_WORK) { const w = FFFacts.work(p); if (w) facts.push({ label: 'Work', value: w }); }   // FACTS-30DEC\n"
      "      else if (p.occupation) {\n        facts.push({ label: 'Occupation', value: p.occupation });\n      }\n"
      "      if (window.FFFacts && FFFacts.kids(p)) facts.push({ label: 'Number of children', value: FFFacts.kids(p) });"),
+    ("        facts.push({ label: 'Born', value:",
+     "        facts.push({ label: window.FFFacts ? FFFacts.bornWord(p) : 'Born', value:"),
     # a lead reads once as "Possible military service", without "Possible:" again on the line under it (06 L-cf-f)
     ("      v.line = v.line.replace(/^Not stated\\b.*$/i, '');",
      "      v.line = v.line.replace(/^Not stated\\b.*$/i, '').replace(/^Possible(?::\\s*|$)/i, '');   // FACTS-30DEC"),
 ]
 CARD = [
+    ("    if (p.birthDate || p.birthPlace) sum.push('Born' + ",
+     "    if (p.birthDate || p.birthPlace) sum.push((window.FFFacts ? FFFacts.bornWord(p) : 'Born') + "),
     # the short line under the name: the archives' wheel-card.js differ here, so either form is accepted
     (["    var rel = p.occupation || '';", "    var rel = [anchor, p.occupation || ''].filter(Boolean).join(' · ');"],
      ["    var rel = window.FFFacts && window.FF_WORK ? FFFacts.workShort(p) : (p.occupation || '');   // FACTS-30DEC",
