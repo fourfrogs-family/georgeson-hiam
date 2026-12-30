@@ -313,7 +313,12 @@
       ok = BDAY.filter(function (x) { return ok.indexOf(x) >= 0; });
       el.hidden = false;
       el.innerHTML = ok.map(function (x) { return '<button type="button" data-bd="' + x[0] + '" aria-pressed="' + (x[0] === cur) + '" class="' + (x[0] === cur ? 'on' : '') + '">' + x[1] + '</button>'; }).join('');
-      el.querySelectorAll('[data-bd]').forEach(function (b) { b.addEventListener('click', function () { if (b.dataset.bd !== lensCurrent()) setColour(b.dataset.bd); }); });
+      el.querySelectorAll('[data-bd]').forEach(function (b) { b.addEventListener('click', function () {
+        if (b.dataset.bd === lensCurrent()) return;
+        setColour(b.dataset.bd);
+        // 06 F-cw-a: the switch is redrawn, so keep focus on the view just chosen
+        var again = document.querySelector('#ffp-bday [data-bd="' + b.dataset.bd + '"]'); if (again) again.focus();
+      }); });
     }
 
     // colours: a picked person keeps their branch colour; everyone else goes pale
