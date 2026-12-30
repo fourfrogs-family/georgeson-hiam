@@ -1,0 +1,70 @@
+/* Person-card facts (Council's whole-Wheel review, 30 Dec 2026; Halley agreed its picks the same day). Identical in
+   georgeson-hiam, harris-ledford-archive and mustermann-vandersample; tools/wheel_facts_30dec.py loads it before wheel-card.js.
+   - Age at death is worked out from the dates shown (Council fix 04), never copied from a stored age: an exact number only when
+     both dates are full recorded days; "about" when a date is an estimate, a year, a baptism or from a family tree; nothing for
+     "after"/"before" dates. FF_AGE_NOTE (card-facts-data.js, Research) gives the words where the sources disagree.
+   - Military (fix 02): a "service" entry shows only for someone Research found served (FF_MILITARY status "served").
+     Draft registrations stay, headed as such. Entries Research matched to another person are not shown.
+   - Work (fix 07): the reviewed, dated entries (FF_WORK, work-data.js), several per person; family memory said as such.
+   - Children (fix 06): a documented total with what it counts ("5 born, 4 living"), from FF_CHILDREN_TOTALS.
+   - Name (fix 08): the name they were known by and their birth surname leads; the name as recorded follows. */
+(function () {
+  'use strict';
+  if (typeof ANCESTORS === 'undefined') return;
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function parse(s) {
+    s = String(s || '').trim(); if (!s) return null;
+    var m = /^(\d{1,2}) ([A-Z][a-z]+) (\d{4})$/.exec(s);
+    if (m && MONTHS.indexOf(m[2]) >= 0) return { y: +m[3], m: MONTHS.indexOf(m[2]), d: +m[1], day: true };
+    if (/^(bef|aft|after|before|by)\b/i.test(s)) return { bound: true };
+    m = /^(?:c\.|ca\.?|abt\.?|about|circa|est\.?)\s*(\d{4})/i.exec(s); if (m) return { y: +m[1], approx: true };
+    m = /^(?:([A-Z][a-z]+) )?(\d{4})$/.exec(s); if (m) return { y: +m[2], approx: true };
+    return null;
+  }
+  function kind(p) { return (window.FF_BIRTH_KIND || {})[p.pid] || ''; }
+  function age(p) {
+    if (!p || p.private) return '';
+    var note = (window.FF_AGE_NOTE || {})[p.pid]; if (note) return note;
+    var b = parse(p.birthDate), d = parse(p.deathDate);
+    if (!b || !d || b.bound || d.bound) return '';
+    var n = d.y - b.y;
+    if (b.day && d.day) { if (d.m < b.m || (d.m === b.m && d.d < b.d)) n--; return n < 0 || n > 120 ? '' : (kind(p) ? 'about ' : 'age ') + n; }
+    return n <= 0 || n > 120 ? '' : 'about ' + n;
+  }
+  // military: keep what the evidence supports (run once, before any card is drawn)
+  var MIL = window.FF_MILITARY;
+  function milKind(m) {
+    var unit = String(m.unit || ''), all = unit + ' ' + String(m.conflict || '');
+    if (/draft registration/i.test(all)) return 'draft';
+    if (/to check|^possible/i.test(unit) || /cited in an? [^)]*application|from a story title/i.test(all)) return 'lead';
+    return 'service';
+  }
+  if (MIL) Object.keys(ANCESTORS).forEach(function (k) {
+    var p = ANCESTORS[k]; if (!p || !p.military || !p.military.length) return;
+    var v = MIL[p.pid] || {}, st = v.status || '', gone = st === 'lead' && /^(Not matched|Not service)\b/.test(String(v.what || ''));
+    // a lead (Halley, 29 Dec: on the card, never coloured) is said as possible service; unmatched records go
+    p.military = gone ? [] : p.military.map(function (m) {
+      var t = milKind(m);
+      if (t !== 'service' || st === 'served') return m;
+      return st === 'lead' ? Object.assign({}, m, { unit: 'Possible: ' + String(m.unit || '').replace(/^Not stated\b.*$/i, '') }) : null;
+    }).filter(Boolean);
+  });
+  function work(p) {
+    var es = (window.FF_WORK || {})[p.pid]; if (!es || !es.length) return '';
+    return es.map(function (e) { return e.t + (e.k === 'memory' ? ', as the family remembers' : '') + (e.y ? ' (' + e.y + ')' : ''); }).join('; ');
+  }
+  function workShort(p) { var es = (window.FF_WORK || {})[p.pid]; if (!es || !es.length) return ''; var r = es.filter(function (e) { return e.k !== 'memory'; }); return (r[0] || es[0]).t; }
+  function kids(p) {
+    var t = (window.FF_CHILDREN_TOTALS || {})[p.pid]; if (!t || !t.n) return '';
+    var u = t.unit === 'born' ? t.n + ' born' + (t.living != null ? ', ' + t.living + ' living' : '') : t.n + (t.unit ? ', ' + String(t.unit).replace(/^named in family/, 'named in a family') : '');
+    return u + (t.source ? ' (' + t.source + ')' : '');
+  }
+  function heading(p) {
+    var name = String(p.name || '').trim(); if (!name || p.private || p.goesBy) return { h: name, sub: '' };
+    var known = typeof ffKnownAs === 'function' ? ffKnownAs(p) : '', sur = String(p.surname || '').trim();
+    if (!known || !sur) return { h: name, sub: '' };
+    var h = known + ' ' + sur;
+    return h === name ? { h: name, sub: '' } : { h: h, sub: 'Recorded as ' + name.replace(/\s*["\u201C][^"\u201D]+["\u201D]/, '') };
+  }
+  window.FFFacts = { age: age, work: work, workShort: workShort, kids: kids, heading: heading, _parse: parse };
+})();
