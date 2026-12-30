@@ -60,7 +60,7 @@ fs.readdirSync(ROOT).filter((f) => f.endsWith('.html')).sort().forEach((f) => {
   const maps = D.layers.filter((l) => /^[\w-]+\.html$/.test(l.href || '') && fs.existsSync(path.join(ROOT, l.href))).map((l) => {
     const b = {}; (l.journeys || l.items || []).forEach((j) => { [j.group].concat(j.groups || [], j.b || []).forEach((k) => { if (k) b[k] = 1; }); });
     const n = (l.journeys || l.items || []).length, u = l.unit || 'journey';
-    return { t: l.title, s: l.sub && l.sub !== l.title ? l.sub : '', n: n + ' ' + (n === 1 ? u : u + 's'), h: l.href, b: Object.keys(b) };
+    return { t: l.title, s: l.sub && l.sub !== l.title ? l.sub : '', n: u === 'journey' ? 'One family at a time' : n + ' ' + (n === 1 ? u : u + 's'), h: l.href, b: Object.keys(b) };
   });
   const TAG = 'disc-journey-maps-21dec';
   const BLOCK = `<script id="${TAG}">

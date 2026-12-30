@@ -16,8 +16,8 @@ const cfg = JSON.parse(fs.readFileSync(cfgPath, 'utf8'));
 const win = {}; new Function('window', fs.readFileSync(path.join(ROOT, 'map-layers-data.js'), 'utf8'))(win);
 const byId = {}; win.FF_MAP_LAYERS.layers.forEach((l) => l.journeys.forEach((j) => { if (!byId[j.id]) byId[j.id] = j; }));
 const wheel = fs.readFileSync(path.join(ROOT, 'wheel.html'), 'utf8');
-const person = (pid) => { const i = wheel.indexOf('"pid": "' + pid + '"'); if (i < 0) throw new Error('not on the Wheel: ' + pid);
-  const w = wheel.slice(i, i + 400); if (/"private": true/.test(w)) throw new Error('private person: ' + pid); return pid; };
+const person = (pid) => { const i = wheel.search(new RegExp('"pid": ?"' + pid + '"')); if (i < 0) throw new Error('not on the Wheel: ' + pid);
+  const w = wheel.slice(i, i + 400); if (/"private": ?true/.test(w)) throw new Error('private person: ' + pid); return pid; };
 const problems = [];
 const layers = cfg.stories.map((s) => {
   const js = [];

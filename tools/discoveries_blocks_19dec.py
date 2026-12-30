@@ -25,6 +25,10 @@ SITE = ROOT / 'tools' / 'discoveries_blocks_site.json'
 cfg = json.loads(SITE.read_text(encoding='utf-8')) if SITE.exists() else {}
 FIRST = cfg.get('mystery_first', '')
 HAS_BOAT = (ROOT / 'across.html').exists()
+# 30 Dec 2026 (Council): an archive with tools/across_accounts.json offers one family's journey, not a race
+_AC = ROOT / 'tools' / 'across_accounts.json'
+_AT = __import__('json').loads(_AC.read_text(encoding='utf-8')).get('teaser') if _AC.exists() else None
+BOAT = ('Across the ocean', 'One family at a time', _AT['text'], _AT['go']) if _AT else ('Boat race', 'Every ocean crossing', 'Every ocean crossing in the family sets sail at once. Watch which ship reaches land first.', 'Start the race')
 
 # the chart views that exist in this archive (charts-14dec.js), each with the question its block asks
 CHART_Q = {
@@ -88,9 +92,9 @@ HTML = ('<!-- ' + M + ': tools/discoveries_blocks_19dec.py -->\n<div class="dz" 
   '  <section class="dz-card" id="dz-num" aria-labelledby="dz-num-h"><div class="dz-head"><h2 id="dz-num-h">' + BARS + 'Numbers and charts</h2>' + NAV.format(w='chart') + '</div>\n'
   '    <div class="dz-row"><div class="dz-board" aria-hidden="true">' + BARS + '<b class="dz-t"></b></div>\n'
   '      <div class="dz-copy"><p class="q"></p><p class="dz-acts"><a class="dz-go" href="discoveries.html?view=numbers">Open this chart</a><a class="dz-more" href="discoveries.html?view=numbers">See every chart</a></p></div></div></section>\n'
-  + ('  <section class="dz-card" id="dz-boat" aria-labelledby="dz-boat-h"><div class="dz-head"><h2 id="dz-boat-h">' + SHIP + 'Boat race</h2></div>\n'
-     '    <div class="dz-row"><div class="dz-board" aria-hidden="true">' + SHIP + '<b>Every ocean crossing</b></div>\n'
-     '      <div class="dz-copy"><p class="q">Every ocean crossing in the family sets sail at once. Watch which ship reaches land first.</p><p class="dz-acts"><a class="dz-go" href="across.html">Start the race</a></p></div></div></section>\n'
+  + ('  <section class="dz-card" id="dz-boat" aria-labelledby="dz-boat-h"><div class="dz-head"><h2 id="dz-boat-h">' + SHIP + BOAT[0] + '</h2></div>\n'
+     '    <div class="dz-row"><div class="dz-board" aria-hidden="true">' + SHIP + '<b>' + BOAT[1] + '</b></div>\n'
+     '      <div class="dz-copy"><p class="q">' + BOAT[2] + '</p><p class="dz-acts"><a class="dz-go" href="across.html">' + BOAT[3] + '</a></p></div></div></section>\n'
      if HAS_BOAT else '') +
   '</div>\n'
   '<script>/* ' + M + ' */\n(function () {\n'
