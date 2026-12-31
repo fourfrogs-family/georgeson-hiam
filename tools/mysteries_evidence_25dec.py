@@ -177,8 +177,10 @@ CSS = CSS_A + ' .my .inf-alt{margin-top:.35em} .my a.rec-see{text-decoration:und
 s0 = s = open('mysteries.html', encoding='utf-8').read()
 n = 0
 MISSING = []
+COUNCIL = json.load(open('tools/mysteries/council_31dec.json', encoding='utf-8'))['q'] if os.path.exists('tools/mysteries/council_31dec.json') else {}
 def sub(x):
     global n
+    if x[1] in COUNCIL: n += 1; return x[0]   # 31 Dec: worded by tools/mysteries/council_31dec.json
     if x[1] not in M:   # a mystery added after the wording file: left as it is, listed for Research
         MISSING.append(x[1]); return x[0]
     n += 1; return block(x[0], x[1])

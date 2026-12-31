@@ -497,3 +497,27 @@ body.my-cards.stg-more #my-list > li.dk-on > details.my > summary { display: non
 .stg-det .my-need { margin: 0 0 4px; }
 .stg-det h3:first-child { margin-top: 6px; }
 .stg-det-on #my-list > li.dk-on .my-band .my-need, .stg-det-on #my-list > li.dk-on .my-cols { display: none; }
+
+/* 31 Dec 2026 (Council): one question, its source clue, one answer box, one Submit; the optional parts sit under it */
+.stg-card > .stg-q { min-height: 0; margin-bottom: 4px; }
+.stg-clue { margin: 0 auto 8px; min-height: 2.9em; max-width: 40rem; font-size: 16px; line-height: 1.45; text-align: center; }
+.stg-l { display: block; margin: 0 0 4px; font: 600 16px Inter, system-ui, sans-serif; }
+.stg-ans { text-align: left; }
+.stg-who { margin: 4px 0 0; }
+.stg-who > summary { display: inline-flex; align-items: center; min-height: 44px; gap: 5px; font: 600 15px Inter, system-ui, sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; list-style: none; }
+.stg-who > summary::-webkit-details-marker { display: none; }
+.stg-who > summary::after { content: '\25BE'; }
+.stg-who[open] > summary::after { content: '\25B4'; }
+.stg-who > summary:focus-visible, .stg-credit input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.stg-who .opt { font-weight: 400; }
+.stg-who-in { display: grid; gap: 10px; padding: 4px 0 8px; }
+.stg-credit { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 16px; line-height: 1.4; }
+.stg-credit input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--ink); }
+.stg-priv { margin: 0; font-size: 15px; line-height: 1.4; color: var(--muted); }
+body.my-cards .my-acts .act[data-act="share"] { display: none; }
+.stg-ph.wide.strip img { object-position: left center; }
+.stg-card { --stg-media-h: clamp(180px, calc(100vh - 590px), 520px); }
+@media (max-width: 640px) { .stg-card { --stg-media-h: clamp(130px, calc(100vh - 600px), 300px); } .stg-card > .stg-q { min-height: 2.5em; } .stg-clue { min-height: 4.35em; } }
+.stg-card > .stg-fig:has(+ .st-row) .stg-ph img { max-height: calc(var(--stg-media-h) - 30px); }
+@media (max-width: 640px) { .stg-card > .stg-fig:has(+ .st-row) .stg-ph img { max-height: calc(var(--stg-media-h) - 50px); } .stg-card > .stg-fig .stg-ph.wide.strip img { height: 130px; } }
+body.my-cards #my-list > li.dk-on .my-band .my-need { display: none; }
