@@ -131,7 +131,7 @@
       [34, 58, 82].forEach(function (k) { tries.push([e, -k + h], [-e - w, -k + h], [e, k], [-e - w, k], [-w / 2, -k], [-w / 2, k + h]); });
       // a name touching two numbers would be unclear: take a spot with a line first
       var far = function (o, b) { return Math.hypot(Math.max(b[0] - o[0], 0, o[0] - b[2]), Math.max(b[1] - o[1], 0, o[1] - b[3])); };
-      var unclear = function (b, k) { return k !== 2 && k !== 3 && k < 8 && dots.some(function (o, j) { return j !== i && inside[j] && far(o, b) < far(q, b) + 6; }); };
+      var unclear = function (b, k) { return k < 8 && dots.some(function (o, j) { return j !== i && inside[j] && far(o, b) < far(q, b) + 6; }); };
       for (var k = 0, n = tries.length; k < 2 * n; k++) { var a = tries[k % n]; r = [q[0] + a[0], q[1] + a[1] - h, q[0] + a[0] + w, q[1] + a[1]]; if (!hit(r) && (k >= n || !unclear(r, k))) break; r = null; }
       k = k % n;
       if (!r) { g.remove(); return; }   // no room: the name is in the list below with the same number
