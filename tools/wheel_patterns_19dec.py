@@ -71,6 +71,12 @@ def main():
     bad = 0
     if mode != 'remove' and not os.path.isfile(os.path.join(ROOT, 'wheel-patterns.js')):
         print('wheel-patterns.js missing'); sys.exit(1)
+    # Halley 31 Dec 2026 ("the christopher option should be below explore patterns and the generations navigation"):
+    # a pattern's own picker never joins the Explore patterns / Depth row. The 31 Dec one-row rule did that; never again.
+    if mode == 'check':
+        js = open(os.path.join(ROOT, 'wheel-patterns.js'), encoding='utf-8').read()
+        if re.search(r"#wh-bar\{display:flex", js) or '#wh-bar > #wh-row2{flex:' in js:
+            print('wheel-patterns.js: the pattern picker is put in the top row (keep it on its own row below)'); bad += 1
     for f, t in pages():
         name = os.path.basename(f)
         n = remove(t) if mode == 'remove' else install(t)

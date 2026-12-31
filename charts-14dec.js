@@ -230,7 +230,7 @@
     if (['P029','P016','P009'].every(inScope)) h += '<details class="ffc-box"><summary>Two Marys, one generation between them</summary>' +
       '<ol><li>Grandmother · ' + link(BY.P029) + '</li><li>Son · ' + link(BY.P016) + '</li><li>Granddaughter · ' + link(BY.P009) + '</li></ol>' +
       '<p>The two Marys were born 71 years and 14 days apart. Their records do not explain the naming choice.</p>' +
-      '<a href="discoveries.html?view=stories&amp;branch=georgeson&amp;book=105">Read the family story</a></details>';
+      '<a href="mysteries.html?open=two-marys-name">See the mystery</a></details>';
     return h;
   }
 
@@ -268,7 +268,7 @@
         C.E.some(function (e) { return e.b === 'georgeson'; }) && inScope('P070') &&
         (!window.FFLines || !window.FFLines.active().length)) {
       h += '<details class="ffc-box"><summary>140</summary><p>Years between James Luddington Dean’s and Russell Bertram Lee’s February 29 birthdays.</p>' +
-        '<a href="discoveries.html?view=stories&amp;branch=georgeson,hiam&amp;book=104">Read the family story</a></details>';
+        '<a href="wheel.html?person=P070">See on the Wheel</a></details>';
     }
     return h;
   }
