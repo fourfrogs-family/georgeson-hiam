@@ -5495,11 +5495,10 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
     // A wave row was tapped: the year moves to that wave, the map closes in on it, and one line shows the way across.
     function ovShowWave(n) {
       const w = OV_WAVES[n]; if (!w) return;
+      const cardTop = () => { const c = document.querySelector(`[data-ov-wave="${n}"]`); return c ? c.getBoundingClientRect().top : 0; }, top0 = cardTop();
       ovStop(); map.closePopup();
       if (OV.mode !== 'everyone') {
-        const pan = document.getElementById('ov-panel'), top = pan.scrollTop, h0 = pan.scrollHeight;
         OV.mode = 'everyone'; ovRange(); ovPanelRender(); ovSlider();
-        pan.scrollTop = top + (pan.scrollHeight - h0);   // the list stays where the finger is
       }
       OV.fresh = false; OV.wave = n;
       ovDraw(w.y1);
@@ -5511,12 +5510,15 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
       OV.fitWhat = 'all';
       map.fitBounds(L.latLngBounds(pts), OV.phone ? { paddingTopLeft: [20, 40], paddingBottomRight: [26, 90] } : { paddingTopLeft: [50, 50], paddingBottomRight: [50, 100] });
       ovWaveMarks(); ovLink();
+      let sc = document.getElementById('ov-panel');   // the list stays where the finger is
+      while (sc && !(/auto|scroll/.test(getComputedStyle(sc).overflowY) && sc.scrollHeight > sc.clientHeight + 2)) sc = sc.parentElement;
+      const hold = () => { (sc || document.scrollingElement).scrollTop += cardTop() - top0; }; hold(); requestAnimationFrame(hold);
     }
     function ovWaveMarks() {
       document.querySelectorAll('[data-ov-wave]').forEach((b) => {
         const on = Number(b.dataset.ovWave) === OV.wave;
         const edge = on ? '#2a1a2c' : '#e4dccf';
-        b.style.background = on ? '#F3EFE6' : '#fff'; b.style.borderTopColor = edge; b.style.borderRightColor = edge; b.style.borderBottomColor = edge;   // the left edge keeps its branch colour b.setAttribute('aria-pressed', String(on));
+        b.style.background = on ? '#F3EFE6' : '#fff'; b.style.borderTopColor = edge; b.style.borderRightColor = edge; b.style.borderBottomColor = edge; b.setAttribute('aria-pressed', String(on));   // the left edge keeps its branch colour
       });
     }
     function ovWaveClear() { OV.wave = -1; if (OV.hl) OV.hl.clearLayers(); ovWaveMarks(); }
@@ -5529,17 +5531,17 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
         : 'Each coloured path follows the family the branch is named for. Short moves between neighbouring places are shown as one stop; each branch\'s own map shows every move. Tap a path to open that branch.';
       const waves = ovWaves();
       const rows = waves.map(({ w, n }) => `<button type="button" data-ov-wave="${n}" aria-pressed="false" style="display:block;width:100%;text-align:left;padding:9px 12px;border:1px solid #e4dccf;border-left:5px solid ${BRANCH_META[w.b].color};border-radius:10px;background:#fff;cursor:pointer">
-            <span style="display:block;font:600 15px/1.35 Inter,system-ui,sans-serif;color:#2a1a2c"><span style="display:inline-block;min-width:98px;margin-right:10px;font-variant-numeric:tabular-nums">${w.y0 === w.y1 ? w.y0 : w.y0 + '–' + w.y1}</span>${escAttr(w.from)} &rarr; ${escAttr(w.to)}</span>
-            <span style="display:block;margin-top:2px;font:400 15px/1.4 Inter,system-ui,sans-serif;color:#4a4250">${escAttr(w.who)}</span>
+            <span class="ovw-route" style="display:block;font:600 15px/1.35 Inter,system-ui,sans-serif;color:#2a1a2c">${escAttr(w.from.charAt(0).toUpperCase() + w.from.slice(1))} &rarr;&nbsp;${escAttr(w.to)}</span>
+            <span class="ovw-who" style="display:block;margin-top:2px;font:400 15px/1.4 Inter,system-ui,sans-serif;color:#4a4250"><span style="white-space:nowrap">${w.y0 === w.y1 ? w.y0 : w.y0 + '–' + w.y1}</span> &middot; ${escAttr(w.who)}</span>
           </button>`).join('');
       return `<div role="group" aria-label="What the map shows" style="display:flex;gap:4px;padding:4px;border:1px solid #e4dccf;border-radius:999px;background:#F3EFE6">${seg('journeys', 'Journeys')}${seg('everyone', 'Everyone')}</div>
         ${every ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><span style="font:500 15px Inter,system-ui,sans-serif;color:#4a4250">Zoom to</span>${chip('midwest', 'Midwest')}${chip('europe', 'Europe')}${chip('all', 'Whole map')}</div>` : ''}
         <div class="bg-parchmentDark/70 border border-hairline rounded-xl p-4">
-          <h2 style="margin:0;font:700 20px/1.2 Georgia,serif;display:flex;align-items:center;gap:8px">Ocean crossings · ${OV.min}–${OV.max} <button type="button" id="ov-info" aria-label="More about these journeys" aria-expanded="false" title="${escAttr(note)}" style="width:44px;height:44px;flex:none;border:1px solid #B9B2A3;border-radius:999px;background:transparent;color:#4a4250;font:italic 600 15px Georgia,serif;line-height:1;cursor:pointer;padding:0">i</button></h2>
+          <div style="display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0"><h2 style="margin:0;font:700 20px/1.2 'Playfair Display',Georgia,serif;color:#2a1a2c">Ocean crossings</h2>${waves.length ? `<p id="ov-years" style="margin:4px 0 0;font:400 15px/1.4 Inter,system-ui,sans-serif;color:#4a4250">${[...new Set([Math.min(...waves.map((x) => x.w.y0)), Math.max(...waves.map((x) => x.w.y1))])].join('–')}</p>` : ''}</div><button type="button" id="ov-info" aria-label="More about these journeys" aria-expanded="false" title="${escAttr(note)}" style="width:44px;height:44px;flex:none;border:1px solid #B9B2A3;border-radius:999px;background:transparent;color:#4a4250;font:italic 600 15px Georgia,serif;line-height:1;cursor:pointer;padding:0">i</button></div>
           <p id="ov-info-text" hidden style="margin:8px 0 0;font:400 15px/1.5 Inter,system-ui,sans-serif;color:#4a4250">Crossings are shown oldest first. ${all && !(window.FFShare && FFShare.on) ? `<span style="display:block;margin:0 0 8px;font-size:15px;line-height:1.6;color:#2a1a2c">${OV_SUMMARY}</span>` : ''}${note}</p>
           ${every ? `<div id="ov-count" style="margin-top:10px;font:600 15px Inter,system-ui,sans-serif;color:#2a1a2c"></div>` : ''}
         </div>
-        ${rows ? `<div style="padding:4px 2px 0;font:600 15px Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#4a4250">${waves.length === 1 ? 'One wave' : waves.length + ' waves'}, oldest first &middot; tap one to see it</div>${rows}
+        ${rows ? `<p id="ov-hint" style="margin:0;padding:4px 2px 0;font:400 15px/1.4 Inter,system-ui,sans-serif;color:#4a4250">Tap one to see it on the map</p>${rows}
         <a href="discoveries.html?view=crossings" style="display:flex;align-items:center;min-height:44px;padding:0 2px 6px;font:600 15px Inter,system-ui,sans-serif;color:#2a1a2c;text-decoration:underline;text-underline-offset: .3em">See every crossing, with ships and ports &rarr;</a>` : ''}`;
     }
 
