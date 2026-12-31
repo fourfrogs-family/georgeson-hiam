@@ -43,7 +43,7 @@
     var src = p.c === 'tree' ? 'From ' + esc(M.tree) + '.' : 'From the family’s research.';
     var cf = '';
     var on = p.a || (!p.lv && REL[p.n + '|' + (p.y || '')]);   // a relative without a slice has a card too (relatives-data.js)
-    var acts = on ? '<div class="acts"><a href="wheel.html?person=' + encodeURIComponent(on) + '">See ' + esc(p.lv ? 'them' : p.n.split(' ')[0]) + ' on the Family Wheel</a></div>' : '';
+    var acts = on ? '<div class="acts"><a href="wheel.html?person=' + encodeURIComponent(on) + '">See ' + esc(p.lv ? 'them' : (/^(\S{1,4}\.|\S|Ma|Wm|Sir|Dame|Lord|Lady)\s/.test(p.n) ? p.n : p.n.split(' ')[0])) + ' on the Family Wheel</a></div>' : '';
     return '<details id="' + p.id + '" style="--c:' + b.color + '"><summary><span class="nm">' + esc(p.n) + (p.y ? '<small>' + esc(p.y) + '</small>' : '') + '</span>' +
       '<span class="tags">' + tags + '</span><span class="rel">' + esc(p.r) + '</span></summary>' +
       '<div class="body"><dl class="facts">' + f + '</dl><p class="src">' + src + '</p>' + cf + acts + '</div></details>';

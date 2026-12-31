@@ -532,7 +532,7 @@ function renderPerson(pid) {
   document.title = who.n + ' · Places';
   const rows = who.pl.filter((id) => PLACES[id]).map((id) => idxRow(id, PLACES[id])).join('');
   document.getElementById('pl').innerHTML = `<div class="eyebrow">${esc(who.l)}</div><h1 style="margin:4px 0 6px">Places in ${esc(who.n)}'s life</h1>
-    <p class="lede">In the order they come in the story. <a href="wheel.html?person=${esc(who.id)}">Open ${esc(who.n.split(' ')[0])} on the Wheel</a></p><div class="idx">${rows}</div>`;
+    <p class="lede">In the order they come in the story. <a href="wheel.html?person=${esc(who.id)}">Open ${esc(/^(\S{1,4}\.|\S|Ma|Wm|Sir|Dame|Lord|Lady)\s/.test(who.n) ? who.n : who.n.split(' ')[0])} on the Wheel</a></p><div class="idx">${rows}</div>`;
 }
 function renderPlace(id) {
   const p = PLACES[id];

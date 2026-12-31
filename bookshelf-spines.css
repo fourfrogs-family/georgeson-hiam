@@ -68,7 +68,7 @@
   #bookstage .openbook { padding:26px 32px 24px; column-gap:60px; }
 }
 #bookstage .openbook .pic:not(.blank) { align-items:center; }
-.opx-figs { display:grid; align-items:end; width:100%; margin-top:auto; }
+.opx-figs { display:grid; align-items:center; width:100%; margin:auto 0; }   /* the picture and its caption sit in the middle of the page; the chooser and Enlarge photo keep their place at the foot (Halley, 31 Dec 2026) */
 .opx { grid-area:1/1; min-width:0; margin:0; visibility:hidden; }
 .opx.on { visibility:visible; }
 #bookstage .openbook .opx button.open { margin:0; padding:0; }
