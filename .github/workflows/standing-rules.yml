@@ -1,0 +1,14 @@
+# Halley's standing rules, checked on every pull request (30 Dec 2026). The checks live in the main site's repository,
+# tools/rules/; its README lists each rule. Both commits below are the same one: move them together.
+name: Standing rules
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+permissions:
+  contents: read
+jobs:
+  rules:
+    uses: fourfrogs-family/fourfrogs-family.github.io/.github/workflows/standing-rules.yml@a0dc95b884e74ca9be4d3e9828998650ef03a02a
+    with:
+      site: gh
+      rules: a0dc95b884e74ca9be4d3e9828998650ef03a02a

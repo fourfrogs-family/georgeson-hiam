@@ -167,8 +167,11 @@
     v.box = document.getElementById(v.own ? 'viewer' : v.img === 'lb-img' ? 'lightbox-modal' : 'photo-lightbox');   // every control of this viewer, wherever it was (one zoom group still floated on the picture)
     var el = document.createElement('div'); el.className = 'ff2-bar'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Picture buttons');
     if (v.own) old.parentNode.insertBefore(el, old.nextSibling); else old.appendChild(el);
+    var extras = [];   // "Help name the faces" and "At the same table", which only a few pictures have: they sit with the words, so the picture and the row keep their size (Halley, 30 Dec)
     function gather() {
-      [].slice.call((v.box || old).querySelectorAll('.zoom-btn, #v-zg, .ff2-zg')).forEach(function (b) { if (b.parentNode !== el && !b.parentNode.closest('.ff2-bar')) el.appendChild(b); });
+      [].slice.call((v.box || old).querySelectorAll('.zoom-btn, #v-zg, .ff2-zg')).forEach(function (b) { if (b.parentNode !== el && !b.parentNode.closest('.ff2-bar') && extras.indexOf(b) < 0) el.appendChild(b); });
+      [].forEach.call(el.querySelectorAll('#v-name-btn,#v-hh-btn'), function (b) { if (v.own && $(v.cap)) extras.push(b); });
+      extras.forEach(function (b) { var c = $(v.cap); if (c.contains(b)) return; b.classList.add('ff2-x'); c.insertBefore(b, c.clientWidth >= 600 ? c.firstChild : null); });   // beside the first words on a computer, after them on a phone
       var now = [].slice.call(el.children), want = now.slice().sort(function (a, b) { return slotOf(a) - slotOf(b) || now.indexOf(a) - now.indexOf(b); });
       if (want.some(function (b, i) { return b !== now[i]; })) want.forEach(function (b) { el.appendChild(b); });
       now.forEach(function (b) { var i = slotOf(b); put(b, 'data-ff2', i < 0 ? 'more' : SLOTS[i][0]); });
@@ -334,6 +337,7 @@
       // Bigger text draws a quarter larger, so 36 is still a 45 px button; three rows then take little more room than two did (not on the Wheel or Map, whose viewers undo that enlarging)
       'html.ff-big #viewer ' + B + '.is-mini{gap:5px}html.ff-big #viewer ' + B + '.is-mini>.zoom-btn,html.ff-big #viewer ' + B + '.is-mini>[data-ff2="zg"]>button{min-height:36px!important}' +
       // where Bigger text makes the viewer taller than the screen, the row stays in view and the words scroll behind it
+      '@media (max-width:640px){html.ff-big #viewer,html.ff-big #viewer .vbox{scrollbar-gutter:stable}}' +   // a scroll bar that comes and goes would push the buttons sideways
       'html.ff-big #viewer:not(.np) ' + B + '.is-narrow{position:sticky;bottom:10px;z-index:4;background:var(--parch,#f7f3ec);box-shadow:0 0 0 6px var(--parch,#f7f3ec),0 8px 0 6px var(--parch,#f7f3ec)}' +
       // Family Mysteries on a computer: one height for every picture, so the row under it never moves
       '@media (min-width:641px){#viewer.ff2-my .vbox{height:min(92vh,860px)}#viewer.ff2-my .zoom-box{flex:1 1 0;min-height:120px}}' +
@@ -343,6 +347,7 @@
       // tagging on a phone: the photo gets the room, and Done stays in reach
       '@media (max-width:640px){#viewer.pt-on.pt-on .vbar{display:flex!important}#viewer.pt-on .vbar>:not(.ff2-bar){display:none!important}#viewer.pt-on ' + B + '>:not([data-ff2="tag"]){display:none!important}#viewer.pt-on ' + B + '>[data-ff2="tag"]{grid-column:1/-1!important}}' +
       '@media (min-width:1000px){#viewer.np ' + B + '{grid-column:2!important;grid-row:4!important;padding:12px 20px 14px;border-top:1px solid var(--hair,#d9d0bf)}}' +
+      '.zoom-btn.ff2-x{margin:6px 8px 2px 0!important}@media (min-width:641px){.zoom-btn.ff2-x{float:right;margin:2px 4px 6px 14px!important}}.zoom-btn.ff2-x[hidden]{display:none!important}' +
       '.ff2-more{display:inline-flex;align-items:center;min-height:44px;margin:4px 0 0;padding:0 13px;border:1px solid #2a1a2c;border-radius:999px;background:#fff;color:#2a1a2c;font:600 15px/1 Inter,system-ui,sans-serif;cursor:pointer}.ff2-more:hover{background:#f4efe4}.ff2-more:focus-visible{outline:3px solid #351f38;outline-offset:2px}' +
       '@media (forced-colors:active){' + B + ' [aria-disabled="true"],' + B + ' button:disabled{color:GrayText!important;border-color:GrayText!important}}';
   }
