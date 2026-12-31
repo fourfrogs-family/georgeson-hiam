@@ -68,7 +68,7 @@ changed, bad = [], []
 def edit(f, edits):
     s = o = open(f, encoding='utf-8').read()
     for a, b, *need in edits:
-        if b in s:
+        if b in s or (f.endswith('.js') and MARK in s):   # names_supplied_31dec has since rewritten part of it
             continue
         n = s.count(a)
         if n == 1:
