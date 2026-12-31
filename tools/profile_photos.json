@@ -33,28 +33,28 @@
    "crop": "img-ck8hidpfla.jpg"
   },
   "P034": {
-   "src": "img-59br4jfipe.jpg",
+   "src": "img-7ktw4cn2pq.jpg",
    "box": [
-    0.04,
-    0.28,
-    0.42,
-    0.7
+    0.075,
+    0.045,
+    0.935,
+    0.945
    ],
    "alt": "Jan Rayman",
-   "note": "Left print of the pair photographed together.",
-   "crop": "img-2k8h8hriou.jpg"
+   "note": "From the print of this person alone (tools/photo_sides_31dec.py).",
+   "crop": "img-t6qv8yb4wk.jpg"
   },
   "P035": {
-   "src": "img-59br4jfipe.jpg",
+   "src": "img-d8rf2hs6vn.jpg",
    "box": [
-    0.47,
-    0.27,
-    0.88,
-    0.7
+    0.075,
+    0.055,
+    0.94,
+    0.94
    ],
    "alt": "Marie Raymanová",
-   "note": "Right print of the pair.",
-   "crop": "img-fgzce2bxwq.jpg"
+   "note": "From the print of this person alone (tools/photo_sides_31dec.py).",
+   "crop": "img-n9gk3zc7re.jpg"
   },
   "P046": {
    "src": "img-pi8i6ke4c4.jpg",

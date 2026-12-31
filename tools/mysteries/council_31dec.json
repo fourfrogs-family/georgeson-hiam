@@ -493,6 +493,11 @@
    "q": "Does the next page of the Hamburg list continue the Georgsen family?",
    "clue": "The list of 23 May 1863 names nine younger Georgsens with Johan and Gjertrud, then the page is cut off.",
    "s3": "Open"
+  },
+  "nathaniel-sawyer-birth": {
+   "q": "Does another early record give Nathaniel Sawyer's birth as 24 November or 14 December 1670?",
+   "clue": "The Lancaster record writes his birth as 24.9.70. The Sawyer family history gives 14 December 1670.",
+   "s3": "Records disagree"
   }
  }
 }
