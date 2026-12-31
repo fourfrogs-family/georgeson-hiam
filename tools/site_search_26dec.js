@@ -23,7 +23,7 @@ const MON = 'January February March April May June July August September October
 const when = (y) => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(y); return m ? +m[3] + ' ' + MON[m[2] - 1] + ' ' + m[1] : String(y); };
 const put = (o, k, v) => { if (v && (!Array.isArray(v) || v.length)) o[k] = v; return o; };
 
-const D = data(['family-lines-data.js', 'explore-people-data.js', 'whole-family-data.js', 'ff-linker-data.js', 'graveyards-data.js', 'album-records-data.js', 'papers-data.js', 'discoveries-data.js']);
+const D = data(['family-lines-data.js', 'explore-people-data.js', 'whole-family-data.js', 'ff-linker-data.js', 'graveyards-data.js', 'album-records-data.js', 'papers-data.js', 'papers-text.js', 'discoveries-data.js']);
 const KEYS = D.FF_LINES_DATA.branches.map((b) => b.key), FAM = Object.fromEntries(D.FF_LINES_DATA.branches.map((b) => [b.key, b.name]));
 const known = (l) => [...new Set([].concat(l || []).map((b) => String(b).toLowerCase()).filter((b) => KEYS.includes(b)))];
 const fams = (l) => { const n = known(l).map((k) => FAM[k]); return n.length ? (n.length > 2 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n.join(' and ')) + ' family' : ''; };

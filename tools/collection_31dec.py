@@ -167,11 +167,12 @@ for f in PAGES:
                     n = js(hit[0]); t = t[:i] + n + t[i + len(q):]; i = t.find(q, i + len(n))
                 else: i = t.find(q, i + len(q))
     for img, (old, new, group) in SITE.get('kinds', {}).items():   # the same kind beside the title on the Wheel and maps
-        q, n = '"hk":"%s \u00b7 ' % old, '"hk":"%s \u00b7 ' % new
-        i = t.find(q)
-        while i >= 0:
-            if any(img in part for part in list(around(t, i))[:1]): t = t[:i] + n + t[i + len(q):]
-            i = t.find(q, i + 1)
+        for gap in ('', ' '):   # some pages are written with a space after the colon
+            q, n = '"hk":%s"%s \u00b7 ' % (gap, old), '"hk":%s"%s \u00b7 ' % (gap, new)
+            i = t.find(q)
+            while i >= 0:
+                if any(img in part for part in list(around(t, i))[:1]): t = t[:i] + n + t[i + len(q):]
+                i = t.find(q, i + 1)
     texts[f][1] = t
 R = 'album-records-data.js'
 t = get(R)
