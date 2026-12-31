@@ -236,7 +236,7 @@ window.FF_CHILDREN_TOTALS = {
  },
  "P126": {
   "n": 7,
-  "source": "1914 obituary: 7 children, 4 living",
+  "source": "1914 death certificate and funeral record: 7 children, 4 living",
   "unit": "born",
   "living": 4
  },
