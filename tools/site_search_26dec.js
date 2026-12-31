@@ -101,7 +101,7 @@ const item = (k, n, u, y, s, b, x) => { b = known(b); if (!b.length || !plain(n)
 (D.DISCOVERY_STORIES || []).forEach((x, i) => { if (!x || x.privacyHold) return; item('story', x.t, 'discoveries.html?view=stories&book=' + i, x.y, x.pl, x.b, [names(x.who), x.d].join('; ')); });
 const pic = (k) => (x) => { if (!x || x.privacyHold) return; item(k, x.t, 'discoveries.html?view=' + (k === 'photo' ? 'album' : 'records') + '&photo=' + encodeURIComponent(x.f.split('/').pop()), x.yl || x.y, x.pl, x.bs, [names(x.pp), x.k, x.c].join('; ')); };
 (D.FF_ALBUM || []).forEach(pic('photo')); (D.FF_RECORDS || []).forEach(pic('record'));
-(D.DISCOVERY_PAPERS || []).forEach((x, i) => { if (!x || x.privacyHold) return; item('paper', x.head, 'discoveries.html?view=papers&paper=' + i, x.date || x.y, x.mast || '', x.bs || x.b, [names(x.who), x.cap || x.deck, x.cite].join('; ')); });
+(D.DISCOVERY_PAPERS || []).forEach((x, i) => { if (!x || x.privacyHold || x.aside) return; item('paper', x.head, 'discoveries.html?view=papers&paper=' + i, x.date || x.y, x.mast || '', x.bs || x.b, [names(x.who), x.cap || x.deck, x.cite].join('; ')); });
 /* Family Mysteries: one plain door to the page. The questions themselves appear only in Family Mysteries (Halley, 25 Dec), so none is searched or listed here. */
 if (has('mysteries.html')) S.mystery.push({ n: 'Family Mysteries', u: 'mysteries.html', s: 'What the family is still working out', b: KEYS.slice(), a: 'mystery mysteries unsolved puzzle unknown' });
 

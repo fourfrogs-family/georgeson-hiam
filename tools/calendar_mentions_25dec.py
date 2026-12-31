@@ -30,7 +30,7 @@ def add(texts, title, kind, href, bs):
             if (k, href) in seen: continue
             seen.add((k, href)); out.append({'m': k[0], 'd': k[1], 'y': k[2], 't': title, 'k': kind, 'h': href, 'b': bs})
 for i, p in enumerate(arr('papers-data.js', r'DISCOVERY_PAPERS\s*=\s*')):
-    if not p.get('privacyHold'): add([p.get('cap')], p['head'], 'Newspaper', 'discoveries.html?view=papers&paper=%d' % i, p.get('bs') or [p.get('b')])
+    if not p.get('privacyHold') and not p.get('aside'): add([p.get('cap')], p['head'], 'Newspaper', 'discoveries.html?view=papers&paper=%d' % i, p.get('bs') or [p.get('b')])
 for r in arr('album-records-data.js', r'FF_RECORDS\s*=\s*'):
     add([r.get('c'), r.get('yl')], r['t'], 'Record', 'discoveries.html?view=records&photo=' + r['f'].lstrip('./'), r['bs'])
 for i, b in enumerate(arr('discoveries-data.js', r'DISCOVERY_STORIES\s*=\s*')):
