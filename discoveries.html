@@ -1562,8 +1562,8 @@ html body #fr-sur .ff-row > .ff-act { min-height: 48px; }
 }
 @media (max-width: 999px) and (min-height: 701px) { #viewer.np #v-caption { height: 9.3em; } }
 </style>
-<link rel="stylesheet" href="bookshelf-spines.css?v=c99c3b1e">
-<script src="bookshelf-spines.js?v=82556460"></script>
+<link rel="stylesheet" href="bookshelf-spines.css?v=71d018ab">
+<script src="bookshelf-spines.js?v=f5595b9e"></script>
 <style id="collection-31dec">/* COLLECTION-31DEC */
 #st-list.as-list{background:none;border:0;box-shadow:none;padding:4px 0 0;min-height:0}
 #st-list.as-list::before,#st-list.as-list::after{display:none}
@@ -2690,7 +2690,8 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
       if (hit) hit.focus({ preventScroll: true });
     }
   }
-  function bookFlowRun(el) {
+  function bookFlowRun(el, snug) {
+    el.classList.toggle('snug', !!snug);
     var page = el.querySelector('.page'), pic = el.querySelector('.pic');
     if (!page || !pic) return;
     if (el.ffPage == null) {   // the year and branch line moves up beside the place, under the title, on every story
@@ -2738,7 +2739,9 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
       var per = Math.max(120, Math.floor((avail - (pic.offsetHeight - ih)) / imgs.length));
       Array.prototype.forEach.call(imgs, function (im) { im.style.maxHeight = per + 'px'; });
     }
+    if (!snug && pic.offsetHeight > avail) return bookFlowRun(el, true);   // a very long story is set a little closer, so its button keeps its place
     el.classList.remove('measuring');
+    FF_SPINES.keep(pic, avail);
     Array.prototype.forEach.call(imgs, function (im) { if (!im.complete) im.addEventListener('load', function () { bookFlow(el); }, { once: true }); });
   }
   (function () {

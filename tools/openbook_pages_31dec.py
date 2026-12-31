@@ -26,7 +26,9 @@ work('discoveries.html', [
     ("<small>' + " + Y + " + ' &middot; ' + esc(BRNAME[x.b]) + '</small>", "<small>' + (x.y ? esc(x.y) + ' &middot; ' : '') + esc(BRNAME[x.b]) + '</small>", 'the cover'),
     ("<div class=\"pfoot k\">' + " + Y + " + ' &middot; ' + esc(BRNAME[x.b])", "<div class=\"pfoot k\">' + (x.y ? esc(x.y) + ' &middot; ' : '') + esc(BRNAME[x.b])", 'the date line'),
     ("'<div class=\"pic blank\"><div class=\"by\">' + " + Y + " + '</div><p>", "'<div class=\"pic blank' + (x.y ? '\"><div class=\"by\">' + esc(x.y) + '</div>' : ' noyear\">') + '<p>", 'the page with no picture'),
-    ("    if (imgs.length && pic.offsetHeight > avail + 1) {   // the picture shrinks", "    if (pic.querySelector('.opx')) FF_SPINES.fit(pic, avail);\n    else if (imgs.length && pic.offsetHeight > avail + 1) {   // the picture shrinks", 'the picture size')])
+    ("    if (imgs.length && pic.offsetHeight > avail + 1) {   // the picture shrinks", "    if (pic.querySelector('.opx')) FF_SPINES.fit(pic, avail);\n    else if (imgs.length && pic.offsetHeight > avail + 1) {   // the picture shrinks", 'the picture size'),
+    ("  function bookFlowRun(el) {\n", "  function bookFlowRun(el, snug) {\n    el.classList.toggle('snug', !!snug);\n", 'the long story, start'),
+    ("    el.classList.remove('measuring');\n    Array", "    if (!snug && pic.offsetHeight > avail) return bookFlowRun(el, true);   // a very long story is set a little closer, so its button keeps its place\n    el.classList.remove('measuring');\n    FF_SPINES.keep(pic, avail);\n    Array", 'the long story, end')])
 # The year is in each story's own text or its picture's date. Stories that give no year stay without one.
 YEARS = {'A passport and a receipt for the Suevia': 1875, 'The field called Babka and a separate loan': 1870, 'Certificates carried from Moravia': 1875, 'News from home reached St. Paul': 1889}
 d = open('discoveries-data.js', encoding='utf-8').read()

@@ -126,12 +126,17 @@
       var over = pic.offsetHeight - avail; if (over <= 0 || room <= 40) break;
       room = Math.max(40, room - Math.ceil(over) - 2);
     }
-    if (!window.ResizeObserver) return;
+  }
+  /* links are added to the words a moment after the page is laid out, which can make them a line longer. When that pushes the
+     button off its place the picture gives way first, then a very long story is set a little closer (.snug). */
+  function keep(pic, avail) {
     if (pic.ffSeen) pic.ffSeen.disconnect();
-    var foot = pic.querySelector('.ss-enl');
-    pic.ffSeen = new ResizeObserver(function () {   // links are added to the words a moment later, which can make them a line longer
-      var el = pic.closest('.openbook'); if (!el || !foot.isConnected || foot.offsetTop + foot.offsetHeight - pic.offsetTop <= avail || room <= 40) return;
-      el.classList.add('measuring'); fit(pic, avail); el.classList.remove('measuring');
+    if (!window.ResizeObserver) return;
+    var over = function () { var z = pic.lastElementChild; return z && z.offsetTop + z.offsetHeight - pic.offsetTop > avail - parseFloat(getComputedStyle(pic).paddingBottom) + .5; };
+    pic.ffSeen = new ResizeObserver(function () {
+      var el = pic.closest('.openbook'); if (!el || !over()) return;
+      var again = function () { if (!pic.querySelector('.opx')) return; el.classList.add('measuring'); fit(pic, avail); el.classList.remove('measuring'); };
+      again(); if (over() && !el.classList.contains('snug')) { el.classList.add('snug'); again(); }
     });
     pic.querySelectorAll('.spill, .opx figcaption').forEach(function (n) { pic.ffSeen.observe(n); });
   }
@@ -142,5 +147,5 @@
     if (pic.querySelectorAll('.opx').length < 2) pic.querySelector('.opx-row').remove();
     choose(pic, (pic.querySelector('.opx.on') || pic.querySelector('.opx')).getAttribute('data-n'));
   }, true);
-  window.FF_SPINES = { draw: draw, tall: tall, ready: ready, pictures: pictures, fit: fit };
+  window.FF_SPINES = { draw: draw, tall: tall, ready: ready, pictures: pictures, fit: fit, keep: keep };
 })();

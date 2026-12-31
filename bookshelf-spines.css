@@ -86,6 +86,11 @@
 #bookstage .openbook .pic, #bookstage .openbook .pic :is(.spill, .opx-figs, .opx, .opx-row, .ss-enl, .opx img) { transition:none !important; }   /* the page is measured as it is set, so nothing here may ease into place (the less-motion rule gives everything a tiny transition) */
 /* The date line starts level with the place above it when it takes a line of its own. */
 @media (min-width:641px) { #bookstage .openbook .page > h3 { padding-right:102px; } }   /* a clear gap between the title and Source */
+/* a very long story is set a little closer, only when it would not fit otherwise */
+#bookstage .openbook.snug :is(.page, .spill) p { line-height:1.42; }
+#bookstage .openbook.snug :is(.whois, .backthen) { margin-top:8px; padding-top:8px; }
+#bookstage .openbook.snug :is(.whois li, .backthen .src) { line-height:1.35; }
+#bookstage .openbook.snug :is(.page, .spill) :is(p, li, .whois, .backthen) { transition:none !important; }
 #bookstage .openbook .where { column-gap:14px; }
 #bookstage .openbook .where > svg { margin-right:-8px; }
 #bookstage .openbook .where > span { max-width:calc(100% - 26px); }
