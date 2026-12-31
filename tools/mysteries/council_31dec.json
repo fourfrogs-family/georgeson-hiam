@@ -224,15 +224,18 @@
   },
   "kirsten-children": {
    "q": "Does a family Bible name any of Kirsten's children who died young?",
-   "clue": "A family record counts 13 children by 1895, two of whom had died. Irving was born in 1898.",
+   "clue": "The 1900 census says Kirsten had 12 children, ten of them living. Ten are known by name.",
    "s3": "Records disagree",
-   "h": "What we don't know",
-   "inf": "If the counts can be compared, she had at least 14 children: 13 by 1895 and Irving in 1898. Ten were living in 1900. The 1910 census says 11 born and 11 living.",
+   "h": "What seems likely",
+   "inf": "Twelve children, two of whom died before 1900. The ten living in 1900 match the ten known by name.",
    "alt": [
-    "Still unknown",
-    "How many lived to grow up. The records count different things in different years."
+    "Against it",
+    "The 1941 form counts 13 by 1895, and Irving was born later. The 1910 census says 11 born and all living."
    ],
-   "quiz": false
+   "quiz": false,
+   "rows": {
+    "1900 census, Town of Waupaca": "Says Kate had 12 children and ten were living."
+   }
   },
   "katherine-birthplace": {
    "q": "Does a ship's log or birth record say where Katherine Wunder was born?",
@@ -514,6 +517,28 @@
    "q": "Who is on the porch of the Rosenow farmhouse?",
    "clue": "The photo shows the house near Almond, Wisconsin, about 1942, when Walter and Jenny bought it.",
    "s3": "Open"
+  },
+  "antonia-children": {
+   "q": "Does a family Bible list all of Antonia Zbytovsky's children?",
+   "clue": "Five children sailed with her in 1875: Josephine, Joseph, John, Anna and Frances. The records say she had seven or eight.",
+   "s3": "Records disagree",
+   "h": "What seems likely",
+   "inf": "Seven. Two records made when she died in 1914 agree on it.",
+   "alt": [
+    "Still unknown",
+    "Who the others were. The funeral record names a Henry, but leaves out Frances, who was still living in 1928. Henry may be a slip for Frances."
+   ]
+  },
+  "lucie-children": {
+   "q": "What became of Ida, Anna and John Moldrem?",
+   "clue": "Their mother, Lucie, has four children in earlier records. The 1900 census counts only one, and their sister Agnes was living with her.",
+   "s3": "Records disagree",
+   "h": "What seems likely",
+   "inf": "At least four children. Three baptisms and the 1880 census name them.",
+   "alt": [
+    "Still unknown",
+    "Whether the others had died by 1900, or the census taker counted only the daughter in the house."
+   ]
   }
  }
 }
