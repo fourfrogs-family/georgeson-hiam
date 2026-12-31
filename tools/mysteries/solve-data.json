@@ -1979,26 +1979,26 @@
   {
    "id": "photo-b5uuexs9tm",
    "auto": "photo",
-   "short": "Who is in this photo: Family group photo; the older seated couple looks like Jan and Marie in the portraits (identities not confirmed)",
+   "short": "Who is in this photo: The Rayman family around Jan and Marie",
    "b": "rosenow",
    "q": "Who else is in this photo?",
    "tree": "A photo",
    "status": "Open question",
    "photo": {
     "src": "img-b5uuexs9tm.jpg",
-    "alt": "Family group photo; the older seated couple looks like Jan and Marie in the portraits (identities not confirmed)"
+    "alt": "Ten people posed in a studio, six standing, two seated and two children in front"
    },
    "records": [
     {
-     "b": "Family group photo; the older seated couple looks like Jan and Marie in the portraits (identities not confirmed)",
-     "t": "A Rayman family gathering. The older seated couple looks like Jan and Marie in the portraits; the others are not yet identified."
+     "b": "The Rayman family around Jan and Marie",
+     "t": "Jan Raimann and Marie Bolehovská sit in the center. Their daughter Wilhelmine stands in the back row, fourth from the left. The other people are not named."
     },
     {
      "b": "Filed with",
-     "t": "Jan Antonín Raimann (b.1846), Marie Bolehovská (b.1846)."
+     "t": "Jan Antonín Raimann, Marie Bolehovská, Wilhelmine Rajman."
     }
    ],
-   "suggests": "The people in it are probably family or close friends of Jan and Marie. That is only a guess until someone knows a face.",
+   "suggests": "The others are probably family or close friends of Jan and Marie.",
    "missing": "Names for the people who are not named.",
    "where": [
     "Relatives who have a copy of this photo, or who remember it.",
@@ -2014,7 +2014,50 @@
      "t": "Marie Bolehovská on the Family Wheel"
     },
     {
+     "href": "wheel.html?person=P020",
+     "t": "Wilhelmine Rajman on the Family Wheel"
+    },
+    {
      "href": "share.html?kind=memory&person=P034",
+     "t": "Know who is in it? Share a memory"
+    }
+   ]
+  },
+  {
+   "id": "photo-r5vn8tq3wk",
+   "auto": "photo",
+   "short": "Who is in this photo: Jenny Raymann aboard the Resolute",
+   "b": "rosenow",
+   "q": "Who else is in this photo?",
+   "tree": "A photo",
+   "status": "Open question",
+   "photo": {
+    "src": "img-r5vn8tq3wk.jpg",
+    "alt": "Passengers and crew on a ship’s deck around a life ring marked SS Resolute, Panama"
+   },
+   "records": [
+    {
+     "b": "Jenny Raymann aboard the Resolute",
+     "t": "Johanna “Jenny” Raymann, about 16, is in the front row in a white knitted hat, second from the right. The family says she was traveling with her mother, Wilhelmine, and stepfather, Georg Dörfert. The other passengers are not named."
+    },
+    {
+     "b": "Filed with",
+     "t": "Johanna \"Jenny\" Margarete Raymann."
+    }
+   ],
+   "suggests": "Wilhelmine and Georg may be in the picture too, but nobody has pointed them out.",
+   "missing": "Names for the people who are not named.",
+   "where": [
+    "Relatives who have a copy of this photo, or who remember it.",
+    "The back of the original print, if anyone has it. Names and dates were often written there."
+   ],
+   "links": [
+    {
+     "href": "wheel.html?person=P011",
+     "t": "Johanna \"Jenny\" Margarete Raymann on the Family Wheel"
+    },
+    {
+     "href": "share.html?kind=memory&person=P011",
      "t": "Know who is in it? Share a memory"
     }
    ]
