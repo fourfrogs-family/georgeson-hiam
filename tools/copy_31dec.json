@@ -1,0 +1,4009 @@
+{
+ "_about": "New words for titles and captions, 31 Dec 2026, in the voice Halley approved that day. pictures: {picture file: {\"t\": [old, new], \"c\": [old, new]}}. papers: {headline kept in papers-data.js: {\"h\": headline shown, \"c\": [old, new]}}. Facts are unchanged. Used by tools/copy_31dec.py.",
+ "pictures": {
+  "img-y86j3fn3d4.jpg": {
+   "t": [
+    "Families Picking Berries",
+    "Berry picking near Doyon"
+   ],
+   "c": [
+    "Frank and Minnie Zbytovsky, holding baby Edward, with Emily, her brothers Arthur, Alfred and \"Buster\" (Lewis), her sister Frances, and their Resvick neighbors near Doyon. The photo's caption names the Resvick neighbors too.",
+    "Frank and Minnie Zbytovsky brought baby Edward along to pick berries near Doyon. Emily is here with her sister Frances, her brothers Arthur, Alfred and Lewis, known as “Buster,” and the Resvick neighbors."
+   ]
+  },
+  "img-89k98dgixm.jpg": {
+   "t": [
+    "\"Gr Gma's 90th\": Kirsten's 90th birthday",
+    "Kirsten turns 90 in Pasadena"
+   ],
+   "c": [
+    "Kirsten Georgson, wearing a corsage, celebrates her 90th birthday in Pasadena with five of her daughters, 73 years after she sailed from Denmark at 16. Her daughters are not named.",
+    "Kirsten Georgson wore a corsage for her 90th birthday, and five of her daughters came. She had left Denmark at 16, seventy-three years earlier."
+   ]
+  },
+  "img-b5uuexs9tm.jpg": {
+   "t": [
+    "Family group photo; the older seated couple looks like Jan and Marie in the portraits (identities not confirmed)",
+    "A Rayman family gathering"
+   ],
+   "c": [
+    "A Rayman family gathering. The older seated couple looks like Jan Raimann and Marie Bolehovská in their portraits; the others are not yet identified.",
+    "The older couple seated here look like Jan Raimann and Marie Bolehovská in their portraits. The others don’t have names yet."
+   ]
+  },
+  "img-4rbh2sg7qa.jpg": {
+   "t": [
+    "Kirsten (Kate) Georgson in Pasadena",
+    "Kirsten in the garden"
+   ],
+   "c": [
+    "Kirsten (Kate) Georgson in her later years on a garden path in Pasadena, where she spent her last two decades.",
+    "Kirsten Georgson, known as Kate, stands on a garden path in a long pale dress. She spent her last two decades in Pasadena."
+   ]
+  },
+  "img-aisu3fzmzq.jpg": {
+   "t": [
+    "Later photo of Emily and Elmo Berg",
+    "Emily and Elmo Berg, later on"
+   ],
+   "c": [
+    "Emily and Elmo Berg in a later photograph; place and year not recorded.",
+    "Emily and Elmo Berg were together in this later photograph. The place and the year weren’t written down."
+   ]
+  },
+  "img-fv2s72pi9v.jpg": {
+   "t": [
+    "Photo of Emily and Elmo Berg",
+    "Emily and Elmo in the Doyon years"
+   ],
+   "c": [
+    "Emily (Zbytovsky) Berg and her husband Elmo, Margaret Ann Berg's parents, in an undated photograph from the Doyon, North Dakota, years.",
+    "Emily Zbytovsky and Elmo Berg lived near Doyon, North Dakota. Their daughter was Margaret Ann Berg."
+   ]
+  },
+  "img-bfzztauhx7.jpg": {
+   "t": [
+    "Photo of Jenny (Johanna) Rosenow (1 of 3)",
+    "Jenny Rosenow in a red shirt"
+   ],
+   "c": [
+    "Jenny (Johanna) Rosenow, born in Weißwasser in 1909, in a photograph from the family's own collection.",
+    "Jenny Rosenow is laughing in a green armchair. She was born Johanna Rosenow in Weißwasser in 1909."
+   ]
+  },
+  "img-w3t355srkn.jpg": {
+   "t": [
+    "Photo of Jenny (Johanna) Rosenow (2 of 3)",
+    "Jenny Rosenow in polka dots"
+   ],
+   "c": [
+    "Another family photograph of Jenny Rosenow.",
+    "Jenny Rosenow, born in Weißwasser in 1909, sits by a window with yellow flowers behind her."
+   ]
+  },
+  "img-7i2hr2xi9t.jpg": {
+   "t": [
+    "Photo of Jenny (Johanna) Rosenow (3 of 3)",
+    "Jenny Rosenow, looking away"
+   ],
+   "c": [
+    "Jenny Rosenow in a third photograph from the family collection.",
+    "Jenny Rosenow turns toward the light and away from the camera. She was born in Weißwasser in 1909."
+   ]
+  },
+  "img-pi8i6ke4c4.jpg": {
+   "t": [
+    "Photo of John and Mary Zbytovsky in the snow",
+    "John and Mary Zbytovsky in the snow"
+   ],
+   "c": [
+    "John and Mary Zbytovsky, Frank's parents, pose in the snow. John was born in Moravia. His gravestone gives his birth year as 1860. Mary came from Bohemia.",
+    "John Zbytovsky was born in Moravia and Mary in Bohemia. Here they are in the snow at Beroun, Minnesota."
+   ]
+  },
+  "img-b8yvksch4e.jpg": {
+   "t": [
+    "Photo of a young man in German army uniform",
+    "A young man in uniform"
+   ],
+   "c": [
+    "A young man in German army uniform. The sitter isn't named.",
+    "The uniform is German army. The young man doesn’t have a name yet."
+   ]
+  },
+  "img-pgcdxukk3z.jpg": {
+   "t": [
+    "Portrait of Lars and Kirsten (Kate) Georgson",
+    "Lars and Kirsten dressed for the studio"
+   ],
+   "c": [
+    "A studio portrait of Lars and Kirsten (Kate) Georgson, from about the 1890s or early 1900s, during their years on the Town of Waupaca farm.",
+    "Kirsten Georgson wore a ruffled collar and Lars a bow tie. They were farming in the Town of Waupaca then, in the 1890s or early 1900s."
+   ]
+  },
+  "img-wkb3j9dnu9.jpg": {
+   "t": [
+    "Marriage of Robert White and Bridget Allgar",
+    "Robert White and Bridget Allgar"
+   ],
+   "c": [
+    "Robert White married Bridget Allgar.",
+    "They married at Shalford, Essex. Thirty-two years later, Robert’s will left their daughter Mary one pewter platter."
+   ]
+  },
+  "img-2e26ephfb6.jpg": {
+   "t": [
+    "Mary White’s parents, in a White family genealogy",
+    "Mary White’s parents"
+   ],
+   "c": [
+    "Robert White of Messing and Bridget Algar, married 1585, were Mary's parents.",
+    "A White family genealogy names them: Robert White of Messing and Bridget Allgar, married in 1585."
+   ]
+  },
+  "img-t7gtszcjbe.jpg": {
+   "t": [
+    "Mary White’s life, in the Hull-Loomis-Parmelee notes",
+    "Mary White, from Messing to Windsor"
+   ],
+   "c": [
+    "Family notes on Mary White, baptized at Messing, Essex, in August 1590: she married Joseph Loomis in 1614 and died at Windsor in 1652.",
+    "Mary White was baptized at Messing, Essex, in August 1590 and married Joseph Loomis in 1614. She died an ocean away, at Windsor, Connecticut, in 1652."
+   ]
+  },
+  "img-scrrtfatpy.jpg": {
+   "t": [
+    "Family sheet: Christopher Boreman and Julian Carter",
+    "Christopher Boreman and Julian Carter"
+   ],
+   "c": [
+    "A compiled family group sheet for Christopher Boreman and Julian Carter of Claydon, Oxfordshire, and their marriage.",
+    "Christopher Boreman and Julian Carter made their home at Claydon, Oxfordshire, a family sheet says. Their son Samuel would leave it for America."
+   ]
+  },
+  "img-tjkbw5gnwb.jpg": {
+   "t": [
+    "Marriage of Joseph Loomis and Mary White",
+    "Joseph Loomis and Mary White"
+   ],
+   "c": [
+    "Joseph Loomis married Mary White at Shalford, Essex.",
+    "Joseph Loomis and Mary White married at Shalford, Essex, in 1614. Twenty-four years later they sailed for New England."
+   ]
+  },
+  "img-824grinw2j.jpg": {
+   "t": [
+    "Samuel Boreman and Mary Betts, in New England Family Connections",
+    "Samuel Boreman of Claydon marries Mary Betts"
+   ],
+   "c": [
+    "Samuel Boreman of Claydon married Mary Betts and founded the Boardman family of Wethersfield.",
+    "Samuel Boreman and Mary Betts founded the Boardman family of Wethersfield, Connecticut."
+   ]
+  },
+  "img-bur5f69ugj.jpg": {
+   "t": [
+    "Will of Robert White of Messing",
+    "One pewter platter for Mary"
+   ],
+   "c": [
+    "Robert White's will leaves \"to my daughter Marie the wife of Joseph Lummis of Branctree, one pewter platter\", the record that proves Mary White's parents.",
+    "Robert White’s will leaves “to my daughter Marie the wife of Joseph Lummis of Branctree, one pewter platter.” That line is how we know who Mary White’s parents were."
+   ]
+  },
+  "img-nu8if87x6d.jpg": {
+   "t": [
+    "Baptism of Christopher Boreman, Samuel’s younger brother",
+    "Christopher Boreman, Samuel’s little brother"
+   ],
+   "c": [
+    "The Claydon parish register records the baptism of \"Christopher Borman the sonne of Christopher Borman and Julian his wyffe\", a younger brother of the emigrant Samuel.",
+    "Christopher Boreman is “Christopher Borman the sonne of Christopher Borman and Julian his wyffe” in the Claydon register. His older brother Samuel was the one who left for America."
+   ]
+  },
+  "img-9mjk75qb7n.jpg": {
+   "t": [
+    "Marriage of Edward Benton and Alice Purden",
+    "Edward Benton and Alice Purden"
+   ],
+   "c": [
+    "Edward Benton married Alice Purden at Epping, Essex.",
+    "Edward Benton and Alice Purden married at Epping, Essex, in 1626. By 1640 Edward had settled at Guilford, Connecticut."
+   ]
+  },
+  "img-6rwbtxyx9h.jpg": {
+   "t": [
+    "Edward Benton of Guilford, in the Shaffer-Hunt genealogy",
+    "Edward Benton provides for Zacheus"
+   ],
+   "c": [
+    "Edward Benton, born at Epping in 1600, settled at Guilford by 1640; his will provided for \"Zacheus, a cripple\".",
+    "Edward Benton was born at Epping in 1600 and settled at Guilford by 1640. His will made sure there was something for “Zacheus, a cripple.”"
+   ]
+  },
+  "img-wdrrid22hy.jpg": {
+   "t": [
+    "The Loomis family’s voyage on the Susan and Ellen",
+    "The Loomis family sails on the Susan and Ellen"
+   ],
+   "c": [
+    "Joseph and Mary Loomis's voyage on the Susan and Ellen in 1638 and their settlement at Windsor, Connecticut.",
+    "Joseph and Mary Loomis crossed on the Susan and Ellen in 1638 and settled at Windsor, Connecticut."
+   ]
+  },
+  "img-w3i4pwyyna.jpg": {
+   "t": [
+    "Thomas Sawyer of Lancaster, in a Sawyer family history",
+    "Thomas Sawyer, one of Lancaster’s first settlers"
+   ],
+   "c": [
+    "Thomas Sawyer was one of Lancaster's first settlers; the page also tells of his son's capture in 1705.",
+    "Thomas Sawyer settled early at Lancaster, Massachusetts. The same page tells what happened to his son, who was captured in 1705."
+   ]
+  },
+  "img-rbpn2agpwf.jpg": {
+   "t": [
+    "Marriage of Thomas Sawyer and Mary Prescott",
+    "Thomas Sawyer and Mary Prescott"
+   ],
+   "c": [
+    "Thomas Sawyer and Mary Prescott of Lancaster.",
+    "Thomas Sawyer and Mary Prescott made their home at Lancaster, Massachusetts, where Thomas was one of the first settlers."
+   ]
+  },
+  "img-4gsihm9g23.jpg": {
+   "t": [
+    "Guilford church records: 'Edward, 1st original Planter, 1650'",
+    "“Edward, 1st original Planter”"
+   ],
+   "c": [
+    "Edward Benton was among the founders of the Guilford settlement.",
+    "Guilford’s church records give Edward Benton his place in 1650, among the founders of the town."
+   ]
+  },
+  "img-zzn4ygrzv4.jpg": {
+   "t": [
+    "Isaac Boreman and Abiah Kimberly, in the Boardman Genealogy",
+    "Isaac Boreman’s own signature"
+   ],
+   "c": [
+    "Isaac Boreman married Abiah Kimberly, daughter of Thomas and Alice Kimberly of New Haven. The book even reproduces Isaac's own signature.",
+    "Isaac Boreman married Abiah Kimberly, daughter of Thomas and Alice Kimberly of New Haven. The Boardman Genealogy prints the way he signed his name."
+   ]
+  },
+  "img-57ucpj9n27.jpg": {
+   "t": [
+    "Mary Benton and Samuel Thorpe, in Families of Ancient New Haven",
+    "Mary Benton and Samuel Thorpe"
+   ],
+   "c": [
+    "Families of Ancient New Haven on Mary Benton, daughter of Edward Benton and Alice Purden, and her marriage to Samuel Thorpe.",
+    "Mary Benton was the daughter of Edward Benton and Alice Purden. She married Samuel Thorpe."
+   ]
+  },
+  "img-3ke6n9ja6n.jpg": {
+   "t": [
+    "The Boardmans in the Wethersfield records",
+    "Three Boardmans in the Wethersfield records"
+   ],
+   "c": [
+    "Entries for Isaac Boardman (1642), Isaac Boardman Jr. (1666) and Ephraim Boardman (1711).",
+    "Isaac Boardman is entered in 1642, Isaac Boardman Jr. in 1666 and Ephraim Boardman in 1711."
+   ]
+  },
+  "img-vmhsfq47ne.jpg": {
+   "t": [
+    "Nathaniel Sawyer and his children, in a Sawyer family history",
+    "Nathaniel Sawyer and his children"
+   ],
+   "c": [
+    "Nathaniel Sawyer, son of Thomas and Mary (Prescott), and his children, including Phineas.",
+    "Nathaniel Sawyer was the son of Thomas Sawyer and Mary Prescott. Phineas is among his children."
+   ]
+  },
+  "img-hzcvqzjk2n.jpg": {
+   "t": [
+    "Birth of Nathaniel Sawyer, in the Lancaster town records",
+    "Nathaniel Sawyer, born before the fire"
+   ],
+   "c": [
+    "\"Nathaniel of Thomas & Mary Sawjer, born 24.9.70\", born six years before King Philip's War burned the town.",
+    "The Lancaster town book reads “Nathaniel of Thomas & Mary Sawjer, born 24.9.70.” That was six years before King Philip’s War burned the town."
+   ]
+  },
+  "img-4iu8q53c76.jpg": {
+   "t": [
+    "Mabel Loomis and John Cole, in the Loomis genealogy",
+    "Mabel Loomis and John Cole"
+   ],
+   "c": [
+    "Mabel Loomis, born at Windsor in 1672, married John Cole of Farmington.",
+    "Mabel Loomis was born at Windsor in 1672 and married John Cole of Farmington."
+   ]
+  },
+  "img-jzdzjyftrq.jpg": {
+   "t": [
+    "Ancient Wethersfield: John Hoisington",
+    "A soldier named John Hoisington"
+   ],
+   "c": [
+    "This page of a 1904 history is about a John Hoisington who was a soldier in King Philip’s War in 1675–76, took the freeman’s oath at Hatfield on 8 February 1679 and signed a petition at Wethersfield about 1689. He was probably the father of John Hoisington (II).",
+    "A John Hoisington fought in King Philip’s War in 1675–76, took the freeman’s oath at Hatfield on 8 February 1679 and signed a petition at Wethersfield about 1689. He was probably the father of John Hoisington (II)."
+   ]
+  },
+  "img-perjgwhaug.jpg": {
+   "t": [
+    "Death of Edward Benton, in the Guilford records",
+    "Edward Benton, freeman and planter"
+   ],
+   "c": [
+    "Edward Benton, freeman and planter, died 28 October 1680.",
+    "Edward Benton of Guilford died on 28 October 1680."
+   ]
+  },
+  "img-qaenpdkgff.jpg": {
+   "t": [
+    "Elder John White of Hartford, in The Great Migration Begins",
+    "Elder John White, Mary Loomis’s brother"
+   ],
+   "c": [
+    "Elder John White of Hartford was Mary White Loomis's brother.",
+    "John White was an elder at Hartford. His sister Mary was married to Joseph Loomis of Windsor."
+   ]
+  },
+  "img-hi4sk28vge.jpg": {
+   "t": [
+    "Ackley-Bosworth Genealogy: Nicholas Ackley",
+    "Nicholas Ackley, one of Haddam’s ten freemen"
+   ],
+   "c": [
+    "Nicholas Ackley, one of Haddam's ten freemen in 1669, whose estate papers were signed by his daughter Elizabeth Shaler.",
+    "Haddam had ten freemen in 1669, and Nicholas Ackley was one of them. His daughter Elizabeth Shaler signed the papers for his estate."
+   ]
+  },
+  "img-764nsjei5g.jpg": {
+   "t": [
+    "Marriage of Abel Shaler and Elizabeth Ackley",
+    "Abel Shaler and Elizabeth Ackley"
+   ],
+   "c": [
+    "Abel Shaler married Elizabeth Ackley by 1696; his father Thomas married Marah (Spencer) Brooks.",
+    "Abel Shaler and Elizabeth Ackley were married by 1696. Abel’s father Thomas had married Marah (Spencer) Brooks."
+   ]
+  },
+  "img-9cx9vp6asz.jpg": {
+   "t": [
+    "Edward Benton Jr. of Wethersfield, in a Benton genealogy",
+    "Edward Benton Jr. of Wethersfield"
+   ],
+   "c": [
+    "Edward Benton Jr. of Wethersfield died in 1698; his children included Rebecca.",
+    "Edward Benton Jr. died in 1698. Rebecca was one of his children."
+   ]
+  },
+  "img-wv3ehy85ve.jpg": {
+   "t": [
+    "Isaac Boardman Jr. and Rebecca Benton, in the Boardman Genealogy",
+    "Isaac Boardman Jr. and Rebecca Benton"
+   ],
+   "c": [
+    "Isaac Boardman Jr. married Rebecca Benton, daughter of Edward Benton Jr.",
+    "Isaac Boardman Jr. married Rebecca Benton, the daughter of Edward Benton Jr. of Wethersfield."
+   ]
+  },
+  "img-r7pwhpuxjc.jpg": {
+   "t": [
+    "Baptism of Mehitabel Cole, Farmington",
+    "Mehitabel Cole, under her mother’s name"
+   ],
+   "c": [
+    "Baby Mehitabel Cole was baptized in July 1708 under her widowed mother Mabel's name; her father John Cole had died months earlier.",
+    "John Cole died months before his daughter was born. In July 1708 baby Mehitabel was baptized under the name of her widowed mother, Mabel."
+   ]
+  },
+  "img-t92pr7ges9.jpg": {
+   "t": [
+    "Birth of Mehitabel Cole, in the Farmington records",
+    "Mehitabel Cole is born"
+   ],
+   "c": [
+    "Mehitabel Cole, born 5 July 1708, who married Ephraim Boardman in 1735.",
+    "Mehitabel Cole was born at Farmington on 5 July 1708. She married Ephraim Boardman in 1735."
+   ]
+  },
+  "img-2jskve95x6.jpg": {
+   "t": [
+    "Elizabeth Shailor’s parents, in Dawes-Gates Ancestral Lines",
+    "Elizabeth Shailor’s parents"
+   ],
+   "c": [
+    "Elizabeth Shailor was the daughter of Abel and Elizabeth (Ackley) Shailor of Haddam.",
+    "Elizabeth Shailor was the daughter of Abel Shailor and Elizabeth Ackley of Haddam."
+   ]
+  },
+  "img-8g7zhy9sca.jpg": {
+   "t": [
+    "John Hoisington and Sarah Templer, in the Farmington records",
+    "John Hoisington in the Farmington records"
+   ],
+   "c": [
+    "John Hoisington born 5 November 1713, his 1735 marriage to Sarah Templer, and her death.",
+    "The Farmington records hold his birth on 5 November 1713, his marriage to Sarah Templer in 1735 and her death."
+   ]
+  },
+  "img-hbpjs89xvt.jpg": {
+   "t": [
+    "John Hoisington and his son John, in a family typescript",
+    "Two John Hoisingtons, father and son"
+   ],
+   "c": [
+    "A typescript on John (II) of Farmington and his son John (III).",
+    "The John Hoisington known as John (II) lived at Farmington, and his son was John (III). A family typescript sorts out one from the other."
+   ]
+  },
+  "img-7h9whkdgv5.jpg": {
+   "t": [
+    "Probate file of Mabel (Loomis) Cole, Hartford",
+    "The estate of Mabel (Loomis) Cole"
+   ],
+   "c": [
+    "The Hartford probate file of Mabel (Loomis) Cole of Farmington, the widowed mother of Mehitabel Cole.",
+    "Mabel Cole of Farmington was widowed before her daughter Mehitabel was born. This is her probate file from Hartford."
+   ]
+  },
+  "img-5ttjsvuvb7.jpg": {
+   "t": [
+    "Marriage of John Hoisington and Sarah Templer, Farmington",
+    "John Hoisington and Sarah Templer"
+   ]
+  },
+  "img-tfhvnteqi5.jpg": {
+   "t": [
+    "Marriage of Ephraim Boardman and Mehitabel Cole, Farmington",
+    "Ephraim Boardman and Mehitabel Cole"
+   ],
+   "c": [
+    "Ephraim Boardman married Mehitabel Cole on 15 October 1735; their daughters followed within two years.",
+    "Ephraim Boardman and Mehitabel Cole married at Farmington on 15 October 1735. Their daughters followed within two years."
+   ]
+  },
+  "img-88r9cfduty.jpg": {
+   "t": [
+    "Southington Genealogies: John Horsington",
+    "“A great story-teller”"
+   ],
+   "c": [
+    "The early Horsingtons, including a James who was \"a great story-teller\".",
+    "The early Horsingtons of Southington included a James who was remembered as “a great story-teller.”"
+   ]
+  },
+  "img-7tqdsnzfvt.jpg": {
+   "t": [
+    "Birth of Joab Hoisington, in the Farmington records",
+    "“Joab, s. John”"
+   ],
+   "c": [
+    "Farmington's town records: \"Joab, s. John, b. Sept 19, 1736\". This entry proves Colonel Joab Hoisington's parentage.",
+    "Farmington’s town records read “Joab, s. John, b. Sept 19, 1736.” Those few letters prove who Colonel Joab Hoisington’s father was."
+   ]
+  },
+  "img-ksv98i564s.jpg": {
+   "t": [
+    "Marriage of Phineas and Mary Sawyer, Lancaster",
+    "Two Sawyer cousins marry"
+   ],
+   "c": [
+    "Lancaster's town records: \"Phinehas and Mary Sawyer, June ye 1, 1737\", a marriage of two Sawyer cousins.",
+    "Lancaster’s town records read “Phinehas and Mary Sawyer, June ye 1, 1737.” Mary didn’t have to change her name."
+   ]
+  },
+  "img-pa8mbmn6x3.jpg": {
+   "t": [
+    "Baptism of Johanna, daughter of Hans Øfrebø and Brithe Olsdatter",
+    "Johanna, daughter of Hans Øvrebø"
+   ],
+   "c": [
+    "Johanna Hansdatter was the daughter of Hans Øvrebø of Luster; whether she is Hans Olsen's mother is unproven.",
+    "Johanna Hansdatter was born into the Øvrebø household in Luster. She may be the mother of Hans Olsen, but no record says so yet."
+   ]
+  },
+  "img-v9qsee34ur.jpg": {
+   "t": [
+    "Three generations of Lancaster Sawyers, in the John Lowe book",
+    "Three generations of Lancaster Sawyers"
+   ],
+   "c": [
+    "Wills, deeds and church records for three generations of Lancaster Sawyers.",
+    "Wills, deeds and church records follow the Sawyers of Lancaster from one generation to the next."
+   ]
+  },
+  "img-grph8h83zb.jpg": {
+   "t": [
+    "Baptism of Niels, son of Johannes Høyum and Kirsti Pedersdatter",
+    "Niels, son of Johannes Høyum"
+   ],
+   "c": [
+    "Niels was the son of Johannes Høyum and Kirsti Pedersdatter; his link to this family is still being proven.",
+    "Niels was the son of Johannes Høyum and Kirsti Pedersdatter. His tie to this family isn’t proven yet."
+   ]
+  },
+  "img-h4vtcre522.jpg": {
+   "t": [
+    "Ephraim Boardman and his daughter Mary, in the Boardman Genealogy",
+    "Ephraim Boardman of Shuttle Meadow"
+   ],
+   "c": [
+    "Ephraim Boardman, first settler on Shuttle Meadow, and his daughter Mary, who married Joab Hoisington.",
+    "Ephraim Boardman was the first settler on Shuttle Meadow. His daughter Mary married Joab Hoisington."
+   ]
+  },
+  "img-bpa9gh78y6.jpg": {
+   "t": [
+    "Marriage of Eric Hansen Dahlsøren and Kirsten Christophersdatter Schagen",
+    "Eric Hansen and Kirsten Christophersdatter"
+   ],
+   "c": [
+    "Eric Hansen of Dalsøren married Kirsten Christophersdatter of Skagen in Luster.",
+    "Eric Hansen came from Dalsøren and Kirsten from Skagen. They married in Luster."
+   ]
+  },
+  "img-zjd46ig552.jpg": {
+   "t": [
+    "Baptism of Agathe, daughter of Torbiørn Olsen Aasen and Martha Siursdatter",
+    "Agathe Torbjørnsdatter of Aasen"
+   ],
+   "c": [
+    "Agathe Torbjørnsdatter, daughter of Torbjørn Olsen Aasen and Martha Siursdatter, was baptized in Luster.",
+    "Agathe was the daughter of Torbjørn Olsen Aasen and Martha Siursdatter. She was baptized in Luster."
+   ]
+  },
+  "img-sn5hhw5ncs.jpg": {
+   "t": [
+    "Burial of Peder Thorsen Høyum",
+    "Peder Thorsen Høyum, aged 98"
+   ],
+   "c": [
+    "Peder Thorsen Høyum was buried at a recorded age of 98, the oldest record yet found on the farm.",
+    "Peder Thorsen Høyum was 98, the register says. It is the oldest record yet found on the Høyum farm."
+   ]
+  },
+  "img-6ezatsya4k.jpg": {
+   "t": [
+    "Death of Sarah (Templer) Hoisington, Farmington",
+    "Sarah (Templer) Hoisington of Farmington"
+   ],
+   "c": [
+    "Sarah (Templer) Hoisington died at Farmington in December 1749 or 1750, leaving her young son Joab.",
+    "Sarah (Templer) Hoisington died in December 1749 or 1750, when her son Joab was still a boy."
+   ]
+  },
+  "img-23f2bnx2vk.jpg": {
+   "t": [
+    "Southington Genealogies: Joab Hoisington",
+    "Joab Hoisington and Mary Boardman"
+   ],
+   "c": [
+    "Joab Hoisington, son of John, born 19 September 1736, married Mary, daughter of Ephraim and Mehitable (Cole) Boardman.",
+    "Joab was born on 19 September 1736, the son of John. Mary was the daughter of Ephraim Boardman and Mehitabel Cole."
+   ]
+  },
+  "img-f5k9qzv3qx.jpg": {
+   "t": [
+    "Baptism of Isaac Hoisington, Southington",
+    "Isaac Hoisington of Southington"
+   ],
+   "c": [
+    "Southington church abstract recording Isaac Hoisington's baptism on 6 July 1760, son of Joab and Mary (Boardman) Hoisington.",
+    "Isaac, son of Joab Hoisington and Mary Boardman, was baptized on 6 July 1760."
+   ]
+  },
+  "img-wa7euxn633.jpg": {
+   "t": [
+    "Burials of Peder Johansen Høyum and Christi Pedersdatter Høyum",
+    "A mother and son in one week"
+   ],
+   "c": [
+    "Within a week in November, Høyum buried Peder Johansen, 18, and Christi Pedersdatter, his mother.",
+    "Peder Johansen of Høyum was 18. His mother, Christi Pedersdatter, was buried the same week that November."
+   ]
+  },
+  "img-wxhv8q38b2.jpg": {
+   "t": [
+    "Marriage of Niels Johansen Høgeim and Ingeborg Pedersdatter Marem",
+    "Niels Johansen and Ingeborg Pedersdatter"
+   ],
+   "c": [
+    "Niels Johansen of Høyum married Ingeborg Pedersdatter of Marheim at Hafslo.",
+    "Niels Johansen came from Høyum and Ingeborg from Marheim. They married at Hafslo."
+   ]
+  },
+  "img-jnt4a3e4y4.jpg": {
+   "t": [
+    "Baptism of Hans, son of Ole Christophersen Øfrebø",
+    "Hans Olsen of Øvrebø"
+   ],
+   "c": [
+    "Hans Olsen was the son of Ole Christophersen of the Øvrebø farm in Luster.",
+    "Hans was the son of Ole Christophersen of the Øvrebø farm in Luster."
+   ]
+  },
+  "img-4tedpdt2q6.jpg": {
+   "t": [
+    "Burial of Kirsten Christophersdatter Hauge",
+    "Kirsten Christophersdatter of Hauge"
+   ],
+   "c": [
+    "Kirsten Christophersdatter was buried at 51.",
+    "Kirsten Christophersdatter was 51 when she was buried in Luster."
+   ]
+  },
+  "img-d73tb2j3bw.jpg": {
+   "t": [
+    "Baptism of Thor, son of Peder Schaar and Agatha Torbiørnsdatter",
+    "Thor Pedersen of the Skaar farm"
+   ],
+   "c": [
+    "Thor Pedersen, son of Peder Schaar and Agatha Torbjørnsdatter, was baptized in Luster.",
+    "Thor Pedersen was the son of Peder Schaar and Agatha Torbjørnsdatter. He was baptized in Luster."
+   ]
+  },
+  "img-gdsaaakne5.jpg": {
+   "t": [
+    "Compiled service card: Isaac Hoesington, Scouts, Vermont Militia",
+    "Isaac Hoisington, scout"
+   ]
+  },
+  "img-7z8vc7msif.jpg": {
+   "t": [
+    "Mary Hoisington’s framed house, in the History of Woodstock",
+    "The first framed house on Woodstock’s Common"
+   ],
+   "c": [
+    "In 1777 the widowed Mary Hoisington and her eldest son Isaac built the first framed house on Woodstock's Common, months after Joab died in the Revolution.",
+    "The widowed Mary Hoisington and her eldest son Isaac built the first framed house on the Common in 1777. Her husband, Joab, had died in the Revolution only months before."
+   ]
+  },
+  "img-dn5k2e3her.jpg": {
+   "t": [
+    "Colonel Joab Hoisington and his widow Mary, in a family article",
+    "Colonel Joab Hoisington and his widow, Mary"
+   ],
+   "c": [
+    "Colonel Joab Hoisington died of smallpox at Newbury. His widow Mary later married Captain John Strong and moved to Canada in 1804.",
+    "Colonel Joab Hoisington died of smallpox at Newbury. His widow, Mary, later married Captain John Strong, and in 1804 she moved to Canada."
+   ]
+  },
+  "img-fu4e87dbct.jpg": {
+   "t": [
+    "John and Isaac Hoisington on a Vermont militia roll",
+    "John and Isaac Hoisington, 50 days’ service"
+   ],
+   "c": [
+    "John and Isaac Hosington are listed for 50 days of service.",
+    "John and Isaac Hoisington served 50 days each. The Vermont militia roll spells their name Hosington."
+   ]
+  },
+  "img-ymjb9tyx28.jpg": {
+   "t": [
+    "Baptism of twins Ole and Maren, Karleby, 1780",
+    "The twins, Ole and Maren"
+   ],
+   "c": [
+    "In 1780 Lars Pedersen and Johanne Hansdatter of farm no. 9 in Karleby brought twins Ole and Maren to be baptized.",
+    "In 1780 Lars Pedersen and Johanne Hansdatter of farm no. 9 in Karleby brought two babies to church at once."
+   ]
+  },
+  "img-ftzrifv248.jpg": {
+   "t": [
+    "1787 Danish census: Hans Simonsen, 15, farmhand in Tunderup",
+    "Hans Simonsen, farmhand at 15"
+   ],
+   "c": [
+    "In 1787 a 15-year-old Hans Simonsen was working as a farmhand in the village of Tunderup.",
+    "In 1787 Hans Simonsen was 15 and already working as a farmhand in Tunderup."
+   ]
+  },
+  "img-vaphv3sufs.jpg": {
+   "t": [
+    "1787 Danish census: Lars Pedersen and Johanne Hansdatter, Karleby",
+    "Lars Pedersen and Johanne Hansdatter"
+   ],
+   "c": [
+    "Denmark's 1787 census lists Lars Pedersen, a farmer, and Johanne Hansdatter in Karleby with their young children.",
+    "Lars Pedersen was a farmer in Karleby, where he and Johanne had a house full of young children."
+   ]
+  },
+  "img-2y9vuxip33.jpg": {
+   "t": [
+    "1787 Danish census: Simon Rasmussen and Giertrud Jørgensdatter, Tunderup",
+    "Simon Rasmussen, clogmaker"
+   ],
+   "c": [
+    "In 1787 Simon Rasmussen, a cottager and clogmaker, lived in Tunderup with his wife Giertrud Jørgensdatter and their son.",
+    "Simon Rasmussen was a cottager who made clogs. He lived in Tunderup with his wife Giertrud Jørgensdatter and their son."
+   ]
+  },
+  "img-f6ki9xff74.jpg": {
+   "t": [
+    "Burial of Agathe Torbiørnsdatter Schaar",
+    "Agathe Torbjørnsdatter of Skaar"
+   ],
+   "c": [
+    "Agathe Torbjørnsdatter of Skaar was buried at 42.",
+    "Agathe Torbjørnsdatter was 42 when she was buried."
+   ]
+  },
+  "img-wnvhfty9vz.jpg": {
+   "t": [
+    "Phineas and Luke Sawyer, in the John Lowe book",
+    "Phineas and Luke Sawyer of Fitchburg"
+   ],
+   "c": [
+    "The 1705 sawmill captivity, Phineas Sawyer's marriage, and Luke's 1787 marriage to Polly Smith.",
+    "One page holds the sawmill captivity of 1705, Phineas Sawyer’s marriage, and Luke’s to Polly Smith in 1787."
+   ]
+  },
+  "img-eib3h2exjc.jpg": {
+   "t": [
+    "Marriage (trolovede) of Hans Olsen Øvrebøe and Christie Nielsdatter Høyum",
+    "Hans Olsen and Christie Nielsdatter"
+   ],
+   "c": [
+    "Hans Olsen and Christie Nielsdatter Høyum became engaged in 1786, joining the Leirmo and Høyum farm families.",
+    "Hans Olsen and Christie Nielsdatter were engaged in 1786, which brought the Leirmo and Høyum farms into one family."
+   ]
+  },
+  "img-uqttddrg7f.jpg": {
+   "t": [
+    "Burial of Hermund Mørkri",
+    "Hermund Mørkri, aged 85"
+   ],
+   "c": [
+    "Hermund Mørkri was buried at 85.",
+    "Hermund Mørkri lived to be 85. This is his burial."
+   ]
+  },
+  "img-ivfgqe3gwm.jpg": {
+   "t": [
+    "1790 census: Isaac Hoisington, Bridgewater, Vermont",
+    "Isaac Hoisington, next door to his brother"
+   ],
+   "c": [
+    "The first federal census: Isaac Hoisington in Bridgewater, Vermont, next door to his brother Bliss.",
+    "Isaac Hoisington was in Bridgewater, Vermont, for the first federal census. His brother Bliss was living next door."
+   ]
+  },
+  "img-ih2nycpdmc.jpg": {
+   "t": [
+    "Baptism of Agathe, daughter of Thor Pedersen Skaar and Brithe Larsdatter",
+    "Agathe Thorsdatter of Skaar"
+   ],
+   "c": [
+    "Agathe Thorsdatter was the daughter of Thor Pedersen of the Skaar farm and Brithe Larsdatter.",
+    "Agathe was the daughter of Thor Pedersen of the Skaar farm and Brithe Larsdatter."
+   ]
+  },
+  "img-xq3txgg488.jpg": {
+   "t": [
+    "Baptism of Randi, daughter of Guttorm Anfindsen and Siri Syversdatter, Gol church",
+    "Randi Guttormsdatter of Gol"
+   ],
+   "c": [
+    "Randi Guttormsdatter, daughter of Guttorm Anfindsen and Siri Syversdatter, was baptized in 1795. She is the oldest record on this line, and she lived to see Wisconsin.",
+    "Randi Guttormsdatter was the daughter of Guttorm Anfindsen and Siri Syversdatter, baptized at Gol in 1795. She lived to see Wisconsin."
+   ]
+  },
+  "img-et7859pjed.jpg": {
+   "t": [
+    "Fitchburg town record of births, 1795",
+    "Mary Sawyer of Fitchburg"
+   ],
+   "c": [
+    "Mary Sawyer was born in Fitchburg, Massachusetts, on 16 November 1795 to Luke and Mary (Polly) Sawyer.",
+    "Mary was born in Fitchburg, Massachusetts, on 16 November 1795 to Luke and Polly Sawyer."
+   ]
+  },
+  "img-j2f6pgbum2.jpg": {
+   "t": [
+    "Baptism of Christopher, son of Hans Olsen and Kristi Nielsdatter, Leirmo",
+    "Christopher Hansen of Leirmo"
+   ],
+   "c": [
+    "Christopher Hansen was the son of Hans Olsen and Kristi Nielsdatter of the Leirmo farm in Luster.",
+    "Christopher was the son of Hans Olsen and Kristi Nielsdatter of the Leirmo farm in Luster."
+   ]
+  },
+  "img-dje7mbv6ii.jpg": {
+   "t": [
+    "Burial of Ingebor Pedersdatter Høyum",
+    "Ingeborg Pedersdatter of Høyum"
+   ],
+   "c": [
+    "Ingeborg Pedersdatter of Høyum was buried at 50.",
+    "Ingeborg Pedersdatter was 50 when she was buried."
+   ]
+  },
+  "img-id3krt67xh.jpg": {
+   "t": [
+    "1800 census, Bridgewater, Vermont: Isaac Hoisington household",
+    "Isaac Hoisington, still in Bridgewater"
+   ],
+   "c": [
+    "Isaac Hoisington's household, still in Bridgewater ten years after the first census.",
+    "Isaac Hoisington’s household was still in Bridgewater, Vermont, ten years after the first census."
+   ]
+  },
+  "img-fqzf2v95mf.jpg": {
+   "t": [
+    "1801 Norway census: Niels Johannesen, Høyum farm",
+    "Niels Johannesen at Høyum, 63"
+   ],
+   "c": [
+    "The page for the Høyum farm lists Niels Johannesen, 63, in his son's household.",
+    "Niels Johannesen was 63 and living on the Høyum farm in his son’s household."
+   ]
+  },
+  "img-rqefqq5ub3.jpg": {
+   "t": [
+    "1801 Norway census, Kierlingdal",
+    "Lucie Moldrem’s family at Kierlingdal"
+   ],
+   "c": [
+    "Another branch of Lucie Moldrem's family, counted the same year.",
+    "Another branch of Lucie Moldrem’s family lived at Kierlingdal, counted in the same year as the rest."
+   ]
+  },
+  "img-2jdc4np4ay.jpg": {
+   "t": [
+    "1801 Norway census, Lærdal",
+    "A family in Lærdal"
+   ],
+   "c": [
+    "A census entry from Lærdal that may show Randi Guttormsdatter's family. Not yet confirmed.",
+    "This may be Randi Guttormsdatter’s family. It hasn’t been confirmed yet."
+   ]
+  },
+  "img-yb2x7waxhg.jpg": {
+   "t": [
+    "1801 Norway census, Midgaard",
+    "The family at Midgaard, on the coast"
+   ],
+   "c": [
+    "Our deepest stop: Norway's first full census lists this family at Midgaard on the Vågsøy coast.",
+    "Lars Gregoriussen’s family was at Midgaard, on the Vågsøy coast, when Norway took its first full census."
+   ]
+  },
+  "img-745zt5thgq.jpg": {
+   "t": [
+    "1801 Norway census: Hans Olsen and Kristi, Leremoe farm",
+    "Hans Olsen and Kristi at Leirmo"
+   ],
+   "c": [
+    "Hans Olsen and Kristi on the Leremoe farm in Gaupne, with their young son Christopher.",
+    "Hans Olsen and Kristi Nielsdatter were on the Leirmo farm in Gaupne with their young son Christopher."
+   ]
+  },
+  "img-geh6s4yzgz.jpg": {
+   "t": [
+    "1801 Norway census: Thor Pedersen and Brithe Larsdatter, Skaar farm",
+    "Thor Pedersen and Brithe Larsdatter at Skaar"
+   ],
+   "c": [
+    "The page for the Skaar farm shows Thor Pedersen, Brithe Larsdatter and their young daughter Agathe.",
+    "Thor Pedersen and Brithe Larsdatter were on the Skaar farm with their young daughter Agathe."
+   ]
+  },
+  "img-xeej6dqmwp.jpg": {
+   "t": [
+    "Burial of gaardmand Niels Johansen Høijum",
+    "Niels Johansen, farmer at Høyum"
+   ],
+   "c": [
+    "Niels Johansen, farm owner at Høyum, was buried at 66.",
+    "Niels Johansen owned his farm at Høyum. He was 66 when he was buried."
+   ]
+  },
+  "img-ndgpram7br.jpg": {
+   "t": [
+    "Marriage of Hans Simonsen and Maren Larsdatter, and baptism of their daughter Johanne, Karleby, 1805",
+    "Hans Simonsen, Maren Larsdatter and baby Johanne"
+   ],
+   "c": [
+    "In July 1805 two Karleby men vouched that bachelor Hans Simonsen and Maren Larsdatter were free to marry. The same page records the baptism of their first daughter, Johanne.",
+    "Hans Simonsen and Maren Larsdatter were free to marry, two Karleby men vouched in July 1805. The same page has the baptism of their first daughter, Johanne."
+   ]
+  },
+  "img-xy6nv4tcbf.jpg": {
+   "t": [
+    "1810 census: Isaac Hoisington, Sherburne, Vermont",
+    "Isaac Hoisington, one of 18 households"
+   ],
+   "c": [
+    "In 1810 Isaac Hoisington and his growing family are among just 18 households in Sherburne, Vermont. Another Isaac is listed a few lines below.",
+    "Isaac Hoisington’s was one of just 18 households in Sherburne, Vermont. Another Isaac is a few lines below."
+   ]
+  },
+  "img-f3apk2adf6.jpg": {
+   "t": [
+    "Baptism of Joh. Beata Sauer, daughter of Master George Sauer and Elisabeth",
+    "Johanna Beata Sauer of Jutrosin"
+   ],
+   "c": [
+    "Baptism of Johanna Beata Sauer, Jutrosin Lutheran parish, 1810: daughter of master George Sauer, and Bertha Müller's grandmother.",
+    "Johanna Beata was the daughter of Master George Sauer. She became Bertha Müller’s grandmother."
+   ]
+  },
+  "img-p55rr9bb8a.jpg": {
+   "t": [
+    "Enlistment of Isaac Hoisington Jr., U.S. Army register",
+    "Isaac Hoisington Jr. enlists"
+   ],
+   "c": [
+    "Isaac Hoisington Jr. enlisted as a private in Captain Asa Aiken's company of the 31st U.S. Infantry on 9 July 1813, during the War of 1812.",
+    "Isaac Hoisington Jr. joined Captain Asa Aiken’s company of the 31st U.S. Infantry as a private on 9 July 1813, during the War of 1812."
+   ]
+  },
+  "img-euf6gccgqu.jpg": {
+   "t": [
+    "Marriage of Christopher Hansen Leermoe and Aagathe Thorsdatter Spilkevig",
+    "Christopher Hansen and Agathe Thorsdatter"
+   ],
+   "c": [
+    "Christopher Hansen 'Leermoe' married Agathe Thorsdatter at Borgund, near Ålesund, where her family had moved.",
+    "Christopher Hansen and Agathe Thorsdatter married at Borgund, near Ålesund, where Agathe’s family had moved."
+   ]
+  },
+  "img-y6pyfnqv3q.jpg": {
+   "t": [
+    "Marriage of Jørgen Thoresen and Randie Guttormsdatter, Gol church, 1 January 1819",
+    "Jørgen Thoresen and Randi Guttormsdatter"
+   ],
+   "c": [
+    "Jørgen Thoresen, 23, married Randi Guttormsdatter at Gol church in 1819. Twenty-eight years later, both of them emigrated with their son's young family.",
+    "Jørgen Thoresen was 23 when he married Randi Guttormsdatter at Gol church on 1 January 1819. Twenty-eight years later they left for America with their son and his young family."
+   ]
+  },
+  "img-9uhu33r3h2.jpg": {
+   "t": [
+    "1820 census: Isaac Hoisington, Sherburne, Vermont",
+    "“Horsington” of Sherburne"
+   ],
+   "c": [
+    "The 1820 census finds Isaac Hoisington (written \"Horsington\") in Sherburne, now Killington, Vermont, with his son Isaac Jr. on the same census page.",
+    "The census taker wrote “Horsington” for Isaac Hoisington of Sherburne, now Killington, Vermont. His son Isaac Jr. is on the same page."
+   ]
+  },
+  "img-2gebndtj3p.jpg": {
+   "t": [
+    "Baptism of Bergit, daughter of Guttorm Torstensen and Ingeborg Tollevsdatter, Eikre eie, Hemsedal church",
+    "Bergit Guttormsdatter of Hemsedal"
+   ],
+   "c": [
+    "Bergit, daughter of Guttorm Torstensen and Ingeborg Tollevsdatter, was baptized in 1821 in the high valley of Hemsedal.",
+    "Bergit was the daughter of Guttorm Torstensen and Ingeborg Tollevsdatter. She was baptized in the high valley of Hemsedal in 1821."
+   ]
+  },
+  "img-ptz5d5q9h9.jpg": {
+   "t": [
+    "Baptism of Gjertrud Hansdatter, Karleby, 1821 (duplicate register)",
+    "Gjertrud Hansdatter, in the second register"
+   ],
+   "c": [
+    "The parish clerk's duplicate register records the same 1821 baptism of Gjertrud Hansdatter, a second copy that Danish law required every parish to keep.",
+    "Gjertrud Hansdatter is in the clerk’s copy too. Danish law made every parish keep its register twice."
+   ]
+  },
+  "img-wd2r3bc2v8.jpg": {
+   "t": [
+    "Baptism of Gjertrud Hansdatter, Karleby, 20 April 1821 (main register)",
+    "Gjertrud Hansdatter of Karleby"
+   ],
+   "c": [
+    "Gjertrud Hansdatter was born on 20 April 1821 in Karleby on Falster, the daughter of cottager Hans Simonsen and his wife Maren Larsdatter.",
+    "Gjertrud was born on 20 April 1821 in Karleby, on Falster, to the cottager Hans Simonsen and his wife Maren Larsdatter."
+   ]
+  },
+  "img-yqqqucs827.jpg": {
+   "t": [
+    "Burial of Maren Larsdatter, Karleby, November 1823",
+    "Maren Larsdatter of Karleby"
+   ],
+   "c": [
+    "Maren Larsdatter, wife of cottager Hans Simonsen, died in Karleby in November 1823 at 43, when her daughter Gjertrud was two.",
+    "Maren Larsdatter died in November 1823, at 43. Her daughter Gjertrud was two."
+   ]
+  },
+  "img-ngfvenpcqy.jpg": {
+   "t": [
+    "Burial of gaardmand Hans Olsen, Leermo",
+    "Hans Olsen, farmer at Leirmo"
+   ],
+   "c": [
+    "Hans Olsen, farm owner at Leirmo, was buried at 57.",
+    "Hans Olsen owned his farm at Leirmo. He was 57 when he was buried."
+   ]
+  },
+  "img-3cwunqwzum.jpg": {
+   "t": [
+    "Marriage of Lars Thorsen and Anna Hansdatter",
+    "Lars Thorsen and Anna Hansdatter"
+   ],
+   "c": [
+    "Agathe Thorsdatter's brother Lars married Christopher Hansen's sister Anna, binding the two families twice over.",
+    "Lars Thorsen was Agathe Thorsdatter’s brother, and Anna was Christopher Hansen’s sister. Agathe and Christopher were already married, so the families were now tied twice."
+   ]
+  },
+  "img-khwt3auj2e.jpg": {
+   "t": [
+    "Luster parish baptisms 1825, p. 22, no. 53: Erik, born 16 April 1825, parents Christopher Hansen & Agathe Thorsdatter, Høyum",
+    "Erik Christophersen of Høyum"
+   ],
+   "c": [
+    "Erick, Christian's older brother, was baptized in Luster in April 1825, the son of Christopher Hansen and Agathe Thorsdatter of Høyum.",
+    "Erik was born on 16 April 1825 to Christopher Hansen and Agathe Thorsdatter. He was Christian’s older brother."
+   ]
+  },
+  "img-na4piy4n3z.jpg": {
+   "t": [
+    "Baptism of Tore (born 4 March 1826), son of Jørgen Tores. and Randi Guttormsdatter, Toresgaard eie, Gol church",
+    "Tore Jørgensen of Gol"
+   ],
+   "c": [
+    "Tore Jørgensen, son of Jørgen Toresen and Randi Guttormsdatter, was born on 4 March 1826 and baptized at Gol. He became the Lee who brought the family name to America.",
+    "Tore was born on 4 March 1826 to Jørgen Toresen and Randi Guttormsdatter. He took the name Lee to America."
+   ]
+  },
+  "img-cbpjzsuk8w.jpg": {
+   "t": [
+    "Revolutionary War pension file S39738, Isaac Hoisington",
+    "Isaac Hoisington’s Revolutionary War pension"
+   ],
+   "c": [
+    "The index card for Isaac Hoisington's Revolutionary War pension file S39738, which lists his service as \"N.H.\" (New Hampshire). The card doesn't name a town; he's pinned at Sherburne, Vermont, where the censuses and the 1836 pension roll place him.",
+    "Isaac Hoisington’s card, for file S39738, puts his service under “N.H.,” for New Hampshire. By the time he drew the pension he was living in Sherburne, Vermont."
+   ]
+  },
+  "img-n23u35zp3b.jpg": {
+   "t": [
+    "Baptism of Christian, son of Christopher Hansen and Agathe Thorsdatter, Høyum",
+    "Christian Christophersen of Høyum"
+   ],
+   "c": [
+    "Christian Christophersen was the son of Christopher Hansen and Agathe Thorsdatter of the Høyum farm in Luster. He later carried the farm's name to Wisconsin as Hoium, then Hiam.",
+    "Christian was the son of Christopher Hansen and Agathe Thorsdatter. He took the farm’s name to Wisconsin, where it became Hoium and then Hiam."
+   ]
+  },
+  "img-3en678ki2c.jpg": {
+   "t": [
+    "Norway, Select Baptisms index: Christian Kristoffersen",
+    "Christian Kristoffersen of Luster"
+   ],
+   "c": [
+    "An index entry for Christian Kristoffersen's baptism in Luster, the record that starts the family's American story.",
+    "Christian Kristoffersen has one line in an index of Luster baptisms. It is the start of the family’s American story."
+   ]
+  },
+  "img-mjts23897e.jpg": {
+   "t": [
+    "Marriage of Eric Martinussen and Susanne Larsdatter",
+    "Eric Martinussen and Susanne Larsdatter"
+   ],
+   "c": [
+    "Eric Martinussen married Susanne Larsdatter in Selje. They were Lucie's parents, and they farmed Kulen for almost fifty years.",
+    "Eric Martinussen and Susanne Larsdatter married in Selje and farmed Kulen for almost fifty years. Lucie was their daughter."
+   ]
+  },
+  "img-cs3wtz7844.jpg": {
+   "t": [
+    "1830 census: Isaac Hoisington, Sherburne, Vermont",
+    "“Isaac Haselton,” still farming"
+   ],
+   "c": [
+    "In 1830 Isaac Hoisington, now in his seventies, is still farming in Sherburne. The census taker wrote his name \"Isaac Haselton.\"",
+    "Isaac Hoisington was in his seventies and still farming in Sherburne, Vermont. The census taker wrote his name down as “Isaac Haselton.”"
+   ]
+  },
+  "img-a8z4kvpf5f.jpg": {
+   "t": [
+    "Baptism of Brithe, daughter of Christopher Hansen and Agathe Thorsdatter, Høium",
+    "Brithe Christophersdatter of Høyum"
+   ],
+   "c": [
+    "Brithe, daughter of Christopher Hansen and Agathe Thorsdatter, was baptized after the couple had settled on the Høyum farm in Luster.",
+    "Brithe was baptized after her parents, Christopher Hansen and Agathe Thorsdatter, had settled on the Høyum farm in Luster."
+   ]
+  },
+  "img-ym5fai4q6m.jpg": {
+   "t": [
+    "Baptism register, no. 72: Friedr. Wilh. Mueller",
+    "Friedrich Wilhelm Müller of Szkaradowo"
+   ],
+   "c": [
+    "Baptism of Friedrich Wilhelm Müller, born at Szkaradowo on 30 November 1833: Bertha's father, later a shoemaker himself.",
+    "Friedrich Wilhelm Müller was born on 30 November 1833, a shoemaker’s son. He became a shoemaker too, and the father of Bertha."
+   ]
+  },
+  "img-9w59hg9jws.jpg": {
+   "t": [
+    "Burial of Brithe Povelsdatter",
+    "Brithe Povelsdatter of Midgaard"
+   ],
+   "c": [
+    "Brithe Povelsdatter of Midgaard was buried.",
+    "Brithe Povelsdatter lived at Midgaard, on the Norwegian coast."
+   ]
+  },
+  "img-ruhfxm8exr.jpg": {
+   "t": [
+    "Marriage register, no. 7: Gottlieb Mueller and Beata Sauer",
+    "Gottlieb Müller and Beata Sauer"
+   ],
+   "c": [
+    "Marriage of Gottlieb Müller, shoemaker, and Beata Sauer, Jutrosin Lutheran parish, June 1833: Bertha's grandparents.",
+    "Gottlieb Müller was a shoemaker. He married Beata Sauer in the Lutheran parish of Jutrosin in June 1833, and they became Bertha Müller’s grandparents."
+   ]
+  },
+  "img-wtxh4m254j.jpg": {
+   "t": [
+    "Baptism of Liv, daughter of Jørgen Thoresen Lien and Randi Guttormsdatter",
+    "Liv Jørgensdatter, later Elizabeth Hiam"
+   ],
+   "c": [
+    "Liv, daughter of Jørgen Thoresen Lien and Randi Guttormsdatter, was baptized in Nes i Hallingdal. She became Elizabeth Hiam, George's mother.",
+    "Liv was the daughter of Jørgen Thoresen Lien and Randi Guttormsdatter, baptized in Nes i Hallingdal. In Wisconsin she was Elizabeth Hiam, George’s mother."
+   ]
+  },
+  "img-u7qz84hkiu.jpg": {
+   "t": [
+    "Confirmation of Gjertrud Hansdatter, Sønder Alslev, 26 April 1835",
+    "Gjertrud Hansdatter at 14"
+   ],
+   "c": [
+    "Gjertrud Hansdatter was confirmed in Sønder Alslev in April 1835, aged 14. The entry places her in the household of farmer Lars Mikkelsen, who raised her after her mother's death.",
+    "Gjertrud Hansdatter was confirmed on 26 April 1835 in Sønder Alslev. She was living with the farmer Lars Mikkelsen, who raised her after her mother died."
+   ]
+  },
+  "img-t5v6cqc5wq.jpg": {
+   "t": [
+    "Isaac Hoisington on the Vermont pension list",
+    "Eight dollars a month for Isaac Hoisington"
+   ],
+   "c": [
+    "Isaac Horsington, private, drew $8 a month until his death.",
+    "Isaac Hoisington drew $8 a month until he died. The Vermont pension list has him as Isaac Horsington, private."
+   ]
+  },
+  "img-ky7mensagk.jpg": {
+   "t": [
+    "Marriage of Rasmus Jacobsen and Ane Marie Jensdatter, Bregninge, 14 July 1837",
+    "Rasmus Jacobsen and Ane Marie Jensdatter"
+   ],
+   "c": [
+    "Rasmus Jacobsen, 23, and Ane Marie Jensdatter, 20, both of Laagerup, married in Bregninge church on Lolland on 14 July 1837.",
+    "Rasmus Jacobsen was 23 and Ane Marie Jensdatter was 20, and both came from Laagerup. They married in Bregninge church, on Lolland, on 14 July 1837."
+   ]
+  },
+  "img-2bs74qjv3e.jpg": {
+   "t": [
+    "Burials of Poul Larsen of Midgaard and Susanne Olsdatter",
+    "Poul Larsen, lost at sea"
+   ],
+   "c": [
+    "A hard year on the coast: the register notes Poul Larsen of Midgaard, lost at sea, and the burial of Susanne Olsdatter.",
+    "The register enters Poul Larsen of Midgaard as lost at sea. Susanne Olsdatter was buried the same year."
+   ]
+  },
+  "img-56kirrv23s.jpg": {
+   "t": [
+    "Marriage of Jens Olsen Molrem and Anna Jonsdatter Rand",
+    "Jens Olsen Moldrem and Anna Jonsdatter Rand"
+   ],
+   "c": [
+    "Jens Olsen Molrem married Anna Jonsdatter Rand in Innvik. Their farms, Moldrem and Rand, sit about a kilometer apart above the Utvik shore.",
+    "Jens Olsen Moldrem and Anna Jonsdatter Rand married in Innvik. Their farms, Moldrem and Rand, sit about a kilometer apart above the Utvik shore."
+   ]
+  },
+  "img-79fuigiqku.jpg": {
+   "t": [
+    "Marriage, František Raiman and Marie Plechatá",
+    "František Raimann and Marie Plechatá"
+   ],
+   "c": [
+    "On 26 January 1841, the tinsmith František Raimann married Marie Plechatá in Radnice, a coal-mining and ironworking town in western Bohemia. He was born in Police nad Metují, about 125 miles to the northeast. Young craftsmen of his day often travelled as journeymen. Their wedding begins more than a century of Raimanns in Radnice.",
+    "František Raimann was a tinsmith from Police nad Metují, about 125 miles away. He married Marie in Radnice on 26 January 1841, and Raimanns lived in the town for more than a century after that."
+   ]
+  },
+  "img-we44epckxi.jpg": {
+   "t": [
+    "Baptism, Antonia Ernestina Raimann",
+    "Antonia Ernestina Raimann"
+   ],
+   "c": [
+    "Antonia Ernestina Raimann, the first of František Raimann and Marie Plechatá's seven known children, was baptized in Radnice in 1842.",
+    "Antonia was the first of the seven known children of František Raimann and Marie Plechatá of Radnice."
+   ]
+  },
+  "img-c6stkffjeh.jpg": {
+   "t": [
+    "Marriage of Johan Frederik Georgsen and Gjertrud Hansdatter, Sønder Alslev, 1842",
+    "Johan Frederik Georgsen and Gjertrud Hansdatter"
+   ],
+   "c": [
+    "Johan Frederik Georgsen and Gjertrud Hansdatter married in Sønder Alslev church on 6 May 1842. The entry gives his birth in Radsted, Lolland, on 29 April 1814 and hers in Karleby on 20 April 1821.",
+    "Johan Frederik Georgsen and Gjertrud Hansdatter married in Sønder Alslev church on 6 May 1842. Johan was born in Radsted, on Lolland, in 1814, and Gjertrud in Karleby in 1821."
+   ]
+  },
+  "img-hqgv5yif9k.jpg": {
+   "t": [
+    "Baptism register, no. 5: Carl Johann Robert Müller",
+    "Carl Johann Robert Müller of Szkaradowo"
+   ],
+   "c": [
+    "Baptism of Carl Johann Robert Müller, Szkaradowo, 1843: a younger brother of Bertha Müller's father.",
+    "Carl Johann Robert Müller was baptized in 1843. He was a younger brother of Bertha Müller’s father."
+   ]
+  },
+  "img-jhwat57uay.jpg": {
+   "t": [
+    "Baptism of Lars Hendrik Johansen, Sønder Alslev, 1844",
+    "Lars Hendrik Johansen of Sønder Alslev"
+   ],
+   "c": [
+    "Lars Hendrik Johansen was born on 28 November 1844 in Sønder Alslev, Falster, and baptized a month later. The entry names his parents, Johan Frederik Georgsen and Gjertrud Hansdatter, and is the record that ties the Wisconsin Georgesons to Denmark.",
+    "Lars was born on 28 November 1844 to Johan Frederik Georgsen and Gjertrud Hansdatter. This entry ties the Georgesons of Wisconsin to Denmark."
+   ]
+  },
+  "img-cqqmjpezkw.jpg": {
+   "t": [
+    "Baptism, Maria Antonia Raimann",
+    "Maria Antonia Raimann"
+   ],
+   "c": [
+    "Maria Antonia Raimann, the second daughter of František Raimann and Marie Plechatá, was baptized in Radnice in 1844.",
+    "Maria was the second daughter of František Raimann and Marie Plechatá of Radnice."
+   ]
+  },
+  "img-46ykhuj7g5.jpg": {
+   "t": [
+    "Passenger list, Le Havre to New York, nos. 210–218",
+    "Le Havre to New York"
+   ],
+   "c": [
+    "A passenger list that may show the Lie family sailing from Le Havre. Not confirmed: it conflicts with the 1847 arrival record.",
+    "The Lie family may be on this list. It hasn’t been confirmed, and the arrival record says 1847."
+   ]
+  },
+  "img-e3hqy593t9.jpg": {
+   "t": [
+    "Baptism, Jan Antonín Raimann",
+    "Jan Antonín Raimann"
+   ],
+   "c": [
+    "Jan Antonín Raimann, the next link in the direct line, was baptized in Radnice in 1846. He grew up to marry Marie Bolehovská and raise Wilhelmine's family.",
+    "Jan Antonín Raimann was baptized in Radnice in 1846. He married Marie Bolehovská, and Wilhelmine was their daughter."
+   ]
+  },
+  "img-e2kgmprwe9.jpg": {
+   "t": [
+    "Baptism, Maria Anna Bolehovská",
+    "Marie Bolehovská of house no. 65"
+   ],
+   "c": [
+    "Marie Bolehovská was baptized in Radnice in 1846, the same year as her future husband, Jan Raimann. Her family's house, no. 65, stood among the Raimann houses in town.",
+    "Marie Bolehovská was baptized in Radnice in 1846, the same year as Jan Raimann. Her family’s house stood among the Raimann houses, and she grew up and married him."
+   ]
+  },
+  "img-8zwv5xn6ra.jpg": {
+   "t": [
+    "Baptism of Randi, daughter of Thore Jørgensen Lie and Birgith Guttormsdatter",
+    "Baby Randi, the year they left"
+   ],
+   "c": [
+    "Baby Randi was baptized in Nes the same year her parents Tore Jørgensen Lie and Birgit Guttormsdatter packed up and left for America.",
+    "Randi was baptized in Nes in 1847. The same year her parents, Tore Jørgensen Lie and Birgit Guttormsdatter, packed up and left for America."
+   ]
+  },
+  "img-c8gsqyf6pk.jpg": {
+   "t": [
+    "Burial of gaardmand Christopher Hansen, Høium",
+    "Christopher Hansen, farmer at Høyum"
+   ],
+   "c": [
+    "Christopher Hansen, farm owner at Høyum, was buried at 51, before his sons left for America.",
+    "Christopher Hansen was 51 when he was buried. He didn’t live to see his sons leave for America."
+   ]
+  },
+  "img-aina4vpzfc.jpg": {
+   "t": [
+    "Baptism, Rosalie Antonie Raimann",
+    "Rosalie Antonie Raimann"
+   ],
+   "c": [
+    "Rosalie Antonie Raimann was baptized in Radnice in 1848, the year revolution swept the Austrian Empire and ended the labor dues that Bohemian townspeople and peasants owed their lords.",
+    "Rosalie Antonie Raimann was baptized in Radnice in 1848, the year of revolution across the Austrian Empire. It ended the labor that Bohemian peasants owed their lords."
+   ]
+  },
+  "img-h4iqrwmr66.jpg": {
+   "t": [
+    "1850 Danish census: Rasmus Jacobsen's family, Bregninge parish",
+    "Rasmus and Ane Marie, with four children"
+   ],
+   "c": [
+    "In 1850 Rasmus Jacobsen, a cottager and day laborer, and Ane Marie were raising four children in Bregninge parish, including Jacob and Peder, the brothers who later went to Waupaca.",
+    "Rasmus Jacobsen was a cottager and day laborer in Bregninge parish. Two of the four children, Jacob and Peder, later went to Waupaca."
+   ]
+  },
+  "img-s9rbdtdgvw.jpg": {
+   "t": [
+    "1850 Danish census: the Georgsen household in Sønder Alslev",
+    "The Georgsens and the couple who raised Gjertrud"
+   ],
+   "c": [
+    "The 1850 Danish census finds Johan Frederik Georgsen and Gjertrud Hansdatter in Sønder Alslev with young Lars and his sisters, sharing their home with the elderly couple who had raised Gjertrud.",
+    "Johan Frederik Georgsen and Gjertrud Hansdatter were in Sønder Alslev with young Lars and his sisters. The elderly couple who had raised Gjertrud lived with them."
+   ]
+  },
+  "img-759dyawegn.jpg": {
+   "t": [
+    "1850 census: two Lee households, Primrose Township",
+    "Two Lee households, one after the other"
+   ],
+   "c": [
+    "In 1850 the census taker listed two Lee households one after the other in Primrose, Wisconsin. John and Amanda appear in dwelling 473. Tory and Betsey appear in dwelling 474 with two young children.",
+    "John and Amanda Lee were in dwelling 473 in Primrose, Wisconsin. Tory and Betsey were in 474 with two young children."
+   ]
+  },
+  "img-vcqyk5zr7w.jpg": {
+   "t": [
+    "1850 census: Addison and Eleuthera Dain with their children",
+    "Addison and Eleuthera Dain in New York State"
+   ],
+   "c": [
+    "Addison and Eleuthera Dain in Centerville, New York, with their children, including five-year-old James, five years before the move to Wisconsin.",
+    "The Dains were in Centerville, New York, with their children, including James, who was five. In five more years they would be in Wisconsin."
+   ]
+  },
+  "img-r8q9prknkm.jpg": {
+   "t": [
+    "Burial register, no. 25: Reinhold Müller, 8 months",
+    "Reinhold Müller, eight months old"
+   ],
+   "c": [
+    "Burial of eight-month-old Reinhold Müller, Szkaradowo, 1850: a baby brother of Bertha Müller's father.",
+    "Reinhold Müller was a baby brother of Bertha Müller’s father. He was buried at Szkaradowo in 1850."
+   ]
+  },
+  "img-api9m9h8ya.jpg": {
+   "t": [
+    "Baptism, František Raimann (gives his parents' birth dates)",
+    "František Raimann, and a very helpful priest"
+   ],
+   "c": [
+    "Young František Raimann's 1852 baptism is a genealogist's gift. The priest wrote down his parents' own birth dates and birthplaces: Police nad Metují for his father and Liblín for his mother.",
+    "František Raimann’s parents get more than their names here. The priest at Radnice wrote down where they were born, and when: his father at Police nad Metují and his mother at Liblín."
+   ]
+  },
+  "img-y5ekxiapva.jpg": {
+   "t": [
+    "Marriage of Isaac Earl Hoisington and Margaret Ferguson, Iowa index",
+    "Isaac Earl Hoisington and Margaret Ferguson"
+   ],
+   "c": [
+    "Isaac Earl Hoisington married Margaret C. Ferguson, born in Canada, in Delaware County, Iowa. Margaret's Canadian roots are the family's best lead to its Scottish DNA.",
+    "Isaac Earl Hoisington and Margaret Ferguson married in Delaware County, Iowa, on 18 August 1852. Margaret was born in Canada."
+   ]
+  },
+  "img-bfv6gp6i27.jpg": {
+   "t": [
+    "Baptism, Ernst (Arnošt) Raimann",
+    "Ernst (Arnošt) Raimann"
+   ],
+   "c": [
+    "Ernst (Arnošt) Raimann was baptized in Radnice in 1854.",
+    "Ernst (Arnošt) Raimann was baptized in Radnice in 1854, a son in the tinsmith’s family."
+   ]
+  },
+  "img-zpgtmpwzm7.jpg": {
+   "t": [
+    "1855 Danish census: Johan Frederik Georgsen and Gjertrud Hansdatter, Sønder Alslev",
+    "Johan Frederik and Gjertrud, with six children"
+   ],
+   "c": [
+    "In 1855 Johan Frederik Georgsen, a cottager, and Gjertrud were raising six children in a house in Sønder Alslev.",
+    "Johan Frederik Georgsen was a cottager. He and Gjertrud were raising six children in a house in Sønder Alslev."
+   ]
+  },
+  "img-nt6wzhg4yp.jpg": {
+   "t": [
+    "1855 Danish census: Rasmus Jacobsen's family, Laagerup, Bregninge parish",
+    "The year before Kirsten"
+   ],
+   "c": [
+    "The 1855 census finds Rasmus and Ane Marie in Laagerup with four children. Kirsten would be born the following June.",
+    "Rasmus Jacobsen and Ane Marie were in Laagerup with four children. Kirsten was born the following June."
+   ]
+  },
+  "img-ny6nmrgtf4.png": {
+   "t": [
+    "U.S. land patent to Eleuthera Dain",
+    "Eighty acres in Eleuthera Dain’s own name"
+   ],
+   "c": [
+    "The United States granted Eleuthera Dain 80 acres of land in Waupaca County, Wisconsin, in her own name, which was rare for a married woman.",
+    "The United States granted Eleuthera Dain 80 acres in Waupaca County, Wisconsin. It was rare for a married woman to hold the land herself."
+   ]
+  },
+  "img-9iwafyi6r3.jpg": {
+   "t": [
+    "1856 Iowa census: Mary Horsington, 60, at Coffins Grove",
+    "Mary Horsington, 60, in Iowa"
+   ],
+   "c": [
+    "Index entries for Mary Horsington, 60, in Iowa in 1856 and 1860. The widowed Mary (Sawyer) Hoisington followed her children west from Vermont.",
+    "Mary (Sawyer) Hoisington was a widow when she followed her children west from Vermont to Coffins Grove."
+   ]
+  },
+  "img-sg2tuv6rz5.jpg": {
+   "t": [
+    "1856 Iowa state census, Le Roy Township, Bremer County",
+    "Isaac Hoisington, carpenter"
+   ],
+   "c": [
+    "Carpenter Isaac Hoisington, 24, his wife Margret, 21, born in Canada, and their little son James in Le Roy Township, Iowa.",
+    "Isaac Hoisington was 24, his wife Margret was 21 and born in Canada, and James was still little. They were living in Le Roy Township, Iowa."
+   ]
+  },
+  "img-xrdyb5khv9.jpg": {
+   "t": [
+    "Baptism, Karel Raimann",
+    "Karel Raimann"
+   ],
+   "c": [
+    "Karel Raimann, the youngest known child of František Raimann and Marie Plechatá, was baptized in Radnice in 1857.",
+    "Karel was the youngest known child of František Raimann and Marie Plechatá, baptized in Radnice in 1857."
+   ]
+  },
+  "img-844vbh4u5b.jpg": {
+   "t": [
+    "Old Lutheran burial of Martin Eikmann",
+    "Martin Eikmann of Fredersdorf"
+   ],
+   "c": [
+    "Martin Eikmann died of a stroke at 65.",
+    "Martin Eikmann died of a stroke at 65 and was buried by the Old Lutherans at Fredersdorf."
+   ]
+  },
+  "img-kbev4tf4ap.jpg": {
+   "t": [
+    "U.S. land patent no. 28814, 40 acres, NW¼ SE¼ section 14, T10N R6W",
+    "Christian Hoium’s first 40 acres"
+   ],
+   "c": [
+    "The United States granted Christian Hoium 40 acres in section 14 of Freeman Township, Wisconsin: the family's first American land.",
+    "The United States granted Christian Hoium 40 acres in section 14 of Freeman Township, Wisconsin. It was the family’s first American land."
+   ]
+  },
+  "img-vbu3ztwxqr.jpg": {
+   "t": [
+    "1860 Danish census: the family at Karleby",
+    "Karleby, three years before America"
+   ],
+   "c": [
+    "In 1860 Johan Frederik Georgsen and Gjertrud Hansdatter were living in her home village of Karleby with six of their children and her elderly foster father. Three years later they left for America.",
+    "Johan Frederik Georgsen and Gjertrud Hansdatter were back in her home village with six children and her elderly foster father. Three years later they left."
+   ]
+  },
+  "img-5hzt7rugyg.jpg": {
+   "t": [
+    "1860 U.S. census: Barney and Jane Dailey's household",
+    "Barney and Jane Dailey in Waupaca County"
+   ],
+   "c": [
+    "Irish-born Barney and Jane Dailey farming in the Town of St. Lawrence, Wisconsin. Edward, 25, was listed with Barney and Jane, along with John and Francis. It is the first record of the Daileys in the county where the family would stay for a century.",
+    "Barney and Jane Dailey were born in Ireland and were farming in the Town of St. Lawrence. Edward, 25, John and Francis were with them, and the family stayed in the county for a century."
+   ]
+  },
+  "img-a88xq74un7.jpg": {
+   "t": [
+    "1860 census: Tore Lee and his sister Elizabeth, Freeman Township",
+    "Tore Lee and his sister Elizabeth"
+   ],
+   "c": [
+    "Tore Lee and his sister Elizabeth lived in separate households on the same Freeman census page. Years later Elizabeth’s son George married Tore’s granddaughter Thea.",
+    "Tore Lee and his sister Elizabeth lived in separate households on the same page in Freeman Township. Years later Elizabeth’s son George married Tore’s granddaughter Thea."
+   ]
+  },
+  "img-z84qvfjprb.jpg": {
+   "t": [
+    "Household roll, Kroken",
+    "The household at Kroken"
+   ],
+   "c": [
+    "The Kroken page of Holmedal's household examination roll. Anders Bryngelsson and Ingeborg Olsdotter are listed with their son Jan Niklas Andersson, his wife Anna Brita Andersdotter and their young children; Carl Justin would be born into this household six years later.",
+    "Anders Bryngelsson and Ingeborg Olsdotter lived with their son Jan Niklas, his wife Anna Brita Andersdotter and their young children. Carl Justin was born into this house six years later."
+   ]
+  },
+  "img-2mk4hb2xnt.jpg": {
+   "t": [
+    "Old Lutheran baptism of Ernst Friedrich Wilhelm Rosenow",
+    "Ernst Friedrich Wilhelm Rosenow"
+   ],
+   "c": [
+    "Ernst Friedrich Wilhelm Rosenow, Marian Rosenow's grandfather, was born at Fredersdorf in the Uckermark on 24 September 1863.",
+    "Ernst Friedrich Wilhelm Rosenow was born at Fredersdorf, in the Uckermark, on 24 September 1863. He was Marian Rosenow’s grandfather."
+   ]
+  },
+  "img-setpai67va.jpg": {
+   "t": [
+    "1865 Norway census transcription, Rønnei og Leirmo (Brite Larsdatter, 94)",
+    "Brithe Larsdatter in her nineties"
+   ],
+   "c": [
+    "In 1865 Brithe Larsdatter, 94, was living on the Rønnei and Leirmo farms.",
+    "Brithe Larsdatter was still living on the Rønnei and Leirmo farms in 1865. The census says she was 94."
+   ]
+  },
+  "img-itihdesq3n.jpg": {
+   "t": [
+    "1865 Norway census: Eric Martinussen and Susanne Larsdatter, Kulen farm",
+    "“Lussie” at Kulen, two years before her wedding"
+   ],
+   "c": [
+    "Eric Martinussen and Susanne Larsdatter on Kulen farm, with 24-year-old 'Lussie', two years before she married Jon Gabriel.",
+    "Lucie was 24 and living on the Kulen farm with her parents, Eric Martinussen and Susanne Larsdatter. She married Jon Gabriel two years later."
+   ]
+  },
+  "img-ukxhmmd9ix.jpg": {
+   "t": [
+    "1865 Norway census: Jens Olsen Moldrem and Anna Jonsdatter Rand, Moldrem farm",
+    "The Moldrem farm, with Jon Gabriel at home"
+   ],
+   "c": [
+    "Jens Olsen Moldrem and Anna Jonsdatter Rand with their son Jon Gabriel, two years before he married and moved to Selje.",
+    "Jens Olsen Moldrem and Anna Jonsdatter Rand still had their son Jon Gabriel with them. Two years later he married and moved to Selje."
+   ]
+  },
+  "img-9ujmwr85rf.jpg": {
+   "t": [
+    "1865 Norway census: Agathe Thorsdatter, Høyum farm",
+    "Agathe Thorsdatter, widowed at Høyum"
+   ],
+   "c": [
+    "The widowed Agathe Thorsdatter, 71, was living on the Høyum farm with her son Ole's family.",
+    "Agathe Thorsdatter was 71 and living on the Høyum farm with her son Ole’s family."
+   ]
+  },
+  "img-4pyi6khxxn.jpg": {
+   "t": [
+    "Old Lutheran burial of Christine Rosenow née Eickmann",
+    "Christine (Eickmann) Rosenow"
+   ],
+   "c": [
+    "Christine Eickmann, Ernst Rosenow's mother, who died when he was 19 months old.",
+    "Christine (Eickmann) Rosenow was Ernst Rosenow’s mother. He was 19 months old when she died."
+   ]
+  },
+  "img-bd2ukknyrw.jpg": {
+   "t": [
+    "Burial of kårenke Britha Larsdatter, Leirmo",
+    "Brithe Larsdatter of Leirmo"
+   ],
+   "c": [
+    "Brithe Larsdatter was buried at 93, a retired farm widow at Leirmo.",
+    "Brithe Larsdatter was a retired farm widow at Leirmo. The register gives her age as 93."
+   ]
+  },
+  "img-nzwp642wyy.jpg": {
+   "t": [
+    "Baptism register, no. 50: Bertha Amalie Müller",
+    "Bertha Amalie Müller of Janowo"
+   ],
+   "c": [
+    "Baptism of Bertha Amalie Müller, born at Janowo on 2 July 1867: Marian Rosenow's grandmother, who would end her days on a Wisconsin farm.",
+    "Bertha Amalie Müller was born at Janowo on 2 July 1867. She was Marian Rosenow’s grandmother, and her life ended on a Wisconsin farm."
+   ]
+  },
+  "img-6qjcne9gjn.jpg": {
+   "t": [
+    "Baptism, František (legitimized 1869)",
+    "František, two years before the wedding"
+   ],
+   "c": [
+    "Jan Raimann and Marie Bolehovská's first son, František, was born in Radnice in 1867. A later note in the register records his legitimation when his parents married in 1869.",
+    "František was born in Radnice in 1867 to Jan Raimann and Marie Bolehovská. When they married in 1869, someone went back to the page and added a note."
+   ]
+  },
+  "img-qvmx5bch2u.jpg": {
+   "t": [
+    "Birth and baptism of Carl Justin",
+    "Carl Justin Berg of Kroken"
+   ],
+   "c": [
+    "Carl Justin was the son of Jan Niklas Andersson and Anna Brita Andersdotter of Kroken. From the Holmedal parish birth book, 1867.",
+    "Carl Justin was the son of Jan Niklas Andersson and Anna Brita Andersdotter, born in Holmedal parish."
+   ]
+  },
+  "img-dg3mhps2xn.jpg": {
+   "t": [
+    "Marriage of Jon Gabriel Jenssen and Lucie Ericksdatter",
+    "Jon Gabriel Jenssen and Lucie Eriksdatter"
+   ],
+   "c": [
+    "Jon Gabriel Jenssen married Lucie Eriksdatter in Selje. Eight years later they took their children across the Atlantic.",
+    "Jon Gabriel Jenssen and Lucie Eriksdatter married in Selje. Eight years later they took their children across the Atlantic."
+   ]
+  },
+  "img-p9k7sjq9s8.jpg": {
+   "t": [
+    "Burial of Jørgen Thoresen Lie",
+    "Jørgen Thoresen Lie, aged 76"
+   ],
+   "c": [
+    "Jørgen Thoresen Lie, Liv's father, was buried in Wisconsin at 76.",
+    "Jørgen Thoresen Lie was Liv’s father. He was born in Norway and buried in Wisconsin."
+   ]
+  },
+  "img-unhf3skbeb.jpg": {
+   "t": [
+    "Marriage, Jan Raimann and Marie Bolehovská",
+    "Jan Raimann and Marie Bolehovská"
+   ],
+   "c": [
+    "Jan Raimann and Marie Bolehovská married in Radnice in 1869, joining two neighboring Radnice families.",
+    "Jan Raimann and Marie Bolehovská married in Radnice in 1869. Their families had been neighbors."
+   ]
+  },
+  "img-vqik48ts2d.jpg": {
+   "t": [
+    "1870 U.S. census: Barney and Jane Dailey",
+    "Barney and Jane Dailey, twenty dwellings from Edward"
+   ],
+   "c": [
+    "Barney and Jane Dailey, the probable Irish-born parents of Edward, still farming in St. Lawrence, about twenty dwellings from their son's family.",
+    "Barney and Jane Dailey were still farming in St. Lawrence. Edward, probably their son, had his own family about twenty dwellings away."
+   ]
+  },
+  "img-8wckf5spwp.jpg": {
+   "t": [
+    "1870 U.S. census: Edward and Mary Daley with Frank and Barney",
+    "Edward and Mary Daley, from Milwaukee to a farm"
+   ],
+   "c": [
+    "Edward and Mary Daley had moved from Milwaukee to a farm in St. Lawrence with their young sons Frank and Barney. Frank would marry the Dains' daughter Lucy next door 35 years later.",
+    "Edward and Mary Daley had moved to St. Lawrence with their young sons, Frank and Barney. Thirty-five years later Frank married the Dains’ daughter Lucy, from next door."
+   ]
+  },
+  "img-edmdu5u6pk.jpg": {
+   "t": [
+    "1870 census: Thomas Lee with his parents, Freeman Township",
+    "Baby Thomas Lee in Freeman Township"
+   ],
+   "c": [
+    "The census lists baby Thomas Lee with his parents in dwelling 31. Amanda Lee is listed separately in dwelling 32.",
+    "Baby Thomas Lee was with his parents in dwelling 31. Amanda Lee was next door, in 32."
+   ]
+  },
+  "img-eqx7y2jfqv.jpg": {
+   "t": [
+    "1870 census: Christian and Elizabeth Hiam, Freeman Township",
+    "Christian and Elizabeth Hiam in Freeman Township"
+   ],
+   "c": [
+    "Christian and Elizabeth (Liv) Hiam and their children in Freeman Township, Wisconsin, with her widowed mother, 'Amanda' Lee, two doors away.",
+    "Christian and Elizabeth Hiam and their children were two doors from her widowed mother, written down as “Amanda” Lee."
+   ]
+  },
+  "img-22d3tsfzzg.jpg": {
+   "t": [
+    "1870 census: Addison and Eleuthera Dain with James A., 25",
+    "The Dains, with James still at home"
+   ],
+   "c": [
+    "Addison and Eleuthera Dain in St. Lawrence, with their son James A., 25, still working the family farm.",
+    "Addison and Eleuthera Dain were farming in St. Lawrence. Their son James was 25 and working the farm with them."
+   ]
+  },
+  "img-qrirv876tj.jpg": {
+   "t": [
+    "1870 census: John and Gertrude Georgson with Lars",
+    "John and Gertrude Georgson in Waupaca"
+   ],
+   "c": [
+    "Six years after arriving from Denmark, John and Gertrude Georgson were farming in the Town of Waupaca with seven of their children, including 23-year-old Lars.",
+    "John and Gertrude Georgson had come from Denmark six years earlier. Now they had a farm in the Town of Waupaca and seven of their children at home, including Lars, 23."
+   ]
+  },
+  "img-5th445at66.jpg": {
+   "t": [
+    "Baptism of Agnethe Susanne (born 8 October 1870), daughter of Jon Jensen and Lucie Eriksdatter, Kulen",
+    "Agnethe Susanne Moldrem, known as Agnes"
+   ],
+   "c": [
+    "Agnethe Susanne Moldrem, the girl the family knew as Agnes, was born on 8 October 1870 and baptized in Selje. She was five when the family sailed.",
+    "Agnethe Susanne Moldrem, known as Agnes, was born on 8 October 1870 and baptized in Selje. She was five when the family sailed."
+   ]
+  },
+  "img-wh4yf4rbr2.jpg": {
+   "t": [
+    "Burial of Randi Guttormsdatter",
+    "Randi Guttormsdatter, aged 74"
+   ],
+   "c": [
+    "Randi Guttormsdatter, Liv's mother, was buried in Wisconsin at 74.",
+    "Randi Guttormsdatter was Liv’s mother. She was baptized at Gol in Norway and buried in Wisconsin."
+   ]
+  },
+  "img-fthvj59nze.jpg": {
+   "t": [
+    "Household roll, Lefverbyn",
+    "The household at Lefverbyn"
+   ],
+   "c": [
+    "The Lefverbyn household in Holmedal's 1871–1880 roll: Aron Ersson and Anna Brita Ersdotter with their children Anna Maria and Erik Alfred, and her parents Erik Ersson and Maria Persdotter.",
+    "Aron Ersson and Anna Brita Ersdotter lived in Holmedal with Anna Maria, Erik Alfred and Anna Brita’s parents, Erik Ersson and Maria Persdotter."
+   ]
+  },
+  "img-zrg2957sd2.jpg": {
+   "t": [
+    "Death of baby Anna, daughter of Aron Eriksson, aged 2 days",
+    "Baby Anna, two days old"
+   ],
+   "c": [
+    "Holmedal's burial book records baby Anna, daughter of Aron Eriksson, who lived only two days.",
+    "Anna was the daughter of Aron Eriksson of Holmedal. She lived two days."
+   ]
+  },
+  "img-54xdqgpfa2.jpg": {
+   "t": [
+    "Death, František Raiman",
+    "František Raimann, the tinsmith"
+   ],
+   "c": [
+    "František Raimann, the tinsmith who started the family's Radnice story, died there in 1872.",
+    "František Raimann started the family’s years in Radnice. He died there in 1872."
+   ]
+  },
+  "img-geizf4rn79.jpg": {
+   "t": [
+    "Baptism of Anna Martine Petrine, Agnes's sister",
+    "Anna Martine Petrine, Agnes’s little sister"
+   ],
+   "c": [
+    "Agnes Moldrem's little sister Anna Martine Petrine was baptized in Selje.",
+    "Anna Martine Petrine Moldrem was baptized in Selje, three years after Agnes."
+   ]
+  },
+  "img-epcjrzzyjd.jpg": {
+   "t": [
+    "Baptism of Christine, daughter of Christian and Liv Høium",
+    "Christine, daughter of Christian and Liv Høium"
+   ],
+   "c": [
+    "Little Christine Høium was baptized; her mother Liv died within about a year.",
+    "Christine Høium was still a baby when her mother, Liv, died, within about a year."
+   ]
+  },
+  "img-fnf6ekwafw.jpg": {
+   "t": [
+    "Baptism, Augustin Raimann (later notes: marriage 1920, death 1955)",
+    "Augustin Raimann, the last one in Radnice"
+   ],
+   "c": [
+    "Augustin Raimann was baptized in Radnice in 1874. Notes added later record his 1920 marriage and his death in 1955, the last of the family known in the town.",
+    "Augustin Raimann was baptized in 1874. Later notes on the page add his marriage in 1920 and his death in 1955. He was the last of the family known in the town."
+   ]
+  },
+  "img-vw3cwafg4b.jpg": {
+   "t": [
+    "Birth of Anna Maria, 17 March 1874, Lefverbyn",
+    "Anna Maria of Lefverbyn"
+   ],
+   "c": [
+    "Anna Maria was born at Lefverbyn in Holmedal, the daughter of Aron Eriksson and Anna Britta Eriksdotter.",
+    "Anna Maria was born on 17 March 1874 in Holmedal to Aron Eriksson and Anna Britta Eriksdotter."
+   ]
+  },
+  "img-c9vnejezq5.jpg": {
+   "t": [
+    "Vermont death record",
+    "Luke Sawyer Jr. of Sherburne"
+   ],
+   "c": [
+    "Luke Sawyer Jr., Mary's brother, died at Sherburne, Vermont; his record confirms the family's move from Fitchburg to the Vermont hills.",
+    "Luke Sawyer Jr. was Mary Sawyer’s brother. The entry shows the family had moved from Fitchburg, Massachusetts, up to the Vermont hills."
+   ]
+  },
+  "img-y5pd2cyd7c.jpg": {
+   "t": [
+    "1875 Norway census, Kulen",
+    "Eric and Susanne, still at Kulen"
+   ],
+   "c": [
+    "Eric Martinussen and Susanne Larsdatter are still on the farm the year their daughter's family left for America.",
+    "Eric Martinussen and Susanne Larsdatter were still on the farm the year their daughter’s family left for America."
+   ]
+  },
+  "img-2mpyyg5n95.jpg": {
+   "t": [
+    "1875 Norway census, farm Høium",
+    "Agathe Thorsdatter, still at Høyum"
+   ],
+   "c": [
+    "Agathe Thorsdatter was still at Høyum, the year before she died.",
+    "Agathe Thorsdatter was counted at Høyum in 1875. She died the next year."
+   ]
+  },
+  "img-3i55r4ydtn.jpg": {
+   "t": [
+    "1875 Wisconsin state census: the Dailys in St. Lawrence",
+    "The Dailys in St. Lawrence"
+   ],
+   "c": [
+    "The Dailey households in the Town of St. Lawrence, a snapshot of the Irish family's first farming generation in Waupaca County, Wisconsin.",
+    "The Irish Daileys were a farming family by now, with more than one household in the Town of St. Lawrence."
+   ]
+  },
+  "img-yr2at4dqdm.jpg": {
+   "t": [
+    "Hamburg emigrant list, Josef Zbytovsky and family, from Ober Pasek, Mähren",
+    "The Zbytovskys sail from Hamburg"
+   ],
+   "c": [
+    "On 21 July Josef and Antonie Zbytovsky sailed from Hamburg with five children, among them sixteen-year-old Johann (John). Their home was \"Ober Pasek, Mähren\": Upper Paseky, Moravia.",
+    "Josef and Antonie Zbytovsky left on 21 July with five children, among them Johann, who became John. They gave their home as “Ober Pasek, Mähren,” or Upper Paseky, Moravia."
+   ]
+  },
+  "img-bu4u26krjq.jpg": {
+   "t": [
+    "Birth of Erik Alfred, 10 August 1876, at Lefverbyn",
+    "Erik Alfred Aronson, who became Fred"
+   ],
+   "c": [
+    "Erik Alfred Aronson, Anna Maria's younger brother, was born at Lefverbyn. As 'Fred' he would farm beside his sister in North Dakota.",
+    "Erik Alfred Aronson was born at Lefverbyn on 10 August 1876, Anna Maria’s younger brother. In North Dakota he was Fred, and he farmed beside his sister."
+   ]
+  },
+  "img-wf2sp9ap3d.jpg": {
+   "t": [
+    "Burial of kårenke Agathe Thorsdatter, Høium",
+    "Agathe Thorsdatter of Høyum, aged 81"
+   ],
+   "c": [
+    "Agathe Thorsdatter was buried in Luster at 81, a retired farm widow who had seen two sons leave for Wisconsin.",
+    "Agathe Thorsdatter was a retired farm widow. Two of her sons had left for Wisconsin."
+   ]
+  },
+  "img-3kyzun2wpj.jpg": {
+   "t": [
+    "Utica Lutheran Church baptisms 1876, no. 18",
+    "Peder Høium of Mount Sterling"
+   ],
+   "c": [
+    "The Utica Lutheran Church book at Mount Sterling records the baptism of Peder, son of Christian Høium and Christine Monsdatter.",
+    "Peder Høium was the son of Christian Høium and Christine Monsdatter, baptized at Utica Lutheran Church."
+   ]
+  },
+  "img-wm8biruyeh.jpg": {
+   "t": [
+    "Baptism of John, son of John J. and Lucie E. Moldrem",
+    "John Moldrem, the first one born in America"
+   ],
+   "c": [
+    "John, the Moldrems' first American-born child, was baptized.",
+    "John Moldrem was the son of John J. and Lucie Moldrem. His brothers and sisters before him were born in Norway."
+   ]
+  },
+  "img-xfxbjymapx.jpg": {
+   "t": [
+    "1880 U.S. census: Barney Daley's household",
+    "Barney and Jane Daley at home with grandsons"
+   ],
+   "c": [
+    "Barney and Jane Daley in their last census, still in St. Lawrence. Grandsons in the household raise the question of which son's children they were.",
+    "Barney and Jane Daley were still in St. Lawrence, with grandsons in the house. The page doesn’t say whose boys they were."
+   ]
+  },
+  "img-a5a3d5c6qj.jpg": {
+   "t": [
+    "1880 U.S. census: Edward Daly's household",
+    "Edward and Mary Daly, with Frank a teenager"
+   ],
+   "c": [
+    "Edward and Mary (Quirk) Daly's household in St. Lawrence, with teenage Frank, the future great-great-grandfather.",
+    "Edward Daly and Mary Quirk were raising their family in St. Lawrence."
+   ]
+  },
+  "img-pu2jqbrzsz.jpg": {
+   "t": [
+    "1880 census, Freeman Township",
+    "Lucy Moldrem with Ida, Agnes and John"
+   ],
+   "c": [
+    "In 1880 Lucy Moldrem was living in Freeman with Ida, Agnes and John. The census lists Norway as the birthplace of both girls and Wisconsin as John’s.",
+    "Lucy Moldrem was in Freeman Township with Ida, Agnes and John. The girls were born in Norway and John in Wisconsin."
+   ]
+  },
+  "img-hsh3kgzfng.jpg": {
+   "t": [
+    "1880 census, Freeman Township, Christian Hiam household",
+    "Christian Hiam’s second family"
+   ],
+   "c": [
+    "Christian Hiam, widowed and remarried to Christine Rønnei, was raising a blended family on the Freeman farm.",
+    "Christian Hiam had been widowed and had married Christine Rønnei. They had his children and theirs on the Freeman farm."
+   ]
+  },
+  "img-3fvxrtyq47.jpg": {
+   "t": [
+    "1880 census, Richland County, Dakota Territory",
+    "The Lees in Dakota Territory"
+   ],
+   "c": [
+    "In 1880 Tore, Birgit and Tom Lee were farming in Richland County, Dakota Territory.",
+    "Tore, Birgit and Tom Lee were farming in Richland County, nine years before it was North Dakota."
+   ]
+  },
+  "img-ndi7au7vy9.jpg": {
+   "t": [
+    "1880 census, Rockerville, Dakota Territory",
+    "The Hoisingtons in a gold camp"
+   ],
+   "c": [
+    "Isaac and Margret Hoisington and six children in a Black Hills gold camp, three years after the rush began.",
+    "Isaac and Margret Hoisington and six children were at Rockerville, in the Black Hills, three years after the rush began."
+   ]
+  },
+  "img-vzyvx4xgn4.jpg": {
+   "t": [
+    "1880 census: John and Gertrude Gorgeson in the city of Waupaca",
+    "John and Gertrude “Gorgeson” move to town"
+   ],
+   "c": [
+    "John and Gertrude Gorgeson had retired from farming and moved into the city of Waupaca.",
+    "John and Gertrude Georgson had given up farming and moved into the city of Waupaca."
+   ]
+  },
+  "img-ha5ab22czj.jpg": {
+   "t": [
+    "1880 census: Lars and Kate \"Gorgenson\" with three children",
+    "Lars and Kate “Gorgenson”"
+   ],
+   "c": [
+    "Lars and Kate Georgson (\"Gorgenson\") were farming in the Town of Waupaca. Three children were listed with them.",
+    "Lars and Kate Georgson were farming in the Town of Waupaca with three children. The census taker had a go at the name."
+   ]
+  },
+  "img-zp4aikj5xp.jpg": {
+   "t": [
+    "Baptism, Růžena Raymann",
+    "Růžena (Rose) Raymann"
+   ],
+   "c": [
+    "Růžena (Rose) Raymann was baptized in Radnice in 1880.",
+    "Růžena Raymann was baptized in Radnice in 1880. In English she would be Rose."
+   ]
+  },
+  "img-8uzwksvw3j.jpg": {
+   "t": [
+    "Baptism, Vilím Rajman",
+    "Vilím (William) Rajman"
+   ],
+   "c": [
+    "Vilím (William) Rajman was baptized in Radnice in 1882.",
+    "Vilím Rajman was baptized in Radnice in 1882. In English he would be William."
+   ]
+  },
+  "img-b5q96m4w4b.jpg": {
+   "t": [
+    "Death, Vilím Rajmann",
+    "Little Vilím Rajman"
+   ],
+   "c": [
+    "Little Vilím Rajman died in 1883, before his second birthday. Three years later his parents named their new daughter Wilhelmina, the girl's form of his name.",
+    "Vilím Rajman died in 1883, before his second birthday. Three years later his parents named their new daughter Wilhelmina, the girl’s form of his name."
+   ]
+  },
+  "img-nj9jmr3x8a.jpg": {
+   "t": [
+    "Baptism, Anna Rajman",
+    "Anna Rajman"
+   ]
+  },
+  "img-vdhj3f44md.jpg": {
+   "t": [
+    "1885 Minnesota census, John and Mary Young",
+    "A “John and Mary Young” in Minnesota"
+   ],
+   "c": [
+    "A \"John and Mary Young\" in Bergen Township, Minnesota, who may be the Jungs with their ages misrecorded.",
+    "Johann and Maria Jung may be the couple written here as “John and Mary Young” in Bergen Township. If so, their ages are written down wrong."
+   ]
+  },
+  "img-4vkg96mb4k.jpg": {
+   "t": [
+    "Baptism, Wilhelmina (Vilhelmina) Rajman",
+    "Wilhelmina Rajman of Radnice"
+   ],
+   "c": [
+    "Wilhelmina (Vilhelmina) Rajman, Marian Rosenow's grandmother, was baptized in Radnice in 1886, the youngest known child of Jan Raimann and Marie Bolehovská.",
+    "Wilhelmina was the youngest known child of Jan Raimann and Marie Bolehovská, and Marian Rosenow’s grandmother."
+   ]
+  },
+  "img-bmb5zadrv4.jpg": {
+   "t": [
+    "1889 plat map of St. Lawrence township",
+    "The Daleys and Dains, neighbors"
+   ],
+   "c": [
+    "The Daley and Dain farms as neighbors. Sixteen years later Frank Dailey married Lucy Dain, the girl next door.",
+    "Edward Daley and James Dain farmed side by side in St. Lawrence township. Sixteen years later Frank Dailey married Lucy Dain, the girl next door."
+   ]
+  },
+  "img-qz6uz7ziqi.png": {
+   "t": [
+    "Church wedding of Ernst Rosenow and Bertha Müller",
+    "Ernst Rosenow and Bertha Müller, in church"
+   ],
+   "c": [
+    "The church wedding of Ernst Rosenow and Bertha Müller in Charlottenburg, on 19 October.",
+    "Ernst Rosenow and Bertha Müller were married in church in Charlottenburg on 19 October, four days after the registry office."
+   ]
+  },
+  "img-di9k9zpdih.jpg": {
+   "t": [
+    "Civil marriage of Ernst Rosenow and Bertha Müller",
+    "Ernst Rosenow and Bertha Müller, at the registry"
+   ],
+   "c": [
+    "Ernst Rosenow and Bertha Müller married at the Charlottenburg registry office on 15 October (page 1). The entry names both sets of parents and Bertha's birthplace, Janowo.",
+    "Ernst Rosenow and Bertha Müller married at the Charlottenburg registry office on 15 October. The entry names both sets of parents and Bertha’s birthplace, Janowo."
+   ]
+  },
+  "img-nijs7yb4a2.jpg": {
+   "t": [
+    "Civil marriage of Ernst Rosenow and Bertha Müller: witnesses and signatures",
+    "Ernst and Bertha sign their names"
+   ],
+   "c": [
+    "The witnesses were Ferdinand Mittelstädt and Paul Thomas. Ernst Rosenow and Bertha Müller signed in their own hands.",
+    "Ernst Rosenow and Bertha Müller signed for themselves. Ferdinand Mittelstädt and Paul Thomas were the witnesses."
+   ]
+  },
+  "img-n9t83cucnt.jpg": {
+   "t": [
+    "Marriage certificate, Tom Edward Lee and Agnes J. Moldren",
+    "Tom Edward Lee and Agnes Moldrem"
+   ],
+   "c": [
+    "The day the two Norwegian lines became one: Tom Edward Lee and Agnes Moldrem married in La Crosse. His family came from the mountain valleys of Hallingdal, and hers from the fjords of Nordfjord.",
+    "Tom Edward Lee and Agnes Moldrem married in La Crosse in 1892. His family came from the mountain valleys of Hallingdal and hers from the fjords of Nordfjord."
+   ]
+  },
+  "img-x4d7ur97d3.jpg": {
+   "t": [
+    "Norwegian Lutheran marriage register, no. 22",
+    "Tom Lee and Agnes Moldrem, in the church book"
+   ],
+   "c": [
+    "The Norwegian Lutheran congregation recorded the wedding of Tom Lee and Agnes Moldrem in its own register. Agnes's cousin Jens O. Moldrem married on the same page.",
+    "Tom Lee and Agnes Moldrem are in the Norwegian Lutheran congregation’s own register too. Agnes’s cousin Jens O. Moldrem was married on the same page."
+   ]
+  },
+  "img-s8g5vaewww.jpg": {
+   "t": [
+    "Wisconsin death registration, Erick Christoferson Hoyum",
+    "Erick Christoferson Hoyum"
+   ],
+   "c": [
+    "Christian's brother Erick also emigrated; he died in the Town of Sterling, Wisconsin.",
+    "Erick Christoferson Hoyum was Christian’s brother and came to Wisconsin too. He died in the Town of Sterling."
+   ]
+  },
+  "img-8jc9xmcswz.jpg": {
+   "t": [
+    "Wisconsin death registration, Tore Lee",
+    "Tore Lee, son of Jorgen and Rande"
+   ],
+   "c": [
+    "The registration names Tore Lee's parents, Jorgen and Rande Lee, proving he was Liv's brother.",
+    "Tore Lee’s parents were Jorgen and Rande Lee, the entry says. That is how we know he was Liv’s brother."
+   ]
+  },
+  "img-9c5rcyebmf.jpg": {
+   "t": [
+    "Land patent notice for Margaret Hoisington",
+    "Margaret Hoisington gets her land"
+   ],
+   "c": [
+    "A land-office notice in Rapid City grants a patent to \"Margaret C. Hoisington, widow of Isaac E. Hoisington, deceased\": a Black Hills widow securing the family claim in her own name.",
+    "The land office in Rapid City granted the claim to “Margaret C. Hoisington, widow of Isaac E. Hoisington, deceased.” It was hers, in her own name."
+   ]
+  },
+  "img-mjjkr7zpmb.jpg": {
+   "t": [
+    "Wisconsin death registration, Bergith Lee",
+    "Birgit Lee, born in Hemsedal"
+   ],
+   "c": [
+    "Birgit (Guttormsdatter) Lee, born in Hemsedal in 1821, died in Freeman Township, Wisconsin.",
+    "Birgit Guttormsdatter Lee was born in Hemsedal in 1821 and died in Freeman Township, Wisconsin."
+   ]
+  },
+  "img-mqin8yjgpr.jpg": {
+   "t": [
+    "Wisconsin death registration, Christian Christoferson",
+    "Christian Christophersen, son of Høyum"
+   ],
+   "c": [
+    "The registration names Christian Christophersen's parents, Christopher and Agatha Hayum, and ties the Wisconsin farmer back to Høyum in Norway.",
+    "Christian Christophersen’s parents are written down as Christopher and Agatha Hayum. It ties a Wisconsin farmer back to a farm in Norway."
+   ]
+  },
+  "img-ba3xqxgfpi.jpg": {
+   "t": [
+    "1895 Minnesota census, Krušina household with Antonia",
+    "Antonia Zbytovsky at her daughter Josephine’s"
+   ],
+   "c": [
+    "Widowed after Joseph's death, Antonia Zbytovsky appears in Waconia, living with her daughter Josephine Krušina's family.",
+    "Antonia Zbytovsky’s husband Joseph had died. She was living in Waconia with her daughter Josephine Krušina’s family."
+   ]
+  },
+  "img-jb7j3pg2z7.jpg": {
+   "t": [
+    "Death of Ane Marie Jensdatter, Raagelunde, 6 February 1895",
+    "Ane Marie Jensdatter, widow of Rasmus"
+   ],
+   "c": [
+    "Ane Marie Jensdatter, widow of Rasmus Jakobsen of Laagerup, died at her son-in-law's home in Raagelunde in February 1895 and was buried at Bregninge.",
+    "Ane Marie Jensdatter died on 6 February 1895 at her son-in-law’s home in Raagelunde. She was buried at Bregninge, where she had been married."
+   ]
+  },
+  "img-mca2jhbyh7.jpg": {
+   "t": [
+    "Delayed birth record of Cassie Elizabeth Georgson",
+    "Cassie Georgson, sworn to 46 years late"
+   ],
+   "c": [
+    "In 1941 Louie Georgson swore to his sister Cassie's birth to Lars Georgson and Kate Rasmussen of the Town of Waupaca. Counting as of her 1895 birth, he reported 11 of Kate's children living and two who had died.",
+    "Cassie Georgson was born in the Town of Waupaca in 1895, and in 1941 her brother Louie swore to it. He named their parents, Lars Georgson and Kate Rasmussen. He counted 11 of Kate’s children living then, and two who had died."
+   ]
+  },
+  "img-uvjznhsthk.jpg": {
+   "t": [
+    "Birth certificate of Irving Victor Georgeson",
+    "Irving Victor Georgeson of Waupaca"
+   ],
+   "c": [
+    "Irving Victor Georgeson's birth certificate names his parents as Lars Georgenson and Kate Rasmussen, both born in Denmark. It is one of the few records to give Kate's maiden name.",
+    "Irving Victor Georgeson’s parents are Lars Georgenson and Kate Rasmussen, both born in Denmark. Very few records give Kate’s maiden name, and this is one."
+   ]
+  },
+  "img-idv5dyanxi.jpg": {
+   "t": [
+    "Certificate of Citizenship, Julius Jung, Douglas County District Court",
+    "Julius Jung becomes a citizen"
+   ],
+   "c": [
+    "Julius Jung, a German-born farmer, became a United States citizen in the Douglas County court in Minnesota.",
+    "Julius Jung was a farmer born in Germany. The Douglas County court in Minnesota made him an American."
+   ]
+  },
+  "img-8z5kw2n9h7.jpg": {
+   "t": [
+    "Marriage of George H. Hoisington and Ada S. Welton",
+    "George H. Hoisington and Ada S. Welton"
+   ],
+   "c": [
+    "The Richland Center marriage record of George H. Hoisington names his parents as Isaac E. Hoisington and Margaret Ferguson.",
+    "George H. Hoisington and Ada S. Welton married at Richland Center, Wisconsin. George gave his parents as Isaac E. Hoisington and Margaret Ferguson."
+   ]
+  },
+  "img-28c25ta7xi.jpg": {
+   "t": [
+    "The Hoisington line, in the Beckwith Notes",
+    "John of Wethersfield, down to Joab"
+   ],
+   "c": [
+    "Traces the Hoisington line from John of Wethersfield to Joab.",
+    "John Hoisington of Wethersfield comes first in the Beckwith Notes, which follow the family down to Joab."
+   ]
+  },
+  "img-y23fj5bf6q.jpg": {
+   "t": [
+    "1900 U.S. census: Edward, Mary and Frank Daily",
+    "Edward, Mary and Frank Daily"
+   ],
+   "c": [
+    "Edward and Mary Daily, both born in Ireland, lived on their St. Lawrence farm with their son Frank. Edward was listed as a farmer and Frank as a farm laborer.",
+    "Edward and Mary Daily were born in Ireland. Edward ran the St. Lawrence farm, and their son Frank worked it with him."
+   ]
+  },
+  "img-hsp494sgnr.jpg": {
+   "t": [
+    "1900 census: James M. Hoisington, Crop Mine, South Dakota",
+    "James M. Hoisington at the Crop Mine"
+   ],
+   "c": [
+    "James M. Hoisington, Margaret Hoisington's eldest son, at Crop Mine, South Dakota: born 1854 in Wisconsin, father born Vermont, mother born Canada.",
+    "James M. Hoisington was Margaret Hoisington’s eldest son, born in Wisconsin in 1854. He was at Crop Mine, South Dakota."
+   ]
+  },
+  "img-m5u5wq2t2j.jpg": {
+   "t": [
+    "1900 census, Frank Zeman household with Antonia",
+    "Antonia Zbytovsky at her daughter Anna’s"
+   ],
+   "c": [
+    "Antonia Zbytovsky had moved in with her daughter Anna and son-in-law Frank Zeman near Waconia.",
+    "Antonia Zbytovsky had moved in with her daughter Anna and Anna’s husband, Frank Zeman, near Waconia."
+   ]
+  },
+  "img-779wyr2bn7.jpg": {
+   "t": [
+    "1900 census: Oliver F. Hoisington, Hill City, South Dakota",
+    "Oliver F. Hoisington at Hill City"
+   ],
+   "c": [
+    "Oliver F. Hoisington, Margaret Hoisington's son, at Hill City, South Dakota, still in the Black Hills where the family had mined.",
+    "Oliver F. Hoisington was Margaret Hoisington’s son. He had stayed in the Black Hills, where the family once mined."
+   ]
+  },
+  "img-a6fwdkptks.jpg": {
+   "t": [
+    "1900 census, John Zbytovsky household",
+    "John and Mary Zbytovsky after the fire"
+   ],
+   "c": [
+    "John and Mary Zbytovsky farmed in Mission Creek Township, Minnesota, six years after the Great Hinckley Fire swept the area. Twelve-year-old Frank is listed among their children.",
+    "John and Mary Zbytovsky were farming in Mission Creek Township, with Frank, 12, among their children. The Great Hinckley Fire had swept the area six years before."
+   ]
+  },
+  "img-bepepn2znd.jpg": {
+   "t": [
+    "1900 census, John and Mary Jung with granddaughter Katy",
+    "Johann and Maria Jung with Katy, 12"
+   ],
+   "c": [
+    "Johann and Maria Jung lived in Helen Township, Minnesota, with a twelve-year-old granddaughter, Katy.",
+    "Johann and Maria Jung lived in Helen Township, Minnesota, with their granddaughter Katy."
+   ]
+  },
+  "img-mnnu5j8bsk.jpg": {
+   "t": [
+    "1900 census, Julius Jung household",
+    "Julius and Maria Jung, with Minnie"
+   ],
+   "c": [
+    "Julius and Maria Jung farmed in Belle River Township, Minnesota, with a growing family that included their daughter Minnie.",
+    "Julius and Maria Jung were farming in Belle River Township, Minnesota, and the family was still growing."
+   ]
+  },
+  "img-8784qfhna2.jpg": {
+   "t": [
+    "1900 census: the Lee family, La Crosse",
+    "The Lees in La Crosse, with a grandmother"
+   ],
+   "c": [
+    "The young Lee family was living in La Crosse with little Thea, and Agnes's mother, Lucie Moldrem, was in the household too.",
+    "Thea Lee, still little, lived with her parents, Tom and Agnes, and with Agnes’s mother, Lucie Moldrem."
+   ]
+  },
+  "img-62zu2fbkiu.jpg": {
+   "t": [
+    "1900 census: George Hiam, Ransom County, North Dakota",
+    "George Hiam, bachelor on the prairie"
+   ],
+   "c": [
+    "George Hiam appears in Ransom County, North Dakota, a Wisconsin-born bachelor who had come west to the Dakota prairie.",
+    "George Hiam was born in Wisconsin and had gone west to Ransom County, North Dakota."
+   ]
+  },
+  "img-ia5ps44gff.jpg": {
+   "t": [
+    "1900 census: 'Bertha' Thompson and daughter Agnes",
+    "The widow Thompson and her daughter Agnes"
+   ],
+   "c": [
+    "The widow 'Bertha' Thompson and her daughter Agnes, both arrived in 1896, appear on the next census sheet.",
+    "“Bertha” Thompson and her daughter Agnes both arrived in 1896. They were in Bartlett Township, North Dakota."
+   ]
+  },
+  "img-dqx53xpcnn.jpg": {
+   "t": [
+    "1900 census: Elmer with his parents Lars and Kate",
+    "Lars and Kate “Yorkson,” with Elmer, 19"
+   ],
+   "c": [
+    "Danish-born Lars and Kate Georgson (\"Yorkson\") on their Town of Waupaca farm with eight of their children, including 19-year-old Elmer. It is the record that names Elmer as their son.",
+    "Lars and Kate Yorkson, as the page has them, had eight children at home on the Town of Waupaca farm. This is the record that names Elmer as their son."
+   ]
+  },
+  "img-6uykf5pw7k.jpg": {
+   "t": [
+    "1900 census: Fred Aronson and the Berg households",
+    "The Bergs and Fred Aronson, neighbors"
+   ],
+   "c": [
+    "Justin and Mary Berg were farming in Bartlett Township, North Dakota, with their first children. Her brother Fred Aronson and Justin's brother John lived on neighbouring farms.",
+    "Justin and Mary Berg had their first children on a farm in Bartlett Township. Her brother Fred Aronson and Justin’s brother John lived on the farms around them."
+   ]
+  },
+  "img-wvngjn6s32.jpg": {
+   "t": [
+    "Colonel Joab Hoisington’s parents, in a Sons of the American Revolution application",
+    "Colonel Joab Hoisington’s parents"
+   ],
+   "c": [
+    "A Sons of the American Revolution application naming Joab's parents as John Hoisington and Sarah Templer.",
+    "A Sons of the American Revolution application names them as John Hoisington and Sarah Templer."
+   ]
+  },
+  "img-g7za4ft99k.jpg": {
+   "t": [
+    "1901 plat map, Freeman Township: \"Mrs C. Hiam, 40\" in section 14",
+    "“Mrs C. Hiam, 40”"
+   ],
+   "c": [
+    "The map marks 'Mrs C. Hiam, 40' in section 14: Christine Hiam, still on the land her husband Christian claimed in 1858.",
+    "That is Christine Hiam and her 40 acres in section 14 of Freeman Township. Her husband Christian had claimed the land in 1858."
+   ]
+  },
+  "img-7r4mytueqi.jpg": {
+   "t": [
+    "1902 death record: Mary Daly",
+    "Mary Daly, wife of Edward"
+   ],
+   "c": [
+    "Mary Daly's Wisconsin death registration names Edward as her husband and confirms her place in the family.",
+    "Mary Daly’s Wisconsin death registration names Edward as her husband."
+   ]
+  },
+  "img-ije5x7sk2i.png": {
+   "t": [
+    "Birth register no. 1996: Walter Reinhold Rosenow",
+    "Walter Reinhold Rosenow of Charlottenburg"
+   ],
+   "c": [
+    "Walter Reinhold Rosenow, born 28 July at Kaiser-Friedrich-Straße 39. Marian Rosenow's father.",
+    "Walter Reinhold Rosenow was born on 28 July at Kaiser-Friedrich-Straße 39. He was Marian Rosenow’s father."
+   ]
+  },
+  "img-amu592cjgd.jpg": {
+   "t": [
+    "Colonel Joab Hoisington, in the DAR Lineage Book",
+    "Colonel Joab Hoisington, by way of a descendant"
+   ],
+   "c": [
+    "A descendant was admitted to the DAR on Colonel Joab Hoisington's service.",
+    "Colonel Joab Hoisington’s service got one of his descendants into the Daughters of the American Revolution."
+   ]
+  },
+  "img-63dfdmtm6y.jpg": {
+   "t": [
+    "1905 Minnesota census, Jung family",
+    "The Jungs, still on Belle River"
+   ],
+   "c": [
+    "Minnesota's state census records the Jung household still on its Belle River farm near Osakis.",
+    "Julius and Maria Jung were still on the farm near Osakis, Minnesota."
+   ]
+  },
+  "img-afbdprjt3z.jpg": {
+   "t": [
+    "1905 South Dakota census card: J. M. Hoisington",
+    "J. M. Hoisington of Hot Springs"
+   ],
+   "c": [
+    "J. M. Hoisington: born in Wisconsin, father born in Vermont, mother born in Canada.",
+    "J. M. Hoisington was born in Wisconsin, the card says, his father in Vermont and his mother in Canada."
+   ]
+  },
+  "img-hkqfnzpvn9.jpg": {
+   "t": [
+    "1905 Wisconsin census: George Hoisington, Athelstane",
+    "George and Ada Hoisington at Athelstane"
+   ],
+   "c": [
+    "George Hoisington, Margaret Hoisington's son, with his wife Ada and children at Athelstane, Wisconsin. His parents are listed as born in Canada.",
+    "George Hoisington was Margaret Hoisington’s son. He and Ada were raising their children in Athelstane, Wisconsin."
+   ]
+  },
+  "img-cj92g8n9sj.jpg": {
+   "t": [
+    "1905 Wisconsin census: Elmer and Bessie next door to Lars",
+    "Elmer and Bessie, next door to his parents"
+   ],
+   "c": [
+    "Newlyweds Elmer and Bessie Georgson were farming right next door to his parents, Lars and Kate. Their son Clitus was born that December.",
+    "Elmer and Bessie Georgson were newlyweds farming right beside Lars and Kate. Their son Clitus was born that December."
+   ]
+  },
+  "img-7q4h6ntm9c.jpg": {
+   "t": [
+    "1905 Wisconsin state census: newlyweds next door to the Dains",
+    "Frank and Lucy Daley, next door to hers"
+   ],
+   "c": [
+    "Newlyweds Frank and Lucy Daley are family 96, right next door to Lucy's parents, James and Mary Catherine Dain, family 97.",
+    "Frank and Lucy Daley were newlyweds and family number 96. Her parents, James and Mary Catherine Dain, were number 97."
+   ]
+  },
+  "img-budsa4azm7.jpg": {
+   "t": [
+    "1905 marriage record: Francis Daley and Lucy M. Dain",
+    "Frank Daley and Lucy Dain"
+   ],
+   "c": [
+    "Frank Daley, 38, married Lucy Dain, 16, in the Town of St. Lawrence. The record names both sets of parents and joins the Irish Daileys to the Yankee Dains.",
+    "Frank Daley was 38 and Lucy Dain was 16. They married in the Town of St. Lawrence, an Irish family and a Yankee one."
+   ]
+  },
+  "img-5tsjh753dd.jpg": {
+   "t": [
+    "Birth certificate of Clitus Josef Georgsen",
+    "Clitus Josef Georgsen, 7:30 on a Sunday morning"
+   ],
+   "c": [
+    "Clitus Josef Georgsen's birth certificate records his birth at 7:30 on a Sunday morning in the Town of Waupaca, to farmer Elmer Georgsen and Bessie Fredrikson. It is the record that ties Donald Dean Georgeson's father to the Danish Georgeson family.",
+    "Clitus was born in the Town of Waupaca to Elmer Georgsen, a farmer, and Bessie Fredrikson. He became Donald Dean Georgeson’s father."
+   ]
+  },
+  "img-jtvt5h2vgr.png": {
+   "t": [
+    "Birth register no. 1745: Albert Helmut Rosenow",
+    "Albert Helmut Rosenow, called Helmuth"
+   ],
+   "c": [
+    "Albert Helmut ('Helmuth') Rosenow, Walter's youngest brother, born 3 November.",
+    "Albert Helmut Rosenow was Walter’s youngest brother, born on 3 November in Charlottenburg."
+   ]
+  },
+  "img-hwgzje3b8q.jpg": {
+   "t": [
+    "1906 birth record: James Ed Dailey",
+    "James Ed Dailey, Frank and Lucy’s first"
+   ],
+   "c": [
+    "Birth registration of James Ed Dailey, Frank and Lucy Dailey's first child, born in St. Lawrence.",
+    "James Ed Dailey was born in the Town of St. Lawrence, the first child of Frank and Lucy Dailey."
+   ]
+  },
+  "img-kfxgk75w33.jpg": {
+   "t": [
+    "Civil birth register entry no. 218, Johanna Margarete Rajman (Jenny)",
+    "Johanna Margarete Rajman, later Jenny"
+   ],
+   "c": [
+    "Johanna Margarete Rajman, later known as Jenny Raymann, was born in Weißwasser on June 30, 1909. Our copy of birth entry 218 names her mother, Wilhelmine Rajman, and gives no father’s name.",
+    "Jenny was born in Weißwasser on 30 June 1909. Entry 218 names her mother, Wilhelmine Rajman, and gives no father’s name."
+   ]
+  },
+  "img-u5hdhuigdq.jpg": {
+   "t": [
+    "1910 census, Anna Zeman household with Antonia",
+    "Antonia Zbytovsky at about 86"
+   ],
+   "c": [
+    "At about 86, Antonia Zbytovsky was still in Anna Zeman's household in Waconia village.",
+    "Antonia Zbytovsky was still living with her daughter Anna Zeman in Waconia."
+   ]
+  },
+  "img-2swvtfndjj.jpg": {
+   "t": [
+    "1910 census: the Lee family, Arendahl Township",
+    "The Lees leave the city for a farm"
+   ],
+   "c": [
+    "The Lees had traded the city for a farm in Arendahl Township, Minnesota, where they spent the rest of their lives.",
+    "Tom and Agnes Lee had moved to Arendahl Township, Minnesota. They stayed for the rest of their lives."
+   ]
+  },
+  "img-5cbgbxh9xf.jpg": {
+   "t": [
+    "1910 census: George J. Hoisington, Athelstane",
+    "George J. Hoisington at Athelstane"
+   ],
+   "c": [
+    "George J. Hoisington at Athelstane, Wisconsin, giving his mother's birthplace as \"Can. English\": English-speaking Canada.",
+    "George J. Hoisington gave his mother’s birthplace as “Can. English,” which meant English-speaking Canada."
+   ]
+  },
+  "img-n4pmv7eag8.jpg": {
+   "t": [
+    "1910 census: George and Thea Hiam, Hanson Township",
+    "George and Thea Hiam, a year after the wedding"
+   ],
+   "c": [
+    "A year after their wedding, George Hiam, 45, his young wife Thea and baby Clifford were farming in Hanson Township, North Dakota.",
+    "George and Thea Hiam were farming in Hanson Township, North Dakota, with a baby called Clifford."
+   ]
+  },
+  "img-g7zwb4kc8p.jpg": {
+   "t": [
+    "1910 census, Julius Jung household",
+    "Twelve children, all twelve living"
+   ],
+   "c": [
+    "Maria Jung told the census taker she had borne twelve children and that all twelve were living, a rare record for the time.",
+    "Maria Jung told the census taker she had given birth to twelve children and that every one of them was alive. It was a rare thing to be able to say."
+   ]
+  },
+  "img-zy4nd4fd5f.jpg": {
+   "t": [
+    "1910 census: James and Mary Catherine Dain, St. Lawrence",
+    "James and Mary Catherine Dain’s full house"
+   ],
+   "c": [
+    "James A. and Mary Catherine Dain in St. Lawrence. Mary reported that all ten of her children were living. Seven were listed with her, along with four grandchildren.",
+    "Mary Catherine Dain had ten children, all living. Seven were at home in St. Lawrence, along with four grandchildren."
+   ]
+  },
+  "img-6x8dk9tkc9.jpg": {
+   "t": [
+    "1910 census: Carl Justin and Anna Maria Berg and children, including Elmo",
+    "The Bergs, with Elmo aged five"
+   ],
+   "c": [
+    "Carl Justin and Anna Maria Berg's growing family in Bartlett Township, North Dakota, including five-year-old Elmo.",
+    "Carl Justin and Anna Maria Berg were raising a growing family in Bartlett Township, North Dakota."
+   ]
+  },
+  "img-22z4v7pjv7.jpg": {
+   "t": [
+    "1910 census: Elmer and Bessie \"Yorkson\" with Cletus and Harry",
+    "Elmer and Bessie “Yorkson”"
+   ],
+   "c": [
+    "In April Elmer and Bessie Georgeson were renting a farm in the Town of Waupaca with four-year-old Cletus and two-year-old Harry. The census-taker wrote their surname as \"Yorkson,\" the sound of Georgsen in Danish.",
+    "Elmer and Bessie Georgeson were renting a farm in the Town of Waupaca with Cletus, four, and Harry, two. Say Georgsen in Danish and you get close to what the census taker wrote."
+   ]
+  },
+  "img-gcmvrre9qg.jpg": {
+   "t": [
+    "1910 census: Lars and Kate Georgeson",
+    "Lars and Kate Georgeson own the farm"
+   ],
+   "c": [
+    "Lars and Kate Georgeson owned their Town of Waupaca farm outright. The household entry reads 11 children born and 11 living. Other records give different counts.",
+    "Lars and Kate Georgeson owned their place in the Town of Waupaca outright. The entry says 11 children born and 11 living, though other records count differently."
+   ]
+  },
+  "img-ak8ek478e4.jpg": {
+   "t": [
+    "Belle River Township plat map, 1912",
+    "The Jungs and their neighbors"
+   ],
+   "c": [
+    "The 1912 plat map of Belle River Township, Minnesota, shows the farms of the Jungs and their neighbors.",
+    "Belle River Township, Minnesota, farm by farm, with the Jungs among their neighbors."
+   ]
+  },
+  "img-zcb7fcwv2w.jpg": {
+   "t": [
+    "Plat map close-up showing Julius Jung in section 35",
+    "Julius Jung’s farm in section 35"
+   ],
+   "c": [
+    "A close-up of the 1912 plat map: The 1912 plat names Julius Jung in section 35, Belle River Township, Minnesota.",
+    "A closer look at Belle River Township, Minnesota, with Julius Jung’s name on his land."
+   ]
+  },
+  "img-gwfe7wwy9m.jpg": {
+   "t": [
+    "Marriage of James M. Hoisington and Annie Nichols",
+    "James M. Hoisington and Annie Nichols"
+   ],
+   "c": [
+    "James M. Hoisington, 60 and widowed, remarried Annie Nichols in Fall River County, South Dakota.",
+    "James M. Hoisington was a widower when he married Annie Nichols in Fall River County, South Dakota."
+   ]
+  },
+  "img-3s5kqfx4kw.jpg": {
+   "t": [
+    "Minnesota death certificate, Antonia Zbytovsky",
+    "Antonia Zbytovsky, aged 90"
+   ],
+   "c": [
+    "Antonia Zbytovsky died in Waconia, Minnesota, in June, aged 90. Her death certificate gives her parents as Thomas Doležal and Marian \"Cornas.\"",
+    "Antonia died in Waconia, Minnesota, in June. Her parents are given as Thomas Doležal and Marian “Cornas.”"
+   ]
+  },
+  "img-e7hn2xnnym.jpg": {
+   "t": [
+    "1915 North Dakota census: George and Thea Hiam",
+    "George and Thea Hiam with their children"
+   ],
+   "c": [
+    "George and Thea Hiam and their children.",
+    "George and Thea Hiam were in Hanson Township, North Dakota, with their children."
+   ]
+  },
+  "img-a628r6i64h.jpg": {
+   "t": [
+    "1915 South Dakota census card: James M. Hoisington",
+    "James M. Hoisington, painter"
+   ],
+   "c": [
+    "James M. Hoisington, a painter, on a South Dakota census card. The card reverses his parents' birthplaces.",
+    "James M. Hoisington was working as a painter in South Dakota. The card has his parents’ birthplaces the wrong way round."
+   ]
+  },
+  "img-wcta774fdt.jpg": {
+   "t": [
+    "Marriage certificate of Marie A. Georgson and Elmer Lund Ostergaard",
+    "Marie Georgson and Elmer Lund Ostergaard"
+   ],
+   "c": [
+    "When Lars and Kate's daughter Marie married in Vancouver, Washington, her certificate named her parents as Lars Georgson and Kate Rasmussen, both born in Denmark.",
+    "Marie Georgson and Elmer Lund Ostergaard married in Vancouver, Washington. Marie gave her parents as Lars Georgson and Kate Rasmussen, both born in Denmark."
+   ]
+  },
+  "img-ti7pep8jsw.jpg": {
+   "t": [
+    "Colonel Joab Hoisington, in a 1915 Sons of the American Revolution application",
+    "Two birth years for Colonel Joab"
+   ],
+   "c": [
+    "A 1915 Sons of the American Revolution application gives Colonel Joab Hoisington's birth as 1735 and his death at Newbury in 1777. The Farmington birth record says 1736.",
+    "A Sons of the American Revolution application says Joab Hoisington was born in 1735 and died at Newbury in 1777. The Farmington town book says 1736."
+   ]
+  },
+  "img-4vgynk5ujc.png": {
+   "t": [
+    "Death register no. 1276: Richard Ernst Rosenow, killed at the Somme",
+    "Richard Ernst Rosenow, killed at the Somme"
+   ],
+   "c": [
+    "Richard Ernst Rosenow, Walter's older brother, killed by a shell at Saint-Pierre-Divion on the Somme, aged 20.",
+    "Richard Ernst Rosenow was Walter’s older brother. A shell killed him at Saint-Pierre-Divion when he was 20."
+   ]
+  },
+  "img-g24qc8wpxg.jpg": {
+   "t": [
+    "Naturalization papers, Henry Wunder",
+    "Henry Wunder becomes a citizen"
+   ],
+   "c": [
+    "Issued in 1916 by the Ransom County court in Lisbon, North Dakota, listing his wife Marie and their children. Seven years after landing at Quebec, he became an American citizen.",
+    "Henry Wunder had landed at Quebec seven years before. The court in Lisbon, North Dakota, listed his wife Marie and their children on his papers."
+   ]
+  },
+  "img-qidvjuxmu8.jpg": {
+   "t": [
+    "WWI draft card of Levi Marshall Hoisington",
+    "Levi Marshall Hoisington of West Allis"
+   ],
+   "c": [
+    "Levi Hoisington was Margaret Hoisington's youngest son. He registered at West Allis, Wisconsin.",
+    "Levi Marshall Hoisington was Margaret Hoisington’s youngest son. He registered at West Allis, Wisconsin."
+   ]
+  },
+  "img-kygp63yq8r.jpg": {
+   "t": [
+    "WWI draft card, Adam Julius Jung",
+    "Adam Julius Jung, farming for his father"
+   ],
+   "c": [
+    "At 19, Minnie's brother Adam Julius Jung registered for the World War I draft in September while farming for his father near Osakis.",
+    "Adam Julius Jung was 19 and Minnie’s brother. He registered that September near Osakis, Minnesota."
+   ]
+  },
+  "img-wh7yevyzxr.jpg": {
+   "t": [
+    "WWI draft registration card, Emil Oscar Zbytovsky",
+    "Emil Oscar Zbytovsky of Pine County"
+   ],
+   "c": [
+    "Emil Zbytovsky, Frank's brother, registered for the World War I draft in Pine County, Minnesota. His card shows he was born in Waconia in 1897, so John and Mary lived near Antonia that year.",
+    "Emil Oscar Zbytovsky was Frank’s brother. His birthplace, Waconia in 1897, shows that John and Mary were living near Antonia that year."
+   ]
+  },
+  "img-5f7w7rabgh.jpg": {
+   "t": [
+    "WWI draft registration of Elmer Henry Georgeson",
+    "Elmer Henry Georgeson, 37"
+   ],
+   "c": [
+    "At 37, Elmer Henry Georgeson registered for the World War I draft, naming his wife Bessy as his nearest relative. He was never called to serve.",
+    "Elmer Henry Georgeson named his wife Bessy as his nearest relative. He was never called to serve."
+   ]
+  },
+  "img-mp59wqd6g7.jpg": {
+   "t": [
+    "Army transport list, Private William Friedlin Zbytovsky, Company M, 54th Pioneer Infantry",
+    "William Zbytovsky comes home from France"
+   ],
+   "c": [
+    "Frank's brother William came home from France through Newport News, Virginia, in June with Company M, 54th Pioneer Infantry, giving his father's farm at Beroun as his home.",
+    "William Zbytovsky, Frank’s brother, landed at Newport News, Virginia, that June with Company M of the 54th Pioneer Infantry. He gave his father’s farm at Beroun as home."
+   ]
+  },
+  "img-vxx8r749r6.jpg": {
+   "t": [
+    "Civil marriage no. 222, Georg Otto Fritz Dörfert and Wilhelmine Rayman",
+    "Georg Dörfert and Wilhelmine Rayman"
+   ],
+   "c": [
+    "On 26 July, eight months after the end of World War I, Wilhelmine Rayman married Georg Dörfert at the registry office in Friedenau, then a separate suburb of Berlin. Georg was Berlin-born. Many young Bohemian women of the time worked in Berlin in domestic service.",
+    "Georg Dörfert and Wilhelmine Rayman married at the Friedenau registry office on 26 July, eight months after the First World War ended. Georg was born in Berlin and Wilhelmine in Radnice."
+   ]
+  },
+  "img-fhhr3uy87c.jpg": {
+   "t": [
+    "1920 U.S. census: Frank and Lucy with Mary E. and her siblings",
+    "Three generations of Daileys in one house"
+   ],
+   "c": [
+    "Frank and Lucy Dailey's household with Mary E., Donald Dean Georgeson's mother, and her siblings. Frank's aged father Edward lived with them.",
+    "Frank and Lucy Dailey had Mary E. and her brothers and sisters at home, and Frank’s father Edward too. Mary became Donald Dean Georgeson’s mother."
+   ]
+  },
+  "img-setrdg45fi.jpg": {
+   "t": [
+    "1920 census: the Lee family, Arendahl Township",
+    "The Lees at Arendahl"
+   ],
+   "c": [
+    "Still farming in Arendahl, with the younger children at home.",
+    "Tom and Agnes Lee were still farming, with the younger children at home."
+   ]
+  },
+  "img-cj7fu76usx.jpg": {
+   "t": [
+    "1920 census, Frank Zbytovsky household",
+    "Emily at three months, listed as Rosella"
+   ],
+   "c": [
+    "Frank and Minnie Zbytovsky renting a farm in Bartlett Township, North Dakota, with baby Emily, listed as \"Rosella,\" just three months old.",
+    "Frank and Minnie Zbytovsky were renting a farm in Bartlett Township, North Dakota, and Emily was their new baby."
+   ]
+  },
+  "img-m4itf6cbuu.jpg": {
+   "t": [
+    "1920 census: George and Thea Hiam, Hanson Township",
+    "George and Thea Hiam, now with three"
+   ],
+   "c": [
+    "George and Thea Hiam's Hanson Township household had grown to three children: Clifford, Arthur and Gertrude.",
+    "Clifford Hiam had been joined by Arthur and Gertrude. The family was in Hanson Township, North Dakota."
+   ]
+  },
+  "img-mk4cb889j8.jpg": {
+   "t": [
+    "1920 census: the Wunder family, Island Park Township",
+    "The Wunders near Lisbon"
+   ],
+   "c": [
+    "The Wunders farming in Island Park Township, North Dakota, near Lisbon. The census gives Henry's birthplace as Saratov province, and Marie's and her parents' as Samara province, across the Volga.",
+    "Henry and Marie Wunder were farming in Island Park Township, North Dakota. Henry was born in Saratov province, and Marie across the Volga in Samara."
+   ]
+  },
+  "img-npa75edec7.jpg": {
+   "t": [
+    "1920 census, Julius Jung household",
+    "Julius and Maria Jung, forty years on"
+   ],
+   "c": [
+    "Julius and Maria Jung still farming in Belle River Township, Minnesota, nearly forty years after Julius left Germany.",
+    "Julius Jung had left Germany nearly forty years before. He and Maria were still farming in Belle River Township, Minnesota."
+   ]
+  },
+  "img-93dsen5wc7.jpg": {
+   "t": [
+    "1920 census: Elmer Georgeson's household, Helvetia",
+    "Elmer and Bessie Georgeson at Helvetia"
+   ],
+   "c": [
+    "Elmer Georgeson owned a mortgaged farm in Helvetia, where he and Bessie were raising Clitus, Harry and Arnold.",
+    "Elmer Georgeson owned a farm with a mortgage on it. He and Bessie were raising Clitus, Harry and Arnold."
+   ]
+  },
+  "img-76mpdbm85b.jpg": {
+   "t": [
+    "1920 census: Kate Yorkson and her children, 522 Elm St., Waupaca",
+    "Kate Yorkson at 522 Elm Street"
+   ],
+   "c": [
+    "Widowed, Kate Yorkson owned a house at 522 Elm Street in Waupaca, where she lived with four of her grown children.",
+    "Kate Yorkson was a widow with her own house in Waupaca. Four of her grown children lived there with her."
+   ]
+  },
+  "img-d7gmhw6qac.jpg": {
+   "t": [
+    "Pension index card, Levi M. Hoisington: Troop M, 4th U.S. Cavalry, and Troop E, 3rd U.S. Volunteer Cavalry; filed 2 December 1920",
+    "Levi M. Hoisington’s two cavalry troops"
+   ],
+   "c": [
+    "Levi M. Hoisington's pension index card: he served in Troop M, 4th U.S. Cavalry, and Troop E, 3rd U.S. Volunteer Cavalry. His pension file may name his mother's Canadian birthplace.",
+    "Levi M. Hoisington served in Troop M of the 4th U.S. Cavalry and Troop E of the 3rd U.S. Volunteer Cavalry. The card was filed on 2 December 1920."
+   ]
+  },
+  "img-vfhcbwdtty.png": {
+   "t": [
+    "Passenger list, Bremen to New York, 24 October 1923: Helmuth and Johanna Rosenow",
+    "Helmuth and Johanna Rosenow leave Bremen"
+   ],
+   "c": [
+    "Helmuth and Johanna Rosenow, bound for their half-aunt's family in West Grove, Iowa.",
+    "Helmuth and Johanna Rosenow sailed for New York on 24 October 1923, on their way to their half-aunt’s family in West Grove, Iowa."
+   ]
+  },
+  "img-nsat7t3krt.jpg": {
+   "t": [
+    "1925 North Dakota state census, Tuller Township, Wunder household",
+    "The Wunders in Tuller Township"
+   ],
+   "c": [
+    "The Wunder household on its farm in Tuller Township, North Dakota, north of Lisbon.",
+    "Henry and Marie Wunder had a farm north of Lisbon, North Dakota."
+   ]
+  },
+  "img-923ik2kt4z.jpg": {
+   "t": [
+    "1925 North Dakota state census: Justin and Marie Berg with Elmo, Doris, Stanley, Mae, Myrtle, Alice and Elva; John and Rachael Berg two dwellings up",
+    "Seven Berg children at home"
+   ],
+   "c": [
+    "Justin and Marie Berg with seven of their children, Elmo the eldest still at home, and John and Rachael Berg two dwellings away.",
+    "Justin and Marie Berg had Elmo, Doris, Stanley, Mae, Myrtle, Alice and Elva with them. John and Rachael Berg were two dwellings away."
+   ]
+  },
+  "img-zu8jae7pjk.jpg": {
+   "t": [
+    "1926 Canadian census: George Hiam, Eureka, Alberta",
+    "George Hiam, alone in Alberta"
+   ],
+   "c": [
+    "After his marriage ended, George Hiam went north to Alberta, where the census finds him farming alone in Eureka municipality.",
+    "George Hiam’s marriage had ended and he had gone north. The census found him farming by himself in Eureka municipality."
+   ]
+  },
+  "img-u3bpdsbdfu.png": {
+   "t": [
+    "Declaration of intention no. 52643",
+    "Ernst Rosenow declares his intention"
+   ],
+   "c": [
+    "Ernst Rosenow's declaration of intention, filed in Chicago. He had landed in New York on 18 May 1925 aboard the George Washington, aged 61.",
+    "Ernst Rosenow had landed in New York on 18 May 1925 aboard the George Washington, aged 61. He filed these papers in Chicago."
+   ]
+  },
+  "img-hnr93tyig6.jpg": {
+   "t": [
+    "1930 U.S. census, Walter and Johanna Rosenow, 3110 Sunnyside Avenue",
+    "Walter and Johanna Rosenow on Sunnyside Avenue"
+   ],
+   "c": [
+    "Two years after their wedding, Walter and Johanna Rosenow were living at 3110 Sunnyside Avenue on Chicago's North Side; Walter was a machinist. Both had come from Berlin.",
+    "Walter and Johanna Rosenow had been married two years, and both had come from Berlin. Walter was a machinist, and they lived at 3110 Sunnyside Avenue on Chicago’s North Side."
+   ]
+  },
+  "img-wzure49jtj.jpg": {
+   "t": [
+    "1930 U.S. census: Edward at about 102",
+    "Edward Dailey at about 102"
+   ],
+   "c": [
+    "Censuses from earlier in Edward Dailey's life point to a birth around 1828, so he really was about 102; the newspapers' 108 a year later was the exaggeration.",
+    "Edward Dailey was born around 1828, going by earlier censuses. The newspapers called him 108 a year later, which was generous."
+   ]
+  },
+  "img-3fxip34qhp.png": {
+   "t": [
+    "1930 census: Ernst and Bertha Rosenow, Chicago",
+    "Ernst and Bertha Rosenow on Sacramento Avenue"
+   ],
+   "c": [
+    "Ernst and Bertha Rosenow sharing 4515 Sacramento Avenue with their daughter Johanna Goldman's family.",
+    "Ernst and Bertha Rosenow shared 4515 Sacramento Avenue in Chicago with their daughter Johanna Goldman’s family."
+   ]
+  },
+  "img-j6vw37sx2n.jpg": {
+   "t": [
+    "1930 census: Tom and Agnes Lee, Arendahl Township",
+    "Tom and Agnes Lee, almost forty years in"
+   ],
+   "c": [
+    "Tom and Agnes Lee in Arendahl, almost forty years after their wedding.",
+    "Tom and Agnes Lee were still in Arendahl Township, Minnesota, almost forty years after their wedding."
+   ]
+  },
+  "img-8q55vnjiga.jpg": {
+   "t": [
+    "1930 census, Frank Zbytovsky household",
+    "Emily is Rosie now"
+   ],
+   "c": [
+    "Frank and Minnie Zbytovsky now owned their Bartlett Township farm, where ten-year-old Emily, now \"Rosie,\" lived with her brothers and sister.",
+    "Frank and Minnie Zbytovsky now owned their Bartlett Township farm. Emily was ten, called “Rosie,” and living with her brothers and sister."
+   ]
+  },
+  "img-gd4ripg78c.jpg": {
+   "t": [
+    "1930 census, Julius Jung household",
+    "The Jungs, thirty years on one farm"
+   ],
+   "c": [
+    "The Jungs had worked the same Belle River farm for more than thirty years.",
+    "Julius and Maria Jung had worked the same Belle River land for more than thirty years."
+   ]
+  },
+  "img-5ykhdesvsm.jpg": {
+   "t": [
+    "1930 census: Henry and Marie Wunder, Tuller Township",
+    "Henry and Marie Wunder, still farming"
+   ],
+   "c": [
+    "Henry and Marie Wunder still farming in Tuller Township, North Dakota, now with their American-born children.",
+    "Henry and Marie Wunder were in Tuller Township, North Dakota, and now had children born in America."
+   ]
+  },
+  "img-6kpga8y9t8.jpg": {
+   "t": [
+    "1930 census: Clitus and Mary living in his parents' house",
+    "Clitus and Mary, newlyweds at his parents’ farm"
+   ],
+   "c": [
+    "In April newlyweds Clitus and Mary Georgeson were living in a second household at his parents' Helvetia farm, where he worked as a farm laborer. Their ages at first marriage, 23 and 21, confirm a 1929 wedding.",
+    "Clitus and Mary Georgeson had a household of their own on the Helvetia farm, where he worked as a laborer. They had married at 23 and 21."
+   ]
+  },
+  "img-zvde7ciw6j.jpg": {
+   "t": [
+    "1930 census: Justin and Mary Berg with Stanley, Alice and Elva",
+    "Justin and Mary Berg, with three at home"
+   ],
+   "c": [
+    "Justin and Mary Berg were still on the Bartlett Township farm with their three youngest children.",
+    "Justin and Mary Berg had Stanley, Alice and Elva at home. They were the youngest, and the last ones on the Bartlett Township farm."
+   ]
+  },
+  "img-7dq64m9296.jpg": {
+   "t": [
+    "1930 census: Kate Georgeson with Minnie, Etta and Cassie, Waupaca",
+    "Kate Georgeson and three saleswomen"
+   ],
+   "c": [
+    "Kate Georgeson, 74, was still at 522 Elm Street with her daughters Minnie, Etta and Cassie, who worked as saleswomen in Waupaca stores.",
+    "Kate Georgeson was 74 and still at 522 Elm Street. Her daughters Minnie, Etta and Cassie all worked in Waupaca stores."
+   ]
+  },
+  "img-vawn9p8icm.jpg": {
+   "t": [
+    "Confirmation of Arnold Philip Georgeson",
+    "Arnold Philip Georgeson, aged 16"
+   ],
+   "c": [
+    "Elmer and Bessie Georgeson's youngest son, Arnold, was confirmed at 16 in the same Danish-Norwegian Lutheran congregation where Donald would be baptized the next year.",
+    "Arnold Philip Georgeson was Elmer and Bessie’s youngest son. The next year Donald was baptized in the same Lutheran congregation."
+   ]
+  },
+  "img-p44ndmdgz8.jpg": {
+   "t": [
+    "1931 Canadian census: George Hiam, Eureka, Alberta",
+    "George Hiam, still farming in Eureka"
+   ],
+   "c": [
+    "George Hiam was still farming in Eureka, Alberta, three years before his death at Medicine Hat.",
+    "George Hiam was in Alberta, three years before he died at Medicine Hat."
+   ]
+  },
+  "img-hh5bjrfm55.jpg": {
+   "t": [
+    "Isaac Earl Hoisington’s family, in American Family Hoisington",
+    "Isaac Earl Hoisington’s family"
+   ],
+   "c": [
+    "Isaac Earl with his parents and his children, including Mary Catherine, who later married Adam Theisen. From the 1931 family history.",
+    "Isaac Earl Hoisington is here with his parents and his children, including Mary Catherine, who later married Adam Theisen."
+   ]
+  },
+  "img-hvddp9wf5s.jpg": {
+   "t": [
+    "Margaret Hoisington’s three sons, in American Family Hoisington",
+    "Margaret Hoisington’s three sons"
+   ],
+   "c": [
+    "Margaret Hoisington's sons James Monroe, George Henry and Isaac Fremont.",
+    "James Monroe, George Henry and Isaac Fremont were Margaret Hoisington’s sons. This is a family history printed in 1931."
+   ]
+  },
+  "img-9e5ct33mtp.jpg": {
+   "t": [
+    "Oliver Franklin Hoisington, in American Family Hoisington",
+    "“Margueritte,” who was always Margaret"
+   ],
+   "c": [
+    "The entry calls Oliver Franklin Hoisington's mother \"Margueritte\" Ferguson. Every record from her own lifetime says Margaret.",
+    "Oliver Franklin Hoisington’s mother is down here as “Margueritte” Ferguson. Every record from her own lifetime says Margaret."
+   ]
+  },
+  "img-zr6sh9a8ag.jpg": {
+   "t": [
+    "Isaac Hoisington Jr. and Mary Sawyer, in American Family Hoisington",
+    "Isaac Hoisington Jr. and Mary Sawyer"
+   ],
+   "c": [
+    "Isaac Hoisington Jr., born 1787 in Woodstock, Vermont, married Mary Sawyer in 1815 and raised nine children.",
+    "Isaac was born in Woodstock, Vermont, in 1787. He married Mary Sawyer in 1815, and they raised nine children."
+   ]
+  },
+  "img-8zu73deb8d.jpg": {
+   "t": [
+    "Baptism of Donald Dean Georgeson, son of Clitus and Mary Georgeson",
+    "Donald Dean Georgeson"
+   ],
+   "c": [
+    "Donald Dean Georgeson was baptized on 15 November in a Norwegian-Danish Lutheran congregation near Iola, with his grandparents Elmer and Bessie Georgeson standing as sponsors. The register is written in Danish-Norwegian, a sign of how strongly the family's Scandinavian church ties lasted into the 1930s.",
+    "Donald Dean Georgeson was baptized near Iola on 15 November, with his grandparents Elmer and Bessie as sponsors. The register was still being kept in Danish-Norwegian."
+   ]
+  },
+  "img-vmtrtr5j88.jpg": {
+   "t": [
+    "Petition for citizenship no. 115019, Wilhelmine Dorfert",
+    "Wilhelmine Dorfert asks to become a citizen"
+   ],
+   "c": [
+    "Wilhelmine Dorfert's petition for U.S. citizenship, filed in Chicago, names both of her daughters. Her witnesses were Czech neighbors from the city's Southwest Side.",
+    "Wilhelmine Dorfert filed in Chicago and named both of her daughters. Her witnesses were Czech neighbors from the Southwest Side."
+   ]
+  },
+  "img-uj5v8nj4xf.jpg": {
+   "t": [
+    "Death certificate, Lewis Henry Zbytovsky",
+    "Lewis Zbytovsky, called Buster"
+   ],
+   "c": [
+    "Lewis Zbytovsky, Emily's brother, known as \"Buster,\" died in Devils Lake in April, aged 11. His father Frank signed as informant, and he was buried at Doyon.",
+    "Lewis Zbytovsky was Emily’s brother. He was 11 when he died in Devils Lake that April, and he was buried at Doyon. His father Frank signed."
+   ]
+  },
+  "img-fn6tnz68d2.jpg": {
+   "t": [
+    "Oath of allegiance, Wilhelmine Dorfert; certificate 3694039",
+    "Wilhelmine Dorfert takes the oath"
+   ],
+   "c": [
+    "On 15 February Wilhelmine Dorfert swore her oath of allegiance in Chicago and became an American citizen.",
+    "Wilhelmine Dorfert swore her allegiance in Chicago on 15 February and became an American."
+   ]
+  },
+  "img-58my6sjpkm.jpg": {
+   "t": [
+    "Alberta deaths index: \"Gorge Chris Hiam,\" registration 301-280",
+    "“Gorge Chris Hiam”"
+   ],
+   "c": [
+    "The index spells George Hiam's name 'Gorge Chris Hiam'. He died at Medicine Hat.",
+    "That is how the Alberta index spells George Hiam. He died at Medicine Hat."
+   ]
+  },
+  "img-d3ngg694vf.jpg": {
+   "t": [
+    "Alberta registration of death, record no. 280 of 1934",
+    "George Hiam, eleven years in Canada"
+   ],
+   "c": [
+    "George's Alberta death registration gives his home as Grassy Lake, eleven years in Canada, and burial in Hillside Cemetery, Medicine Hat.",
+    "George Hiam’s home was Grassy Lake, Alberta. He was buried in Hillside Cemetery at Medicine Hat."
+   ]
+  },
+  "img-qyfr6va9hf.jpg": {
+   "t": [
+    "Marriage record, James Z. Marsh and Alvina Elsie Lee",
+    "James Z. Marsh and Alvina Elsie Lee"
+   ],
+   "c": [
+    "Frank Zbytovsky's youngest brother married in Spokane as James Z. Marsh. He spelled his mother's maiden name Mareš the way it sounds in English, and the Z stood for Zbytovsky.",
+    "James Z. Marsh was Frank Zbytovsky’s youngest brother. He had turned his mother’s maiden name, Mareš, into Marsh, and the Z stood for Zbytovsky."
+   ]
+  },
+  "img-rpgy4uzp3c.jpg": {
+   "t": [
+    "North Dakota death certificate, Marie Wunder",
+    "Marie (Schiffner) Wunder"
+   ],
+   "c": [
+    "Marie (Schiffner) Wunder died on the Tuller Township farm in 1936, in the Dust Bowl years, aged about 60.",
+    "Marie (Schiffner) Wunder died on the Tuller Township farm in the Dust Bowl years, aged about 60."
+   ]
+  },
+  "img-593dfuueqe.jpg": {
+   "t": [
+    "Marriage register, Elmo Melford Berg and Emily Rosella Zbytovsky",
+    "Elmo Berg and Emily Zbytovsky"
+   ],
+   "c": [
+    "Emily Zbytovsky, 17, married Elmo Berg, 32, at Devils Lake, North Dakota. The marriage joined two farm families from the same Bartlett Township community.",
+    "Emily Zbytovsky was 17 and Elmo Berg was 32. They married at Devils Lake, and both families farmed in Bartlett Township."
+   ]
+  },
+  "img-bbn7kkqkix.jpg": {
+   "t": [
+    "1940 U.S. census, George and Wilhelmina Dorfert, 3258 Avers Avenue",
+    "George and Wilhelmina Dorfert’s own house"
+   ],
+   "c": [
+    "George and Wilhelmina Dorfert owned their home at 3258 Avers Avenue on Chicago's Southwest Side. George was a benchman, and his obituary says he spent 22 years at International Harvester.",
+    "George and Wilhelmina Dorfert owned 3258 Avers Avenue on Chicago’s Southwest Side. George was a benchman, and his obituary says he spent 22 years at International Harvester."
+   ]
+  },
+  "img-pkeb5n94d7.jpg": {
+   "t": [
+    "1940 U.S. census: Frank and Lucy, with Lucy's brother Henry",
+    "Frank and Lucy Dailey, with her brother Henry"
+   ],
+   "c": [
+    "Frank and Lucy Dailey in St. Lawrence, with Lucy's brother Henry Dain living with them.",
+    "Henry Dain was living with his sister Lucy and her husband in St. Lawrence."
+   ]
+  },
+  "img-8y6sb4nacd.png": {
+   "t": [
+    "1940 census: Walter and Jennie Rosenow, Chicago",
+    "Marian Rosenow at eight"
+   ],
+   "c": [
+    "Walter and Jennie Rosenow, eight-year-old Marian and two younger children at 7428 Lowe Avenue.",
+    "Marian Rosenow was living at 7428 Lowe Avenue in Chicago with her parents, Walter and Jennie, and two younger children."
+   ]
+  },
+  "img-u6yt7vdfb3.jpg": {
+   "t": [
+    "1940 census: Tom and Agnes Lee, Arendahl Township",
+    "Tom and Agnes Lee, still at Arendahl"
+   ],
+   "c": [
+    "Tom and Agnes Lee in their last census together.",
+    "Tom and Agnes Lee were counted together one last time, at Arendahl, Minnesota."
+   ]
+  },
+  "img-2n3pgnqy6p.jpg": {
+   "t": [
+    "1940 census, Frank Zbytovsky household",
+    "The Zbytovsky farm after the Dust Bowl"
+   ],
+   "c": [
+    "The Zbytovsky farm near Doyon after the Dust Bowl decade, with sons Alfred and Edward still at home.",
+    "Alfred and Edward Zbytovsky were still at home on the farm near Doyon."
+   ]
+  },
+  "img-kjg84e8a5x.jpg": {
+   "t": [
+    "1940 census, Julius Jung household",
+    "Julius Jung, still head of the house at 83"
+   ],
+   "c": [
+    "A widower at 83, Julius Jung was still listed as head of his household on the Belle River farm.",
+    "Julius Jung was a widower on the Belle River farm."
+   ]
+  },
+  "img-g5y9crpjic.jpg": {
+   "t": [
+    "1940 census: Kirsten with Henrietta, Minnie and Cassie, Pasadena",
+    "Kirsten and three daughters in Pasadena"
+   ],
+   "c": [
+    "Kirsten and three of her daughters had moved to Pasadena, California, next door to her daughter Victoria's family.",
+    "Kirsten Georgson had moved to California with Henrietta, Minnie and Cassie. Another daughter, Victoria, was next door."
+   ]
+  },
+  "img-wdfv3racpm.jpg": {
+   "t": [
+    "1940 census: the Aronson and Berg households",
+    "The Bergs and Fred Aronson, forty years later"
+   ],
+   "c": [
+    "Forty years on, Justin and Marie Berg and her brother Fred Aronson are still neighbours, with son Stanley's family now sharing the Berg farm.",
+    "Justin and Marie Berg and her brother Fred Aronson were still neighbors. Stanley’s family now shared the Berg farm."
+   ]
+  },
+  "img-p3ct4zdcsy.jpg": {
+   "t": [
+    "1940 draft registration of Clitus Joseph Georgeson",
+    "Clitus Joseph Georgeson, 34"
+   ],
+   "c": [
+    "Clitus Joseph Georgeson registered for the World War II draft at 34, giving his address as RFD 2 Manawa in Helvetia and his father Elmer as the person who would always know where to find him. The card carries his own signature.",
+    "Clitus Joseph Georgeson lived at RFD 2, Manawa. The card wanted one person who would always know his address, and he gave his father, Elmer. The signature is his own."
+   ]
+  },
+  "img-aizgbqe9nx.jpg": {
+   "t": [
+    "John Hoisington and Joab, in The Valley of the Kedron",
+    "“Joab of the Green”"
+   ],
+   "c": [
+    "The Valley of the Kedron, a history of Woodstock's South Parish, on John Hoisington 3rd and Sarah Templar and \"Joab of the Green\".",
+    "A history of Woodstock’s South Parish, The Valley of the Kedron, remembers John Hoisington 3rd, Sarah Templar and Joab."
+   ]
+  },
+  "img-qcvibihmnj.jpg": {
+   "t": [
+    "WWII draft registration card, Clifford Leonard Hiam",
+    "Clifford Hiam, 30"
+   ],
+   "c": [
+    "Clifford Hiam registered for the draft at Lisbon at 30, working for M. O. Satre; he never served.",
+    "Clifford Hiam registered at Lisbon, North Dakota, where he worked for M. O. Satre. He never served."
+   ]
+  },
+  "img-ubki7n34ew.jpg": {
+   "t": [
+    "WWII draft registration card, Elmo Melford Berg",
+    "Elmo Berg in Waterloo"
+   ],
+   "c": [
+    "Filled out in Waterloo. It gives his birth as 21 October 1904 in Doyon, North Dakota.",
+    "Elmo Berg was living in Iowa by then. He gave his birth as 21 October 1904 in Doyon, North Dakota."
+   ]
+  },
+  "img-im3ebiwgsa.jpg": {
+   "t": [
+    "North Dakota death certificate, Minnie Zbytovsky",
+    "Minnie (Jung) Zbytovsky"
+   ],
+   "c": [
+    "Minnie (Jung) Zbytovsky died on the Bartlett Township farm in June, aged 53. Her death certificate names her parents, Julius Jung and Maria Putzke.",
+    "Minnie died on the Bartlett Township farm in June, aged 53. Her parents were Julius Jung and Maria Putzke."
+   ]
+  },
+  "img-8wq6u2p38x.jpg": {
+   "t": [
+    "Montana death certificate, Tom Hiom",
+    "Tom “Hiom,” George Hiam’s brother"
+   ],
+   "c": [
+    "Tom Hiom, George Hiam's brother, died in Missoula, Montana; his certificate names their father, Christian.",
+    "Tom “Hiom” was George Hiam’s brother. He died in Missoula, Montana, and his father is named as Christian."
+   ]
+  },
+  "img-4maw5sjf84.jpg": {
+   "t": [
+    "WWII draft card, Frank Anton Zbytovsky (back)",
+    "Frank Zbytovsky, blue eyes and gray hair"
+   ],
+   "c": [
+    "The back of Frank Zbytovsky's draft card describes him: 5 feet 9, 154 pounds, blue eyes, gray hair and a dark complexion.",
+    "Frank Zbytovsky was 5 feet 9 and 154 pounds, with a dark complexion. The back of the card says so."
+   ]
+  },
+  "img-844b2k7spy.jpg": {
+   "t": [
+    "WWII draft card, Frank Anton Zbytovsky (front)",
+    "Frank Zbytovsky and the “Old Man’s Draft”"
+   ],
+   "c": [
+    "At 53, farmer Frank Zbytovsky registered for the \"Old Man's Draft\" in Ramsey County, North Dakota, naming the Doyon postmaster as his contact.",
+    "Frank Zbytovsky was 53 and farming in Ramsey County, North Dakota. He gave the Doyon postmaster as his contact."
+   ]
+  },
+  "img-k7dw3r9xqz.jpg": {
+   "t": [
+    "WWII draft registration card, Walter Rosenow",
+    "Walter Rosenow, 38, in Chicago"
+   ],
+   "c": [
+    "Walter Rosenow was 38 and working at American Gear & Mfg. Co. when he registered for the draft in Chicago. He named his brother Albert as the person who would always know his address.",
+    "Walter Rosenow was working at American Gear & Mfg. Co. He named his brother Albert as the person who would always know his address."
+   ]
+  },
+  "img-8ghftak8gn.jpg": {
+   "t": [
+    "Oliver F. Hoisington, in the California Death Index",
+    "Oliver F. Hoisington of Shasta County"
+   ],
+   "c": [
+    "California death index entry for Oliver F. Hoisington, Margaret Hoisington's son, who died in Shasta County.",
+    "Oliver F. Hoisington was Margaret Hoisington’s son. He died in California, a long way from the Black Hills."
+   ]
+  },
+  "img-5j5adkvn68.jpg": {
+   "t": [
+    "Death certificate of S. T. Davis",
+    "S. T. Davis"
+   ],
+   "c": [
+    "S. T. Davis was the ex-husband of Margaret Hoisington's daughter Sarah Adelaide Hoisington.",
+    "S. T. Davis was once married to Margaret Hoisington’s daughter, Sarah Adelaide."
+   ]
+  },
+  "img-izveb94iik.jpg": {
+   "t": [
+    "Kindergarten progress report, Margaret Ann Berg (page 1)",
+    "Margaret Ann Berg starts kindergarten"
+   ],
+   "c": [
+    "Five-year-old Margaret Ann Berg started kindergarten in Manchester, Iowa, a stop between Waterloo and Fargo that no other record shows.",
+    "Margaret Ann Berg was five and living in Manchester, Iowa, between Waterloo and Fargo. No other record shows the family there."
+   ]
+  },
+  "img-h37u9xb3zg.jpg": {
+   "t": [
+    "Kindergarten progress report, Margaret Ann Berg (page 2)",
+    "Margaret Berg takes off her own wraps"
+   ],
+   "c": [
+    "Margaret Berg's kindergarten teacher marked her social, health and work habits, from playing well with other children to taking off her own wraps.",
+    "Margaret Berg’s kindergarten teacher marked how well she played with others, and whether she could manage her own coat."
+   ]
+  },
+  "img-r6gb3r44jy.jpg": {
+   "t": [
+    "Kindergarten progress report, Margaret Ann Berg (page 3)",
+    "Margaret Berg tries to sing"
+   ],
+   "c": [
+    "In her first weeks of school Margaret Berg enjoyed stories, memorized readily, tried to sing and joined in games.",
+    "Margaret Berg enjoyed stories, memorized readily and joined in the games in her first weeks of school."
+   ]
+  },
+  "img-mtj8wshv5f.jpg": {
+   "t": [
+    "Kindergarten progress report, Margaret Ann Berg (page 4)",
+    "Margaret Berg’s kindergarten teacher signs off"
+   ],
+   "c": [
+    "The last page of Margaret's Manchester kindergarten report, signed by her teacher.",
+    "Margaret Berg’s year in Manchester, Iowa, ends on this page."
+   ]
+  },
+  "img-asbxvjgpeq.jpg": {
+   "t": [
+    "1950 U.S. census, George and Wilhelmina Dorfert, farm in the Town of Almond",
+    "The Dorferts swap Chicago for a farm"
+   ],
+   "c": [
+    "The Dorferts had traded Chicago for a farm in the Town of Almond, Wisconsin. Their daughter Jenny and her children had moved to the area in 1942.",
+    "George and Wilhelmina Dorfert had moved to the Town of Almond, Wisconsin. Their daughter Jenny and her children had come in 1942."
+   ]
+  },
+  "img-xwx6n7e3ze.jpg": {
+   "t": [
+    "1950 U.S. census, Johanna Rosenow's farm household",
+    "Jenny Rosenow runs the farm"
+   ],
+   "c": [
+    "Jenny Rosenow was running a farm household in the Town of Buena Vista, Wisconsin. Her daughter Marian, 18, was doing farm work, 48 hours that week.",
+    "Jenny Rosenow was in charge of the household in the Town of Buena Vista, Wisconsin. Marian was 18 and had worked 48 hours on the farm that week."
+   ]
+  },
+  "img-ckm2v7f4nc.jpg": {
+   "t": [
+    "1950 U.S. census: Frank at 83",
+    "Frank Dailey at 83"
+   ],
+   "c": [
+    "Frank Dailey, 83, still on the St. Lawrence farm with Lucy.",
+    "Frank Dailey was still on the St. Lawrence farm with Lucy."
+   ]
+  },
+  "img-jq5z7svwxt.jpg": {
+   "t": [
+    "1950 census: Henry Wunder, Lisbon",
+    "Henry Wunder, 79, in Lisbon"
+   ],
+   "c": [
+    "Henry Wunder, 79 and widowed, on the first line of a census page for Lisbon, North Dakota.",
+    "Henry Wunder was a widower, on the very first line of his page."
+   ]
+  },
+  "img-7bqwg662dq.jpg": {
+   "t": [
+    "1950 census: Justin C. and Mary A. Berg in Doyon village",
+    "Justin and Mary Berg move into Doyon"
+   ],
+   "c": [
+    "Retired from farming, Justin C. and Mary A. Berg were living in the village of Doyon.",
+    "Justin and Mary Berg had retired from the farm and moved into the village."
+   ]
+  },
+  "img-yvywcwm5ba.jpg": {
+   "t": [
+    "1950 census: Kirsten Georgeson, 93, with her daughters, Pasadena",
+    "Kirsten Georgeson at 93"
+   ],
+   "c": [
+    "Kirsten Georgeson, 93, at home in Pasadena with her daughters, five months before she died.",
+    "Kirsten Georgeson was at home in Pasadena with her daughters, five months before she died."
+   ]
+  },
+  "img-gdd5cggyvz.jpg": {
+   "t": [
+    "Report card, grade 4, Margaret Berg, Franklin School",
+    "Margaret Berg in fourth grade"
+   ],
+   "c": [
+    "Margaret Berg's fourth-grade report card from Franklin School in Fargo.",
+    "Margaret Berg was at Franklin School in Fargo."
+   ]
+  },
+  "img-edd72cw9v3.jpg": {
+   "t": [
+    "Report card, grade 5, Margaret Berg, Benjamin Franklin School",
+    "Margaret Berg in fifth grade"
+   ],
+   "c": [
+    "Margaret Berg's fifth-grade report card from Benjamin Franklin School in Fargo.",
+    "Margaret Berg was at Benjamin Franklin School in Fargo."
+   ]
+  },
+  "img-irem7pe9ge.jpg": {
+   "t": [
+    "Death certificate of Albert Sherman Hoisington",
+    "Albert Sherman Hoisington of Sioux City"
+   ],
+   "c": [
+    "Albert Sherman Hoisington's death certificate from Sioux City gives his mother's maiden name as Ferguson but miswrites his father's name.",
+    "Albert Sherman Hoisington’s mother has the right maiden name here, Ferguson. His father’s name is wrong."
+   ]
+  },
+  "img-q9526ysw36.jpg": {
+   "t": [
+    "Report card, grade 8, Margaret Berg",
+    "Margaret Berg in eighth grade"
+   ],
+   "c": [
+    "Margaret Berg's eighth-grade report card. The card doesn't name the school, so it's not yet known whether the family was still in Fargo or already in Lisbon.",
+    "Margaret Berg was either still in Fargo or already in Lisbon. The card leaves out the school."
+   ]
+  },
+  "img-634cuzytmq.jpg": {
+   "t": [
+    "High school grade card, freshman year, Margaret Berg",
+    "Margaret Berg, high school freshman"
+   ],
+   "c": [
+    "Margaret Berg's freshman grade card. The card doesn't name the school.",
+    "Margaret Berg was a freshman, and the card leaves out the school."
+   ]
+  },
+  "img-mbdvbibppu.jpg": {
+   "t": [
+    "Report card, grade 10, Margaret Berg, Lisbon High School",
+    "Margaret Berg sings in the choir"
+   ],
+   "c": [
+    "Margaret Berg's sophomore report card from Lisbon High School, where she sang in the choir and played in the band.",
+    "Margaret Berg was a sophomore at Lisbon High School, where she also played in the band."
+   ]
+  },
+  "img-pbyxu8axn6.jpg": {
+   "t": [
+    "Report card, grade 11, Margaret Berg, Lisbon High School",
+    "Margaret Berg’s junior year"
+   ],
+   "c": [
+    "Margaret Berg's junior-year report card from Lisbon High School, with band and choir again among her classes.",
+    "Margaret Berg was at Lisbon High School, with band and choir again."
+   ]
+  },
+  "img-qrfdjk29c2.jpg": {
+   "t": [
+    "Report card, grade 12, Margaret Berg, Lisbon High School",
+    "Margaret Berg’s senior year"
+   ],
+   "c": [
+    "Margaret Berg's senior-year report card from Lisbon High School.",
+    "Margaret Berg’s last card from Lisbon High School."
+   ]
+  },
+  "img-2jgbpw65q6.jpg": {
+   "t": [
+    "North Dakota death certificate, Henry Wunder",
+    "Henry Wunder, aged 89"
+   ],
+   "c": [
+    "Henry Wunder died at Sheyenne Memorial Hospital in Valley City on 10 July 1960, aged 89. The certificate names his mother as a Helwig.",
+    "Henry Wunder died at Sheyenne Memorial Hospital in Valley City on 10 July 1960. His mother is named as a Helwig."
+   ]
+  },
+  "img-t3eefqkra9.jpg": {
+   "t": [
+    "Marriage return, Katherine Hiam and Frank R. Ladwig",
+    "Katherine Hiam and Frank R. Ladwig"
+   ],
+   "c": [
+    "Katherine Hiam married Frank R. Ladwig at Centralia, Washington, after moving west to the Puget Sound area.",
+    "Katherine Hiam and Frank R. Ladwig married at Centralia, Washington, after Katherine moved west to the Puget Sound area."
+   ]
+  },
+  "img-x2svpy7szw.jpg": {
+   "t": [
+    "North Dakota death certificate, Clifford Leonard Hiam",
+    "Clifford Leonard Hiam"
+   ],
+   "c": [
+    "The certificate gives Clifford Hiam's birth at Englevale in 1910 and his parents, George Hiam and Thea Lee, tying three generations together.",
+    "Clifford was born at Englevale in 1910. His parents were George Hiam and Thea Lee."
+   ]
+  },
+  "img-djgzmhdumc.jpg": {
+   "t": [
+    "North Dakota death certificate, Gertrude Theresa Reams",
+    "Gertrude (Hiam) Reams"
+   ],
+   "c": [
+    "Clifford's sister Gertrude Hiam Reams died in Fargo; her death certificate names George C. Hiam as her father.",
+    "Gertrude was Clifford’s sister. She died in Fargo, and her father is named as George C. Hiam."
+   ]
+  },
+  "img-wy9pm2cgsf.jpg": {
+   "t": [
+    "Baptism of Theodor, son of Thore Jørgensen and Birgit Guttormsen",
+    "Theodor, son of Thore and Birgit Lee"
+   ],
+   "c": [
+    "A baptism for Theodor, son of Thore and Birgit Lee, from an American Lutheran congregation.",
+    "Theodor Lee was baptized in an American Lutheran congregation. His parents were Thore and Birgit."
+   ]
+  },
+  "img-urtyyenfrf.jpg": {
+   "t": [
+    "First-grade progress letter, Margaret Berg, Franklin School",
+    "Margaret Berg in first grade"
+   ],
+   "c": [
+    "By first grade, about 1947–1948, Margaret Berg was at Franklin School in Fargo, and her mother signed each report as Mrs. Elmo Berg.",
+    "Margaret Berg was in first grade at Franklin School in Fargo in about 1947. Her mother signed each report as Mrs. Elmo Berg."
+   ]
+  },
+  "img-kvk7nu3jxv.jpg": {
+   "t": [
+    "The Mørkri and Leirmo families, in a printed Aaberge history",
+    "The Mørkri and Leirmo families"
+   ],
+   "c": [
+    "A page from a printed Aaberge family history describing the Mørkri and Leirmo families (secondary source).",
+    "A printed family history from Aaberge follows both families."
+   ]
+  },
+  "img-apxmatyvt6.jpg": {
+   "t": [
+    "Report card, grade 3, Margaret Berg, Franklin School",
+    "Margaret Berg in third grade"
+   ],
+   "c": [
+    "Margaret Berg's third-grade report card from Franklin School in Fargo, from about the year the census found the family on 3rd Street North.",
+    "Margaret Berg was at Franklin School in Fargo, about when the census found the family on 3rd Street North."
+   ]
+  },
+  "img-p7ck9xmt96.jpg": {
+   "t": [
+    "Report card, grade 6, Margaret Berg, Benjamin Franklin School",
+    "Margaret Berg in sixth grade"
+   ],
+   "c": [
+    "Margaret Berg's sixth-grade report card from Franklin School in Fargo.",
+    "Margaret Berg was at Franklin School in Fargo."
+   ]
+  }
+ },
+ "papers": {
+  "Rutland Herald, letters waiting at the post office": {
+   "h": "Unclaimed mail for Isaac",
+   "c": [
+    "A Rutland Herald list of unclaimed letters includes \"Isaac Hossington, Sherburne\": a small trace of the family's mountain-town life.",
+    "“Isaac Hossington, Sherburne” had a letter waiting at the post office. The Rutland Herald printed the list of people who hadn’t come for theirs."
+   ]
+  },
+  "A boy hurt at the sawmill, 1883": {
+   "c": [
+    "In 1883 a little Hoisington boy on Battle Creek got caught in a sawmill belt and broke his leg. He was carried to town that night, and the doctor set it the next morning.",
+    "A little Hoisington boy on Battle Creek got caught in a sawmill belt and broke his leg. He was carried to town that night. The doctor set it the next morning."
+   ],
+   "img": "img-uznth69stz.jpg",
+   "w": "Caught in the sawmill belt"
+  },
+  "Ella's quiet wedding, 1884": {
+   "c": [
+    "In the summer of 1884 Isaac and Margaret's daughter Ella, about 15, married Joseph Bobier before a justice of the peace. The Battle River correspondent apologized for being late with the news: the wedding 'has been kept so quiet'.",
+    "Ella Hoisington was about 15 when she married Joseph Bobier in the summer of 1884. The newspaper was late with the news and said why: the wedding had been “kept so quiet.”"
+   ],
+   "img": "img-6zzsvpf4z8.jpg",
+   "w": "Ella’s quiet wedding"
+  },
+  "The sawmill on Battle Creek, 1884": {
+   "h": "“A man of wonderful perseverance”",
+   "c": [
+    "In June 1884 the Battle River correspondent reported that Mr. Hoisington had 'finally got his sawmill running', calling him 'a man of wonderful perseverance'.",
+    "Mr. Hoisington had “finally got his sawmill running,” the Battle River correspondent wrote in June 1884."
+   ],
+   "img": "img-qvbrzsacrq.jpg",
+   "w": "“A man of wonderful perseverance”"
+  },
+  "Lumber for the Battle River bridge, 1885": {
+   "h": "Lumber for the Battle River bridge",
+   "c": [
+    "In the summer of 1885 the county paid 'I. Hoisington' $2.50 for lumber for the Battle River bridge.",
+    "The county paid “I. Hoisington” $2.50 for lumber in the summer of 1885. It went into the Battle River bridge."
+   ],
+   "img": "img-uew7in4nfn.jpg",
+   "w": "Lumber for the Battle River bridge"
+  },
+  "\"A Sneak Thief\"": {
+   "h": "“A Sneak Thief”",
+   "c": [
+    "An 1887 Rapid City news item about a stolen wallet holding a note signed by James Hoisington, Margaret's son.",
+    "A wallet was stolen in Rapid City, and inside it was a note signed by James Hoisington. James was Margaret’s son."
+   ],
+   "img": "img-ei7zgmpehm.jpg",
+   "w": "“A Sneak Thief”"
+  },
+  "The saw mill of I. E. Hoisington, 1887": {
+   "c": [
+    "In 1887 neighbors asked the county for a road up the Battle Creek valley, 'past the saw mill of I. E. Hoisington'. The county turned it down after others objected. This notice proves the sawmill on Battle Creek was Isaac's.",
+    "Neighbors wanted a road up the Battle Creek valley, “past the saw mill of I. E. Hoisington.” Others objected, and the county said no. The notice still did one useful thing: it shows the sawmill was Isaac’s."
+   ],
+   "img": "img-8psea9zybe.jpg",
+   "w": "The road the county wouldn’t build"
+  },
+  "Margaret's prize flowers, 1888": {
+   "c": [
+    "Seven months after Isaac died, Margaret won first premium for her display of cut flowers at the 1888 county fair in Rapid City. Her son James's mare, Queen, took a second premium.",
+    "Margaret Hoisington won first premium for cut flowers at the 1888 county fair in Rapid City, seven months after her husband Isaac died. Her son James’s mare, Queen, took a second."
+   ],
+   "img": "img-fg8sbu858n.jpg",
+   "w": "First premium for Margaret’s cut flowers"
+  },
+  "The Hoisington bridge, 1889": {
+   "c": [
+    "By 1889 a bridge in road district 2 was known as 'the Hoisington bridge'. A man whose wagon broke on it asked the county to pay $7.40 for repairs. The county said no.",
+    "A man’s wagon broke on what people called “the Hoisington bridge,” and he asked the county for $7.40 to fix it. The county said no."
+   ],
+   "img": "img-vfjrngs3ud.jpg",
+   "w": "A broken wagon on the Hoisington bridge"
+  },
+  "The sons keep the mill going, 1890": {
+   "c": [
+    "In 1890, two years after Isaac died, the county paid James Hosington for a day's road work with two men and a team, and Albert Hosington for 1,019 feet of lumber.",
+    "Albert Hoisington sold the county 1,019 feet of lumber, and his brother James was paid for a day’s road work with two men and a team. Their father Isaac had been dead two years."
+   ],
+   "img": "img-uvdkda9cnw.jpg",
+   "w": "The sons keep the mill going"
+  },
+  "Albert's land is foreclosed, 1893": {
+   "c": [
+    "In 1893 a creditor foreclosed on land that Isaac and Margaret's son Albert had mortgaged in 1887, when he was single. The land lay in section 35, next to the family's sawmill, and was set for auction at the Custer courthouse that November.",
+    "Albert Hoisington mortgaged his land in 1887, when he was single. In 1893 the creditor foreclosed. It lay in section 35, beside the family’s sawmill, and the sale was set for November at the Custer courthouse."
+   ],
+   "img": "img-3q4ggw3jx3.jpg",
+   "w": "Albert’s land goes to auction"
+  },
+  "Margaret finishes the homestead, 1893": {
+   "c": [
+    "In June 1893 Margaret made final homestead entry at the Rapid City land office as 'widow of Isaac E. Hoisington, deceased'. Five years after Isaac died, she finished the homestead herself.",
+    "Margaret Hoisington made final entry on the homestead in June 1893. The notice calls her “widow of Isaac E. Hoisington, deceased.” He had been gone five years, and she finished it herself."
+   ],
+   "img": "img-skwts5fsqr.jpg",
+   "w": "Margaret finishes the homestead"
+  },
+  "Margaret's land patent arrives, 1894": {
+   "c": [
+    "In February 1894 Margaret's land patent arrived at the Rapid City land office. The homestead was hers.",
+    "Margaret Hoisington’s land patent reached the Rapid City land office in February 1894. The homestead was hers."
+   ],
+   "img": "img-f7iz5ybz3t.jpg",
+   "w": "The homestead is hers"
+  },
+  "Nelson runs for commissioner, 1896": {
+   "c": [
+    "Two months before he married Margaret, Nelson Neal was on the ballot for Custer County commissioner. He won, and by January 1897 he was signing the board's orders.",
+    "Nelson Neal was on the ballot for Custer County commissioner two months before he married Margaret Hoisington. He won. By January he was signing the board’s orders."
+   ],
+   "img": "img-swfk2rm5p7.jpg",
+   "w": "Nelson runs for commissioner"
+  },
+  "The marriage licence, 1896": {
+   "h": "“Congratulations and ardent wishes”",
+   "c": [
+    "Five days before the wedding, the Custer County clerk issued Nelson Neal and Margaret Hoisington their marriage licence. The paper didn't know the date yet, but sent its 'congratulations and ardent wishes'.",
+    "Nelson Neal and Margaret Hoisington got their licence five days before the wedding. The paper didn’t know the date yet but sent its “congratulations and ardent wishes” anyway."
+   ],
+   "img": "img-7gve7rm4pk.jpg",
+   "w": "“Congratulations and ardent wishes”"
+  },
+  "A false report of his death, Dec 1900": {
+   "c": [
+    "In December 1900 the papers reported that Margaret's second husband, N. S. Neal, had died at Etta Mine, and remembered him as an eyewitness to the robbery that ended with the lynching of the highwayman Lame Johnny. The report was wrong: a month later he walked into Custer alive.",
+    "N. S. Neal, Margaret’s second husband, had died at Etta Mine, the papers said. They remembered him as an eyewitness to the robbery that ended with the lynching of the highwayman Lame Johnny. A month later he walked into Custer alive."
+   ],
+   "img": "img-uui69vkuve.jpg",
+   "w": "Reported dead at Etta Mine"
+  },
+  "An Oliver Hoisington marries, 1901": {
+   "h": "Oliver Hoisington marries Roda Harwood",
+   "c": [
+    "An Oliver Hoisington of Keystone married Miss Roda Harwood in January 1901. Margaret's son Oliver was living next door at Hill City.",
+    "Oliver Hoisington of Keystone married Miss Roda Harwood in January 1901. Margaret Hoisington had a son named Oliver, who was living next door at Hill City."
+   ],
+   "img": "img-7iae557ute.jpg",
+   "w": "Oliver Hoisington marries Roda Harwood"
+  },
+  "Nelson Neal dies, 1901": {
+   "h": "“No Mistake this Time”",
+   "c": [
+    "Nelson Neal really did die in June 1901, at home at Bismuth, aged 78, and was buried at Keystone. The paper's headline: 'No Mistake this Time.'",
+    "Nelson Neal had already been reported dead once. He died at home at Bismuth in June 1901, aged 78, and was buried at Keystone. The headline was “No Mistake this Time.”"
+   ],
+   "img": "img-trphnjddyn.jpg",
+   "w": "“No Mistake this Time”"
+  },
+  "Nelson reads his own obituary, 1901": {
+   "h": "“The liveliest corpse we ever saw”",
+   "c": [
+    "A month after the papers reported his death, Margaret's husband Nelson Neal walked into Custer alive and well, 'the liveliest corpse we ever saw', looking for the man who had spread the story.",
+    "Nelson Neal walked into Custer a month after the papers reported his death. He was looking for the man who had spread the story."
+   ],
+   "img": "img-uruhjj5vrn.jpg",
+   "w": "“The liveliest corpse we ever saw”"
+  },
+  "Ella's will, 1902": {
+   "c": [
+    "In September 1902 the Custer County court set a hearing on the will of Ella M. Bobier, deceased. The notice names her husband Joseph W. Bobier and seven children: Alice, Earl, Bertha, Myrtie, Joseph, Lillian and Edna. Ella was about 33.",
+    "Ella Bobier was about 33 when she died. The notice for the hearing names her husband, Joseph, and seven children: Alice, Earl, Bertha, Myrtie, Joseph, Lillian and Edna."
+   ],
+   "img": "img-iet2yfamue.jpg",
+   "w": "Ella’s will goes to court"
+  },
+  "Sixtieth anniversary of John F. and Gertrude Yorkson, May 1902": {
+   "c": [
+    "In May 1902 Waupaca celebrated John and Gertrude Yorkson's 60th wedding anniversary at the Danes Home Hall, where the 88-year-old groom surprised everyone by dancing the first waltz. All ten of their living children are named.",
+    "John Yorkson was 88 when he surprised everyone at the Danes Home Hall and danced the first waltz. He and Gertrude had been married 60 years. All ten of their living children are named."
+   ],
+   "img": "img-8ytk5dzv2v.jpg",
+   "w": "At 88, the groom dances the first waltz"
+  },
+  "Newspaper item: \"George Hiam has bought a team of mules\"": {
+   "h": "George Hiam buys a team of mules",
+   "c": [
+    "The Fairview column of 15 March noted that George Hiam had bought a team of mules, a glimpse of homestead farming in Ransom County, North Dakota.",
+    "The Fairview column of 15 March had room for the news that George Hiam had bought a team of mules. He was homesteading in Ransom County, North Dakota."
+   ],
+   "img": "img-snzgb7883v.jpg",
+   "w": "George Hiam buys a team of mules"
+  },
+  "Obituary of Antonia Zbytovsky, 'An Early Settler Dies'": {
+   "h": "“An Early Settler Dies”",
+   "c": [
+    "Antonia Zbytovsky's 1914 obituary recalls her 1851 marriage, the family's 1875 voyage, and the five children who came with her.",
+    "Antonia Zbytovsky married in 1851 and crossed the ocean in 1875 with five children. She was 90 when she died in Minnesota."
+   ],
+   "img": "img-qjhj8hkx2n.jpg",
+   "w": "“An Early Settler Dies”"
+  },
+  "Elmer named a county road patrolman, March 1930": {
+   "c": [
+    "In March 1930 the Appleton Post-Crescent reported that Elmer Georgeson of Ogdensburg had been hired as a county road patrolman, a steady job as the Depression began.",
+    "Elmer Georgeson of Ogdensburg was hired as a county road patrolman in March 1930. It was steady work, and the Depression was just beginning."
+   ],
+   "img": "img-mzu7v8saxg.jpg",
+   "w": "Elmer gets the road patrol job"
+  },
+  "January 1931: newspaper reports of Edward's death": {
+   "h": "“Waupaca Farmer Dies, Age of 108”",
+   "c": [
+    "\"Waupaca Farmer Dies, Age of 108\": the Associated Press carried Edward Dailey's death across Wisconsin. His age was exaggerated, but the story of the Irish-born pioneer was real.",
+    "Edward Dailey was not 108. He was an Irish-born pioneer, though, and the Associated Press carried the story of his death across Wisconsin."
+   ]
+  },
+  "January 1931: two more versions of the AP story": {
+   "c": [
+    "Two more newspaper versions of the wire story on Edward Dailey's death, each repeating the claim that he was 108.",
+    "Edward Dailey’s death went out on the wire, and two more newspapers printed that he was 108. He wasn’t, but it made a good headline."
+   ]
+  },
+  "Obituary of George H. Hoisington": {
+   "h": "George Hoisington and his sister Mary",
+   "c": [
+    "George H. Hoisington's obituary lists his sister Mrs. Mary Theisen of Ogdensburg, the record that ties Mary Catherine to Isaac Earl and Margaret.",
+    "George H. Hoisington’s obituary names his sister, Mrs. Mary Theisen of Ogdensburg. That one line ties Mary Catherine to her parents, Isaac Earl and Margaret Hoisington."
+   ]
+  },
+  "Obituary, Mrs. Agnes Lee": {
+   "c": [
+    "Agnes Lee lived with her daughter in Peterson. She died at Johnson Hospital in Lanesboro, Minnesota, aged 89.",
+    "Agnes Lee lived with her daughter in Peterson, Minnesota. She was 89 when she died at the hospital in Lanesboro."
+   ]
+  },
+  "Obituary, Mrs. George Dorfert": {
+   "h": "From Radnice to Waupaca",
+   "c": [
+    "Wilhelmine Dorfert died at Waupaca. Her obituary traced a life that began in Radnice and ended in the farm country of central Wisconsin.",
+    "Wilhelmine Dorfert’s life began in Radnice, in Bohemia, and ended in the farm country of central Wisconsin. She died at Waupaca."
+   ]
+  },
+  "Walter R. Rosenow obituary": {
+   "h": "Walter Rosenow and his brothers and sister",
+   "c": [
+    "Walter Reinhold Rosenow died at St. Michael's Hospital in Stevens Point on 16 February 1981. Wisconsin papers printed his obituary, which names his brothers Albert and Rudolph and his sister Johanna.",
+    "Walter Reinhold Rosenow died at St. Michael’s Hospital in Stevens Point on 16 February 1981. His obituary names his brothers, Albert and Rudolph, and his sister, Johanna."
+   ]
+  },
+  "Walter R. Rosenow obituary, second clipping": {
+   "h": "Walter Rosenow in a second paper",
+   "c": [
+    "Another Wisconsin paper printed Walter Rosenow's obituary in February 1981, in different wording.",
+    "Walter Rosenow’s obituary ran in more than one Wisconsin paper that February. This one tells it in different words."
+   ]
+  },
+  "Two undated wedding clippings naming the family": {
+   "h": "The guests from Big Falls",
+   "c": [
+    "A newspaper wedding notice for Elmer's niece Priscilla Georgson lists \"Mr. and Mrs. Elmer Georgson and son Arnold, Big Falls\" among the out-of-town guests.",
+    "“Mr. and Mrs. Elmer Georgson and son Arnold, Big Falls” were among the out-of-town guests when Elmer’s niece Priscilla Georgson married."
+   ],
+   "img": "img-mkcjwp77bd.jpg",
+   "w": "The guests from Big Falls"
+  },
+  "A bridge allowance for $6.50": {
+   "h": "Bridge lumber from the Hoisington Bros.",
+   "c": [
+    "The county allowed $6.50 from district fund No. 11 for bridge materials from Hoisington Bros., the year after Isaac died.",
+    "Hoisington Bros. were allowed $6.50 for bridge materials, the year after Isaac Hoisington died."
+   ],
+   "img": "gazette-bridge-allowance-1889.jpg",
+   "w": "Bridge lumber from the Hoisington Bros."
+  },
+  "A letter waiting in Deadwood": {
+   "c": [
+    "In August 1881 the Deadwood post office listed a letter waiting for “Horsington I.” Isaac Earl Hoisington brought his family to the Black Hills, where he later ran a sawmill on Battle Creek.",
+    "The Deadwood post office had a letter for “Horsington I.” in August 1881. Isaac Earl Hoisington had brought his family to the Black Hills, where he later ran a sawmill on Battle Creek."
+   ]
+  },
+  "Two entries in the bridge accounts": {
+   "h": "Joseph Bobier’s bridge lumber",
+   "c": [
+    "The county proceedings list 2,030 feet of lumber for District 10 and 2,050 for District 14 under Joseph Bobier’s name. Joseph married Isaac and Margaret’s daughter Ella in 1884.",
+    "Joseph Bobier is down for 2,030 feet of lumber for District 10 and 2,050 feet for District 14. He had married Isaac and Margaret Hoisington’s daughter Ella in 1884."
+   ],
+   "img": "gazette-bobier-bridge-accounts-1893.jpg",
+   "w": "Joseph Bobier’s bridge lumber"
+  },
+  "The Hoisington Bros. assessment": {
+   "h": "The Hoisington Bros. get a lower bill",
+   "c": [
+    "The county board reduced the assessment listed for Hoisington Bros. from $1,215 to $965. The entry names the firm. It leaves the identities of the partners open.",
+    "Hoisington Bros. were assessed at $1,215. The county board brought it down to $965."
+   ],
+   "img": "gazette-hoisington-bros-assessment-1889.jpg",
+   "w": "The Hoisington Bros. get a lower bill"
+  },
+  "Albert Hoisington on the delinquent tax list": {
+   "h": "Albert Hoisington owes $21",
+   "c": [
+    "A county notice listed 160 acres under Albert Hoisington’s name and $21 in unpaid taxes. The published notice records a scheduled sale.",
+    "Albert Hoisington had 160 acres and $21 in unpaid taxes. The county printed his name and set a date for the sale."
+   ],
+   "img": "gazette-albert-tax-sale-1889.jpg",
+   "w": "Albert Hoisington owes $21"
+  },
+  "A patent arrived at the Rapid City land office": {
+   "h": "Albert’s land patent arrives",
+   "c": [
+    "A list of newly received patents named Albert S. Hoisington. The column asked settlers to bring their final proof receipts.",
+    "Albert S. Hoisington’s land patent had come in at Rapid City. The column asked settlers to bring their receipts when they came for theirs."
+   ],
+   "img": "gazette-patent-list-1889.jpg",
+   "w": "Albert’s land patent arrives"
+  },
+  "Several family names on one tax list": {
+   "h": "Three relatives on one tax list",
+   "c": [
+    "The 1892 delinquent tax list printed J. W. Bobier, Jas. Hoisington and A. V. Hoisington.",
+    "J. W. Bobier, Jas. Hoisington and A. V. Hoisington all appear on the 1892 list of unpaid taxes."
+   ],
+   "img": "gazette-delinquent-tax-list-1892.jpg",
+   "w": "Three relatives on one tax list"
+  },
+  "A lost road warrant": {
+   "h": "James loses a road warrant",
+   "c": [
+    "James M. Hoisington reported that his August 1890 road warrant had been lost or destroyed. The commissioners ordered a duplicate for six dollars. The order records the replacement decision.",
+    "James M. Hoisington told the county that his road warrant from August 1890 had been lost or destroyed. The commissioners ordered him another one, for six dollars."
+   ],
+   "img": "gazette-lost-road-warrant-1894.jpg",
+   "w": "James loses a road warrant"
+  },
+  "Pauline Wunder and George Gilbert in the license notices": {
+   "h": "Pauline Wunder and George Gilbert",
+   "c": [
+    "A Moorhead news column named Pauline Wunder and George B. Gilbert of Ransom County among marriage-license notices. The notice supports the family’s Moorhead connection and omits the date of the ceremony.",
+    "Pauline Wunder and George B. Gilbert of Ransom County, North Dakota, took out a marriage licence in Moorhead, Minnesota."
+   ],
+   "img": "gazette-wunder-gilbert-license-1929.jpg",
+   "w": "Pauline Wunder and George Gilbert"
+  },
+  "Six points apiece at the rural school field day": {
+   "h": "Amelia Wunder wins the potato race",
+   "c": [
+    "The results credited Amelia Wunder of Tuller No. 2 with first in the potato race and third in the baseball throw. She and Sarah Stroh of Elliott No. 2 tied at six points in the one-room rural-school division.",
+    "Amelia Wunder of Tuller No. 2 came first in the potato race and third in the baseball throw. That made six points, a tie with Sarah Stroh of Elliott No. 2."
+   ],
+   "img": "gazette-rural-field-day-1925.jpg",
+   "w": "Amelia Wunder wins the potato race"
+  },
+  "A Waupaca obituary for Jens Rasmussen": {
+   "h": "Jens Rasmussen, from Denmark to Waupaca",
+   "c": [
+    "The newspaper reported that Jens Rasmussen had died in Waupaca and recounted his Danish birth and years of farming in Wisconsin. The historical notice concerns the older Jens Rasmussen.",
+    "Jens Rasmussen was born in Denmark and farmed in Wisconsin for years. He died in Waupaca."
+   ],
+   "img": "gazette-jens-rasmussen-obituary-1923.jpg",
+   "w": "Jens Rasmussen, from Denmark to Waupaca"
+  },
+  "Two newspapers report Anna Rasmussen’s death": {
+   "h": "News of Anna reaches Waupaca",
+   "c": [
+    "A Pasadena notice reported Anna Rasmussen’s death in September 1930. A later Waupaca item reported her death to readers in the Wisconsin community where she had previously lived.",
+    "Anna Rasmussen died in Pasadena in September 1930. Waupaca, Wisconsin, where she used to live, printed the news too."
+   ],
+   "img": "gazette-anna-rasmussen-1930.jpg",
+   "w": "News of Anna reaches Waupaca"
+  },
+  "What the Beroun column reported about John": {
+   "h": "John Zbytovsky is ill",
+   "c": [
+    "An undated Beroun column reported John Zbytovsky’s illness. The clipping is preserved with the 1928 funeral coverage. The column’s issue date remains unverified.",
+    "John Zbytovsky’s illness made the Beroun column. The clipping was kept with the news of his funeral in 1928."
+   ]
+  },
+  "John Zbytovsky’s funeral in Beroun": {
+   "c": [
+    "The newspaper reported John Zbytovsky’s funeral and recalled his years in St. Paul and Beroun. Its birth information is one piece of evidence beside the passport and gravestone, which give differing years.",
+    "John Zbytovsky had lived in St. Paul and then in Beroun, Minnesota. The newspaper looked back on both when it reported his funeral."
+   ]
+  },
+  "Two notices recall Mary Zbytovsky’s life": {
+   "h": "Mary Zbytovsky, from Bohemia to Beroun",
+   "c": [
+    "The June notices remember Mary’s childhood in Bohemia and her arrival in America in 1884. Her baptism certificate records a birth on January 4, 1864. The two notices concern the same person.",
+    "Mary Zbytovsky grew up in Bohemia and came to America in 1884. Two notices that June remembered her."
+   ]
+  },
+  "Kirsten’s stories of milking and making butter": {
+   "h": "Kirsten’s stories of making butter",
+   "c": [
+    "The day before her 94th birthday, the paper said Kirsten Georgeson would be honored at a picnic dinner for 25. She planned to tell her family about pioneer days in Wisconsin, when she milked cows and made butter.",
+    "Kirsten Georgeson was a day short of 94, with a picnic dinner for 25 planned in her honor. She meant to tell them about milking cows and making butter in pioneer Wisconsin."
+   ]
+  },
+  "Sixteen years in the school cafeteria": {
+   "c": [
+    "Mary Wunder Van De worked in the cafeteria at Arlington High School for 16 years and retired in 1969. She was 85 and living in Indianapolis when she died in 1989.",
+    "Mary Wunder Van De worked in the cafeteria at Arlington High School for 16 years and retired in 1969. She was 85 and living in Indianapolis when she died."
+   ]
+  }
+ },
+ "stories": [
+  "Joseph's say in the matter",
+  "\"Zacheus, a cripple\"",
+  "Baptized in her mother's name",
+  "Colonel Joab's Rangers",
+  "\"A Sneak Thief\"",
+  "The widow's patent",
+  "\"George Hiam has bought a team of mules\"",
+  "Jenny's father",
+  "Antonia's last service",
+  "\"Waupaca Farmer Dies, Age of 108\"",
+  "The Old Man's Draft"
+ ],
+ "lines": [
+  [
+   "charts-14dec.js",
+   "What the records show for ' + esc(C.where) + ' at ' + a + '. Only the moments written down, not everything in their lives.</p>",
+   "What the family was doing at ' + a + ', as far as anyone wrote it down.</p>"
+  ]
+ ],
+ "repeats_on_purpose": [
+  "The Daley and Dain farms, side by side",
+  "Twelve children, all twelve living",
+  "Paper after paper: 108 years old",
+  "Two sisters, two brothers",
+  "Two sisters, two third places",
+  "Four siblings, four jobs",
+  "Before they shared a last name, they shared Appleton",
+  "Hermund Mørkri, aged 85"
+ ]
+}

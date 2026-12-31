@@ -31,6 +31,9 @@ function problems(x) {   // x = { t: title, c: caption, k: label shown above it,
   return out;
 }
 
+// a word said twice on purpose ("Two sisters, two brothers") is listed in copy_31dec.json
+const OKP = path.join(ROOT, "tools", "copy_31dec.json"), OK = new Set(fs.existsSync(OKP) ? JSON.parse(fs.readFileSync(OKP, "utf8")).repeats_on_purpose || [] : []);
+
 function load() {
   const w = {}; w.window = w; const ctx = vm.createContext(w);
   for (const f of ['album-records-data.js', 'papers-data.js', 'papers-text.js', 'discoveries-data.js']) {
@@ -65,7 +68,7 @@ if (process.argv.includes('--selftest')) {
 }
 const items = load(), tally = {}; let n = 0;
 for (const x of items) {
-  const p = problems(x); if (!p.length) continue; n++;
+  const p = problems(x).filter((q) => !(OK.has(x.t) && /^[RC]/.test(q))); if (!p.length) continue; n++;
   p.forEach((r) => { const k = x.in + ' ' + r[0]; tally[k] = (tally[k] || 0) + 1; });
   if (process.argv.includes('--list')) console.log([x.in, p.join('; '), x.t, x.id].join(' | '));
 }
