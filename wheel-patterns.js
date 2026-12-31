@@ -309,7 +309,10 @@
       var row = document.getElementById('wh-lens-row'), kr = row && row.parentNode, el = document.getElementById('ffp-bday');
       var cur = lensCurrent(), on = BKEYS.indexOf(cur) >= 0;
       if (!on) { if (el) el.hidden = true; return; }
-      if (!el && kr && kr.parentNode) { el = document.createElement('div'); el.id = 'ffp-bday'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Birthdays: show by'); kr.parentNode.insertBefore(el, kr); }
+      if (!el && kr && kr.parentNode) { el = document.createElement('div'); el.id = 'ffp-bday'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Birthdays: show by'); }
+      var pk = row && row.querySelector('.ffp-pick');
+      if (el && pk) { if (pk.nextSibling !== el) pk.after(el); }
+      else if (el && kr && kr.parentNode && el.nextSibling !== kr) kr.parentNode.insertBefore(el, kr);
       if (!el) return;
       var ok = bdayHas(); if (!ok.some(function (x) { return x[0] === cur; })) ok = ok.concat(BDAY.filter(function (x) { return x[0] === cur; }));
       ok = BDAY.filter(function (x) { return ok.indexOf(x) >= 0; });
@@ -353,12 +356,13 @@
       row.style.display = ''; row.title = ''; row.classList.add('ffp-row');
       refresh(l, true);
       var P = PICK[l.key], list = l.ffList, html = '';
-      if (!list.length) { row.innerHTML = '<span id="ffp-desc" class="ffp-desc" aria-live="polite">No one on this Wheel for this pattern.</span>'; lensCounts(); return; }
-      if (P.levels) html += '<span class="lens-sets ffp-lv" role="group" aria-label="Show by">' + LEVELS.map(function (x, i) { return '<button type="button" data-lv="' + i + '" aria-pressed="' + (i === l.level) + '" class="' + (i === l.level ? 'on' : '') + '">' + x[0] + '</button>'; }).join('') + '</span>';
+      if (!list.length) { row.innerHTML = '<span id="ffp-desc" class="ffp-desc ffp-empty" aria-live="polite">No one on this Wheel for this pattern.</span>'; lensCounts(); return; }
+      // Halley 31 Dec: the picker is always first, at the far left; a switch comes after it
+      var lv = P.levels ? '<span class="lens-sets ffp-lv" role="group" aria-label="Show by">' + LEVELS.map(function (x, i) { return '<button type="button" data-lv="' + i + '" aria-pressed="' + (i === l.level) + '" class="' + (i === l.level ? 'on' : '') + '">' + x[0] + '</button>'; }).join('') + '</span>' : '';
       html += '<span class="ffp-pick" role="group" aria-label="Choose a ' + P.what + '">' +
         '<button type="button" class="ffp-arr" data-d="-1" aria-label="Previous ' + P.what + '" title="Previous ' + P.what + '">&lsaquo;</button>' +
         '<select id="ffp-sel" aria-label="' + esc(l.label) + ': choose a ' + P.what + '">' + list.map(function (c, i) { return '<option value="' + i + '"' + (i === l.ffAt ? ' selected' : '') + '>' + esc(c.label) + ' (' + c.n + ')</option>'; }).join('') + '</select>' +
-        '<button type="button" class="ffp-arr" data-d="1" aria-label="Next ' + P.what + '" title="Next ' + P.what + '">&rsaquo;</button></span>' +
+        '<button type="button" class="ffp-arr" data-d="1" aria-label="Next ' + P.what + '" title="Next ' + P.what + '">&rsaquo;</button></span>' + lv +
         '<span id="ffp-desc" class="ffp-desc" aria-live="polite"></span>';
       row.innerHTML = html;
       var go = function (i) { l.ffAt = (i + list.length) % list.length; var s = document.getElementById('ffp-sel'); if (s) s.value = String(l.ffAt); renderChart(); lensCounts(); describe(); };
@@ -394,6 +398,26 @@
       box.style.setProperty('width', Math.max(need, Math.round(base)) + 'px', 'important');
     }
     window.addEventListener('resize', function () { clearTimeout(depthFit.t); depthFit.t = setTimeout(depthFit, 120); });
+    // Halley 31 Dec: only Explore patterns and Depth on the top row. The "N older · Show" button has one reserved place at the end
+    // of the pattern row, after the picker and its switches (on a phone too), and never inside a scrolling strip of chips.
+    function moreSpot() {
+      var r2 = document.getElementById('wh-row2'); if (!r2) return null;
+      var h = document.getElementById('ffp-more');
+      if (!h) { h = document.createElement('div'); h.id = 'ffp-more'; }
+      if (h.parentNode !== r2 || h.nextSibling) r2.appendChild(h);
+      return h;
+    }
+    function placeMore() {
+      var h = moreSpot(), b = document.querySelector('#wh-bar .a11y-more'); if (!h) return;
+      if (!b || b.parentNode === h) return;
+      var n = parseInt(b.textContent, 10), full = b.title || b.textContent.replace(/\s*\u00b7\s*Show\s*$/, '');
+      b.classList.remove('ff-more-nav', 'ff-more-row'); b.removeAttribute('style');
+      if (n) { b.textContent = n + ' older \u00b7 Show'; b.title = full; b.setAttribute('aria-label', full + '. Show them'); }
+      h.appendChild(b);
+    }
+    var barObs = new MutationObserver(function () { placeMore(); });
+    var watchBar = function () { var bar = document.getElementById('wh-bar'); if (bar) { moreSpot(); barObs.observe(bar, { childList: true, subtree: true }); placeMore(); } };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchBar); else watchBar();
     new MutationObserver(function () { setTimeout(depthFit, 60); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     setTimeout(depthFit, 400);
 
@@ -458,22 +482,26 @@
       'html body #wh-bar #lens-play{min-width:44px!important;min-height:44px!important}' +
       // Halley 31 Dec "new layout needed": the Birthdays switch shares the choice row instead of taking a row of its own
       'html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar .whb-box > label{transform:translateY(-4px)}html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar .whb-box > #gen-select{width:100%!important}' +
+      // Halley 31 Dec ("i hate this", "bad", "why is any of this here?"): one steady layout for every pattern. Top row =
+      // Explore patterns + Depth; below it, after a gap, one row of the same height that starts at the same edge, kept
+      // even when a pattern has nothing to choose, so the Wheel never moves. Switches, picker and arrows share one look.
+      // The sentence after the picker is for screen readers only; the Wheel shows the rest, "Show as a list" names everyone.
+      '@media (min-width:641px){html body #wh-bar > #wh-row2{margin-top:8px!important;min-height:52px;box-sizing:border-box}}' +
+      'html body #wh-bar > #wh-row2 > #wh-keys{flex:1 1 auto;min-width:0}' +
+      'html body #wh-bar > #wh-row2 > #ffp-more{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;margin-left:auto}' +
+      '@media (min-width:641px){html body #wh-bar > #wh-row2 > #ffp-more{width:172px;padding-left:8px;box-sizing:border-box}}' +
+      '@media (max-width:640px){html body #wh-bar > #wh-row2{flex-wrap:wrap!important}html body #wh-bar > #wh-row2 > #ffp-more{flex:1 0 100%;justify-content:flex-start;margin:6px 0 0}html body #wh-bar > #wh-row2 > #ffp-more:empty{display:none}}' +
+      'html body:not(#ff-x):not(#ff-y) #wh-bar #ffp-more .a11y-more{flex:none;height:44px;min-height:44px;padding:0 14px;border:1px solid #2a1a2c;border-radius:999px;background:#fff;font:600 15px/1 Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;white-space:nowrap;margin:0;max-width:none}' +
+      'html body #wh-bar #wh-lens-row.ffp-row > span:has(> #lens-play){margin-left:0!important}' +
+      '#wh-lens-row.ffp-row > .ffp-desc:not(.ffp-empty){position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;margin:-1px!important;padding:0!important;border:0!important}' +
+      'html body #wh-bar #wh-lens-row .ffp-lv{display:inline-flex;gap:4px;padding:0;border:0;background:none;box-shadow:none}' +
+      'html body #wh-bar #wh-lens-row .ffp-lv button{height:44px;min-width:44px;padding:0 12px;border:1px solid #e4dccf;border-radius:9px;background:#fff;color:#2a1a2c;font:600 15px/1.2 Inter,system-ui,sans-serif;box-shadow:none}' +
+      'html body #wh-bar #wh-lens-row .ffp-lv button.on{background:#F3EFE6;border-color:#2a1a2c;color:#2a1a2c}html body #wh-bar #wh-lens-row .ffp-lv button:focus-visible{outline:3px solid #2a1a2c;outline-offset:2px}' +
       '#ffp-bday{display:inline-flex;flex-wrap:nowrap;gap:4px;margin:0;flex:none}#ffp-bday[hidden]{display:none}' +
       'html body #wh-bar #wh-keys:has(> #ffp-bday:not([hidden])){display:flex;align-items:center;gap:8px}' +
       'html body #wh-bar #wh-keys:has(> #ffp-bday:not([hidden])) > .ff-keyrow{flex:1 1 auto;min-width:0}' +
       // Halley 31 Dec: "5 children 1" read badly; the Children chips name the size only
       '#wh-lens-row[data-ffp="kids"] .lens-chip b,#wh-lens-row[data-ffp="signs"] .lens-chip b,#wh-lens-row[data-ffp="zodiac"] .lens-chip b,#wh-lens-row[data-ffp="month"] .lens-chip b{display:none}' +
-      // one control row on a computer: the pattern's own controls sit beside Depth (always, at this width, so nothing jumps);
-      // narrower screens and Bigger text keep them on the row below
-      '@media (min-width:1280px){html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar{display:flex;align-items:center;column-gap:14px;flex-wrap:wrap}' +
-      // a colour key (Star signs, Chinese zodiac, Month, Children) the Alive in… year bar and Birthplaces' Country / State / Town need the width, and Birthdays keeps
-      // its switch in one place whichever view is on: both take the row below, as before
-      'html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar:has(#lens-play) > #wh-row2,html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar:has(.ffp-lv) > #wh-row2,html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar:has(#ffp-bday:not([hidden])) > #wh-row2,html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar:has(#wh-lens-row:not(.ffp-row)) > #wh-row2{flex-basis:100%!important}' +
-      'html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar > .tlb-row{flex:0 0 auto!important;width:auto!important;max-width:none!important;padding-right:0!important}html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar > #wh-row2{flex:1 1 0!important;min-width:0;border:0;margin:0!important;padding:0!important}' +
-      'html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar #wh-keys,html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar #wh-keys > .ff-keyrow{flex:1 1 auto;min-width:0;max-width:100%}html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar #wh-lens-row.ffp-row{flex-wrap:nowrap!important}' +
-      'html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar .lens-pick > #lens-btn{width:214px!important}' +
-      'html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar #wh-lens-row.ffp-row #ffp-sel{width:180px!important}' +
-      'html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar #wh-lens-row.ffp-row > .ffp-desc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.3}}' +
       '#ffp-bday button{min-height:44px;min-width:44px;padding:0 12px;border:1px solid #e4dccf;border-radius:9px;background:#fff;color:#2a1a2c;font:600 15px/1.2 Inter,system-ui,sans-serif;cursor:pointer}' +
       '#ffp-bday button.on{background:#F3EFE6;border-color:#2a1a2c}#ffp-bday button:focus-visible{outline:3px solid #2a1a2c;outline-offset:2px}' +
       '#wh-lens-row.ffp-row .ffp-arr{width:44px;height:44px;border:1px solid #e4dccf;background:#fff;color:#2a1a2c;font:600 18px/1 Inter,system-ui,sans-serif;cursor:pointer}' +
@@ -503,7 +531,9 @@
     if (!window.d3) return;
     var l = lensOf(), on = l && l.ffPat;
     d3.selectAll('path.wedge-path.ffp-hit').classed('ffp-hit', false)
-      .attr('stroke', function () { return this.dataset.ffpS || null; }).attr('stroke-width', function () { return this.dataset.ffpW || null; }).attr('stroke-dasharray', function () { return this.dataset.ffpD || null; });
+      .attr('stroke', function () { return this.dataset.ffpS || null; }).attr('stroke-width', function () { return this.dataset.ffpW || null; }).attr('stroke-dasharray', function () { return this.dataset.ffpD || null; })
+      .attr('fill', function () { var f = this.getAttribute('fill'); return f === 'url(#ffp-maybe)' && this.dataset.ffpF !== undefined ? (this.dataset.ffpF || null) : f; })
+      .each(function () { delete this.dataset.ffpF; });
     if (!on) return;
     d3.selectAll('path.wedge-path').each(function (d) {
       var p = d && d.person; if (!p || p.private) return;
@@ -512,9 +542,23 @@
       var w = this;
       w.dataset.ffpS = w.getAttribute('stroke') || ''; w.dataset.ffpW = w.getAttribute('stroke-width') || ''; w.dataset.ffpD = w.getAttribute('stroke-dasharray') || '';
       d3.select(w).classed('ffp-hit', true).raise().attr('stroke', hit ? '#2a1a2c' : '#6a5f6d').attr('stroke-width', hit ? 2.5 : 1.5).attr('stroke-dasharray', hit ? null : '3,2.5');
+      // Halley 31 Dec: the drawing says "not certain" by itself: ink stripes inside the dashed edge (alive slices take their branch colour, so the stripes stay neutral) (stripes mean
+      // "not certain" everywhere on the Wheel)
+      if (maybe) { w.dataset.ffpF = w.getAttribute('fill') || ''; w.setAttribute('fill', 'url(#ffp-maybe)'); stripeDef(w, l.bands[0][1]); }
     });
   }
 
+  function stripeDef(w, c) {
+    var svg = w.ownerSVGElement; if (!svg) return;
+    var pt = svg.querySelector('#ffp-maybe');
+    if (!pt) {
+      var ns = 'http://www.w3.org/2000/svg', defs = svg.querySelector('defs') || svg.insertBefore(document.createElementNS(ns, 'defs'), svg.firstChild);
+      pt = document.createElementNS(ns, 'pattern'); pt.id = 'ffp-maybe'; pt.setAttribute('patternUnits', 'userSpaceOnUse');
+      pt.setAttribute('width', '8'); pt.setAttribute('height', '8'); pt.setAttribute('patternTransform', 'rotate(45)');
+      pt.innerHTML = '<rect width="8" height="8" fill="#F6F3EC"/><rect width="3" height="8" fill="#2a1a2c" fill-opacity="0.28"/>';
+      defs.appendChild(pt);
+    }
+  }
   function onWheel(p) { var r = lensRing(p); return r !== null && r <= (typeof shownGen === 'function' ? shownGen() : 99); }
   function describe() {
     var el = document.getElementById('ffp-desc'), l = lensOf(); if (!el || !l || !l.ffPat) return;
