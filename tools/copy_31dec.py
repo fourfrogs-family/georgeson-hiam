@@ -127,9 +127,11 @@ for f in (X, T):
         if 'h' not in e: continue
         i = get(P).find('"head":' + js(head)); obj = next(around(get(P), i)) if i > 0 else ''
         img = re.search(r'"img":"([^"]*)"', obj); img = img[1].split('/')[-1] if img else ''
-        if img in heads: heads[img] = e['h']
-        else: heads['head:' + head] = e['h']
-    if heads != had: texts[f][1] = t[:m.start(1)] + (js(heads) if f == T else json.dumps(heads, ensure_ascii=False, separators=(',', ':'))) + t[m.end(1):]
+        if img: heads[img] = e['h']
+        if not img or 'head:' + head in heads: heads['head:' + head] = e['h']   # real_clippings_31dec.py copies this one over the picture's
+    if heads == had: continue
+    if f == T: J = json.loads(t); J['heads'] = heads; texts[f][1] = json.dumps(J, ensure_ascii=False, indent=1) + '\n'
+    else: texts[f][1] = t[:m.start(1)] + json.dumps(heads, ensure_ascii=False, separators=(',', ':')) + t[m.end(1):]
 for head, e in SITE['papers'].items():
     t = get(P); i = t.find('"head":' + js(head))
     if i < 0 or t.count('"head":' + js(head)) != 1: bad.append('article: ' + head); continue
