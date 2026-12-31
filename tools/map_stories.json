@@ -118,12 +118,6 @@
       ],
       "patch": {
         "M31": {
-          "facts~": [
-            [
-              "in the 1880s",
-              "in the 1890s"
-            ]
-          ],
           "facts+": [
             [
               "Year",
@@ -292,11 +286,11 @@
       ],
       "patch": {
         "M39": {
-          "text": "Henry and Marie Wunder left New Hussenbach, a German village on the Volga, and crossed on the Lake Michigan. Their daughter Katherine was born on 4 August 1909, probably on board.",
+          "text": "Henry and Marie Wunder left New Hussenbach, a German village on the Volga, and crossed on the Lake Michigan. Their daughter Katherine was born on the way, on 4 August 1909.",
           "facts+": [
             [
               "Katherine",
-              "Henry's 1916 papers say she was born at Quebec, but the same papers have the family landing there on 13 August, nine days later. She was probably born on board."
+              "Henry's 1916 papers say she was born at Quebec, but the same papers have the family landing there on 13 August, nine days later."
             ]
           ],
           "guessAll": true,

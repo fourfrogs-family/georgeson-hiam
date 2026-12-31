@@ -38,7 +38,7 @@ const smPath = path.join(root, 'storymap.html');
         inv = (p) => [LAT1 - p[1] / 100, p[0] / (K * 100) + LON0];
       } else inv = (p) => [L.lat1 - p[1], p[0] / L.k + L.lng0];
       const r4 = (v) => Math.round(v * 1e4) / 1e4;
-      return { unit: D.unit, groups: D.groups, journeys: D.journeys.map((j) => {
+      return { unit: D.unit, groups: D.groups, journeys: D.journeys.filter((j) => !j.undated).map((j) => {   /* undated: Across the ocean keeps them, with no sailing to draw */
         const o = { id: j.id, group: j.group, groups: j.groups || [j.group], title: j.title, when: j.when, y0: j.y0, y1: j.y1,
           eyebrow: j.eyebrow || '', from: j.from || '', to: j.to || '', text: j.text || '', facts: j.facts || [],
           people: (j.people || []).map((p) => ({ n: p.n, href: p.href || '' })), theory: !!j.theory,

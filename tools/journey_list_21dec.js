@@ -60,7 +60,7 @@ fs.readdirSync(ROOT).filter((f) => f.endsWith('.html')).sort().forEach((f) => {
   const maps = D.layers.filter((l) => /^[\w-]+\.html$/.test(l.href || '') && fs.existsSync(path.join(ROOT, l.href))).map((l) => {
     const b = {}; (l.journeys || l.items || []).forEach((j) => { [j.group].concat(j.groups || [], j.b || []).forEach((k) => { if (k) b[k] = 1; }); });
     const n = (l.journeys || l.items || []).length, u = l.unit || 'journey';
-    return { t: l.title, s: l.sub && l.sub !== l.title ? l.sub : '', n: n + ' ' + (n === 1 ? u : u + 's'), h: l.href, b: Object.keys(b) };
+    return { t: l.title, s: l.sub && l.sub !== l.title ? l.sub : '', n: u === 'journey' ? 'One family at a time' : n + ' ' + (n === 1 ? u : u + 's'), h: l.href, b: Object.keys(b) };
   });
   const TAG = 'disc-journey-maps-21dec';
   const BLOCK = `<script id="${TAG}">
@@ -75,7 +75,7 @@ fs.readdirSync(ROOT).filter((f) => f.endsWith('.html')).sort().forEach((f) => {
     c.innerHTML = '<div class="dz-head"><h2 id="dz-maps-h"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 10l9-4 12 4 9-4v24l-9 4-12-4-9 4z" fill="none" stroke="#ffda8a" stroke-width="2.6" stroke-linejoin="round"/><path d="M14 6v24M26 10v24" stroke="#f4cb69" stroke-width="2"/></svg>Family journey maps</h2>' +
       '<span class="dz-nav"><button type="button" class="dz-prev" aria-label="Previous map">&#8249;</button><span class="dz-pos" aria-live="polite"></span><button type="button" class="dz-next" aria-label="Next map">&#8250;</button></span></div>' +
       '<div class="dz-row"><div class="dz-board" aria-hidden="true"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 30c6-10 12-4 16-12s8-8 12-10" fill="none" stroke="#ffda8a" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="1 5"/><circle cx="6" cy="30" r="3" fill="#ffda8a"/><circle cx="34" cy="8" r="3" fill="#ffe9b8"/></svg><b class="dz-t"></b></div>' +
-      '<div class="dz-copy"><p class="q"></p><p class="dz-acts"><a class="dz-go" href="#">Open this map</a><a class="dz-more" href="storymap.html#journeys">See every map</a></p></div></div>';
+      '<div class="dz-copy"><p class="q"></p><p class="dz-acts"><a class="dz-more" href="storymap.html#journeys">See every map</a></p></div><a class="dz-go" href="#">Open this map</a></div>';
     dz.appendChild(c);
     var i = 0, list = MAPS, row = c.querySelector('.dz-row');
     function $(s) { return c.querySelector(s); }

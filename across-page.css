@@ -1,0 +1,69 @@
+/* Across the ocean (30 Dec 2026): the map and one account, side by side; one column on a phone. Loaded after journeys.css. */
+.jmap#jmap{display:block}
+html body .jmap#jmap>.jhead{margin-bottom:10px!important}
+.jmap .jback i{font-style:normal}
+.jmap .a-body{display:grid;grid-template-columns:minmax(0,3fr) minmax(320px,2fr);grid-template-areas:"map read" "stops read" "ctx read";grid-template-rows:auto auto 1fr;gap:12px 20px;align-items:start}
+.jmap [hidden]{display:none!important}
+.jmap .a-map{grid-area:map;min-width:0}
+.jmap .a-read{grid-area:read;min-width:0;scroll-margin-top:12px}
+.jmap .a-where{grid-area:stops;min-width:0}
+.jmap .a-body .j-ctx{grid-area:ctx;margin:0}
+.jmap .jhead #a-open{margin-left:auto;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--purple);background:var(--cream);color:var(--purple);font:700 15px/1.2 Inter,system-ui,sans-serif;cursor:pointer}
+.jmap .jhead #a-open[aria-expanded="true"]{background:var(--purple);color:#fff}
+.jmap .a-map .j-mapbox{position:relative}
+.jmap .a-map #map{height:clamp(300px,50vh,560px);cursor:default;touch-action:auto}
+.jmap #a-whole{position:absolute;right:10px;top:10px;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--purple);background:var(--cream);color:var(--purple);font:700 15px/1.2 Inter,system-ui,sans-serif;cursor:pointer}
+.jmap .a-case{fill:none;stroke:var(--purple);stroke-width:7;stroke-linecap:round}
+.jmap .a-path{fill:none;stroke:var(--lime);stroke-width:3.2;stroke-dasharray:3 9;stroke-linecap:round}
+.jmap .a-dot{fill:var(--mustard);stroke:var(--ribbon);stroke-width:2}
+.jmap .a-dot.told{fill:var(--purple);stroke:var(--ribbon);stroke-width:2.6}
+.jmap .a-dot.on{stroke:var(--lime);stroke-width:4}
+.jmap .a-lead{fill:none;stroke:var(--ribbon);stroke-width:1.4}
+.jmap .k-dot{fill:var(--mustard);stroke:var(--purple);stroke-width:1.4}
+.jmap .k-told{fill:#fff;stroke:var(--purple);stroke-width:2.4}
+.jmap .k-path{fill:none;stroke:var(--purple);stroke-width:2.6;stroke-dasharray:2 6;stroke-linecap:round}
+.jmap .a-step{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;margin:0 0 10px}
+.jmap .a-step button{min-width:112px;min-height:44px;padding:0 12px;border-radius:999px;border:2px solid var(--purple);background:#fff;color:var(--purple);font:700 15px/1.2 Inter,system-ui,sans-serif;cursor:pointer}
+.jmap .a-step button[aria-disabled="true"]{border-color:var(--line);color:#6d6472;cursor:default}
+.jmap .a-step span{text-align:center;font:600 15px/1.3 Inter,system-ui,sans-serif;color:var(--soft)}
+.jmap .a-read #card{padding:16px 18px;overflow:visible}
+.jmap .a-read #card::before,.jmap .a-read #card::after{content:none}
+.jmap .a-read h2{margin:0;font:700 24px/1.2 "Playfair Display",Georgia,serif;color:var(--purple);text-wrap:balance}
+.jmap .a-read h2:focus{outline:none}
+.jmap .a-read h2:focus-visible{outline:3px solid var(--purple);outline-offset:4px}
+.jmap .jm .a-when{margin-top:6px;font-size:15px;line-height:1.45;color:var(--soft)}
+.jmap .jm .a-when b{color:var(--deep)}
+.jmap .jm .j-tx{margin-top:10px;font-size:16px;line-height:1.55}
+.jmap .jm .a-src{margin-top:10px;font-size:15px;line-height:1.45;color:var(--soft)}
+.jmap .jm .a-links{margin-top:4px;display:grid;justify-items:start}
+.jmap .jm .a-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--purple);font:700 15px/1.35 Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
+.jmap .a-h{margin:14px 0 0;font:700 15px/1.3 Inter,system-ui,sans-serif;color:var(--deep)}
+.jmap .jm .j-who a{white-space:normal;padding:4px 14px}
+.jmap #a-list{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.jmap #a-list ul{list-style:none;margin:4px 0 0;padding:0}
+.jmap #a-list button{width:100%;min-height:48px;display:grid;gap:1px;text-align:left;padding:6px 8px 6px 14px;border:0;border-top:1px solid var(--line);border-left:4px solid var(--g,var(--line));background:none;color:var(--purple);font:400 15px/1.35 Inter,system-ui,sans-serif;cursor:pointer;scroll-margin:80px}
+.jmap #a-list button span{color:var(--soft)}
+.jmap #a-list button:hover b{text-decoration:underline;text-underline-offset:3px}
+.jmap #a-list button[aria-current]{background:var(--ribbon)}
+.jmap .a-where ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:4px 12px}
+.jmap .a-where ol button{width:100%;min-height:48px;display:flex;gap:10px;align-items:flex-start;text-align:left;padding:6px 8px;border:1px solid transparent;border-radius:12px;background:none;color:var(--purple);font:400 15px/1.4 Inter,system-ui,sans-serif;cursor:pointer}
+.jmap .a-where ol button:hover{border-color:var(--line)}
+.jmap .a-where ol button[aria-pressed="true"]{background:var(--ribbon);border-color:var(--purple)}
+.jmap .a-where ol button>span>span{display:block;color:var(--soft)}
+.jmap .a-n{flex:none;min-width:26px;height:26px;border-radius:13px;display:grid;place-items:center;font:700 15px/1 Inter,system-ui,sans-serif;font-style:normal;background:var(--purple);color:#fff}
+.jmap .a-n.told{background:#fff;color:var(--purple);box-shadow:inset 0 0 0 2px var(--purple)}
+.jmap .a-none{margin:16px 0;font-size:16px}
+.jmap .a-none button{min-height:44px;margin-left:8px;padding:0 16px;border-radius:999px;border:2px solid var(--purple);background:var(--lime);color:var(--purple);font:700 15px Inter,system-ui,sans-serif;cursor:pointer}
+@media (max-width:899px){
+.jmap .a-body{grid-template-columns:minmax(0,1fr);grid-template-areas:"map" "read" "stops" "ctx";grid-template-rows:none}
+.jmap .a-map #map{height:clamp(190px,30vh,280px)}
+}
+@media (max-width:520px){
+html body .jmap#jmap>.jhead{gap:6px 8px;margin-bottom:8px!important}
+.jmap .jback{padding:0 12px}.jmap .jback i{display:none}
+.jmap .jhead h1{font-size:18px}
+.jmap .jhead #a-open{padding:0 12px}
+.jmap .a-step button{min-width:0;padding:0 14px}
+html.ff-big .jmap .a-step{grid-template-columns:1fr 1fr}html.ff-big .jmap .a-step span{grid-row:2;grid-column:1/-1}
+}
+html.ff-big .jmap .a-read #card,html.ff-big .jmap #a-list{padding:14px}
