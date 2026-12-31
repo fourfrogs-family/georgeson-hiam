@@ -3,6 +3,26 @@
   "wheel.html"
  ],
  "picks": {
+  "P005": {
+   "src": "img-m7kc3xv8pd.jpg",
+   "box": [
+    0.33,
+    0.13,
+    0.73,
+    0.404
+   ],
+   "alt": "Marian Rosenow as a child",
+   "note": "The only photograph of Marian so far. An adult one replaces it.",
+   "crop": "img-w8xj4dn3rt.jpg"
+  },
+  "P007": {
+   "src": "held",
+   "held": true,
+   "crop": "img-f2aarb5j88.jpg",
+   "alt": "Margaret (Peggy) Berg",
+   "note": "Crop from a family snapshot that is not on the site. The crop shows only as her card picture (crop rule 25 Dec).",
+   "whole": false
+  },
   "P011": {
    "src": "img-w3t355srkn.jpg",
    "alt": "Jenny Rosenow",
@@ -107,14 +127,6 @@
    "alt": "Kirsten (Kate) Georgson",
    "note": "Crop from the studio couple portrait (Kate left); Pasadena solo is full-figure with a small face.",
    "crop": "img-gmg7h8xc40.jpg"
-  },
-  "P007": {
-   "src": "held",
-   "held": true,
-   "crop": "img-f2aarb5j88.jpg",
-   "alt": "Margaret (Peggy) Berg",
-   "note": "Crop from a family snapshot that is not on the site. The crop shows only as her card picture (crop rule 25 Dec).",
-   "whole": false
   }
  },
  "groups": [
@@ -124,6 +136,7 @@
   "img-aisu3fzmzq.jpg",
   "img-b5uuexs9tm.jpg",
   "img-fv2s72pi9v.jpg",
+  "img-h4wq9rz2mf.jpg",
   "img-pgcdxukk3z.jpg",
   "img-pi8i6ke4c4.jpg",
   "img-r5vn8tq3wk.jpg",

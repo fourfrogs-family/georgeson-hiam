@@ -2,8 +2,25 @@
  "_": "Photographs from the family's own list (Halley, 31 Dec 2026; tools/family_photos_31dec.py). Names and positions come from that list, never from a likeness.",
  "photos": [
   {
-   "file": "img-b5uuexs9tm.jpg", "new": false, "year": "", "sort": null, "gy": 1876,
-   "people": [["Jan Antonín Raimann", "P034"], ["Marie Bolehovská", "P035"], ["Wilhelmine Rajman", "P020"]],
+   "file": "img-b5uuexs9tm.jpg",
+   "new": false,
+   "year": "",
+   "sort": null,
+   "gy": 1876,
+   "people": [
+    [
+     "Jan Antonín Raimann",
+     "P034"
+    ],
+    [
+     "Marie Bolehovská",
+     "P035"
+    ],
+    [
+     "Wilhelmine Rajman",
+     "P020"
+    ]
+   ],
    "title": "The Rayman family around Jan and Marie",
    "caption": "Jan Raimann and Marie Bolehovská sit in the center. Their daughter Wilhelmine stands in the back row, fourth from the left. The other people are not named.",
    "source": "Family photo; shared by a family member, 31 January 2024",
@@ -15,18 +32,189 @@
    }
   },
   {
-   "file": "img-r5vn8tq3wk.jpg", "new": true, "year": "about 1925", "sort": 1925, "gy": 1925, "size": [2591, 1838], "after": "img-7i2hr2xi9t.jpg",
-   "people": [["Johanna \"Jenny\" Margarete Raymann", "P011"]],
+   "file": "img-r5vn8tq3wk.jpg",
+   "new": true,
+   "year": "about 1925",
+   "sort": 1925,
+   "gy": 1925,
+   "size": [
+    2591,
+    1838
+   ],
+   "after": "img-7i2hr2xi9t.jpg",
+   "people": [
+    [
+     "Johanna \"Jenny\" Margarete Raymann",
+     "P011"
+    ]
+   ],
    "title": "Jenny Raymann aboard the Resolute",
    "caption": "Johanna “Jenny” Raymann, about 16, is in the front row in a white knitted hat, second from the right. The family says she was traveling with her mother, Wilhelmine, and stepfather, Georg Dörfert. The other passengers are not named.",
    "source": "Family photo; shared by a family member, 2021",
    "find": "johanna \"jenny\" margarete raymann rosenow ss resolute panama ship passengers",
    "question": {
-    "after": "photo-b5uuexs9tm", "branch": "rosenow", "color": "#7A3E5C", "family": "Rosenow family",
+    "after": "photo-b5uuexs9tm",
+    "branch": "rosenow",
+    "color": "#7A3E5C",
+    "family": "Rosenow family",
     "alt": "Passengers and crew on a ship’s deck around a life ring marked SS Resolute, Panama",
     "found": "The life ring says SS Resolute, Panama. Wilhelmine and Georg Dörfert reached New York on the Resolute on 16 October 1925. The family says Jenny was traveling with them.",
     "suggests": "Wilhelmine and Georg may be in the picture too, but nobody has pointed them out."
    }
+  },
+  {
+   "file": "img-m7kc3xv8pd.jpg",
+   "new": true,
+   "year": "1930s",
+   "sort": 1935,
+   "gy": 1935,
+   "size": [
+    2512,
+    3664
+   ],
+   "after": "img-r5vn8tq3wk.jpg",
+   "place": "Hayward, Wisconsin",
+   "solo": true,
+   "people": [
+    [
+     "Marian Rosenow",
+     "P005"
+    ]
+   ],
+   "title": "Marian Rosenow in the snow",
+   "caption": "Marian Rosenow smiles in a striped knitted hat, a heavy coat and tall boots at Hayward, Wisconsin. Her parents, Walter and Jenny, tried farming near there in the 1930s before they went back to Chicago.",
+   "source": "Family photo; shared by a family member, 2026",
+   "find": "marian rosenow georgeson hayward wisconsin snow child car winter"
+  },
+  {
+   "file": "img-h4wq9rz2mf.jpg",
+   "new": true,
+   "year": "about 1942",
+   "sort": 1942,
+   "gy": 1942,
+   "size": [
+    2912,
+    1773
+   ],
+   "after": "img-m7kc3xv8pd.jpg",
+   "place": "Almond, Wisconsin",
+   "people": [
+    [
+     "Walter Reinhold Rosenow",
+     "P010"
+    ],
+    [
+     "Johanna \"Jenny\" Margarete Raymann",
+     "P011"
+    ]
+   ],
+   "title": "The Rosenow farmhouse near Almond",
+   "caption": "Walter and Jenny Rosenow left Chicago for this farmhouse near Almond, Wisconsin. It is shown as it looked when they bought it. Two people are on the porch, and a car is parked behind the house.",
+   "source": "Family photo; scanned and shared by a family member, 27 October 2019",
+   "find": "walter reinhold rosenow johanna \"jenny\" margarete raymann farmhouse farm almond wisconsin porch house",
+   "question": {
+    "after": "photo-r5vn8tq3wk",
+    "alt": "A white wooden farmhouse with a covered porch, two large trees and a 1930s car behind it",
+    "found": "Walter Rosenow’s family moved from Chicago to the Almond area in August 1942. One person sits by the porch steps and another is behind the rail. Both are too small to make out.",
+    "suggests": "They could be the Rosenows or the people who lived there before them."
+   }
   }
- ]
+ ],
+ "records": [
+  {
+   "file": "img-s6tn2jb5ye.jpg",
+   "key": "s388",
+   "size": [
+    3024,
+    4032
+   ],
+   "year": "1867",
+   "sort": 1867,
+   "after": "img-4pyi6khxxn.jpg",
+   "place": "Prenzlau, Germany",
+   "kind": "other",
+   "word": "Book page",
+   "type": "Vital/Church Record",
+   "people": [
+    [
+     "Friedrich Wilhelm Rosenow",
+     "P032"
+    ],
+    [
+     "Ernst Friedrich Wilhelm Rosenow",
+     "P018"
+    ],
+    [
+     "Christine Eickmann",
+     "P033"
+    ]
+   ],
+   "title": "Ernst and his parents, written in the sermon book",
+   "caption": "Ernst Friedrich Rosenow comes first on this page of the family’s sermon book, dated at Prenzlau in February and March 1867. Under him are his father, Friedrich Wilhelm, and his mother, Christine Eickmann, with her last words.",
+   "source": "Handwritten page in F. W. Rosenow’s sermon book; shared by a family member, 27 July 2025",
+   "find": "rosenow",
+   "tx": {
+    "k": "What the entry says",
+    "r": [
+     [
+      "Ernst Friedrich Rosenow",
+      "Born 11 September 1863. Prenzlau, 9 February 1867"
+     ],
+     [
+      "His father",
+      "Friedrich Wilhelm Rosenow, born 14 December 1824. Prenzlau, 9 February 1867"
+     ],
+     [
+      "His mother",
+      "Christine Eikmann, born 16 October 1821. Fell asleep in the Lord on 30 April 1865, at one in the afternoon"
+     ],
+     [
+      "Her last words",
+      "Lord Jesus, into your hands I commend my spirit"
+     ],
+     [
+      "Signed off",
+      "Prenzlau, 10 March 1867"
+     ]
+    ],
+    "n": "Translated from German. Unverified transcript."
+   }
+  },
+  {
+   "file": "img-c9vf4gq7ua.jpg",
+   "key": "s389",
+   "size": [
+    3024,
+    4032
+   ],
+   "year": "1859",
+   "sort": 1859,
+   "after": "img-2mk4hb2xnt.jpg",
+   "before": true,
+   "place": "",
+   "kind": "other",
+   "word": "Book page",
+   "type": "Vital/Church Record",
+   "people": [
+    [
+     "Friedrich Wilhelm Rosenow",
+     "P032"
+    ]
+   ],
+   "title": "F. W. Rosenow’s name, stamped in gold",
+   "caption": "Friedrich Wilhelm Rosenow’s Lutheran sermon book has his name and the year 1859 on its back cover. Inside, a handwritten page records his son Ernst, himself and his first wife, Christine.",
+   "source": "Back cover of F. W. Rosenow’s sermon book; shared by a family member, 27 July 2025",
+   "find": "rosenow"
+  }
+ ],
+ "copies": {
+  "_": "A question that had no copy of a record yet now opens it: question, record's name, picture.",
+  "rows": [
+   [
+    "friedrich-rosenow-birth",
+    "His sermon book, 1867",
+    "img-s6tn2jb5ye.jpg"
+   ]
+  ]
+ }
 }

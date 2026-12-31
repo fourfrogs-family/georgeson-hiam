@@ -2063,6 +2063,49 @@
    ]
   },
   {
+   "id": "photo-h4wq9rz2mf",
+   "auto": "photo",
+   "short": "Who is in this photo: The Rosenow farmhouse near Almond",
+   "b": "rosenow",
+   "q": "Who else is in this photo?",
+   "tree": "A photo",
+   "status": "Open question",
+   "photo": {
+    "src": "img-h4wq9rz2mf.jpg",
+    "alt": "A white wooden farmhouse with a covered porch, two large trees and a 1930s car behind it"
+   },
+   "records": [
+    {
+     "b": "The Rosenow farmhouse near Almond",
+     "t": "Walter and Jenny Rosenow left Chicago for this farmhouse near Almond, Wisconsin. It is shown as it looked when they bought it. Two people are on the porch, and a car is parked behind the house."
+    },
+    {
+     "b": "Filed with",
+     "t": "Walter Reinhold Rosenow, Johanna \"Jenny\" Margarete Raymann."
+    }
+   ],
+   "suggests": "They could be the Rosenows or the people who lived there before them.",
+   "missing": "Names for the people who are not named.",
+   "where": [
+    "Relatives who have a copy of this photo, or who remember it.",
+    "The back of the original print, if anyone has it. Names and dates were often written there."
+   ],
+   "links": [
+    {
+     "href": "wheel.html?person=P010",
+     "t": "Walter Reinhold Rosenow on the Family Wheel"
+    },
+    {
+     "href": "wheel.html?person=P011",
+     "t": "Johanna \"Jenny\" Margarete Raymann on the Family Wheel"
+    },
+    {
+     "href": "share.html?kind=memory&person=P010",
+     "t": "Know who is in it? Share a memory"
+    }
+   ]
+  },
+  {
    "id": "photo-b8yvksch4e",
    "auto": "photo",
    "short": "Who is in this photo: Photo of a young man in German army uniform",
