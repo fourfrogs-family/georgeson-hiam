@@ -5,7 +5,7 @@ then site_search_26dec.js and version_tags.py:
     python3 -I tools/copy_31dec.py [--check]
 - a picture's title and caption change wherever that picture is shown (Collection, Wheel, maps, calendar, mysteries);
 - a newspaper's shown headline changes in papers-text.js; the headline kept in papers-data.js is a key and stays;
-- Bookshelf titles and stories get curly quotes, nothing else;
+- Bookshelf titles, stories, facts and notes get curly quotes, nothing else;
 - the headings above the lists stop repeating what the tab already says."""
 import glob, html, json, os, re, sys
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -138,25 +138,28 @@ for head, e in SITE['papers'].items():
             new = part.replace('"cap":' + js(e['c'][0]), '"cap":' + js(e['c'][1])); break
         if '"cap":' + js(e['c'][1]) not in new: bad.append('caption moved: ' + head); continue
         texts[P][1] = t.replace(part, new)
-# ---- stories: curly quotes. A title is also a key on other pages, so it changes on all of them together ----
+# ---- stories, their facts and "Back then" notes: curly quotes and nothing else. A title is also a key on other pages, so
+#      it changes on all of them together ----
 S = 'discoveries-data.js'
+flat = lambda v: v.replace('\u201c', '"').replace('\u201d', '"').replace('\u2018', "'").replace('\u2019', "'")
 t = get(S); a = t.index('window.DISCOVERY_STORIES'); a = t.index('[', a)
 st, n = json.JSONDecoder().raw_decode(t[a:])
-swap = {}
+curls = {}
 for x in st:
-    if curl(x['t']) != x['t']: swap[js(x['t'])] = js(curl(x['t']))
-body = t[a:a + n]
-for x in st:
-    if curl(x.get('d') or '') != (x.get('d') or ''): body = body.replace(js(x['d']), js(curl(x['d'])))
-texts[S][1] = t[:a] + body + t[a + n:]
-if swap or os.path.exists('tools/whats_new_snapshot.json'):
-    TITLES = {js(o): js(curl(o)) for o in SITE.get('stories', [])}
-    for f in PAGES + sorted(glob.glob('tools/stories/*.json') + glob.glob('tools/wheel/lore_people.json') + glob.glob('tools/whats_new_snapshot.json') + glob.glob('tools/home_album_site.json')):
-        t = get(f)
-        for o, w in TITLES.items():
-            if o in t: t = t.replace(o, w)
-            if f.endswith('.html'): t = t.replace(html.escape(json.loads(o)), html.escape(json.loads(w)))
-        texts[f][1] = t
+    for v in [x['t'], x.get('d'), x.get('ctx'), (x.get('fact') or {}).get('t')] + [p.get(k) for p in x.get('f') or [] if isinstance(p, dict) for k in 'tc']:
+        if not isinstance(v, str): continue
+        for o in (v, flat(v)):
+            if curl(o) == curl(v) != o: curls[js(o)] = js(curl(v))
+big = sorted(curls, key=len, reverse=True)
+MORE = sorted(glob.glob('tools/stories/*.json') + [f for f in ('tools/wheel/lore_people.json', 'tools/whats_new_snapshot.json', 'tools/home_album_site.json') if os.path.exists(f)])
+for f in PAGES + MORE:
+    t = get(f)
+    for o in big:
+        if o in t: t = t.replace(o, curls[o])
+        if f.endswith('.html') and len(o) < 70:   # a title written straight into a page
+            old, new = html.escape(json.loads(o)), html.escape(json.loads(curls[o]))
+            for l, r in (('>', '<'), (': ', '"')): t = t.replace(l + old + r, l + new + r)
+    texts[f][1] = t
 # ---- the lines above the lists ----
 D = 'discoveries.html'
 rep(D, '<h2 class="fr-h" id="fr-col-h">From the family collection</h2>', '<h2 class="fr-h sronly" id="fr-col-h">From the family collection</h2>')
