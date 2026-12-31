@@ -499,7 +499,7 @@ body.my-cards.stg-more #my-list > li.dk-on > details.my > summary { display: non
 .stg-det-on #my-list > li.dk-on .my-band .my-need, .stg-det-on #my-list > li.dk-on .my-cols { display: none; }
 
 /* 31 Dec 2026 (Council): one question, its source clue, one answer box, one Submit; the optional parts sit under it */
-.stg-card > .stg-q { min-height: 0; margin-bottom: 4px; }
+.stg-card > .stg-q { min-height: 2.5em; margin-bottom: 4px; }   /* two lines kept for every question, so Submit and Skip stay put (Halley 30 Dec, "I HATE MOVING BUTTONS") */
 .stg-clue { margin: 0 auto 8px; min-height: 2.9em; max-width: 40rem; font-size: 16px; line-height: 1.45; text-align: center; }
 .stg-l { display: block; margin: 0 0 4px; font: 600 16px Inter, system-ui, sans-serif; }
 .stg-ans { text-align: left; }
