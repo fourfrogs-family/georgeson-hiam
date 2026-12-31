@@ -109,3 +109,5 @@ A weak match usually means a different page, a second filming of the same book, 
 `rules_check.py` checks the split rules docs after a merge: no rule line in two docs (or twice in one), numbered rules in order, every `tools/...` path the rules name exists in the repo, and no rule still pointing at a project copy (`claude/tools-…`) of a script that's now here. It prints FAIL lines and exits 1 if any.
 
     python3 -I tools/rules_check.py RULES_DIR [REPO_DIR]
+
+`stories/off_shelf.py` holds the rule for what counts as a story (Halley, 30 Dec 2026: "a picture does not = a story. a story is an interesting detail you don't get by looking at one thing or connecting two") and keeps the Bookshelf to it. Read the top of that file before writing a story. Every title must be listed as `kept` or `off` in `stories/off_shelf.json`, or the check fails.

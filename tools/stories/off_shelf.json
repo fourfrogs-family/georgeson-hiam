@@ -1,0 +1,549 @@
+{
+ "_about": "What counts as a story: see the rule at the top of off_shelf.py. Edit here, then run it.",
+ "off": {
+  "Ashore from the Susan and Ellen": {
+   "why": "repeats one record",
+   "home": "discoveries.html?view=records&photo=img-wdrrid22hy.jpg"
+  },
+  "Joab marches for Fort William Henry": {
+   "why": "repeats one record",
+   "home": "wheel.html?person=P080"
+  },
+  "From Gol to Wisconsin": {
+   "why": "repeats one record",
+   "home": "discoveries.html?view=records&photo=img-xq3txgg488.jpg"
+  },
+  "Two letters waiting, 58 years apart": {
+   "why": "sets two things side by side",
+   "home": "discoveries.html?view=papers&paper=0"
+  },
+  "Married in the cathedral": {
+   "why": "repeats one record",
+   "home": "wheel.html?person=P028"
+  },
+  "The Dakota detour": {
+   "why": "sets two things side by side",
+   "home": "discoveries.html?view=records&photo=img-3fvxrtyq47.jpg"
+  },
+  "Born in McLeod County": {
+   "why": "repeats one record",
+   "home": "discoveries.html?view=records&photo=img-844b2k7spy.jpg"
+  },
+  "Two valleys, one wedding": {
+   "why": "repeats one record",
+   "home": "discoveries.html?view=records&photo=img-n9t83cucnt.jpg"
+  },
+  "The last report card": {
+   "why": "repeats one record",
+   "home": "discoveries.html?view=records&photo=img-4qd77ia8ar.jpg"
+  },
+  "Eleven children, nine living": {
+   "why": "repeats one record",
+   "home": "wheel.html?person=P053"
+  },
+  "Eleven children, all living": {
+   "why": "repeats one record",
+   "home": "discoveries.html?view=records&photo=img-gcmvrre9qg.jpg"
+  },
+  "Twelve at Belle River": {
+   "why": "repeats one record",
+   "home": "discoveries.html?view=records&photo=img-g7zwb4kc8p.jpg"
+  },
+  "Antonia’s last service": {
+   "why": "describes a set of papers",
+   "home": "discoveries.html?view=papers&paper=22"
+  },
+  "The Canadian mystery": {
+   "why": "an open question",
+   "home": "wheel.html?person=P053"
+  },
+  "Home through Newport News": {
+   "why": "repeats one record",
+   "home": "discoveries.html?view=records&photo=img-mp59wqd6g7.jpg"
+  },
+  "Levi of the cavalry": {
+   "why": "repeats one record",
+   "home": "discoveries.html?view=records&photo=img-d7gmhw6qac.jpg"
+  },
+  "The obituary that tied it together": {
+   "why": "repeats one record",
+   "home": "discoveries.html?view=papers&paper=26"
+  },
+  "Brought home to Waupaca": {
+   "why": "repeats one record",
+   "home": "wheel.html?person=P141"
+  },
+  "On her birthday": {
+   "why": "repeats one record",
+   "home": "discoveries.html?view=papers&paper=28"
+  },
+  "Sixteen years in the school cafeteria": {
+   "why": "repeats one record",
+   "home": "discoveries.html?view=papers&paper=48"
+  },
+  "A blue ribbon at the Kitsap County Fair": {
+   "why": "repeats one record",
+   "home": "mysteries.html?open=peggy-ribbon"
+  },
+  "Three generations named Isaac": {
+   "why": "sets two things side by side",
+   "home": "wheel.html?person=P076"
+  },
+  "Two generations of shoemakers": {
+   "why": "sets two things side by side",
+   "home": "discoveries.html?view=records&photo=img-ruhfxm8exr.jpg"
+  },
+  "Four siblings, four jobs": {
+   "why": "sets two things side by side",
+   "home": "wheel.html?person=P023"
+  },
+  "Three generations under one roof": {
+   "why": "repeats one record",
+   "home": "discoveries.html?view=records&photo=img-fhhr3uy87c.jpg"
+  },
+  "From a wedding to a school report": {
+   "why": "describes a set of papers",
+   "home": "wheel.html?person=P034"
+  },
+  "A milestone on Lucy’s wedding day": {
+   "why": "sets two things side by side",
+   "home": "discoveries.html?view=records&photo=img-budsa4azm7.jpg"
+  },
+  "Two Fridays, a father and a son": {
+   "why": "sets two things side by side",
+   "home": "wheel.html?person=P024"
+  },
+  "Two entries in the bridge accounts": {
+   "why": "repeats one record",
+   "home": "discoveries.html?view=papers&paper=34"
+  },
+  "George’s wedding fell on his mother’s birthday": {
+   "why": "sets two things side by side",
+   "home": "wheel.html?person=P021"
+  },
+  "Certificates carried from Moravia": {
+   "why": "describes a set of papers",
+   "home": "discoveries.html?view=records&photo=record-josef-baptism-jimramov.jpg"
+  },
+  "The field called Babka and a separate loan": {
+   "why": "describes a set of papers",
+   "home": "discoveries.html?view=records&photo=record-babka-petition-opening.jpg"
+  },
+  "A passport and a receipt for the Suevia": {
+   "why": "describes a set of papers",
+   "home": "discoveries.html?view=records&photo=record-zbytovsky-travel-passport.jpg"
+  },
+  "News from home reached St. Paul": {
+   "why": "repeats one record",
+   "home": "wheel.html?person=P046"
+  },
+  "Marian’s memorial at Fairhaven": {
+   "why": "repeats one record",
+   "home": "discoveries.html?view=records&photo=record-marian-georgeson-memorial.jpg"
+  },
+  "Back in business in Englevale": {
+   "why": "sets two things side by side",
+   "home": "wheel.html?person=P012"
+  },
+  "Before they shared a last name, they shared Appleton": {
+   "why": "sets two things side by side",
+   "home": "wheel.html?person=P005"
+  },
+  "Peggy’s Lisbon school years": {
+   "why": "sets two things side by side",
+   "home": "mysteries.html?open=peggy-lisbon-school"
+  },
+  "One couple, three spellings": {
+   "why": "sets two things side by side",
+   "home": "mysteries.html?open=three-family-spellings"
+  },
+  "Two leap-day birthdays, 140 years apart": {
+   "why": "sets two things side by side",
+   "home": "wheel.html?person=P070"
+  },
+  "Two Marys, one generation between them": {
+   "why": "sets two things side by side",
+   "home": "mysteries.html?open=two-marys-name"
+  }
+ },
+ "calendar": {
+  "A passport and a receipt for the Suevia": {
+   "t": "Leaving Nové Město with five children",
+   "k": "Record",
+   "h": "discoveries.html?view=records&photo=record-zbytovsky-travel-passport.jpg"
+  },
+  "The field called Babka and a separate loan": {
+   "t": "Joseph Zbytovsky’s loan note in Jimramov",
+   "k": "Record",
+   "h": "discoveries.html?view=records&photo=record-jimramov-loan-note.jpg"
+  }
+ },
+ "notes": {
+  "P005": "Their 1955 wedding announcement says she worked in Appleton and he worked in Menasha.",
+  "P023": "His son Henry Jr. worked on a Northern Pacific railroad section for 21 years. His daughter Mary worked in a high school cafeteria for 16 years, Pauline kept the books at Gilbert Implement in Lisbon, and Jacob was a lathe operator.",
+  "P028": "He married Mary Quirk in 1862 at St. John’s Cathedral in Milwaukee.",
+  "P046": "In 1889 Mathew Bílý wrote to John and Mary from St. Paul with news of her family in Bohemia (a two-page letter in the family papers).",
+  "P053": "In June 1900 she told the census taker that she was born in August 1835, her father in Maine and her mother in Canada, and that nine of her eleven children were living. She came back to Wisconsin to live with her son George."
+ },
+ "records": [
+  {
+   "f": "record-antonia-baptism-jimramov.jpg",
+   "t": "Antonia Doležalová, baptized in Moravia",
+   "c": "Antonia Doležalová was born in 1824. This later certificate from Jimramov also names her parents.",
+   "sx": "Source: Zbytovsky family papers, family collection.",
+   "y": 1824,
+   "yl": "1824",
+   "pl": "Jimramov, Moravia",
+   "bs": [
+    "berg"
+   ],
+   "pp": [
+    "P126"
+   ],
+   "kind": "bmd",
+   "k": "Baptism"
+  },
+  {
+   "f": "record-antonia-baptism-german-form.jpg",
+   "t": "Antonia Doležalová, in German",
+   "c": "Antonia Doležalová’s baptism again, on a second old form in German.",
+   "sx": "Source: Zbytovsky family papers, family collection.",
+   "y": 1824,
+   "yl": "1824",
+   "pl": "Jimramov, Moravia",
+   "bs": [
+    "berg"
+   ],
+   "pp": [
+    "P126"
+   ],
+   "kind": "bmd",
+   "k": "Baptism"
+  },
+  {
+   "f": "record-josef-baptism-jimramov.jpg",
+   "t": "Joseph Zbytovsky and his parents",
+   "c": "Joseph Zbytovsky was born in 1825 to Josef Zbytovsky and Eleonora Šafářová. The certificate was issued at Jimramov in 1875, the year he left.",
+   "sx": "Source: Zbytovsky family papers, family collection.",
+   "y": 1825,
+   "yl": "1825",
+   "pl": "Jimramov, Moravia",
+   "bs": [
+    "berg"
+   ],
+   "pp": [
+    "P125"
+   ],
+   "kind": "bmd",
+   "k": "Baptism"
+  },
+  {
+   "f": "record-jimramov-marriage-certificate.jpg",
+   "t": "Joseph Zbytovsky and Antonia Doležalová",
+   "c": "Joseph Zbytovsky and Antonia Doležalová married in Jimramov in August 1851.",
+   "sx": "Source: Zbytovsky family papers, family collection.",
+   "y": 1851,
+   "yl": "1851",
+   "pl": "Jimramov, Moravia",
+   "bs": [
+    "berg"
+   ],
+   "pp": [
+    "P125",
+    "P126"
+   ],
+   "kind": "bmd",
+   "k": "Marriage certificate"
+  },
+  {
+   "f": "record-young-josef-baptism.jpg",
+   "t": "Young Josef Zbytovsky",
+   "c": "Josef Zbytovsky, son of Joseph and Antonia, was born in 1856.",
+   "sx": "Source: Zbytovsky family papers, family collection.",
+   "y": 1856,
+   "yl": "1856",
+   "pl": "Jimramov, Moravia",
+   "bs": [
+    "berg"
+   ],
+   "pp": [
+    "P125",
+    "P126"
+   ],
+   "kind": "bmd",
+   "k": "Baptism"
+  },
+  {
+   "f": "record-maria-mares-baptism.jpg",
+   "t": "Maria Marešová of Ponědrážka",
+   "c": "Maria Marešová was born in Ponědrážka in 1864 to František Mareš and Anna Bílá. The certificate was issued at Bošilec in 1884.",
+   "sx": "Source: Zbytovsky family papers, family collection.",
+   "y": 1864,
+   "yl": "1864",
+   "pl": "Ponědrážka, Bohemia",
+   "bs": [
+    "berg"
+   ],
+   "pp": [
+    "P047"
+   ],
+   "kind": "bmd",
+   "k": "Baptism"
+  },
+  {
+   "f": "record-frantiska-baptism.jpg",
+   "t": "Františka Zbytovská",
+   "c": "Františka, daughter of Joseph and Antonia Zbytovsky, was born in 1865 and baptized a Catholic.",
+   "sx": "Source: Zbytovsky family papers, family collection.",
+   "y": 1865,
+   "yl": "1865",
+   "pl": "Jimramov, Moravia",
+   "bs": [
+    "berg"
+   ],
+   "pp": [
+    "P125",
+    "P126"
+   ],
+   "kind": "bmd",
+   "k": "Baptism"
+  },
+  {
+   "f": "record-babka-petition-opening.jpg",
+   "t": "Joseph Zbytovsky and the field called Babka",
+   "c": "In 1870 Joseph Zbytovsky petitioned the court at Jimramov about work on a field he rented, called Babka.",
+   "sx": "Source: Jimramov court petition, 1870, first page. Zbytovsky family papers, family collection.",
+   "y": 1870,
+   "yl": "1870",
+   "pl": "Jimramov, Moravia",
+   "bs": [
+    "berg"
+   ],
+   "pp": [
+    "P125"
+   ],
+   "kind": "other",
+   "k": "Family paper"
+  },
+  {
+   "f": "record-babka-petition-continuation.jpg",
+   "t": "The Babka petition, second page",
+   "c": "Joseph Zbytovsky’s side of the dispute over the field goes on for a second page.",
+   "sx": "Source: Jimramov court petition, 1870, second page. Zbytovsky family papers, family collection.",
+   "y": 1870,
+   "yl": "1870",
+   "pl": "Jimramov, Moravia",
+   "bs": [
+    "berg"
+   ],
+   "pp": [
+    "P125"
+   ],
+   "kind": "other",
+   "k": "Family paper"
+  },
+  {
+   "f": "record-babka-petition-final.jpg",
+   "t": "The Babka petition, last page",
+   "c": "The last page closes Joseph Zbytovsky’s petition and carries the endorsements.",
+   "sx": "Source: Jimramov court petition, 1870, last page. Zbytovsky family papers, family collection.",
+   "y": 1870,
+   "yl": "1870",
+   "pl": "Jimramov, Moravia",
+   "bs": [
+    "berg"
+   ],
+   "pp": [
+    "P125"
+   ],
+   "kind": "other",
+   "k": "Family paper"
+  },
+  {
+   "f": "record-jimramov-loan-note.jpg",
+   "t": "Joseph Zbytovsky borrows in Jimramov",
+   "c": "Joseph Zbytovsky borrowed from the Citizens’ Loan Office of Jimramov eight months before the family’s passport was issued.",
+   "sx": "Source: Citizens’ Loan Office note, October 22, 1874. Zbytovsky family papers, family collection.",
+   "y": 1874,
+   "yl": "22 October 1874",
+   "pl": "Jimramov, Moravia",
+   "bs": [
+    "berg"
+   ],
+   "pp": [
+    "P125"
+   ],
+   "kind": "other",
+   "k": "Family paper"
+  },
+  {
+   "f": "record-zbytovsky-travel-passport.jpg",
+   "t": "Leaving Nové Město with five children",
+   "c": "Joseph and Antonia Zbytovsky’s passport was issued at Nové Město for them and five children.",
+   "sx": "Source: Austrian travel passport, June 15, 1875, first page. Zbytovsky family papers, family collection.",
+   "y": 1875,
+   "yl": "15 June 1875",
+   "pl": "Nové Město, Moravia",
+   "bs": [
+    "berg"
+   ],
+   "pp": [
+    "P125",
+    "P126",
+    "P046"
+   ],
+   "kind": "move",
+   "k": "Passport"
+  },
+  {
+   "f": "record-zbytovsky-passport-family.jpg",
+   "t": "Joseph, Antonia and their five children",
+   "c": "Antonia Zbytovsky and five children are written into Joseph’s passport.",
+   "sx": "Source: Austrian travel passport, June 15, 1875, family page. Zbytovsky family papers, family collection.",
+   "y": 1875,
+   "yl": "15 June 1875",
+   "pl": "Nové Město, Moravia",
+   "bs": [
+    "berg"
+   ],
+   "pp": [
+    "P125",
+    "P126",
+    "P046"
+   ],
+   "kind": "move",
+   "k": "Passport"
+  },
+  {
+   "f": "record-hamburg-suevia-luggage.jpg",
+   "t": "Bags for the Suevia at Hamburg",
+   "c": "The Zbytovskys’ luggage was checked onto the Suevia at Hamburg.",
+   "sx": "Source: Hamburg-American Line luggage receipt, July 21, 1875. Zbytovsky family papers, family collection.",
+   "y": 1875,
+   "yl": "21 July 1875",
+   "pl": "Hamburg, Germany",
+   "bs": [
+    "berg"
+   ],
+   "pp": [
+    "P125",
+    "P126"
+   ],
+   "kind": "move",
+   "k": "Luggage receipt"
+  },
+  {
+   "f": "img-4qd77ia8ar.jpg",
+   "t": "Wilhelmine Rajman’s last school report",
+   "c": "Wilhelmine Rajman was thirteen and finishing her eighth and last year at the girls’ school in Radnice. Her father, Jan, signed the report.",
+   "sx": "Source: Family document; photo shared by a family member, 31 January 2024",
+   "y": 1899,
+   "yl": "1899",
+   "pl": "Radnice, Bohemia",
+   "bs": [
+    "rosenow"
+   ],
+   "pp": [
+    "P020",
+    "P034"
+   ],
+   "kind": "school",
+   "k": "Report card"
+  },
+  {
+   "f": "record-marian-georgeson-memorial.jpg",
+   "t": "Remembered at Fairhaven",
+   "c": "Marian E. Georgeson is remembered at Fairhaven Memorial Park. The plaque gives the years 1931 and 1967.",
+   "sx": "Source: Family photograph, Fairhaven Memorial Park, Santa Ana, California, May 8, 2021. Photograph by Halley Georgeson.",
+   "y": 1967,
+   "yl": "1967",
+   "pl": "Santa Ana, California",
+   "bs": [
+    "rosenow"
+   ],
+   "pp": [
+    "P005"
+   ],
+   "kind": "other",
+   "k": "Memorial plaque"
+  }
+ ],
+ "kept": [
+  "Joseph’s say in the matter",
+  "One pewter platter",
+  "Lancaster burns",
+  "“Zacheus, a cripple”",
+  "The house Deacon John built",
+  "The sawmill captive",
+  "Baptized in her mother’s name",
+  "Ninety-eight winters at Høyum",
+  "A great story-teller",
+  "A mother and son, one week",
+  "The colony called Zimmermann",
+  "The forty foot barn",
+  "Colonel Joab’s Rangers",
+  "The first framed house on the Common",
+  "Home from Yorktown",
+  "Brothers next door",
+  "The widow goes north",
+  "Raised by another couple",
+  "Two families, tied twice",
+  "Lost at sea",
+  "The journeyman tinsmith",
+  "Land in her own name",
+  "The neighbors next door",
+  "A new porch, then America",
+  "Lucian at Andersonville",
+  "The sermon book",
+  "Sixteen and leaving Nysted",
+  "Gold fever",
+  "A name kept",
+  "Kept so quiet",
+  "The sawmill on Battle Creek",
+  "“A Sneak Thief”",
+  "First prize for cut flowers",
+  "Hoisington Bros.",
+  "The widow’s patent",
+  "A wife and an office",
+  "The liveliest corpse",
+  "The first waltz at 88",
+  "7:30 on a Sunday morning",
+  "A third wedding at Eureka",
+  "The girl next door",
+  "“George Hiam has bought a team of mules”",
+  "Born on the way",
+  "Jenny’s father",
+  "Richard at the Somme",
+  "The door opens",
+  "Sixty-one and starting over",
+  "Farming alone in Alberta",
+  "A wedding on her birthday",
+  "“Waupaca Farmer Dies, Age of 108”",
+  "A banker and a milkman",
+  "Three spellings and a lost farm",
+  "The Z stood for Zbytovsky",
+  "Sworn to, 46 years later",
+  "The Old Man’s Draft",
+  "Ninety on Roosevelt Avenue",
+  "Two sisters, two brothers",
+  "The potato race",
+  "The balloon that came back",
+  "Two sisters, two third places",
+  "Four verses about Moravia",
+  "What Kirsten planned to tell her family",
+  "Thirty-one years of school lunches",
+  "All eleven came home",
+  "Twice a Lee",
+  "Enid’s Thursday pies",
+  "Head cook, 48 hours",
+  "A window seat for Aunt Bertie",
+  "Little pasties for a crowd",
+  "Audrey served dinner, then won a game",
+  "Gamer’s pasty recipe",
+  "Ice cream turkeys",
+  "The mocha cake with caramel icing",
+  "Three at the father-son dinner",
+  "Seventeen gallons on the Fourth",
+  "A silver wedding just before Christmas"
+ ]
+}
