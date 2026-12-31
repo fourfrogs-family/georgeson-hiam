@@ -118,7 +118,7 @@
         "George",
         "P021"
       ],
-      "story": "\"George Hiam has bought a team of mules\"",
+      "story": "“George Hiam has bought a team of mules”",
       "map": {
         "href": "storymap.html?branch=hiam&line=Hiam&stop=58",
         "label": "Ransom County on the map"
@@ -172,7 +172,7 @@
       "theme": "The Berg side",
       "year": "1942",
       "b": "berg",
-      "title": "The Old Man's Draft",
+      "title": "The Old Man’s Draft",
       "text": "In 1942 Frank Zbytovsky was a 53-year-old farmer, and he still had to register for the draft. Asked for someone who would always know his address, he named the Doyon postmaster. Sensible.",
       "look": "discoveries.html?photo=img-844b2k7spy.jpg",
       "look_label": "Look at the card",
@@ -193,7 +193,7 @@
         "Frank",
         "P026"
       ],
-      "story": "The Old Man's Draft",
+      "story": "The Old Man’s Draft",
       "map": {
         "href": "storymap.html?branch=berg&line=Berg&stop=28",
         "label": "Doyon on the map"
