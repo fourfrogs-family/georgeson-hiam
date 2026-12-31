@@ -70,7 +70,7 @@ CARDS = [
          stats=[('Known as', 'Jenny'), ('Born', 'Weißwasser, 30 June 1909'), ('Wedding', '30 June 1928, her birthday')],
          src='From the Wheel and the StoryMap’s family stories.'),
     dict(id='jan', role='Father', branch='rosenow', pid='P034', name='Jan Antonín Raimann',
-         photo='img-59br4jfipe.jpg',
+         photo='img-7ktw4cn2pq.jpg',
          fun='Signed his daughter’s last school report card.',
          back='Jan was baptized in Radnice, Bohemia, in 1846, a son of the tinsmith [[P056|František Raimann]]. He married '
               '[[P035|Marie Bolehovská]] there in 1869. In 1899 he signed the report card that closed his daughter '
