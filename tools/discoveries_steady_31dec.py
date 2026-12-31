@@ -36,7 +36,7 @@ rep("   counter.deal(deck.length, show);\n", "   counter.deal(deck.length, show)
 # every card on All: the kind at the top, the date always on the bottom line
 rep("(yk ? '<span>' + esc(yk) + '</span>' : '') + '</span><span class=\"fr-t\">'", "'</span><span class=\"fr-t\">'")
 rep("esc(String(o.d).replace(/\\s+/g, ' ')) + '</span>' : '') + '</span></button></li>';", "esc(String(o.d).replace(/\\s+/g, ' ')) + '</span>' : '') + (yk ? '<span class=\"fr-y\">' + esc(yk) + '</span>' : '') + '</span></button></li>';")
-rep(".fr-k i { width:8px;", """li:not(.fr-feat) > .fr-it > .fr-tx { flex:1 1 auto; } .fr-tx > .fr-y { margin-top:auto; padding-top:2px; font:500 15px/1.3 Inter,sans-serif; color:var(--muted); }   /* DATE-LINE-31DEC */
+rep(".fr-k i { width:8px;", """li:not(.fr-feat) > .fr-it > .fr-tx { flex:1 1 auto; } .fr-grid > .fr-feat .fr-tx { padding-bottom:10px; } .fr-tx > .fr-y { margin-top:auto; padding-top:2px; font:500 15px/1.3 Inter,sans-serif; color:var(--muted); }   /* DATE-LINE-31DEC */
 .fr-k { flex-wrap:nowrap !important; } .fr-k > span { min-width:0; } @media (max-width:360px) { .fr-k { letter-spacing:0 !important; text-transform:none !important; } html.ff-big .fr-grid.fr-grid { grid-template-columns:minmax(0,1fr) !important; } html.ff-big .fr-grid > li { grid-column:auto !important; } }
 .fr-k i { width:8px;""")
 
