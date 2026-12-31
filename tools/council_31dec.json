@@ -1,0 +1,109 @@
+{
+ "moments": true,
+ "edits": [
+  [
+   [
+    "storymap-trial-mapfirst.html",
+    "site-search-data.js",
+    "storymap.html",
+    "wheel.html",
+    "storymap-trial-cardbelow.html",
+    "album-records-data.js",
+    "wheel-*.html"
+   ],
+   "eighteen-year-old Johann",
+   "sixteen-year-old Johann"
+  ],
+  [
+   [
+    "wheel.html",
+    "storymap.html",
+    "album-records-data.js",
+    "site-search-data.js",
+    "wheel-*.html"
+   ],
+   "History of Ancient Wethersfield: John Hoisington of Wethersfield, a soldier in King Philip's War (1675–1676) and the probable father of John (II).",
+   "This page of a 1904 history is about a John Hoisington who was a soldier in King Philip’s War in 1675–76, took the freeman’s oath at Hatfield on 8 February 1679 and signed a petition at Wethersfield about 1689. He was probably the father of John Hoisington (II)."
+  ],
+  [
+   [
+    "wheel.html",
+    "storymap.html",
+    "wheel-*.html"
+   ],
+   "Military record · 1676 · Wethersfield, Connecticut",
+   "Book page · 1676 · Wethersfield, Connecticut"
+  ],
+  [
+   [
+    "wheel.html",
+    "wheel-*.html"
+   ],
+   "\"citation\":\"Henry R. Stiles, History of Ancient Wethersfield (1904)\",\"type\":\"Military\"",
+   "\"citation\":\"Henry R. Stiles, History of Ancient Wethersfield (1904)\",\"type\":\"Vital/Church Record\""
+  ],
+  [
+   [
+    "storymap.html"
+   ],
+   "\"s\":\"Henry R. Stiles, History of Ancient Wethersfield (1904)\",\"k\":\"Military\"",
+   "\"s\":\"Henry R. Stiles, History of Ancient Wethersfield (1904)\",\"k\":\"Vital/Church Record\""
+  ],
+  [
+   [
+    "album-records-data.js"
+   ],
+   "\"pp\": [[\"John Hoisington (II)\", \"P086\", \"georgeson\"]], \"kind\": \"mil\", \"k\": \"Military record\"}",
+   "\"pp\": [[\"John Hoisington (II)\", \"P086\", \"georgeson\"]], \"kind\": \"other\", \"k\": \"Book page\"}"
+  ],
+  [
+   [
+    "site-search-data.js"
+   ],
+   "John Hoisington (II); Military record; This page of a 1904 history is about a John Hoisington who was a soldier in King Philip’s War in 1675–76, took the freeman’s oath at Hatfield on 8 February 1679 and signed a petition at Wethersfield about 1689. He was probably the father of John Hoisington (II).",
+   "John Hoisington (II); Book page; This page of a 1904 history is about a John Hoisington who was a soldier in King Philip’s War in 1675–76, took the freeman’s oath at Hatfield on 8 February 1679 and signed a petition at Wethersfield about 1689. He was probably the father of John Hoisington (II)."
+  ],
+  [
+   [
+    "cards.html"
+   ],
+   "\"name\": \"John Zbytovsky\", \"years\": \"1857–1928\"",
+   "\"name\": \"John Zbytovsky\", \"years\": \"1860–1928\""
+  ],
+  [
+   [
+    "map-explore-data.js"
+   ],
+   "\"when\":\"1857\",\"y0\":1857,\"y1\":1857,\"pts\":[[49.637,16.227]]",
+   "\"when\":\"1860\",\"y0\":1860,\"y1\":1860,\"pts\":[[49.637,16.227]]"
+  ],
+  [
+   [
+    "discoveries-data.js"
+   ],
+   "\"em\":1875,\"ev\":[[18,\"sea\",1875,\"crossed the ocean\",\"\",0],[27,\"wed\",1885,\"married Mary Mareš\",\"P047\",0],[30,\"child\",1888,\"had Frank Anton Zbytovsky\",\"P026\",0],[62,\"story\",1919,\"Home through Newport News\",59,0]]",
+   "\"em\":1875,\"noage\":1,\"ev\":[[15,\"sea\",1875,\"crossed the ocean\",\"\",0],[25,\"wed\",1885,\"married Mary Mareš\",\"P047\",0],[28,\"child\",1888,\"had Frank Anton Zbytovsky\",\"P026\",0],[59,\"story\",1919,\"Home through Newport News\",59,0]]"
+  ],
+  [
+   [
+    "card-facts-data.js"
+   ],
+   "window.FF_AGE_NOTE = {",
+   "window.FF_AGE_NONE = {\"P046\": 1};   // birth year disputed (1857, 1858–59, 1860): no age is shown\nwindow.FF_AGE_NOTE = {"
+  ],
+  [
+   [
+    "tools/mysteries_evidence_25dec.py"
+   ],
+   "dict(also=None, h=U, t=\"His 1875 passport gives 1857 and his gravestone gives 1860. The 1928 Beroun reports aren't separate accounts and give both years.\"",
+   "dict(add=[(\"Hamburg emigrant list, July 1875\", \"It gives his age as 16.\", \"discoveries.html?view=records&photo=img-yr2at4dqdm.jpg\", \"See the record\")], also=None, h=U, t=\"Three records give three answers. His 1875 passport gives 1857, the Hamburg emigrant list that July gives his age as 16, which means born in 1858 or 1859, and his gravestone gives 1860.\""
+  ],
+  [
+   [
+    "mysteries.html"
+   ],
+   "<span class=\"s2\">A record from John’s early life</span><span class=\"s3\">Two records disagree</span>",
+   "<span class=\"s2\">A record from John’s early life</span><span class=\"s3\">Three records disagree</span>"
+  ]
+ ]
+}
