@@ -2,6 +2,10 @@
    as marked complete by the Research frog (30 Dec) or counted from the whole family found (31 Dec).
    Everyone else shows no number. wheel-patterns.js reads this; tools/wheel_patterns_19dec.py loads it. */
 window.FF_CHILDREN_TOTALS = {
+ "P004": {
+  "n": 1,
+  "source": "family knowledge"
+ },
  "P005": {
   "n": 2,
   "source": "1967 obituary"
@@ -344,10 +348,6 @@ window.FF_CHILDREN_TOTALS = {
 
 // "At least" numbers: children found so far, where no record gives the total. Shown striped, never as a total.
 window.FF_CHILDREN_ATLEAST = {
- "P004": {
-  "n": 2,
-  "source": "a 1967 obituary"
- },
  "P018": {
   "n": 6,
   "source": "German and US records, 1893 to 1905"
