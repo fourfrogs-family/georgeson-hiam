@@ -40,7 +40,7 @@ rep(".fr-k i { width:8px;", """li:not(.fr-feat) > .fr-it > .fr-tx { flex:1 1 aut
 .fr-k { flex-wrap:nowrap !important; } .fr-k > span { min-width:0; } @media (max-width:360px) { .fr-k { letter-spacing:0 !important; text-transform:none !important; } html.ff-big .fr-grid.fr-grid { grid-template-columns:minmax(0,1fr) !important; } html.ff-big .fr-grid > li { grid-column:auto !important; } }
 .fr-k i { width:8px;""")
 
-if 'var KITCHEN = {' in t:
+if 'var KITCHEN = {' in t and 'BOOKSHELF-SPINES-31DEC' not in t:   # bookshelf_spines_31dec.py redrew the shelf after this
     rep("    topic: ['By topic', function (x) { return x.tp || 'Not sorted yet'; }],\n    gen: ['Generation', function (x) { return genLabel(storyGen(x)); }],\n    kitchen: ['Kitchen', function () { return 'Stories'; }]\n",
         "    topic: ['By topic', function (x) { return KITCHEN.stories.indexOf((window.DISCOVERY_STORIES || []).indexOf(x)) >= 0 ? 'Kitchen' : x.tp || 'Not sorted yet'; }],\n    gen: ['Generation', function (x) { return genLabel(storyGen(x)); }]\n")
     rep("  /* The Kitchen shelf (Halley, 25 Dec 2026): the food stories,", "  /* Kitchen, a topic (Halley, 31 Dec 2026; a shelf of its own from 25 Dec): the food stories,")
