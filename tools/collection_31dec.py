@@ -26,7 +26,8 @@ def rep(f, old, new):
 
 D = 'discoveries.html'
 # ---- the Bookshelf can be read as a list ----
-rep(D, """      <span class="sortlab" id="st-sortlab">Sort the shelf</span>""",
+SPINES = 'BOOKSHELF-SPINES-31DEC' in get(D)   # tools/bookshelf_spines_31dec.py redrew the shelf and its controls; the list below it stays
+if not SPINES: rep(D, """      <span class="sortlab" id="st-sortlab">Sort the shelf</span>""",
     """      <span class="sortseg st-view" id="st-view" role="group" aria-label="Show the books as"><button type="button" data-st-view="shelf" aria-pressed="true">Shelf</button><button type="button" data-st-view="list" aria-pressed="false">List</button></span>
       <span class="sortlab" id="st-sortlab">Sort the shelf</span>""")
 LIST = r"""  /* BOOK-LIST-31DEC (Council 30 Dec): the same books in the same order as a plain list, with a line on each. */
@@ -64,8 +65,10 @@ LIST = r"""  /* BOOK-LIST-31DEC (Council 30 Dec): the same books in the same ord
     var nx = document.querySelectorAll(rec ? '#rc-out > li .ar-link' : '#st-list .st-b')[was]; if (nx) nx.focus({ preventScroll: true });
   });
 """
-rep(D, "  function packShelves() {\n", LIST + "  function packShelves() {\n    if (document.getElementById('st-list').classList.contains('as-list')) { shelfAsList(document.getElementById('st-list')); return; }\n")
-rep(D, "    var sort = SORTS[state.sort] ? state.sort : 'time', key = SORTS[sort][1], order = [], groups = {};",
+if SPINES:
+    if LIST not in get(D): bad.append('the Bookshelf list')
+else: rep(D, "  function packShelves() {\n", LIST + "  function packShelves() {\n    if (document.getElementById('st-list').classList.contains('as-list')) { shelfAsList(document.getElementById('st-list')); return; }\n")
+if not SPINES: rep(D, "    var sort = SORTS[state.sort] ? state.sort : 'time', key = SORTS[sort][1], order = [], groups = {};",
     "    document.getElementById('st-list').classList.toggle('as-list', arx.shelf === 'list');\n    Array.prototype.forEach.call(document.querySelectorAll('[data-st-view]'), function (b) { var on = b.getAttribute('data-st-view') === arx.shelf; b.setAttribute('aria-pressed', String(on)); b.classList.toggle('on', on); });\n"
     "    var sort = SORTS[state.sort] ? state.sort : 'time', key = SORTS[sort][1], order = [], groups = {};\n    var listKey = sort + '|' + S.length + '|' + (S[0] ? S[0].t : ''); if (shelf.listKey !== undefined && shelf.listKey !== listKey) { arx.books = LIST_STEP; if (/[?&]upto=/.test(location.search)) history.replaceState(history.state, '', url()); } shelf.listKey = listKey;   // another order or family starts at the top")
 rep(D, "b = document.querySelector('.book.out'), stage", "b = document.querySelector('.book.out, .st-b.out'), stage")
@@ -97,6 +100,7 @@ CSS = '''<style id="collection-31dec">/* COLLECTION-31DEC */
 @media (max-width:640px){.crownctl .sortseg.st-view{order:1;flex:0 0 auto}.sortseg.st-view button{padding:0 14px}}
 </style>
 '''
+if SPINES: CSS = re.sub(r'(?m)^[^\n]*\.sortseg\.st-view[^\n]*\n', '', CSS)
 t = get(D); t0 = re.sub(r'<style id="collection-31dec">.*?</style>\n', '', t, flags=re.S)
 i = t0.index('<style id="council-31dec">') if '<style id="council-31dec">' in t0 else t0.index('</head>'); texts[D][1] = t0[:i] + CSS + t0[i:]
 # ---- Newspapers: a documented family connection keeps an article; a mere shared name waits, off the lists ----
@@ -163,11 +167,12 @@ for f in PAGES:
                     n = js(hit[0]); t = t[:i] + n + t[i + len(q):]; i = t.find(q, i + len(n))
                 else: i = t.find(q, i + len(q))
     for img, (old, new, group) in SITE.get('kinds', {}).items():   # the same kind beside the title on the Wheel and maps
-        q, n = '"hk":"%s \u00b7 ' % old, '"hk":"%s \u00b7 ' % new
-        i = t.find(q)
-        while i >= 0:
-            if any(img in part for part in list(around(t, i))[:1]): t = t[:i] + n + t[i + len(q):]
-            i = t.find(q, i + 1)
+        for gap in ('', ' '):   # some pages are written with a space after the colon
+            q, n = '"hk":%s"%s \u00b7 ' % (gap, old), '"hk":%s"%s \u00b7 ' % (gap, new)
+            i = t.find(q)
+            while i >= 0:
+                if any(img in part for part in list(around(t, i))[:1]): t = t[:i] + n + t[i + len(q):]
+                i = t.find(q, i + 1)
     texts[f][1] = t
 R = 'album-records-data.js'
 t = get(R)

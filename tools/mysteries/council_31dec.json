@@ -174,10 +174,15 @@
    "s3": "Open",
    "sub": [
     [
-     "The Hussenbach church books, which may name his parents.",
-     "A record from Russia that names him. Hussenbach was his last home there, so its church books are a place to start, but he may have been born elsewhere."
+     "A record from Russia that names him. Hussenbach was his last home there, so its church books are a place to start, but he may have been born elsewhere.",
+     "A record from Russia that names him. He was probably born near the old Hussenbach colony, and the family's last home was New Hussenbach, so the church books of both are places to look."
     ]
    ]
+  },
+  "wunder-last-home": {
+   "q": "Was the Wunders' last home in Russia Hussenbach or New Hussenbach?",
+   "clue": "Henry's papers say Hussenbach. His daughter Pauline's obituary says she was born in New Hussenbach in 1907.",
+   "s3": "Records disagree"
   },
   "hoium-graveyard": {
    "q": "Does a family note describe Christian Hoium's burial place?",
@@ -256,7 +261,17 @@
    "clue": "The 1930 census says 1925. Her 1997 obituary says 1926.",
    "s3": "Records disagree",
    "h": "What seems likely",
-   "inf": "1925. The 1930 census gives it, only a few years later. Her mother reached New York in October 1925, but no record says Jenny was with her."
+   "inf": "1925. The 1930 census gives it, only a few years later. Her mother reached New York on the Resolute in October 1925, and a family photograph shows Jenny aboard that ship.",
+   "addrow": [
+    "A photograph aboard the Resolute",
+    "The family names Jenny in the front row and says she was traveling with her mother and stepfather. The picture has no date on it."
+   ],
+   "links": [
+    [
+     "Who else is in that photograph?",
+     "mysteries.html#photo-r5vn8tq3wk"
+    ]
+   ]
   },
   "johan-wedding-day": {
    "q": "Does a family record give the day Johan and Gjertrud married?",
@@ -317,8 +332,13 @@
    "s2": "A family memory"
   },
   "photo-b5uuexs9tm": {
-   "q": "Who do you recognize in the Rayman family group?",
-   "clue": "The seated couple may be Jan Raimann and Marie Bolehovská. The other eight have no names yet.",
+   "q": "Who else do you recognize in the Rayman family group?",
+   "clue": "Jan, Marie and their daughter Wilhelmine have names. The other seven don’t yet.",
+   "s3": "Open"
+  },
+  "photo-r5vn8tq3wk": {
+   "q": "Who else do you recognize aboard the Resolute?",
+   "clue": "Jenny Raymann is in the front row, second from the right, in a white knitted hat.",
    "s3": "Open"
   },
   "photo-b8yvksch4e": {
@@ -478,6 +498,11 @@
    "q": "Does the next page of the Hamburg list continue the Georgsen family?",
    "clue": "The list of 23 May 1863 names nine younger Georgsens with Johan and Gjertrud, then the page is cut off.",
    "s3": "Open"
+  },
+  "nathaniel-sawyer-birth": {
+   "q": "Does another early record give Nathaniel Sawyer's birth as 24 November or 14 December 1670?",
+   "clue": "The Lancaster record writes his birth as 24.9.70. The Sawyer family history gives 14 December 1670.",
+   "s3": "Records disagree"
   }
  }
 }

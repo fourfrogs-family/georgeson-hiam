@@ -70,7 +70,7 @@ CARDS = [
          stats=[('Known as', 'Jenny'), ('Born', 'Weißwasser, 30 June 1909'), ('Wedding', '30 June 1928, her birthday')],
          src='From the Wheel and the StoryMap’s family stories.'),
     dict(id='jan', role='Father', branch='rosenow', pid='P034', name='Jan Antonín Raimann',
-         photo='img-59br4jfipe.jpg',
+         photo='img-7ktw4cn2pq.jpg',
          fun='Signed his daughter’s last school report card.',
          back='Jan was baptized in Radnice, Bohemia, in 1846, a son of the tinsmith [[P056|František Raimann]]. He married '
               '[[P035|Marie Bolehovská]] there in 1869. In 1899 he signed the report card that closed his daughter '
@@ -107,10 +107,10 @@ CARDS = [
     dict(id='henry', role='Traveller', branch='hiam', pid='P023', name='Henry Wunder',
          photo=None, art='ship',
          fun='Set out with four children and arrived with five.',
-         back='Henry was a Volga German. In 1909 he and Marie left Hussenbach in Russia with four children and one more on '
+         back='Henry was a Volga German. In 1909 he and Marie left New Hussenbach in Russia with four children and one more on '
               'the way, and landed at Quebec that August. [[P013|Katherine]] was born on the journey, before the family '
               'reached North Dakota, where Henry farmed.',
-         stats=[('From', 'Hussenbach, Russia'), ('Landed', 'Quebec, August 1909'), ('Children', '4 set out, 5 arrived')],
+         stats=[('From', 'New Hussenbach, Russia'), ('Landed', 'Quebec, August 1909'), ('Children', '4 set out, 5 arrived')],
          src='From the Wheel and the StoryMap’s family stories.'),
     dict(id='tom', role='Homesteader', branch='hiam', pid='P038', name='Thomas Edward Lee',
          photo=None, art='wheat',

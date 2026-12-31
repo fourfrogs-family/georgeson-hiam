@@ -52,6 +52,7 @@ const BLOCK = `<style id="${TAG}">
   #mxp-card .mxp-card-body button[aria-pressed="true"] { color: #5a3d6b; }
   #mxp-card .mxp-card-body a { color: #5a3d6b; font-weight: 600; text-decoration: underline; }
   #mxp-card .mxp-card-body strong { display: block; margin-top: 6px; }
+  #map > #mxp-card { position: absolute; z-index: 1000; left: 6px; right: 6px; bottom: 6px; height: 50%; max-height: none; margin: 0; box-sizing: border-box; box-shadow: 0 8px 24px rgba(42,26,44,.2); cursor: auto; }
 </style>
 <script id="${TAG}-js">
 /* tools/map_patterns_side_19dec.js: the pattern that is on the map is explained in a card at the top of the right-hand panel */
@@ -63,17 +64,21 @@ const BLOCK = `<style id="${TAG}">
     if (!c) {
       c = document.createElement('section'); c.id = 'mxp-card'; c.hidden = true; c.setAttribute('aria-labelledby', 'mxp-card-h');
       c.innerHTML = '<div class="mxp-card-top"><div><p class="mxp-card-eb">A pattern in the family</p><h2 id="mxp-card-h"></h2></div>' +
-        '<button type="button" class="mxp-card-x" aria-label="Take this pattern off the map">\\u00d7</button></div><div class="mxp-card-body" aria-live="polite"></div>';
+        '<button type="button" class="mxp-card-x" aria-label="Take this off the map">\\u00d7</button></div><div class="mxp-card-body" aria-live="polite"></div>';
       c.querySelector('.mxp-card-x').addEventListener('click', off);
-      side.prepend(c);
     }
+    // on a phone it stands over the bottom of the map, where the other layers' card stands, so the map and what it shows are
+    // seen together (30 Dec); on a computer it is in the panel beside the map
+    const m = small.matches && document.getElementById('map'), at = m || side;
+    if (c.parentElement !== at) { if (m) { m.append(c); if (window.L && !c._mxpStop) { c._mxpStop = 1; L.DomEvent.disableClickPropagation(c); L.DomEvent.disableScrollPropagation(c); } } else side.prepend(c); }
     return c;
   }
+  const small = matchMedia('(max-width: 759px)'); small.addEventListener('change', () => sync());
   function showing() {
     const d = document.querySelector('#gh-story-context > details[open]');
-    if (d) { d._mxpBody = d._mxpBody || d.querySelector(':scope > div'); return d._mxpBody && { node: d._mxpBody, home: d, title: d.querySelector('summary').textContent.trim() }; }
+    if (d) { d._mxpBody = d._mxpBody || d.querySelector(':scope > div'); return d._mxpBody && { node: d._mxpBody, home: d, kind: d.dataset.kind, title: d.querySelector('summary').textContent.trim() }; }
     const t = document.querySelector('#map-context > button[aria-expanded="true"]'), pn = document.getElementById('map-context-panel');
-    if (t && pn) return { node: pn, home: document.getElementById('map-context'), title: t.textContent.replace(/\\s*\\u25be\\s*$/, '').trim() };
+    if (t && pn) return { node: pn, home: document.getElementById('map-context'), kind: t.dataset.kind, title: t.textContent.replace(/\\s*\\u25be\\s*$/, '').trim() };
     return null;
   }
   function putBack() { if (home && home.node.parentElement && home.node.parentElement.classList.contains('mxp-card-body')) home.home.appendChild(home.node); home = null; }
@@ -84,11 +89,11 @@ const BLOCK = `<style id="${TAG}">
     if (!home || home.node !== s.node) { putBack(); c.querySelector('.mxp-card-body').replaceChildren(s.node); home = s; }
     s.node.hidden = false;
     const h = c.querySelector('#mxp-card-h'), was = c.hidden ? '' : h.textContent;
-    h.textContent = s.title; c.hidden = false;
+    h.textContent = s.title; c.hidden = false; c.querySelector('.mxp-card-eb').textContent = s.kind === 'journey' ? 'A journey in the family' : 'A pattern in the family';
     const side = document.getElementById('mf-side'); if (side) side.scrollTop = 0;
     // after the visitor's own pick (not a link or a page load): focus goes to the card's heading (06 L-pt-b), and on a
     // phone, where the panel is under the map, the card is brought into sight (06 M-pt-a); a desktop card is already there
-    if (was !== s.title && Date.now() - picked < 2000) {
+    if (was !== s.title && Date.now() - picked < 2000 && !(Date.now() - (window.ffMapStepAt || 0) < 2000)) {
       picked = 0; h.setAttribute('tabindex', '-1');
       try { h.focus({ preventScroll: true }); } catch (e) {}
       const r = c.getBoundingClientRect(), low = window.innerHeight - (document.querySelector('.ffs-tabs') ? document.querySelector('.ffs-tabs').getBoundingClientRect().height : 0);
@@ -96,7 +101,7 @@ const BLOCK = `<style id="${TAG}">
     }
   }
   let picked = 0;   // time of the visitor's last pattern pick
-  document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.mxp-chips .mxp-chip, .mxp-arrow, .mpr-steps button')) picked = Date.now(); }, true);
+  document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.mxp-chips .mxp-chip')) picked = Date.now(); }, true);
   function off() {   // the same as pressing the pattern's pill again
     const on = document.querySelector('.mxp-chips .mxp-chip[aria-pressed="true"]');
     if (on) on.click();

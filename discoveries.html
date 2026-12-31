@@ -176,8 +176,8 @@
 
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<script src="family-media-list.js?v=98bb5ac2"></script><script src="ff-family-media.js?v=c1edcabf"></script>
-<script src="/assets/feedback/ff-feedback.js?v=241562ab" defer></script>
+<script src="family-media-list.js?v=8c6e2af7"></script><script src="ff-family-media.js?v=5df5987a"></script>
+<script src="/assets/feedback/ff-feedback.js?v=e5cb07f7" defer></script>
 <title>Discoveries</title>
 <meta name="robots" content="noindex" />
 <link rel="icon" href="favicon.ico" sizes="48x48" />
@@ -489,43 +489,11 @@
   /* Bookshelf: a bookcase. Each story is a book; tapping one pulls it down and opens it under its shelf. */
   /* The bookcase. The crown is its top board: name plate left, "Sort the shelf" and "Surprise me" right. */
   main#view-stories { padding-top:18px; }
-  .crown { position:sticky; top:0; z-index:6; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 18px; padding:10px 18px; border-radius:12px 12px 0 0; background:#6E5237; box-shadow:inset 0 1px 0 rgba(255,235,200,.3), inset 0 -2px 0 #4E3A26, 0 6px 10px -6px rgba(40,25,10,.6); }
   /* The name is lettered straight onto the wood, so it cannot be mistaken for a button. */
-  .crown .name { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 14px; }
-  .crown h1 { margin:0; font:700 24px/1.1 'Playfair Display',Georgia,serif; letter-spacing:.01em; color:#F3E3B0; text-shadow:0 1px 0 rgba(0,0,0,.45); }
-  .crown .name p { margin:0; font:500 15px/1.3 Inter,sans-serif; color:#EADBB5; }
-  .crownctl { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
-  .sortlab { font:600 15px/1 Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:#F3E3B0; }
-  .sortseg { display:inline-flex; gap:3px; padding:3px; border-radius:12px; background:rgba(30,18,6,.45); }
-  .sortseg button { min-height:32px; padding:0 13px; border:0; border-radius:9px; background:none; font:600 15px Inter,sans-serif; color:#F6EBD0; cursor:pointer; }
-  .sortseg button.on { background:#F6EBD0; color:#2A2010; }
-  .surprise { min-height:38px; padding:0 16px; border:1px solid #F3E3B0; border-radius:999px; background:#F6EBD0; font:700 15px Inter,sans-serif; color:#2A2010; cursor:pointer; }
-  .surprise:hover { background:#fff; }
-  .bookcase { border:10px solid #6E5237; border-top-width:0; border-bottom-width:12px; border-radius:0 0 10px 10px; background:#E9E0CE; box-shadow:inset 0 0 0 1px #4E3A26, inset 0 10px 24px rgba(60,40,20,.18), 0 2px 0 #4E3A26; padding:0 10px; }
-  .shelfrow { display:flex; align-items:flex-end; gap:3px; height:224px; padding:0 4px; border-bottom:12px solid #7A5C3E; box-shadow:0 5px 8px -4px rgba(40,25,10,.55); position:relative; }
-  .shelfrow::after { content:''; position:absolute; left:0; right:0; bottom:-12px; height:3px; background:rgba(255,235,200,.28); }
-  .bookcase > .shelfrow:last-of-type { border-bottom-color:transparent; box-shadow:none; }
-  .bookcase > .shelfrow:last-of-type::after { display:none; }
   /* Books. Every book has gilt bands, in three patterns, so the shelf reads as books, not bars (owner: no paper labels, no two-tone, no pale cards).
      No CSS filter on a book: it blurs the title. Shade comes from --dk, which only ever darkens the branch colour,
      so white lettering keeps at least 4.5:1 contrast on every spine. */
-  .book { flex:none; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:space-between; margin:0; padding:22px 0 7px; border:0; border-radius:5px 5px 1px 1px; cursor:pointer; color:#fff; font:inherit;
-    background-color:color-mix(in srgb, var(--c, #4a4250) calc(100% - var(--dk, 0%)), #120D08);
-    background-image:linear-gradient(90deg, rgba(0,0,0,.24) 0 5px, transparent 5px);
-    box-shadow:inset 0 0 0 1px rgba(0,0,0,.22), 1px 0 0 rgba(0,0,0,.18); transition:transform .18s ease; }
-  .book::before, .book::after { content:''; position:absolute; left:0; right:0; pointer-events:none; }
-  .book::before { top:9px; height:4px; border-top:2px solid #E6CB7C; border-bottom:1px solid #E6CB7C; }
-  .book::after { bottom:26px; height:0; border-top:2px solid #E6CB7C; }
-  .book.s1::before { height:0; border-bottom:0; }
-  .book.s2::before { height:12px; border-bottom-width:2px; }
-  .book:hover { transform:translateY(-6px); }
-  .book:focus-visible { outline:3px solid #2a1a2c; outline-offset:2px; }
-  .book.out { transform:translateY(-16px); box-shadow:inset 0 0 0 1px rgba(0,0,0,.22), 0 16px 10px -8px rgba(40,25,10,.5); }
-  .book .ttl { flex:none; box-sizing:border-box; overflow:hidden; writing-mode:vertical-rl; font:600 15px/1.25 Inter,sans-serif; text-align:left; padding:6px 0; }
-  .book .yr { flex:none; font:700 15px/1 Inter,sans-serif; letter-spacing:.03em; color:#F6E3A6; }
   /* A wooden block stands on the shelf where each group starts (a century, a branch or a place). */
-  .divider { flex:none; align-self:flex-end; width:26px; height:140px; display:flex; align-items:center; justify-content:center; border-radius:3px 3px 0 0; background:#6E5237; box-shadow:inset 0 0 0 1px #3A2A1A, inset 0 2px 0 rgba(255,235,200,.25); }
-  .divider span { writing-mode:vertical-rl; max-height:130px; overflow:hidden; white-space:nowrap; font:700 15px/1 Inter,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:#F3E3B0; }
   .openbook { margin:14px 0 18px; border-radius:8px; background:#FFFDF8; border:1px solid #CFC3AC; box-shadow:0 10px 22px -10px rgba(40,25,10,.55), inset 0 0 0 5px #FFFDF8, inset 0 0 0 6px #E6DCC6; padding:22px 22px 18px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 28px; position:relative; }
   /* The open book sits in the middle of the screen over the darkened bookcase. */
   body.reading { overflow:hidden; }
@@ -588,7 +556,6 @@
   @media (max-width:1180px) { .turnpg small { display:none; } .turnpg span { width:48px; height:48px; font-size:34px; } .turnpg.tp-prev { left:max(6px, calc(50% - 500px - 60px)); } .turnpg.tp-next { right:max(6px, calc(50% - 500px - 60px)); } }
   @media (max-width:640px) { .turnpg { top:50%; bottom:auto; transform:translateY(-50%); } .turnpg span { width:42px; height:42px; font-size:30px; } .turnpg.tp-prev { left:2px; } .turnpg.tp-next { right:2px; }
     #bookstage .openbook { height:calc(100vh - 32px); max-height:calc(100vh - 32px); height:calc(100dvh - 32px); max-height:calc(100dvh - 32px); margin-bottom:0; } .openbook .cv-t { font-size:26px; } .openbook .cv-front { padding:20px 20px 20px 44px; } }
-  .book.out { opacity:0; }
   .openbook::before { content:''; position:absolute; top:12px; bottom:12px; left:50%; width:1px; background:#D8CBAE; box-shadow:0 0 12px 4px rgba(120,100,70,.12); }
   .openbook .k { font:600 15px Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; color:var(--c, #4a4250); }
   .openbook h3 { margin:6px 0 0; font:700 24px/1.2 'Playfair Display',Georgia,serif; }
@@ -614,10 +581,6 @@
   .openbook .pic.blank .btn { margin-top:12px; text-decoration:none; display:inline-flex; align-items:center; }
   .openbook .pic .hint { margin-top:8px; font:500 15px/1.3 Inter,sans-serif; color:var(--muted); text-align:center; }
   @media (max-width:640px){
-    .bookcase { border-width:7px; border-top-width:0; border-bottom-width:9px; padding:0 5px; }
-    .crown { padding:8px 8px 9px; border-radius:10px 10px 0 0; } .crown h1 { font-size:19px; } .crown .name p { font-size:15px; } .sortlab { display:none; }
-    .crownctl { flex-wrap:nowrap; gap:6px; width:100%; justify-content:space-between; } .sortseg button { padding:0 9px; font-size:15px; } .surprise { min-height:38px; padding:0 12px; white-space:nowrap; }
-    .shelfrow { height:220px; gap:2px; padding:0 2px; }
     #bookstage { padding:16px 24px; }   /* room at the sides for the half-off arrows */
     #bookstage .openbook > .bar2 { position:sticky; top:-18px; margin:-18px -16px 0; padding:12px 16px 10px; background:#FFFDF8; }   /* the way out stays in view while the story scrolls */
     .openbook { grid-template-columns:1fr; padding:18px 16px 14px; }
@@ -629,7 +592,6 @@
     .bar2 .steps .btn { flex:1; }
     .openbook h3 { font-size:22px; }
   }
-  @media (prefers-reduced-motion: reduce) { .book { transition:none; } }
   /* Document viewer (matches the Wheel and StoryMap viewer) */
   #viewer { position:fixed; inset:0; z-index:700; background:rgba(30,36,33,.85); display:flex; align-items:center; justify-content:center; padding:24px; }
   #viewer .vbox { display:flex; flex-direction:column; width:100%; max-width:900px; max-height:92vh; overflow:hidden; background:var(--parch); border:1px solid var(--hair); border-radius:16px; box-shadow:0 20px 50px rgba(0,0,0,.4); }
@@ -1097,30 +1059,8 @@ button, a, .pill, input, select, label { touch-action:manipulation; }
 }
 @media (min-width:641px) { .openbook .flyleaf { display:none; } }
 /* F13 draft (shown only with ?draft=1): a search box, and "Arrange by" as arrow · name · arrow like the Wheel's colour menu */
-.shelfdraft { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; width:100%; }
-.shelfsearch { flex:1 1 220px; display:flex; align-items:center; gap:6px; min-height:38px; padding:0 12px; border:1px solid #F3E3B0; border-radius:10px; background:#FFFDF8; }
-.shelfsearch svg { flex:none; color:#6a5f6d; }
-.shelfsearch input { flex:1; min-width:0; border:0; background:none; outline:none; font:500 15px Inter,sans-serif; color:#2a1a2c; }
-.shelfsearch button { flex:none; border:0; background:none; font:600 18px/1 Inter,sans-serif; color:#6a5f6d; cursor:pointer; padding:4px; }
-.shelfhits { font:600 15px/1 Inter,sans-serif; color:#F3E3B0; white-space:nowrap; }
-.arrange { display:inline-flex; align-items:stretch; }
-.arrange .arr { width:36px; min-height:38px; border:1px solid #F3E3B0; background:#F6EBD0; color:#2A2010; font:600 18px/1 Inter,sans-serif; cursor:pointer; }
-.arrange .arr:first-child { border-radius:10px 0 0 10px; } .arrange .arr:last-child { border-radius:0 10px 10px 0; }
-.arrange label { white-space:nowrap; display:flex; align-items:center; gap:6px; margin:0 -1px; padding:0 10px; border:1px solid #F3E3B0; background:#FFFDF8; font:600 15px/1 Inter,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:#6B5238; }
-.arrange select { border:0; background:none; font:600 15px Inter,sans-serif; letter-spacing:0; text-transform:none; color:#2a1a2c; padding:6px 2px; cursor:pointer; }
-.book.dim { opacity:.22; }
-.arrange .arrico { flex:none; color:#6B5238; }
 /* "Surprise me" as a big gold book standing first on the top shelf */
-.goldbook { flex:none; align-self:flex-end; position:relative; width:52px; height:210px; margin:0 6px 0 2px; padding:22px 0 10px; display:flex; flex-direction:column; align-items:center; justify-content:space-between; border:0; border-radius:5px 5px 1px 1px; cursor:pointer; color:#3A2A10;
-  background:#E2BE62; box-shadow:inset 0 0 0 1px rgba(80,55,10,.5), 0 0 14px rgba(246,221,142,.55); transition:transform .18s ease; touch-action:manipulation; }
-.goldbook::before, .goldbook::after { content:''; position:absolute; left:0; right:0; border-top:2px solid #6E4E10; }
-.goldbook::before { top:10px; height:4px; border-bottom:1px solid #6E4E10; } .goldbook::after { bottom:34px; }
-.goldbook .ttl { writing-mode:vertical-rl; font:800 15px/1 'Playfair Display',Georgia,serif; letter-spacing:.04em; }
-.goldbook .gq { font:800 20px/1 'Playfair Display',Georgia,serif; }
-.goldbook:hover { transform:translateY(-6px); } .goldbook:focus-visible { outline:3px solid #2a1a2c; outline-offset:2px; }
-@media (max-width:640px) { .goldbook { width:46px; height:206px; } }
 /* a divider grows to fit a long group name (e.g. "2nd great-grandparents") instead of cutting it off */
-.divider { height:auto; min-height:140px; padding:8px 0; } .divider span { max-height:200px; } .book.hit { transform:translateY(-6px); box-shadow:inset 0 0 0 1px rgba(0,0,0,.22), 0 0 0 3px #F3E3B0; }
 @media (max-width:640px) { .shelfsearch { flex-basis:100%; } .arrange { flex:1; } .arrange label { flex:1; justify-content:center; } }
 </style>
 <style id="bookshelf-brand-css">
@@ -1129,40 +1069,9 @@ button, a, .pill, input, select, label { touch-action:manipulation; }
    branch, so each title reads at 7:1 or better (ported from the example archive 12 Dec 2026; the old brown-wood shelf is gone). Colours: design-bible-02-colour.md. */
 #view-stories, #bookstage { --georgeson:#314C74; --rosenow:#703954; --hiam:#285345; --berg:#684320; --gilt:#E0A33A; }
 /* the top board: purple, the count in cream, controls on the right; the tab above already says Bookshelf, so the name is for screen readers */
-.crown { padding:8px 12px; gap:8px 14px; border-radius:12px 12px 0 0; background:#351f38; box-shadow:0 4px 10px -6px rgba(53,31,56,.7); }
-.crown h1 { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-.crown .name p { font:600 15px/1.3 Inter,sans-serif; color:#f1e7cf; }
-.sortlab { color:#e9dcea; letter-spacing:.06em; }
-.sortseg { background:#4a2f4e; gap:2px; }
-.sortseg button { min-height:44px; padding:0 14px; font:600 15px Inter,sans-serif; color:#f1e7cf; white-space:nowrap; }
-.sortseg button:hover { background:rgba(241,231,207,.12); }
-.sortseg button.on { background:#cad942; color:#2a1a2c; }
-.surprise { min-height:44px; padding:0 16px; border:0; background:#f1e7cf; color:#2a1a2c; font:700 15px Inter,sans-serif; display:inline-flex; align-items:center; gap:7px; white-space:nowrap; }
-.surprise::before { content:'\2726'; font-size:15px; color:#8a6a8d; }
-.surprise:hover { background:#fff; }
-.crown :focus-visible { outline:3px solid #cad942 !important; outline-offset:2px !important; }
 /* the case: purple sides, a ribbon-cream back with a soft shadow under each shelf */
-.bookcase { border:8px solid #351f38; border-top-width:0; border-bottom-width:10px; border-radius:0 0 12px 12px; padding:0 8px;
-  background:#f1e7cf; box-shadow:none; }
-.shelfrow { height:216px; gap:3px; border-bottom:10px solid #351f38; box-shadow:0 8px 10px -8px rgba(53,31,56,.55);
-  background:none; }
-.shelfrow::after { bottom:-10px; height:2px; background:#8a6a8d; }
 /* books: deep cloth, a mustard gilt band near the head and foot, cream lettering; no gold branch here, so every spine is lettered in cream */
-.book { padding:20px 0 7px; border-radius:4px 4px 2px 2px; color:#F8F5EE;
-  background-image:linear-gradient(90deg, rgba(0,0,0,.24) 0 5px, transparent 5px);
-  box-shadow:inset 0 0 0 1px rgba(42,26,44,.55), 0 1px 0 rgba(42,26,44,.3); }
-.book::before { top:8px; border-color:var(--gilt); }
-.book::after { bottom:28px; border-top-color:var(--gilt); }
-.book .ttl, .book-probe { font:600 15px/1.2 Inter,sans-serif; writing-mode:vertical-rl; padding:6px 0; box-sizing:border-box; white-space:normal; }
-.book .ttl, .book-probe, .goldbook .ttl, .divider span { text-orientation:sideways; }   /* FQC-066: punctuation turns with the letters, so Dave’s reads as one word on the spine */
-.book .ttl { overflow:visible; }
-.book .yr { font:700 15px/1 Inter,sans-serif; color:#F2C75C; letter-spacing:.02em; }
-.book:hover { transform:translateY(-5px); }
-.book:focus-visible { outline:3px solid #351f38; outline-offset:2px; transform:translateY(-5px); }
-.book.hit { box-shadow:inset 0 0 0 1px rgba(42,26,44,.55), 0 0 0 3px #351f38; }
 /* group markers: purple bookends lettered in lime */
-.divider { width:32px; min-height:120px; border-radius:4px 4px 0 0; background:#351f38; box-shadow:inset 0 0 0 1px #2a1a2c, inset 0 2px 0 rgba(202,217,66,.35); }
-.divider span { font:700 15px/1 Inter,sans-serif; letter-spacing:.04em; text-transform:none; color:#cad942; }
 /* the open book: a purple dimmer, the branch's cloth on the cover, plain ink for the small print */
 #bookstage { background:rgba(53,31,56,.8); }
 .openbook .cv-frame { border-color:var(--gilt); outline-color:rgba(224,163,58,.55); }
@@ -1176,17 +1085,8 @@ button, a, .pill, input, select, label { touch-action:manipulation; }
 .turnpg span { background:#f1e7cf; color:#351f38; }
 .turnpg:focus-visible span { outline-color:#cad942; }
 @media (max-width:640px) {
-  .crown { padding:8px; } .crown .name p { font-size:15px; }
-  .crownctl { flex-wrap:wrap; gap:8px; }
-  .sortseg { flex:1 1 100%; order:2; } .sortseg button { flex:1; padding:0 6px; font-size:15px; }
-  .surprise { position:absolute; top:8px; right:8px; min-height:44px; padding:0 12px; font-size:15px; }
-  .crown { position:sticky; } .crown .name { min-height:44px; align-items:center; padding-right:130px; }
-  .bookcase { border-width:6px; border-top-width:0; border-bottom-width:8px; padding:0 4px; }
-  .shelfrow { height:206px; gap:2px; }
 }
 /* 320 px with Bigger text: the three sort buttons may break onto two lines rather than push the page sideways (06, 12 Dec 2026) */
-a.book { text-decoration:none; }   /* the Kitchen shelf's articles and mysteries are links */
-@media (max-width:400px) { .sortseg { min-width:0; } .sortseg button { min-width:min-content; flex:1 1 auto; white-space:normal; line-height:1.15; padding:2px 1px; } }
 </style>
 <style id="site-home-css">
 /* One round button at the far right of every header: Home on every page, Discoveries on the home page.
@@ -1230,7 +1130,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
 </style>
 <script>try{if(localStorage.getItem("ff-bigger-text")==="1")document.documentElement.classList.add("ff-big")}catch(e){}</script>
 <style>.ff-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}</style>
-<link rel="stylesheet" href="brand.css?v=0e200bac" />
+<link rel="stylesheet" href="brand.css?v=5cb5f118" />
 <script src="pictures-web.js?v=71ab433b"></script><script src="pictures.js?v=025cdd3f"></script>
 <script src="brand.js?v=d071dc49" defer></script>
 <script src="/assets/engine/v1.9.0/ff-footer.js" data-variant="archive" defer></script>
@@ -1284,7 +1184,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   /* Controls that fill a clipped frame: the ring sits just inside the edge. */
   html body :is(#zoom-in, #zoom-out, .leaflet-container, .leaflet-control-zoom a, .leaflet-control-attribution a):focus-visible { outline-offset: -4px !important; }
 </style>
-<script src="family-lines-data.js?v=6cd10539"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=2a870d62"></script><script src="/assets/engine/explore/v1.1.23/explore.js"></script><script src="/assets/engine/explore/v1.1.23/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC --><!-- SITE-SEARCH-26DEC --><script src="/assets/engine/search/v1.0.2/ff-search.js" data-index="site-search-data.js?v=2cbf9bbc"></script><!-- /SITE-SEARCH-26DEC -->
+<script src="family-lines-data.js?v=6cd10539"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=e90079b4"></script><script src="/assets/engine/explore/v1.1.23/explore.js"></script><script src="/assets/engine/explore/v1.1.23/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC --><!-- SITE-SEARCH-26DEC --><script src="/assets/engine/search/v1.0.2/ff-search.js" data-index="site-search-data.js?v=9c4bab9b"></script><!-- /SITE-SEARCH-26DEC -->
 <style id="fl-host-css">#fl-host{display:flex;padding:8px 16px;border-bottom:1px solid var(--hair,#e4dccf)}#fl-host>#ff-lines{flex:1 1 0;min-width:0}</style>
 <style id="numbers-fix-13dec">
 /* 06 Numbers QA, 13 Dec 2026: same in all three archives */
@@ -1356,7 +1256,7 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
 </style>
 <script src="/assets/engine/v1.8.0/place-names.js"></script>
 <style id="finds-cards-14dec">.cards{gap:16px!important}.card{padding:18px!important}.card svg{height:80px!important;margin-bottom:10px!important}.card h2{margin:4px 0 6px!important;font-size:22px!important}.card p{flex:0 0 auto!important;margin:0 0 10px!important;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.card .go{margin-top:auto}@media (min-width:1200px){html:not(.ff-big) .cards{grid-template-columns:repeat(5,1fr)!important;width:min(1232px,calc(100vw - 48px));position:relative;left:50%;transform:translateX(-50%)}}html body #disc-sub > #ff-lines{order:-1!important;margin-left:0!important}</style><!-- /finds-cards-14dec -->
-<!-- PICTURE-FRAMES-14DEC --><script src="picture-frames-data.js?v=c7407cc0"></script><script src="ff-pictures.js?v=466e412f"></script><!-- /PICTURE-FRAMES-14DEC -->
+<!-- PICTURE-FRAMES-14DEC --><script src="picture-frames-data.js?v=1d533596"></script><script src="ff-pictures.js?v=466e412f"></script><!-- /PICTURE-FRAMES-14DEC -->
 <style id="finds-room-14dec">
 /* Finds as a family discovery room (Council Finds review, 14 Dec 2026). tools/finds_room_14dec.py */
 #view-cards { max-width:1180px; margin:0 auto; padding:12px 24px 40px; }
@@ -1480,12 +1380,8 @@ html.ff-big .fr-grid { grid-template-columns:repeat(auto-fill, minmax(200px, 1fr
 .pd-h { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 2.3em; font-weight: 700; font-size: 18px; line-height: 1.15; }
 .pd-pic { position: relative; display: block; height: var(--pic); overflow: hidden; background: #efe8da; flex: none; }
 .pd-pic > img { position: absolute; inset: 0; margin: auto; max-width: calc(100% - 12px); max-height: calc(100% - 12px); object-fit: contain; }
-.pd-mini { position: absolute; inset: 6px; overflow: hidden; padding: 8px 10px; background: #f6f3ec; box-shadow: 0 1px 3px rgba(42,26,44,.28); text-align: center; }
-.pd-mini small { display: block; padding-bottom: 3px; border-bottom: 1px solid #1d1b19; font: 600 15px/1.3 Inter, system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; }
-.pd-mini b { display: block; margin: 8px 0 6px; font-size: 17px; line-height: 1.1; text-transform: uppercase; }
-.pd-mini i { display: block; font-style: normal; font-size: 15px; line-height: 1.3; }
-.pd-mini .bd { display: block; margin-top: 8px; font-size: 15px; line-height: 1.4; text-align: justify; hyphens: auto; }
-.pd-st:not(.lead) .pd-mini .bd { display: none; }
+/* REAL-CLIPPINGS-31DEC: an article without a scan has no frame; its words use the same room, so slots keep one size */
+.pd-st.words .pd-t { -webkit-line-clamp: 9; height: calc(var(--pic) + 6px + 5.25em); font-size: 16px; }
 .pd-t { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; height: 5.6em; font-size: 15px; line-height: 1.4; text-align: justify; hyphens: auto; }
 .pd-t::first-letter { font-weight: 700; font-size: 1.15em; line-height: 0; }   /* FQC-029 (18 Dec): the bold first letter a little taller, on the same baseline; line spacing unchanged */
 .pd-m { margin-top: auto; display: flex; justify-content: space-between; gap: 8px; height: 1.35em; overflow: hidden; font: 500 15px/1.35 Inter, system-ui, sans-serif; color: #4a4250; white-space: nowrap; }
@@ -1538,6 +1434,10 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
 #viewer .v-art p { margin: 0 0 .7em; text-align: justify; hyphens: auto; }
 #viewer .v-art .ct { font: 500 15px/1.45 Inter, system-ui, sans-serif; color: #4a4250; text-align: left; }
 #viewer .v-art .why { font: 600 15px/1.45 Inter, system-ui, sans-serif; color: #7A5A12; text-align: left; }
+/* REAL-CLIPPINGS-31DEC: a summary reads as a note, never as a page of newsprint */
+#viewer.np .v-art.note:not([hidden]) { background: #fff; box-shadow: none; border-radius: 10px; font-family: Inter, system-ui, sans-serif; }
+#viewer .v-art.note h4 { margin: 0 0 8px; font-size: 1.35em; line-height: 1.2; text-align: left; text-transform: none; }
+#viewer .v-art.note p { text-align: left; hyphens: manual; }
 #viewer .v-marks:not([hidden]) { display: block; position: absolute; pointer-events: none; z-index: 2; }
 #viewer .v-marks i { position: absolute; background: rgba(250, 214, 46, .45); mix-blend-mode: multiply; border-radius: 2px; box-shadow: 0 0 0 2px rgba(250, 214, 46, .45); }
 #viewer mark, #viewer .v-art mark { background: #fbe36a; color: inherit; padding: 0 .08em; border-radius: 2px; }
@@ -1662,6 +1562,8 @@ html body #fr-sur .ff-row > .ff-act { min-height: 48px; }
 }
 @media (max-width: 999px) and (min-height: 701px) { #viewer.np #v-caption { height: 9.3em; } }
 </style>
+<link rel="stylesheet" href="bookshelf-spines.css?v=83cb946b">
+<script src="bookshelf-spines.js?v=21b2395e"></script>
 <style id="collection-31dec">/* COLLECTION-31DEC */
 #st-list.as-list{background:none;border:0;box-shadow:none;padding:4px 0 0;min-height:0}
 #st-list.as-list::before,#st-list.as-list::after{display:none}
@@ -1673,14 +1575,12 @@ html body #fr-sur .ff-row > .ff-act { min-height: 48px; }
 .li-d,.li-b .rc-who{display:block;max-width:75ch;font:400 15px/1.45 Inter,system-ui,sans-serif;color:var(--ink)}
 .li-more{margin:16px auto 8px}
 .rc-list li.li-end{display:block;border:0}
-.sortseg.st-view{flex:none}
-@media (max-width:640px){.crownctl .sortseg.st-view{order:1;flex:0 0 auto}.sortseg.st-view button{padding:0 14px}}
 </style>
 <style id="council-31dec">/* COUNCIL-31DEC */
 #view-cards .dz{display:none!important}   /* the promotional blocks give way to three plain links */
 #view-cards[data-part="coll"] .fm-more{display:none}
-.fm-more{display:flex;flex-wrap:wrap;gap:10px 12px;margin:0 0 18px}.fm-more a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;box-sizing:border-box;padding:8px 18px;border:1.5px solid #6b4a70;border-radius:10px;background:#fffdf6;color:#2e1b32;font:600 16px/1.3 system-ui,sans-serif;text-decoration:none}.fm-more a:hover{background:#f3e9dc}.fm-more a:focus-visible{outline:3px solid #6b4a70;outline-offset:3px}.fm-more .s{border-color:transparent;background:none;text-decoration:underline;text-underline-offset:4px;font-weight:500;padding:8px 10px}
-@media (max-width:480px){.fm-more a{width:100%}}
+.fm-more{display:flex;flex-wrap:wrap;gap:10px 12px;margin:0 0 18px}.fm-more a{width:240px;display:inline-flex;align-items:center;justify-content:center;min-height:48px;box-sizing:border-box;padding:8px 18px;border:1.5px solid #6b4a70;border-radius:10px;background:#fffdf6;color:#2e1b32;font:600 16px/1.3 system-ui,sans-serif;text-decoration:none}.fm-more a:hover{background:#f3e9dc}.fm-more a:focus-visible{outline:3px solid #6b4a70;outline-offset:3px}
+@media (max-width:480px){.fm-more{display:grid;grid-auto-rows:1fr}.fm-more a{width:100%;padding:8px 6px}}
 @media (max-width:480px){html body #disc-sub .dseg{flex-wrap:wrap!important;overflow:visible!important;row-gap:4px}html body #disc-sub .dseg .site-tab{flex:1 0 auto!important;min-width:0!important;min-height:44px;justify-content:center;padding:7px 8px!important;white-space:nowrap}}
 </style>
 </head>
@@ -1866,9 +1766,9 @@ function round(pool,seed){
  return order(pool,()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296));
 }
 
-const featuredFinds = [["dain-22000",22000,"days",["georgeson"],"A milestone on Lucy’s wedding day","Using the probable birth date in the 1931 Dain family book, James Addison Dain turned 22,000 days old on May 21, 1905, when his daughter Lucy married Frank Dailey.",["P030","P017","P016"],[["Read the family story","discoveries.html?view=stories&branch=georgeson&book=91"],["Wedding on the Timeline","storymap.html?view=timeline&branch=georgeson&year=1905"]]],["berg-1950",1950,"weeks",["berg"],"Two Friday births, Justin’s and Elmo’s","The Friday births of Justin and Elmo Berg were 13,650 days apart, using Justin’s official June 7, 1867 date and Elmo’s October 21, 1904 birth. Another source gives 1863 for Justin.",["P024","P014"],[["Read the family story","discoveries.html?view=stories&branch=berg&book=92"],["Doyon on the map","storymap.html?branch=berg&place=DOYON"]]],["bobier-4080",4080,"feet of lumber",["georgeson"],"Joseph Bobier appears twice in the county accounts","The Custer Weekly Chronicle of January 21, 1893, page 4, lists 2,030 feet in District 10 and 2,050 in District 14. The entries probably refer to Ella Hoisington’s husband. The accounts list two bridge-fund entries without establishing payment or how many bridges were finished.",["P052","P053"],[["Read the family story","discoveries.html?view=stories&branch=georgeson&book=93"],["Bridge accounts in the Gazette","discoveries.html?view=papers&branch=georgeson&paper=34"],["The Black Hills Years","storymap.html?branch=georgeson&context=black-hills"]]],["rosenow-10185",10185,"days",["rosenow"],"The days between Jenny’s Chicago wedding and Irene’s","The reported date of Jenny and Walter’s Chicago wedding was 10,185 days before Irene’s. Marian and Irene stood beside one another at their own weddings, also on Saturdays and 245 days apart.",["P010","P011","P005","P004","P512"],[["Chicago on the map","storymap.html?branch=rosenow&place=CHICAGO"],["Read the family story","discoveries.html?view=stories&branch=rosenow&book=64"]]],["hiam-27393",27393,"days",["hiam"],"A birthday on George’s wedding day","George Hiam married Thea Lee on October 5, 1909, 27,393 days after his mother Liv Jørgensdatter’s birth. It would have been her 75th birthday.",["P037","P021","P022"],[["Read the family story","discoveries.html?view=stories&branch=hiam&book=94"],["Wedding on the Timeline","storymap.html?view=timeline&branch=hiam&year=1909"]]],["october-3652",3652,"days",["hiam","berg"],"October 5 on both sides of the family","George Hiam and Thea Lee married on October 5, 1909. Emily Zbytovsky was born on October 5, 1919, on the Berg side of the family.",["P021","P022","P015"],[["Wedding on the Timeline","storymap.html?view=timeline&branch=hiam&year=1909"]]],["berg-2640",2640,"feet, approximately",["berg"],"The Berg children’s walk to their first school","Justin and Anna Berg’s children remembered that their first one-room school was about half a mile from the farm. Their recollection appears in Ramsey County, North Dakota 1883–1983, volume 1, pages 62–63.",["P024","P025"],[["Thirty-one years of school lunches","discoveries.html?view=stories&branch=berg&book=83"],["School memories mystery","mysteries.html#berg-school-lunches"]]],["antonia-237",237,"thalers",["berg"],"Antonia’s wedding figures","The translation gives this total for the marriage contract signed August 18, 1851, before the later wedding. The four amounts are 60, 140, 16 and 7.",["P125","P126"],[["The missing fourteen","mysteries.html#missing-fourteen"]]],["amelia-field-day-6",6,"points",["hiam"],"A tie at the rural-school field day","The 1925 newspaper reports that Amelia Wunder won the potato race, placed third in the baseball throw, and tied Sarah Stroh with six points in the one-room school division.",["P134"],[["Read the newspaper article","discoveries.html?view=papers&branch=hiam&paper=41"],["Open the field-day mystery","mysteries.html?open=amelia-potato-race"]]],["appleton-two-days",2,"days",["georgeson","rosenow"],"From the license notice to the wedding","The license notice was published two days before Donald and Marian married in Appleton.",["P004","P005"],[["Read the story","discoveries.html?view=stories&branch=georgeson,rosenow&book=101"]]],["georgson-first-waltz",88,"years old",["georgeson"],"The first waltz at a 60th wedding anniversary","At the anniversary celebration in 1902, the groom danced the first waltz at 88.",["P142","P143"],[["Read the story","discoveries.html?view=stories&branch=georgeson&book=103"]]],["georgson-three-spellings",3,"documented spellings",["georgeson"],"One couple, several spellings of their surname","Gorgeson appears in the census, Yorkson in the newspaper and Georgson on the family gravestone.",["P142","P143"],[["Read the story","discoveries.html?view=stories&branch=georgeson&book=103"]]],["dean-lee-leap-140",140,"years apart",["georgeson","hiam"],"Two relatives born on the rarest birthday on the calendar","James Luddington Dean and Russell Bertram Lee were both born on February 29: one in 1764 in Windham and the other in 1904 in La Crosse.",["P070"],[["Read the story","discoveries.html?view=stories&branch=georgeson,hiam&book=104"]]],["mary-quirk-dailey-71",71,"completed years",["georgeson"],"A grandmother’s and granddaughter’s birthdays","Mary Quirk and Mary E. Dailey were born 71 years and 14 days apart.",["P029","P009"],[["Read the story","discoveries.html?view=stories&branch=georgeson&book=105"]]],["dailey-census-40",40,"years between census snapshots",["georgeson"],"One St. Lawrence household comes full circle","The 1880 census recorded Frank with his mother Mary. In 1920, Frank was the father of a daughter named Mary in the same town.",["P016","P009"],[["Read the story","discoveries.html?view=stories&branch=georgeson&book=105"]]]];
+const featuredFinds = [["dain-22000",22000,"days",["georgeson"],"A milestone on Lucy’s wedding day","Using the probable birth date in the 1931 Dain family book, James Addison Dain turned 22,000 days old on May 21, 1905, when his daughter Lucy married Frank Dailey.",["P030","P017","P016"],[["See the record","discoveries.html?view=records&photo=img-budsa4azm7.jpg"],["Wedding on the Timeline","storymap.html?view=timeline&branch=georgeson&year=1905"]]],["berg-1950",1950,"weeks",["berg"],"Two Friday births, Justin’s and Elmo’s","The Friday births of Justin and Elmo Berg were 13,650 days apart, using Justin’s official June 7, 1867 date and Elmo’s October 21, 1904 birth. Another source gives 1863 for Justin.",["P024","P014"],[["See on the Wheel","wheel.html?person=P024"],["Doyon on the map","storymap.html?branch=berg&place=DOYON"]]],["bobier-4080",4080,"feet of lumber",["georgeson"],"Joseph Bobier appears twice in the county accounts","The Custer Weekly Chronicle of January 21, 1893, page 4, lists 2,030 feet in District 10 and 2,050 in District 14. The entries probably refer to Ella Hoisington’s husband. The accounts list two bridge-fund entries without establishing payment or how many bridges were finished.",["P052","P053"],[["See the newspaper","discoveries.html?view=papers&paper=34"],["Bridge accounts in the Gazette","discoveries.html?view=papers&branch=georgeson&paper=34"],["The Black Hills Years","storymap.html?branch=georgeson&context=black-hills"]]],["rosenow-10185",10185,"days",["rosenow"],"The days between Jenny’s Chicago wedding and Irene’s","The reported date of Jenny and Walter’s Chicago wedding was 10,185 days before Irene’s. Marian and Irene stood beside one another at their own weddings, also on Saturdays and 245 days apart.",["P010","P011","P005","P004","P512"],[["Chicago on the map","storymap.html?branch=rosenow&place=CHICAGO"],["Read the family story","discoveries.html?view=stories&branch=rosenow&book=64"]]],["hiam-27393",27393,"days",["hiam"],"A birthday on George’s wedding day","George Hiam married Thea Lee on October 5, 1909, 27,393 days after his mother Liv Jørgensdatter’s birth. It would have been her 75th birthday.",["P037","P021","P022"],[["See on the Wheel","wheel.html?person=P021"],["Wedding on the Timeline","storymap.html?view=timeline&branch=hiam&year=1909"]]],["october-3652",3652,"days",["hiam","berg"],"October 5 on both sides of the family","George Hiam and Thea Lee married on October 5, 1909. Emily Zbytovsky was born on October 5, 1919, on the Berg side of the family.",["P021","P022","P015"],[["Wedding on the Timeline","storymap.html?view=timeline&branch=hiam&year=1909"]]],["berg-2640",2640,"feet, approximately",["berg"],"The Berg children’s walk to their first school","Justin and Anna Berg’s children remembered that their first one-room school was about half a mile from the farm. Their recollection appears in Ramsey County, North Dakota 1883–1983, volume 1, pages 62–63.",["P024","P025"],[["Thirty-one years of school lunches","discoveries.html?view=stories&branch=berg&book=83"],["School memories mystery","mysteries.html#berg-school-lunches"]]],["antonia-237",237,"thalers",["berg"],"Antonia’s wedding figures","The translation gives this total for the marriage contract signed August 18, 1851, before the later wedding. The four amounts are 60, 140, 16 and 7.",["P125","P126"],[["The missing fourteen","mysteries.html#missing-fourteen"]]],["amelia-field-day-6",6,"points",["hiam"],"A tie at the rural-school field day","The 1925 newspaper reports that Amelia Wunder won the potato race, placed third in the baseball throw, and tied Sarah Stroh with six points in the one-room school division.",["P134"],[["Read the newspaper article","discoveries.html?view=papers&branch=hiam&paper=41"],["Open the field-day mystery","mysteries.html?open=amelia-potato-race"]]],["appleton-two-days",2,"days",["georgeson","rosenow"],"From the license notice to the wedding","The license notice was published two days before Donald and Marian married in Appleton.",["P004","P005"],[["See on the Wheel","wheel.html?person=P005"]]],["georgson-first-waltz",88,"years old",["georgeson"],"The first waltz at a 60th wedding anniversary","At the anniversary celebration in 1902, the groom danced the first waltz at 88.",["P142","P143"],[["See the mystery","mysteries.html?open=three-family-spellings"]]],["georgson-three-spellings",3,"documented spellings",["georgeson"],"One couple, several spellings of their surname","Gorgeson appears in the census, Yorkson in the newspaper and Georgson on the family gravestone.",["P142","P143"],[["See the mystery","mysteries.html?open=three-family-spellings"]]],["dean-lee-leap-140",140,"years apart",["georgeson","hiam"],"Two relatives born on the rarest birthday on the calendar","James Luddington Dean and Russell Bertram Lee were both born on February 29: one in 1764 in Windham and the other in 1904 in La Crosse.",["P070"],[["See on the Wheel","wheel.html?person=P070"]]],["mary-quirk-dailey-71",71,"completed years",["georgeson"],"A grandmother’s and granddaughter’s birthdays","Mary Quirk and Mary E. Dailey were born 71 years and 14 days apart.",["P029","P009"],[["See the mystery","mysteries.html?open=two-marys-name"]]],["dailey-census-40",40,"years between census snapshots",["georgeson"],"One St. Lawrence household comes full circle","The 1880 census recorded Frank with his mother Mary. In 1920, Frank was the father of a daughter named Mary in the same town.",["P016","P009"],[["See the mystery","mysteries.html?open=two-marys-name"]]]];
 
-function prepare({facts,stories,storySeen,branches,people,spText,esc,lines,places}){
+function prepare({facts,stories,storySeen,storyHref,storyDoor,branches,people,spText,esc,lines,places}){
  const pool=[], ids=new Set(people.map(p=>p.id));
  // Halley 19 Dec 1 pm audit: a find is a settled, specific fact about named people. Open questions live in Family Mysteries,
  // vague counts are left out, and every person named is linked to the Wheel.
@@ -1903,7 +1803,7 @@ function prepare({facts,stories,storySeen,branches,people,spText,esc,lines,place
   if(x && +f.n===2675 && raw.includes('Hangman Creek') && x.who?.includes("P032") && x.b==="harris")raw='bought John William Stenson 160 acres on Hangman Creek near Spokane in 1889.';
   if(x){
    body.innerHTML=spText({d:raw,who:x.who});
-   a.href='discoveries.html?view=stories&book='+k;a.book=k;a.label='Read the story';
+   a.href=storyHref(x,k);if(!x.off)a.book=k;a.label=storyDoor(x);
   }else{
    body.innerHTML=raw;
    const link=body.querySelector('a:not([href^="wheel.html?person="])');
@@ -2105,7 +2005,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     <span class="fr-q" role="search"><label for="fr-q">Search the collection</label><span class="fr-wrap"><svg class="fr-mag" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input type="search" id="fr-q" autocomplete="off" placeholder="Name, place or year" aria-describedby="fr-scope"><button type="button" id="fr-qx" aria-label="Clear the search" hidden>&times;</button></span></span>
     <p class="fr-scope" id="fr-scope" aria-live="polite"></p>
   </div>
-  <section class="fr-col" aria-labelledby="fr-col-h"><h2 class="fr-h" id="fr-col-h">From the family collection</h2>
+  <section class="fr-col" aria-labelledby="fr-col-h"><h2 class="fr-h sronly" id="fr-col-h">From the family collection</h2>
     <ul class="fr-grid" id="fr-grid"></ul>
     <p class="fr-none" id="fr-none" hidden></p>
     <button type="button" class="fr-more" id="fr-more" hidden>Show more</button>
@@ -2180,7 +2080,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 })();
 </script>
 <!-- /DISC-BLOCKS-19DEC -->
-<nav class="fm-more" id="fm-more" aria-label="More to explore"><a href="discoveries.html?view=numbers">Compare lives and names</a><a href="cards.html">Family trading cards</a><a class="s" href="hide-and-seek.html">Family hide and seek</a></nav>
+<nav class="fm-more" id="fm-more" aria-label="More to explore"><a href="discoveries.html?view=numbers">Compare lives and names</a><a href="cards.html">Family trading cards</a><a href="hide-and-seek.html">Family hide and seek</a></nav>
 <!-- HIDE-SEEK-25DEC (tools/hide_and_seek.js) -->
 <div class="dz" id="dz-seek-row"><section class="dz-card" id="dz-seek" aria-labelledby="dz-seek-h"><div class="dz-head"><h2 id="dz-seek-h"><svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="24" rx="14" ry="10" fill="#ffda8a"/><circle cx="12" cy="13" r="5.5" fill="#ffda8a"/><circle cx="28" cy="13" r="5.5" fill="#ffda8a"/><circle cx="12" cy="13" r="2.4" fill="#2e1b32"/><circle cx="28" cy="13" r="2.4" fill="#2e1b32"/><path d="M13 25q7 5 14 0" fill="none" stroke="#2e1b32" stroke-width="2" stroke-linecap="round"/></svg>Family hide and seek</h2></div>
     <div class="dz-row"><div class="dz-board" aria-hidden="true"><svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="24" rx="14" ry="10" fill="#ffda8a"/><circle cx="12" cy="13" r="5.5" fill="#ffda8a"/><circle cx="28" cy="13" r="5.5" fill="#ffda8a"/><circle cx="12" cy="13" r="2.4" fill="#2e1b32"/><circle cx="28" cy="13" r="2.4" fill="#2e1b32"/><path d="M13 25q7 5 14 0" fill="none" stroke="#2e1b32" stroke-width="2" stroke-linecap="round"/></svg><b>A game for the kids</b></div>
@@ -2258,17 +2158,14 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 </main>
 
 <main id="view-stories" hidden>
-  <!-- The top of the bookcase: name plate, a one-line count, and the two controls (owner: no big heading above the shelf). -->
-  <div class="crown">
-    <div class="name"><h1>Bookshelf</h1><p id="st-count"></p></div>
-    <div class="crownctl">
-      <span class="sortseg st-view" id="st-view" role="group" aria-label="Show the books as"><button type="button" data-st-view="shelf" aria-pressed="true">Shelf</button><button type="button" data-st-view="list" aria-pressed="false">List</button></span>
-      <span class="sortlab" id="st-sortlab">Sort the shelf</span>
-      <span class="sortseg" id="st-sort" role="group" aria-labelledby="st-sortlab"></span>
-      <button type="button" class="surprise" id="st-surprise">Surprise me</button>
-    </div>
+  <!-- BOOKSHELF-SPINES-31DEC: every control keeps its place and size, whatever is on the shelf. -->
+  <div class="spn-bar">
+    <h1>Bookshelf</h1><p id="st-count"></p>
+    <div class="spn-by"><span id="st-sortlab">Arrange by</span><span class="spn-sort" id="st-sort" role="group" aria-labelledby="st-sortlab"></span></div>
+    <button type="button" id="st-view" data-st-view="list">List</button>
+    <button type="button" id="st-surprise">Surprise me</button>
   </div>
-  <div class="bookcase" id="st-list"></div>
+  <div class="spn-case" id="st-list"></div>
 </main>
 
 <main id="view-subway" hidden>
@@ -2370,7 +2267,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 </main>
 
 <main id="view-album" hidden>
-  <div class="ar-head"><h1>Family photo album</h1><p class="ar-say" id="al-say" aria-live="polite"></p>
+  <div class="ar-head"><h1 class="sronly">Family photo album</h1><p class="ar-say" id="al-say" aria-live="polite"></p>
     <span class="ar-seg" role="group" aria-label="Show the album as"><button type="button" data-al-mode="grid" aria-pressed="true">Pictures</button><button type="button" data-al-mode="list" aria-pressed="false">List</button></span></div>
   <div id="al-out"></div>
 </main>
@@ -2447,11 +2344,11 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 </div>
 
 <script src="calendar-data.js?v=c2e29213"></script>
-<script src="discoveries-data.js?v=1c3d99da"></script><script src="ff-linker-data.js?v=4890cba7"></script><script src="ff-linker.js?v=e602e20b"></script><script src="archive-name-counts.js?v=1e5031de"></script>
-<script src="charts-14dec.js?v=d96459ef"></script>
-<script src="papers-data.js?v=f0481b91"></script>
-<script src="papers-text.js?v=c6fe7e15"></script><script src="ff-highlight-boxes.js?v=964add57"></script>
-<script src="album-records-data.js?v=0ebed424"></script>
+<script src="discoveries-data.js?v=d758f5b9"></script><script src="ff-linker-data.js?v=4890cba7"></script><script src="ff-linker.js?v=e602e20b"></script><script src="archive-name-counts.js?v=1e5031de"></script>
+<script src="charts-14dec.js?v=756ff37e"></script>
+<script src="papers-data.js?v=4eaf5a53"></script>
+<script src="papers-text.js?v=b7db025b"></script><script src="ff-highlight-boxes.js?v=964add57"></script>
+<script src="album-records-data.js?v=22a7de59"></script><script src="photo-sides-data.js?v=095bd466"></script>
 <script>if (window.FFPlace) FFPlace.tidyData();</script>
 <script>
 (function () {
@@ -2520,7 +2417,11 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   function matchesPerson(ids, branch) {
     return !selectedPerson() || FFLines.keep(ids, branch);
   }
-  function storySeen(x) { return (x.branches || [x.b]).every(has) && matchesPerson(x.who || [], x.b); }
+  /* OFF-SHELF-31DEC: a story with "off" is no longer a book (tools/stories/off_shelf.py says why). Its fun fact stays, and leads to its home. */
+  function storyOurs(x) { return (x.branches || [x.b]).every(has) && matchesPerson(x.who || [], x.b); }
+  function storySeen(x) { return !x.off && storyOurs(x); }
+  function storyHref(x, k) { return x.off || 'discoveries.html?view=stories&book=' + k; }
+  function storyDoor(x) { var h = x.off || ''; return !h ? 'Read the story' : /view=records/.test(h) ? 'See the record' : /view=papers/.test(h) ? 'See the newspaper' : /view=album/.test(h) ? 'See the photograph' : /^mysteries/.test(h) ? 'See the mystery' : 'See on the Wheel'; }
   function eventSeen(e) {
     return has(e.b) && matchesPerson((e.p || []).map(function (q) { return q[1]; }), e.b);
   }
@@ -2619,31 +2520,17 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   var PIN = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6-5.600-6-10.200A6 6 0 0 1 18 10.800c0 4.600-6 10.200-6 10.200z"/><circle cx="12" cy="10.500" r="2.200"/></svg>';
   /* ---- Bookshelf: books packed into shelves that fit the width ---- */
   var shelf = { list: [], open: -1, label: [] };
-  /* Book size (brand pass, 8 Dec 2026): a short title makes a short book. The width is measured from the real lettering,
-     so the whole title always shows on the spine, never cut off. */
-  var probe = null;
-  function bookSize(x) {
-    var phone = window.innerWidth <= 640, n = x.t.length;
-    var top = phone ? 192 : (shelf.hmax || 200);   // SLIM-14DEC: the tallest book follows the shelf height that fits the screen
-    var h = Math.max(Math.min(phone ? 140 : 150, top - 50), Math.min(top, 60 + Math.round(n * 7.2)));
-    if (!probe) { probe = document.createElement('span'); probe.className = 'ttl book-probe'; probe.setAttribute('aria-hidden', 'true');
-      probe.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;width:auto;'; }
-    var host = document.getElementById('st-list') || document.body; if (probe.parentNode !== host) host.appendChild(probe);
-    probe.style.height = (h - 50) + 'px'; probe.textContent = x.t;
-    var w = Math.ceil(probe.getBoundingClientRect().width / (parseFloat(getComputedStyle(document.documentElement).zoom) || 1));
-    return { w: Math.max(44, w + 14), h: h };
-  }
   /* Ways to sort the shelf: [button label, group name for a story]. A century with more than 20 stories is split in half. */
   var SORTS = {
-    time: ['Oldest first', function (x, S) { if (!x.y) return 'Date not recorded'; var c = Math.floor(x.y / 100) * 100, n = S.filter(function (o) { return Math.floor(o.y / 100) * 100 === c; }).length; return n > 20 ? (x.y < c + 50 ? c + ' to ' + (c + 49) : (c + 50) + ' to ' + (c + 99)) : c + 's'; }],
-    place: ['By place', function (x) { var parts = String(x.pl || '').split(','); return parts[parts.length - 1].trim() || 'Place unknown'; }],
-    topic: ['By topic', function (x) { return KITCHEN.stories.indexOf((window.DISCOVERY_STORIES || []).indexOf(x)) >= 0 ? 'Kitchen' : x.tp || 'Not sorted yet'; }],
+    time: ['Year', function (x, S) { if (!x.y) return 'Date not recorded'; var c = Math.floor(x.y / 100) * 100, n = S.filter(function (o) { return Math.floor(o.y / 100) * 100 === c; }).length; return n > 20 ? (x.y < c + 50 ? c + ' to ' + (c + 49) : (c + 50) + ' to ' + (c + 99)) : c + 's'; }],
+    place: ['Place', function (x) { var parts = String(x.pl || '').split(','); return parts[parts.length - 1].trim() || 'Place unknown'; }],
+    topic: ['Topic', function (x) { return KITCHEN.stories.indexOf((window.DISCOVERY_STORIES || []).indexOf(x)) >= 0 ? 'Kitchen' : x.tp || 'Not sorted yet'; }],
     gen: ['Generation', function (x) { return genLabel(storyGen(x)); }]
   };
   /* Kitchen, a topic (Halley, 31 Dec 2026; a shelf of its own from 25 Dec): the food stories, the Newspapers articles filed under Cooking, and the cooking
      mysteries, together at the end of By topic. To add one: a story's place in DISCOVERY_STORIES, or a mystery's id on mysteries.html.
      Articles come by themselves once they are filed under Cooking. No entries: no Kitchen topic. */
-  var KITCHEN = { stories: [78, 81, 83, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115], mysteries: [{ id: 'berg-school-lunches', t: 'Anna Berg’s school lunches', b: 'berg', who: ['P025'] }] };
+  var KITCHEN = { stories: [81, 83, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115], mysteries: [{ id: 'berg-school-lunches', t: 'Anna Berg’s school lunches', b: 'berg', who: ['P025'] }] };
   function kitchenExtras() {   // what stands on the shelf beside the books: each opens on its own page
     var seen = function (bs, who) { return bs.some(has) && matchesPerson(who, bs[0]); }, out = [];
     (window.DISCOVERY_PAPERS || []).forEach(function (x, i) {
@@ -2662,39 +2549,6 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     var n = g - 3, sfx = (n % 10 === 2 && n % 100 !== 12) ? 'nd' : (n % 10 === 3 && n % 100 !== 13) ? 'rd' : (n % 10 === 1 && n % 100 !== 11) ? 'st' : 'th';
     return n + sfx + ' great-grandparents';
   }
-  /* Draft: the count line has some fun with whichever branches are picked */
-  function shelfCount(n) {
-    var one = oneBranch(), nm = one ? BRNAME[one] : '';
-    if (!n) return 'An empty shelf, for now';
-    if (isAll()) return n + ' family stories, and room for yours';
-    if (one && n <= 5) return 'Only ' + n + ' so far: the ' + nm + ' shelf is waiting for more';
-    if (one) return n + ' ' + nm + ' tales on the shelf';
-    return n + ' stories from the ' + selNames() + ' branches';
-  }
-  var ARRANGE = [['time', 'Oldest first'], ['place', 'Place'], ['topic', 'Topic'], ['gen', 'Generation']];
-  function buildShelfDraft() {   // only with ?draft=1, so Halley can judge it before it replaces "Sort the shelf"
-    var ctl = document.querySelector('#view-stories .crownctl'); if (!ctl || ctl.querySelector('.shelfdraft')) return;
-    ctl.innerHTML = '<div class="shelfdraft"><div class="shelfsearch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>' +
-      '<input id="st-q" type="text" inputmode="search" enterkeyhint="search" placeholder="Search a name, place or word" aria-label="Search the books" autocomplete="off"><button type="button" id="st-qx" aria-label="Clear the search" hidden>&times;</button></div>' +
-      '<span class="shelfhits" id="st-hits" aria-live="polite"></span>' +
-      '<div class="arrange"><button type="button" class="arr" data-arr="-1" aria-label="Previous way to arrange">&lsaquo;</button><label title="Arrange the books"><svg class="arrico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="3.5" height="16" rx=".8"/><rect x="8.5" y="7" width="3.5" height="13" rx=".8"/><rect x="14" y="10" width="3.5" height="10" rx=".8"/><path d="M19.5 20.5 22 12"/></svg><select id="st-arr" aria-label="Arrange the books by">' +
-      ARRANGE.map(function (a) { return '<option value="' + a[0] + '">' + a[1] + '</option>'; }).join('') + '</select></label><button type="button" class="arr" data-arr="1" aria-label="Next way to arrange">&rsaquo;</button></div></div>';
-    var h = document.querySelector('#view-stories .crown h1'); if (h) h.classList.add('sronly');   // the tab already says Bookshelf
-    var q = document.getElementById('st-q');
-    q.addEventListener('input', function () { document.getElementById('st-qx').hidden = !q.value; applySearch(); });
-    document.getElementById('st-qx').addEventListener('click', function () { q.value = ''; this.hidden = true; applySearch(); q.focus(); });
-    document.getElementById('st-arr').addEventListener('change', function () { state.sort = this.value; history.replaceState(null, '', url()); renderStories(); });
-  }
-  function applySearch() {
-    var q = document.getElementById('st-q'), hits = document.getElementById('st-hits'); if (!q) return;
-    var w = q.value.trim().toLowerCase(), n = 0;
-    Array.prototype.forEach.call(document.querySelectorAll('#st-list .book'), function (b) {
-      var x = b.hasAttribute('data-book') ? shelf.list[+b.getAttribute('data-book')] : { t: b.getAttribute('aria-label') }, on = false;   // an article or mystery on the Kitchen shelf is matched on its label
-      if (w && x) { var hay = [x.t, x.pl, x.d, x.tp, String(x.y)].concat((x.who || []).map(function (id) { var p = PEOPLE.filter(function (o) { return o.id === id; })[0]; return p ? p.n : ''; })).join(' ').toLowerCase(); on = hay.indexOf(w) >= 0; }
-      b.classList.toggle('hit', !!w && on); b.classList.toggle('dim', !!w && !on); if (on) n++;
-    });
-    hits.textContent = w ? (n === 1 ? '1 book' : n + ' books') : '';
-  }
   /* Surprise me draws from the starred stories (st, chosen in tools/build_discoveries.py, STORY_STARS), shuffled like a
      deck so none comes up twice until all have been seen. A branch with fewer than 3 starred stories uses all of its books. */
   function surpriseBook() {
@@ -2712,6 +2566,8 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   function renderStories() {
     var wasOpen = shelf.open >= 0 && document.querySelector('#bookstage .openbook') ? shelf.list[shelf.open] : null;   // a re-render keeps the open book (06 F-ss-b: ?book= links)
     var wantBook = state.book; state.book = null;
+    var offBook = wantBook === null || wantBook === undefined ? null : (window.DISCOVERY_STORIES || [])[wantBook];   // an old link to a story that is no longer a book opens its home
+    if (offBook && offBook.off) { var shr = new URLSearchParams(location.search).get('share'); if (!shr || storyOurs(offBook)) { location.replace(offBook.off + (shr ? '&share=' + encodeURIComponent(shr) : '')); return; } }
     var toKitchen = state.toKitchen; state.toKitchen = false;
     shelf.list = (window.DISCOVERY_STORIES || []).filter(function (x, i) { return storySeen(x); });
     shelf.list.sort(function (a, b) { return (a.y || 9999) - (b.y || 9999); });   // oldest first, undated last (Council 30 Dec)
@@ -2719,10 +2575,10 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     shelf.open = -1;
     var S = shelf.list;
     var ys = S.map(function (x) { return x.y; });
-    document.getElementById('st-count').textContent = state.draft ? shelfCount(S.length) : S.length + (S.length === 1 ? ' family story' : ' family stories') + selIn();
+    document.getElementById('st-count').textContent = S.length + (S.length === 1 ? ' story' : ' stories');
     // Sort the shelf: the same books grouped another way, each group behind a divider card. The data is already oldest first.
-    document.getElementById('st-list').classList.toggle('as-list', arx.shelf === 'list');
-    Array.prototype.forEach.call(document.querySelectorAll('[data-st-view]'), function (b) { var on = b.getAttribute('data-st-view') === arx.shelf; b.setAttribute('aria-pressed', String(on)); b.classList.toggle('on', on); });
+    document.getElementById('st-list').className = arx.shelf === 'list' ? 'as-list' : 'spn-case';
+    var vb = document.getElementById('st-view'), asList = arx.shelf === 'list'; vb.setAttribute('data-st-view', asList ? 'shelf' : 'list'); vb.textContent = asList ? 'Shelf' : 'List'; vb.setAttribute('aria-label', asList ? 'Shelf: show the books on the shelf' : 'List: show the books as a list');
     var sort = SORTS[state.sort] ? state.sort : 'time', key = SORTS[sort][1], order = [], groups = {};
     var listKey = sort + '|' + S.length + '|' + (S[0] ? S[0].t : ''); if (shelf.listKey !== undefined && shelf.listKey !== listKey) { arx.books = LIST_STEP; if (/[?&]upto=/.test(location.search)) history.replaceState(history.state, '', url()); } shelf.listKey = listKey;   // another order or family starts at the top
     S.forEach(function (x) { var k = key(x, S); if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(x); });
@@ -2736,14 +2592,12 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     order.forEach(function (k) { groups[k].forEach(function (x, n) { shelf.list.push(x); shelf.label.push(n ? '' : k); }); });
     if (shelf.extra.length) shelf.extra[0].lab = groups.Kitchen ? '' : 'Kitchen';
     if (wasOpen) { shelf.open = shelf.list.indexOf(wasOpen); if (shelf.open < 0) closeBook(false); }
-    if (state.draft) { buildShelfDraft(); document.getElementById('st-arr').value = sort; }
-    if (document.getElementById('st-sort')) document.getElementById('st-sort').innerHTML = Object.keys(SORTS).filter(function (k) { return k !== 'gen'; }).map(function (k) { return '<button type="button" data-sort="' + k + '" class="' + (k === sort ? 'on' : '') + '" aria-pressed="' + (k === sort) + '">' + SORTS[k][0] + '</button>'; }).join('');
+    if (document.getElementById('st-sort')) document.getElementById('st-sort').innerHTML = ['time', 'topic', 'place'].map(function (k) { return '<button type="button" data-sort="' + k + '" class="' + (k === sort ? 'on' : '') + '" aria-pressed="' + (k === sort) + '">' + SORTS[k][0] + '</button>'; }).join('');
     if (toKitchen && shelf.label.indexOf('Kitchen') >= 0) arx.books = Math.max(arx.books, Math.ceil((shelf.label.indexOf('Kitchen') + LIST_STEP) / LIST_STEP) * LIST_STEP);
     packShelves();
-    if (toKitchen) setTimeout(function () { var d = Array.prototype.filter.call(document.querySelectorAll('#st-list .divider, #st-list .li-h'), function (e) { return e.textContent === 'Kitchen'; })[0]; if (d) d.scrollIntoView({ block: 'center' }); }, 400);   // an old Kitchen link opens at that topic
+    if (toKitchen) setTimeout(function () { var d = Array.prototype.filter.call(document.querySelectorAll('#st-list .spn-h, #st-list .li-h'), function (e) { return e.textContent === 'Kitchen'; })[0]; if (d && d.matches('.spn-h')) d = d.nextElementSibling; if (d) d.scrollIntoView({ block: 'center' }); }, 400);   // an old Kitchen link opens at that topic
     if (wantBook !== null && wantBook !== undefined) { var wi = shelf.list.indexOf((window.DISCOVERY_STORIES || [])[wantBook]); if (wi >= 0) openBook(wi); }
   }
-  var GOLDBOOK = '<button type="button" class="goldbook" id="st-surprise" aria-label="Surprise me: open a book at random"><span class="ttl">Surprise me</span><span class="gq">?</span></button>';
   /* BOOK-LIST-31DEC (Council 30 Dec): the same books in the same order as a plain list, with a line on each. */
   var LIST_STEP = 12;
   function listFirst(t) {   // the first whole sentence; "Rev." or "J." does not end one
@@ -2778,46 +2632,26 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (rec) renderRecords(); else packShelves();
     var nx = document.querySelectorAll(rec ? '#rc-out > li .ar-link' : '#st-list .st-b')[was]; if (nx) nx.focus({ preventScroll: true });
   });
+  /* BOOKSHELF-SPINES-31DEC: bookshelf-spines.js draws the books; this says which, in what order, and what each opens. */
   function packShelves() {
-    if (document.getElementById('st-list').classList.contains('as-list')) { shelfAsList(document.getElementById('st-list')); return; }
-    var box = document.getElementById('st-list'), nBooks = shelf.list.length, extra = shelf.extra || [], S = shelf.list.concat(extra);
+    var box = document.getElementById('st-list');
+    if (box.classList.contains('as-list')) { shelfAsList(box); return; }
+    var nBooks = shelf.list.length, extra = shelf.extra || [], S = shelf.list.concat(extra), phone = window.innerWidth <= 640;
     var label = shelf.label.concat(extra.map(function (x) { return x.lab || ''; }));
-    if (!S.length) { box.innerHTML = '<div class="empty" style="margin:14px 0">' + 'No stories' + ' in this branch yet.</div>'; return; }
-    var cs = getComputedStyle(box), phone = window.innerWidth <= 640;
-    var room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - (phone ? 4 : 8), gap = phone ? 2 : 3;
-    var rows = [[]], used = state.draft ? 60 : 0;   // draft: room for the gold "Surprise me" book at the start of the top shelf
-    S.forEach(function (x, i) {
-      var z = bookSize(x), w = z.w + 4 + (label[i] ? 32 + gap : 0);
-      if (used + w > room && rows[rows.length - 1].length) { rows.push([]); used = 0; }
-      rows[rows.length - 1].push(i); used += w + gap;
+    if (!S.length) { box.innerHTML = '<div class="empty">No stories in this branch yet.</div>'; return; }
+    if (!shelf.fonts) { shelf.fonts = 'coming'; var go = function () { if (shelf.fonts === 'here') return; shelf.fonts = 'here'; var v = document.getElementById('view-stories'); if (!v.hidden) packShelves(); else box.classList.remove('spn-wait'); }; FF_SPINES.ready().then(function () { if (shelf.fonts === 'here' && !document.getElementById('view-stories').hidden) packShelves(); else go(); }, go); setTimeout(go, 1500); }
+    box.classList.toggle('spn-wait', shelf.fonts !== 'here');   // the books show once their lettering has loaded, so none of them jumps
+    var cs = getComputedStyle(box), big = document.documentElement.classList.contains('ff-big');
+    var room = window.innerHeight - (box.getBoundingClientRect().top + window.scrollY) - parseFloat(cs.borderTopWidth) - 2;
+    box.innerHTML = FF_SPINES.draw({
+      width: box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), phone: phone, tall: phone || big ? 228 : FF_SPINES.tall(room), esc: esc,
+      items: S.map(function (x, i) {
+        var own = i < nBooks, say = esc([x.t, x.say, x.y || (x.say ? '' : 'date not recorded'), BRNAME[x.b] + ' branch'].filter(Boolean).join(', '));
+        return { x: x, label: label[i] || '', tag: (own ? '<button type="button" data-book="' + i + '" aria-expanded="false"' : '<a href="' + esc(x.href) + '"') + ' aria-label="' + say + '"', end: own ? '</button>' : '</a>' };
+      })
     });
-    box.innerHTML = rows.map(function (r, ri) {
-      return '<div class="shelfrow"' + (shelf.hmax ? ' style="height:' + (shelf.hmax + 16) + 'px"' : '') + '>' + (state.draft && ri === 0 ? GOLDBOOK : '') + r.map(function (i) {
-        var x = S[i], z = bookSize(x), h = 0; for (var c = 0; c < x.t.length; c++) h = (h * 31 + x.t.charCodeAt(c)) % 9973;   // steady per title, so a book looks the same however the shelf is sorted
-        return (label[i] ? '<div class="divider"><span>' + esc(label[i]) + '</span></div>' : '') +
-          (i < nBooks ? '<button type="button" data-book="' + i + '" aria-expanded="false"' : '<a href="' + esc(x.href) + '"') + ' class="book s' + (h % 3) + '" data-b="' + esc(x.b) + '" aria-label="' + esc(x.t + ', ' + (x.say ? x.say + ', ' : '') + (x.y || (x.say ? '' : 'date not recorded')) + (x.y || !x.say ? ', ' : '') + BRNAME[x.b] + ' branch') + '" style="--c:' + col(x.b) + ';--dk:' + [0, 6, 12, 3, 9][h % 5] + '%;width:' + (z.w + [0, 2, 4][h % 3]) + 'px;height:' + z.h + 'px"><span class="ttl" style="' + 'height:' + (z.h - 50) + 'px">'  + esc(x.t) + '</span> <span class="yr">' + esc(x.y || (i < nBooks ? '\u2014' : '?')) + '</span>' + (i < nBooks ? '</button>' : '</a>');
-      }).join('') + '</div>';
-    }).join('');
     shelf.width = box.clientWidth; shelf.vh = window.innerHeight;
-    if (shelfFit()) return;
-    if (!shelf.fontsWait && document.fonts && document.fonts.status !== 'loaded') { shelf.fontsWait = true; document.fonts.ready.then(function () { if (!document.getElementById('view-stories').hidden) packShelves(); }); }
-    applySearch();
     if (shelf.open >= 0) { var o = shelf.open; shelf.open = -1; openBook(o, true); }
-  }
-  /* SLIM-14DEC (Halley, 14 Dec 6:13 pm PT: the Bookshelf opened with a bit of the last shelf cut off): on a computer the
-     shelves take a height that makes the first screen end on a whole shelf, taller or shorter (books 150 to 260 px). */
-  function shelfFit() {
-    if (shelf.fitting || window.innerWidth <= 640 || document.documentElement.classList.contains('ff-big')) return false;
-    var rows = document.querySelectorAll('#st-list .shelfrow'); if (rows.length < 2) return false;
-    var cur = shelf.hmax || 200, rowH = rows[0].offsetHeight, over = rowH - cur;
-    var top = rows[0].getBoundingClientRect().top + window.scrollY, avail = window.innerHeight - top - 2;
-    if (rows.length * rowH <= avail) return false;
-    var k = Math.floor(avail / rowH), left = avail - k * rowH; if (k >= 1 && (left <= 6 || left >= rowH - 6)) return false;   // already ends on a shelf
-    var down = Math.floor(avail / (k + 1) - over), up = k >= 1 ? Math.floor(avail / k - over) : 0;
-    var want = down >= 150 ? down : (up && up <= 260 ? up : cur);
-    if (Math.abs(want - cur) < 4) return false;
-    shelf.hmax = want; shelf.fitting = true; try { packShelves(); } finally { shelf.fitting = false; }
-    return true;
   }
   window.addEventListener('load', function () { setTimeout(function () { var v = document.getElementById('view-stories'); if (v && !v.hidden) packShelves(); }, 250); });   // after the header and fonts settle
   function closeBook(refocus) {
@@ -4010,7 +3844,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     }
     // from the family stories: only what the story says, with a way to the book
     var tales = []; (window.DISCOVERY_STORIES || []).forEach(function (x, k) {
-      if (x.fact && storySeen(x)) tales.push({ n: x.fact.n, pre: x.fact.pre || '', year: !!x.fact.year, t: esc(x.fact.t) + ' <a href="discoveries.html?view=stories&amp;book=' + k + '" data-book="' + k + '">Read the story</a>.' });
+      if (x.fact && storyOurs(x)) tales.push({ n: x.fact.n, pre: x.fact.pre || '', year: !!x.fact.year, t: esc(x.fact.t) + ' <a href="' + esc(storyHref(x, k)) + '"' + (x.off ? '' : ' data-book="' + k + '"') + '>' + storyDoor(x) + '</a>.' });
     });
     // in uniform
     var wars = {}, cards = []; P.forEach(function (p) { (p.mil || []).forEach(function (m) { if (m[1]) (wars[m[0]] = wars[m[0]] || []).push(p); else if (cards.indexOf(p) < 0) cards.push(p); }); });
@@ -4205,7 +4039,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     ['people', 'Ancestors on the Wheel', 'max', function (P) { return P.length ? [P.length, String(P.length)] : null; }],
     ['countries', 'Countries', 'max', function (P) { var n = Object.keys(countryCounts(P)).length; return n ? [n, String(n)] : null; }],
     ['crossings', 'Ocean crossings', 'max', function (P, b) { var n = (window.DISCOVERY_CROSSINGS || []).filter(function (c) { return c.b === b && c.yL; }).length; return [n, String(n)]; }],
-    ['stories', 'Family stories', 'max', function (P, b) { var n = (window.DISCOVERY_STORIES || []).filter(function (x) { return x.b === b; }).length; return [n, String(n)]; }],
+    ['stories', 'Family stories', 'max', function (P, b) { var n = (window.DISCOVERY_STORIES || []).filter(function (x) { return x.b === b && !x.off; }).length; return [n, String(n)]; }],
     ['bride', 'Youngest to marry', 'min', function (P) { var w = ageEvents(P).filter(function (e) { return e.k === 'wed' && !e.q; }).sort(function (x, y) { return x.a - y.a; })[0]; return w ? [w.a, String(w.a), w.p] : null; }],
     ['parent', 'Oldest new parent', 'max', function (P) { var k = ageEvents(P).filter(function (e) { return e.k === 'child' && !e.q; }).sort(function (x, y) { return y.a - x.a; })[0]; return k ? [k.a, String(k.a), k.p] : null; }],
     ['name', 'Longest name', 'max', function (P) { var l = P.slice().sort(function (x, y) { return y.n.replace(/[^A-Za-zÀ-ž]/g, '').length - x.n.replace(/[^A-Za-zÀ-ž]/g, '').length; })[0]; return l ? [l.n.replace(/[^A-Za-zÀ-ž]/g, '').length, l.n.replace(/[^A-Za-zÀ-ž]/g, '').length + ' letters', l] : null; }]
@@ -4720,7 +4554,11 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   var PD_BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
   var pd = { pg: 0, dec: '', pages: [], keep: null, hl: false, at: null, all: false, has: {} };
   function pdBase(f) { f = String(f || '').split('?')[0]; return f.slice(f.lastIndexOf('/') + 1); }   // PAPER-PEOPLE-22DEC: a file's ?r= cache tag is not part of its name
-  function pdHeld(x) { return !!x.held || (!!x.img && ((x.y || 0) >= 1964 || (PD_TX.held || []).indexOf(pdBase(x.img)) >= 0)); }   // in copyright: the story in brief, never the scan
+  function pdFam(x) {   // a clipping kept in the private store and opened for anyone with the archive link (family-media-list.js; Halley 21 Dec 2026)
+    var M = window.FF_FAMILY_MEDIA, m = /(?:^|\/)img-([a-z0-9]{10})\.jpg$/.exec(String(x.img || ''));
+    return !!(M && m && M.links && (M.open || []).indexOf(m[1]) >= 0);
+  }
+  function pdHeld(x) { return !!x.held || (!!x.img && !pdFam(x) && ((x.y || 0) >= 1964 || (PD_TX.held || []).indexOf(pdBase(x.img)) >= 0)); }   // in copyright: the story in brief, never the scan
   function pdScan(x) { return !!x.img && !pdHeld(x); }
   function pdPaper(x) {
     if (x.mast) return 'The ' + x.mast;
@@ -4806,10 +4644,10 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     L.forEach(function (x) { by[ppSec(x)].push(x); });
     var order = by.news.concat(by.wed, by.obit, by.cook, by.travel);
     if (L.length) {   // the front page: the story with the most family in it leads, then the best of each section
-      var score = function (x) { return pdWho(x).length * 10 + (pdScan(x) || !x.img ? 3 : 0) + (x.y ? 1 : 0); };
+      var score = function (x) { return (pdScan(x) ? 1000 : 0) + pdWho(x).length * 10 + (x.y ? 1 : 0); };   // REAL-CLIPPINGS-31DEC: an article with its clipping always comes before one without
       var best = function (a) { return a.slice().sort(function (p, q) { return score(q) - score(p) || (p.y || 9999) - (q.y || 9999); }); };
       var lead = best(order)[0], front = [lead], want = pdFrontN();
-      ['obit', 'wed', 'news', 'cook', 'travel'].forEach(function (s) { var c = best(by[s]).filter(function (x) { return front.indexOf(x) < 0; })[0]; if (c && front.length <= want) front.push(c); });
+      ['obit', 'wed', 'news', 'cook', 'travel'].forEach(function (s) { var c = best(by[s]).filter(function (x) { return front.indexOf(x) < 0 && pdScan(x); })[0]; if (c && front.length <= want) front.push(c); });
       best(order).forEach(function (x) { if (front.length <= want && front.indexOf(x) < 0) front.push(x); });
       pages.push({ sec: 'front', items: front, from: 1 });
     }
@@ -4823,7 +4661,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   }
   function pdPic(x) {
     if (pdScan(x)) { var th = (typeof frThumb === 'function' && frThumb(x.img)) || x.img; return '<img data-ffpic src="' + esc(th) + '" alt="" loading="lazy" decoding="async">'; }
-    return '<span class="pd-mini"><small>' + esc(pdPaper(x) || 'Newspaper') + '</small><b>' + esc(x.head) + '</b>' + (x.deck ? '<i>' + esc(x.deck) + '</i>' : '') + (!x.img && x.body ? '<span class="bd">' + esc(x.body.join(' ')) + '</span>' : '') + '</span>';
+    return '';   // REAL-CLIPPINGS-31DEC: no scan, no picture; never a drawn clipping
   }
   var PD_PERSON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
   function pdSlot(x, lead) {
@@ -4831,8 +4669,8 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
       m = w.filter(function (q) { return !q[1]; }).map(function (q) { return q[0]; }).filter(function (s, k, a) { return a.indexOf(s) === k; }).length, when = x.y ? String(x.y) : 'Undated', paper = pdPaper(x),
       tag = (n ? n + (n === 1 ? ' person' : ' people') + ' linked' : '') + (m ? (n ? ', ' + m + ' more named' : m + (m === 1 ? ' person' : ' people') + ' named') : ''),
       chip = n + m ? (n + m) + (n + m === 1 ? ' person' : ' people') : '';   // PAIR-A-COUNT-22DEC: the card shows everyone the clipping names, as its People list does (short, so the paper's name keeps its room); the label and tooltip say how many are linked
-    return '<button type="button" class="pd-st' + (lead ? ' lead' : '') + '" role="listitem" data-pp="' + ppGlobal(x) + '" aria-label="' + esc(x.head + ', ' + when + (tag ? ', ' + tag : '')) + '">' +
-      '<span class="pd-k">' + esc((pd.curSec === 'front' || pd.curSec === 'all' || !pd.curSec ? PD_KIND[ppSec(x)] + ' · ' : '') + when) + '</span><span class="pd-h">' + esc(x.head) + '</span><span class="pd-pic">' + pdPic(x) + '</span>' +
+    return '<button type="button" class="pd-st' + (lead ? ' lead' : '') + (pdScan(x) ? '' : ' words') + '" role="listitem" data-pp="' + ppGlobal(x) + '" aria-label="' + esc(x.head + ', ' + when + (tag ? ', ' + tag : '')) + '">' +
+      '<span class="pd-k">' + esc((pd.curSec === 'front' || pd.curSec === 'all' || !pd.curSec ? PD_KIND[ppSec(x)] + ' · ' : '') + when) + '</span><span class="pd-h">' + esc(x.head) + '</span>' + (pdScan(x) ? '<span class="pd-pic">' + pdPic(x) + '</span>' : '') +
       '<span class="pd-t">' + esc(pdText(x)) + '</span><span class="pd-m"><span class="pa">' + esc(paper) + '</span>' + (chip ? '<span class="pp" title="' + esc(tag) + '">' + PD_PERSON + esc(chip) + '</span>' : '') + '</span></button>';
   }
   function pdRender() {
@@ -4872,14 +4710,14 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
       bx: pdScan(x) ? (PD_TX.boxes[pdBase(x.img)] || []) : [], names: pdNames(x), art: ''
     };
     if (!pdScan(x)) {
-      d.art = '<p class="ms">' + esc(paper || 'Newspaper') + (x.date ? ' · ' + esc(x.date) : x.y ? ' · ' + x.y : '') + '</p><h4 class="lb">' + esc(x.head) + '</h4>' + (x.deck ? '<p class="dk">' + esc(x.deck) + '</p>' : '') +
-        (held ? '<p>' + spText({ d: x.cap || '', who: pdWho(x).map(function (w) { return w[1]; }).filter(Boolean), yr: x.y }) + '</p><p class="why">The Gazette includes a summary and the source citation.</p><p class="ct">' + esc(x.cite || '') + '</p>'
+      d.note = !x.body; d.art = (x.body ? '<p class="ms">' + esc(paper || 'Newspaper') + (x.date ? ' · ' + esc(x.date) : x.y ? ' · ' + x.y : '') + '</p>' : '') + '<h4 class="lb">' + esc(x.head) + '</h4>' + (x.deck ? '<p class="dk">' + esc(x.deck) + '</p>' : '') +
+        (held ? '<p>' + spText({ d: x.cap || '', who: pdWho(x).map(function (w) { return w[1]; }).filter(Boolean), yr: x.y }) + '</p><p class="why">We don\u2019t have a copy of this clipping yet.</p><p class="ct">' + esc(x.cite || '') + '</p>'
               : (window.FFLink ? FFLink.paras(x.body || [], pdWho(x).map(function (w) { return w[1]; }).filter(Boolean), '', x.y) : (x.body || []).map(esc)).map(function (t) { return '<p>' + t + '</p>'; }).join('') + (x.note ? '<p class="ct">' + esc(x.note) + '</p>' : ''));
     }
     if (x.summaryOnly && /^https:\/\/www\.newspapers\.com\/image\/[0-9]+\/$/.test(x.sourceUrl || '')) {
       d.art += '<p class="ct">' + esc(x.cite || '') + ' <a href="' + esc(x.sourceUrl) + '">View the original newspaper page</a></p>';
     }
-    if (Number.isInteger(x.storyIndex) && (window.DISCOVERY_STORIES || [])[x.storyIndex]) {
+    if (Number.isInteger(x.storyIndex) && (window.DISCOVERY_STORIES || [])[x.storyIndex] && !window.DISCOVERY_STORIES[x.storyIndex].off) {
       d.story = 'discoveries.html?view=stories&amp;branch=' + window.DISCOVERY_STORIES[x.storyIndex].b + '&amp;book=' + x.storyIndex;
       if (d.art) d.art += '<p><a href="' + d.story + '">Read the related family story</a></p>';   // a scan keeps its picture: the link goes under the caption instead
     }
@@ -4907,7 +4745,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     VMK.style.left = VIMG.offsetLeft + 'px'; VMK.style.top = VIMG.offsetTop + 'px'; VMK.style.width = VIMG.offsetWidth + 'px'; VMK.style.height = VIMG.offsetHeight + 'px';
     if (VMK.getAttribute('data-for') !== d.f) { VMK.setAttribute('data-for', d.f); VMK.innerHTML = d.bx.map(function (b) { return '<i style="left:' + (b[0] * 100) + '%;top:' + (b[1] * 100) + '%;width:' + (b[2] * 100) + '%;height:' + (b[3] * 100) + '%"></i>'; }).join(''); }
   }
-  function pdArt(d) { VART.innerHTML = d.art; if (pd.hl && !pdHeld(d.x)) pdMark(VART, d.names); }
+  function pdArt(d) { VART.classList.toggle('note', !!d.note); VART.innerHTML = d.art; if (pd.hl && !pdHeld(d.x)) pdMark(VART, d.names); }
   function pdCanMark() {   // names can be marked on a scan on show, in typed text, or in the article's own words; never on a summary or on a scan that needs a sign-in
     var d = viewer.list && viewer.list[viewer.pos]; if (!d || !d.np) return;
     var seen = !d.art && !/^data:/.test(VIMG.src), words = (d.tx && !d.tx.none) || (d.art && !pdHeld(d.x));
@@ -5296,7 +5134,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   function renderAlbum() {
     var L = ALBUM.filter(arSeen); arCur.album = L;
     Array.prototype.forEach.call(document.querySelectorAll('[data-al-mode]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-al-mode') === arx.mode)); });
-    document.getElementById('al-say').textContent = L.length ? L.length + ' photograph' + (L.length === 1 ? '' : 's') + selIn() + '.' : '';
+    document.getElementById('al-say').textContent = L.length ? L.length + ' photograph' + (L.length === 1 ? '' : 's') + selIn() : '';
     var out = document.getElementById('al-out'), pics = arPics(L);
     if (!L.length) { out.innerHTML = '<p class="ar-none">No family photographs' + selIn() + ' yet.</p>'; return; }
     if (arx.mode === 'list') {
@@ -5561,6 +5399,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     document.getElementById('fr-scope').innerHTML = h.join(' · ');
   }
   function renderRoom(keep) {
+    document.getElementById('fr-col-h').classList.toggle('sronly', !frNorm(fr.q).trim());   // the page already says it; only a search needs the line (COPY-31DEC)
     var all = frItems(), q = frNorm(fr.q).trim(), grid = document.getElementById('fr-grid'), none = document.getElementById('fr-none'), more = document.getElementById('fr-more');
     if (shelf.open >= 0) closeBook(false);   // Back from an open book: the book goes back on the shelf, not over the room
     frScope();
@@ -5675,7 +5514,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
       const lines=window.FFLines?.active?.()||[];
       const raw=facts(people);
       try{
-        window.FFReveal({people,branches:SEL().filter(has),lines,stories:window.DISCOVERY_STORIES||[],storySeen,personScope:selectedPerson()?FFExplore.state():null,facts:raw,
+        window.FFReveal({people,branches:SEL().filter(has),lines,stories:window.DISCOVERY_STORIES||[],storySeen:storyOurs,storyHref,storyDoor,personScope:selectedPerson()?FFExplore.state():null,facts:raw,
           one:raw[raw.length-1].t,spText,esc,places:[["Holmedal","HOLMEDAL",["berg"]],["Doyon","DOYON",["berg"]],["Luster","LUSTER",["hiam"]],["Radnice","RADNICE",["rosenow"]],["Waupaca","WAUPACA",["georgeson","rosenow"]],["Farmington","FARMINGTON_CT",["georgeson"]],["Town of St. Lawrence","ST_LAWRENCE_WI",["georgeson"]],["Lisbon","LISBON_ND",["berg","hiam"]],["Freeman Township","FREEMAN_WI",["hiam"]],["Belle River Township","BERGEN_DOUGLAS",["berg"]],["Bethel","BETHEL_VT",["georgeson"]],["Høyum farm","HOYUM",["hiam"]],["Wethersfield","WETHERSFIELD",["georgeson"]],["Berlin-Charlottenburg","BERLIN_CHARLOTTENBURG",["rosenow"]],["Chicago","CHICAGO",["rosenow"]],["Moor colony","MOOR",["hiam"]],["Devils Lake","DEVILS_LAKE",["berg"]],["Germany","GERMANY",["berg","hiam"]],["Karleby","KARLEBY_FALSTER",["georgeson"]],["Englevale","ENGLEVALE",["hiam"]],["Leirmo farm","LEIRMO",["hiam"]],["Midgaard farm","MIDGAARD",["hiam"]],["Selje parish","SELJE",["hiam"]],["Windham","WINDHAM_CT",["georgeson"]],["Fredersdorf","FREDERSDORF_UM",["rosenow"]],["Lancaster","LANCASTER_MA",["georgeson"]],["McLeod County","MCLEOD",["berg"]],["Mutterschied","MUTTERSCHIED",["hiam"]],["Simmern","SIMMERN",["hiam"]],["Nes i Hallingdal","NES_HALLINGDAL",["hiam"]],["New York City","NEW_YORK",["georgeson","rosenow"]],["Bregninge","BREGNINGE_LOL",["georgeson"]],["Claydon","CLAYDON",["georgeson"]],["Hemsedal church","HEMSEDAL",["hiam"]],["Ireland","IRELAND",["georgeson"]],["Jimramovské Paseky","JIMRAMOVSKE_PASEKY",["berg"]],["Windsor","WINDSOR_CT",["georgeson"]],["Delaware County","DELAWARE_IA",["georgeson"]],["Fitchburg","FITCHBURG",["georgeson"]],["Haddam","HADDAM",["georgeson"]],["Jimramov","JIMRAMOV",["berg"]],["La Crosse","LACROSSE",["hiam"]],["Minneapolis","MINNEAPOLIS",["berg","hiam"]],["Sweden","SWEDEN",["berg"]],["Sønder Alslev","SONDER_ALSLEV",["georgeson"]],["Town of Helvetia","HELVETIA_WI",["georgeson"]],["Glencoe","GLENCOE",["berg"]],["Gol","GOL",["hiam"]],["Kierlingdal farm","KIERLINGDAL",["hiam"]],["Kulen farm","KULEN",["hiam"]],["Mission Creek Township","MISSION_CREEK",["berg"]],["Mørkri farm","MORKRI",["hiam"]],["Outagamie County","OUTAGAMIE_WI",["georgeson"]],["Pine City","PINE_CITY",["berg"]],["Sherburne","SHERBURNE_VT",["georgeson"]],["Town of Buena Vista","BUENA_VISTA_WI",["rosenow"]],["Town of Sterling","STERLING_VERNON",["hiam"]],["Waconia","WACONIA",["berg"]],["Janowo","JANOWO_KROBEN",["rosenow"]],["Milwaukee","MILWAUKEE",["georgeson"]],["Moldrem farm","MOLDREM",["hiam"]],["Quebec City","QUEBEC",["hiam"]],["Beroun","BEROUN_MN",["berg"]],["Carver County","CARVER",["berg"]],["Coon Rapids","COON_RAPIDS",["berg"]],["Crary","CRARY_ND",["berg"]],["Damme","DAMME",["rosenow"]],["Dick Cemetery","DICK_CEM",["hiam"]],["Doyon Cemetery","DOYON_CEM",["berg"]],["Fargo","FARGO",["berg","hiam"]],["G.A.R. Cemetery","GAR_CEM_DL",["berg"]],["Grimm colony","GRIMM",["hiam"]],["Hafslo","HAFSLO",["hiam"]],["Hermosa","HERMOSA",["georgeson"]],["Jutrosin","JUTROSIN",["rosenow"]],["Kurpfalz","KURPFALZ",["hiam"]],["Norwich","NORWICH_CT",["georgeson"]],["Raagelunde","KETTINGE_RAAGELUNDE",["georgeson"]],["Rand farm","RAND",["hiam"]],["Rožnecké Paseky","ROZENECKE_PASEKY",["berg"]],["Shalford","SHALFORD",["georgeson"]],["Skaar farm","SKAAR",["hiam"]],["Stevens Point","STEVENS_POINT",["rosenow"]],["Town of Waupaca","WAUPACA_TOWN",["georgeson"]],["Tunderup","TUNDERUP",["georgeson"]],["Wartin","WARTIN",["rosenow"]],["Woodstock","WOODSTOCK_VT",["georgeson"]],["Berlin-Friedenau","FRIEDENAU",["rosenow"]],["Borgund","BORGUND_AAL",["hiam"]],["Bremen","BREMEN",["rosenow"]],["Brookfield","BROOKFIELD_VT",["georgeson"]],["Clay County","CLAY_MN",["hiam"]],["Long Prairie","LONG_PRAIRIE",["berg"]],["Primrose Township","PRIMROSE_WI",["hiam"]],["Sault Ste. Marie","SAULT_MI",["hiam"]],["St. Paul","ST_PAUL",["berg"]],["Akron","AKRON_OH",["berg"]],["Anaheim","ANAHEIM",["georgeson","rosenow"]],["Arendahl Township","ARENDAHL",["hiam"]],["Bale Township","BALE_ND",["hiam"]],["Bear Grove Township","GUTHRIE_IA",["berg"]],["Benton","BENTON_IL",["rosenow"]],["Berlin","BERLIN",["rosenow"]],["Bolton","BOLTON_CT",["georgeson"]],["Braintree","BRAINTREE_ESSEX",["georgeson"]],["Centerville","CENTERVILLE_NY",["georgeson"]],["Centralia","CENTRALIA_WA",["hiam"]],["Charles City area","CHARLES_CITY",["georgeson"]],["Conrad","CONRAD_MT",["berg"]],["Davik","DAVIK",["hiam"]],["Eau Claire","EAU_CLAIRE",["hiam"]],["Elliott","ELLIOTT_ND",["hiam"]],["Epping","EPPING",["georgeson"]],["Fairhaven Memorial Park","FAIRHAVEN_SANTA_ANA",["rosenow"]],["Fir Lane Memorial Park","SPANAWAY",["hiam"]],["Fort Wayne","FORT_WAYNE",["berg"]],["Guilford","GUILFORD_CT",["georgeson"]],["Hamburg","HAMBURG",["berg"]],["Hastings","HASTINGS_MN",["berg"]],["Helen Township","HELEN_MCLEOD",["berg"]],["Hillside Cemetery","HILLSIDE_CEM_MH",["hiam"]],["Holmdel","HOLMDEL",["georgeson"]],["Horn","HORN_HR",["hiam"]],["Hussenbach colony","HUSSENBACH",["hiam"]],["Iola","IOLA",["georgeson"]],["Jackson County","JACKSON_CO_OR",["berg"]],["Lanesboro","LANESBORO",["hiam"]],["Lester Prairie","LESTER_PRAIRIE",["berg"]],["Liblín","LIBLIN",["rosenow"]],["Lind Center Cemetery","LIND_CENTER_CEM_WI",["rosenow"]],["Medicine Hat","MEDICINE_HAT",["hiam"]],["Messing","MESSING",["georgeson"]],["Missoula","MISSOULA",["hiam"]],["Near Hayward","HAYWARD_WI",["rosenow"]],["Neustadtl","NOVE_MESTO_MOR",["berg"]],["Newbury","NEWBURY_VT",["georgeson"]],["Newport News","NEWPORT_NEWS",["berg"]],["Nysted","NYSTED",["georgeson"]],["Oakwood Cemetery","OAKWOOD_LISBON",["hiam"]],["Olympia","OLYMPIA",["hiam"]],["Osakis","OSAKIS",["berg"]],["Parstein","PARSTEIN",["rosenow"]],["Pasadena","PASADENA",["georgeson"]],["Police nad Metují","POLICE",["rosenow"]],["Ponědrážka","PONEDRAZKA",["berg"]],["Portage County","PORTAGE_CO_WI",["rosenow"]],["Puyallup","PUYALLUP",["hiam"]],["Radsted","RADSTED",["georgeson"]],["Ramsey County","RAMSEY_MN",["berg"]],["Richland Center","RICHLAND_CENTER",["georgeson"]],["Rochester","ROCHESTER_MN",["hiam"]],["Roseburg","ROSEBURG_OR",["georgeson"]],["Rushford","RUSHFORD",["hiam"]],["Rutland","RUTLAND_VT",["georgeson"]],["Saint-Pierre-Divion","SAINT_PIERRE_DIVION",["rosenow"]],["Silver Lake","SILVER_LAKE_MN",["berg"]],["Szkaradowo","SZKARADOWO",["rosenow"]],["Tacoma","TACOMA",["hiam"]],["Town of Almond","ALMOND_WI",["rosenow"]],["Town of Farmington","FARMINGTON_WI",["georgeson"]],["Tuller Township","TULLER_ND",["hiam"]],["Valhalla Cemetery","VALHALLA_MKE",["rosenow"]],["Valley City","VALLEY_CITY",["hiam"]],["Waterloo","WATERLOO_IA",["berg"]],["Weißwasser","WEISSWASSER",["rosenow"]],["West Allis","WEST_ALLIS_WI",["rosenow"]],["Williamstown","WILLIAMSTOWN_VT",["georgeson"]],["Wollin","WOLLIN",["rosenow"]],["Zoar Moravian Church","LAKETOWN",["berg"]],["Athelstane","ATHELSTANE_WI",[]],["Bridgewater","BRIDGEWATER_VT",[]],["Eureka municipality","EUREKA_AB",["hiam"]],["Hill City","HILL_CITY_SD",[]],["Hot Springs","HOT_SPRINGS_SD",[]],["Island Park Township","ISLAND_PARK_ND",[]],["Kaukauna","KAUKAUNA",["georgeson"]],["Le Roy Township","LEROY_TWP_IA",[]],["Lærdal","LAERDAL",[]],["Manchester","MANCHESTER_IA",["berg"]],["Mount Sterling","MT_STERLING",[]],["Protestant cemetery of Unčín and Strachujov","STRACHUJOV_CEM",[]],["Racine","RACINE_WI",["georgeson"]],["Rapid City","RAPID_CITY_SD",[]],["Richland County","RICHLAND_DT",["hiam"]],["Rockerville","ROCKERVILLE",["georgeson"]],["Santa Ana","SANTA_ANA_CA",["georgeson"]],["Shasta County","SHASTA_CO_CA",[]],["Sioux City","SIOUX_CITY_IA",[]],["Spilkevik","SPILKEVIK",["hiam"]],["Spokane","SPOKANE",[]],["West Grove","WEST_GROVE_IA",["rosenow"]]]});
         fr.sur=[true];
       }catch(error){
@@ -5687,7 +5526,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   /* <!-- JOURNEY-14DEC --> */
   /* ---- One photo journey (JOURNEY-14DEC, Council evening review 13 Dec): Finds viewer state in the address,
      and "Help name the faces" for a photo that has a question. Built by tools/journey_14dec.py. ---- */
-  var JY_Q = {"img-89k98dgixm.jpg":"photo-89k98dgixm","img-b5uuexs9tm.jpg":"photo-b5uuexs9tm"};
+  var JY_Q = {"img-89k98dgixm.jpg":"photo-89k98dgixm","img-b5uuexs9tm.jpg":"photo-b5uuexs9tm","img-r5vn8tq3wk.jpg":"photo-r5vn8tq3wk"};
   var JY_H = {"img-22z4v7pjv7.jpg": {"by": "Ernest W. Smith", "census": "1910 U.S. census", "checked": "Research Desk, 13 Dec 2026 (PT)", "dwelling": "29", "family": "29", "people": [{"age": "29", "born": "Wisconsin", "line": 89, "name": "Elmer Yorkson", "parents_born": "Denmark, Denmark", "pid": "P138", "rel": "Head", "sex": "M", "work": "Farmer, general farm"}, {"age": "28", "born": "Wisconsin", "extra": "Married 6 years; mother of 2 children, 2 living", "line": 90, "name": "Bessie Yorkson", "parents_born": "Denmark, Denmark", "pid": "P139", "rel": "Wife", "sex": "F", "work": "None"}, {"age": "4", "born": "Wisconsin", "line": 91, "name": "Cletus Yorkson", "parents_born": "Wisconsin, Wisconsin", "pid": "P008", "rel": "Son", "sex": "M", "work": "None"}, {"age": "2", "born": "Wisconsin", "line": 92, "name": "Harry Yorkson", "parents_born": "Wisconsin, Wisconsin", "rel": "Son", "sex": "M", "work": "None"}], "sheet": "2B", "surname_note": "The census-taker wrote the surname once, as Yorkson, then ditto marks.", "when": "18 April 1910", "where": "Town of Waupaca, Waupaca County, Wisconsin"}};
   (function () { var st = document.createElement('style'); st.textContent = '#v-tx ol.jy-hh{margin:6px 0 10px;padding:0;list-style:none;display:grid;gap:6px}#v-tx ol.jy-hh li{display:grid;gap:1px;padding:6px 10px;border-left:3px solid var(--c,#4a4250);background:rgba(0,0,0,.04);border-radius:4px}#v-tx .jy-n{font-weight:700}#v-tx .jy-d{font-size:.92em}#v-tx .jy-oth{display:flex;flex-wrap:wrap;gap:6px}#v-tx .jy-oth .zoom-btn{min-height:44px}'; document.head.appendChild(st); })();
   var jyBtn = null;
@@ -5763,7 +5602,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   setZoom = (function (orig) { return function (on) { orig.apply(this, arguments); if (!document.getElementById('viewer').hidden) jySync(); }; })(setZoom);
   closeViewer = (function (orig) { return function () { orig.apply(this, arguments); jySync(); }; })(closeViewer);
   setTimeout(function () {   // after the page has drawn itself: a ?photo= link opens that photo
-    var q = new URLSearchParams(location.search), f = q.get('photo'); if (!f) return;
+    var q = new URLSearchParams(location.search), f = q.get('photo'); if (!f) return; var was = window.FF_SIDES && FF_SIDES.was[f]; if (was) { f = was[0]; if (was[1]) FF_SIDES.open = f; }   /* PHOTO-SIDES-31DEC: an old link opens the new post */
     var hit = jyFind(f);
     if (!hit) { try { history.replaceState(history.state, '', jyParams('', false)); } catch (e) {} return; }
     jyOpen(hit, null);
@@ -5841,8 +5680,6 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     var so = e.target.closest('[data-sort]');
     if (so) { state.sort = so.getAttribute('data-sort'); history.replaceState(null, '', url()); renderStories(); var on = document.querySelector('[data-sort="' + state.sort + '"]'); if (on) on.focus({ preventScroll: true }); return; }
     if (e.target.closest('#st-surprise')) { surpriseBook(); return; }
-    var arr = e.target.closest('[data-arr]');
-    if (arr) { var ks = ARRANGE.map(function (a) { return a[0]; }), at = ks.indexOf(SORTS[state.sort] ? state.sort : 'time'); state.sort = ks[(at + +arr.getAttribute('data-arr') + ks.length) % ks.length]; history.replaceState(null, '', url()); renderStories(); return; }
     var step = e.target.closest('[data-book-step]');
     if (step) { if (!step.classList.contains('off')) stepBook(+step.getAttribute('data-book-step')); return; }   // F11: a dimmed arrow catches the tap and does nothing
     var lane = e.target.closest('.xrow, .ship');
@@ -6071,7 +5908,7 @@ document.addEventListener('error', function (e) {
 })();
 </script>
 <!-- /VIEWER-STEADY-25DEC -->
-<!-- FF-VIEWER2-26DEC --><script>window.FF_VIEWER2 = {"code":"GH","same":{}};</script><script src="ff-viewer2.js?v=3fabfb1e" defer></script><!-- /FF-VIEWER2-26DEC -->
-<!-- PHOTO-TAGS-14DEC --><script src="photo-tags-data.js?v=6e72a3ce"></script><script src="photo-tags.js?v=64f21223"></script><!-- /PHOTO-TAGS-14DEC -->
+<!-- FF-VIEWER2-26DEC --><script>window.FF_VIEWER2 = {"code":"GH","same":{}};</script><script src="ff-viewer2.js?v=11d73b1d" defer></script><!-- /FF-VIEWER2-26DEC -->
+<!-- PHOTO-TAGS-14DEC --><script src="photo-tags-data.js?v=2a016be1"></script><script src="photo-tags.js?v=64f21223"></script><!-- /PHOTO-TAGS-14DEC -->
 </body>
 </html>
