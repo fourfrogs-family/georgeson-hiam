@@ -456,13 +456,14 @@
   function draftKey(f, d) { return 'ff-myst-draft:' + location.pathname + ':' + d.id + ':' + f.getAttribute('data-kind'); }
   function saveDraft(f) {
     var d = f.closest('details.my'); if (!d) return;
-    var v = { fields: {}, chips: $$('.chip[aria-pressed="true"]', f).map(function (c) { return c.getAttribute('data-g') + '|' + c.textContent; }), tags: f._tags || [] };
+    var v = { at: Date.now(), fields: {}, chips: $$('.chip[aria-pressed="true"]', f).map(function (c) { return c.getAttribute('data-g') + '|' + c.textContent; }), tags: f._tags || [] };
     $$('input[name], textarea[name]', f).forEach(function (i) { if (i.name !== 'website' && i.value) v.fields[i.name] = i.value; });
     try { sessionStorage.setItem(draftKey(f, d), JSON.stringify(v)); } catch (e) {}
   }
   function clearDraft(f, d) { try { sessionStorage.removeItem(draftKey(f, d)); } catch (e) {} }
   function restoreDraft(f, d) {
     var v; try { v = JSON.parse(sessionStorage.getItem(draftKey(f, d)) || 'null'); } catch (e) {} if (!v) return;
+    if (!(Date.now() - v.at < 30 * 6e4)) { clearDraft(f, d); return; }   // half an hour, like the answer box
     Object.keys(v.fields || {}).forEach(function (k) { var i = f.elements[k]; if (i && 'value' in i) i.value = v.fields[k]; });
     (v.chips || []).forEach(function (k) { $$('.chip', f).forEach(function (c) { if (c.getAttribute('data-g') + '|' + c.textContent === k) c.setAttribute('aria-pressed', 'true'); }); });
     if (f._tags && v.tags && v.tags.length) { Array.prototype.push.apply(f._tags, v.tags); if (f._drawTags) f._drawTags(); }
@@ -751,13 +752,16 @@
   var stage = document.createElement('div'); stage.id = 'my-stage'; stage.className = 'stg'; stage.hidden = true;
   listEl.parentNode.insertBefore(stage, listEl);
   var stLive = document.createElement('p'); stLive.className = 'my-sr'; stLive.setAttribute('aria-live', 'polite'); listEl.parentNode.insertBefore(stLive, stage);
-  var PATH = location.pathname, K_AT = 'ff-myst-at:' + PATH, K_ANS = 'ff-myst-ans:' + PATH + ':', K_DONE = 'ff-myst-sent:' + PATH, KEEP = 7 * 864e5;
+  var PATH = location.pathname, K_AT = 'ff-myst-at:' + PATH, K_ANS = 'ff-myst-ans:' + PATH + ':', K_DONE = 'ff-myst-sent:' + PATH, KEEP = 30 * 6e4;
   function ls() { try { var s = window.localStorage; s.getItem('x'); return s; } catch (e) { return null; } }
+  /* An unsent answer stays in this browser tab only, for half an hour, so looking at a record and coming Back doesn't
+     lose it. It is never left on the device: the next person at a shared computer must not find it (Council, 30 Dec 2026).
+     Answers an earlier version left in localStorage are removed. */
+  (function () { var s = ls(); if (!s) return; try { Object.keys(s).forEach(function (k) { if (k.indexOf('ff-myst-ans:') === 0) s.removeItem(k); }); } catch (e) {} })();
   function getAns(id) {
-    var s = ls(); if (!s) return '';
-    try { var v = JSON.parse(s.getItem(K_ANS + id) || 'null'); if (!v) return ''; if (Date.now() - v.at > KEEP) { s.removeItem(K_ANS + id); return ''; } return String(v.t || ''); } catch (e) { return ''; }
+    try { var s = sessionStorage, v = JSON.parse(s.getItem(K_ANS + id) || 'null'); if (!v) return ''; if (Date.now() - v.at > KEEP) { s.removeItem(K_ANS + id); return ''; } return String(v.t || ''); } catch (e) { return ''; }
   }
-  function putAns(id, t) { var s = ls(); if (!s) return; try { if (String(t).trim()) s.setItem(K_ANS + id, JSON.stringify({ t: String(t).slice(0, 4000), at: Date.now() })); else s.removeItem(K_ANS + id); } catch (e) {} }
+  function putAns(id, t) { try { if (String(t).trim()) sessionStorage.setItem(K_ANS + id, JSON.stringify({ t: String(t).slice(0, 4000), at: Date.now() })); else sessionStorage.removeItem(K_ANS + id); } catch (e) {} }
   function sentIds() { try { return JSON.parse(sessionStorage.getItem(K_DONE) || '{}') || {}; } catch (e) { return {}; } }
   function markSent(id) { var m = sentIds(); m[id] = 1; try { sessionStorage.setItem(K_DONE, JSON.stringify(m)); } catch (e) {} }
   // A share link (?share=hiam,berg) hides the other branches with a style rule, not the hidden attribute: they are
