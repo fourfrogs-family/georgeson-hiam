@@ -83,6 +83,7 @@
 #bookstage .openbook .pic .ss-enl { flex:none; min-height:44px; margin:14px auto 0; }
 @media (min-width:641px) { #bookstage .openbook .pic.blank.noyear > p { margin-top:auto; } }
 #bookstage .openbook .pic.flowed .opx-figs { padding-top:12px; }
+#bookstage .openbook .pic, #bookstage .openbook .pic :is(.spill, .opx-figs, .opx, .opx-row, .ss-enl, .opx img) { transition:none !important; }   /* the page is measured as it is set, so nothing here may ease into place (the less-motion rule gives everything a tiny transition) */
 /* The date line starts level with the place above it when it takes a line of its own. */
 #bookstage .openbook .where { column-gap:14px; }
 #bookstage .openbook .where > svg { margin-right:-8px; }

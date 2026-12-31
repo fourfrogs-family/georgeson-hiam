@@ -119,18 +119,18 @@
   function fit(pic, avail) {
     var L = pic.querySelectorAll('.opx img');
     L.forEach(function (im) { im.style.display = 'none'; });
-    var room = Math.max(88, Math.floor(avail - pic.offsetHeight) - 4);
+    var room = Math.max(40, Math.floor(avail - pic.offsetHeight) - 4);
     L.forEach(function (im) { im.style.display = ''; });
     for (var i = 0; i < 3; i++) {   // the lines can wrap differently once the pictures are back, so look again
       L.forEach(function (im) { im.style.maxHeight = room + 'px'; });
-      var over = pic.offsetHeight - avail; if (over <= 0 || room <= 88) break;
-      room = Math.max(88, room - Math.ceil(over) - 2);
+      var over = pic.offsetHeight - avail; if (over <= 0 || room <= 40) break;
+      room = Math.max(40, room - Math.ceil(over) - 2);
     }
     if (!window.ResizeObserver) return;
     if (pic.ffSeen) pic.ffSeen.disconnect();
     var foot = pic.querySelector('.ss-enl');
     pic.ffSeen = new ResizeObserver(function () {   // links are added to the words a moment later, which can make them a line longer
-      var el = pic.closest('.openbook'); if (!el || !foot.isConnected || foot.offsetTop + foot.offsetHeight - pic.offsetTop <= avail || room <= 88) return;
+      var el = pic.closest('.openbook'); if (!el || !foot.isConnected || foot.offsetTop + foot.offsetHeight - pic.offsetTop <= avail || room <= 40) return;
       el.classList.add('measuring'); fit(pic, avail); el.classList.remove('measuring');
     });
     pic.querySelectorAll('.spill, .opx figcaption').forEach(function (n) { pic.ffSeen.observe(n); });
