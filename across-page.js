@@ -33,7 +33,9 @@
 
   var ORDER = J.filter(function (j) { return !j.undated; }).concat(J.filter(function (j) { return j.undated; }).sort(function (a, b) { return a.title.localeCompare(b.title); }));
   var shown = ORDER.slice(), cur = null, stop = -1, listing = false;
-  var card = $('card'), list = $('a-list'), svg = $('map'), stops = $('a-stops'), open = $('a-open'), prev = $('a-prev'), next = $('a-next'), read = $('a-read'), live = $('fstatus');
+  var card = $('card'), list = $('a-list'), svg = $('map'), stops = $('a-stops'), open = $('a-open'), prev = $('a-prev'), next = $('a-next'), read = $('a-read'), live = $('fstatus'), hist = $('a-hist'), more = $('a-hist-more');
+  // The history (31 Dec 2026, Halley: it got lost at the bottom): under the account; a phone shows two lines and Read more
+  more.addEventListener('click', function () { var o = hist.classList.toggle('open'); more.setAttribute('aria-expanded', String(o)); more.textContent = o ? 'Show less' : 'Read more'; });
   function el(t, cls, text) { var e = document.createElement(t); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function find(id) { return shown.filter(function (j) { return j.id === id || (j.acc.alias || []).indexOf(id) >= 0; })[0]; }
   function start() {
@@ -163,7 +165,7 @@
       li.appendChild(b); ul.appendChild(li);
     });
   }
-  function mode(l) { listing = l; list.hidden = !l; card.hidden = l; open.setAttribute('aria-expanded', String(l)); }
+  function mode(l) { listing = l; list.hidden = !l; card.hidden = l; hist.hidden = l; open.setAttribute('aria-expanded', String(l)); }
   function show() { var r = read.getBoundingClientRect(); if (r.top < 0 || r.top > innerHeight * 0.45) read.scrollIntoView({ block: 'start', behavior: 'auto' }); }
   open.addEventListener('click', function () {
     mode(!listing); show();

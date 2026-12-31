@@ -2,12 +2,11 @@
 .jmap#jmap{display:block}
 html body .jmap#jmap>.jhead{margin-bottom:10px!important}
 .jmap .jback i{font-style:normal}
-.jmap .a-body{display:grid;grid-template-columns:minmax(0,3fr) minmax(320px,2fr);grid-template-areas:"map read" "stops read" "ctx read";grid-template-rows:auto auto 1fr;gap:12px 20px;align-items:start}
+.jmap .a-body{display:grid;grid-template-columns:minmax(0,3fr) minmax(320px,2fr);grid-template-areas:"map read" "stops read";grid-template-rows:auto 1fr;gap:12px 20px;align-items:start}
 .jmap [hidden]{display:none!important}
 .jmap .a-map{grid-area:map;min-width:0}
 .jmap .a-read{grid-area:read;min-width:0;scroll-margin-top:12px}
 .jmap .a-where{grid-area:stops;min-width:0}
-.jmap .a-body .j-ctx{grid-area:ctx;margin:0}
 .jmap .jhead #a-open{margin-left:auto;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--purple);background:var(--cream);color:var(--purple);font:700 15px/1.2 Inter,system-ui,sans-serif;cursor:pointer}
 .jmap .jhead #a-open[aria-expanded="true"]{background:var(--purple);color:#fff}
 .jmap .a-map .j-mapbox{position:relative}
@@ -52,11 +51,17 @@ html body .jmap#jmap>.jhead{margin-bottom:10px!important}
 .jmap .a-where ol button>span>span{display:block;color:var(--soft)}
 .jmap .a-n{flex:none;min-width:26px;height:26px;border-radius:13px;display:grid;place-items:center;font:700 15px/1 Inter,system-ui,sans-serif;font-style:normal;background:var(--purple);color:#fff}
 .jmap .a-n.told{background:#fff;color:var(--purple);box-shadow:inset 0 0 0 2px var(--purple)}
+.jmap .a-hist{margin-top:18px;padding:0 2px}
+.jmap .a-read .a-hist h2{font-size:18px;line-height:1.3}
+.jmap .a-hist p{margin:6px 0 0;font:400 16px/1.55 Inter,system-ui,sans-serif;color:var(--ink,#2a1a2c)}
+.jmap .a-hist button{display:none;min-height:44px;padding:0;border:0;background:none;color:var(--purple);font:700 15px/1.35 Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .jmap .a-none{margin:16px 0;font-size:16px}
 .jmap .a-none button{min-height:44px;margin-left:8px;padding:0 16px;border-radius:999px;border:2px solid var(--purple);background:var(--lime);color:var(--purple);font:700 15px Inter,system-ui,sans-serif;cursor:pointer}
 @media (max-width:899px){
-.jmap .a-body{grid-template-columns:minmax(0,1fr);grid-template-areas:"map" "read" "stops" "ctx";grid-template-rows:none}
+.jmap .a-body{grid-template-columns:minmax(0,1fr);grid-template-areas:"map" "read" "stops";grid-template-rows:none}
 .jmap .a-map #map{height:clamp(190px,30vh,280px)}
+.jmap .a-hist:not(.open) p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.jmap .a-hist button{display:inline-flex;align-items:center}
 }
 @media (max-width:520px){
 html body .jmap#jmap>.jhead{gap:6px 8px;margin-bottom:8px!important}
