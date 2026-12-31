@@ -126,9 +126,9 @@ const SCRIPT = `<script id="${TAG}-js">
   // patterns menu, and the arrows step from one pattern to the next without opening it.
   function patterns() {
     const out = [];
-    [].forEach.call(document.querySelectorAll('#gh-story-context > details'), (d) => out.push({ label: d.querySelector('summary').textContent.trim(), d }));
+    [].forEach.call(document.querySelectorAll('#gh-story-context > details'), (d) => out.push({ label: d.querySelector('summary').textContent.trim(), kind: d.dataset.kind || 'pattern', d }));
     const mc = document.getElementById('map-context'), t = mc && !mc.hidden && mc.querySelector(':scope > button');
-    if (t) out.push({ label: t.textContent.replace(/\\s*\\u25be$/, '').trim(), t });
+    if (t) out.push({ label: t.textContent.replace(/\\s*\\u25be$/, '').trim(), kind: t.dataset.kind || 'pattern', t });
     return out;
   }
   let cur = -1;
@@ -140,7 +140,7 @@ const SCRIPT = `<script id="${TAG}-js">
     [].forEach.call(document.querySelectorAll('#gh-story-context > details'), (d) => { if (d !== p.d) d.open = false; });
     if (p.d) p.d.open = true; else if (p.t.getAttribute('aria-expanded') !== 'true') p.t.click();
     pick.textContent = p.label + ' \u25be'; pick.setAttribute('aria-label', 'Explore patterns: ' + p.label);
-    label.textContent = 'Showing ' + p.label + ', pattern ' + (cur + 1) + ' of ' + list.length;
+    label.textContent = 'Showing ' + p.label;
     paint();
   }
   // a second press on the pattern that is showing takes it off the map again
@@ -159,16 +159,17 @@ const SCRIPT = `<script id="${TAG}-js">
   function chips(sec, pick) {
     let row = sec.querySelector('.mxp-chips');
     if (!row) { row = document.createElement('div'); row.className = 'mxp-chips'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Patterns in the family'); sec.querySelector('h3').after(row); }
-    const list = patterns(), key = list.map((p) => p.label).join('|');
+    const list = patterns(), key = list.map((p) => p.kind + p.label).join('|');
     if (row.dataset.key !== key) {
       row.dataset.key = key; row.textContent = '';
-      list.forEach((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ffx-chip mxp-chip'; b.setAttribute('aria-pressed', 'false');
+      list.forEach((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ffx-chip mxp-chip'; b.setAttribute('aria-pressed', 'false'); b.dataset.kind = p.kind;
         b.innerHTML = '<span class="ffx-ic" style="--c:#5a3d6b">' + (p.t ? GEN : ICON) + '</span>'; b.append(document.createTextNode(p.label));
         b.addEventListener('click', () => { const live = document.querySelector('.mxp-live'); if (cur === i) clear(pick, live); else { show(i, pick, live || document.createElement('span'));
           setTimeout(() => { const c = sec.querySelector('#gh-story-context > details[open] > div, #map-context-panel:not([hidden])'); if (c && c.scrollIntoView) try { c.scrollIntoView({ block: 'nearest' }); } catch (e) {} }, 120); } });
         row.append(b); });
     }
-    paint = () => { [].forEach.call(row.children, (b, i) => b.setAttribute('aria-pressed', String(i === cur))); };
+    paint = () => { cur = patterns().findIndex((p) => (p.d ? p.d.open : p.t.getAttribute('aria-expanded') === 'true'));   // what is open says what is on, also from a link or after another family is picked
+      [].forEach.call(row.children, (b, i) => b.setAttribute('aria-pressed', String(i === cur))); };
     paint();
   }
   function unify() {
@@ -181,21 +182,8 @@ const SCRIPT = `<script id="${TAG}-js">
       const done = bar.querySelector('.pick-close'); if (done) bar.insertBefore(sec, done); else bar.append(sec); }
     blocks.forEach((b) => { if (b.parentElement !== sec) sec.append(b); });
     if (!bar.querySelector('.mxp-h')) { const first = bar.querySelector('.ffx-row'); if (first) { const h = document.createElement('h3'); h.className = 'mxp-h'; h.textContent = 'Show on the map'; first.before(h); } }
-    const syncSec = () => { const empty = blocks.every((b) => b.hidden || !b.childElementCount); sec.hidden = empty; arrows(); chips(sec, pick); };
-    blocks.forEach((b) => { if (!b.dataset.mxp) { b.dataset.mxp = '1'; new MutationObserver(syncSec).observe(b, { attributes: true, attributeFilter: ['hidden'], childList: true }); } });
-    function arrows() {
-      // one wrap only: the controls-row script can move the picker out of it, and then it goes back between its arrows
-      let wrap = pick.closest('.mxp-wrap') || document.querySelector('.mxp-wrap');
-      if (wrap && pick.parentElement !== wrap) wrap.insertBefore(pick, wrap.querySelector('.mxp-next'));
-      if (!wrap) {
-        wrap = document.createElement('div'); wrap.className = 'mxp-wrap'; pick.before(wrap);
-        const mk = (cls, txt, aria, d) => { const a = document.createElement('button'); a.type = 'button'; a.className = 'mxp-arrow ' + cls; a.textContent = txt; a.setAttribute('aria-label', aria);
-          a.addEventListener('click', () => show(cur < 0 ? (d > 0 ? 0 : -1) : cur + d, pick, live)); return a; };
-        const live = document.createElement('span'); live.className = 'mxp-live'; live.setAttribute('aria-live', 'polite');
-        pick.classList.add('mxp-fixed'); wrap.append(mk('mxp-prev', '\u2039', 'Previous pattern', -1), pick, mk('mxp-next', '\u203a', 'Next pattern', 1), live);
-      }
-      const n = patterns().length; [].forEach.call(wrap.querySelectorAll('.mxp-arrow'), (a) => { a.hidden = n < 2; });
-    }
+    const syncSec = () => { const empty = blocks.every((b) => b.hidden || !b.childElementCount); sec.hidden = empty; chips(sec, pick); };   // the arrows are in tools/map_menu_26dec.js since 30 Dec: they step through the whole menu
+    blocks.forEach((b) => { if (!b.dataset.mxp) { b.dataset.mxp = '1'; new MutationObserver(syncSec).observe(b, { attributes: true, attributeFilter: ['hidden', 'open', 'aria-expanded'], childList: true, subtree: true }); } });
     syncSec();
     return true;
   }
