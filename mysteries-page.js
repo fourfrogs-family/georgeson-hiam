@@ -37,7 +37,8 @@
     }
     return li._txt;
   }
-  function liPids(li) { return $$('a[href*="person="]', li).map(function (a) { return ((/person=(P\d+)/i.exec(a.getAttribute('href')) || [])[1] || '').toUpperCase(); }).filter(Boolean); }
+  // Only the links the question itself carries: names linked in the text later (a.ff-ln) would add questions a second after the page opens.
+  function liPids(li) { return $$('a[href*="person="]:not(.ff-ln)', li).map(function (a) { return ((/person=(P\d+)/i.exec(a.getAttribute('href')) || [])[1] || '').toUpperCase(); }).filter(Boolean); }
   var findQ = '', findP = '', askAll = false;
   function found(li) {
     if (findP && liPids(li).indexOf(findP) < 0) return false;
