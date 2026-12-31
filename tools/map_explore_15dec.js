@@ -200,11 +200,12 @@ LORE.forEach((lo, i) => {
 /* Where we came from / Where we went: the two ends of every move already drawn on the map */
 const from = pointLayer('x-from', 'Where we came from', 'Places the family set out from', { more: 'On the move' });
 const to = pointLayer('x-to', 'Where we went', 'Places the family arrived', { more: 'On the move' });
+const moveYear = (m, y) => (m.nc || /^After/.test(m.yt || '') ? null : m.ty || y || null);   // tools/move_years_31dec.py
 MIG.forEach((m) => {
   if (!m || m.st === 'held' || !m.branch) return;
   const w = String(m.who || '').trim();
-  if (Number.isFinite(m.fLat) && Number.isFinite(m.fLng)) add(from, 'f' + r4(m.fLat) + ',' + r4(m.fLng), [m.fLat, m.fLng], m.from, { y: m.yt ? null : m.yL || m.yA || null, n: w, t: m.to ? 'to ' + m.to : '' }, m.branch);
-  if (Number.isFinite(m.tLat) && Number.isFinite(m.tLng)) add(to, 't' + r4(m.tLat) + ',' + r4(m.tLng), [m.tLat, m.tLng], m.to, { y: m.yt ? null : m.yA || m.yL || null, n: w, t: m.from ? 'from ' + m.from : '' }, m.branch);
+  if (Number.isFinite(m.fLat) && Number.isFinite(m.fLng)) add(from, 'f' + r4(m.fLat) + ',' + r4(m.fLng), [m.fLat, m.fLng], m.from, { y: moveYear(m, m.yL || m.yA), d: m.nc ? undefined : m.yt, n: w, t: m.to ? 'to ' + m.to : '' }, m.branch);
+  if (Number.isFinite(m.tLat) && Number.isFinite(m.tLng)) add(to, 't' + r4(m.tLat) + ',' + r4(m.tLng), [m.tLat, m.tLng], m.to, { y: moveYear(m, m.yA || m.yL), d: m.nc ? undefined : m.yt, n: w, t: m.from ? 'from ' + m.from : '' }, m.branch);
 });
 
 /* History: hand-placed notes on their region (tools/map_history.json), each tied to the branches it touched */
