@@ -92,7 +92,7 @@
     M.forEach(function (m) { for (var k = m.r.lo; k <= m.r.hi; k++) has[k] = (has[k] || 0) + 1; });
     if (S.age === null) { var best = 26; Object.keys(has).forEach(function (k) { if (has[k] > (has[best] || 0)) best = +k; }); S.age = best; }
     var a = S.age, here = M.filter(function (m) { return m.r.lo <= a && a <= m.r.hi; }).sort(function (x, y) { return x.e[2] - y.e[2]; });
-    var h = '<h2 class="ffc-q">Our ancestors at ' + a + '</h2><p class="ffc-how">What the records show for ' + esc(C.where) + ' at ' + a + '. Only the moments written down, not everything in their lives.</p>';
+    var h = '<h2 class="ffc-q">Our ancestors at ' + a + '</h2><p class="ffc-how">What the family was doing at ' + a + ', as far as anyone wrote it down.</p>';
     h += '<div class="ffc-strip" aria-hidden="true">' + Array.apply(null, Array(101)).map(function (_, k) { return '<b class="' + (k === a ? 'cur' : has[k] ? 'on' : '') + '"></b>'; }).join('') + '</div><div class="ffc-stripl" aria-hidden="true"><span>0</span><span>Darker: ages with something on record</span><span>100</span></div>';
     if (!here.length) {
       var n = null; for (var d = 1; d <= 100 && n === null; d++) [a - d, a + d].forEach(function (t) { if (n === null && has[t]) n = t; });
@@ -230,7 +230,7 @@
     if (['P029','P016','P009'].every(inScope)) h += '<details class="ffc-box"><summary>Two Marys, one generation between them</summary>' +
       '<ol><li>Grandmother · ' + link(BY.P029) + '</li><li>Son · ' + link(BY.P016) + '</li><li>Granddaughter · ' + link(BY.P009) + '</li></ol>' +
       '<p>The two Marys were born 71 years and 14 days apart. Their records do not explain the naming choice.</p>' +
-      '<a href="discoveries.html?view=stories&amp;branch=georgeson&amp;book=105">Read the family story</a></details>';
+      '<a href="mysteries.html?open=two-marys-name">See the mystery</a></details>';
     return h;
   }
 
@@ -268,7 +268,7 @@
         C.E.some(function (e) { return e.b === 'georgeson'; }) && inScope('P070') &&
         (!window.FFLines || !window.FFLines.active().length)) {
       h += '<details class="ffc-box"><summary>140</summary><p>Years between James Luddington Dean’s and Russell Bertram Lee’s February 29 birthdays.</p>' +
-        '<a href="discoveries.html?view=stories&amp;branch=georgeson,hiam&amp;book=104">Read the family story</a></details>';
+        '<a href="wheel.html?person=P070">See on the Wheel</a></details>';
     }
     return h;
   }

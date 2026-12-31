@@ -23,7 +23,7 @@ const MON = 'January February March April May June July August September October
 const when = (y) => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(y); return m ? +m[3] + ' ' + MON[m[2] - 1] + ' ' + m[1] : String(y); };
 const put = (o, k, v) => { if (v && (!Array.isArray(v) || v.length)) o[k] = v; return o; };
 
-const D = data(['family-lines-data.js', 'explore-people-data.js', 'whole-family-data.js', 'ff-linker-data.js', 'graveyards-data.js', 'album-records-data.js', 'papers-data.js', 'discoveries-data.js']);
+const D = data(['family-lines-data.js', 'explore-people-data.js', 'whole-family-data.js', 'ff-linker-data.js', 'graveyards-data.js', 'album-records-data.js', 'papers-data.js', 'papers-text.js', 'discoveries-data.js']);
 const KEYS = D.FF_LINES_DATA.branches.map((b) => b.key), FAM = Object.fromEntries(D.FF_LINES_DATA.branches.map((b) => [b.key, b.name]));
 const known = (l) => [...new Set([].concat(l || []).map((b) => String(b).toLowerCase()).filter((b) => KEYS.includes(b)))];
 const fams = (l) => { const n = known(l).map((k) => FAM[k]); return n.length ? (n.length > 2 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n.join(' and ')) + ' family' : ''; };
@@ -98,8 +98,8 @@ Object.values(yards).forEach((y) => { y.x = [...new Set(y.x)].join('; '); S.grav
 /* stories, photographs, records, newspapers: the page's own number or file name opens each one */
 const names = (l) => (l || []).map((w) => Array.isArray(w) ? w[0] : (PUB[w] || {}).name).filter(Boolean).join('; ');
 const item = (k, n, u, y, s, b, x) => { b = known(b); if (!b.length || !plain(n)) return; const o = { n: plain(n), u }; put(o, 'y', y ? when(y) : ''); put(o, 's', plain(s)); o.b = b; put(o, 'x', plain(x)); S[k].push(o); };
-(D.DISCOVERY_STORIES || []).forEach((x, i) => { if (!x || x.privacyHold) return; item('story', x.t, 'discoveries.html?view=stories&book=' + i, x.y, x.pl, x.b, [names(x.who), x.d].join('; ')); });
-const pic = (k) => (x) => { if (!x || x.privacyHold) return; item(k, x.t, 'discoveries.html?view=' + (k === 'photo' ? 'album' : 'records') + '&photo=' + encodeURIComponent(x.f.split('/').pop()), x.yl || x.y, x.pl, x.bs, [names(x.pp), x.k, x.c].join('; ')); };
+(D.DISCOVERY_STORIES || []).forEach((x, i) => { if (!x || x.privacyHold || x.off) return; item('story', x.t, 'discoveries.html?view=stories&book=' + i, x.y, x.pl, x.b, [names(x.who), x.d].join('; ')); });
+const pic = (k) => (x) => { if (!x || x.privacyHold || x.off) return; item(k, x.t, 'discoveries.html?view=' + (k === 'photo' ? 'album' : 'records') + '&photo=' + encodeURIComponent(x.f.split('/').pop()), x.yl || x.y, x.pl, x.bs, [names(x.pp), x.k, x.c].join('; ')); };
 (D.FF_ALBUM || []).forEach(pic('photo')); (D.FF_RECORDS || []).forEach(pic('record'));
 (D.DISCOVERY_PAPERS || []).forEach((x, i) => { if (!x || x.privacyHold || x.aside) return; item('paper', x.head, 'discoveries.html?view=papers&paper=' + i, x.date || x.y, x.mast || '', x.bs || x.b, [names(x.who), x.cap || x.deck, x.cite].join('; ')); });
 /* Family Mysteries: one plain door to the page. The questions themselves appear only in Family Mysteries (Halley, 25 Dec), so none is searched or listed here. */

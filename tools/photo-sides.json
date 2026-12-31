@@ -1,0 +1,27 @@
+{
+ "_": "Photographs with a front and a back shown as one post (Halley, 31 Dec 2026; tools/photo_sides_31dec.py). The originals are never changed; each side is a straightened copy of one print. corners: the print's top left, top right, bottom right and bottom left in the original, in pixels.",
+ "_proof": "Each back belongs to its front: the pencilled 2 (Jan) and 3 (Marie) on the front borders press through, mirrored, at the matching top left corner of the back named for that person.",
+ "old_crops": ["img-2k8h8hriou.jpg", "img-fgzce2bxwq.jpg"],
+ "size": [760, 1104],
+ "was": {"img-59br4jfipe.jpg": "front", "img-85sykqgs6v.jpg": "back"},
+ "whole": [["img-59br4jfipe.jpg", "The two fronts"], ["img-85sykqgs6v.jpg", "The two backs"]],
+ "note": "The two prints were photographed side by side.",
+ "posts": [
+  {"pid": "P034", "name": "Jan Antonín Raimann", "file": "img-7ktw4cn2pq.jpg", "back": "img-m3xz9ue5hd.jpg",
+   "corners": [[8, 616], [766, 641], [763, 1726], [2, 1736]],
+   "back_corners": [[28, 833], [785, 839], [787, 1950], [2, 1957]],
+   "face": [195, 165, 360, 360], "box": [0.075, 0.045, 0.935, 0.945], "crop": "img-t6qv8yb4wk.jpg",
+   "title": "Jan Rayman, Wilhelmine’s father",
+   "caption": "Jan Antonín Raimann wore a bow tie and small round glasses to sit for this portrait. He was a master tinsmith in Radnice. The name on the back, Jan Rayman, is how he signed Wilhelmine’s school report in 1899.",
+   "say": "Handwritten: Jan Rayman", "alt": "The back of the portrait, with “Jan Rayman” written by hand near the bottom",
+   "find": "p034 jan antonín raimann jan rayman"},
+  {"pid": "P035", "name": "Marie Bolehovská", "file": "img-d8rf2hs6vn.jpg", "back": "img-x5jb7wq3ta.jpg",
+   "corners": [[852, 658], [1607, 636], [1628, 1746], [857, 1736]],
+   "back_corners": [[832, 841], [1595, 811], [1632, 1949], [839, 1943]],
+   "face": [175, 120, 400, 400], "box": [0.075, 0.055, 0.94, 0.94], "crop": "img-n9gk3zc7re.jpg",
+   "title": "Marie Raymanová, Wilhelmine’s mother",
+   "caption": "Marie Bolehovská wore a patterned shawl for this portrait, with her white hair pinned back. A brewer’s daughter, she married Jan in Radnice in 1869. Raymanová, the name on the back, is Rayman with the Czech ending for a wife.",
+   "say": "Handwritten: Marie Raymanová", "alt": "The back of the portrait, with “Marie Raymanová” written by hand near the bottom",
+   "find": "p035 marie bolehovská raimann marie raymanová rayman"}
+ ]
+}
