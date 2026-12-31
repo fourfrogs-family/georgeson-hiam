@@ -2,6 +2,7 @@
    FF_AGE_NOTE: the age words where the sources disagree (date-checks-gh.json).
    FF_MILITARY: what the military evidence supports, per person (military-verified-gh.json); null = no review for this archive.
    Non-private Wheel pids only. */
+window.FF_AGE_NONE = {"P046": 1};   // birth year disputed (1857, 1858–59, 1860): no age is shown
 window.FF_AGE_NOTE = {"P028": "about 102–107", "P600": "at least 75"};
 window.FF_MILITARY = {
  "P008": {

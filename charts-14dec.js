@@ -10,10 +10,10 @@
   'use strict';
   var MN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var DAYS = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-  var VIEWS = [['age', 'At your age', 'Compare lives'], ['world', 'Same world', 'Compare lives'], ['year', 'Family in a year', 'Compare lives'], ['two', 'Two lives', 'Compare lives'],
-    ['names', 'Name garden', 'Find patterns'], ['cal', 'Family calendar', 'Find patterns'], ['countries', 'Countries', 'Find patterns']];
+  var VIEWS = [['age', 'At this age', 'Compare lives'], ['world', 'Same world', 'Compare lives'], ['year', 'Family in a year', 'Compare lives'], ['two', 'Two lives', 'Compare lives'],
+    ['names', 'Name garden', 'Find patterns'], ['cal', 'Family calendar', 'Find patterns']];
   /* Old chart links land on the nearest new view */
-  var OLD = { miles: 'year', river: 'names', seasons: 'cal', cards: 'age', alive: 'year' };
+  var OLD = { miles: 'year', river: 'names', seasons: 'cal', cards: 'age', alive: 'year', countries: 'age' };
   var KIND = { wed: 'Married', child: 'A child', sea: 'Crossed the ocean', citizen: 'Citizenship', war: 'War', land: 'Land', mile: 'Milestone', story: 'Family story' };
   /* Spellings shown beside each other. Never merged: the records don't say they are one name. */
   var VAR = [['Mary', 'Maria', 'Marie', 'Mari', 'Marija'], ['Catherine', 'Katherine', 'Katharina', 'Catharina', 'Kathryn', 'Katarina', 'Kate', 'Katie'],
@@ -85,7 +85,7 @@
     });
     return L;
   }
-  function personMoments(p) { return oneAge(p, (p.ev || []).map(function (e) { return { p: p, e: e, y: e[2], r: ageR(p, e) }; })); }
+  function personMoments(p) { if (p.noage) return []; return oneAge(p, (p.ev || []).map(function (e) { return { p: p, e: e, y: e[2], r: ageR(p, e) }; })); }
   function moments() { var M = []; dated().forEach(function (p) { M = M.concat(personMoments(p)); }); return M; }
   function vAge() {
     var M = moments(), has = {};
@@ -150,7 +150,7 @@
         : 'They never shared the world. ' + plural(lo - hi, 'year', 'years') + ' lie between ' + (ad < B.b.y ? link(A) + '&rsquo;s death and ' + link(B) + '&rsquo;s birth' : link(B) + '&rsquo;s death and ' + link(A) + '&rsquo;s birth') + '.';
     }
     var h = '<h2 class="ffc-q">Who shared the same world</h2><p class="ffc-how">Pick any two relatives. The outlined box marks the years they were both alive. Faded ends are estimated years; a dashed end means no death year is on record.</p><p class="ffc-say">' + say + '</p>';
-    var ageThen = function (p, y) { return y >= p.b.y && (!p.d || y <= p.d.y) ? (est(p.b) ? 'about ' : '') + (y - p.b.y) : 'Not living then'; };
+    var ageThen = function (p, y) { return p.noage ? 'Birth year disputed' : y >= p.b.y && (!p.d || y <= p.d.y) ? (est(p.b) ? 'about ' : '') + (y - p.b.y) : 'Not living then'; };
     if (S.tbl) return h + table(['Person', 'Born', 'Died', 'Age when the other was born'], [[A, B], [B, A]].map(function (x) { var p = x[0], q = x[1]; return [link(p), (est(p.b) ? 'about ' : '') + p.b.y, p.d ? (est(p.d) ? 'about ' : '') + p.d.y : 'Not recorded', ageThen(p, q.b.y)]; }));
     var y0 = Math.min(A.b.y, B.b.y) - 5, y1 = Math.max(ad !== null ? ad : A.b.y + 60, bd !== null ? bd : B.b.y + 60) + 5;
     var end = Math.min(ad !== null ? ad : y1, bd !== null ? bd : y1), band = end > lo ? '<div class="ov" style="left:' + ((lo - y0) / (y1 - y0) * 100).toFixed(2) + '%;width:' + ((end - lo) / (y1 - y0) * 100).toFixed(2) + '%"></div>' : '';
@@ -165,8 +165,8 @@
     var Y = S.year;
     var alive = withD.filter(function (p) { return p.b.y <= Y && Y <= p.d.y; }).sort(function (x, y) { return x.b.y - y.b.y; });
     var maybe = L.filter(function (p) { return !p.d && p.b.y <= Y && Y - p.b.y <= 100; }).sort(function (x, y) { return x.b.y - y.b.y; });
-    var note = function (p) { var ab = est(p.b) ? 'about ' : ''; if (p.b.y === Y) return 'born this year'; if (p.d.y === Y) return 'died this year, ' + ab + (Y - p.b.y); return 'turned ' + ab + (Y - p.b.y) + ' this year'; };
-    var h = '<h2 class="ffc-q">Who was alive in ' + Y + '?</h2><p class="ffc-how">Among relatives with a birth and a death year on record. People with no death year on record are listed apart, because we can&rsquo;t say whether they were still living.</p>';
+    var note = function (p) { var ab = est(p.b) ? 'about ' : ''; if (p.b.y === Y) return 'born this year'; if (p.d.y === Y) return p.noage ? 'died this year' : 'died this year, ' + ab + (Y - p.b.y); return p.noage ? 'living this year' : 'turned ' + ab + (Y - p.b.y) + ' this year'; };
+    var h = '<h2 class="ffc-q">The family in ' + Y + '</h2><p class="ffc-how">Among relatives with a birth and a death year on record. People with no death year on record are listed apart, because we can&rsquo;t say whether they were still living.</p>';
     h += '<p class="ffc-say"><b>' + alive.length + '</b> ' + (alive.length === 1 ? 'relative' : 'relatives') + ' in ' + esc(C.where) + ' were alive in ' + Y + '.</p>';
     if (S.tbl) return h + table(['Person', 'Born', 'Died', 'In ' + Y], alive.concat(maybe).map(function (p) { return [link(p), (est(p.b) ? 'about ' : '') + p.b.y, p.d ? (est(p.d) ? 'about ' : '') + p.d.y : 'Not recorded', p.d ? note(p) : 'Born ' + plural(Y - p.b.y, 'year', 'years') + ' earlier']; }));
     if (!alive.length && !maybe.length) return h + '<div class="ffc-empty">Nobody on record was alive in ' + Y + '. Try another year.</div>';
@@ -180,6 +180,7 @@
   /* ---- 4. Two lives become one story ---- */
   function life(p) {
     var L = [[p.b.y, 'Born' + (est(p.b) ? ' (year estimated)' : '')]];
+    if (p.noage) { (p.ev || []).forEach(function (e) { L.push([e[2], cap(what(p, e)).replace(/^Is in the/, 'In the'), e]); }); if (p.d) L.push([p.d.y, 'Died']); return L; }
     personMoments(p).forEach(function (m) { L.push([m.y, 'At ' + esc(m.r.t) + ': ' + what(p, m.e).replace(/^is in the/, 'in the'), m.e]); });
     if (p.d) L.push([p.d.y, 'Died, ' + (est(p.b) || est(p.d) ? 'about ' : '') + (p.d.y - p.b.y) + (est(p.d) ? ' (year estimated)' : '')]);
     return L;
@@ -286,7 +287,6 @@
     if (S.v === 'world' || S.v === 'two') { defaultPair(); h = pickers(); }
     if (S.v === 'names') h = '<span class="ffc-lab">Tap a name to follow it through the generations</span>';
     if (S.v === 'cal') h = '<div class="ffc-kinds" role="group" aria-label="Which days">' + [['B', 'Birthdays'], ['M', 'Weddings'], ['D', 'Deaths']].map(function (k) { return '<button type="button" class="chip' + (S.cal[k[0]] ? ' on' : '') + '" data-ffc-cal="' + k[0] + '" aria-pressed="' + !!S.cal[k[0]] + '">' + k[1] + '</button>'; }).join('') + '</div>';
-    if (S.v === 'countries') h = '<span class="ffc-lab">As before, for now. Next: places named as they were at the time.</span>';
     /* Table first in the markup and pinned to the row's top-right corner on every view and width (06 F-ch-a) */
     return '<div class="ffc-cl">' + h + '</div>';   // CHART-PICK-22DEC: "View as table" now sits beside the results, not with the controls
   }
@@ -423,7 +423,7 @@
       '.ffc-nl button[aria-pressed="true"] { background:var(--ink); color:#fff; }',
       '.ffc-nl .t { height:10px; border-radius:5px; background:var(--parch2); overflow:hidden; } .ffc-nl .t b { display:block; height:100%; border-radius:5px; background:var(--ink); }',
       '.ffc-nl .n { text-align:right; font:700 15px Inter,sans-serif; font-variant-numeric:tabular-nums; }',
-      '.ffc-lnk { border:0; background:none; padding:0; font:inherit; color:inherit; text-decoration:underline; cursor:pointer; min-height:32px; }',
+      '.ffc-lnk { border:0; background:none; padding:0; font:inherit; color:inherit; text-decoration:underline; cursor:pointer; min-height:44px; min-width:44px; text-align:left; }',
       '.ffc-dec { display:flex; gap:2px; align-items:flex-end; min-height:80px; margin:8px 0 2px; border-bottom:1px solid var(--hair); }',
       '.ffc-dec .c { flex:1 1 0; min-width:0; display:flex; flex-direction:column-reverse; align-items:center; gap:3px; }',
       '.ffc-dec i { width:14px; height:14px; border-radius:14px; background:var(--c); } .ffc-dec i.est { background:transparent; border:2px solid var(--c); }',
