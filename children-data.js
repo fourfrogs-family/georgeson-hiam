@@ -341,3 +341,199 @@ window.FF_CHILDREN_TOTALS = {
   "living": 5
  }
 };
+
+// "At least" numbers: children found so far, where no record gives the total. Shown striped, never as a total.
+window.FF_CHILDREN_ATLEAST = {
+ "P004": {
+  "n": 2,
+  "source": "a 1967 obituary"
+ },
+ "P018": {
+  "n": 6,
+  "source": "German and US records, 1893 to 1905"
+ },
+ "P019": {
+  "n": 6,
+  "source": "German and US records, 1893 to 1905"
+ },
+ "P026": {
+  "n": 7,
+  "source": "US censuses, 1920 to 1940"
+ },
+ "P027": {
+  "n": 7,
+  "source": "US censuses, 1920 to 1940"
+ },
+ "P032": {
+  "n": 3,
+  "source": "church and census records"
+ },
+ "P034": {
+  "n": 6,
+  "source": "Radnice baptism records"
+ },
+ "P035": {
+  "n": 6,
+  "source": "Radnice baptism records"
+ },
+ "P036": {
+  "n": 8,
+  "source": "censuses and baptism records"
+ },
+ "P037": {
+  "n": 7,
+  "source": "censuses of 1860 and 1870, and a baptism record"
+ },
+ "P044": {
+  "n": 4,
+  "source": "Holmedal household rolls"
+ },
+ "P050": {
+  "n": 6,
+  "source": "US censuses of 1850 and 1870"
+ },
+ "P051": {
+  "n": 6,
+  "source": "US censuses of 1850 and 1870"
+ },
+ "P054": {
+  "n": 5,
+  "source": "printed Rosenow family table"
+ },
+ "P055": {
+  "n": 5,
+  "source": "printed Rosenow family table"
+ },
+ "P056": {
+  "n": 7,
+  "source": "Radnice baptism records"
+ },
+ "P057": {
+  "n": 7,
+  "source": "Radnice baptism records"
+ },
+ "P058": {
+  "n": 4,
+  "source": "Luster church registers and the 1865 census"
+ },
+ "P059": {
+  "n": 4,
+  "source": "Luster church registers and the 1865 census"
+ },
+ "P060": {
+  "n": 10,
+  "source": "US censuses, 1850 to 1880"
+ },
+ "P061": {
+  "n": 10,
+  "source": "US censuses, 1850 to 1880"
+ },
+ "P062": {
+  "n": 4,
+  "source": "Selje church register and the 1880 US census"
+ },
+ "P063": {
+  "n": 4,
+  "source": "Selje church register and the 1880 US census"
+ },
+ "P064": {
+  "n": 2,
+  "source": "Gol church registers"
+ },
+ "P065": {
+  "n": 2,
+  "source": "Gol church registers"
+ },
+ "P068": {
+  "n": 8,
+  "source": "1865 Norway census"
+ },
+ "P069": {
+  "n": 8,
+  "source": "1865 Norway census"
+ },
+ "P078": {
+  "n": 4,
+  "source": "Fitchburg town births"
+ },
+ "P079": {
+  "n": 4,
+  "source": "Fitchburg town births"
+ },
+ "P082": {
+  "n": 9,
+  "source": "Southington Genealogies and a Hoisington family history"
+ },
+ "P088": {
+  "n": 4,
+  "source": "Boardman Genealogy"
+ },
+ "P089": {
+  "n": 4,
+  "source": "Boardman Genealogy"
+ },
+ "P091": {
+  "n": 12,
+  "source": "Lancaster records and the heirs in the estate"
+ },
+ "P096": {
+  "n": 6,
+  "source": "1801 Norway census"
+ },
+ "P097": {
+  "n": 6,
+  "source": "1801 Norway census"
+ },
+ "P142": {
+  "n": 12,
+  "source": "1863 Hamburg passenger list and 1902 anniversary notices"
+ },
+ "P143": {
+  "n": 12,
+  "source": "1863 Hamburg passenger list and 1902 anniversary notices"
+ },
+ "P153": {
+  "n": 7,
+  "source": "Danish censuses"
+ },
+ "P154": {
+  "n": 7,
+  "source": "Danish censuses"
+ },
+ "P502": {
+  "n": 3,
+  "source": "Szkaradowo church book"
+ },
+ "P503": {
+  "n": 3,
+  "source": "Szkaradowo church book"
+ },
+ "P504": {
+  "n": 6,
+  "source": "1857 burial record"
+ },
+ "P600": {
+  "n": 3,
+  "source": "1860 US census"
+ },
+ "P601": {
+  "n": 3,
+  "source": "1860 US census"
+ },
+ "P604": {
+  "n": 12,
+  "source": "Lancaster records and the heirs in the estate"
+ },
+ "P621": {
+  "n": 11,
+  "source": "1742 will and family records"
+ },
+ "P623": {
+  "n": 4,
+  "source": "Shaylor genealogy"
+ },
+ "P624": {
+  "n": 4,
+  "source": "Shaylor genealogy"
+ }
+};

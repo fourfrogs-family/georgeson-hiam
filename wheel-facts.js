@@ -6,7 +6,8 @@
    - Military (fix 02): a "service" entry shows only for someone Research found served (FF_MILITARY status "served").
      Draft registrations stay, headed as such. Entries Research matched to another person are not shown.
    - Work (fix 07): the reviewed, dated entries (FF_WORK, work-data.js), several per person; family memory said as such.
-   - Children (fix 06): a documented total with what it counts ("5 born, 4 living"), from FF_CHILDREN_TOTALS.
+   - Children (fix 06): a documented total with what it counts ("5 born, 4 living"), from FF_CHILDREN_TOTALS;
+     otherwise "At least N (source)" from FF_CHILDREN_ATLEAST (31 Dec).
    - Name (fix 08): the name they were known by and their birth surname leads; the name as recorded follows. */
 (function () {
   'use strict';
@@ -67,7 +68,12 @@
     return t.length > 1 ? t[0] + ', then ' + lo(t[t.length - 1]) : t[0];
   }
   function kids(p) {
-    var t = (window.FF_CHILDREN_TOTALS || {})[p.pid]; if (!t || !t.n) return '';
+    var t = (window.FF_CHILDREN_TOTALS || {})[p.pid];
+    if (!t || !t.n) {   // 31 Dec: children found so far, where no record gives the total
+      var a = (window.FF_CHILDREN_ATLEAST || {})[p.pid];
+      var ml = window.FFPatterns && FFPatterns._t && FFPatterns._t.maybeLiving;   // fail closed for anyone who could be living
+      return a && a.n > 0 && !p.private && !(ml && ml(p)) ? 'At least ' + a.n + (a.source ? ' (' + a.source + ')' : '') : '';
+    }
     var u = t.unit === 'born' ? t.n + ' born' + (t.living != null ? ', ' + t.living + ' living' : '') : t.n + (t.unit ? ', ' + String(t.unit).replace(/^named in family/, 'named in a family') : '');
     var src = String(t.source || ''), dup = /\d+ born|\d+ children|all living|\d+ living/i.test(src) && t.unit === 'born';
     return u + (src && !dup ? ' (' + src + ')' : src ? ' (' + src.split(':')[0] + ')' : '');
