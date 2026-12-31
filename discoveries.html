@@ -1660,6 +1660,13 @@ html body #fr-sur .ff-row > .ff-act { min-height: 48px; }
 }
 @media (max-width: 999px) and (min-height: 701px) { #viewer.np #v-caption { height: 9.3em; } }
 </style>
+<style id="council-31dec">/* COUNCIL-31DEC */
+#view-cards .dz{display:none!important}   /* the promotional blocks give way to three plain links */
+#view-cards[data-part="coll"] .fm-more{display:none}
+.fm-more{display:flex;flex-wrap:wrap;gap:10px 12px;margin:0 0 18px}.fm-more a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;box-sizing:border-box;padding:8px 18px;border:1.5px solid #6b4a70;border-radius:10px;background:#fffdf6;color:#2e1b32;font:600 16px/1.3 system-ui,sans-serif;text-decoration:none}.fm-more a:hover{background:#f3e9dc}.fm-more a:focus-visible{outline:3px solid #6b4a70;outline-offset:3px}.fm-more .s{border-color:transparent;background:none;text-decoration:underline;text-underline-offset:4px;font-weight:500;padding:8px 10px}
+@media (max-width:480px){.fm-more a{width:100%}}
+@media (max-width:480px){html body #disc-sub .dseg{flex-wrap:wrap!important;overflow:visible!important;row-gap:4px}html body #disc-sub .dseg .site-tab{flex:1 0 auto!important;min-width:0!important;min-height:44px;justify-content:center;padding:7px 8px!important;white-space:nowrap}}
+</style>
 </head>
 <body>
 <!-- The same header as every other page: branch pills, the five-tab section switch, Home at the top left.
@@ -2060,6 +2067,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 };
 })();
 </script>
+<!-- FAMILY-MOMENT-31DEC --><script src="moments-data.js?v=93b38507"></script><script src="family-moments.js?v=dad645e5"></script>
 <main id="view-cards">
 <!-- FINDS-ROOM-14DEC: built by tools/finds_room_14dec.py (Council Finds review, 14 Dec 2026). Do not edit by hand. -->
   <h1 class="sronly">Discoveries</h1>
@@ -2070,7 +2078,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   <section class="fr-col" aria-labelledby="fr-col-h"><h2 class="fr-h" id="fr-col-h">From the family collection</h2>
     <ul class="fr-grid" id="fr-grid"></ul>
     <p class="fr-none" id="fr-none" hidden></p>
-    <button type="button" class="fr-more" id="fr-more" hidden>Show more finds</button>
+    <button type="button" class="fr-more" id="fr-more" hidden>Show more</button>
   </section>
   <a class="fr-myst" href="mysteries.html" data-finds="mysteries"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="17" cy="17" r="10" fill="none" stroke="#6B4E9B" stroke-width="3.5"/><path d="M25 25l9 9" stroke="#6B4E9B" stroke-width="4" stroke-linecap="round"/><text x="17" y="22" text-anchor="middle" font-family="Georgia,serif" font-size="14" font-weight="700" fill="#2A7F86">?</text></svg><span><b>Family Mysteries</b><small>Questions the family is still working on. You might know the answer.</small></span><span class="go">Open the Mysteries &rarr;</span></a>
   <section class="fr-sur" id="fr-sur" aria-labelledby="fr-sur-h"><h2 class="fr-h" id="fr-sur-h">A surprising find</h2>
@@ -2098,7 +2106,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 </div>
 <script>/* DISC-BLOCKS-19DEC */
 (function () {
-  var FIRST = "peggy-ribbon", CHARTS = [["age", "At your age", "Your ancestors at your age"], ["world", "Same world", "Shared lifetimes and how long they overlapped"], ["year", "Family in a year", "One year for the whole family"], ["two", "Two lives", "Two lives side by side"], ["names", "Name garden", "First names that keep coming back"], ["cal", "Family calendar", "The days of the year full of family dates"], ["countries", "Countries", "The countries the family comes from"]];
+  var FIRST = "peggy-ribbon", CHARTS = [["age", "At this age", "What the family was doing at one age"], ["world", "Same world", "Shared lifetimes and how long they overlapped"], ["year", "Family in a year", "One year for the whole family"], ["two", "Two lives", "Two lives side by side"], ["names", "Name garden", "First names that keep coming back"], ["cal", "Family calendar", "The days of the year full of family dates"], ["countries", "Countries", "The countries the family comes from"]];
   function $(s, r) { return (r || document).querySelector(s); }
   function deck(card, list, draw, start) {
     var i = Math.max(0, start || 0), pos = $('.dz-pos', card), pv = $('.dz-prev', card), nx = $('.dz-next', card);
@@ -2142,6 +2150,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 })();
 </script>
 <!-- /DISC-BLOCKS-19DEC -->
+<nav class="fm-more" id="fm-more" aria-label="More to explore"><a href="discoveries.html?view=numbers">Compare lives and names</a><a href="cards.html">Family trading cards</a><a class="s" href="hide-and-seek.html">Family hide and seek</a></nav>
 <!-- HIDE-SEEK-25DEC (tools/hide_and_seek.js) -->
 <div class="dz" id="dz-seek-row"><section class="dz-card" id="dz-seek" aria-labelledby="dz-seek-h"><div class="dz-head"><h2 id="dz-seek-h"><svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="24" rx="14" ry="10" fill="#ffda8a"/><circle cx="12" cy="13" r="5.5" fill="#ffda8a"/><circle cx="28" cy="13" r="5.5" fill="#ffda8a"/><circle cx="12" cy="13" r="2.4" fill="#2e1b32"/><circle cx="28" cy="13" r="2.4" fill="#2e1b32"/><path d="M13 25q7 5 14 0" fill="none" stroke="#2e1b32" stroke-width="2" stroke-linecap="round"/></svg>Family hide and seek</h2></div>
     <div class="dz-row"><div class="dz-board" aria-hidden="true"><svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="20" cy="24" rx="14" ry="10" fill="#ffda8a"/><circle cx="12" cy="13" r="5.5" fill="#ffda8a"/><circle cx="28" cy="13" r="5.5" fill="#ffda8a"/><circle cx="12" cy="13" r="2.4" fill="#2e1b32"/><circle cx="28" cy="13" r="2.4" fill="#2e1b32"/><path d="M13 25q7 5 14 0" fill="none" stroke="#2e1b32" stroke-width="2" stroke-linecap="round"/></svg><b>A game for the kids</b></div>
@@ -2407,11 +2416,11 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 </div>
 
 <script src="calendar-data.js?v=f17de505"></script>
-<script src="discoveries-data.js?v=4b26abcd"></script><script src="ff-linker-data.js?v=4890cba7"></script><script src="ff-linker.js?v=e602e20b"></script><script src="archive-name-counts.js?v=1e5031de"></script>
-<script src="charts-14dec.js?v=2a8a42d9"></script>
+<script src="discoveries-data.js?v=d599bf17"></script><script src="ff-linker-data.js?v=4890cba7"></script><script src="ff-linker.js?v=e602e20b"></script><script src="archive-name-counts.js?v=1e5031de"></script>
+<script src="charts-14dec.js?v=d96459ef"></script>
 <script src="papers-data.js?v=cf92673a"></script>
 <script src="papers-text.js?v=c6fe7e15"></script><script src="ff-highlight-boxes.js?v=964add57"></script>
-<script src="album-records-data.js?v=919e7874"></script>
+<script src="album-records-data.js?v=53cf0e88"></script>
 <script>if (window.FFPlace) FFPlace.tidyData();</script>
 <script>
 (function () {
@@ -2676,7 +2685,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (wantBook !== null && wantBook !== undefined && KITCHEN.stories.indexOf(wantBook) < 0 && state.sort === 'kitchen') state.sort = 'time';   // a link to any other book needs the whole shelf
     var kitchen = state.sort === 'kitchen';
     shelf.list = (window.DISCOVERY_STORIES || []).filter(function (x, i) { return storySeen(x) && (!kitchen || KITCHEN.stories.indexOf(i) >= 0); });
-    if (kitchen) shelf.list.sort(function (a, b) { return (a.y || 9999) - (b.y || 9999); });   // undated last
+    shelf.list.sort(function (a, b) { return (a.y || 9999) - (b.y || 9999); });   // oldest first, undated last (Council 30 Dec)
     shelf.extra = kitchen ? kitchenExtras() : [];
     shelf.open = -1;
     var S = shelf.list;
@@ -2689,7 +2698,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (sort === 'topic') order.sort(function (a, b) { return (a === 'Not sorted yet') - (b === 'Not sorted yet') || groups[b].length - groups[a].length; });
     if (sort === 'place') {   // a place with a single story would be a divider for one book; those go together at the end
       var rest = []; order = order.filter(function (k) { if (groups[k].length > 1) return true; rest.push(groups[k][0]); return false; });
-      if (rest.length) { rest.sort(function (a, b) { return a.y - b.y; }); groups['Elsewhere'] = rest; order.push('Elsewhere'); }
+      if (rest.length) { rest.sort(function (a, b) { return (a.y || 9999) - (b.y || 9999); }); groups['Elsewhere'] = rest; order.push('Elsewhere'); }
     }
     shelf.list = []; shelf.label = [];
     order.forEach(function (k) { groups[k].forEach(function (x, n) { shelf.list.push(x); shelf.label.push(n ? '' : k); }); });
@@ -5485,7 +5494,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (q) {
       var words = q.split(/\s+/);
       fr.feat = null; fr.list = frMix(all.filter(function (o) { return words.every(function (w) { return o.s.indexOf(w) >= 0; }); }), null);
-      document.getElementById('fr-col-h').textContent = fr.list.length ? 'Discoveries for “' + fr.q.trim() + '”' : 'From the family collection';
+      document.getElementById('fr-col-h').textContent = fr.list.length ? 'Results for “' + fr.q.trim() + '”' : 'From the family collection';
     } else {
       fr.feat = frFeature(all); fr.list = frMix(all, fr.feat);
       document.getElementById('fr-col-h').textContent = 'From the family collection';
@@ -5580,7 +5589,8 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   /* /SURPRISE-OPEN-25DEC */
   /* <!-- /FINDS-ROOM-14DEC --> */
   // Keep this adapter outside the generated room. The original drawer remains a fallback.
-  if (window.FFReveal) {
+  if (window.FFMoments) { frSurprise = function () { FFMoments.show({ seen: storySeen, has: has, matches: matchesPerson, lines: window.FFLines && FFLines.active ? FFLines.active() : [], people: pick() }); }; }
+  else if (window.FFReveal) {
     const card=document.getElementById('fr-sur');
     const legacy=frSurprise;
     const original=card.innerHTML;
