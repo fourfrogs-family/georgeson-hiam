@@ -46,7 +46,7 @@
     }
     return true;
   }
-  function first(p) { return String(p.given || '').trim().split(/\s+/)[0] || ''; }
+  function first(p) { var g = String(p.given || '').trim(); return typeof ffFirst === 'function' ? ffFirst(g, p.surname) : g.split(/\s+/)[0] || ''; }   // NAMES-LEAD-31DEC: "Ma. Teresa", never "Ma."
   // Council fix 03: a birthday needs a birth. window.FF_BIRTH_KIND = { pid: 'baptism' | 'estimate' | 'year' | 'month' | 'tree' | 'inferred' }
   // (birth-kind-data.js, from the Research frog) marks dates that are not a recorded birth; those never make a birthday.
   function birthOK(p, lvl) { var k = (window.FF_BIRTH_KIND || {})[p.pid]; return !k || k === 'birth' || (lvl === 'month' && k === 'month'); }
