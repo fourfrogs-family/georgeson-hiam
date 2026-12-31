@@ -2,6 +2,58 @@
    as marked complete by the Research frog (30 Dec) or counted from the whole family found (31 Dec).
    Everyone else shows no number. wheel-patterns.js reads this; tools/wheel_patterns_19dec.py loads it. */
 window.FF_CHILDREN_TOTALS = {
+ "P005": {
+  "n": 2,
+  "source": "1967 obituary"
+ },
+ "P007": {
+  "n": 4,
+  "source": "1996 death notice"
+ },
+ "P008": {
+  "n": 4,
+  "source": "1978 obituary"
+ },
+ "P009": {
+  "n": 4,
+  "source": "1978 obituary"
+ },
+ "P010": {
+  "n": 3,
+  "source": "1940 US census and a 1997 obituary"
+ },
+ "P011": {
+  "n": 3,
+  "source": "1940 US census and a 1997 obituary"
+ },
+ "P012": {
+  "n": 5,
+  "source": "1940 US census, family records and a 1965 obituary"
+ },
+ "P013": {
+  "n": 5,
+  "source": "1940 US census, family records and a 1965 obituary"
+ },
+ "P014": {
+  "n": 4,
+  "source": "1950 US census and a 1993 obituary"
+ },
+ "P015": {
+  "n": 4,
+  "source": "1950 US census and a 1993 obituary"
+ },
+ "P016": {
+  "n": 9,
+  "source": "obituaries of 1964 and 1998"
+ },
+ "P017": {
+  "n": 9,
+  "source": "obituaries of 1964 and 1998"
+ },
+ "P020": {
+  "n": 2,
+  "source": "1932 citizenship petition"
+ },
  "P021": {
   "n": 3,
   "source": "censuses of 1915 and 1920, and a 1955 obituary"
