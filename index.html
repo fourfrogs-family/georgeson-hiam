@@ -899,7 +899,7 @@ html body:has(.fa-album) .fam-phone { display: none !important; } /* the header'
   if (rows.length) { document.getElementById('fa-cal-list').innerHTML = rows.join(''); document.getElementById('fa-cal-month').hidden = false; }
 });</script>
 <!-- /HOME-ALBUM-14DEC -->
-<script src="calendar-data.js?v=c2e29213"></script>
+<script src="calendar-data.js?v=52c636bf"></script>
 <script>
 (function () {
   var E = window.FAMILY_EVENTS; if (!E || !E.length) return;
@@ -908,7 +908,7 @@ html body:has(.fa-album) .fam-phone { display: none !important; } /* the header'
   var esc = function (t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'); };
   var now = new Date(), m = now.getMonth() + 1, d = now.getDate();
   var ev = E.filter(function (e) { return e.m === m && e.d === d; }).sort(function (a, b) { return (a.y || 0) - (b.y || 0); });
-  var VERB = { Birth: ['was born', 'were born'], Death: ['died', 'died'], Marriage: ['married', 'married'], Baptism: ['was baptized', 'were baptized'], Burial: ['was buried', 'were buried'], Engagement: ['was engaged', 'were engaged'], 'Declaration of intention': ['took the first step toward citizenship', 'took the first step toward citizenship'], Land: ['was granted land', 'were granted land'], 'Birth and death': ['was born and died the same day', 'were born and died the same day'], Census: ['was counted in the census', 'were counted in the census'], Military: ['served', 'served'], Milestone: ['', ''], Emigration: ['emigrated', 'emigrated'], Immigration: ['arrived', 'arrived'], Naturalization: ['became a citizen', 'became citizens'] };
+  var VERB = { Birth: ['was born', 'were born'], Death: ['died', 'died'], Marriage: ['married', 'married'], Baptism: ['was baptized', 'were baptized'], Burial: ['was buried', 'were buried'], Engagement: ['was engaged', 'were engaged'], 'Declaration of intention': ['took the first step toward citizenship', 'took the first step toward citizenship'], Land: ['was granted land', 'were granted land'], 'Birth and death': ['was born and died the same day', 'were born and died the same day'], Census: ['was counted in the census', 'were counted in the census'], Military: ['served', 'served'], 'Draft registration': ['registered for the draft', 'registered for the draft'], Milestone: ['', ''], Emigration: ['emigrated', 'emigrated'], Immigration: ['arrived', 'arrived'], Naturalization: ['became a citizen', 'became citizens'] };
   var line = function (e) {
     var who = e.p.map(function (p) { return p[1] ? '<a href="wheel.html?person=' + esc(p[1]) + '">' + esc(p[0]) + '</a>' : esc(p[0]); }).join(' &amp; '), v = VERB[e.e];
     var vb = v ? v[e.p.length > 1 ? 1 : 0] : '', note = (e.e === 'Military' || e.e === 'Milestone') && e.t ? (e.s === undefined ? e.t : e.s) : e.pl;
