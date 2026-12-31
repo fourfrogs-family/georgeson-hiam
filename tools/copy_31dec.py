@@ -58,7 +58,7 @@ def spans(t, i):
         yield a, t[a:b + 1]
 
 
-PAGES = [f for f in sorted(glob.glob('*.html') + glob.glob('*.js')) if '-trial' not in f and f not in ('site-search-data.js', 'papers-data.js', 'papers-text.js')]
+PAGES = [f for f in sorted(glob.glob('*.html') + glob.glob('*.js') + glob.glob('tools/mysteries/solve-data.json')) if '-trial' not in f and f not in ('site-search-data.js', 'papers-data.js', 'papers-text.js')]
 # ---- pictures: the title keys and caption keys the pages use; a person's name is under another key and is never touched ----
 KEYS = {'t': 't|title|hh', 'c': 'c|caption|cap'}
 olds = {'t': {}, 'c': {}}
@@ -66,7 +66,7 @@ for img, e in SITE['pictures'].items():
     for k in e: olds[k].setdefault(e[k][0], []).append((img, e[k][1]))
 for head, e in SITE['papers'].items():   # the same clippings on the Wheel and the maps
     if 'img' in e: olds['t'].setdefault(head, []).append((e['img'], e['w']))
-    if 'img' in e and 'c' in e: olds['c'].setdefault(e['c'][0], []).append((e['img'], e['c'][1]))
+    if 'c' in e: olds['c'].setdefault(e['c'][0], []).append((e.get('img') or 'no picture', e['c'][1]))
 NEW = {e['t'][1]: img for img, e in SITE['pictures'].items() if 't' in e}
 NEW.update({e['w']: e['img'] for e in SITE['papers'].values() if 'w' in e})
 VALUE = re.compile(r'"(t|title|hh|c|caption|cap)"(: ?)("(?:[^"\\]|\\.)*")')
@@ -82,6 +82,9 @@ for f in PAGES:
         for extra, now in ((' (full page)', ', the full page'),):   # the whole register page beside a close-up
             if not L and k == 't' and v.endswith(extra) and v[:-len(extra)] in olds[k]: L = [('', n + now) for _, n in olds[k][v[:-len(extra)]]]
         if not L and k == 'c' and v.startswith('Restored copy. '): L = [(i, 'Restored copy. ' + n) for i, n in olds[k].get(v[15:], [])]
+        if not L and k == 'c':   # the same caption with a sentence of its own after it, on the Wheel and in Mysteries: that sentence stays
+            for o in olds[k]:
+                if len(o) > 60 and v.startswith(o + ' '): L = [(i, n + curl(v[len(o):])) for i, n in olds[k][o]]; break
         if not L: continue
         hit = []
         for part in around(t, m.start()):
