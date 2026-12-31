@@ -4870,7 +4870,7 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
       inp.addEventListener('input', () => {
         try { const q = new URLSearchParams(location.search); if (state.tlSearch) q.set('tlq', state.tlSearch); else q.delete('tlq'); history.replaceState(history.state, '', location.pathname + '?' + q.toString() + location.hash); } catch (e) {}
       });
-      if (box) box.addEventListener('click', (e) => { const a = e.target.closest('a[href]'); if (a) try { sessionStorage.setItem(KEY, a.getAttribute('href')); } catch (x) {} }, true);
+      if (box) box.addEventListener('click', (e) => { const a = e.target.closest('a[href]'); if (a) try { const h = a.getAttribute('href'); sessionStorage.setItem(KEY, h); sessionStorage.setItem(KEY + ':n', String(Array.from(box.querySelectorAll('a[href]')).filter((x) => x.getAttribute('href') === h).indexOf(a))); } catch (x) {} }, true);   /* timeline-back-31dec */
       function restore(back, tries) {
         if (state.view !== 'timeline') { if (tries < 20) setTimeout(() => restore(back, tries + 1), 100); return; }
         const q = new URLSearchParams(location.search).get('tlq') || '';
@@ -4878,7 +4878,9 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
         let from = null; try { from = sessionStorage.getItem(KEY); sessionStorage.removeItem(KEY); } catch (x) {}
         if (!back || !from) return;
         requestAnimationFrame(() => {
-          const a = Array.from(box.querySelectorAll('a[href]')).find((x) => x.getAttribute('href') === from);
+          const same = Array.from(box.querySelectorAll('a[href]')).filter((x) => x.getAttribute('href') === from);
+          let n = 0; try { n = parseInt(sessionStorage.getItem(KEY + ':n'), 10) || 0; sessionStorage.removeItem(KEY + ':n'); } catch (x) {}
+          const a = same[n] || same[0];   /* timeline-back-31dec */
           if (a && a.getClientRects().length) { a.scrollIntoView({ block: 'center' }); a.focus({ preventScroll: true }); }
         });
       }
