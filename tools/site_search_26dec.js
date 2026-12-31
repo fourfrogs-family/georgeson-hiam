@@ -23,7 +23,7 @@ const MON = 'January February March April May June July August September October
 const when = (y) => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(y); return m ? +m[3] + ' ' + MON[m[2] - 1] + ' ' + m[1] : String(y); };
 const put = (o, k, v) => { if (v && (!Array.isArray(v) || v.length)) o[k] = v; return o; };
 
-const D = data(['family-lines-data.js', 'explore-people-data.js', 'whole-family-data.js', 'ff-linker-data.js', 'graveyards-data.js', 'album-records-data.js', 'papers-data.js', 'papers-text.js', 'discoveries-data.js']);
+const D = data(['family-lines-data.js', 'explore-people-data.js', 'whole-family-data.js', 'ff-linker-data.js', 'graveyards-data.js', 'album-records-data.js', 'papers-data.js', 'papers-text.js', 'discoveries-data.js', 'relatives-data.js']);
 const KEYS = D.FF_LINES_DATA.branches.map((b) => b.key), FAM = Object.fromEntries(D.FF_LINES_DATA.branches.map((b) => [b.key, b.name]));
 const known = (l) => [...new Set([].concat(l || []).map((b) => String(b).toLowerCase()).filter((b) => KEYS.includes(b)))];
 const fams = (l) => { const n = known(l).map((k) => FAM[k]); return n.length ? (n.length > 2 ? n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] : n.join(' and ')) + ' family' : ''; };
@@ -45,6 +45,7 @@ D.FF_PEOPLE.forEach((p) => {
 });
 /* relatives named on a public card, then the rest of the family tree (the Wheel search's own rules, item 22) */
 const wf = ((D.FF_WHOLE_FAMILY || {}).people || []), WORD = { s: 'Sibling of ', h: 'Half-sibling of ', k: 'Child of ' };
+const REL = {}, RP = (D.FF_RELATIVES || {}).people || {}; Object.keys(RP).forEach((id) => { REL[key(RP[id].n, RP[id].y)] = id; });   // relatives with a card of their own (tools/relatives_31dec.py)
 const free = wf.filter((p) => !p.lv && !p.ahn), left = new Set(free);
 Object.keys(FAMILY).map(Number).sort((a, b) => a - b).forEach((n) => {
   const a = ANC[n]; if (!a || a.private || !PUB[a.pid]) return;
@@ -53,7 +54,7 @@ Object.keys(FAMILY).map(Number).sort((a, b) => a - b).forEach((n) => {
     if (wf.some((p) => p.lv && key(p.n, p.y) === key(x.n, x.y))) return;
     const k = key(x.n, x.y); if (seen.has(k)) return; seen.add(k);
     const same = free.filter((p) => key(p.n, p.y) === k); if (same.length === 1) left.delete(same[0]);
-    const o = { n: x.n, u: 'wheel.html?person=' + a.pid }; put(o, 'y', life(x.y)); o.s = WORD[t] + a.name; put(o, 'b', known(a.branch)); S.who.push(o);
+    const o = { n: x.n, u: 'wheel.html?person=' + (REL[k] || a.pid) }; put(o, 'y', life(x.y)); put(o, 'a', (RP[REL[k]] || {}).aka); o.s = WORD[t] + a.name; put(o, 'b', known(a.branch)); S.who.push(o);
   }));
 });
 left.forEach((p) => { if (seen.has(key(p.n, p.y))) return; const o = { n: p.n, u: 'family.html#' + encodeURIComponent(p.id) }; put(o, 'y', life(p.y)); put(o, 's', p.r); put(o, 'b', known(p.br)); S.who.push(o); });
