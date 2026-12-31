@@ -376,7 +376,7 @@
     window.lensKey = function () {
       var o = keyNow.apply(this, arguments), r = document.getElementById('wh-lens-row'), l = lensOf();
       if (r) r.setAttribute('data-ffp', l ? l.key : '');
-      bdaySwitch(); playButton(); depthFit(); return o;
+      bdaySwitch(); playButton(); depthFit(); setTimeout(stripFit, 0); return o;
     };
 
     // ---- Council fix 10: the control bar on phones and keyboard ----
@@ -403,11 +403,62 @@
     function moreSpot() {
       var r2 = document.getElementById('wh-row2'); if (!r2) return null;
       var h = document.getElementById('ffp-more');
-      if (!h) { h = document.createElement('div'); h.id = 'ffp-more'; }
+      if (!h) {
+        h = document.createElement('div'); h.id = 'ffp-more';
+        // 06 F-ws-a: a switch that takes keyboard focus is scrolled fully into its strip, never left under the "older" button
+        h.addEventListener('focusin', function (e) {
+          var b = e.target, st = b && b.closest && b.closest('#ffp-bday, .ffp-lv'); if (!st || st.parentNode !== h) return;
+          var r = b.getBoundingClientRect(), sr = st.getBoundingClientRect();
+          if (r.left < sr.left) st.scrollLeft -= sr.left - r.left + 4;
+          else if (r.right > sr.right) st.scrollLeft += Math.min(r.right - sr.right + 4, r.left - sr.left);
+          stripFade(st);
+        });
+        h.addEventListener('scroll', function (e) { if (e.target !== h) stripFade(e.target); }, true);
+      }
       if (h.parentNode !== r2 || h.nextSibling) r2.appendChild(h);
       return h;
     }
+    // Phones (Halley 31 Dec, the Wheel must not move): the pattern row is two lines of one fixed height. Line 1 is the picker,
+    // the year slider or the colour chips; line 2 is a strip with the switches (Same day/Month/…, Country/State/Town) and then
+    // the "older" button. Both lines are reserved even when empty.
+    function phoneSwitches() {
+      var h = moreSpot(); if (!h) return;
+      var l = lensOf(), cur = l ? l.key : '';
+      // a place switch moved here belongs to the pattern that made it: drop it once the pattern or its row is redrawn
+      [].forEach.call(h.querySelectorAll('.ffp-lv'), function (x) { if (x.dataset.pat !== cur || document.querySelector('#wh-lens-row .ffp-lv')) x.remove(); });
+      var phone = window.innerWidth <= 640, sw = document.querySelector('#wh-bar #ffp-bday, #wh-bar #wh-lens-row .ffp-lv');
+      if (phone) {
+        if (sw && sw.parentNode !== h) {
+          if (sw.classList.contains('ffp-lv')) {
+            sw.dataset.pat = cur;
+            [].forEach.call(sw.querySelectorAll('button'), function (x) { var t = x.textContent, sh = { 'Country today': 'Country', 'State or country': 'State' }[t]; if (sh) { x.setAttribute('aria-label', t); x.textContent = sh; } });
+          }
+          h.insertBefore(sw, h.firstChild);
+        }
+      }
+      else if (sw && sw.parentNode === h) {
+        if (sw.id === 'ffp-bday') { var pk = document.querySelector('#wh-lens-row .ffp-pick'), kr = document.querySelector('#wh-keys .ff-keyrow'); if (pk) pk.after(sw); else if (kr) kr.parentNode.insertBefore(sw, kr); }
+        else { var pk2 = document.querySelector('#wh-lens-row .ffp-pick'); if (pk2) pk2.after(sw); }
+      }
+    }
+    // Halley 31 Dec ("the More on the far right doesn't need to be there"): a row of choices shows its scroll arrows only when
+    // there is more to scroll to; when every choice fits, the arrows are gone and the first choice starts at the left edge.
+    function stripFit() {
+      [['#ff-branch-note', '.ff-bp-row'], ['#wh-bar .ff-keyrow', '#wh-lens-row']].forEach(function (q) {
+        var box = document.querySelector(q[0]), row = box && box.querySelector(q[1]); if (!box || !row || !box.offsetParent) return;
+        box.classList.add('ffp-fits');
+        if (row.scrollWidth > row.clientWidth + 1) box.classList.remove('ffp-fits');
+      });
+    }
+    // 06 L-ws-b: when the switches run past the edge, they fade out there, so it shows there is more to swipe to
+    function stripFade(st) {
+      if (!st) return;
+      var more = st.scrollLeft + st.clientWidth < st.scrollWidth - 2, less = st.scrollLeft > 2;
+      st.classList.toggle('ffp-fade-r', more); st.classList.toggle('ffp-fade-l', less);
+    }
     function placeMore() {
+      phoneSwitches(); stripFit();
+      var st0 = document.querySelector('#ffp-more > #ffp-bday, #ffp-more > .ffp-lv'); if (st0) setTimeout(function () { stripFade(st0); }, 0);
       var h = moreSpot(), b = document.querySelector('#wh-bar .a11y-more'); if (!h) return;
       if (!b || b.parentNode === h) return;
       var n = parseInt(b.textContent, 10), full = b.title || b.textContent.replace(/\s*\u00b7\s*Show\s*$/, '');
@@ -416,6 +467,7 @@
       h.appendChild(b);
     }
     var barObs = new MutationObserver(function () { placeMore(); });
+    window.addEventListener('resize', function () { clearTimeout(placeMore.t); placeMore.t = setTimeout(placeMore, 130); });
     var watchBar = function () { var bar = document.getElementById('wh-bar'); if (bar) { moreSpot(); barObs.observe(bar, { childList: true, subtree: true }); placeMore(); } };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchBar); else watchBar();
     new MutationObserver(function () { setTimeout(depthFit, 60); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
@@ -488,10 +540,25 @@
       // The sentence after the picker is for screen readers only; the Wheel shows the rest, "Show as a list" names everyone.
       '@media (min-width:641px){html body #wh-bar > #wh-row2{margin-top:8px!important;min-height:52px;box-sizing:border-box}}' +
       'html body #wh-bar > #wh-row2 > #wh-keys{flex:1 1 auto;min-width:0}' +
+      'html body:not(#ff-x):not(#ff-y) #wh-bar .ffp-fits > .ff-bp-arr, html body:not(#ff-x):not(#ff-y) #wh-bar .ffp-fits > .ff-key-arr{display:none!important}' +
       'html body #wh-bar > #wh-row2 > #ffp-more{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;margin-left:auto}' +
       '@media (min-width:641px){html body #wh-bar > #wh-row2 > #ffp-more{width:172px;padding-left:8px;box-sizing:border-box}}' +
-      '@media (max-width:640px){html body #wh-bar > #wh-row2{flex-wrap:wrap!important}html body #wh-bar > #wh-row2 > #ffp-more{flex:1 0 100%;justify-content:flex-start;margin:6px 0 0}html body #wh-bar > #wh-row2 > #ffp-more:empty{display:none}}' +
-      'html body:not(#ff-x):not(#ff-y) #wh-bar #ffp-more .a11y-more{flex:none;height:44px;min-height:44px;padding:0 14px;border:1px solid #2a1a2c;border-radius:999px;background:#fff;font:600 15px/1 Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;white-space:nowrap;margin:0;max-width:none}' +
+      '@media (max-width:640px){html body #wh-bar > #wh-row2{flex-wrap:wrap!important;align-content:flex-start;box-sizing:border-box;height:auto!important}' +
+        'html body #wh-bar > #wh-row2 > #wh-keys{flex:1 0 100%;min-height:46px;max-width:100%}' +
+        'html body #wh-bar > #wh-row2 > #ffp-more{flex:1 0 100%;justify-content:flex-start;margin:6px 0 0;min-height:46px;gap:6px;flex-wrap:nowrap;overflow:hidden}' +
+        'html body #wh-bar #ffp-more > #ffp-bday, html body #wh-bar #ffp-more > .ffp-lv{display:flex!important;flex:1 1 auto!important;min-width:0!important;flex-wrap:nowrap!important;gap:6px;margin:0!important;width:auto!important;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}' +
+        'html body #wh-bar #ffp-more > #ffp-bday[hidden]{display:none!important}' +
+        'html body #wh-bar #ffp-more > .ffp-fade-r{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}' +
+        'html body #wh-bar #ffp-more > .ffp-fade-l{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 28px),transparent)}' +
+        'html body #wh-bar #ffp-more > .ffp-fade-l.ffp-fade-r{-webkit-mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent)}' +
+        'html body #wh-bar #ffp-more > #ffp-bday::-webkit-scrollbar, html body #wh-bar #ffp-more > .ffp-lv::-webkit-scrollbar{display:none}' +
+        'html body:not(#ff-x):not(#ff-y) #wh-bar #ffp-more .a11y-more{min-width:124px!important;margin-left:auto!important;padding:0 12px!important}' +
+        'html body #wh-bar #ffp-more .ffp-lv button{height:44px;min-width:44px;padding:0 10px;border:1px solid #e4dccf;border-radius:9px;background:#fff;color:#2a1a2c;font:600 15px/1.2 Inter,system-ui,sans-serif;box-shadow:none}' +
+        'html body #wh-bar #ffp-more .ffp-lv button.on{background:#F3EFE6;border-color:#2a1a2c}' +
+        'html body #wh-bar #ffp-more > #ffp-bday > *, html body #wh-bar #ffp-more > .ffp-lv > *{flex:none!important;width:auto!important;white-space:nowrap}' +
+        'html body #wh-bar #wh-lens-row.ffp-row{flex-wrap:nowrap!important}}' +
+      '@media (min-width:641px){html body #wh-bar #wh-lens-row.ffp-row, html body #wh-bar > #wh-row2 > #wh-keys:has(#ffp-bday){flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}}' +
+      'html body:not(#ff-x):not(#ff-y) #wh-bar #ffp-more .a11y-more{flex:none;height:44px;min-height:44px;padding:0 14px;border:1px solid #2a1a2c;border-radius:999px;background:#fff;font:600 15px/1 Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;white-space:nowrap;margin:0;max-width:none;min-width:158px;justify-content:center;text-align:center}' +
       'html body #wh-bar #wh-lens-row.ffp-row > span:has(> #lens-play){margin-left:0!important}' +
       '#wh-lens-row.ffp-row > .ffp-desc:not(.ffp-empty){position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;margin:-1px!important;padding:0!important;border:0!important}' +
       'html body #wh-bar #wh-lens-row .ffp-lv{display:inline-flex;gap:4px;padding:0;border:0;background:none;box-shadow:none}' +

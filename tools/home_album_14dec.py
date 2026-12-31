@@ -749,7 +749,7 @@ html body:has(.fa-album) .fam-phone { display: none !important; } /* the header'
   .fa-cover { min-height: 0; padding: 12px; }
   .fa-cover-in { padding: 14px 16px; }
   .fa-cover-pic { width: min(150px, 100%); height: 96px; }
-  .fa-cover-k { font-size: 12px; }
+  .fa-cover-k { font-size: 15px; }
   .fa-cover-t { margin: 4px 0 12px; font-size: clamp(1.2rem, 3vw, 1.7rem); }
 }
 @media (max-height: 520px), (max-width: 480px) and (max-height: 700px) {
