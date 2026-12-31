@@ -25,7 +25,7 @@
   }
   function kind(p) { return (window.FF_BIRTH_KIND || {})[p.pid] || ''; }
   function age(p) {
-    if (!p || p.private) return '';
+    if (!p || p.private || (window.FF_AGE_NONE || {})[p.pid]) return '';
     var note = (window.FF_AGE_NOTE || {})[p.pid]; if (note) return note;
     var b = parse(p.birthDate), d = parse(p.deathDate);
     if (!b || !d || b.bound || d.bound) return '';

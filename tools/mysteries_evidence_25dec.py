@@ -66,7 +66,7 @@ M = {
    against=('Against it', 'A 1902 Waupaca anniversary story gives 5 May 1842, and the 1902 papers disagree about the day of the party.')),
  'antonia-birthday': dict(also="Her 1914 obituary gives 23 January 1824.", h=L, t="22 January 1824. Her baptism certificate, copied from the parish book in 1875, gives the 22nd for her birth and the 23rd for her baptism.",
    against=('Against it', 'Her 1914 obituary says 23 January, which is her baptism day.')),
- 'john-zbytovsky-birth-year': dict(also=None, h=U, t="His 1875 passport gives 1857 and his gravestone gives 1860. The 1928 Beroun reports aren't separate accounts and give both years.",
+ 'john-zbytovsky-birth-year': dict(add=[("Hamburg emigrant list, July 1875", "It gives his age as 16.", "discoveries.html?view=records&photo=img-yr2at4dqdm.jpg", "See the record")], also=None, h=U, t="Three records give three answers. His 1875 passport gives 1857, the Hamburg emigrant list that July gives his age as 16, which means born in 1858 or 1859, and his gravestone gives 1860.",
    against=('Still missing', 'The Jimramov parish entry for his birth.')),
  'school-district-17': dict(h=U, t="The 1900 census puts both households in School District 17, Custer County: Ella and Joseph Bobier in dwelling 27, Margaret and Nelson Neal in dwelling 46. Dwelling numbers alone don't place the homes or show they were neighbours."),
  'berg-school-lunches': dict(h=U, t="Three of the children wrote that Anna packed school lunches for 31 years while Justin drove them to school by horse. They didn't say what was in the lunches."),
