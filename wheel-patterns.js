@@ -443,7 +443,18 @@
       'html body #wh-bar #wh-keys:has(> #ffp-bday:not([hidden])){display:flex;align-items:center;gap:8px}' +
       'html body #wh-bar #wh-keys:has(> #ffp-bday:not([hidden])) > .ff-keyrow{flex:1 1 auto;min-width:0}' +
       // Halley 31 Dec: "5 children 1" read badly; the Children chips name the size only
-      '#wh-lens-row[data-ffp="kids"] .lens-chip b{display:none}' +
+      '#wh-lens-row[data-ffp="kids"] .lens-chip b,#wh-lens-row[data-ffp="signs"] .lens-chip b,#wh-lens-row[data-ffp="zodiac"] .lens-chip b,#wh-lens-row[data-ffp="month"] .lens-chip b{display:none}' +
+      // one control row on a computer: the pattern's own controls sit beside Depth (always, at this width, so nothing jumps);
+      // narrower screens and Bigger text keep them on the row below
+      '@media (min-width:1200px){html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar{display:flex;align-items:center;column-gap:14px;flex-wrap:wrap}' +
+      // a colour key (Star signs, Chinese zodiac, Month, Children) and the Alive in… year bar need the width, and Birthdays keeps
+      // its switch in one place whichever view is on: both take the row below, as before
+      'html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar:has(#lens-play) > #wh-row2,html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar:has(#ffp-bday:not([hidden])) > #wh-row2,html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar:has(#wh-lens-row:not(.ffp-row)) > #wh-row2{flex-basis:100%!important}' +
+      'html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar > .tlb-row{flex:0 0 auto!important;width:auto!important;max-width:none!important;padding-right:0!important}html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar > #wh-row2{flex:1 1 0!important;min-width:0;border:0;margin:0!important;padding:0!important}' +
+      'html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar #wh-keys,html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar #wh-keys > .ff-keyrow{flex:1 1 auto;min-width:0;max-width:100%}html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar #wh-lens-row.ffp-row{flex-wrap:nowrap!important}' +
+      'html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar .lens-pick > #lens-btn{width:214px!important}html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar .lens-pick > .whb-box{width:160px!important}html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar #gen-select{width:158px!important}' +
+      'html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar #wh-lens-row.ffp-row #ffp-sel{width:180px!important}' +
+      'html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar #wh-lens-row.ffp-row > .ffp-desc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.3}}' +
       '#ffp-bday button{min-height:44px;min-width:44px;padding:0 12px;border:1px solid #e4dccf;border-radius:9px;background:#fff;color:#2a1a2c;font:600 15px/1.2 Inter,system-ui,sans-serif;cursor:pointer}' +
       '#ffp-bday button.on{background:#F3EFE6;border-color:#2a1a2c}#ffp-bday button:focus-visible{outline:3px solid #2a1a2c;outline-offset:2px}' +
       '#wh-lens-row.ffp-row .ffp-arr{width:44px;height:44px;border:1px solid #e4dccf;background:#fff;color:#2a1a2c;font:600 18px/1 Inter,system-ui,sans-serif;cursor:pointer}' +
@@ -511,8 +522,8 @@
       pool().forEach(function (p) { if (!onWheel(p)) return; var i = l.band(p); if (i === 0) alive.push(p); else if (i === 3) maybe.push(p); });
       var who = l.ffWhen ? pool().find(function (p) { return p.pid === l.ffWhen; }) : null;
       html = '<span class="ffp-key" aria-hidden="true"></span>' + (who ? 'When <b>' + esc(who.name) + '</b> was born in ' + y + ': ' : 'In ' + y + ': ') +
-        '<b>' + alive.length + '</b> ' + (alive.length === 1 ? 'person' : 'people') + ' alive' +
-        (maybe.length ? '. <span class="ffp-key dash" aria-hidden="true"></span>' + maybe.length + ' born by then, death year not on record' : '') +
+        '<b>' + alive.length + '</b> alive' +
+        (maybe.length ? ', <span class="ffp-key dash" aria-hidden="true"></span>' + maybe.length + ' maybe (no death year)' : '') +
         (who ? '' : '. Choose a person to jump to the year they were born.');
     } else {
       var c = current(l);
