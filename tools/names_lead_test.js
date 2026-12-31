@@ -19,16 +19,20 @@ const T = [
   [{ name: 'Leonard Burt "Bud" Harris Sr', given: 'Leonard', surname: 'Harris' }, 'Leonard Burt "Bud" Harris Sr|Bud Harris Sr|Leonard Burt Harris Sr|Leonard Harris Sr|Bud Harris|Leonard Burt Harris|Leonard Harris|Bud|Leonard', 'Leonard'],
   [{ name: 'John Hoisington (III)', given: 'John', surname: 'Hoisington' }, 'John Hoisington (III)|John Hoisington III|John Hoisington|John', 'John'],
   [{ name: 'Ma. Teresa Reyes III', given: 'Ma. Teresa', surname: 'Reyes' }, 'Ma. Teresa Reyes III|Teresa Reyes III|Ma. Teresa Reyes|Teresa Reyes|Ma. Teresa|Teresa', 'Ma. Teresa'],
+  [{ name: 'Maria Clara Santos Reyes', goesBy: 'Maria Clara Reyes', given: 'Maria Clara', surname: 'Reyes' }, 'Maria Clara Reyes|Maria Clara', 'Maria Clara'],
+  [{ name: 'Ma. Teresa Santos Reyes', goesBy: 'Ma. Teresa Reyes', given: 'Ma. Teresa', surname: 'Reyes' }, 'Ma. Teresa Reyes|Ma. Teresa', 'Ma. Teresa'],
+  [{ name: 'Maria Clara Reyes', goesBy: 'Maria Clara', given: 'Maria Clara', surname: 'Reyes' }, 'Maria Clara|Maria Clara', 'Maria Clara'],   // on one line, or on two
+  [{ name: 'Constance Michele Harris', goesBy: 'Michele D. Harris', given: 'Michele', surname: 'Harris' }, 'Michele D. Harris|Michele Harris|Michele', 'Michele'],
   [{ name: 'Juan Jr.', given: 'Juan', surname: '' }, 'Juan Jr.|Juan', 'Juan'],
   [{ name: 'Ma Long', given: 'Long', surname: 'Ma' }, null, 'Long'],
   [{ name: 'Maria Clara Santos', given: 'Maria Clara', surname: 'Santos' }, 'Maria Clara Santos|Maria Santos|Maria', 'Maria'],
   [{ name: 'Margaret Ann "Peggy" Berg', given: 'Margaret Ann', surname: 'Berg' }, 'Margaret Ann "Peggy" Berg|Peggy Berg|Margaret Ann Berg|Margaret Berg|Peggy|Margaret', 'Margaret'],
 ];
 for (const f of fs.readdirSync('.').filter((x) => /^wheel.*\.html$/.test(x))) {
-  const s = fs.readFileSync(f, 'utf8'); if (!s.includes('KNOWN-AS-30DEC')) continue;
+  const s = fs.readFileSync(f, 'utf8'); if (!s.includes('KNOWN-AS-30DEC')) continue; const goes = s.includes('GOES-BY-25DEC');   // two share pages have no goes-by code
   const N = new Function(s.slice(s.indexOf('const FF_TITLE'), s.indexOf('// a = the slice')) + ';return { ffNameChoices, ffCalled, ffLeads };')();
   const say = (x) => { bad++; console.log('FAIL', f, x); };
-  T.forEach(([p, want, call]) => { const got = N.ffNameChoices(p).join('|').replace(/\u00A0/g, ' '), c = N.ffCalled(p).replace(/\u00A0/g, ' ');
+  T.filter(([p]) => goes || !p.goesBy).forEach(([p, want, call]) => { const got = N.ffNameChoices(p).join('|').replace(/\u00A0/g, ' '), c = N.ffCalled(p).replace(/\u00A0/g, ' ');
     if (want !== null && got !== want) say(`${p.name}: ${got}`); if (c !== call) say(`${p.name} is called ${c}`); });
   const m = s.match(/const ANCESTORS = (\{.*\});?\n/), all = m ? Object.values(JSON.parse(m[1])).filter((p) => !p.private) : [];
   all.forEach((p) => N.ffNameChoices(p).concat(N.ffCalled(p)).forEach((c) => { if (N.ffLeads(c) && p.name !== c) say(`${p.name} can shrink to ${c}`); }));

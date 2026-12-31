@@ -23,7 +23,7 @@
     return town.indexOf(',') < 0 && st ? town + ', ' + st : town;
   };
   // The name a visitor knows them by: a known-as name in quotes ("Bud", "Walt") beats the first name
-  var firstName = function (p) { var k = /["“]([^"”]+)["”]/.exec(p.name || ''); if (k) return k[1].trim(); var g = String(p.given || p.name || '').replace(/["“”]/g, '').trim(); return (typeof ffCalled === 'function' ? ffCalled({ given: g, name: p.name || g, surname: p.surname }) : g.split(/\s+/)[0]) || 'them'; };   // NAMES-LEAD-31DEC
+  var firstName = function (p) { var k = /["“]([^"”]+)["”]/.exec(p.name || ''); if (k) return k[1].trim(); var g = String(p.given || p.name || '').replace(/["“”]/g, '').trim(); return (typeof ffCalled === 'function' ? ffCalled({ given: g, name: p.name || g, surname: p.surname, goesBy: p.goesBy }) : g.split(/\s+/)[0]) || 'them'; };   // NAMES-LEAD-31DEC
   var pron = function (p) { return p.sex === 'M' ? 'his' : p.sex === 'F' ? 'her' : 'their'; };
   var yearOf = function (d) {
     var s = String(d || '').trim(), y = /(\d{4})/.exec(s); if (!y) return '';
