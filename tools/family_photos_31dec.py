@@ -22,6 +22,11 @@ DEC, changed = json.JSONDecoder(), []
 esc = lambda t: html.escape(t, quote=True)
 
 
+def seen(p):
+    """Who is in the picture. "about": it belongs with these people (their house), but nobody says they are in it."""
+    return [] if p.get('about') else p['people']
+
+
 def rd(p): return open(p, encoding='utf-8').read()
 
 
@@ -83,7 +88,7 @@ def story(t, p):
     got = find(t, p['file']); br = 'rosenow'
     v = {'u': p['file'], 'f': p['file'], 't': p['title'], 'y': p['sort'], 'c': p['caption'], 's': p['source'], 'k': 'Family photo', 'h': False, 'b': [br],
          'n': [n for n, _ in p['people']], 'l': p['find'], 'w': sorted(set(re.findall(r'\w{3,}', p['title'].lower())) - {'the', 'and'}), 'la': None, 'lo': None,
-         'sx': 'Source: ' + p['source'], 'pp': p['people'], 'hh': p['title'], 'hk': ' · '.join(x for x in ('Photo', p['year'], p.get('place')) if x), 'gy': p['gy']}
+         'sx': 'Source: ' + p['source'], 'pp': seen(p), 'hh': p['title'], 'hk': ' · '.join(x for x in ('Photo', p['year'], p.get('place')) if x), 'gy': p['gy']}
     if got: return t[:got[0]] + dump(v, t[got[0]:got[1]]) + t[got[1]:]
     s, e, _ = find(t, p['after']); return t[:e] + (', ' if t[e:e + 2] == ', ' else ',') + dump(v, t[s:e]) + t[e:]
 
@@ -153,7 +158,7 @@ def data():
     for p in PHOTOS:
         got = find(t, p['file'])
         v = {'f': p['file'], 'th': 'thumbs/' + p['file'], 't': p['title'], 'c': p['caption'], 'sx': p['source'], 'y': p['sort'], 'yl': p['year'], 'pl': p.get('place', ''),
-             'bs': ['rosenow'], 'pp': [[n, i, 'rosenow'] for n, i in p['people']], 'k': 'Photo'}
+             'bs': ['rosenow'], 'pp': [[n, i, 'rosenow'] for n, i in seen(p)], 'k': 'Photo'}
         if got: t = t[:got[0]] + dump(v, '{"f": ') + t[got[1]:]; continue
         t = by_year(t, 'FF_ALBUM', v)
     for p in RECORDS:
@@ -166,7 +171,7 @@ def data():
     for p in PHOTOS:
         got = find(t, p['file'])
         if not got: continue   # only pictures with numbered faces or a question of their own are listed
-        v = dict(got[2], t=p['title'], y=p['sort'], pp=[[n, i, 'rosenow'] for n, i in p['people']])
+        v = dict(got[2], t=p['title'], y=p['sort'], pp=[[n, i, 'rosenow'] for n, i in seen(p)])
         t = t[:got[0]] + dump(v, t[got[0]:got[1]]) + t[got[1]:]
     wr('photo-tags-data.js', t)
     t = rd('picture-frames-data.js'); m = re.search(r'window\.FF_FRAMES = ', t); v, e = DEC.raw_decode(t, m.end())
@@ -216,7 +221,7 @@ def questions():
             ''.join('<a href="wheel.html?person=%s">%s on the Family Wheel</a>' % (k, esc(n)) for n, k in p['people']))
         b = b.replace(old, new)
         m = re.search(r'(class="my-data">)(.*?)(</script>)', b, re.S); d = json.loads(m[2])
-        d['ev'] = [{'f': p['file'], 't': p['title'], 'k': 'Photo', 'kd': p['year'], 'c': p['caption'], 'sx': 'Source: ' + p['source'], 'pp': p['people']}]
+        d['ev'] = [{'f': p['file'], 't': p['title'], 'k': 'Photo', 'kd': p['year'], 'c': p['caption'], 'sx': 'Source: ' + p['source'], 'pp': seen(p)}]
         d['form']['person'] = p['people'][0][1]
         b = b[:m.start(2)] + json.dumps(d, ensure_ascii=False).replace('</', '<\\/') + b[m.end(2):]
         t = t[:a] + b + t[z:]
