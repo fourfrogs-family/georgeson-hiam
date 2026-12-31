@@ -201,7 +201,7 @@
   // Open one relative's card over the person they belong to. False when this Wheel doesn't name them.
   function openRelative(id) {
     var k = REL.people[id] && (kinOf(id)[0] || kinOf(REL.people[id].sp)[0]); if (!k) return false;
-    if (typeof isOnWheel !== 'function' || isOnWheel(k.a)) selectAncestor(k.a, true); else openWheelOn(k.a);
+    selectAncestor(k.a, true);
     var root = document.querySelector('#dossier-content .wc-card, #dossier-content.wc-card') || document.querySelector('.wc-card');
     if (!root || !root.wcRelative) return false;
     root.wcRelative({ name: REL.people[id].n, years: REL.people[id].y, group: '' }, null);
