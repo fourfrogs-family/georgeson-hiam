@@ -35,8 +35,15 @@
     return out;
   }
   function maybeLiving(p) {
-    var s = lensSpan(p), b = s[0], d = s[1];
-    return d === null && (b === null || b > new Date().getFullYear() - 110) && !p.deathDate;
+    var s = lensSpan(p), b = s[0], d = s[1], cut = new Date().getFullYear() - 110;
+    if (d !== null || p.deathDate || (b !== null && b <= cut)) return false;
+    // no dates at all: not living when a partner or a child (or their child…) on this Wheel was born more than 110 years ago (e.g. colonial wives)
+    if (b === null && p.ahn > 1 && typeof ANCESTORS !== 'undefined') {
+      var near = [ANCESTORS[p.ahn ^ 1]];
+      for (var k = Math.floor(p.ahn / 2), j = 0; k > 1 && j < 6; k = Math.floor(k / 2), j++) near.push(ANCESTORS[k]);   // child, grandchild…
+      if (near.some(function (q) { if (!q || q.private) return false; var y = lensSpan(q)[0]; return y !== null && y <= cut; })) return false;
+    }
+    return true;
   }
   function first(p) { return String(p.given || '').trim().split(/\s+/)[0] || ''; }
   // Council fix 03: a birthday needs a birth. window.FF_BIRTH_KIND = { pid: 'baptism' | 'estimate' | 'year' | 'month' | 'tree' | 'inferred' }
@@ -122,17 +129,25 @@
     var t = (window.FF_CHILDREN_TOTALS || {})[p.pid];
     return t && t.n > 0 ? t.n : null;
   }
+  // "At least" numbers (31 Dec): children found so far where no record gives the total, window.FF_CHILDREN_ATLEAST
+  // = { pid: { n, source } }. They take the same number's colour, striped, and are never shown as a total.
+  function kidAtLeast(p) {
+    if (!p || p.private || maybeLiving(p) || kidCount(p)) return null;
+    var t = (window.FF_CHILDREN_ATLEAST || {})[p.pid];
+    return t && t.n > 0 ? t.n : null;
+  }
+  function kidN(p) { return kidCount(p) || kidAtLeast(p); }
   // exact numbers (Halley, 30 Dec 2026: "should be 1, 2, 3, 4"): one chip per number found on this Wheel, light to dark
   function kidsLens() {
     // only the numbers that occur (06 L-kd-b), light to dark by size
     var seen = {}, max = 0;
-    pool().forEach(function (p) { var n = kidCount(p); if (n) { seen[n] = 1; if (n > max) max = n; } });
+    pool().forEach(function (p) { var n = kidN(p); if (n) { seen[n] = 1; if (n > max) max = n; } });
     var nums = Object.keys(seen).map(Number).sort(function (x, y) { return x - y; });
     var mix = function (t) { var a=[0xD6,0xE6,0xF1], b=[0x16,0x3A,0x55]; return '#'+a.map(function(x,i){return ('0'+Math.round(x+(b[i]-x)*t).toString(16)).slice(-2);}).join(''); };
     var bands = nums.map(function (n) { return [n + (n === 1 ? ' child' : ' children'), mix(max > 1 ? (n - 1) / (max - 1) : 1)]; });
     bands.push(['Not counted yet', LENS_BLANK]);
     return { key: 'kids', label: LABEL.kids, note: 'How many children each couple had, where a record gives the whole family.',
-      bands: bands, band: function (p) { var n = kidCount(p), i = n === null ? -1 : nums.indexOf(n); return i < 0 ? nums.length : i; } };   // 06 F-wh-a: a size outside the chosen families has no chip
+      bands: bands, band: function (p) { var n = kidN(p), i = n === null ? -1 : nums.indexOf(n); return i < 0 ? nums.length : i; } };   // 06 F-wh-a: a size outside the chosen families has no chip
   }
   var ANIMALS = ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'];
   function newLenses() {
@@ -246,7 +261,7 @@
     function has(l) {
       if (!l) return false;
       // Children (Council fix 06, Halley's pick B): only when two different documented family sizes can be compared
-      if (l.key === 'kids') { var ns = {}; pool().forEach(function (p) { var n = kidCount(p); if (n && lensRing(p) !== null) ns[n] = 1; }); return Object.keys(ns).length >= 2; }
+      if (l.key === 'kids') { var ns = {}; pool().forEach(function (p) { var n = kidN(p); if (n && lensRing(p) !== null) ns[n] = 1; }); return Object.keys(ns).length >= 2; }
       // Work (fix 07): only from reviewed, dated entries (work-data.js); the old occupation buckets are not offered
       if (l.key === 'work') {
         if (!window.FF_WORK) return false;
@@ -514,7 +529,7 @@
 
     // outline every matching slice (the cue that doesn't rely on colour), and keep the words in step
     var innerChart = renderChart;
-    window.renderChart = function () { var o = innerChart.apply(this, arguments); outline(); describe(); syncMenu(); patternList(); return o; };
+    window.renderChart = function () { var o = innerChart.apply(this, arguments); outline(); kidsStripes(); describe(); syncMenu(); patternList(); return o; };
     document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#tree-list-toggle, .tl-toggle, .tl-skip, [data-tl-toggle], #wh-list-btn')) setTimeout(patternList, 0); });
     var tl = document.getElementById('tree-list');
     if (tl && window.MutationObserver) new MutationObserver(function () { setTimeout(patternList, 0); }).observe(tl, { attributes: true, attributeFilter: ['hidden'] });
@@ -615,6 +630,40 @@
     });
   }
 
+  // Children: an "at least" number is the same colour as that number, in stripes (stripes mean "not certain" on the Wheel),
+  // with dark names so they stay readable
+  function kidsStripes() {
+    if (!window.d3) return;
+    var l = lensOf(), on = l && l.key === 'kids' && l.bands;
+    d3.selectAll('path.wedge-path').each(function (d) {
+      var w = this, p = d && d.person, f = w.getAttribute('fill') || '';
+      var al = on && p && kidAtLeast(p), i = al ? l.band(p) : -1;
+      if (al && i >= 0 && i < l.bands.length - 1) {
+        var id = 'ffp-al-' + i, c = l.bands[i][1];
+        if (f.indexOf('url(#ffp-al-') !== 0) w.dataset.ffpAl = f;
+        var svg = w.ownerSVGElement, pt = svg && svg.querySelector('#' + id);
+        if (svg && (!pt || pt.dataset.c !== c)) {
+          if (pt) pt.remove();
+          var ns = 'http://www.w3.org/2000/svg', defs = svg.querySelector('defs') || svg.insertBefore(document.createElementNS(ns, 'defs'), svg.firstChild);
+          pt = document.createElementNS(ns, 'pattern'); pt.id = id; pt.dataset.c = c; pt.setAttribute('patternUnits', 'userSpaceOnUse');
+          pt.setAttribute('width', '9'); pt.setAttribute('height', '9'); pt.setAttribute('patternTransform', 'rotate(45)');
+          pt.innerHTML = '<rect width="9" height="9" fill="#F6F3EC"/><rect width="3" height="9" fill="' + c + '"/>';
+          defs.appendChild(pt);
+        }
+        w.setAttribute('fill', 'url(#' + id + ')'); w.classList.add('ffp-al');
+        d3.selectAll('g.wedge-label[data-ahn="' + d.ahn + '"] text').each(function () {
+          if (this.dataset.ffpAlF === undefined) this.dataset.ffpAlF = this.getAttribute('fill') || '';
+          this.setAttribute('fill', '#2a1a2c'); this.style.paintOrder = 'stroke'; this.style.stroke = '#F6F3EC'; this.style.strokeWidth = '3px'; this.style.strokeLinejoin = 'round';
+        });
+      } else if (f.indexOf('url(#ffp-al-') === 0) {
+        w.setAttribute('fill', w.dataset.ffpAl || ''); delete w.dataset.ffpAl; w.classList.remove('ffp-al');
+        d3.selectAll('g.wedge-label[data-ahn="' + (d && d.ahn) + '"] text').each(function () {
+          if (this.dataset.ffpAlF === undefined) return;
+          this.setAttribute('fill', this.dataset.ffpAlF); delete this.dataset.ffpAlF; this.style.paintOrder = this.style.stroke = this.style.strokeWidth = this.style.strokeLinejoin = '';
+        });
+      } else w.classList.remove('ffp-al');
+    });
+  }
   function stripeDef(w, c) {
     var svg = w.ownerSVGElement; if (!svg) return;
     var pt = svg.querySelector('#ffp-maybe');
@@ -696,7 +745,8 @@
       title = l.label + (BKEYS.indexOf(l.key) >= 0 ? ': ' + BDAY[BKEYS.indexOf(l.key)][1] : '');
       var by = l.bands.map(function () { return []; });
       pool().forEach(function (p) { if (inWheel(p)) { var i = l.band(p); if (by[i]) by[i].push(p); } });
-      by.forEach(function (ps, i) { if (ps.length && i < l.bands.length - 1) groups.push({ h: l.bands[i][0], ps: ps }); });
+      var ex = l.key === 'kids' ? function (p) { var n = kidAtLeast(p); return n ? 'At least ' + n : ''; } : null;
+      by.forEach(function (ps, i) { if (ps.length && i < l.bands.length - 1) groups.push({ h: l.bands[i][0], ps: ps, extra: ex }); });
     } else { if (old) old.remove(); return; }
     var n = {}; groups.forEach(function (g) { g.ps.forEach(function (p) { n[p.pid] = 1; }); });
     var cnt = Object.keys(n).length;
