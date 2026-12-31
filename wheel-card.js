@@ -174,7 +174,7 @@
     var word = function (t) { return t === 'k' ? (r.sx === 'm' ? 'Son' : r.sx === 'f' ? 'Daughter' : 'Child') : (t === 'h' ? 'Half-' : '') + (r.sx === 'm' ? 'brother' : r.sx === 'f' ? 'sister' : 'sibling'); };
     var cap = function (w) { return w.charAt(0).toUpperCase() + w.slice(1); };
     var sib = first && first.t === 's' ? FAMILY[first.a].s || [] : [], half = first && first.t === 's' ? FAMILY[first.a].h || [] : first && first.t === 'h' ? [person(first.a)] : [];
-    var not = function (c) { return c && relId(c) !== id; };
+    var not = function (c) { return c && relId(c) !== id && (c.a || relId(c)); };   // someone who may be living has no entry, so a relative's card never names them
     var sum = [], at = function (v) { return /^Near /.test(v) ? ' n' + v.slice(1) : ' in ' + v; };
     if (r.by || r.bp) sum.push('Born' + (r.by ? ' ' + r.by : '') + (r.bp ? at(r.bp) : ''));
     if (r.dy || r.dp) sum.push('Died' + (r.dy ? ' ' + r.dy : '') + (r.dp ? at(r.dp) : ''));

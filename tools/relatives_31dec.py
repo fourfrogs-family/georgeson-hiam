@@ -4,8 +4,9 @@
 
   tools/relatives_31dec.json   the people (their master-sheet person ID, name and years as on the card, a few plain facts
                                with a source) and the family memories, each credited and taken from a published story.
-                               Only people marked died and public go in. "quiet" = no death record and born after 1916:
-                               name and years only.
+                               Only people marked died and public go in. "held" = no death record and born after 1916, so
+                               possibly living (06, 31 Dec): known here so the check passes, but never written out.
+                               They get no card, link or search entry of their own until a death record is found.
   relatives-data.js            written from it: window.FF_RELATIVES, read by wheel-card.js, whole-family.js and site search.
 
     python3 -I tools/relatives_31dec.py            # from the repo root; safe to run again
@@ -51,16 +52,19 @@ ST = {s['t']: i for i, s in enumerate(js('discoveries-data.js', 'DISCOVERY_STORI
 mem = []
 for m in D['memories']:
     if m['story'] not in ST: bad.append('no such story: ' + m['story']); continue
-    if any(D['people'].get(k, {}).get('quiet') for k in m['on']): bad.append('a memory sits on a quiet card')
+    if any(v.get('held') and (k in m['on'] or '{%s:' % k in m['text'] + m['by']) for k, v in D['people'].items()): bad.append('a memory names someone held')
     mem.append(dict(m, u='discoveries.html?view=stories&book=%d' % ST[m['story']]))
+PEOPLE = {k: v for k, v in D['people'].items() if not v.get('held')}
+for k, v in PEOPLE.items():   # fail closed: possibly living (no death year, born after 1916) must be held
+    if not v.get('dy') and not re.search(r'\d{4}.\d{4}', v['y']) and int((re.search(r'\d{4}', v.get('by') or v['y']) or [0])[0]) > 1916: bad.append(k + ' may be living: mark held')
 # aka is for search only
 write(OUT, '/* Written by tools/relatives_31dec.py from tools/relatives_31dec.json. Do not edit by hand. */\nwindow.FF_RELATIVES = '
-      + json.dumps({'people': D['people'], 'memories': mem}, ensure_ascii=False, separators=(',', ':')) + ';\n')
+      + json.dumps({'people': PEOPLE, 'memories': mem}, ensure_ascii=False, separators=(',', ':')) + ';\n')
 RX = re.compile(r'<script id="relatives-31dec" src="relatives-data\.js(?:\?v=\w+)?"></script>\n')
 for f in sorted(glob.glob('*.html')):
     t = open(f, encoding='utf-8').read()
     at = '<script id="wheel-card-14dec"' if 'id="wheel-card-14dec"' in t else '<script src="whole-family.js' if '<script src="whole-family.js' in t else None
     if not at or RX.search(t): continue
     write(f, t.replace(at, TAG + at, 1))
-print('\n'.join(bad) if bad else '%d people, %d memories, ok' % (len(D['people']), len(mem)))
+print('\n'.join(bad) if bad else '%d people, %d held, %d memories, ok' % (len(PEOPLE), len(D['people']) - len(PEOPLE), len(mem)))
 sys.exit(1 if bad else 0)
