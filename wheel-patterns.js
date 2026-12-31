@@ -309,7 +309,10 @@
       var row = document.getElementById('wh-lens-row'), kr = row && row.parentNode, el = document.getElementById('ffp-bday');
       var cur = lensCurrent(), on = BKEYS.indexOf(cur) >= 0;
       if (!on) { if (el) el.hidden = true; return; }
-      if (!el && kr && kr.parentNode) { el = document.createElement('div'); el.id = 'ffp-bday'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Birthdays: show by'); kr.parentNode.insertBefore(el, kr); }
+      if (!el && kr && kr.parentNode) { el = document.createElement('div'); el.id = 'ffp-bday'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Birthdays: show by'); }
+      var pk = row && row.querySelector('.ffp-pick');
+      if (el && pk) { if (pk.nextSibling !== el) pk.after(el); }
+      else if (el && kr && kr.parentNode && el.nextSibling !== kr) kr.parentNode.insertBefore(el, kr);
       if (!el) return;
       var ok = bdayHas(); if (!ok.some(function (x) { return x[0] === cur; })) ok = ok.concat(BDAY.filter(function (x) { return x[0] === cur; }));
       ok = BDAY.filter(function (x) { return ok.indexOf(x) >= 0; });
@@ -353,12 +356,13 @@
       row.style.display = ''; row.title = ''; row.classList.add('ffp-row');
       refresh(l, true);
       var P = PICK[l.key], list = l.ffList, html = '';
-      if (!list.length) { row.innerHTML = '<span id="ffp-desc" class="ffp-desc" aria-live="polite">No one on this Wheel for this pattern.</span>'; lensCounts(); return; }
-      if (P.levels) html += '<span class="lens-sets ffp-lv" role="group" aria-label="Show by">' + LEVELS.map(function (x, i) { return '<button type="button" data-lv="' + i + '" aria-pressed="' + (i === l.level) + '" class="' + (i === l.level ? 'on' : '') + '">' + x[0] + '</button>'; }).join('') + '</span>';
+      if (!list.length) { row.innerHTML = '<span id="ffp-desc" class="ffp-desc ffp-empty" aria-live="polite">No one on this Wheel for this pattern.</span>'; lensCounts(); return; }
+      // Halley 31 Dec: the picker is always first, at the far left; a switch comes after it
+      var lv = P.levels ? '<span class="lens-sets ffp-lv" role="group" aria-label="Show by">' + LEVELS.map(function (x, i) { return '<button type="button" data-lv="' + i + '" aria-pressed="' + (i === l.level) + '" class="' + (i === l.level ? 'on' : '') + '">' + x[0] + '</button>'; }).join('') + '</span>' : '';
       html += '<span class="ffp-pick" role="group" aria-label="Choose a ' + P.what + '">' +
         '<button type="button" class="ffp-arr" data-d="-1" aria-label="Previous ' + P.what + '" title="Previous ' + P.what + '">&lsaquo;</button>' +
         '<select id="ffp-sel" aria-label="' + esc(l.label) + ': choose a ' + P.what + '">' + list.map(function (c, i) { return '<option value="' + i + '"' + (i === l.ffAt ? ' selected' : '') + '>' + esc(c.label) + ' (' + c.n + ')</option>'; }).join('') + '</select>' +
-        '<button type="button" class="ffp-arr" data-d="1" aria-label="Next ' + P.what + '" title="Next ' + P.what + '">&rsaquo;</button></span>' +
+        '<button type="button" class="ffp-arr" data-d="1" aria-label="Next ' + P.what + '" title="Next ' + P.what + '">&rsaquo;</button></span>' + lv +
         '<span id="ffp-desc" class="ffp-desc" aria-live="polite"></span>';
       row.innerHTML = html;
       var go = function (i) { l.ffAt = (i + list.length) % list.length; var s = document.getElementById('ffp-sel'); if (s) s.value = String(l.ffAt); renderChart(); lensCounts(); describe(); };
@@ -458,22 +462,21 @@
       'html body #wh-bar #lens-play{min-width:44px!important;min-height:44px!important}' +
       // Halley 31 Dec "new layout needed": the Birthdays switch shares the choice row instead of taking a row of its own
       'html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar .whb-box > label{transform:translateY(-4px)}html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar .whb-box > #gen-select{width:100%!important}' +
+      // Halley 31 Dec ("i hate this", "bad", "why is any of this here?"): one steady layout for every pattern. Top row =
+      // Explore patterns + Depth; below it, after a gap, one row of the same height that starts at the same edge, kept
+      // even when a pattern has nothing to choose, so the Wheel never moves. Switches, picker and arrows share one look.
+      // The sentence after the picker is for screen readers only; the Wheel shows the rest, "Show as a list" names everyone.
+      '@media (min-width:641px){html body #wh-bar > #wh-row2{margin-top:8px!important;min-height:52px;box-sizing:border-box}}' +
+      'html body #wh-bar #wh-lens-row.ffp-row > span:has(> #lens-play){margin-left:0!important}' +
+      '#wh-lens-row.ffp-row > .ffp-desc:not(.ffp-empty){position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;margin:-1px!important;padding:0!important;border:0!important}' +
+      'html body #wh-bar #wh-lens-row .ffp-lv{display:inline-flex;gap:4px;padding:0;border:0;background:none;box-shadow:none}' +
+      'html body #wh-bar #wh-lens-row .ffp-lv button{height:44px;min-width:44px;padding:0 12px;border:1px solid #e4dccf;border-radius:9px;background:#fff;color:#2a1a2c;font:600 15px/1.2 Inter,system-ui,sans-serif;box-shadow:none}' +
+      'html body #wh-bar #wh-lens-row .ffp-lv button.on{background:#F3EFE6;border-color:#2a1a2c;color:#2a1a2c}html body #wh-bar #wh-lens-row .ffp-lv button:focus-visible{outline:3px solid #2a1a2c;outline-offset:2px}' +
       '#ffp-bday{display:inline-flex;flex-wrap:nowrap;gap:4px;margin:0;flex:none}#ffp-bday[hidden]{display:none}' +
       'html body #wh-bar #wh-keys:has(> #ffp-bday:not([hidden])){display:flex;align-items:center;gap:8px}' +
       'html body #wh-bar #wh-keys:has(> #ffp-bday:not([hidden])) > .ff-keyrow{flex:1 1 auto;min-width:0}' +
       // Halley 31 Dec: "5 children 1" read badly; the Children chips name the size only
       '#wh-lens-row[data-ffp="kids"] .lens-chip b,#wh-lens-row[data-ffp="signs"] .lens-chip b,#wh-lens-row[data-ffp="zodiac"] .lens-chip b,#wh-lens-row[data-ffp="month"] .lens-chip b{display:none}' +
-      // one control row on a computer: the pattern's own controls sit beside Depth (always, at this width, so nothing jumps);
-      // narrower screens and Bigger text keep them on the row below
-      '@media (min-width:1280px){html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar{display:flex;align-items:center;column-gap:14px;flex-wrap:wrap}' +
-      // a colour key (Star signs, Chinese zodiac, Month, Children) the Alive in… year bar and Birthplaces' Country / State / Town need the width, and Birthdays keeps
-      // its switch in one place whichever view is on: both take the row below, as before
-      'html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar:has(#lens-play) > #wh-row2,html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar:has(.ffp-lv) > #wh-row2,html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar:has(#ffp-bday:not([hidden])) > #wh-row2,html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar:has(#wh-lens-row:not(.ffp-row)) > #wh-row2{flex-basis:100%!important}' +
-      'html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar > .tlb-row{flex:0 0 auto!important;width:auto!important;max-width:none!important;padding-right:0!important}html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar > #wh-row2{flex:1 1 0!important;min-width:0;border:0;margin:0!important;padding:0!important}' +
-      'html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar #wh-keys,html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar #wh-keys > .ff-keyrow{flex:1 1 auto;min-width:0;max-width:100%}html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar #wh-lens-row.ffp-row{flex-wrap:nowrap!important}' +
-      'html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar .lens-pick > #lens-btn{width:214px!important}' +
-      'html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar #wh-lens-row.ffp-row #ffp-sel{width:180px!important}' +
-      'html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar #wh-lens-row.ffp-row > .ffp-desc{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.3}}' +
       '#ffp-bday button{min-height:44px;min-width:44px;padding:0 12px;border:1px solid #e4dccf;border-radius:9px;background:#fff;color:#2a1a2c;font:600 15px/1.2 Inter,system-ui,sans-serif;cursor:pointer}' +
       '#ffp-bday button.on{background:#F3EFE6;border-color:#2a1a2c}#ffp-bday button:focus-visible{outline:3px solid #2a1a2c;outline-offset:2px}' +
       '#wh-lens-row.ffp-row .ffp-arr{width:44px;height:44px;border:1px solid #e4dccf;background:#fff;color:#2a1a2c;font:600 18px/1 Inter,system-ui,sans-serif;cursor:pointer}' +
