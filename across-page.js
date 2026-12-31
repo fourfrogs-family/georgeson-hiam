@@ -78,8 +78,8 @@
       li.appendChild(b); stops.appendChild(li);
     });
     var P = cur.acc.places, key = [];
-    if (P.some(function (p) { return !hollow(p) && p.k !== 'area'; })) key.push(['<circle cx="13" cy="6" r="5" class="k-dot"/>', 'Recorded place']);
-    if (P.some(function (p) { return hollow(p) && p.k !== 'area'; })) key.push(['<circle cx="13" cy="6" r="4.5" class="k-told"/>', cur.acc.tree ? 'From the family tree' : 'From the family’s account']);
+    if (P.some(function (p) { return !hollow(p); })) key.push(['<circle cx="13" cy="6" r="5" class="k-dot"/>', 'Recorded place']);
+    if (P.some(function (p) { return hollow(p); })) key.push(['<circle cx="13" cy="6" r="4.5" class="k-told"/>', cur.acc.tree ? 'From the family tree' : 'From the family’s account']);
     if (cur.acc.route) key.push(['<path d="M1 6h24" class="k-path"/>', 'Approximate path']);
     var ul = $('a-key'); ul.innerHTML = '';
     key.forEach(function (k) { var li = el('li'); li.innerHTML = '<svg width="26" height="12" aria-hidden="true">' + k[0] + '</svg>'; li.appendChild(document.createTextNode(k[1])); ul.appendChild(li); });
@@ -107,23 +107,38 @@
     sv('rect', { width: W, height: H, 'class': 'j-sea' }, svg);
     sv('path', { d: L.d, 'class': 'j-land', transform: 'translate(' + (W / 2 - cx * s) + ' ' + (H / 2 - cy * s) + ') scale(' + s + ')' }, svg);
     if (path.length) { var d = 'M' + path.map(function (p) { var q = S(p); return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join('L'); sv('path', { d: d, 'class': 'a-case' }, svg); sv('path', { d: d, 'class': 'a-path' }, svg); }
-    var boxes = [], dots = P.map(function (p) { var q = S(xy(p.at)); if (p.k !== 'area') boxes.push([q[0] - 8, q[1] - 8, q[0] + 8, q[1] + 8]); return q; });
+    // Numbered dots, the same as the list below (31 Dec 2026, Halley): neighbours move apart, with a line back to the place
+    var R = big ? 14 : 12, real = P.map(function (p) { return S(xy(p.at)); }), dots = real.map(function (q) { return q.slice(); });
+    var inside = real.map(function (q) { return q[0] >= 0 && q[1] >= 0 && q[0] <= W && q[1] <= H; });
+    for (var n = 0; n < 60; n++) {
+      dots.forEach(function (q, i) { for (var j = i + 1; j < dots.length; j++) { if (!inside[i] || !inside[j]) continue; var o = dots[j], dx = o[0] - q[0], dy = o[1] - q[1], g = Math.hypot(dx, dy), m = (2 * R + 3 - g) / 2; if (m <= 0.05) continue; if (g < 0.5) { dx = 1; dy = 0.4; g = Math.hypot(dx, dy); } q[0] -= dx / g * m; q[1] -= dy / g * m; o[0] += dx / g * m; o[1] += dy / g * m; } });
+      dots.forEach(function (q, i) { if (!inside[i]) return; q[0] = Math.min(Math.max(q[0], R + 3), W - R - 3); q[1] = Math.min(Math.max(q[1], R + 3), H - R - 3); });
+    }
+    var boxes = []; dots.forEach(function (q, i) { if (inside[i]) boxes.push([q[0] - R - 2, q[1] - R - 2, q[0] + R + 2, q[1] + R + 2]); });
     var hit = function (b) { return b[0] < 4 || b[1] < 4 || b[2] > W - 4 || b[3] > H - 4 || boxes.some(function (o) { return b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]; }); };
+    var under = sv('g', {}, svg), names = sv('g', {}, svg), marks = sv('g', {}, svg);
     P.forEach(function (p, i) {
-      var q = dots[i], area = p.k === 'area';
-      if (q[0] < -20 || q[1] < -20 || q[0] > W + 20 || q[1] > H + 20) return;
-      if (!area) sv('circle', { cx: q[0], cy: q[1], r: i === stop ? 9 : 6.5, 'class': 'a-dot' + (hollow(p) ? ' told' : '') + (i === stop ? ' on' : '') }, svg);
+      if (!inside[i]) return;
+      var q = dots[i], t0 = real[i];
+      if (Math.hypot(q[0] - t0[0], q[1] - t0[1]) > R) { sv('path', { d: 'M' + t0 + 'L' + q, 'class': 'a-lead' }, under); sv('circle', { cx: t0[0], cy: t0[1], r: 3, 'class': 'a-true' }, under); }
+      sv('circle', { cx: q[0], cy: q[1], r: R, 'class': 'a-dot' + (hollow(p) ? ' told' : '') + (i === stop ? ' on' : '') }, marks);
+      var num = sv('text', { x: q[0], y: q[1], dy: '.36em', 'text-anchor': 'middle', 'class': 'a-num', style: 'font-size:' + (big ? 17 : 15) + 'px' }, marks); num.textContent = i + 1;
     });
     P.map(function (p, i) { return i; }).sort(function (a, b) { return (b === stop) - (a === stop); }).forEach(function (i) {
-      var p = P[i], q = dots[i], area = p.k === 'area'; if (q[0] < 0 || q[1] < 0 || q[0] > W || q[1] > H) return;
-      var t = sv('text', { 'class': 'j-lab', style: 'font-size:' + fs + 'px' }, svg); t.textContent = (i + 1) + ' ' + p.n.split(',')[0];
-      var w = t.getComputedTextLength() + 6, h = fs + 6, tries = area ? [[-w / 2, h / 2]] : [], r;
-      [[12, h / 2 - 2], [-12 - w, h / 2 - 2], [-w / 2, -12], [-w / 2, h + 10]].forEach(function (o) { tries.push(o); });
-      [30, 52, 74].forEach(function (g) { tries.push([12, -g + h], [-12 - w, -g + h], [12, g], [-12 - w, g], [-w / 2, -g], [-w / 2, g + h]); });
-      for (var k = 0; k < tries.length; k++) { r = [q[0] + tries[k][0], q[1] + tries[k][1] - h, q[0] + tries[k][0] + w, q[1] + tries[k][1]]; if (!hit(r)) break; r = null; }
-      if (!r) { t.remove(); return; }   // no room: the stop is in the list below with the same number
-      boxes.push(r); t.setAttribute('x', r[0] + 3); t.setAttribute('y', r[3] - 6);
-      if (k > 4) { var ln = sv('path', { d: 'M' + q[0] + ' ' + q[1] + 'L' + Math.max(r[0], Math.min(q[0], r[2])) + ' ' + (r[1] > q[1] ? r[1] : r[3] < q[1] ? r[3] : q[1]), 'class': 'a-lead' }); svg.insertBefore(ln, svg.querySelector('.a-dot')); }
+      if (!inside[i]) return;
+      var q = dots[i], g = sv('g', { 'class': 'a-name' }, names), box = sv('rect', {}, g), t = sv('text', { style: 'font-size:' + fs + 'px' }, g); t.textContent = P[i].n.split(',')[0];
+      var w = t.getComputedTextLength() + 14, h = fs + 9, e = R + 4, tries = [[e, h / 2], [-e - w, h / 2], [-w / 2, -e], [-w / 2, e + h], [0, -e], [-w, -e], [0, e + h], [-w, e + h]], r;
+      [34, 58, 82].forEach(function (k) { tries.push([e, -k + h], [-e - w, -k + h], [e, k], [-e - w, k], [-w / 2, -k], [-w / 2, k + h]); });
+      // a name touching two numbers would be unclear: take a spot with a line first
+      var far = function (o, b) { return Math.hypot(Math.max(b[0] - o[0], 0, o[0] - b[2]), Math.max(b[1] - o[1], 0, o[1] - b[3])); };
+      var unclear = function (b, k) { return k !== 2 && k !== 3 && k < 8 && dots.some(function (o, j) { return j !== i && inside[j] && far(o, b) < far(q, b) + 6; }); };
+      for (var k = 0, n = tries.length; k < 2 * n; k++) { var a = tries[k % n]; r = [q[0] + a[0], q[1] + a[1] - h, q[0] + a[0] + w, q[1] + a[1]]; if (!hit(r) && (k >= n || !unclear(r, k))) break; r = null; }
+      k = k % n;
+      if (!r) { g.remove(); return; }   // no room: the name is in the list below with the same number
+      boxes.push(r);
+      Object.entries({ x: r[0], y: r[1], width: w, height: h, rx: 7 }).forEach(function (a) { box.setAttribute(a[0], a[1]); });
+      t.setAttribute('x', r[0] + 7); t.setAttribute('y', r[1] + h / 2); t.setAttribute('dy', '.35em');
+      if (k > 7) sv('path', { d: 'M' + q[0] + ' ' + q[1] + 'L' + Math.max(r[0] + 6, Math.min(q[0], r[2] - 6)) + ' ' + (r[1] > q[1] ? r[1] : r[3] < q[1] ? r[3] : (r[1] + r[3]) / 2), 'class': 'a-lead' }, under);
     });
     var at = S(xy([44, -40])); if (at[0] > 90 && at[0] < W - 90 && at[1] > 30 && at[1] < H - 16 && !hit([at[0] - 80, at[1] - 20, at[0] + 80, at[1] + 8])) { var o = sv('text', { x: at[0], y: at[1], 'class': 'j-lab sea', 'text-anchor': 'middle' }, svg); o.textContent = 'Atlantic Ocean'; }
     svg.setAttribute('aria-label', 'Map for ' + cur.title + '. ' + P.map(function (p, i) { return (i + 1) + ', ' + p.n; }).join('; ') + '. The same places are in the list.');
