@@ -376,7 +376,7 @@
     window.lensKey = function () {
       var o = keyNow.apply(this, arguments), r = document.getElementById('wh-lens-row'), l = lensOf();
       if (r) r.setAttribute('data-ffp', l ? l.key : '');
-      bdaySwitch(); playButton(); depthFit(); return o;
+      bdaySwitch(); playButton(); depthFit(); setTimeout(stripFit, 0); return o;
     };
 
     // ---- Council fix 10: the control bar on phones and keyboard ----
@@ -430,8 +430,17 @@
         else { var pk2 = document.querySelector('#wh-lens-row .ffp-pick'); if (pk2) pk2.after(sw); }
       }
     }
+    // Halley 31 Dec ("the More on the far right doesn't need to be there"): a row of choices shows its scroll arrows only when
+    // there is more to scroll to; when every choice fits, the arrows are gone and the first choice starts at the left edge.
+    function stripFit() {
+      [['#ff-branch-note', '.ff-bp-row'], ['#wh-bar .ff-keyrow', '#wh-lens-row']].forEach(function (q) {
+        var box = document.querySelector(q[0]), row = box && box.querySelector(q[1]); if (!box || !row || !box.offsetParent) return;
+        box.classList.add('ffp-fits');
+        if (row.scrollWidth > row.clientWidth + 1) box.classList.remove('ffp-fits');
+      });
+    }
     function placeMore() {
-      phoneSwitches();
+      phoneSwitches(); stripFit();
       var h = moreSpot(), b = document.querySelector('#wh-bar .a11y-more'); if (!h) return;
       if (!b || b.parentNode === h) return;
       var n = parseInt(b.textContent, 10), full = b.title || b.textContent.replace(/\s*\u00b7\s*Show\s*$/, '');
@@ -513,6 +522,7 @@
       // The sentence after the picker is for screen readers only; the Wheel shows the rest, "Show as a list" names everyone.
       '@media (min-width:641px){html body #wh-bar > #wh-row2{margin-top:8px!important;min-height:52px;box-sizing:border-box}}' +
       'html body #wh-bar > #wh-row2 > #wh-keys{flex:1 1 auto;min-width:0}' +
+      'html body:not(#ff-x):not(#ff-y) #wh-bar .ffp-fits > .ff-bp-arr, html body:not(#ff-x):not(#ff-y) #wh-bar .ffp-fits > .ff-key-arr{display:none!important}' +
       'html body #wh-bar > #wh-row2 > #ffp-more{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;margin-left:auto}' +
       '@media (min-width:641px){html body #wh-bar > #wh-row2 > #ffp-more{width:172px;padding-left:8px;box-sizing:border-box}}' +
       '@media (max-width:640px){html body #wh-bar > #wh-row2{flex-wrap:wrap!important;align-content:flex-start;box-sizing:border-box;height:auto!important}' +
