@@ -94,7 +94,7 @@
    "s3": "Records disagree",
    "s2": "Someone who reads old Czech",
    "h": "What we don't know",
-   "inf": "The five amounts add up to the 237 in the contract, so the sum is settled. We don't know what the 14 was for, or which money was meant: our notes call it gulden in one place and thalers in another.",
+   "inf": "The five amounts add up to the 237 gulden in the contract, so the sum is settled. The words beside the 14 seem to describe one cow and its value, but they need a reader of old Czech.",
    "alt": null,
    "quiz": false,
    "rows": {
@@ -102,8 +102,7 @@
     "The family": "Gives 60, 140, 16 and 7. The 14 and its words are missing."
    },
    "next": [
-    "The Czech words beside the 14, copied as they are written.",
-    "The word the contract uses for the money."
+    "The Czech words beside the 14, copied as they are written."
    ],
    "credit": "The agreement of 18 August 1851 came before the wedding on 26 August. Credit: Zbytovsky family papers and the English version prepared by the Nationalities Services Center.",
    "caps": {
@@ -158,10 +157,10 @@
   },
   "jung-parents": {
    "q": "Do you know of a record that names Julius Jung's parents?",
-   "clue": "John and Mary Jung lived in the same Minnesota county and came in 1881, a year before Julius.",
+   "clue": "John and Mary Jung lived in McLeod County, where Julius married in 1884, and came in 1881, a year before Julius.",
    "s3": "Open",
    "h": "What we don't know",
-   "inf": "They may be John and Mary Jung, who had the same surname and lived in the same county. In 1900 they were in Helen Township and Julius was in Belle River. That is a lead, not a family link.",
+   "inf": "They may be John and Mary Jung: same surname, and Julius married in their county. By 1900 they were in Helen Township and Julius was in Belle River, Douglas County. That is a lead, not a family link.",
    "alt": [
     "Still missing",
     "No record we have seen names his parents."
@@ -271,7 +270,7 @@
   },
   "john-zbytovsky-birth-year": {
    "q": "Does the Jimramov parish book give John Zbytovsky's birth year?",
-   "clue": "His 1875 passport says 1857. His gravestone says 1860, the year we show for now.",
+   "clue": "His 1875 passport says 1857, and the Hamburg list that July gives his age as 16. His gravestone says 1860, the year we show for now.",
    "s3": "Records disagree"
   },
   "school-district-17": {
