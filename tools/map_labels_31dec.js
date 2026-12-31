@@ -12,7 +12,7 @@ const FILE = path.join(path.resolve(__dirname, '..'), 'storymap.html'), CHECK = 
 const NEW = String.raw`    // One label per branch at the head of its path: the family in bold, the place under it (tools/map_labels_31dec.js).
     // The town a stop's dot stands on, with its state or country. AT holds the stops whose dot is not on the first town they name.
     function ovTown(loc) {
-      const AT = { 'St. Clair Township & Hamilton': 'Hamilton, Ohio', 'Delaware & Floyd Counties': 'Floyd County, Iowa', 'Washington & Scott Counties': 'Scott County, Virginia', 'McLeod, Carver & Douglas Counties': 'McLeod County, Minnesota', 'Benton, Illinois, and West Grove': 'West Grove, Iowa' };
+      const AT = { 'St. Clair Township & Hamilton': 'Hamilton, Ohio', 'Delaware & Floyd Counties': 'Floyd County, Iowa', 'Washington & Scott Counties': 'Scott County, Virginia', 'McLeod, Carver & Douglas Counties': 'McLeod County, Minnesota', 'Benton, Illinois, and West Grove': 'West Grove, Iowa', 'Radsted (Lolland)': 'Sønder Alslev, Denmark' };
       const raw = String(loc || ''), k = Object.keys(AT).find((x) => raw.startsWith(x)); if (k) return AT[k];
       const parts = (window.FFPlace ? FFPlace.short(raw) : raw.replace(/\s*\([^)]*\)/g, '')).split(/[,;]/).map((x) => x.trim()).filter(Boolean);
       if (!parts.length) return '';
@@ -78,5 +78,8 @@ const RE = /    \/\/ One label per branch at the head of its path[^\n]*\n[\s\S]*
 if (!RE.test(s)) die('ovLabels() not found'); s = s.replace(RE, () => NEW);
 [["bindTooltip(`${ovName(e.branch)}: ${ovShort(e.loc)}, ${e.era}`", 'bindTooltip(ovDotTip(ovName(e.branch), e)'], ["bindTooltip(`${c.label || ovName(c.b)}: ${ovShort(e.loc)}, ${e.era}`", 'bindTooltip(ovDotTip(c.label || ovName(c.b), e)']]
   .forEach(([a, b]) => { if (s.includes(a)) s = s.replace(a, () => b); else if (!s.includes(b)) die('tooltip not found: ' + a); });
+// Every stop is drawn at its own place (31 Dec 2026): stops within 150 km used to share the first one's dot, so Lisbon stood on Fargo.
+s = s.replace(/    \/\/ A move shorter than this is[^\n]*\n    \/\/ twitch,[^\n]*\n    const OV_LOCAL_KM = [\d.]+;/, () => `    // Stops closer than this are one place, told in two ways. Anything farther apart gets its own dot, so a label never names\n    // a town its dot does not stand on (tools/map_labels_31dec.js; checked by tools/storymap/check_moves.py E6).\n    const OV_LOCAL_KM = 3;`);
+if (!s.includes('const OV_LOCAL_KM = 3;')) die('OV_LOCAL_KM not found');
 if (CHECK) { if (s !== was) { console.error('storymap.html is out of date: run node tools/map_labels_31dec.js'); process.exit(1); } console.log('ok'); process.exit(0); }
 if (s !== was) fs.writeFileSync(FILE, s); console.log('storymap.html: ' + (s === was ? 'no change' : 'written'));
