@@ -546,7 +546,7 @@ STORY_FACTS = {
     "Jenny's father": (1909, 'is the year Jenny was born. Entry 218 names her mother, Wilhelmine Rajman, and leaves her father unnamed.', '', True),
     'The first waltz at 88': (88, 'years old when John Yorkson danced the first waltz at his 60th wedding anniversary.', '', False),
     '"George Hiam has bought a team of mules"': (1, 'team of mules made the newspaper: The Fargo Forum reported George Hiam\'s purchase on 19 March 1907.', '', False),
-    'Born on the way': (4, 'children left Hussenbach with Henry and Marie Wunder in 1909, and one more was born on the way: Katherine.', '', False),
+    'Born on the way': (4, 'children left New Hussenbach with Henry and Marie Wunder in 1909, and one more was born on the way: Katherine.', '', False),
     'Eleven children, all living': (11, 'children for Kirsten Georgson in the 1910 census, and all eleven were living.', '', False),
     'Twelve at Belle River': (12, 'children grew up on Julius and Maria Jung\'s 40-acre farm, and in 1910 all twelve were living.', '', False),
     "Antonia's last service": (36, 'days apart: the sailing date in Antonia Zbytovsky\'s obituary and the one on the Hamburg passenger list. The newspaper was probably working from memory.', '', False),
