@@ -21,7 +21,7 @@
 <meta name="description" content="Send a family photo or document to the Family Ancestry Archive. Nothing is shown on the site until it has been reviewed." />
 <link rel="stylesheet" href="fonts/fonts.css?v=95e2b124" />
 <link rel="stylesheet" href="/assets/engine/v1.8.0/forms.css" />
-<meta http-equiv="Content-Security-Policy" content="connect-src https://script.google.com https://script.googleusercontent.com; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'" />
 <style>
   :root { --ink:#2a1a2c; --muted:#4a4250; --hair:#e4dccf; --parch:#f8f5ee; --parch2:#F2EEE6; --georgeson:#3B5B8C; --rosenow:#7A3E5C; --hiam:#2E5E4E; --berg:#8C5A2B; --bad:#9B2C2C; }
   * { box-sizing: border-box; }
@@ -101,6 +101,18 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   html body :is(#zoom-in, #zoom-out, .leaflet-container, .leaflet-control-zoom a, .leaflet-control-attribution a):focus-visible { outline-offset: -4px !important; }
 </style>
 <script src="/assets/engine/v1.8.0/place-names.js"></script>
+<script id="share-to-add-31dec">/* SHARE-TO-ADD-31DEC (tools/share_to_add_31dec.py): this page now opens Add something. */
+(function () {
+  var q = new URLSearchParams(location.search), who = (q.get('person') || '').trim(), id = /^P[0-9]{3,6}$/i.test(who) ? who.toUpperCase() : '';
+  var plain = function (t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, ' ').trim(); };
+  if (who && !id) { var hit = {}; (window.FF_PEOPLE || []).forEach(function (p) { if (p && p.id && plain(p.n) === plain(who)) hit[p.id] = 1; }); hit = Object.keys(hit); if (hit.length === 1) id = hit[0]; }
+  q.delete('person');
+  if (id) { q.set('archive', 'GH'); q.set('person', id); q.set('kind', q.get('kind') === 'fix' ? 'fix' : 'memory'); } else q.delete('kind');
+  try { var r = new URL(document.referrer), home = location.pathname.replace(/[^/]*$/, '');
+    if (r.origin === location.origin && r.pathname.indexOf(home) === 0) sessionStorage.setItem('ff-add-from', r.pathname + r.search); else sessionStorage.removeItem('ff-add-from'); } catch (e) { try { sessionStorage.removeItem('ff-add-from'); } catch (e2) {} }
+  var s = q.toString(); location.replace('add.html' + (s ? '?' + s : ''));
+})();
+</script>
 </head>
 <body>
 <header class="top">
