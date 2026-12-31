@@ -21,8 +21,9 @@
 #st-list.spn-case.spn-wait { visibility:hidden; }
 #st-list.spn-case .empty { margin:0; padding:26px 6px; color:#fff; background:none; border:0; }
 .spn-row { position:relative; display:flex; align-items:flex-end; gap:2px; }
-.spn-board { position:relative; box-sizing:border-box; height:30px; margin:0 -18px; border-top:3px solid #7d5484; background:#5a3560; }
-.spn-board b { position:absolute; top:3px; margin-left:18px; font:600 15px/21px Inter,sans-serif; color:#fff; white-space:nowrap; }
+.spn-board { position:relative; box-sizing:border-box; height:38px; margin:0 -18px; border-top:3px solid #7d5484; background:#5a3560; }
+/* Group names are cream plates on the shelf's edge (Halley, 31 Dec 2026: "shelf labels need to stand out more"). */
+.spn-board b { position:absolute; top:3px; margin-left:18px; box-sizing:border-box; height:28px; padding:0 12px; border-radius:4px; background:#fff3d6; font:600 18px/28px Inter,sans-serif; color:#24142a; white-space:nowrap; }
 .spn-h { position:absolute; width:1px; height:1px; margin:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 .spine-bk { position:relative; box-sizing:border-box; display:block; flex:none; margin:0; padding:0; border:0; border-radius:4px 4px 0 0; background:var(--c); color:var(--k); text-decoration:none; cursor:pointer; transition:transform .16s; -webkit-tap-highlight-color:transparent; }
 .spine-bk::after { content:''; position:absolute; inset:0; border-radius:inherit; box-shadow:inset 4px 0 0 rgba(0,0,0,.16), inset -2px 0 0 rgba(255,255,255,.14); pointer-events:none; }
@@ -61,3 +62,48 @@
   .spn-bar #st-surprise { width:104px; }
 }
 @media (prefers-reduced-motion:reduce) { .spine-bk { transition:none; } .spine-bk:hover { transform:none; } }
+
+/* The open book (31 Dec 2026). Roomier pages, one large picture with its own caption, and controls that hold their places from story to story. */
+@media (min-width:900px) and (min-height:760px) {
+  #bookstage .openbook { padding:26px 32px 24px; column-gap:60px; }
+}
+#bookstage .openbook .pic:not(.blank) { align-items:center; }
+.opx-figs { display:grid; align-items:end; width:100%; margin-top:auto; }
+.opx { grid-area:1/1; min-width:0; margin:0; visibility:hidden; }
+.opx.on { visibility:visible; }
+#bookstage .openbook .opx button.open { margin:0; padding:0; }
+#bookstage .openbook .opx img { width:auto; max-width:100%; }
+.opx button.open:focus-visible, .opx-row button:focus-visible { outline:3px solid #351f38; outline-offset:2px; }
+.opx figcaption { margin-top:10px; font:400 15px/1.4 Inter,sans-serif; color:#4a4250; text-align:center; text-wrap:balance; }
+.opx figcaption b { display:block; font-weight:600; color:#2a1a2c; }
+.opx-row { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:14px; }
+.opx-row button { box-sizing:border-box; width:56px; height:56px; padding:3px; border:1px solid #8a6a8d; border-radius:8px; background:#fff; cursor:pointer; }
+.opx-row button[aria-pressed="true"] { border-color:#351f38; box-shadow:0 0 0 2px #351f38; }
+#bookstage .openbook .opx-row img { display:block; width:100%; height:100%; max-height:none; margin:0; border:0; border-radius:4px; object-fit:cover; object-position:top; }
+#bookstage .openbook .pic .ss-enl { flex:none; min-height:44px; margin:14px auto 0; }
+@media (min-width:641px) { #bookstage .openbook .pic.blank:not(:has(> .by)) > p { margin-top:auto; } }
+#bookstage .openbook .pic.flowed .opx-figs { padding-top:12px; }
+#bookstage .openbook .pic, #bookstage .openbook .pic :is(.spill, .opx-figs, .opx, .opx-row, .ss-enl, .opx img) { transition:none !important; }   /* the page is measured as it is set, so nothing here may ease into place (the less-motion rule gives everything a tiny transition) */
+/* The date line starts level with the place above it when it takes a line of its own. */
+@media (min-width:641px) { #bookstage .openbook .page > h3 { padding-right:102px; } }   /* a clear gap between the title and Source */
+/* a very long story is set a little closer, only when it would not fit otherwise */
+#bookstage .openbook.snug :is(.page, .spill) p { line-height:1.42; }
+#bookstage .openbook.snug :is(.whois, .backthen) { margin-top:8px; padding-top:8px; }
+#bookstage .openbook.snug :is(.whois li, .backthen .src) { line-height:1.35; }
+#bookstage .openbook.snug :is(.page, .spill) :is(p, li, .whois, .backthen) { transition:none !important; }
+#bookstage .openbook .where { column-gap:14px; }
+#bookstage .openbook .where > svg { margin-right:-8px; }
+#bookstage .openbook .where > span { max-width:calc(100% - 26px); }
+#bookstage .openbook .where > .yb { margin-left:0; padding-left:20px; text-indent:-20px; }
+#bookstage .openbook .where > .yb::before { margin:0 7px 0 4px; }
+/* "Previous book" and "Next book" have a plate of their own, so they read over the page too. The arrows keep their places. */
+@media (min-width:1181px) {
+  #bookstage .turnpg { width:58px; padding-bottom:24px; }
+  #bookstage .turnpg.tp-prev { left:calc(max(8px, 50% - 584px) + 22px); }
+  #bookstage .turnpg.tp-next { right:calc(max(8px, 50% - 584px) + 8px); }
+  #bookstage .turnpg small { position:absolute; top:62px; left:50%; width:min-content; padding:3px 8px 4px; border-radius:6px; background:#351f38; color:#fff; text-shadow:none; transform:translateX(-50%); }
+}
+@media (max-width:640px) {
+  #bookstage .openbook .pic { margin-top:20px; }
+  #bookstage .openbook .opx img { max-height:380px; }
+}

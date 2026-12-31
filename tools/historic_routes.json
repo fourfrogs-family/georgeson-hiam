@@ -739,12 +739,12 @@
      "flat": 46.393,
      "flon": -97.913,
      "to": "Eureka district, Alberta",
-     "tlat": 49.7,
-     "tlon": -112.8,
+     "tlat": 49.75,
+     "tlon": -111.82,
      "y0": 1920,
      "y1": 1926,
      "dashed": true,
-     "line": "By 1926 George Hiam was in Alberta, in the Eureka district near Lethbridge, the 1926 and 1931 censuses show."
+     "line": "By 1926 George Hiam was in Alberta, in the Eureka district east of Lethbridge, the 1926 and 1931 censuses show."
     },
     {
      "id": "M28",
@@ -772,8 +772,8 @@
       "P021"
      ],
      "from": "Eureka district, Alberta",
-     "flat": 49.7,
-     "flon": -112.8,
+     "flat": 49.75,
+     "flon": -111.82,
      "to": "Grassy Lake, Alberta",
      "tlat": 49.826,
      "tlon": -111.7,

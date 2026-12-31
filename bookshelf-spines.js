@@ -11,7 +11,7 @@
   };
   /* The same lettering, stand-ins included, as .spn-f0 to .spn-f2 in bookshelf-spines.css, so titles still fit when a font never loads. */
   var FACES = ['700 $px "Playfair Display",Georgia,serif', '600 $px Inter,sans-serif', '700 $px Grandstander,"Trebuchet MS",sans-serif'];
-  var HEAD = 30, FOOT = 34, NOYEAR = 10, INK = '#24142A', GAP = 2, EDGE = 38;   // EDGE: the shelf board (30) and the air over the books (8)
+  var HEAD = 30, FOOT = 34, NOYEAR = 10, INK = '#24142A', GAP = 2, EDGE = 46;   // EDGE: the shelf board (38) and the air over the books (8)
   var ctx = document.createElement('canvas').getContext('2d');
 
   function lum(h) { var c = [1, 3, 5].map(function (i) { var v = parseInt(h.substr(i, 2), 16) / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
@@ -73,8 +73,8 @@
         units.push({ pile: run, w: pile + 12, group: group, first: !!run[0].it.label }); i += 4; since = 0;
       } else { units.push({ one: items[i], w: items[i].z.w, group: group, first: !!items[i].it.label }); i++; since++; }
     }
-    var rows = [], row = null, AIR = 16;
-    function lab(g) { ctx.font = FACES[1].replace('$', 15); return Math.ceil(ctx.measureText(g).width) + 1; }
+    var rows = [], row = null, AIR = 8;
+    function lab(g) { ctx.font = FACES[1].replace('$', 18); return Math.ceil(ctx.measureText(g).width) + 25; }
     /* A group's name sits on the shelf board under its first book. A group starts further along when the name before it needs the room. */
     units.forEach(function (u) {
       var name = u.first || !row ? lab(u.group) : 0, at = row ? (name ? Math.max(row.x, row.end) : row.x) : 0;
@@ -92,12 +92,60 @@
       return '<div class="spn-row" style="height:' + (o.tall + 8) + 'px">' + books + '</div><div class="spn-board" aria-hidden="true">' + labs + '</div>';
     }).join('');
   }
-  /* The height that makes a computer's first screen end on a whole shelf (Halley, 14 Dec 2026). 186 to 300 leaves no window size without an answer. */
+  /* The height that makes a computer's first screen end on a whole shelf (Halley, 14 Dec 2026). 184 to 300 leaves no window size without an answer. */
   function tall(room) {
     var usual = 228, best = usual, off = 1e9;
-    for (var k = 1; k < 9; k++) { var h = Math.floor(room / k) - EDGE; if (h >= 186 && h <= 300 && Math.abs(h - usual) < off) { off = Math.abs(h - usual); best = h; } }
+    for (var k = 1; k < 9; k++) { var h = Math.floor(room / k) - EDGE; if (h >= 184 && h <= 300 && Math.abs(h - usual) < off) { off = Math.abs(h - usual); best = h; } }
     return best;
   }
   function ready() { return !document.fonts || !document.fonts.load ? Promise.resolve() : Promise.all(FACES.map(function (f) { return document.fonts.load(f.replace('$', 17), 'A\u00f8'); })); }
-  window.FF_SPINES = { draw: draw, tall: tall, ready: ready };
+  /* The open book's picture page: one large picture at a time, its caption under it, small ones to choose from when there are more, and
+     one "Enlarge photo" button at the foot. Every picture has the same cell, sized for the largest, so choosing one moves nothing. */
+  function pictures(list, esc, src) {
+    var name = function (f) { return 'Enlarge photo: ' + f.t; }, n = list.length;
+    return '<div class="pic"><div class="opx-figs">' + list.map(function (f, i) {
+      return '<figure class="opx' + (i ? '' : ' on') + '" data-n="' + i + '"><button type="button" class="open" data-view-pic="' + i + '" aria-label="' + esc(name(f)) + '"><img alt="' + esc(f.t) + '" src="' + src(f.f) + '"></button><figcaption><b>' + esc(f.t) + '</b>' + esc([f.k, f.kd].filter(Boolean).join(' \u00B7 ')) + '</figcaption></figure>';
+    }).join('') + '</div>' + (n < 2 ? '' : '<div class="opx-row" role="group" aria-label="Pictures in this story">' + list.map(function (f, i) {
+      return '<button type="button" data-opx="' + i + '" aria-pressed="' + !i + '" aria-label="' + esc('Picture ' + (i + 1) + ' of ' + n + ': ' + f.t) + '"><img alt="" src="' + src(f.f) + '"></button>';
+    }).join('') + '</div>') + '<button type="button" class="ss-enl" data-view-pic="0" aria-label="' + esc(name(list[0])) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Enlarge photo</button></div>';
+  }
+  function choose(pic, n) {
+    pic.querySelectorAll('.opx').forEach(function (g) { g.classList.toggle('on', g.getAttribute('data-n') === n); });
+    pic.querySelectorAll('[data-opx]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-opx') === n)); });
+    var big = pic.querySelector('.ss-enl'), open = pic.querySelector('.opx.on .open');
+    if (big && open) { big.setAttribute('data-view-pic', n); big.setAttribute('aria-label', open.getAttribute('aria-label')); }
+  }
+  /* The pictures take the room the page has left, so the book does not scroll. */
+  function fit(pic, avail) {
+    var L = pic.querySelectorAll('.opx img');
+    L.forEach(function (im) { im.style.display = 'none'; });
+    var room = Math.max(40, Math.floor(avail - pic.offsetHeight) - 4);
+    L.forEach(function (im) { im.style.display = ''; });
+    for (var i = 0; i < 3; i++) {   // the lines can wrap differently once the pictures are back, so look again
+      L.forEach(function (im) { im.style.maxHeight = room + 'px'; });
+      var over = pic.offsetHeight - avail; if (over <= 0 || room <= 40) break;
+      room = Math.max(40, room - Math.ceil(over) - 2);
+    }
+  }
+  /* links are added to the words a moment after the page is laid out, which can make them a line longer. When that pushes the
+     button off its place the picture gives way first, then a very long story is set a little closer (.snug). */
+  function keep(pic, avail) {
+    if (pic.ffSeen) pic.ffSeen.disconnect();
+    if (!window.ResizeObserver) return;
+    var over = function () { var z = pic.lastElementChild; return z && z.offsetTop + z.offsetHeight - pic.offsetTop > avail - parseFloat(getComputedStyle(pic).paddingBottom) + .5; };
+    pic.ffSeen = new ResizeObserver(function () {
+      var el = pic.closest('.openbook'); if (!el || !over()) return;
+      var again = function () { if (!pic.querySelector('.opx')) return; el.classList.add('measuring'); fit(pic, avail); el.classList.remove('measuring'); };
+      again(); if (over() && !el.classList.contains('snug')) { el.classList.add('snug'); again(); }
+    });
+    pic.querySelectorAll('.spill, .opx figcaption').forEach(function (n) { pic.ffSeen.observe(n); });
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-opx]'); if (b) choose(b.closest('.pic'), b.getAttribute('data-opx')); });
+  document.addEventListener('error', function (e) {   // a picture that does not load leaves the row; the last one is handled by the page (viewer-return-25dec)
+    var g = e.target.closest && e.target.closest('.opx'), pic = g && g.closest('.pic'); if (!pic || pic.querySelectorAll('.opx').length < 2 || e.target.hasAttribute('data-ff-family')) return;   // private clippings answer for themselves (ff-family-media.js)
+    var n = g.getAttribute('data-n'), t = pic.querySelector('[data-opx="' + n + '"]'); g.remove(); if (t) t.remove();
+    if (pic.querySelectorAll('.opx').length < 2) pic.querySelector('.opx-row').remove();
+    choose(pic, (pic.querySelector('.opx.on') || pic.querySelector('.opx')).getAttribute('data-n'));
+  }, true);
+  window.FF_SPINES = { draw: draw, tall: tall, ready: ready, pictures: pictures, fit: fit, keep: keep };
 })();
