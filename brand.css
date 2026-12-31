@@ -243,15 +243,19 @@ html nav.site-nav :focus-visible, html .dseg :focus-visible { outline-color: var
 .ffcf-sheet { max-height: 60vh !important; border-radius: 14px 14px 0 0 !important; }
 .ffcf-sheet .ffcf-top { position: absolute; top: 6px; right: 8px; padding: 0 !important; z-index: 2; }
 .ffcf-sheet .ffcf-close { margin: 0 !important; min-height: 44px; }
-.ffcf-sheet .ffcf-in { display: flex !important; flex-wrap: wrap; align-items: center; gap: 0 22px !important; padding: 6px 150px 8px 20px !important; max-width: none !important; }
+.ffcf-sheet .ffcf-in { display: flex !important; flex-wrap: wrap; align-items: center; gap: 0 16px !important; padding: 6px 150px 8px 20px !important; max-width: none !important; }
 .ffcf-sheet .ffcf-brand a { min-height: 44px; font-size: 16px !important; gap: 8px !important; }
 .ffcf-sheet .ffcf-frog { width: 26px !important; height: 26px !important; }
 .ffcf-sheet .ffcf-brand p { display: none; }
 .ffcf-sheet .ffcf nav { display: contents; margin: 0 !important; }
 .ffcf-sheet .ffcf h2 { position: absolute !important; width: 1px; height: 1px; margin: -1px !important; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.ffcf-sheet .ffcf ul { display: flex; flex-wrap: wrap; gap: 0 18px; }
-.ffcf-sheet .ffcf li a { min-height: 44px !important; font-size: 15px !important; border: 0 !important; }
-.ffcf-sheet .ffcf li a::after { content: none !important; }
+.ffcf-sheet .ffcf ul { display: flex; flex-wrap: wrap; gap: 0 14px; }
+/* Preferences is a button, not a link: every item in the row takes the same size, weight and line (Halley, 30 Dec 2026) */
+.ffcf-sheet .ffcf li a, .ffcf-sheet .ffcf li .ffcf-set { min-height: 44px !important; padding: 0 !important; font: 400 15px/1.55 Inter, system-ui, sans-serif !important; border: 0 !important; }
+/* the name and "Hi, I'm Halley" share one line, so the links sit level with them or on their own line below, never between two */
+.ffcf-sheet .ffcf-brand { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
+.ffcf-sheet .ffcf-brand a.ffcf-who { font-size: 15px !important; }
+.ffcf-sheet .ffcf li a::after, .ffcf-sheet .ffcf li .ffcf-set::after { content: none !important; }
 @media (max-width: 659px) { .ffcf-sheet .ffcf-in { padding: 54px 16px 10px !important; gap: 0 16px !important; } .ffcf-sheet .ffcf-top { top: 6px; } }
 /* Long menu names on a computer, short ones on a phone (the sitemap's names: Family tree, Map of moves). */
 .ff-sm { display: none; }
