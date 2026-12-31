@@ -1,0 +1,102 @@
+/* The Bookshelf's spines (Halley, 30 Dec 2026: "more fun with the spines ... fatter or taller or shorter depending on what we
+   have on the spine"). The same file in every family archive. Draws only: discoveries.html decides which books and in what order.
+   A book's height, width and lettering come from its title, measured from the real lettering, so a title is never cut off. Its
+   colour is one of its family's shades. Everything about a book is steady per title, however the shelf is arranged. */
+(function () {
+  var TONES = {   // four cloths a family; the third is the light one
+    georgeson: ['#2F5688', '#3F6FA8', '#A9C8E8', '#24406A'], rosenow: ['#7E3A5C', '#A34A72', '#EBB6CB', '#5E2A45'],
+    hiam: ['#2B6650', '#3A7D62', '#A9D3B5', '#1F4C3C'], berg: ['#8A5420', '#A0601C', '#EFC27E', '#6A3F16'],
+    harris: ['#8A3D1E', '#AD4B22', '#F0B08F', '#6B2D14'], lunsford: ['#1C6266', '#287A7E', '#9FD3D2', '#14494C'],
+    ledford: ['#5E4591', '#7559AE', '#C9B8E8', '#463270'], gibson: ['#E0B044', '#F2CF72', '#F6DE9C', '#8A6512']
+  };
+  var FACES = ['700 $px "Playfair Display"', '600 $px Inter', '700 $px Grandstander'];
+  var HEAD = 30, FOOT = 34, NOYEAR = 10, INK = '#24142A', GAP = 2, EDGE = 38;   // EDGE: the shelf board (30) and the air over the books (8)
+  var ctx = document.createElement('canvas').getContext('2d');
+
+  function lum(h) { var c = [1, 3, 5].map(function (i) { var v = parseInt(h.substr(i, 2), 16) / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
+  function hash(t) { var h = 7; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 99991; return h; }
+  function wide(t, f, s) { ctx.font = FACES[f].replace('$', s); return ctx.measureText(t).width; }
+  /* The fewest lines that fit the room, then the most even break for that many lines. */
+  function wrap(t, f, s, room) {
+    var words = t.split(' ');
+    function fill(w) { var L = [], cur = ''; words.forEach(function (x) { var n = cur ? cur + ' ' + x : x; if (cur && wide(n, f, s) > w) { L.push(cur); cur = x; } else cur = n; }); L.push(cur); return L; }
+    function long(L) { return Math.max.apply(null, L.map(function (l) { return wide(l, f, s); })); }
+    var best = fill(room), n = best.length, lo = 0, hi = room;
+    if (n > 1) for (var i = 0; i < 9; i++) { var mid = (lo + hi) / 2, L = fill(mid); if (L.length === n && long(L) <= room) { best = L; hi = mid; } else lo = mid; }
+    return { lines: best, w: long(best) };
+  }
+  function spec(x, tall) {
+    var h = hash(x.t), T = TONES[x.b] || TONES.georgeson, c = T[[0, 1, 2, 0, 3, 1, 2][h % 7]], light = 1.05 / (lum(c) + .05) < 4.5;
+    var f = (h >> 2) % 3, n = x.t.length, s = n <= 12 ? 23 : n <= 18 ? 20 : n <= 25 ? 18 : 17, j = h % 5, foot = x.y ? FOOT : NOYEAR;
+    var room = tall - HEAD - foot - 10, m = wrap(x.t, f, s, room);
+    if (m.lines.length > 1 && s > 17 || m.w > room) { s = 17; m = wrap(x.t, f, s, room); }
+    var k = m.lines.length;
+    return { x: x, c: c, k: light ? INK : '#FFFFFF', a: light ? '#5A2F5F' : ['#F2C75C', '#F1E7CF', '#CAD942', '#F2C75C', T[2]][(h >> 3) % 5], f: f, s: s, lines: m.lines,
+      h: Math.max(120, Math.min(tall, Math.ceil(m.w) + HEAD + foot + 10 + j * 5)), w: Math.max(46, Math.ceil(s * 1.14 * k) + (k > 1 ? 18 + (j % 3) * 3 : 22 + [0, 3, 8, 12, 5][j])),
+      band: (h >> 4) % 8, block: !light && (h >> 5) % 3 === 0, long: Math.ceil(wide(x.t, f, 17)) };
+  }
+  var uid = 0;
+  function band(n, a, w) {
+    function bars(L) { return '<svg>' + L.map(function (b) { return '<rect y="' + b[0] + '" width="100%" height="' + b[1] + '" fill="' + a + '"/>'; }).join('') + '</svg>'; }
+    function rep(body, pw, ph) { var id = 'spb' + uid++; return '<svg style="width:' + Math.floor((w - 6) / pw) * pw + 'px"><defs><pattern id="' + id + '" width="' + pw + '" height="' + ph + '" patternUnits="userSpaceOnUse">' + body + '</pattern></defs><rect width="100%" height="100%" fill="url(#' + id + ')"/></svg>'; }
+    if (n === 0) return bars([[0, 2], [5, 2]]);
+    if (n === 1) return bars([[2, 11]]);
+    if (n === 2) return rep('<path d="M6 1l5 7-5 7-5-7z" fill="' + a + '"/>', 12, 20);
+    if (n === 3) return rep('<circle cx="6" cy="8" r="3.2" fill="' + a + '"/>', 12, 20);
+    if (n === 4) return rep('<path d="M0 14L7 3l7 11" fill="none" stroke="' + a + '" stroke-width="3"/>', 14, 20);
+    if (n === 5) return bars([[0, 3], [7, 3], [14, 3]]);
+    if (n === 6) return rep('<path d="M0 0h6v6H0zM6 6h6v6H6z" fill="' + a + '"/>', 12, 12);
+    return bars([[0, 2], [4, 8], [14, 2]]);
+  }
+  /* o: { items: [{x, label, tag, end}], width, phone, tall, esc }. tag is the opening tag without its class or style. */
+  function draw(o) {
+    var esc = o.esc, items = o.items.map(function (it) { return { it: it, z: spec(it.x, o.tall) }; });
+    function open(q, cls, css) { var z = q.z; return q.it.tag + ' class="spine-bk st-b' + cls + (z.block ? ' spn-block' : '') + '" style="--c:' + z.c + ';--k:' + z.k + ';--a:' + z.a + ';' + css + '">'; }
+    function stands(q, add) {
+      var z = q.z, w = z.w + add;
+      return open(q, z.x.y ? '' : ' spn-noyear', 'width:' + w + 'px;height:' + z.h + 'px') + '<span class="spn-band">' + band(z.band, z.a, w) + '</span><span class="spn-t spn-f' + z.f + '" style="font-size:' + z.s + 'px"><span>' + z.lines.map(esc).join('<br>') + '</span></span>' + (z.x.y ? '<span class="spn-y">' + z.x.y + '</span>' : '') + q.it.end;
+    }
+    function lies(L, w) {
+      return '<span class="spn-pile">' + L.map(function (q, i) {
+        var z = q.z, less = [0, 10, 4, 14][i], mine = z.long + 112 < w ? w - less : w;
+        return head(q) + open(q, ' spn-flat', 'width:' + mine + 'px') + '<span class="spn-bars"></span><span class="spn-t spn-f' + z.f + '">' + esc(z.x.t) + '</span>' + (z.x.y ? '<span class="spn-y">' + z.x.y + '</span>' : '') + q.it.end;
+      }).join('') + '</span>';
+    }
+    function head(q) { return q.it.label ? '<h2 class="spn-h" data-group="' + esc(q.it.label) + '">' + esc(q.it.label) + '</h2>' : ''; }
+    /* every so often four neighbours of one group lie flat, when some of them have long titles */
+    var units = [], since = o.phone ? 6 : 7, group = '', i = 0;
+    while (i < items.length) {
+      var run = items.slice(i, i + 4), pile = Math.max.apply(null, run.map(function (q) { return q.z.long; })) + 104;
+      if (items[i].it.label) group = items[i].it.label;
+      if (since >= (o.phone ? 9 : 15) && run.length === 4 && run.every(function (q, n) { return !n || !q.it.label; }) && run.filter(function (q) { return q.z.x.t.length >= 26; }).length > 1 && pile + 12 <= (o.phone ? o.width : Math.min(o.width, 460))) {
+        units.push({ pile: run, w: pile + 12, group: group, first: !!run[0].it.label }); i += 4; since = 0;
+      } else { units.push({ one: items[i], w: items[i].z.w, group: group, first: !!items[i].it.label }); i++; since++; }
+    }
+    var rows = [], row = null, AIR = 16;
+    function lab(g) { ctx.font = '600 15px Inter'; return Math.ceil(ctx.measureText(g).width) + 1; }
+    units.forEach(function (u) {   // a shelf is full when its books, or the names on its board, have no more room
+      var need = u.first || !row ? lab(u.group) + AIR : 0;
+      if (!row || row.x + u.w > o.width || row.names + need - AIR > o.width) { rows.push(row = { u: [], x: 0, names: 0 }); need = lab(u.group) + AIR; }
+      row.u.push(u); row.x += u.w + GAP; row.names += need;
+    });
+    return rows.map(function (r, ri) {
+      var ones = r.u.filter(function (u) { return u.one; }).length, add = ri === rows.length - 1 ? 0 : Math.max(0, Math.min(o.phone ? 26 : 22, Math.floor((o.width - r.x) / Math.max(ones, 1)))), x = 0, end = 0;
+      var labs = [];
+      r.u.forEach(function (u, n) {   // the group's name on the shelf board, under its first book
+        if (u.first || !n) { var w = lab(u.group), at = Math.max(end, x); labs.push({ g: u.group, at: at, w: w }); end = at + w + AIR; }
+        x += u.w + (u.one ? add : 0) + GAP;
+      });
+      for (var m = labs.length - 1, most = o.width; m >= 0; m--) { labs[m].at = Math.min(labs[m].at, most - labs[m].w); most = labs[m].at - AIR; }
+      labs = labs.map(function (l) { return '<b style="left:' + Math.round(l.at) + 'px">' + esc(l.g) + '</b>'; }).join('');
+      return '<div class="spn-row" style="height:' + (o.tall + 8) + 'px">' + r.u.map(function (u) { return u.one ? head(u.one) + stands(u.one, add) : lies(u.pile, u.w - 12); }).join('') + '</div><div class="spn-board" aria-hidden="true">' + labs + '</div>';
+    }).join('');
+  }
+  /* The height that makes a computer's first screen end on a whole shelf (Halley, 14 Dec 2026). */
+  function tall(room) {
+    var usual = 228, best = usual, off = 1e9;
+    for (var k = 1; k < 9; k++) { var h = Math.floor(room / k) - EDGE; if (h >= 186 && h <= 280 && Math.abs(h - usual) < off) { off = Math.abs(h - usual); best = h; } }
+    return best;
+  }
+  function ready() { return !document.fonts || !document.fonts.load ? Promise.resolve() : Promise.all(FACES.map(function (f) { return document.fonts.load(f.replace('$', 17), 'A\u00f8'); })); }
+  window.FF_SPINES = { draw: draw, tall: tall, ready: ready };
+})();
