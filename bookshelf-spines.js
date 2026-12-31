@@ -9,7 +9,8 @@
     harris: ['#8A3D1E', '#AD4B22', '#F0B08F', '#6B2D14'], lunsford: ['#1C6266', '#287A7E', '#9FD3D2', '#14494C'],
     ledford: ['#5E4591', '#7559AE', '#C9B8E8', '#463270'], gibson: ['#E0B044', '#F2CF72', '#F6DE9C', '#8A6512']
   };
-  var FACES = ['700 $px "Playfair Display"', '600 $px Inter', '700 $px Grandstander'];
+  /* The same lettering, stand-ins included, as .spn-f0 to .spn-f2 in bookshelf-spines.css, so titles still fit when a font never loads. */
+  var FACES = ['700 $px "Playfair Display",Georgia,serif', '600 $px Inter,sans-serif', '700 $px Grandstander,"Trebuchet MS",sans-serif'];
   var HEAD = 30, FOOT = 34, NOYEAR = 10, INK = '#24142A', GAP = 2, EDGE = 38;   // EDGE: the shelf board (30) and the air over the books (8)
   var ctx = document.createElement('canvas').getContext('2d');
 
@@ -52,12 +53,12 @@
   function draw(o) {
     var esc = o.esc, items = o.items.map(function (it) { return { it: it, z: spec(it.x, o.tall) }; });
     function open(q, cls, css) { var z = q.z; return q.it.tag + ' class="spine-bk st-b' + cls + (z.block ? ' spn-block' : '') + '" style="--c:' + z.c + ';--k:' + z.k + ';--a:' + z.a + ';' + css + '">'; }
-    function stands(q, add) {
+    function stands(q, add, gap) {
       var z = q.z, w = z.w + add;
-      return open(q, z.x.y ? '' : ' spn-noyear', 'width:' + w + 'px;height:' + z.h + 'px') + '<span class="spn-band">' + band(z.band, z.a, w) + '</span><span class="spn-t spn-f' + z.f + '" style="font-size:' + z.s + 'px"><span>' + z.lines.map(esc).join('<br>') + '</span></span>' + (z.x.y ? '<span class="spn-y">' + z.x.y + '</span>' : '') + q.it.end;
+      return open(q, z.x.y ? '' : ' spn-noyear', 'width:' + w + 'px;height:' + z.h + 'px' + (gap ? ';margin-left:' + gap + 'px' : '')) + '<span class="spn-band">' + band(z.band, z.a, w) + '</span><span class="spn-t spn-f' + z.f + '" style="font-size:' + z.s + 'px"><span>' + z.lines.map(esc).join('<br>') + '</span></span>' + (z.x.y ? '<span class="spn-y">' + z.x.y + '</span>' : '') + q.it.end;
     }
-    function lies(L, w) {
-      return '<span class="spn-pile">' + L.map(function (q, i) {
+    function lies(L, w, gap) {
+      return '<span class="spn-pile"' + (gap ? ' style="margin-left:' + (gap + 6) + 'px"' : '') + '>' + L.map(function (q, i) {
         var z = q.z, less = [0, 10, 4, 14][i], mine = z.long + 112 < w ? w - less : w;
         return head(q) + open(q, ' spn-flat', 'width:' + mine + 'px') + '<span class="spn-bars"></span><span class="spn-t spn-f' + z.f + '">' + esc(z.x.t) + '</span>' + (z.x.y ? '<span class="spn-y">' + z.x.y + '</span>' : '') + q.it.end;
       }).join('') + '</span>';
@@ -73,28 +74,28 @@
       } else { units.push({ one: items[i], w: items[i].z.w, group: group, first: !!items[i].it.label }); i++; since++; }
     }
     var rows = [], row = null, AIR = 16;
-    function lab(g) { ctx.font = '600 15px Inter'; return Math.ceil(ctx.measureText(g).width) + 1; }
-    units.forEach(function (u) {   // a shelf is full when its books, or the names on its board, have no more room
-      var need = u.first || !row ? lab(u.group) + AIR : 0;
-      if (!row || row.x + u.w > o.width || row.names + need - AIR > o.width) { rows.push(row = { u: [], x: 0, names: 0 }); need = lab(u.group) + AIR; }
-      row.u.push(u); row.x += u.w + GAP; row.names += need;
+    function lab(g) { ctx.font = FACES[1].replace('$', 15); return Math.ceil(ctx.measureText(g).width) + 1; }
+    /* A group's name sits on the shelf board under its first book. A group starts further along when the name before it needs the room. */
+    units.forEach(function (u) {
+      var name = u.first || !row ? lab(u.group) : 0, at = row ? (name ? Math.max(row.x, row.end) : row.x) : 0;
+      if (!row || at + u.w > o.width || at + name > o.width) { rows.push(row = { u: [], x: 0, end: 0 }); name = lab(u.group); at = 0; }
+      row.u.push(u); row.x = at + u.w + GAP; if (name) row.end = at + name + AIR;
     });
     return rows.map(function (r, ri) {
-      var ones = r.u.filter(function (u) { return u.one; }).length, add = ri === rows.length - 1 ? 0 : Math.max(0, Math.min(o.phone ? 26 : 22, Math.floor((o.width - r.x) / Math.max(ones, 1)))), x = 0, end = 0;
-      var labs = [];
-      r.u.forEach(function (u, n) {   // the group's name on the shelf board, under its first book
-        if (u.first || !n) { var w = lab(u.group), at = Math.max(end, x); labs.push({ g: u.group, at: at, w: w }); end = at + w + AIR; }
+      var ones = r.u.filter(function (u) { return u.one; }).length, add = ri === rows.length - 1 ? 0 : Math.max(0, Math.min(o.phone ? 26 : 22, Math.floor((o.width - Math.max(r.x, r.end - AIR)) / Math.max(ones, 1)))), x = 0, end = 0, labs = '';
+      var books = r.u.map(function (u, n) {
+        var gap = 0;
+        if (u.first || !n) { gap = Math.max(0, end - x); x += gap; end = x + lab(u.group) + AIR; labs += '<b style="left:' + x + 'px">' + esc(u.group) + '</b>'; }
         x += u.w + (u.one ? add : 0) + GAP;
-      });
-      for (var m = labs.length - 1, most = o.width; m >= 0; m--) { labs[m].at = Math.min(labs[m].at, most - labs[m].w); most = labs[m].at - AIR; }
-      labs = labs.map(function (l) { return '<b style="left:' + Math.round(l.at) + 'px">' + esc(l.g) + '</b>'; }).join('');
-      return '<div class="spn-row" style="height:' + (o.tall + 8) + 'px">' + r.u.map(function (u) { return u.one ? head(u.one) + stands(u.one, add) : lies(u.pile, u.w - 12); }).join('') + '</div><div class="spn-board" aria-hidden="true">' + labs + '</div>';
+        return u.one ? head(u.one) + stands(u.one, add, gap) : lies(u.pile, u.w - 12, gap);
+      }).join('');
+      return '<div class="spn-row" style="height:' + (o.tall + 8) + 'px">' + books + '</div><div class="spn-board" aria-hidden="true">' + labs + '</div>';
     }).join('');
   }
-  /* The height that makes a computer's first screen end on a whole shelf (Halley, 14 Dec 2026). */
+  /* The height that makes a computer's first screen end on a whole shelf (Halley, 14 Dec 2026). 186 to 300 leaves no window size without an answer. */
   function tall(room) {
     var usual = 228, best = usual, off = 1e9;
-    for (var k = 1; k < 9; k++) { var h = Math.floor(room / k) - EDGE; if (h >= 186 && h <= 280 && Math.abs(h - usual) < off) { off = Math.abs(h - usual); best = h; } }
+    for (var k = 1; k < 9; k++) { var h = Math.floor(room / k) - EDGE; if (h >= 186 && h <= 300 && Math.abs(h - usual) < off) { off = Math.abs(h - usual); best = h; } }
     return best;
   }
   function ready() { return !document.fonts || !document.fonts.load ? Promise.resolve() : Promise.all(FACES.map(function (f) { return document.fonts.load(f.replace('$', 17), 'A\u00f8'); })); }

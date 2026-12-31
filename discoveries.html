@@ -1563,7 +1563,7 @@ html body #fr-sur .ff-row > .ff-act { min-height: 48px; }
 @media (max-width: 999px) and (min-height: 701px) { #viewer.np #v-caption { height: 9.3em; } }
 </style>
 <link rel="stylesheet" href="bookshelf-spines.css?v=83cb946b">
-<script src="bookshelf-spines.js?v=4375df2e"></script>
+<script src="bookshelf-spines.js?v=21b2395e"></script>
 <style id="collection-31dec">/* COLLECTION-31DEC */
 #st-list.as-list{background:none;border:0;box-shadow:none;padding:4px 0 0;min-height:0}
 #st-list.as-list::before,#st-list.as-list::after{display:none}
@@ -2633,7 +2633,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     var nBooks = shelf.list.length, extra = shelf.extra || [], S = shelf.list.concat(extra), phone = window.innerWidth <= 640;
     var label = shelf.label.concat(extra.map(function (x) { return x.lab || ''; }));
     if (!S.length) { box.innerHTML = '<div class="empty">No stories in this branch yet.</div>'; return; }
-    if (!shelf.fonts) { shelf.fonts = 'coming'; var go = function () { if (shelf.fonts === 'here') return; shelf.fonts = 'here'; var v = document.getElementById('view-stories'); if (!v.hidden) packShelves(); else box.classList.remove('spn-wait'); }; FF_SPINES.ready().then(go, go); setTimeout(go, 1500); }
+    if (!shelf.fonts) { shelf.fonts = 'coming'; var go = function () { if (shelf.fonts === 'here') return; shelf.fonts = 'here'; var v = document.getElementById('view-stories'); if (!v.hidden) packShelves(); else box.classList.remove('spn-wait'); }; FF_SPINES.ready().then(function () { if (shelf.fonts === 'here' && !document.getElementById('view-stories').hidden) packShelves(); else go(); }, go); setTimeout(go, 1500); }
     box.classList.toggle('spn-wait', shelf.fonts !== 'here');   // the books show once their lettering has loaded, so none of them jumps
     var cs = getComputedStyle(box), big = document.documentElement.classList.contains('ff-big');
     var room = window.innerHeight - (box.getBoundingClientRect().top + window.scrollY) - parseFloat(cs.borderTopWidth) - 2;

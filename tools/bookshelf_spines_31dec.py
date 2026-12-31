@@ -67,7 +67,7 @@ cut('  function packShelves() {', "  window.addEventListener('load', function ()
     var nBooks = shelf.list.length, extra = shelf.extra || [], S = shelf.list.concat(extra), phone = window.innerWidth <= 640;
     var label = shelf.label.concat(extra.map(function (x) { return x.lab || ''; }));
     if (!S.length) { box.innerHTML = '<div class="empty">No stories in this branch yet.</div>'; return; }
-    if (!shelf.fonts) { shelf.fonts = 'coming'; var go = function () { if (shelf.fonts === 'here') return; shelf.fonts = 'here'; var v = document.getElementById('view-stories'); if (!v.hidden) packShelves(); else box.classList.remove('spn-wait'); }; FF_SPINES.ready().then(go, go); setTimeout(go, 1500); }
+    if (!shelf.fonts) { shelf.fonts = 'coming'; var go = function () { if (shelf.fonts === 'here') return; shelf.fonts = 'here'; var v = document.getElementById('view-stories'); if (!v.hidden) packShelves(); else box.classList.remove('spn-wait'); }; FF_SPINES.ready().then(function () { if (shelf.fonts === 'here' && !document.getElementById('view-stories').hidden) packShelves(); else go(); }, go); setTimeout(go, 1500); }
     box.classList.toggle('spn-wait', shelf.fonts !== 'here');   // the books show once their lettering has loaded, so none of them jumps
     var cs = getComputedStyle(box), big = document.documentElement.classList.contains('ff-big');
     var room = window.innerHeight - (box.getBoundingClientRect().top + window.scrollY) - parseFloat(cs.borderTopWidth) - 2;
