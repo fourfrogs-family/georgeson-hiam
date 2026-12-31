@@ -98,7 +98,7 @@ JS = r'''
   setZoom = (function (orig) { return function (on) { orig.apply(this, arguments); if (!document.getElementById('viewer').hidden) jySync(); }; })(setZoom);
   closeViewer = (function (orig) { return function () { orig.apply(this, arguments); jySync(); }; })(closeViewer);
   setTimeout(function () {   // after the page has drawn itself: a ?photo= link opens that photo
-    var q = new URLSearchParams(location.search), f = q.get('photo'); if (!f) return;
+    var q = new URLSearchParams(location.search), f = q.get('photo'); if (!f) return; var was = window.FF_SIDES && FF_SIDES.was[f]; if (was) { f = was[0]; if (was[1]) FF_SIDES.open = f; }   /* PHOTO-SIDES-31DEC: an old link opens the new post */
     var hit = jyFind(f);
     if (!hit) { try { history.replaceState(history.state, '', jyParams('', false)); } catch (e) {} return; }
     arOpen(hit[0], hit[1], null);

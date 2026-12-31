@@ -5,9 +5,12 @@
    - a small red flag in the button row: a note about this picture to the family's review list (no remove button);
    - one picture shown twice (a small and a large copy) is one item.
    Halley, 29 Dec 2026 (BAR-29DEC): one row of buttons, the same in every viewer, at the right:
-     Read the text, Highlight, Source, People, zoom, flag. Every button is always there, in the same place; one that has
+     Read the text, Highlight, Source, People, Flip, zoom, flag. Every button is always there, in the same place; one that has
      nothing to show for this picture is dimmed (still readable, and announced as unavailable), never taken away.
      People turns into Tag when nobody is named yet; when some are named, "Tag someone else" is under the names.
+   Halley, 31 Dec 2026 (FLIP-31DEC): a photograph with writing on its back is one post. "Flip", in the button row beside
+     the zoom, turns it to the back and again to the front; dimmed, like every button, when a picture has no back.
+     Which pictures have one: photo-sides-data.js, written by tools/photo_sides_31dec.py from tools/photo-sides.json.
    Viewers: Collection and Discoveries (#v-img), the Wheel (#lb-img) and the StoryMap (#lightbox-img). */
 (function () {
   if (window.__ffViewer2) return; window.__ffViewer2 = 1;
@@ -155,7 +158,7 @@
      The pages and their tools still say what a picture has, each in its own way (hidden, display:none, disabled, .hl-none).
      This reads that and never writes it, so those tools stay as they are; the buttons move into one row of their own. */
   var SLOTS = [['read', '#v-read-btn,#lb-read-btn,#lightbox-read-btn'], ['hl', '#v-hl-btn,.hl-btn,.ff-hl-btn'], ['src', '#v-src-btn,#lb-src-btn,#lightbox-src-btn'],
-    ['ppl', '#v-ppl-btn,#lb-ppl-btn,#lightbox-ppl-btn'], ['tag', '#v-tag-btn'], ['big', '#v-zoom-btn'], ['old', '.zoom-btn[data-zoom-for]'], ['zg', '#v-zg,.ff2-zg'], ['flag', '.ff2-flag']];
+    ['ppl', '#v-ppl-btn,#lb-ppl-btn,#lightbox-ppl-btn'], ['tag', '#v-tag-btn'], ['flip', '.ff2-flip'], ['big', '#v-zoom-btn'], ['old', '.zoom-btn[data-zoom-for]'], ['zg', '#v-zg,.ff2-zg'], ['flag', '.ff2-flag']];
   function slotOf(el) { for (var i = 0; i < SLOTS.length; i++) if (el.matches(SLOTS[i][1])) return i; return -1; }   // -1: something only a few pictures have; it goes first, so nothing else moves
   function has(b) { return !!b && !b.hidden && !b.disabled && b.style.display !== 'none' && b.style.visibility !== 'hidden' && !b.classList.contains('hl-none'); }
   function put(el, k, val) { if (val == null) { if (el.hasAttribute(k)) el.removeAttribute(k); } else if (el.getAttribute(k) !== val) el.setAttribute(k, val); }
@@ -173,7 +176,7 @@
     function get(k) { return el.querySelector('[data-ff2="' + k + '"]'); }
     function state() {
       gather();
-      ['read', 'hl', 'src', 'ppl'].forEach(function (k) {
+      ['read', 'hl', 'src', 'ppl', 'flip'].forEach(function (k) {
         var b = get(k); if (!b) return; var on = has(b);
         put(b, 'aria-disabled', on ? null : 'true'); put(b, 'tabindex', on ? null : '-1'); put(b, 'aria-hidden', null);
         if (k === 'ppl' && !on && b.lastChild.textContent !== ' People') b.lastChild.textContent = ' People';   // never "People 0"
@@ -203,9 +206,9 @@
     var cap = $(v.cap); if (cap && v.own) new MutationObserver(state).observe(cap, { childList: true });
     function fit() {
       if (!el.clientWidth) return;
-      el.classList.toggle('is-narrow', el.clientWidth < 740);   // phones, small tablets, the newspaper side column: two fixed rows
+      el.classList.toggle('is-narrow', el.clientWidth < 800);   // phones, small tablets, the newspaper side column: two fixed rows
       el.classList.toggle('is-tiny', el.clientWidth < 480);   // words only, so every word fits
-      el.classList.toggle('is-mini', el.clientWidth < 268);   // a 320 phone with Bigger text: three fixed rows, two buttons wide
+      el.classList.toggle('is-mini', el.clientWidth < 325);   // a 320 phone, or a phone with Bigger text: three fixed rows
       var need = 0; [].forEach.call(el.children, function (b) { if (b.offsetWidth) need += b.offsetWidth + 8; });
       el.classList.toggle('is-two', need - 8 > el.clientWidth);   // the few pictures with an extra button that does not fit: it goes on a line above, the rest stay put
     }
@@ -235,7 +238,70 @@
     if (typeof window.docWords === 'function') { var dw = window.docWords; window.docWords = function (list) { var docs = typeof DOCS !== 'undefined' ? DOCS : []; return dw.call(this, fold(list.slice(), function (i) { return typeof i === 'number' ? docs[i] : i; })); }; }
   }
 
-  var CSS = '.ff2-share{display:block;margin-top:.3em;font-style:italic;font-weight:400;color:#756b78;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}' +
+  /* ---------- front and back (FLIP-31DEC) ---------- */
+  var SIDES = (window.FF_SIDES || {}).posts || {}, FRONT = {};   // front file -> {back, alt, say, note, whole}; back file -> front file
+  Object.keys(SIDES).forEach(function (f) { FRONT[SIDES[f].back] = f; });
+  function still() { return document.documentElement.classList.contains('ff-calm') || (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches); }
+  function flipper(v) {
+    var img = $(v.img), row = v.row(); if (!img || !row) return;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'zoom-btn ff2-flip'; b.hidden = true;
+    b.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.300L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.300L4 15M4 20v-5h5"/></svg><span> Flip</span>';
+    var say = document.createElement('span'); say.className = 'ff2-sr'; say.setAttribute('role', 'status');
+    row.appendChild(b); row.parentNode.insertBefore(say, row);
+    var turning = 0, mine = false, alt = '', box = $(v.own ? 'viewer' : v.img === 'lb-img' ? 'lightbox-modal' : 'photo-lightbox');
+    function side() { var f = bare(img.getAttribute('src')); return SIDES[f] ? [f, false] : FRONT[f] ? [FRONT[f], true] : null; }
+    var asked = false;
+    function state() {
+      var s = side(), want = v.own && (window.FF_SIDES || {}).open;
+      if (want && !asked && s) {   // an old link to the picture of both backs opens on the back
+        asked = true; if (s[0] === want && !s[1]) { alt = img.alt || SIDES[want].title; img.src = img.getAttribute('src').replace(s[0], SIDES[want].back); s = side(); }
+      }
+      if (s && s[1]) setTimeout(function () { var n = side(); if (n && n[1]) put(img, 'alt', SIDES[n[0]].alt); }, 0);   // after a page's own alt text
+      else if (!mine) say.textContent = '';
+      mine = false; b.hidden = !s; box.classList.toggle('ff2-back', !!(s && s[1]));
+      if (!s) { turning++; img.classList.remove('ff2-turn'); say.textContent = ''; put(b, 'aria-label', 'Flip, no picture of the back'); return; }
+      put(b, 'aria-label', s[1] ? 'Flip to the front' : 'Flip to the back');
+      if (!s[1]) { new Image().src = img.getAttribute('src').replace(s[0], SIDES[s[0]].back); }   // ready before it is asked for
+    }
+    function flip() {
+      var s = side(); if (!s) return; var d = SIDES[s[0]], me = ++turning, from = img.getAttribute('src'), to = from.replace(s[1] ? d.back : s[0], s[1] ? s[0] : d.back);
+      function swap() {
+        if (!s[1]) alt = img.alt;
+        setTo(0); mine = true; img.src = to; img.alt = s[1] ? alt : d.alt;
+        say.textContent = s[1] ? 'The front' : 'The back. ' + d.say;
+      }
+      if (still()) { swap(); return; }
+      setTo(0); img.classList.add('ff2-turn');
+      setTimeout(function () {
+        if (me !== turning || img.getAttribute('src') !== from) { img.classList.remove('ff2-turn'); return; }   // another picture was opened meanwhile
+        swap(); var open = function () { if (me === turning) requestAnimationFrame(function () { img.classList.remove('ff2-turn'); }); };
+        if (img.decode) img.decode().then(open, open); else open();
+      }, 170);
+    }
+    function setTo(z) { if (lvl(img) || z) { if (v.own && $('v-zfit')) $('v-zfit').click(); else setLevel(v.img, z); } }
+    b.addEventListener('click', function (e) { e.stopPropagation(); flip(); });
+    // names are pinned to the face, so Tag turns the picture to its front first
+    document.addEventListener('click', function (e) {
+      var s = side(), g = s && s[1] && e.target.closest && e.target.closest('#v-tag-btn'); if (!g) return;
+      e.preventDefault(); e.stopPropagation(); turning++; img.src = img.getAttribute('src').replace(SIDES[s[0]].back, s[0]); img.alt = alt;
+      setTimeout(function () { g.click(); }, 50);   // the tagger starts afresh for each picture, so ask it once it has seen the front
+    }, true);
+    new MutationObserver(state).observe(img, { attributes: true, attributeFilter: ['src'] });
+    // Source says where the two sides come from, with the untouched pictures
+    var tx = $(v.img.split('-')[0] + '-tx'), sb = $(v.img.split('-')[0] + '-src-btn');
+    if (tx && sb) new MutationObserver(function () {
+      var s = side(), d = s && SIDES[s[0]]; if (!d || !d.whole || sb.getAttribute('aria-expanded') !== 'true' || !tx.firstChild || tx.querySelector('.ff2-whole')) return;
+      var dir = img.getAttribute('src').replace(/[^\/]*$/, ''), p = document.createElement('p'); p.className = 'ff2-whole plain'; p.appendChild(document.createTextNode(d.note + ' '));
+      d.whole.forEach(function (w, i) { if (i) p.appendChild(document.createTextNode(' \u00b7 ')); var a = document.createElement('a'); a.href = dir + w[0]; a.textContent = w[1]; p.appendChild(a); });
+      tx.appendChild(p);
+    }).observe(tx, { childList: true, attributes: true });
+    state();
+  }
+
+  var CSS = '#v-img,#lb-img,#lightbox-img{transition:transform .17s ease-in}.ff2-turn{transform:perspective(1400px) rotateY(90deg)!important}' +
+    'html.ff-calm :is(#v-img,#lb-img,#lightbox-img){transition:none}@media (prefers-reduced-motion:reduce){#v-img,#lb-img,#lightbox-img{transition:none}}' +
+    '.ff2-back .pt-layer{display:none!important}.ff2-whole a{color:inherit;text-decoration:underline;text-underline-offset:2px}' +
+    '.ff2-share{display:block;margin-top:.3em;font-style:italic;font-weight:400;color:#756b78;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}' +
     '.ff2-share:hover,.ff2-share:focus-visible{color:#2a1a2c}' +
     '.ff2-zg{display:inline-flex;flex:none;align-items:stretch;border:1px solid #2a1a2c;border-radius:999px;background:#fff;overflow:hidden}' +
     '.ff2-zg button{min-height:36px;min-width:40px;padding:0 10px;border:0;border-left:1px solid #d9d0bf;background:transparent;color:#2a1a2c;font:600 15px/1 Inter,system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center}' +
@@ -253,7 +319,7 @@
       S('more') + '[hidden]{display:none!important}' +
       B + '>:is([data-ff2="ppl"],[data-ff2="tag"]){min-width:122px!important}' +   // one slot: People 12, Tag and Done are the same width
       B + '[data-who="ppl"]>[data-ff2="tag"],' + B + '[data-who="tag"]>[data-ff2="ppl"],' + B + '[data-zoom="zg"]>[data-ff2="big"],' + B + '[data-zoom="big"]>[data-ff2="zg"],' + S('old') + '{display:none!important}' +
-      S('big') + '{min-width:155px!important}' + S('zg') + '{display:inline-flex!important;visibility:visible!important;position:static!important;flex:none;align-items:stretch;border:1px solid #2a1a2c!important;border-radius:999px!important;background:#fff!important;box-shadow:none!important;overflow:hidden}' +
+      S('flip') + '{min-width:80px!important}' + S('big') + '{min-width:155px!important}' + S('zg') + '{display:inline-flex!important;visibility:visible!important;position:static!important;flex:none;align-items:stretch;border:1px solid #2a1a2c!important;border-radius:999px!important;background:#fff!important;box-shadow:none!important;overflow:hidden}' +
       S('zg') + '>button{min-height:42px!important;min-width:44px!important;padding:0 10px;border-left-color:#d9d0bf;color:#2a1a2c;font:600 15px/1 Inter,system-ui,sans-serif}' + S('zg') + '>button:last-child{min-width:65px!important}' +
       S('zg') + ' .zl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}' +
       S('flag') + '{min-width:44px!important;padding:0!important}' +
@@ -262,9 +328,9 @@
       B + '.is-narrow{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}' +
       B + '.is-narrow>.zoom-btn{width:100%;min-width:0!important;padding:0 4px!important;grid-column:span 4!important;white-space:nowrap}' + B + '.is-narrow>.zoom-btn>svg{flex:none}' +
       B + '.is-narrow>[data-ff2="more"]{grid-column:1/-1!important}' + B + '.is-narrow>[data-ff2="read"]{grid-column:span 5!important}' + B + '.is-narrow>[data-ff2="src"]{grid-column:span 3!important}' +
-      B + '.is-narrow>:is([data-ff2="zg"],[data-ff2="big"]){grid-column:span 6!important;width:100%}' + B + '.is-narrow>[data-ff2="zg"]>button{flex:1 1 0;min-width:0!important;padding:0 4px}' + B + '.is-narrow>[data-ff2="flag"]{grid-column:span 2!important}' +
+      B + '.is-narrow>:is([data-ff2="ppl"],[data-ff2="tag"]){grid-column:span 3!important;min-width:0!important}' + B + '.is-narrow>[data-ff2="flip"]{grid-column:span 2!important;min-width:0!important}' + B + '.is-narrow>:is([data-ff2="zg"],[data-ff2="big"]){grid-column:span 5!important;width:100%}' + B + '.is-narrow>[data-ff2="zg"]>button{flex:1 1 0;min-width:0!important;padding:0 4px}' + B + '.is-narrow>[data-ff2="flag"]{grid-column:span 2!important}' +
       B + '.is-tiny>.zoom-btn:not(.ff2-flag)>svg{display:none!important}' + S('flag') + '>svg{display:block!important;width:16px;height:16px}' +
-      B + '.is-mini>:is([data-ff2="read"],[data-ff2="hl"],[data-ff2="src"],[data-ff2="ppl"],[data-ff2="tag"]){grid-column:span 6!important}' + B + '.is-mini>:is([data-ff2="zg"],[data-ff2="big"]){grid-column:span 9!important}' + B + '.is-mini>[data-ff2="flag"]{grid-column:span 3!important}' +
+      B + '.is-mini>:is([data-ff2="read"],[data-ff2="hl"]){grid-column:span 6!important}' + B + '.is-mini>[data-ff2="src"]{grid-column:span 4!important}' + B + '.is-mini>:is([data-ff2="ppl"],[data-ff2="tag"]){grid-column:span 5!important}' + B + '.is-mini>[data-ff2="flip"]{grid-column:span 3!important}' + B + '.is-mini>:is([data-ff2="zg"],[data-ff2="big"]){grid-column:span 9!important}' + B + '.is-mini>[data-ff2="flag"]{grid-column:span 3!important}' +
       // Bigger text draws a quarter larger, so 36 is still a 45 px button; three rows then take little more room than two did (not on the Wheel or Map, whose viewers undo that enlarging)
       'html.ff-big #viewer ' + B + '.is-mini{gap:5px}html.ff-big #viewer ' + B + '.is-mini>.zoom-btn,html.ff-big #viewer ' + B + '.is-mini>[data-ff2="zg"]>button{min-height:36px!important}' +
       // where Bigger text makes the viewer taller than the screen, the row stays in view and the words scroll behind it
@@ -291,6 +357,7 @@
       if (myst) $('viewer').classList.add('ff2-my');
       zoomGroup(v.img);   // Collection and Discoveries have a zoom group of their own, so nothing is added there
       flagButton(v);
+      flipper(v);
       bar(v);
       var run = function () { if (!myst) fixCaption(v); sync(v.img); };
       new MutationObserver(run).observe(img, { attributes: true, attributeFilter: ['src'] });
