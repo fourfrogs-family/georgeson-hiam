@@ -8,6 +8,8 @@ Each story in tools/stories/bring_to_life_14dec.json becomes:
   - a Source line (tools/stories/story_sources.json), when the JSON gives one.
 The same file is used in georgeson-hiam and harris-ledford-archive; each archive has its own JSON.
   - the same story put straight into discoveries-data.js and discoveries-home.js (see discoveries() below).
+A picture is not a story, and neither are two facts side by side (Halley, 30 Dec 2026): read the rule at the top of
+tools/stories/off_shelf.py first. A title that is not under "kept" in off_shelf.json is refused here.
 Story text ships only after a Research Desk verdict. Safe to run again: matched on title, and a changed text in the
 JSON replaces the old one everywhere. Then run
     python3 tools/stories/story_sources.py && python3 tools/stories/story_people.py
@@ -26,6 +28,13 @@ def rd(p):
 
 def wr(p, s):
     open(os.path.join(ROOT, p), 'w', encoding='utf-8').write(s)
+
+
+def judged(stories):
+    kept = json.loads(rd('tools/stories/off_shelf.json'))['kept']
+    no = [c['title'] for c in stories if c['title'] not in kept]
+    if no:
+        raise SystemExit('Is it a story? Read the rule in tools/stories/off_shelf.py, then list it under "kept": ' + '; '.join(no))
 
 
 def lore(stories):
@@ -171,6 +180,7 @@ def discoveries(stories):
 
 def main():
     stories = json.load(open(CONF, encoding='utf-8'))['stories']
+    judged(stories)
     lore(stories)
     wheel(stories)
     builder(stories)
