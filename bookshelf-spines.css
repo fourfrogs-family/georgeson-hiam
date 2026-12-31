@@ -62,3 +62,21 @@
   .spn-bar #st-surprise { width:104px; }
 }
 @media (prefers-reduced-motion:reduce) { .spine-bk { transition:none; } .spine-bk:hover { transform:none; } }
+
+/* The open book (31 Dec 2026). A caption sits right under its picture. With one picture, "Enlarge photo" holds one place at the foot of the page. */
+#bookstage .openbook .pic:not(.blank) > .pfoot { margin-top:8px; padding-top:0; }
+#bookstage .openbook .pic:not(.blank):not(:has(> .ss-enl ~ .ss-enl)) > .pfoot { order:1; }
+#bookstage .openbook .pic:not(.blank):not(:has(> .ss-enl ~ .ss-enl)) > .ss-enl { order:2; }
+/* The date line starts level with the place above it when it takes a line of its own. */
+#bookstage .openbook .where { column-gap:14px; }
+#bookstage .openbook .where > svg { margin-right:-8px; }
+#bookstage .openbook .where > span { max-width:calc(100% - 26px); }
+#bookstage .openbook .where > .yb { margin-left:0; padding-left:20px; text-indent:-20px; }
+#bookstage .openbook .where > .yb::before { margin:0 7px 0 4px; }
+/* "Previous book" and "Next book" have a plate of their own, so they read over the page too. The arrows keep their places. */
+@media (min-width:1181px) {
+  #bookstage .turnpg { width:58px; padding-bottom:24px; }
+  #bookstage .turnpg.tp-prev { left:calc(max(8px, 50% - 584px) + 22px); }
+  #bookstage .turnpg.tp-next { right:calc(max(8px, 50% - 584px) + 8px); }
+  #bookstage .turnpg small { position:absolute; top:62px; left:50%; width:min-content; padding:3px 8px 4px; border-radius:6px; background:#351f38; color:#fff; text-shadow:none; transform:translateX(-50%); }
+}
