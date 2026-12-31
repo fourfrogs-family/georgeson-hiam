@@ -58,6 +58,7 @@ M = {
    against=("Doesn't fit", 'A Liverpool paper has the Lake Michigan sailing east on 3 August, which does not fit the crossing as told.')),
  'walter-arrival': dict(h=L, t="1923. It is his own answer in the 1930 census, and coming over at 19, as the family says, means between July 1922 and July 1923.",
    against=('Against it', 'His 1981 obituary says 1921.')),
+ 'jenny-father': dict(h=U),
  'jenny-arrival': dict(h=L, t="1925. It is her own answer in the 1930 census, and her mother reached New York in October 1925.",
    against=('Against it', 'Her 1997 obituary says 1926. No passenger list for her has been found.')),
  'raimann-spelling': dict(h=L, t="One name written different ways by different clerks. Raimann is on the oldest Czech registers, so we use it for the line.",
@@ -66,12 +67,12 @@ M = {
    against=('Against it', 'A 1902 Waupaca anniversary story gives 5 May 1842, and the 1902 papers disagree about the day of the party.')),
  'antonia-birthday': dict(also="Her 1914 obituary gives 23 January 1824.", h=L, t="22 January 1824. Her baptism certificate, copied from the parish book in 1875, gives the 22nd for her birth and the 23rd for her baptism.",
    against=('Against it', 'Her 1914 obituary says 23 January, which is her baptism day.')),
- 'john-zbytovsky-birth-year': dict(also=None, h=U, t="His 1875 passport gives 1857 and his gravestone gives 1860. The 1928 Beroun reports aren't separate accounts and give both years.",
+ 'john-zbytovsky-birth-year': dict(add=[("Hamburg emigrant list, July 1875", "It gives his age as 16.", "discoveries.html?view=records&photo=img-yr2at4dqdm.jpg", "See the record")], also=None, h=U, t="Three records give three answers. His 1875 passport gives 1857, the Hamburg emigrant list that July gives his age as 16, which means born in 1858 or 1859, and his gravestone gives 1860.",
    against=('Still missing', 'The Jimramov parish entry for his birth.')),
  'school-district-17': dict(h=U, t="The 1900 census puts both households in School District 17, Custer County: Ella and Joseph Bobier in dwelling 27, Margaret and Nelson Neal in dwelling 46. Dwelling numbers alone don't place the homes or show they were neighbours."),
  'berg-school-lunches': dict(h=U, t="Three of the children wrote that Anna packed school lunches for 31 years while Justin drove them to school by horse. They didn't say what was in the lunches."),
  'berg-golden-wedding': dict(h=U, t="The children's account says all eleven came home to Doyon in 1945 for a church service and a noon meal. Anything more is still to be remembered."),
- 'tom-peggy-lisbon': dict(h=U, t="Peggy's school cards show three years at Lisbon High, and a 1952 report links Clifford Hiam to Lisbon. Nothing shows they were there at the same time."),
+ 'peggy-lisbon-school': dict(h=U, t="Peggy's school cards show three years at Lisbon High, and a 1952 report links Clifford Hiam to Lisbon. Nothing shows they were there at the same time."),
  'three-family-spellings': dict(h=U, t="The same couple is Gorgeson in 1880, Yorkson in the 1902 papers and Georgson on their gravestone. None of these shows which spelling they used themselves."),
  'two-marys-name': dict(h=U, t="The 1880 and 1920 censuses show a Mary in two generations of Frank Dailey's family. They don't say why the name was chosen."),
  'clifford-balloon': dict(h=U, t="The 1952 Associated Press story says Clifford Hiam of Lisbon returned one of the cosmic-ray balloons sent up on 21 August. It doesn't say where he found it or whether he got the $10."),
@@ -176,8 +177,10 @@ CSS = CSS_A + ' .my .inf-alt{margin-top:.35em} .my a.rec-see{text-decoration:und
 s0 = s = open('mysteries.html', encoding='utf-8').read()
 n = 0
 MISSING = []
+COUNCIL = json.load(open('tools/mysteries/council_31dec.json', encoding='utf-8'))['q'] if os.path.exists('tools/mysteries/council_31dec.json') else {}
 def sub(x):
     global n
+    if x[1] in COUNCIL: n += 1; return x[0]   # 31 Dec: worded by tools/mysteries/council_31dec.json
     if x[1] not in M:   # a mystery added after the wording file: left as it is, listed for Research
         MISSING.append(x[1]); return x[0]
     n += 1; return block(x[0], x[1])

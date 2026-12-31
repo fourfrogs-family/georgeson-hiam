@@ -1,0 +1,483 @@
+{
+ "first": "berg-school-lunches",
+ "order": [
+  "berg-school-lunches",
+  "photo-89k98dgixm",
+  "amelia-potato-race",
+  "raimann-spelling",
+  "clifford-balloon",
+  "peggy-ribbon",
+  "george-mules",
+  "berg-wedding-year"
+ ],
+ "records": [
+  "missing-fourteen",
+  "bobier-bridge-lumber",
+  "wunder-father",
+  "carl-berg-arrival",
+  "katherine-birthplace",
+  "two-asahels",
+  "dailey-grandsons",
+  "james-hoisington-wife",
+  "georgsen-ship-children",
+  "georgsen-glasgow-ship",
+  "margaret-ferguson-arrival",
+  "colsen-sister"
+ ],
+ "later": [
+  "raimann-journeyman",
+  "isaac-letters",
+  "dain-birth-date",
+  "anna-maria-death-date",
+  "amelia-birthday",
+  "walter-arrival",
+  "friedrich-rosenow-birth",
+  "jenny-arrival",
+  "johan-wedding-day",
+  "antonia-birthday",
+  "john-zbytovsky-birth-year",
+  "hoisington-section-35",
+  "hoisington-mill-boy",
+  "michael-wunder-parish",
+  "stanley-birth-year",
+  "maria-barbara-father",
+  "peter-hiam-birthday"
+ ],
+ "q": {
+  "berg-school-lunches": {
+   "q": "What did Anna pack in those school lunches?",
+   "clue": "Three of Justin and Anna Berg's children wrote that she packed school lunches for 31 years. They didn't say what was in them.",
+   "s3": "Open",
+   "next": [
+    "A photograph, a lunch pail or a schoolbook from those years.",
+    "Something the sisters used when they were teaching."
+   ]
+  },
+  "photo-89k98dgixm": {
+   "q": "Which daughter can you name beside Kirsten at her 90th birthday?",
+   "clue": "Kirsten Georgeson sits with five of her daughters in Pasadena. Count from the left if that helps.",
+   "s3": "Open"
+  },
+  "amelia-potato-race": {
+   "q": "How did children run the potato race at Tuller No. 2?",
+   "clue": "In May 1925 Amelia Wunder won it for girls 13 and over. The Fargo Forum didn't explain the rules.",
+   "s3": "Open"
+  },
+  "raimann-spelling": {
+   "q": "How did Jenny's family sign their own letters?",
+   "clue": "Clerks wrote Raimann, Rajman, Rayman and Raymann. We haven't seen the name in the family's own hand.",
+   "s3": "Records disagree"
+  },
+  "clifford-balloon": {
+   "q": "Where did Clifford Hiam find the research balloon in 1952?",
+   "clue": "The Associated Press said he sent one back from Lisbon, North Dakota. It didn't say where it came down.",
+   "s3": "Open"
+  },
+  "peggy-ribbon": {
+   "q": "What did Peggy Hiam make for her blue ribbon at the 1965 Kitsap County Fair?",
+   "clue": "The Bremerton Sun lists her as a winner in handicrafts, but not what she made.",
+   "s3": "Open"
+  },
+  "george-mules": {
+   "q": "What did George Hiam use his mules for?",
+   "clue": "The Fargo Forum of 19 March 1907 says he bought a team. An old family story is enough.",
+   "s3": "Open"
+  },
+  "berg-wedding-year": {
+   "q": "Did Justin and Anna Berg marry in 1894 or 1895?",
+   "clue": "Their children's account says 12 June 1894. The 1945 golden wedding notice says 12 June 1895.",
+   "s3": "Records disagree"
+  },
+  "missing-fourteen": {
+   "q": "Which Czech words go with the 14 in Antonia's marriage contract?",
+   "clue": "The 1851 contract lists 60, 14, 140, 16 and 7, which make 237. The family's English translation left out the 14.",
+   "s3": "Records disagree",
+   "s2": "Someone who reads old Czech",
+   "h": "What we don't know",
+   "inf": "The five amounts add up to the 237 gulden in the contract, so the sum is settled. The words beside the 14 seem to describe one cow and its value, but they need a reader of old Czech.",
+   "alt": null,
+   "quiz": false,
+   "rows": {
+    "The marriage contract, 1851 (in Czech)": "Lists five amounts, 60, 14, 140, 16 and 7, and writes the total out in words: two hundred and thirty-seven.",
+    "The family": "Gives 60, 140, 16 and 7. The 14 and its words are missing."
+   },
+   "next": [
+    "The Czech words beside the 14, copied as they are written."
+   ],
+   "credit": "The agreement of 18 August 1851 came before the wedding on 26 August. Credit: Zbytovsky family papers and the English version prepared by the Nationalities Services Center.",
+   "caps": {
+    "record-1851-marriage-contract-amounts.jpg": "A detail from the marriage contract signed before the later wedding. The amounts 60, 14, 140, 16 and 7 add up to 237."
+   }
+  },
+  "dailey-sisters-georgeson-brothers": {
+   "q": "Does a wedding photo name Harry Georgeson's wife?",
+   "clue": "Lucy Dailey's 1964 obituary lists a daughter only as Mrs. Harry Georgeson of Ogdensburg.",
+   "s3": "Open"
+  },
+  "raimann-journeyman": {
+   "q": "Does a journeyman's book show where František Raimann worked before Radnice?",
+   "clue": "He was born in Police nad Metují and married 125 miles away in Radnice in 1841.",
+   "s3": "Open",
+   "h": "What seems likely",
+   "inf": "He may have come as a travelling journeyman tinsmith. Journeymen moved from town to town for work, and his 1841 marriage record says he was born in Police nad Metují, about 125 miles from Radnice."
+  },
+  "isaac-letters": {
+   "q": "Does an 1881 Deadwood address book list an I. Horsington?",
+   "clue": "A letter was waiting for “Horsington I.” in Deadwood in August 1881.",
+   "s3": "Open",
+   "h": "What we don't know",
+   "inf": "The 1823 letter at Sherburne was for the older Isaac. The 1881 one may have been for his grandson, Isaac Earl Hoisington, who later lived in the Black Hills. An initial and a place aren't enough to say.",
+   "alt": null
+  },
+  "bobier-bridge-lumber": {
+   "q": "Does the 1893 bridge ledger identify Joseph Bobier's home or job?",
+   "clue": "The county accounts list bridge lumber for two districts under his name.",
+   "s3": "Open",
+   "h": "What we don't know",
+   "inf": "He may be Ella Hoisington's husband, who lived in Custer County. The accounts give only the name and the lumber.",
+   "alt": [
+    "Still unknown",
+    "Whether he was paid and how many bridges were finished."
+   ]
+  },
+  "dain-birth-date": {
+   "q": "Does a birth or death record give James Addison Dain's age or date of birth?",
+   "clue": "Only the 1931 Dain family book gives 24 February 1845.",
+   "s3": "Open"
+  },
+  "josef-song": {
+   "q": "Do you recognize the tune for the words Josef copied in 1881?",
+   "clue": "He dated the page 4 July 1881 and wrote the words of a Moravian song, with no music.",
+   "s3": "Open"
+  },
+  "fredrikson-parents": {
+   "q": "Does a letter or church record name Bessie Fredrikson's parents?",
+   "clue": "Three censuses say they were born in Denmark, but none gives their names.",
+   "s3": "Open"
+  },
+  "jung-parents": {
+   "q": "Do you know of a record that names Julius Jung's parents?",
+   "clue": "John and Mary Jung lived in McLeod County, where Julius married in 1884, and came in 1881, a year before Julius.",
+   "s3": "Open",
+   "h": "What we don't know",
+   "inf": "They may be John and Mary Jung: same surname, and Julius married in their county. By 1900 they were in Helen Township and Julius was in Belle River, Douglas County. That is a lead, not a family link.",
+   "alt": [
+    "Still missing",
+    "No record we have seen names his parents."
+   ],
+   "quiz": false,
+   "s2": "A record naming his parents"
+  },
+  "wunder-father": {
+   "q": "Does a record from Russia name Henry Wunder's father?",
+   "clue": "His 1960 death certificate says “Unknown”. The name Johannes comes only from the family tree.",
+   "s3": "Open",
+   "sub": [
+    [
+     "The Hussenbach church books, which may name his parents.",
+     "A record from Russia that names him. Hussenbach was his last home there, so its church books are a place to start, but he may have been born elsewhere."
+    ]
+   ]
+  },
+  "hoium-graveyard": {
+   "q": "Does a family note describe Christian Hoium's burial place?",
+   "clue": "Family notes say he was buried on his own farm near Ferryville, Wisconsin, in 1893.",
+   "s3": "Open"
+  },
+  "anna-maria-death-date": {
+   "q": "Does a funeral record say when and where Anna Berg died?",
+   "clue": "Her death certificate says at home on 2 January 1951. The Fargo Forum says on the way to hospital on the 3rd.",
+   "s3": "Records disagree"
+  },
+  "amelia-birthday": {
+   "q": "Does a Lisbon birth or baptism record give Amelia Wunder's birthday?",
+   "clue": "Her father's 1916 papers say 17 May 1911. The family tree said 19 May.",
+   "s3": "Records disagree"
+  },
+  "carl-berg-arrival": {
+   "q": "Does a passenger list or work record place Justin Berg in America before 1893?",
+   "clue": "The family's account says April 1885. The censuses say 1886 once and 1893 twice.",
+   "s3": "Records disagree",
+   "h": "What we don't know",
+   "inf": "Three years are given for his arrival: April 1885, 1886 and 1893. They may describe different crossings, or one may be a mistake. No passenger list has been found.",
+   "alt": null,
+   "addrow": [
+    "The family's account in the county history, 1983",
+    "Says he came in April 1885 and worked three years on his sister's farm near Grafton."
+   ],
+   "links": [
+    [
+     "Justin and the farm near Grafton",
+     "mysteries.html?open=justin-grafton"
+    ],
+    [
+     "Mrs. Colsen of Grafton",
+     "mysteries.html?open=colsen-sister"
+    ]
+   ]
+  },
+  "kirsten-children": {
+   "q": "Does a family Bible name any of Kirsten's children who died young?",
+   "clue": "A family record counts 13 children by 1895, two of whom had died. Irving was born in 1898.",
+   "s3": "Records disagree",
+   "h": "What we don't know",
+   "inf": "If the counts can be compared, she had at least 14 children: 13 by 1895 and Irving in 1898. Ten were living in 1900. The 1910 census says 11 born and 11 living.",
+   "alt": [
+    "Still unknown",
+    "How many lived to grow up. The records count different things in different years."
+   ],
+   "quiz": false
+  },
+  "katherine-birthplace": {
+   "q": "Does a ship's log or birth record say where Katherine Wunder was born?",
+   "clue": "Her father's papers say Quebec on 4 August 1909, but also say the family landed there on 13 August.",
+   "s3": "Records disagree",
+   "sub": [
+    [
+     "does not fit the crossing as told.",
+     "does not fit the crossing as told. Nothing we have shows she was born at sea."
+    ]
+   ]
+  },
+  "walter-arrival": {
+   "q": "Can you place Walter Rosenow on a ship between 1921 and 1923?",
+   "clue": "The 1930 census says 1923, his obituary says 1921, and the family says he was 19.",
+   "s3": "Records disagree",
+   "h": "What seems likely",
+   "inf": "Between July 1922 and July 1923, if he came at 19 as the family says. The 1930 census gives 1923, but doesn't say who answered for him."
+  },
+  "friedrich-rosenow-birth": {
+   "q": "Does a baptism record give Friedrich Wilhelm Rosenow's birth year?",
+   "clue": "His sermon book and gravestone say 14 December 1824. The printed family history says 1823.",
+   "s3": "Records disagree"
+  },
+  "jenny-arrival": {
+   "q": "Does a passenger list name Jenny Raymann in 1925 or 1926?",
+   "clue": "The 1930 census says 1925. Her 1997 obituary says 1926.",
+   "s3": "Records disagree",
+   "h": "What seems likely",
+   "inf": "1925. The 1930 census gives it, only a few years later. Her mother reached New York in October 1925, but no record says Jenny was with her."
+  },
+  "johan-wedding-day": {
+   "q": "Does a family record give the day Johan and Gjertrud married?",
+   "clue": "The church book says 6 May 1842. A 1902 anniversary story says 5 May.",
+   "s3": "Records disagree"
+  },
+  "antonia-birthday": {
+   "q": "Does the original parish record give Antonia's birth and baptism dates?",
+   "clue": "An 1875 copy says born 22 January 1824 and baptized on the 23rd. Her obituary says born on the 23rd.",
+   "s3": "Records disagree"
+  },
+  "john-zbytovsky-birth-year": {
+   "q": "Does the Jimramov parish book give John Zbytovsky's birth year?",
+   "clue": "His 1875 passport says 1857, and the Hamburg list that July gives his age as 16. His gravestone says 1860, the year we show for now.",
+   "s3": "Records disagree"
+  },
+  "school-district-17": {
+   "q": "Does a map show the Neal and Bobier homes in 1900?",
+   "clue": "The census puts both families in School District 17, Custer County, but not where.",
+   "s3": "Open"
+  },
+  "berg-golden-wedding": {
+   "q": "What story did you hear about the Bergs' 1945 gathering in Doyon?",
+   "clue": "All eleven children came home for a church service and a noon meal. A story passed down counts too.",
+   "s3": "Open",
+   "next": [
+    "An invitation, a photograph or a letter from that day."
+   ]
+  },
+  "peggy-lisbon-school": {
+   "q": "What did Peggy say about how she met her future husband?",
+   "clue": "Her school cards put her at Lisbon High for three years, 1956 to 1959.",
+   "s3": "Open",
+   "h": "What we don't know",
+   "inf": "Peggy's school cards show three years at Lisbon High. We haven't seen a record that says how she met her future husband.",
+   "alt": null,
+   "s1": "Berg family",
+   "s2": "A family memory",
+   "sub": [
+    [
+     "document three years at Lisbon High. A 1952 report links Clifford Hiam to Lisbon. The records do not establish whether Peggy and her future husband attended school together, lived there at the same time or met there.",
+     "cover three years at Lisbon High, from 1956–57 to 1958–59."
+    ]
+   ]
+  },
+  "three-family-spellings": {
+   "q": "How did the couple sign their own names in family papers?",
+   "clue": "They are Gorgeson in the 1880 census, Yorkson in the 1902 papers and Georgson on their gravestone.",
+   "s3": "Records disagree",
+   "s1": "Georgeson family",
+   "s2": "A signature"
+  },
+  "two-marys-name": {
+   "q": "Did Frank or Lucy Dailey say how they chose Mary's name?",
+   "clue": "Frank's mother was Mary too, but the censuses can't say why they chose it.",
+   "s3": "Open",
+   "s1": "Georgeson family",
+   "s2": "A family memory"
+  },
+  "photo-b5uuexs9tm": {
+   "q": "Who do you recognize in the Rayman family group?",
+   "clue": "The seated couple may be Jan Raimann and Marie Bolehovská. The other eight have no names yet.",
+   "s3": "Open"
+  },
+  "photo-b8yvksch4e": {
+   "q": "Is there a name on the back of another copy of this uniform portrait?",
+   "clue": "It was filed with Julius Jung, but nothing on the picture says who he is.",
+   "s3": "Open"
+  },
+  "photo-y86j3fn3d4": {
+   "q": "Can you point out either Edward in the berry-picking photo?",
+   "clue": "The caption names two families and two Edwards, a generation apart.",
+   "s3": "Open"
+  },
+  "ethel-husband-name": {
+   "q": "Does a signature give Gorman Highum's full name?",
+   "clue": "He is Gorman in 1929 and 1960. A 1930 census lists an Ethel with a Philip G.",
+   "s3": "Records disagree"
+  },
+  "justin-grafton": {
+   "q": "Did Justin name the sister whose farm he worked on near Grafton?",
+   "clue": "The family's account says he came in April 1885 and worked there for three years. It doesn't name her.",
+   "s3": "Open",
+   "h": "What we don't know",
+   "inf": "The family's account doesn't name the sister. A sister who married John Colsen lived at Grafton, but that wedding was about December 1887, more than two years after Justin is said to have come.",
+   "alt": [
+    "Still unknown",
+    "Whether this was her farm. The 1910 atlas shows a John Colson south of Grafton, which is too late to place Justin there."
+   ],
+   "links": [
+    [
+     "When Justin came to America",
+     "mysteries.html?open=carl-berg-arrival"
+    ],
+    [
+     "Mrs. Colsen of Grafton",
+     "mysteries.html?open=colsen-sister"
+    ]
+   ]
+  },
+  "hoisington-section-35": {
+   "q": "Does a deed connect Albert and Jas. Hoisington to the same land?",
+   "clue": "In 1892 “Jas.” was taxed for part of the land that was Albert's. We haven't found a sale.",
+   "s3": "Records disagree"
+  },
+  "hoisington-mill-boy": {
+   "q": "Does a family diary mention the boy hurt at the Battle Creek mill in 1883?",
+   "clue": "A newspaper said a little son of Mr. Hoisington broke his leg. It gave no name.",
+   "s3": "Open",
+   "h": "What we don't know",
+   "inf": "The paper says a little son of Mr. Hoisington, living on Battle Creek. It doesn't name the boy or say which Hoisington family.",
+   "alt": null
+  },
+  "jenny-photo-edge": {
+   "q": "Do you have a wider copy of Jenny's portrait?",
+   "clue": "Part of someone else shows at the edge of the picture.",
+   "s3": "Open"
+  },
+  "michael-wunder-parish": {
+   "q": "Do the Lichtenau witnesses link Johann Michäel Wunders to Michael at Moor?",
+   "clue": "A 1731 baptism is at Lichtenau. The colony lists say Michael came from the Palatinate.",
+   "s3": "Records disagree"
+  },
+  "two-asahels": {
+   "q": "Does a church record give the first Asahel Hoisington's death date?",
+   "clue": "A family history prints 6 February 1755, but a second Asahel was born to the same parents in 1749.",
+   "s3": "Records disagree",
+   "h": "What we don't know",
+   "inf": "Parents often reused the name of a child who had died, but the printed date says the first Asahel was still living when his brother was named. The date may be a misprint, or both boys may have had the name.",
+   "alt": null
+  },
+  "dailey-grandsons": {
+   "q": "Does a baptism record name the parents of either Dailey grandson in 1880?",
+   "clue": "James, 13, and Barney, 11, lived with Barney and Jane Dailey. The census names no parents.",
+   "s3": "Open"
+  },
+  "stanley-birth-year": {
+   "q": "Does Stanley Berg's birth record give the year?",
+   "clue": "The family's account says 1911. His census ages allow 1911, 1912 or a little later.",
+   "s3": "Records disagree"
+  },
+  "james-hoisington-wife": {
+   "q": "Does a daughter's marriage record name her mother in James Hoisington's family?",
+   "clue": "The 1931 family book says he married Della Poland. In 1900 his wife was Frances.",
+   "s3": "Records disagree"
+  },
+  "georgsen-glasgow-ship": {
+   "q": "Which ship carried the Georgsens across the Atlantic after Leith?",
+   "clue": "In May 1863 they left Hamburg for Leith in Scotland. The family says they landed at Quebec.",
+   "s3": "Open",
+   "h": "What we don't know",
+   "inf": "The Hamburg list sent them by the Best Bower to Leith, bound for New York. The family says they landed at Quebec in 1863. We haven't found the port they left from after Leith, or the ship.",
+   "alt": null,
+   "next": [
+    "Quebec and New York passenger lists for summer 1863.",
+    "Sailings from Scottish and English ports, June and July 1863."
+   ],
+   "s2": "A passenger list or letter"
+  },
+  "margaret-ferguson-arrival": {
+   "q": "Does an early record place Margaret Ferguson in America before her Iowa wedding?",
+   "clue": "She married in Iowa in August 1852. A 1910 census that may be hers seems to say she came in 1865.",
+   "s3": "Records disagree",
+   "sub": [
+    [
+     "which cannot be right if she married in Iowa in 1852.",
+     "which may be a later crossing, a misreading or another person."
+    ]
+   ]
+  },
+  "maria-barbara-father": {
+   "q": "Does the full 1798 Moor census name Maria Barbara's father more precisely?",
+   "clue": "The index lists her, aged 28, with Nikolaus Zimmermann, a widower of 64.",
+   "s3": "Open",
+   "h": "What we don't know",
+   "inf": "Her father was called Nikolaus in the 1798 index. Johann Nickel Zimmermann, baptized in 1734, is the right age, but age alone doesn't show he is the same man.",
+   "alt": [
+    "Still unknown",
+    "His brother Georg Henrich isn't ruled out. The index leaves out four people in the household."
+   ]
+  },
+  "enid-retirement": {
+   "q": "Does anyone remember Enid Ham's last day at Gamer's?",
+   "clue": "She worked at Gamer's in Butte, Montana. One obituary says she retired in August 1963, another says 1965.",
+   "s3": "Records disagree"
+  },
+  "bertie-birth-order": {
+   "q": "Does a family list name Bertie Curtis's brothers and sisters?",
+   "clue": "A 1983 paper calls her the seventh of 15 children. A 1987 paper says the fifth of 13.",
+   "s3": "Records disagree",
+   "sub": [
+    [
+     "Both probably came from the family, and neither is better supported.",
+     "Those totals count Bertie too. Neither is better supported."
+    ]
+   ]
+  },
+  "peter-hiam-birthday": {
+   "q": "Does a family record give Peter Hiam's birthday in April 1876?",
+   "clue": "His baptism record says 23 April. His 1937 obituary says 12 April.",
+   "s3": "Records disagree"
+  },
+  "colsen-sister": {
+   "q": "Does a Grafton marriage record give Mrs. John Colsen's first name?",
+   "clue": "A 1912 notice of her silver wedding calls her the sister of Mrs. N. C. Olson, who was also Justin Berg's sister.",
+   "s3": "Open",
+   "links": [
+    [
+     "Justin and the farm near Grafton",
+     "mysteries.html?open=justin-grafton"
+    ],
+    [
+     "When Justin came to America",
+     "mysteries.html?open=carl-berg-arrival"
+    ]
+   ]
+  },
+  "georgsen-ship-children": {
+   "q": "Does the next page of the Hamburg list continue the Georgsen family?",
+   "clue": "The list of 23 May 1863 names nine younger Georgsens with Johan and Gjertrud, then the page is cut off.",
+   "s3": "Open"
+  }
+ }
+}

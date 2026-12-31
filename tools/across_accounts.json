@@ -1,0 +1,1550 @@
+{
+ "_note": "Across the ocean accounts. Edit here, then run node tools/across_accounts.js. A year (y) needs a source for the passage itself; a birth, wedding, land or death year never becomes one. route = the places joined by an approximate path.",
+ "teaser": {
+  "text": "The Zbytovskys sailed from Hamburg in 1875 with five children. Their luggage slip still has the ship’s name stamped across it.",
+  "go": "See their journey"
+ },
+ "accounts": [
+  {
+   "id": "M01",
+   "b": "georgeson",
+   "who": "Joseph and Mary Loomis",
+   "y": 1638,
+   "line": "Landed at Boston, Massachusetts",
+   "when": "17 July 1638",
+   "note": "By the family’s account, Joseph and Mary left England on the *Susan and Ellen* on 11 April 1638 and reached Boston on 17 July.",
+   "more": "The next year they settled at Windsor, Connecticut, where Joseph was granted 21 acres for a home lot.",
+   "src": "Loomis family account",
+   "ppl": [
+    "P092",
+    "P093"
+   ],
+   "from": "Shalford, Essex, England",
+   "to": "Windsor, Connecticut",
+   "places": [
+    {
+     "n": "Shalford, Essex, England",
+     "at": [
+      51.93,
+      0.5
+     ],
+     "t": "Home in England"
+    },
+    {
+     "n": "Boston, Massachusetts",
+     "at": [
+      42.36,
+      -71.06
+     ],
+     "t": "Landed 17 July 1638"
+    },
+    {
+     "n": "Windsor, Connecticut",
+     "at": [
+      41.85,
+      -72.64
+     ],
+     "t": "Settled in 1639"
+    }
+   ],
+   "route": [
+    0,
+    1
+   ],
+   "links": [
+    [
+     "Read “Ashore from the Susan and Ellen”",
+     "discoveries.html?view=stories&book=2"
+    ]
+   ]
+  },
+  {
+   "id": "M20",
+   "b": "hiam",
+   "who": "The Lee family",
+   "also": "with their daughter Liv",
+   "y": 1847,
+   "line": "In an arrival index",
+   "when": "1847",
+   "note": "Randi and her daughter Liv appear in an 1847 arrival index. Liv was about 13.",
+   "more": "Randi’s husband Jørgen, their son Tore and Tore’s wife Birgit also came from Hallingdal to Wisconsin.",
+   "src": "1847 arrival index",
+   "ppl": [
+    "P037",
+    "P065",
+    "P064",
+    "P060",
+    "P061"
+   ],
+   "from": "Hallingdal, Norway",
+   "to": "Primrose Township, Wisconsin",
+   "places": [
+    {
+     "n": "Hallingdal, Norway",
+     "at": [
+      60.7,
+      8.95
+     ],
+     "t": "Home in Norway"
+    },
+    {
+     "n": "Primrose Township, Wisconsin",
+     "at": [
+      42.9,
+      -89.67
+     ],
+     "t": "Early home in Wisconsin"
+    }
+   ]
+  },
+  {
+   "id": "M10",
+   "b": "georgeson",
+   "who": "Edward Dailey",
+   "y": 1850,
+   "w": "About 1850",
+   "line": "Came from Ireland",
+   "when": "About 1850",
+   "note": "Edward came from Ireland as a young man. He married Mary Quirk at St. John’s Cathedral in Milwaukee, Wisconsin, in 1862.",
+   "more": "He lived until 1931. The newspapers said he was 108; the censuses make him about 102.",
+   "src": "Census records and newspapers",
+   "ppl": [
+    "P028"
+   ],
+   "with": [
+    [
+     "P029",
+     "his wife"
+    ]
+   ],
+   "from": "Ireland",
+   "to": "Milwaukee, Wisconsin",
+   "places": [
+    {
+     "n": "Ireland",
+     "at": [
+      53.4,
+      -8
+     ],
+     "t": "Born here",
+     "k": "area"
+    },
+    {
+     "n": "Milwaukee, Wisconsin",
+     "at": [
+      43.04,
+      -87.91
+     ],
+     "t": "Married here in 1862"
+    }
+   ]
+  },
+  {
+   "id": "HIAM-M03",
+   "b": "hiam",
+   "who": "Erick Christophersen Hoyum",
+   "y": 1855,
+   "w": "Probably the 1850s",
+   "line": "Came from Norway",
+   "when": "Probably the 1850s",
+   "note": "Erick and his brother Christian grew up in Luster, in Sogn. Both made their homes in western Wisconsin, Erick at Sterling and Christian at Freeman.",
+   "src": "Family research",
+   "ppl": [
+    "P219"
+   ],
+   "with": [
+    [
+     "P036",
+     "his brother"
+    ]
+   ],
+   "from": "Luster, Sogn, Norway",
+   "to": "Sterling, Wisconsin",
+   "places": [
+    {
+     "n": "Luster, Sogn, Norway",
+     "at": [
+      61.44,
+      7.4
+     ],
+     "t": "Home in Norway"
+    },
+    {
+     "n": "Sterling, Wisconsin",
+     "at": [
+      43.5,
+      -91.05
+     ],
+     "t": "Home in Wisconsin"
+    }
+   ]
+  },
+  {
+   "id": "GEO-M01",
+   "b": "georgeson",
+   "who": "Johan and Gjertrud Georgsen",
+   "y": 1863,
+   "line": "Sailed from Hamburg, Germany",
+   "when": "23 May 1863",
+   "note": "Johan, Gjertrud and most of their children sailed on the *Best Bower* to Leith, in Scotland. From there they crossed to Glasgow to board an ocean ship, whose name isn’t known.",
+   "more": "By the family’s account they landed at Quebec, spent a year in Racine, Wisconsin, and then bought a farm near Waupaca.",
+   "src": "Hamburg passenger list; the family’s own account",
+   "ppl": [
+    "P142",
+    "P143"
+   ],
+   "with": [
+    [
+     "P140",
+     "their son, who followed in 1864"
+    ]
+   ],
+   "from": "Sønder Alslev, Falster, Denmark",
+   "to": "Waupaca, Wisconsin",
+   "places": [
+    {
+     "n": "Sønder Alslev, Falster, Denmark",
+     "at": [
+      54.8,
+      11.9
+     ],
+     "t": "Home in Denmark"
+    },
+    {
+     "n": "Hamburg, Germany",
+     "at": [
+      53.55,
+      9.99
+     ],
+     "t": "Sailed 23 May 1863 on the Best Bower"
+    },
+    {
+     "n": "Leith, Scotland",
+     "at": [
+      55.98,
+      -3.17
+     ],
+     "t": "The Best Bower’s destination"
+    },
+    {
+     "n": "Quebec City, Quebec, Canada",
+     "at": [
+      46.81,
+      -71.21
+     ],
+     "t": "Landed here, by the family’s account",
+     "k": "told"
+    },
+    {
+     "n": "Waupaca, Wisconsin",
+     "at": [
+      44.36,
+      -89.09
+     ],
+     "t": "Later farm, north of town"
+    }
+   ],
+   "route": [
+    0,
+    1,
+    2
+   ],
+   "links": [
+    [
+     "Read “A new porch, then America”",
+     "discoveries.html?view=stories&book=27"
+    ],
+    [
+     "Read “The first waltz at 88”",
+     "discoveries.html?view=stories&book=47"
+    ]
+   ]
+  },
+  {
+   "id": "GEO-M04",
+   "b": "georgeson",
+   "who": "Lars Hendrik Georgsen",
+   "y": 1864,
+   "line": "Arrived at New York",
+   "when": "July 1864",
+   "note": "Lars came a year after his parents. He was 19.",
+   "more": "He later took over his father’s farm north of Waupaca, Wisconsin.",
+   "src": "Family record",
+   "ppl": [
+    "P140"
+   ],
+   "with": [
+    [
+     "P142",
+     "his father"
+    ],
+    [
+     "P143",
+     "his mother"
+    ]
+   ],
+   "from": "Sønder Alslev, Falster, Denmark",
+   "to": "Waupaca, Wisconsin",
+   "places": [
+    {
+     "n": "Sønder Alslev, Falster, Denmark",
+     "at": [
+      54.8,
+      11.9
+     ],
+     "t": "Home in Denmark"
+    },
+    {
+     "n": "New York City",
+     "at": [
+      40.71,
+      -74.01
+     ],
+     "t": "Arrived July 1864"
+    },
+    {
+     "n": "Waupaca, Wisconsin",
+     "at": [
+      44.36,
+      -89.09
+     ],
+     "t": "Later farm, north of town"
+    }
+   ],
+   "route": [
+    0,
+    1
+   ]
+  },
+  {
+   "id": "M12",
+   "b": "rosenow",
+   "who": "Friedrich Wilhelm Rosenow",
+   "y": 1867,
+   "line": "Left Prussia for America",
+   "when": "1867",
+   "note": "Friedrich signed his sermon book at Prenzlau early in 1867. That year he left for America as a widower. His son Ernst, who was three, stayed behind.",
+   "more": "Ernst made the crossing himself in 1925, at 61.",
+   "src": "His sermon book; the family’s printed genealogy",
+   "ppl": [
+    "P032"
+   ],
+   "with": [
+    [
+     "P018",
+     "his son"
+    ]
+   ],
+   "from": "Prenzlau, Uckermark, Germany",
+   "to": "Benton, Illinois",
+   "places": [
+    {
+     "n": "Prenzlau, Uckermark, Germany",
+     "at": [
+      53.32,
+      13.86
+     ],
+     "t": "Here early in 1867"
+    },
+    {
+     "n": "Benton, Illinois",
+     "at": [
+      38,
+      -88.92
+     ],
+     "t": "Later home, by 1878"
+    }
+   ],
+   "links": [
+    [
+     "Read “The sermon book”",
+     "discoveries.html?view=stories&book=30"
+    ]
+   ]
+  },
+  {
+   "id": "GEO-M06",
+   "b": "georgeson",
+   "who": "Kirsten Rasmussen",
+   "y": 1873,
+   "line": "Registered to leave from Nysted, Denmark",
+   "when": "28 April 1873",
+   "note": "The Nysted entry lists a 16-year-old Kirsten Rasmussen. She is probably the Kirsten Rasmussen on the list of a ship that reached New York on 19 May.",
+   "more": "Two older brothers were already in Waupaca, Wisconsin. She settled there too, and raised 11 children.",
+   "src": "Danish emigration register; New York passenger list",
+   "ppl": [
+    "P141"
+   ],
+   "from": "Nysted, Lolland, Denmark",
+   "to": "Waupaca, Wisconsin",
+   "places": [
+    {
+     "n": "Nysted, Lolland, Denmark",
+     "at": [
+      54.66,
+      11.73
+     ],
+     "t": "Registered 28 April 1873"
+    },
+    {
+     "n": "New York City",
+     "at": [
+      40.71,
+      -74.01
+     ],
+     "t": "Probably arrived 19 May 1873"
+    },
+    {
+     "n": "Waupaca, Wisconsin",
+     "at": [
+      44.36,
+      -89.09
+     ],
+     "t": "Later home"
+    }
+   ],
+   "route": [
+    0,
+    1
+   ],
+   "links": [
+    [
+     "Read “Sixteen and leaving Nysted”",
+     "discoveries.html?view=stories&book=31"
+    ]
+   ]
+  },
+  {
+   "id": "ZBYT-M03",
+   "b": "berg",
+   "who": "Anton and Marie Putzke",
+   "y": 1875,
+   "w": "Mid-1870s",
+   "line": "Came from Germany",
+   "when": "Mid-1870s",
+   "note": "The Putzkes came with their daughter Maria, who was about ten. By 1880 they were farming in Carver County, Minnesota.",
+   "more": "Maria married Julius Jung in 1884.",
+   "src": "Census records",
+   "ppl": [
+    "P902",
+    "P903",
+    "P049"
+   ],
+   "with": [
+    [
+     "P048",
+     "Maria’s husband"
+    ]
+   ],
+   "from": "Germany",
+   "to": "Camden Township, Minnesota",
+   "places": [
+    {
+     "n": "Germany",
+     "at": [
+      51,
+      10.3
+     ],
+     "t": "Came from here",
+     "k": "area"
+    },
+    {
+     "n": "Camden Township, Minnesota",
+     "at": [
+      44.85,
+      -93.9
+     ],
+     "t": "Here in the 1880 census"
+    }
+   ]
+  },
+  {
+   "id": "M34",
+   "b": "berg",
+   "who": "Joseph and Antonia Zbytovsky",
+   "y": 1875,
+   "also": "with their son John",
+   "line": "Sailed from Hamburg, Germany, for New York",
+   "when": "21 July 1875",
+   "note": "Joseph and Antonia sailed on the *Suevia* with their five children. Their son John was one of them.",
+   "more": "The family’s luggage slip lists two pieces of baggage. You can still see the ship’s name stamped across the paper.",
+   "src": "Hamburg passenger list; the family’s luggage slip and passport",
+   "ppl": [
+    "P125",
+    "P126",
+    "P046",
+    "P908",
+    "P909",
+    "P910",
+    "P911"
+   ],
+   "alias": [
+    "M35"
+   ],
+   "from": "Jimramov, Moravia",
+   "to": "McLeod County, Minnesota",
+   "places": [
+    {
+     "n": "Jimramov, Moravia",
+     "at": [
+      49.64,
+      16.23
+     ],
+     "t": "Home in Moravia"
+    },
+    {
+     "n": "Hamburg, Germany",
+     "at": [
+      53.55,
+      9.99
+     ],
+     "t": "Sailed 21 July 1875 on the Suevia"
+    },
+    {
+     "n": "New York City",
+     "at": [
+      40.71,
+      -74.01
+     ],
+     "t": "Where the ship was bound"
+    },
+    {
+     "n": "McLeod County, Minnesota",
+     "at": [
+      44.82,
+      -94.3
+     ],
+     "t": "Later home"
+    }
+   ],
+   "route": [
+    0,
+    1,
+    2
+   ],
+   "links": [
+    [
+     "See the luggage slip and the family passport",
+     "discoveries.html?view=stories&book=97"
+    ]
+   ]
+  },
+  {
+   "id": "M24",
+   "b": "hiam",
+   "who": "Jon and Lucie Moldrem",
+   "y": 1876,
+   "w": "About 1876",
+   "also": "with Ida and Agnes",
+   "line": "Came from Norway",
+   "when": "About 1876",
+   "note": "Jon and Lucie came to Wisconsin with their daughters Ida and Agnes. By the family’s account, Agnes was five.",
+   "more": "Jon died at Freeman Township on 12 June 1876. Their son John was born seven months later.",
+   "src": "Family account; church records",
+   "ppl": [
+    "P062",
+    "P063",
+    "P039"
+   ],
+   "from": "Vågsøy, Vestland, Norway",
+   "to": "Freeman Township, Wisconsin",
+   "places": [
+    {
+     "n": "Vågsøy, Vestland, Norway",
+     "at": [
+      62,
+      5.1
+     ],
+     "t": "Home in Norway"
+    },
+    {
+     "n": "Freeman Township, Wisconsin",
+     "at": [
+      43.38,
+      -91.1
+     ],
+     "t": "Home in Wisconsin"
+    }
+   ]
+  },
+  {
+   "id": "ZBYT-M01",
+   "b": "berg",
+   "who": "Johann and Maria Jung",
+   "y": 1881,
+   "line": "Came from Germany",
+   "when": "1881",
+   "note": "The 1900 census says Johann and Maria came in 1881. They were living in McLeod County, Minnesota. They were probably the parents of Julius Jung, who came the next year.",
+   "src": "1900 census",
+   "ppl": [
+    "P900",
+    "P901"
+   ],
+   "with": [
+    [
+     "P048",
+     "probably their son"
+    ]
+   ],
+   "from": "Germany",
+   "to": "McLeod County, Minnesota",
+   "places": [
+    {
+     "n": "Germany",
+     "at": [
+      51,
+      10.3
+     ],
+     "t": "Came from here",
+     "k": "area"
+    },
+    {
+     "n": "McLeod County, Minnesota",
+     "at": [
+      44.82,
+      -94.3
+     ],
+     "t": "Here in the 1900 census"
+    }
+   ]
+  },
+  {
+   "id": "BERG-M01",
+   "b": "berg",
+   "who": "John Berg",
+   "y": 1882,
+   "line": "Came from Sweden",
+   "when": "1882",
+   "note": "John Berg came in 1882 and farmed next door to Carl Berg in Bartlett Township, North Dakota. He was probably Carl’s older brother Johan.",
+   "src": "Census records",
+   "ppl": [
+    "P407"
+   ],
+   "with": [
+    [
+     "P024",
+     "his neighbour"
+    ]
+   ],
+   "from": "Sweden",
+   "to": "Bartlett Township, North Dakota",
+   "places": [
+    {
+     "n": "Sweden",
+     "at": [
+      60.2,
+      14.8
+     ],
+     "t": "Came from here",
+     "k": "area"
+    },
+    {
+     "n": "Bartlett Township, North Dakota",
+     "at": [
+      48.05,
+      -98.55
+     ],
+     "t": "Farmed here by 1900"
+    }
+   ]
+  },
+  {
+   "id": "ZBYT-M02",
+   "b": "berg",
+   "who": "Julius Jung",
+   "y": 1882,
+   "line": "Came from Germany",
+   "when": "1882",
+   "note": "Julius came in 1882, when he was about 25. On 8 January 1884, his birthday, he married Maria Putzke in McLeod County, Minnesota.",
+   "src": "Census and marriage records",
+   "ppl": [
+    "P048"
+   ],
+   "with": [
+    [
+     "P049",
+     "his wife"
+    ]
+   ],
+   "from": "Germany",
+   "to": "McLeod County, Minnesota",
+   "places": [
+    {
+     "n": "Germany",
+     "at": [
+      51,
+      10.3
+     ],
+     "t": "Came from here",
+     "k": "area"
+    },
+    {
+     "n": "McLeod County, Minnesota",
+     "at": [
+      44.82,
+      -94.3
+     ],
+     "t": "Married here in 1884"
+    }
+   ]
+  },
+  {
+   "id": "M31",
+   "b": "berg",
+   "who": "Carl Justin Berg",
+   "y": 1893,
+   "line": "Came from Sweden",
+   "when": "1893",
+   "note": "Two censuses say Carl came in 1893. He was born Carl Justin Jansson at Kroken, the youngest of seven, and took the name Berg in America.",
+   "more": "By 1900 he owned a farm in Bartlett Township, North Dakota.",
+   "src": "1900 and 1930 censuses",
+   "ppl": [
+    "P024"
+   ],
+   "with": [
+    [
+     "P025",
+     "his wife"
+    ]
+   ],
+   "from": "Holmedal, Värmland, Sweden",
+   "to": "Bartlett Township, North Dakota",
+   "places": [
+    {
+     "n": "Holmedal, Värmland, Sweden",
+     "at": [
+      59.4,
+      11.9
+     ],
+     "t": "Home in Sweden"
+    },
+    {
+     "n": "Bartlett Township, North Dakota",
+     "at": [
+      48.05,
+      -98.55
+     ],
+     "t": "Owned a farm here by 1900"
+    }
+   ]
+  },
+  {
+   "id": "M32",
+   "b": "berg",
+   "who": "Anna Maria Aronson",
+   "y": 1893,
+   "line": "Came from Sweden",
+   "when": "1893",
+   "note": "Anna Maria came the year she turned 19. She and Carl Berg came from the same Swedish parish, and married about 1894 in North Dakota.",
+   "more": "Her brother Fred and her mother later lived a few farms away.",
+   "src": "Census records",
+   "ppl": [
+    "P025"
+   ],
+   "with": [
+    [
+     "P024",
+     "her husband"
+    ],
+    [
+     "P045",
+     "her mother"
+    ]
+   ],
+   "from": "Holmedal, Värmland, Sweden",
+   "to": "Bartlett Township, North Dakota",
+   "places": [
+    {
+     "n": "Holmedal, Värmland, Sweden",
+     "at": [
+      59.4,
+      11.9
+     ],
+     "t": "Home in Sweden"
+    },
+    {
+     "n": "Bartlett Township, North Dakota",
+     "at": [
+      48.05,
+      -98.55
+     ],
+     "t": "Home in North Dakota"
+    }
+   ]
+  },
+  {
+   "id": "BERG-M02",
+   "b": "berg",
+   "who": "Erick Alfred “Fred” Aronson",
+   "y": 1896,
+   "line": "Came from Sweden",
+   "when": "1896",
+   "note": "Fred came in 1896 and farmed near his sister Anna Maria in Bartlett Township, North Dakota.",
+   "src": "1900 census",
+   "ppl": [
+    "P400"
+   ],
+   "with": [
+    [
+     "P025",
+     "his sister"
+    ]
+   ],
+   "from": "Holmedal, Värmland, Sweden",
+   "to": "Bartlett Township, North Dakota",
+   "places": [
+    {
+     "n": "Holmedal, Värmland, Sweden",
+     "at": [
+      59.4,
+      11.9
+     ],
+     "t": "Home in Sweden"
+    },
+    {
+     "n": "Bartlett Township, North Dakota",
+     "at": [
+      48.05,
+      -98.55
+     ],
+     "t": "Farmed here by 1900"
+    }
+   ]
+  },
+  {
+   "id": "M33",
+   "b": "berg",
+   "who": "Anna Brita Eriksdotter",
+   "y": 1896,
+   "line": "Came from Sweden",
+   "when": "1896",
+   "note": "Anna Brita was Anna Maria’s mother. She is probably the Bertha Thompson living a few farms from Anna Maria in 1900, who came in 1896.",
+   "src": "1900 census",
+   "ppl": [
+    "P045"
+   ],
+   "with": [
+    [
+     "P025",
+     "her daughter"
+    ]
+   ],
+   "from": "Holmedal, Värmland, Sweden",
+   "to": "Bartlett Township, North Dakota",
+   "places": [
+    {
+     "n": "Holmedal, Värmland, Sweden",
+     "at": [
+      59.4,
+      11.9
+     ],
+     "t": "Home in Sweden"
+    },
+    {
+     "n": "Bartlett Township, North Dakota",
+     "at": [
+      48.05,
+      -98.55
+     ],
+     "t": "Probably here in 1900"
+    }
+   ]
+  },
+  {
+   "id": "M39",
+   "b": "hiam",
+   "who": "Henry and Marie Wunder",
+   "y": 1909,
+   "line": "Landed at Quebec, Canada",
+   "when": "13 August 1909",
+   "note": "The Wunders left Hussenbach, a German village on the Volga in Russia, and reached Quebec on the *Lake Michigan*. The next day they entered the United States at Sault Ste. Marie.",
+   "more": "Their daughter Katherine was born on the way, on 4 August. They made their home in North Dakota.",
+   "src": "Henry’s 1916 citizenship papers",
+   "ppl": [
+    "P023",
+    "P127"
+   ],
+   "with": [
+    [
+     "P013",
+     "their daughter"
+    ]
+   ],
+   "from": "Hussenbach, Volga, Russia",
+   "to": "Island Park Township, North Dakota",
+   "places": [
+    {
+     "n": "Hussenbach, Volga, Russia",
+     "at": [
+      50.93,
+      46.75
+     ],
+     "t": "Last home in Russia"
+    },
+    {
+     "n": "Quebec City, Quebec, Canada",
+     "at": [
+      46.81,
+      -71.21
+     ],
+     "t": "Landed 13 August 1909 from the Lake Michigan"
+    },
+    {
+     "n": "Sault Ste. Marie, Michigan",
+     "at": [
+      46.5,
+      -84.35
+     ],
+     "t": "Entered the United States 14 August 1909"
+    },
+    {
+     "n": "Island Park Township, North Dakota",
+     "at": [
+      46.43,
+      -97.7
+     ],
+     "t": "Here in the 1920 census"
+    }
+   ],
+   "route": [
+    0,
+    1,
+    2
+   ],
+   "links": [
+    [
+     "Read “Born on the way”",
+     "discoveries.html?view=stories&book=52"
+    ]
+   ]
+  },
+  {
+   "id": "ROS-M01",
+   "b": "rosenow",
+   "who": "Helmuth and Johanna Rosenow",
+   "y": 1923,
+   "line": "Sailed from Bremen, Germany, for New York",
+   "when": "October 1923",
+   "note": "Brother and sister Helmuth and Johanna sailed together. They were going to their half-aunt Sarah Siegfried at West Grove, Iowa.",
+   "src": "Passenger list",
+   "ppl": [
+    "P508",
+    "P509"
+   ],
+   "with": [
+    [
+     "P018",
+     "their father"
+    ],
+    [
+     "P019",
+     "their mother"
+    ]
+   ],
+   "from": "Berlin, Germany",
+   "to": "West Grove, Iowa",
+   "places": [
+    {
+     "n": "Berlin, Germany",
+     "at": [
+      52.52,
+      13.4
+     ],
+     "t": "Home in Germany"
+    },
+    {
+     "n": "Bremen, Germany",
+     "at": [
+      53.08,
+      8.8
+     ],
+     "t": "Sailed October 1923"
+    },
+    {
+     "n": "New York City",
+     "at": [
+      40.71,
+      -74.01
+     ],
+     "t": "Where the ship was bound"
+    },
+    {
+     "n": "West Grove, Iowa",
+     "at": [
+      40.72,
+      -92.55
+     ],
+     "t": "Where they were going"
+    }
+   ],
+   "route": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "id": "ROS-M02",
+   "b": "rosenow",
+   "who": "Rudolf Rosenow",
+   "y": 1923,
+   "line": "Left Germany",
+   "when": "1923",
+   "note": "By the family’s account, Rudolf left Berlin for Chicago in 1923. Roy Siegfried of West Grove, Iowa, his half-aunt Sarah’s husband, was his sponsor.",
+   "src": "Family account",
+   "ppl": [
+    "P510"
+   ],
+   "with": [
+    [
+     "P010",
+     "his brother"
+    ]
+   ],
+   "from": "Berlin, Germany",
+   "to": "Chicago, Illinois",
+   "places": [
+    {
+     "n": "Berlin, Germany",
+     "at": [
+      52.52,
+      13.4
+     ],
+     "t": "Home in Germany"
+    },
+    {
+     "n": "Chicago, Illinois",
+     "at": [
+      41.88,
+      -87.63
+     ],
+     "t": "Later home"
+    }
+   ]
+  },
+  {
+   "id": "M13",
+   "b": "rosenow",
+   "who": "Walter Rosenow",
+   "y": 1923,
+   "line": "Came from Germany",
+   "when": "1923",
+   "note": "The 1930 census gives 1923 as the year Walter came. He turned 20 that July.",
+   "more": "He married Jenny Raymann in Chicago on 30 June 1928, her 19th birthday.",
+   "src": "1930 census",
+   "ppl": [
+    "P010"
+   ],
+   "with": [
+    [
+     "P011",
+     "his wife"
+    ]
+   ],
+   "from": "Charlottenburg, Berlin, Germany",
+   "to": "Chicago, Illinois",
+   "places": [
+    {
+     "n": "Charlottenburg, Berlin, Germany",
+     "at": [
+      52.52,
+      13.3
+     ],
+     "t": "Born here in 1903"
+    },
+    {
+     "n": "Chicago, Illinois",
+     "at": [
+      41.88,
+      -87.63
+     ],
+     "t": "Married here in 1928"
+    }
+   ]
+  },
+  {
+   "id": "ROS-M03",
+   "b": "rosenow",
+   "who": "Ernst and Bertha Rosenow",
+   "y": 1925,
+   "line": "Ernst landed at New York",
+   "when": "18 May 1925",
+   "note": "Ernst came from Bremen on the *George Washington*. He was 61. His father had left for America in 1867, when Ernst was three.",
+   "more": "Bertha came about the same year. By 1930 they were living together in Chicago.",
+   "src": "Ernst’s 1927 declaration of intention; 1930 census",
+   "ppl": [
+    "P018",
+    "P019"
+   ],
+   "with": [
+    [
+     "P032",
+     "Ernst’s father"
+    ]
+   ],
+   "from": "Berlin, Germany",
+   "to": "Chicago, Illinois",
+   "places": [
+    {
+     "n": "Berlin, Germany",
+     "at": [
+      52.52,
+      13.4
+     ],
+     "t": "Home in Germany"
+    },
+    {
+     "n": "Bremen, Germany",
+     "at": [
+      53.08,
+      8.8
+     ],
+     "t": "Ernst’s ship left from here"
+    },
+    {
+     "n": "New York City",
+     "at": [
+      40.71,
+      -74.01
+     ],
+     "t": "Ernst landed 18 May 1925"
+    },
+    {
+     "n": "Chicago, Illinois",
+     "at": [
+      41.88,
+      -87.63
+     ],
+     "t": "Home by 1927"
+    }
+   ],
+   "route": [
+    0,
+    1,
+    2
+   ],
+   "links": [
+    [
+     "Read “Sixty-one and starting over”",
+     "discoveries.html?view=stories&book=62"
+    ]
+   ]
+  },
+  {
+   "id": "RAI-M02",
+   "b": "rosenow",
+   "who": "Wilhelmine and Georg Dörfert",
+   "y": 1925,
+   "line": "Landed at New York",
+   "when": "16 October 1925",
+   "note": "Wilhelmine and Georg sailed from Hamburg on the *Resolute*. They had married in Berlin in 1919.",
+   "more": "They lived in Chicago until 1948, then moved to a farm at Almond, Wisconsin.",
+   "src": "Wilhelmine’s 1932 naturalization petition",
+   "ppl": [
+    "P020",
+    "P550"
+   ],
+   "with": [
+    [
+     "P011",
+     "Wilhelmine’s daughter"
+    ]
+   ],
+   "from": "Friedenau, Berlin, Germany",
+   "to": "Chicago, Illinois",
+   "places": [
+    {
+     "n": "Friedenau, Berlin, Germany",
+     "at": [
+      52.47,
+      13.33
+     ],
+     "t": "Home in Germany"
+    },
+    {
+     "n": "Hamburg, Germany",
+     "at": [
+      53.55,
+      9.99
+     ],
+     "t": "Sailed on the Resolute"
+    },
+    {
+     "n": "New York City",
+     "at": [
+      40.71,
+      -74.01
+     ],
+     "t": "Landed 16 October 1925"
+    },
+    {
+     "n": "Chicago, Illinois",
+     "at": [
+      41.88,
+      -87.63
+     ],
+     "t": "Home until 1948"
+    }
+   ],
+   "route": [
+    0,
+    1,
+    2
+   ]
+  },
+  {
+   "id": "M15",
+   "b": "rosenow",
+   "who": "Jenny Raymann",
+   "y": 1925,
+   "line": "Came from Germany",
+   "when": "1925",
+   "note": "The 1930 census gives 1925 as the year Jenny came. She was about 16. Her mother, Wilhelmine, landed at New York that October.",
+   "more": "Jenny married Walter Rosenow in Chicago in 1928.",
+   "src": "1930 census",
+   "ppl": [
+    "P011"
+   ],
+   "with": [
+    [
+     "P020",
+     "her mother"
+    ],
+    [
+     "P010",
+     "her husband"
+    ]
+   ],
+   "from": "Weißwasser, Saxony, Germany",
+   "to": "Chicago, Illinois",
+   "places": [
+    {
+     "n": "Weißwasser, Saxony, Germany",
+     "at": [
+      51.5,
+      14.64
+     ],
+     "t": "Born here in 1909"
+    },
+    {
+     "n": "Chicago, Illinois",
+     "at": [
+      41.88,
+      -87.63
+     ],
+     "t": "Married here in 1928"
+    }
+   ]
+  },
+  {
+   "id": "DAIL-M11",
+   "line": "In Wisconsin by 1860",
+   "b": "georgeson",
+   "who": "Barney and Jane Dailey",
+   "note": "Barney and Jane were born in Ireland. The 1860 census finds them in the Town of St. Lawrence, Waupaca County, Wisconsin, with Edward, probably their son.",
+   "src": "1860 census",
+   "ppl": [
+    "P600",
+    "P601"
+   ],
+   "with": [
+    [
+     "P028",
+     "probably their son"
+    ]
+   ],
+   "from": "Ireland",
+   "to": "St. Lawrence, Wisconsin",
+   "places": [
+    {
+     "n": "Ireland",
+     "at": [
+      53.4,
+      -8
+     ],
+     "t": "Born here",
+     "k": "area"
+    },
+    {
+     "n": "St. Lawrence, Wisconsin",
+     "at": [
+      44.45,
+      -89.15
+     ],
+     "t": "Here in the 1860 census"
+    }
+   ]
+  },
+  {
+   "id": "DAIL-M02",
+   "line": "Edward was in Connecticut by 1640",
+   "b": "georgeson",
+   "who": "Edward and Alice Benton",
+   "note": "Edward Benton married Alice Purden at Epping, in Essex, on 15 January 1626. By 1640 Edward was one of the first planters of Guilford, Connecticut.",
+   "src": "Marriage record; Guilford town history",
+   "ppl": [
+    "P094",
+    "P615"
+   ],
+   "from": "Epping, Essex, England",
+   "to": "Guilford, Connecticut",
+   "places": [
+    {
+     "n": "Epping, Essex, England",
+     "at": [
+      51.7,
+      0.11
+     ],
+     "t": "Married here in 1626"
+    },
+    {
+     "n": "Guilford, Connecticut",
+     "at": [
+      41.28,
+      -72.68
+     ],
+     "t": "Edward was here by 1640"
+    }
+   ]
+  },
+  {
+   "id": "DAIL-M04",
+   "line": "In Connecticut by 1642",
+   "b": "georgeson",
+   "who": "Samuel Boreman",
+   "note": "Samuel was baptized at Claydon, in Oxfordshire, on 20 August 1615. By 1642 he was living at Wethersfield, Connecticut.",
+   "src": "Parish register; Wethersfield town history",
+   "ppl": [
+    "P618"
+   ],
+   "from": "Claydon, Oxfordshire, England",
+   "to": "Wethersfield, Connecticut",
+   "places": [
+    {
+     "n": "Claydon, Oxfordshire, England",
+     "at": [
+      52.15,
+      -1.33
+     ],
+     "t": "Baptized here in 1615"
+    },
+    {
+     "n": "Wethersfield, Connecticut",
+     "at": [
+      41.71,
+      -72.67
+     ],
+     "t": "Here by 1642"
+    }
+   ]
+  },
+  {
+   "id": "M16",
+   "line": "In Wisconsin by 1858",
+   "b": "hiam",
+   "who": "Christian Hoium",
+   "note": "Christian grew up on Høyum farm in Luster, in Sogn. He was in Wisconsin by 1858, when he received the patent for his 40 acres at Freeman Township.",
+   "src": "Land patent, 1 June 1858",
+   "ppl": [
+    "P036"
+   ],
+   "with": [
+    [
+     "P037",
+     "his wife"
+    ]
+   ],
+   "from": "Luster, Sogn, Norway",
+   "to": "Freeman Township, Wisconsin",
+   "places": [
+    {
+     "n": "Luster, Sogn, Norway",
+     "at": [
+      61.44,
+      7.4
+     ],
+     "t": "Born here in 1828"
+    },
+    {
+     "n": "Freeman Township, Wisconsin",
+     "at": [
+      43.38,
+      -91.1
+     ],
+     "t": "Land patent, 1 June 1858"
+    }
+   ]
+  },
+  {
+   "id": "DAIL-M12",
+   "line": "In Wisconsin by 1862",
+   "b": "georgeson",
+   "who": "Mary Quirk",
+   "note": "Mary was born in Ireland. In 1862 she married Edward Dailey at St. John’s Cathedral in Milwaukee, Wisconsin.",
+   "src": "Her obituary",
+   "ppl": [
+    "P029"
+   ],
+   "with": [
+    [
+     "P028",
+     "her husband"
+    ]
+   ],
+   "from": "Ireland",
+   "to": "Milwaukee, Wisconsin",
+   "places": [
+    {
+     "n": "Ireland",
+     "at": [
+      53.4,
+      -8
+     ],
+     "t": "Born here in 1837",
+     "k": "area"
+    },
+    {
+     "n": "Milwaukee, Wisconsin",
+     "at": [
+      43.04,
+      -87.91
+     ],
+     "t": "Married here in 1862"
+    }
+   ]
+  }
+ ],
+ "map": {
+  "M01": {
+   "storyNote": "By the family’s account, Joseph and Mary left England on the Susan and Ellen on 11 April 1638 and reached Boston on 17 July."
+  },
+  "M20": {
+   "storyNote": "Randi and her daughter Liv appear in an 1847 arrival index. Liv was about 13."
+  },
+  "M10": {
+   "storyNote": "Edward came from Ireland as a young man. He married Mary Quirk at St. John’s Cathedral in Milwaukee, Wisconsin, in 1862."
+  },
+  "HIAM-M03": {
+   "storyNote": "Erick and his brother Christian grew up in Luster, in Sogn. Both made their homes in western Wisconsin, Erick at Sterling and Christian at Freeman."
+  },
+  "GEO-M01": {
+   "storyNote": "Johan, Gjertrud and most of their children sailed on the Best Bower to Leith, in Scotland. From there they crossed to Glasgow to board an ocean ship, whose name isn’t known."
+  },
+  "GEO-M04": {
+   "storyNote": "Lars came a year after his parents. He was 19."
+  },
+  "M12": {
+   "storyNote": "Friedrich signed his sermon book at Prenzlau early in 1867. That year he left for America as a widower. His son Ernst, who was three, stayed behind."
+  },
+  "GEO-M06": {
+   "storyNote": "The Nysted entry lists a 16-year-old Kirsten Rasmussen. She is probably the Kirsten Rasmussen on the list of a ship that reached New York on 19 May."
+  },
+  "ZBYT-M03": {
+   "storyNote": "The Putzkes came with their daughter Maria, who was about ten. By 1880 they were farming in Carver County, Minnesota."
+  },
+  "M34": {
+   "storyNote": "Joseph and Antonia sailed on the Suevia with their five children. Their son John was one of them."
+  },
+  "M24": {
+   "storyNote": "Jon and Lucie came to Wisconsin with their daughters Ida and Agnes. By the family’s account, Agnes was five."
+  },
+  "ZBYT-M01": {
+   "storyNote": "The 1900 census says Johann and Maria came in 1881. They were living in McLeod County, Minnesota. They were probably the parents of Julius Jung, who came the next year."
+  },
+  "BERG-M01": {
+   "storyNote": "John Berg came in 1882 and farmed next door to Carl Berg in Bartlett Township, North Dakota. He was probably Carl’s older brother Johan."
+  },
+  "ZBYT-M02": {
+   "storyNote": "Julius came in 1882, when he was about 25. On 8 January 1884, his birthday, he married Maria Putzke in McLeod County, Minnesota."
+  },
+  "M31": {
+   "storyNote": "Two censuses say Carl came in 1893. He was born Carl Justin Jansson at Kroken, the youngest of seven, and took the name Berg in America."
+  },
+  "M32": {
+   "storyNote": "Anna Maria came the year she turned 19. She and Carl Berg came from the same Swedish parish, and married about 1894 in North Dakota."
+  },
+  "BERG-M02": {
+   "storyNote": "Fred came in 1896 and farmed near his sister Anna Maria in Bartlett Township, North Dakota."
+  },
+  "M33": {
+   "storyNote": "Anna Brita was Anna Maria’s mother. She is probably the Bertha Thompson living a few farms from Anna Maria in 1900, who came in 1896."
+  },
+  "M39": {
+   "storyNote": "The Wunders left Hussenbach, a German village on the Volga in Russia, and reached Quebec on the Lake Michigan. The next day they entered the United States at Sault Ste. Marie."
+  },
+  "ROS-M01": {
+   "storyNote": "Brother and sister Helmuth and Johanna sailed together. They were going to their half-aunt Sarah Siegfried at West Grove, Iowa."
+  },
+  "ROS-M02": {
+   "storyNote": "By the family’s account, Rudolf left Berlin for Chicago in 1923. Roy Siegfried of West Grove, Iowa, his half-aunt Sarah’s husband, was his sponsor."
+  },
+  "M13": {
+   "storyNote": "The 1930 census gives 1923 as the year Walter came. He turned 20 that July."
+  },
+  "ROS-M03": {
+   "storyNote": "Ernst came from Bremen on the George Washington. He was 61. His father had left for America in 1867, when Ernst was three."
+  },
+  "RAI-M02": {
+   "storyNote": "Wilhelmine and Georg sailed from Hamburg on the Resolute. They had married in Berlin in 1919."
+  },
+  "M15": {
+   "storyNote": "The 1930 census gives 1925 as the year Jenny came. She was about 16. Her mother, Wilhelmine, landed at New York that October."
+  },
+  "DAIL-M11": {
+   "storyNote": "Barney and Jane were born in Ireland. The 1860 census finds them in the Town of St. Lawrence, Waupaca County, Wisconsin, with Edward, probably their son.",
+   "yL": 1860,
+   "yA": 1860
+  },
+  "DAIL-M02": {
+   "storyNote": "Edward Benton married Alice Purden at Epping, in Essex, on 15 January 1626. By 1640 Edward was one of the first planters of Guilford, Connecticut.",
+   "yL": 1640,
+   "yA": 1640
+  },
+  "DAIL-M04": {
+   "storyNote": "Samuel was baptized at Claydon, in Oxfordshire, on 20 August 1615. By 1642 he was living at Wethersfield, Connecticut.",
+   "yL": 1642,
+   "yA": 1642
+  },
+  "M16": {
+   "storyNote": "Christian grew up on Høyum farm in Luster, in Sogn. He was in Wisconsin by 1858, when he received the patent for his 40 acres at Freeman Township.",
+   "yL": 1858,
+   "yA": 1858
+  },
+  "DAIL-M12": {
+   "storyNote": "Mary was born in Ireland. In 1862 she married Edward Dailey at St. John’s Cathedral in Milwaukee, Wisconsin.",
+   "yL": 1862,
+   "yA": 1862
+  },
+  "M35": {
+   "storyNote": "John sailed on the Suevia with his parents, Joseph and Antonia, and settled in McLeod County, Minnesota."
+  }
+ },
+ "moves": [
+  {
+   "who": "Samuel Boreman",
+   "from": "Claydon, Oxfordshire",
+   "y": 1642
+  },
+  {
+   "who": "Edward Benton & Alice (Purden)",
+   "from": "Epping, Essex",
+   "y": 1640
+  },
+  {
+   "who": "Christian Hoium",
+   "from": "Luster, Sogn",
+   "y": 1858
+  },
+  {
+   "who": "Barney & Jane Dailey",
+   "from": "Ireland",
+   "y": 1860
+  },
+  {
+   "who": "Mary Quirk",
+   "from": "Ireland",
+   "y": 1862
+  }
+ ]
+}
