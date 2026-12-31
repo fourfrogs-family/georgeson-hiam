@@ -53,12 +53,13 @@
   function draw(o) {
     var esc = o.esc, items = o.items.map(function (it) { return { it: it, z: spec(it.x, o.tall) }; });
     function open(q, cls, css) { var z = q.z; return q.it.tag + ' class="spine-bk st-b' + cls + (z.block ? ' spn-block' : '') + '" style="--c:' + z.c + ';--k:' + z.k + ';--a:' + z.a + ';' + css + '">'; }
+    function push(n) { return n > 0 ? ';margin-left:' + n + 'px' : ''; }
     function stands(q, add, gap) {
       var z = q.z, w = z.w + add;
-      return open(q, z.x.y ? '' : ' spn-noyear', 'width:' + w + 'px;height:' + z.h + 'px' + (gap ? ';margin-left:' + gap + 'px' : '')) + '<span class="spn-band">' + band(z.band, z.a, w) + '</span><span class="spn-t spn-f' + z.f + '" style="font-size:' + z.s + 'px"><span>' + z.lines.map(esc).join('<br>') + '</span></span>' + (z.x.y ? '<span class="spn-y">' + z.x.y + '</span>' : '') + q.it.end;
+      return open(q, z.x.y ? '' : ' spn-noyear', 'width:' + w + 'px;height:' + z.h + 'px' + push(gap)) + '<span class="spn-band">' + band(z.band, z.a, w) + '</span><span class="spn-t spn-f' + z.f + '" style="font-size:' + z.s + 'px"><span>' + z.lines.map(esc).join('<br>') + '</span></span>' + (z.x.y ? '<span class="spn-y">' + z.x.y + '</span>' : '') + q.it.end;
     }
     function lies(L, w, gap) {
-      return '<span class="spn-pile"' + (gap ? ' style="margin-left:' + (gap + 6) + 'px"' : '') + '>' + L.map(function (q, i) {
+      return '<span class="spn-pile" style="width:' + w + 'px' + push(gap) + '">' + L.map(function (q, i) {
         var z = q.z, less = [0, 10, 4, 14][i], mine = z.long + 112 < w ? w - less : w;
         return head(q) + open(q, ' spn-flat', 'width:' + mine + 'px') + '<span class="spn-bars"></span><span class="spn-t spn-f' + z.f + '">' + esc(z.x.t) + '</span>' + (z.x.y ? '<span class="spn-y">' + z.x.y + '</span>' : '') + q.it.end;
       }).join('') + '</span>';
@@ -70,24 +71,49 @@
       var run = items.slice(i, i + 4), pile = Math.max.apply(null, run.map(function (q) { return q.z.long; })) + 104;
       if (items[i].it.label) group = items[i].it.label;
       if (since >= (o.phone ? 9 : 15) && run.length === 4 && run.every(function (q, n) { return !n || !q.it.label; }) && run.filter(function (q) { return q.z.x.t.length >= 26; }).length > 1 && pile + 12 <= (o.phone ? o.width : Math.min(o.width, 460))) {
-        units.push({ pile: run, w: pile + 12, group: group, first: !!run[0].it.label }); i += 4; since = 0;
+        units.push({ pile: run, w: pile, group: group, first: !!run[0].it.label }); i += 4; since = 0;
       } else { units.push({ one: items[i], w: items[i].z.w, group: group, first: !!items[i].it.label }); i++; since++; }
     }
-    var rows = [], row = null, AIR = 8;
-    function lab(g) { ctx.font = FACES[1].replace('$', 18); return Math.ceil(ctx.measureText(g).width) + 25; }
-    /* A group's name sits on the shelf board under its first book. A group starts further along when the name before it needs the room. */
+    /* Groups stand APART from each other by one set gap, whatever their names (Halley, 31 Dec 2026: "what's the rule?"). A name sits on
+       the board under its group's first book. When it is wider than its books, the books are made fatter to fill it; when that
+       would take too much, as for one book with a long name, they lie flat instead. The last group on a shelf needs neither. */
+    var APART = o.phone ? 22 : 28, AIR = 8, FATTER = 40, rows = [], row = null, g = null;
+    function lab(t) { ctx.font = FACES[1].replace('$', 18); return Math.ceil(ctx.measureText(t).width) + 25; }
+    function sep(a, b) { return GAP + (a.pile ? 6 : 0) + (b.pile ? 6 : 0); }
+    function begin(u) { g = { name: u.group, lab: lab(u.group), u: [u], w: u.w, ones: u.one ? 1 : 0 }; }
+    function closed(g) {   // the group as it stands with another group after it
+      var need = g.lab + AIR - APART, flat = 0;
+      if (g.w >= need) return { w: g.w, need: 0 };
+      if (g.ones === g.u.length && g.ones < 5 && (need - g.w) / g.ones > FATTER) flat = Math.max.apply(null, g.u.map(function (u) { return u.one.z.long + 104; }).concat(need));
+      return flat && flat <= o.width ? { w: flat, need: 0, flat: true } : { w: need, need: need };
+    }
     units.forEach(function (u) {
-      var name = u.first || !row ? lab(u.group) : 0, at = row ? (name ? Math.max(row.x, row.end) : row.x) : 0;
-      if (!row || at + u.w > o.width || at + name > o.width) { rows.push(row = { u: [], x: 0, end: 0 }); name = lab(u.group); at = 0; }
-      row.u.push(u); row.x = at + u.w + GAP; if (name) row.end = at + name + AIR;
+      if (row && !u.first) {
+        var w = g.w + sep(g.u[g.u.length - 1], u) + u.w;
+        if (row.x + Math.max(w, g.lab) <= o.width) { g.u.push(u); g.w = w; if (u.one) g.ones++; return; }
+      } else if (row) {
+        var c = closed(g), at = row.x + c.w + APART;
+        if (at + Math.max(u.w, lab(u.group)) <= o.width) {
+          g.need = c.need; if (c.flat) { g.u = [{ pile: g.u.map(function (v) { return v.one; }) }]; g.w = g.u[0].w = c.w; g.ones = 0; }
+          begin(u); row.g.push(g); row.x = at; return;
+        }
+      }
+      begin(u); rows.push(row = { g: [g], x: 0 });
     });
     return rows.map(function (r, ri) {
-      var ones = r.u.filter(function (u) { return u.one; }).length, add = ri === rows.length - 1 ? 0 : Math.max(0, Math.min(o.phone ? 26 : 22, Math.floor((o.width - Math.max(r.x, r.end - AIR)) / Math.max(ones, 1)))), x = 0, end = 0, labs = '';
-      var books = r.u.map(function (u, n) {
-        var gap = 0;
-        if (u.first || !n) { gap = Math.max(0, end - x); x += gap; end = x + lab(u.group) + AIR; labs += '<b style="left:' + x + 'px">' + esc(u.group) + '</b>'; }
-        x += u.w + (u.one ? add : 0) + GAP;
-        return u.one ? head(u.one) + stands(u.one, add, gap) : lies(u.pile, u.w - 12, gap);
+      function size(g, a) { return Math.max(g.w + a * g.ones, g.need || 0); }
+      function total(a) { return r.g.reduce(function (t, g, n) { return t + (n ? APART : 0) + (n === r.g.length - 1 ? Math.max(size(g, a), g.lab) : size(g, a)); }, 0); }
+      var add = ri === rows.length - 1 ? 0 : o.phone ? 26 : 22, x = 0, labs = '';
+      while (add && total(add) > o.width) add--;
+      var books = r.g.map(function (g, n) {
+        var more = size(g, add) - g.w, left = g.ones, first = x += n ? APART : 0;
+        labs += '<b style="left:' + first + 'px">' + esc(g.name) + '</b>'; x += g.w + more;
+        return g.u.map(function (u, k) {
+          var gap = (k ? sep(g.u[k - 1], u) : n ? APART : GAP) - GAP;
+          if (!u.one) return lies(u.pile, u.w, gap);
+          var mine = Math.round(more / left); more -= mine; left--;
+          return head(u.one) + stands(u.one, mine, gap);
+        }).join('');
       }).join('');
       return '<div class="spn-row" style="height:' + (o.tall + 8) + 'px">' + books + '</div><div class="spn-board" aria-hidden="true">' + labs + '</div>';
     }).join('');

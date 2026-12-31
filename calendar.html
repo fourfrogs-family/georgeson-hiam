@@ -535,7 +535,7 @@ html body:not(#cd-a):not(#cd-b):not(#cd-c) .adddate { max-width: none !important
 </style>
 <script src="family-lines-data.js?v=6cd10539"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=e90079b4"></script><script src="ff-linker-data.js?v=4890cba7"></script><script src="ff-linker.js?v=e602e20b"></script><script src="/assets/engine/explore/v1.1.23/explore.js"></script><script src="/assets/engine/explore/v1.1.23/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC --><!-- SITE-SEARCH-26DEC --><script src="/assets/engine/search/v1.0.2/ff-search.js" data-index="site-search-data.js?v=833c020d"></script><!-- /SITE-SEARCH-26DEC -->
 <script src="/assets/engine/v1.8.0/place-names.js"></script>
-</head>
+<link rel="stylesheet" href="calendar-day-first.css?v=f925cad4"></head>
 <body>
 <header class="top">
   <div class="lead">
@@ -556,7 +556,13 @@ html body:not(#cd-a):not(#cd-b):not(#cd-c) .adddate { max-width: none !important
   <div id="yrs-list"></div>
 </section>
 <main id="calmain">
-  <section aria-label="Month">
+<div id="cdf" role="group" aria-label="Choose a day"><!-- CAL-DAY-FIRST-31DEC -->
+  <button type="button" id="cdf-prev">&lsaquo;</button>
+  <button type="button" id="cdf-date" aria-expanded="false" aria-controls="cdf-month"><span id="cdf-day"></span> <span aria-hidden="true">&#9662;</span></button>
+  <button type="button" id="cdf-next">&rsaquo;</button>
+  <button type="button" id="cdf-today">Today</button>
+</div>
+  <section id="cdf-month" aria-label="Month">
     <div class="monthhead">
       <h1 id="month-title" aria-live="polite"></h1>
       <div style="display:flex;gap:8px">
@@ -661,6 +667,12 @@ function mentionList(list) {
   return `<div class="ment"><h3>Named in the collection</h3><ul>${list.map((x) => `<li><a href="${esc(x.h)}">${esc(x.t)}</a> <span>${x.k} \u00b7 ${x.y}</span></li>`).join('')}</ul></div>`;
 }
 /* CAL-MENTIONS-25DEC-END */
+/* CAL-NEARBY-31DEC: on a day with nothing of its own, one thing to read from the closest day within a week, with its real date */
+function nearby(m, d) {
+  const at = (a, b) => Date.UTC(2024, a - 1, b) / 864e5, off = (x) => { const n = Math.abs(at(x.m, x.d) - at(m, d)); return Math.min(n, 366 - n); };
+  const kind = { Story: 0, Newspaper: 1, Record: 2 };
+  return MENTIONS.filter((x) => x.d && off(x) > 0 && off(x) <= 7 && mentions(x.m, x.d).includes(x)).sort((a, b) => off(a) - off(b) || kind[a.k] - kind[b.k])[0];
+}
 function renderDay() {
   const ev = onDay(state.m, state.d), men = mentions(state.m, state.d);   /* CAL-MENTIONS-25DEC */
   document.getElementById('day-title').textContent = `${state.d} ${MN[state.m - 1]}`;
@@ -668,8 +680,8 @@ function renderDay() {
   const box = document.getElementById('day-list');
   if (!ev.length && men.length) box.innerHTML = mentionList(men);
   else if (!ev.length) {
-    const n = nearest(state.m, state.d);
-    box.innerHTML = `<div class="none-msg">Nothing is recorded for this day yet.${n ? ` The next date with something on it is ${relDay(n.m, n.d)}<button class="linkbtn" id="jump">${n.d} ${MN[n.m - 1]}</button>.` : ''}</div>`;
+    const n = nearest(state.m, state.d), r = nearby(state.m, state.d);
+    box.innerHTML = `<div class="none-msg">No family events recorded for this day.${n ? `<br>Next family date: ${relDay(n.m, n.d)}<button class="linkbtn" id="jump">${n.d} ${MN[n.m - 1]}</button>` : ''}</div>${r ? `<div class="near"><h3>Nearby: <a href="${esc(r.h)}">${esc(r.t)}</a></h3><p>${r.d} ${MN[r.m - 1]} ${r.y}</p></div>` : ''}`;
     const j = document.getElementById('jump'); if (j) j.addEventListener('click', () => { state.m = n.m; state.d = n.d; rememberDay(); render(); });
   } else box.innerHTML = ev.map((e) => card(e, false)).join('') + (men.length ? mentionList(men) : '');
   // Every day offers to add an event for it (the form fills in the day and month).
@@ -842,5 +854,5 @@ if (window.FFLines) {
   _render();
 }
 </script>
-</body>
+<script src="calendar-day-first.js?v=845cf89e"></script></body>
 </html>

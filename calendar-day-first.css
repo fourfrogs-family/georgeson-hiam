@@ -1,0 +1,27 @@
+/* calendar-day-first.css: see calendar-day-first.js */
+#cdf { display: none; }
+/* one nearby thing to read on a quiet day (every size) */
+#day-list .near { padding: 12px 0; border-top: 1px solid #E6DFD0; color: #2B2033; }
+#day-list .near h3 { margin: 0; font: 700 19px/1.3 'Playfair Display', Georgia, serif; }
+#day-list .near a { display: inline-block; padding: 11px 0; margin: -11px 0; color: inherit; text-decoration: underline; text-decoration-color: #A79C8C; text-underline-offset: .2em; }
+#day-list .near p { margin: 2px 0 0; font: 400 15px/1.45 Inter, system-ui, sans-serif; color: #4a4250; font-variant-numeric: lining-nums; }
+#day-list .near + .day-add { padding-left: 0 !important; }
+@media (max-width: 700px) {
+  #cdf:not([hidden]) { display: flex; align-items: center; gap: 6px; height: 60px; box-sizing: border-box; }
+  html body:not(#cd-a):not(#cd-b):not(#cd-c) main#calmain { row-gap: 0 !important; }
+  #cdf button { box-sizing: border-box; flex: none; height: 44px; padding: 0; border: 1px solid #D9D0BF; border-radius: 10px; background: #fff; color: #2B2033; font: 600 15px/1 Inter, system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
+  #cdf-prev, #cdf-next { width: 44px; font-size: 22px !important; }
+  #cdf #cdf-date { width: 10em; }
+  #cdf #cdf-today { width: 4.4em; margin-left: auto; }
+  #cdf button[aria-expanded="true"] { background: #351F39; border-color: #351F39; color: #fff; }
+  #cdf :focus-visible { outline: 3px solid #351F39; outline-offset: 2px; }
+  html body:not(#cd-a):not(#cd-b):not(#cd-c) main#calmain { position: relative; padding-top: 0 !important; }
+  html body:not(#cd-a):not(#cd-b):not(#cd-c) #cdf-month { display: none; position: absolute; left: 8px; right: 8px; top: 56px; z-index: 20; box-sizing: border-box; padding: 12px; background: #fff; border: 1px solid #CFC5B2; border-radius: 12px; box-shadow: 0 10px 30px rgba(53, 31, 57, .18); }
+  html body:not(#cd-a):not(#cd-b):not(#cd-c) #cdf-month.is-open { display: block; }
+  html body:not(#cd-a):not(#cd-b):not(#cd-c) #cdf-month #today { display: none !important; }   /* Today is in the row above */
+  html body:not(#cd-a):not(#cd-b):not(#cd-c) #cdf-month .monthhead > div { flex-wrap: nowrap; gap: 8px; }
+  html body:not(#cd-a):not(#cd-b):not(#cd-c) #cdf-month .navbtn { width: auto !important; min-width: 44px !important; flex: 0 1 118px; }
+  html body:not(#cd-a):not(#cd-b):not(#cd-c) aside h2#day-title { display: block !important; position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); }   /* the date button says it */
+}
+@media (max-width: 359px) { html:not(.ff-big) #cdf:not([hidden]) { margin: 0 -8px; gap: 3px; } html:not(.ff-big) #cdf #cdf-date { width: 8.2em; } html:not(.ff-big) #cdf #cdf-today { width: 3.9em; } }
+@media (max-width: 480px) { html.ff-big #cdf:not([hidden]) { flex-wrap: wrap; height: 104px; align-content: center; gap: 4px; margin: 0 -8px; } html.ff-big body:not(#cd-a):not(#cd-b):not(#cd-c) #cdf-month { top: 100px; } html.ff-big #cdf #cdf-date { width: 8.6em; } }
