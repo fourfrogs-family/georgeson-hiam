@@ -78,6 +78,7 @@ for f in PAGES:
         k = 't' if m[1] in KEYS['t'].split('|') else 'c'
         try: v = json.loads(m[3])
         except ValueError: continue
+        if k == 't' and f == 'discoveries-data.js' and re.match(r',"(?:b|pl|d|y)"', t[m.end():m.end() + 6]): continue   # a story's own title is never a picture's, even when its clipping had the same words
         L = olds[k].get(v) or olds[k].get(html.unescape(v))
         for extra, now in ((' (full page)', ', the full page'),):   # the whole register page beside a close-up
             if not L and k == 't' and v.endswith(extra) and v[:-len(extra)] in olds[k]: L = [('', n + now) for _, n in olds[k][v[:-len(extra)]]]

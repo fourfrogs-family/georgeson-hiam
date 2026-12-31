@@ -41,7 +41,8 @@
   "michael-wunder-parish",
   "stanley-birth-year",
   "maria-barbara-father",
-  "peter-hiam-birthday"
+  "peter-hiam-birthday",
+  "ernst-rosenow-birth"
  ],
  "q": {
   "berg-school-lunches": {
@@ -503,6 +504,16 @@
    "q": "Does another early record give Nathaniel Sawyer's birth as 24 November or 14 December 1670?",
    "clue": "The Lancaster record writes his birth as 24.9.70. The Sawyer family history gives 14 December 1670.",
    "s3": "Records disagree"
+  },
+  "ernst-rosenow-birth": {
+   "q": "Which September day was Ernst Rosenow born?",
+   "clue": "His baptism record says 24 September 1863. The family’s sermon book says 11 September.",
+   "s3": "Records disagree"
+  },
+  "photo-h4wq9rz2mf": {
+   "q": "Who is on the porch of the Rosenow farmhouse?",
+   "clue": "The photo shows the house near Almond, Wisconsin, about 1942, when Walter and Jenny bought it.",
+   "s3": "Open"
   }
  }
 }

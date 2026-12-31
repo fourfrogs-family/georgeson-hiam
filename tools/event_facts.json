@@ -99,6 +99,54 @@
    ],
    "person": "P075",
    "ev": []
+  },
+  {
+   "id": "ernst-rosenow-birth",
+   "near": "friedrich-rosenow-birth",
+   "b": "rosenow",
+   "c": "#7A3E5C",
+   "fam": "Rosenow family",
+   "q": "Which September day was Ernst Rosenow born?",
+   "s2": "His birthday",
+   "s3": "Records disagree",
+   "need": "His baptism record says 24 September 1863. The family’s sermon book says 11 September.",
+   "recs": [
+    [
+     "rec",
+     "img-2mk4hb2xnt.jpg",
+     "His baptism, October 1863",
+     "The church book gives his birthday as 24 September 1863."
+    ],
+    [
+     "rec",
+     "img-s6tn2jb5ye.jpg",
+     "His father’s sermon book, 1867",
+     "The handwritten page gives 11 September 1863."
+    ],
+    [
+     "rec",
+     "img-u3bpdsbdfu.png",
+     "His own papers in Chicago, 1927",
+     "He gave 24 September 1863."
+    ]
+   ],
+   "h": "What seems likely",
+   "t": "24 September 1863. The church wrote it down when he was baptized that October, and he used that day himself.",
+   "alt": [
+    "Against it",
+    "The page in the family’s own sermon book says 11 September. It was written when he was three."
+   ],
+   "nxt": [
+    "Another family paper, letter or prayer book with his birthday in it."
+   ],
+   "links": [
+    [
+     "wheel.html?person=P018",
+     "Ernst on the Family Wheel"
+    ]
+   ],
+   "person": "P018",
+   "ev": []
   }
  ]
 }

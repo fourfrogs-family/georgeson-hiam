@@ -1991,7 +1991,7 @@
    "records": [
     {
      "b": "The Rayman family around Jan and Marie",
-     "t": "Jan Raimann and Marie Bolehovská sit in the center. Their daughter Wilhelmine stands in the back row, fourth from the left. The other people are not named."
+     "t": "Jan Raimann and Marie Bolehovská sit in the center. Their daughter Wilhelmine stands in the back row, fourth from the left."
     },
     {
      "b": "Filed with",
@@ -2038,7 +2038,7 @@
    "records": [
     {
      "b": "Jenny Raymann aboard the Resolute",
-     "t": "Johanna “Jenny” Raymann, about 16, is in the front row in a white knitted hat, second from the right. The family says she was traveling with her mother, Wilhelmine, and stepfather, Georg Dörfert. The other passengers are not named."
+     "t": "Johanna “Jenny” Raymann, about 16, is in the front row in a white knitted hat, second from the right. The family says she was traveling with her mother, Wilhelmine, and stepfather, Georg Dörfert."
     },
     {
      "b": "Filed with",
@@ -2058,6 +2058,49 @@
     },
     {
      "href": "share.html?kind=memory&person=P011",
+     "t": "Know who is in it? Share a memory"
+    }
+   ]
+  },
+  {
+   "id": "photo-h4wq9rz2mf",
+   "auto": "photo",
+   "short": "Who is in this photo: The Rosenow farmhouse near Almond",
+   "b": "rosenow",
+   "q": "Who else is in this photo?",
+   "tree": "A photo",
+   "status": "Open question",
+   "photo": {
+    "src": "img-h4wq9rz2mf.jpg",
+    "alt": "A white wooden farmhouse with a covered porch, two large trees and a 1930s car behind it"
+   },
+   "records": [
+    {
+     "b": "The Rosenow farmhouse near Almond",
+     "t": "Walter and Jenny Rosenow left Chicago for this farmhouse near Almond, Wisconsin, in 1942. Two people are out on the porch, and a car is parked behind the house."
+    },
+    {
+     "b": "Filed with",
+     "t": "Walter Reinhold Rosenow, Johanna \"Jenny\" Margarete Raymann."
+    }
+   ],
+   "suggests": "They could be the Rosenows or the people who lived there before them.",
+   "missing": "Names for the people who are not named.",
+   "where": [
+    "Relatives who have a copy of this photo, or who remember it.",
+    "The back of the original print, if anyone has it. Names and dates were often written there."
+   ],
+   "links": [
+    {
+     "href": "wheel.html?person=P010",
+     "t": "Walter Reinhold Rosenow on the Family Wheel"
+    },
+    {
+     "href": "wheel.html?person=P011",
+     "t": "Johanna \"Jenny\" Margarete Raymann on the Family Wheel"
+    },
+    {
+     "href": "share.html?kind=memory&person=P010",
      "t": "Know who is in it? Share a memory"
     }
    ]
