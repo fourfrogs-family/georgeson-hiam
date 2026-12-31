@@ -26,7 +26,7 @@ const STYLE = `<style id="${TAG}">
   html body #mf-tools > .mk-wrap > .mk-arrow:focus-visible { outline: 3px solid #b79fba; outline-offset: 2px; }
   html body #mf-tools #map-legend { scroll-behavior: smooth; position: static !important; inset: auto !important; z-index: auto !important; transform: none !important;
     display: flex; flex-wrap: nowrap; align-items: center; gap: 0 18px; flex: 1 1 0; min-width: 0; max-width: 100%; min-height: 44px; box-sizing: border-box;
-    margin: 0 !important; padding: 0 14px !important; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin;
+    margin: 0 !important; padding: 0 14px !important; height: 44px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none;   /* its arrows scroll it; a scrollbar made the strip taller and moved the whole row 3 px (06 F-ma-a) */
     background: #fff !important; border: 1px solid #e4dccf !important; border-radius: 10px !important; box-shadow: none !important; backdrop-filter: none !important;
     font: 400 15px/1.3 Inter, system-ui, sans-serif !important; color: #2a1a2c; }
   html body #mf-tools #map-legend.hidden { display: none !important; }
