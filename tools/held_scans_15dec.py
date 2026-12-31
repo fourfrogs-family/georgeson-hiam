@@ -109,9 +109,26 @@ def rewrite(t, f, info):
             t = drop_span(t, s0, s1)
 
 
+def family_keys():
+    """Clippings kept in the private store and served by short-lived links (family-media-list.js, 21 Dec 2026)."""
+    p = os.path.join(ROOT, 'family-media-list.js')
+    if not os.path.exists(p):
+        return set()
+    m = re.search(r"keys:\s*'([^']*)'", open(p, encoding='utf-8').read())
+    return set(m.group(1).split()) if m else set()
+
+
 def late_scans():
-    """Newspaper or obituary entries from 1964 on that still carry a file: the --check rule."""
+    """Newspaper or obituary entries from 1964 on that still carry a file: the --check rule.
+    A file kept in the private store is allowed, but it must not be in the tree."""
     bad = []
+    fam = family_keys()
+    for d, ds, fs in os.walk(ROOT):
+        ds[:] = [x for x in ds if x != '.git']
+        for x in fs:
+            m = re.match(r'(?:(?:thumbs|web|frames)--)?img-([a-z0-9]{10})\.jpg$', x)
+            if m and m.group(1) in fam:
+                bad.append('private-store file in the tree: ' + os.path.relpath(os.path.join(d, x), ROOT))
     for p in site_files():
         t = open(p, encoding='utf-8', errors='replace').read()
         for m in re.finditer(r'"type": "(Obituary|Newspaper)"', t):
@@ -121,7 +138,8 @@ def late_scans():
             o = box[2]
             y = str(o.get('year') or o.get('y') or '')
             fl = o.get('f') or (o.get('url') if str(o.get('url', '')).startswith('img-') else '')
-            if y.isdigit() and int(y) >= 1964 and fl and not o.get('held'):
+            fk = re.search(r'img-([a-z0-9]{10})\.jpg', str(fl))
+            if y.isdigit() and int(y) >= 1964 and fl and not o.get('held') and not (fk and fk.group(1) in fam):
                 bad.append('%s: %s (%s)' % (os.path.relpath(p, ROOT), fl, y))
     return sorted(set(bad))
 
