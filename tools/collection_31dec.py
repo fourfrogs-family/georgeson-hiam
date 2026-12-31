@@ -40,7 +40,7 @@ LIST = r"""  /* BOOK-LIST-31DEC (Council 30 Dec): the same books in the same ord
   function shelfAsList(box) {
     var L = shelf.list, extra = shelf.extra || [], S = L.concat(extra), n = Math.min(S.length, arx.books), h = '', open = false;
     for (var i = 0; i < n; i++) {
-      var x = S[i], lab = i < L.length ? shelf.label[i] : (i === L.length || S[i - 1].kind !== x.kind ? x.kind : '');
+      var x = S[i], lab = i < L.length ? shelf.label[i] : x.lab || '';
       if (lab) { h += (open ? '</ul>' : '') + '<h2 class="li-h">' + esc(lab) + '</h2><ul class="li-ul">'; open = true; }
       var who = i < L.length ? (x.who || []).map(function (id) { return PEOPLE.filter(function (p) { return p.id === id; })[0]; }).filter(function (p) { return p && has(p.br); }) : [];
       h += '<li><span class="ar-dot" style="background:' + col(x.b) + '" aria-hidden="true"></span><span class="li-b">' +
