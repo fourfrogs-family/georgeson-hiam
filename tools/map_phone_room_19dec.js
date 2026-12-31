@@ -7,7 +7,7 @@
      and "Key" (map key); each is at least 44 px; the accessible names keep the visible word (Show on map, Places,
      Map key);
    - zoom in, zoom out, Fit and Map style stand in a column on the map's top right corner instead of a row above it;
-   - the pattern Previous / Next arrows move from the row into the pattern card beside the map.
+   - the ‹ › arrows stand on both sides of "Show", in one place whatever is on the map (30 Dec; before, the pattern card had its own).
    The menu's name and Clint's "Birthplaces by generation" are tools/map_menu_26dec.js since 26 Dec.
    Safe to rerun:  node tools/map_phone_room_19dec.js [--check]   (identical in all three archives). */
 const fs = require('fs'), path = require('path');
@@ -17,7 +17,6 @@ const Q = '@media (max-width: 759px)';
 const BLOCK = `<style id="${TAG}">
   /* phones: one row of four labels, map controls on the map (tools/map_phone_room_19dec.js) */
   #mf-tools > .mpr-title { display: none; }
-  #mxp-card .mpr-steps { display: none; }
   ${Q} {
     ${P} #line-filters .ov-counts, ${P} #line-filters .ff-counts { display: none !important; }
     ${P} #line-filters:not(:has(> :not(.ov-counts):not(.ff-counts):not([hidden]))) { display: none !important; }
@@ -26,7 +25,8 @@ const BLOCK = `<style id="${TAG}">
     ${P} #mf-tools > .mpr-title.mpr-tight { display: none !important; }
     ${P} #mf-tools > .mpr-title { display: block; order: -10 !important; margin: 0 2px 0 0; font: 700 17px/44px 'Playfair Display', Georgia, serif; color: #2a1a2c; white-space: nowrap; }
     ${P} #mf-tools > .mxp-wrap, ${P} #mf-tools > #map-pick { order: 1 !important; flex: none !important; width: auto !important; }
-    ${P} #mf-tools .mxp-arrow { display: none !important; }
+    ${P} #mf-tools > .mxp-wrap { gap: 4px !important; }
+    ${P} #mf-tools.mpr-noarrows .mxp-arrow { display: none !important; }
     ${P} #mf-tools #map-pick { flex: none !important; margin: 0 !important; display: inline-flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important; width: auto !important; min-width: 44px !important; max-width: none !important; height: 44px !important; padding: 0 8px !important; font-size: 0 !important; }
     ${P} #mf-tools #map-pick::before { content: "Show \\25be"; font: 600 15px/1 Inter, system-ui, sans-serif; white-space: nowrap; }
     ${P} #mf-tools #mf-places, ${P} #mf-tools #legend-toggle-btn { flex: none !important; min-width: 44px !important; height: 44px !important; padding: 0 8px !important; font-size: 0 !important; gap: 0 !important; justify-content: center !important; }
@@ -44,10 +44,6 @@ const BLOCK = `<style id="${TAG}">
     ${P} #mf-tools > .mc-row .leaflet-control-zoom a, ${P} #mf-tools > .mc-row .ffs-ctl > button { width: 44px !important; height: 44px !important; border-radius: 0 !important; }
     ${P} #mf-tools > .mc-row .leaflet-control-zoom a:first-child, ${P} #mf-tools > .mc-row .ffs-ctl > button:first-child { border-radius: 10px 10px 0 0 !important; }
     ${P} #mf-tools > .mc-row .leaflet-control-zoom a:last-child, ${P} #mf-tools > .mc-row .ffs-ctl > button:last-child { border-radius: 0 0 10px 10px !important; }
-    #mxp-card .mpr-steps { display: flex; gap: 6px; margin-top: 8px; }
-    #mxp-card .mpr-steps button { flex: 1 1 0; min-height: 44px; border: 1px solid #e4dccf; border-radius: 10px; background: #fff; color: #2a1a2c; font: 600 15px/1.2 Inter, system-ui, sans-serif; cursor: pointer; }
-    #mxp-card .mpr-steps button[hidden] { display: none; }
-    #mxp-card .mpr-steps button:focus-visible { outline: 3px solid #b79fba; outline-offset: 2px; }
   }
 </style>
 <script id="${TAG}-js">
@@ -64,29 +60,18 @@ const BLOCK = `<style id="${TAG}">
     const pick = document.getElementById('map-pick');
     return !!pick;
   }
-  function steps() {
-    const c = document.getElementById('mxp-card'); if (!c) return false;
-    if (c.querySelector('.mpr-steps')) return true;
-    const s = document.createElement('div'); s.className = 'mpr-steps';
-    const mk = (txt, cls) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = txt;
-      b.addEventListener('click', () => { const a = document.querySelector('#mf-tools .' + cls); if (a) a.click(); }); return b; };
-    s.append(mk('\\u2039 Previous pattern', 'mxp-prev'), mk('Next pattern \\u203a', 'mxp-next'));
-    const sync = () => { const a = document.querySelector('#mf-tools .mxp-prev'); s.querySelectorAll('button').forEach((b) => { b.hidden = !a || a.hidden; }); };
-    c.append(s); sync();
-    const w = document.querySelector('#mf-tools .mxp-wrap'); if (w) new MutationObserver(sync).observe(w, { attributes: true, subtree: true, attributeFilter: ['hidden'] });
-    return true;
-  }
   // the page name "Map" gives way when the four would not fit on one line (very large text, narrow fonts)
   function tight() {
     const t = document.querySelector('#mf-tools > .mpr-title'), k = document.getElementById('legend-toggle-btn'); if (!t || !k) return;
-    t.classList.remove('mpr-tight');
+    const tools = t.parentElement; t.classList.remove('mpr-tight'); tools.classList.remove('mpr-noarrows');
     if (!mq.matches) return;
     const p = document.getElementById('map-pick');
     if (p && k.getBoundingClientRect().top > p.getBoundingClientRect().top + 4) t.classList.add('mpr-tight');
+    if (p && k.getBoundingClientRect().top > p.getBoundingClientRect().top + 4) tools.classList.add('mpr-noarrows');   // the smallest phones with Bigger text: the menu does it all
   }
   window.addEventListener('resize', tight);
   let n = 0;
-  function go() { const a = label(), b = steps(); tight(); if (!(a && b) && ++n < 60) setTimeout(go, 150); }
+  function go() { const a = label(), b = document.querySelector('#mf-tools .mxp-arrow'); tight(); if (!(a && b) && ++n < 60) setTimeout(go, 150); }
   if (document.readyState === 'complete') setTimeout(go, 0); else window.addEventListener('load', () => setTimeout(go, 0));
   (mq.addEventListener ? mq.addEventListener('change', label) : mq.addListener(label));
 })();

@@ -8,6 +8,7 @@
       A pick shows on the map and closes the menu; more than one can be on; Clear all takes everything off. The rows work
       the engine's own switches (map-layers.js), which stay in the page unseen. Birthplaces is here only, with Clint's
       "By generation" view on the same row; its button in the row above the map is gone.
+   The ‹ › arrows beside it step through that whole menu, in its order (30 Dec).
    2. On a computer, what was picked is explained in the panel beside the map, so nothing covers the map.
    3. Four count buttons (people, photographs, documents, places) stand first in that panel and never move ("should they
       all be alone? i thnk so"). The numbers follow what is being looked at: a place, a journey, a picked layer, a line, or
@@ -23,7 +24,7 @@ const STYLE = `<style id="${TAG}">
   /* the Map's menu, count icons and Places (tools/map_menu_26dec.js) */
   ${X} #mf-birth, ${X} #ffx-bar, ${X} #mf-side > #mf-side-lines, ${X} #line-filters .ov-counts, ${X} #line-people-btn, ${X} #line-docs-btn { display: none !important; }
   /* one width whatever it says, so nothing beside it moves */
-  @media (min-width: 760px) { ${X} #mf-tools #map-pick { flex: 0 0 176px !important; width: 176px !important; max-width: 176px !important; height: 44px !important; padding: 0 10px !important; font: 600 15px/1.15 Inter, system-ui, sans-serif !important; text-align: center !important; white-space: normal !important; } }
+  @media (min-width: 760px) { ${X} #mf-tools #map-pick { flex: 0 0 200px !important; width: 200px !important; max-width: 200px !important; height: 44px !important; padding: 0 10px !important; font: 600 15px/1.15 Inter, system-ui, sans-serif !important; text-align: center !important; white-space: normal !important; } }
   #mm-menu { position: fixed; z-index: 2400; box-sizing: border-box; display: flex; flex-direction: column; background: #fff; border: 1px solid #d8cfc0; border-radius: 14px; box-shadow: 0 12px 32px rgba(42,26,44,.22); color: #2a1a2c; font: 500 15px/1.25 Inter, system-ui, sans-serif; overflow: hidden; }
   #mm-menu[hidden] { display: none; }
   #mm-menu .mm-cols { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: grid; grid-template-columns: 1fr; padding: 6px 8px; }
@@ -32,6 +33,7 @@ const STYLE = `<style id="${TAG}">
   #mm-menu.mm-wide .mm-sec.mm-full { grid-column: 1 / -1; border-left: 0; border-top: 1px solid #ece5d9; padding-left: 0; margin-top: 4px; }
   #mm-menu.mm-wide .mm-full .mm-rows { display: grid; grid-template-columns: 1fr 1.2fr; column-gap: 16px; }
   #mm-menu h3 { margin: 8px 8px 2px; font: 700 15px/1.3 Inter, system-ui, sans-serif; letter-spacing: 0; text-transform: none; color: #5c5262; }
+  #mm-menu h3 small { margin-left: 8px; font: 400 15px/1.3 Inter, system-ui, sans-serif; }
   #mm-menu .mm-row { display: flex; align-items: stretch; }
   #mm-menu .mm-pick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 8px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
   #mm-menu .mm-pick:hover, #mm-menu .mm-side:hover { background: #f6f1e8; }
@@ -100,7 +102,7 @@ function page() {
     more.forEach((i) => add(/^x-(from|to)$/.test(i.dataset.l) ? 'journeys' : 'places', i.dataset.l, i, icon(i.parentElement), i.dataset.l === 'x-home' ? 'Homes' : title(i)));
     chips.forEach(chip);
     big.forEach((i) => add('journeys', i.dataset.l, i, ROUTE, title(i), own(i)));
-    bar.querySelectorAll('.mxp-chips > .mxp-chip').forEach((c) => add('patterns', '', c, icon(c), c.textContent.trim()));
+    bar.querySelectorAll('.mxp-chips > .mxp-chip').forEach((c) => add(c.dataset.kind === 'journey' ? 'journeys' : 'patterns', '', c, c.dataset.kind === 'journey' ? ROUTE : icon(c), c.textContent.trim()));
     out.journeys.sort((a, b) => /^x-/.test(a.id) - /^x-/.test(b.id));
     return out;
   }
@@ -111,8 +113,8 @@ function page() {
     const row = (t) => { shown.push(t); return '<div class="mm-row"><button type="button" class="mm-pick" data-n="' + (shown.length - 1) + '" aria-pressed="' + t.on + '">' + t.icon + '<span class="mm-t">' + esc(t.name) + '</span>' + OK + '</button>'
       + (t.id === 'x-born' && $('mf-birth') ? '<button type="button" class="mm-side mm-gen" aria-label="Birthplaces by generation">By generation</button>' : '')
       + (t.page && !/^wheel/.test(t.page) ? '<a class="mm-side" href="' + esc(t.page) + '" aria-label="' + esc(t.name) + ', its own page" title="Its own page">' + PAGE + '</a>' : '') + '</div>'; };
-    const sec = (h, l, c) => l.length ? '<section class="mm-sec' + (c || '') + '" role="group" aria-label="' + h + '"><h3>' + h + '</h3><div class="mm-rows">' + l.map(row).join('') + '</div></section>' : '';
-    menu.innerHTML = '<div class="mm-cols">' + sec('Places and events', T.places) + sec('Journeys', T.journeys) + sec('Patterns in the family', T.patterns, ' mm-full') + '</div><div class="mm-foot"><button type="button" class="mm-clear"' + (shown.some((t) => t.on) ? '' : ' disabled') + '>Clear all</button></div>';
+    const sec = (h, l, c) => l.length ? '<section class="mm-sec' + (c || '') + '" role="group" aria-label="' + h + '"><h3>' + h + (c ? '<small>The same place or date, more than once</small>' : '') + '</h3><div class="mm-rows">' + l.map(row).join('') + '</div></section>' : '';
+    menu.innerHTML = '<div class="mm-cols">' + sec('Places and events', T.places) + sec('Journeys', T.journeys) + sec('Patterns', T.patterns, ' mm-full') + '</div><div class="mm-foot"><button type="button" class="mm-clear"' + (shown.some((t) => t.on) ? '' : ' disabled') + '>Clear all</button></div>';
   }
   function place() {
     if (menu.hidden) return;
@@ -126,6 +128,31 @@ function page() {
   function open() { render(); menu.hidden = false; pick.setAttribute('aria-expanded', 'true'); place(); const f = menu.querySelector('button'); if (f) f.focus({ preventScroll: true }); }
   function close(back) { if (menu.hidden) return; menu.hidden = true; pick.setAttribute('aria-expanded', 'false'); if (back) pick.focus({ preventScroll: true }); }
   function set(t) { t.el.click(); }   // the switch the engine built; it draws, fits the map and announces
+  // ‹ and › step through everything in the menu, in its order, and round again: one thing on the map at a time
+  // (Halley 30 Dec: "i want it to cycle through places, events and journeys too - not just patterns")
+  const GROUPS = [['places', 'Places and events'], ['journeys', 'Journeys'], ['patterns', 'Patterns']];
+  let live;
+  function step(d) {
+    close(false); window.ffMapStepAt = Date.now();   // the arrow keeps the focus and the page stays where it is
+    const T = things(), all = GROUPS.flatMap((g) => T[g[0]].map((t, i) => Object.assign(t, { say: g[1] + ', ' + (i + 1) + ' of ' + T[g[0]].length + ': ' + t.name })));
+    if (!all.length) return;
+    const on = all.filter((t) => t.on), at = on.length ? all.indexOf(on[d > 0 ? on.length - 1 : 0]) : d > 0 ? -1 : 0, next = all[(at + d + all.length) % all.length];
+    on.filter((t) => t !== next).forEach(set); if (!next.on) set(next);
+    live.textContent = next.say;
+  }
+  function arrows() {
+    const wrap = document.createElement('div'); wrap.className = 'mxp-wrap'; pick.before(wrap); pick.classList.add('mxp-fixed');
+    const mk = (cls, txt, aria, d) => { const a = document.createElement('button'); a.type = 'button'; a.className = 'mxp-arrow ' + cls; a.textContent = txt; a.setAttribute('aria-label', aria); a.addEventListener('click', () => step(d)); return a; };
+    live = document.createElement('span'); live.className = 'mxp-live'; live.setAttribute('aria-live', 'polite');
+    wrap.append(mk('mxp-prev', '\u2039', 'Show the previous one on the map', -1), pick, mk('mxp-next', '\u203a', 'Show the next one on the map', 1), live);
+    const tools = $('mf-tools'); if (tools && tools._mcDecide) tools._mcDecide();
+  }
+  // the heading over what was picked names its group
+  function group() {
+    const h = !card.hidden && card.querySelector('.ffl-top h2'); if (!h) return;
+    const T = things(), on = GROUPS.filter((g) => T[g[0]].some((t) => t.on));
+    if (h.textContent === 'On the map' && on.length === 1) h.textContent = on[0][1];
+  }
   function name() {   // the button says what is on the map
     const T = things(), on = [].concat(T.places, T.journeys, T.patterns).filter((t) => t.on), text = (on.length === 1 ? on[0].name : on.length ? on.length + ' on the map' : 'Show on map') + ' \u25be';
     if (pick.textContent !== text) pick.textContent = text;
@@ -135,7 +162,7 @@ function page() {
   }
   function menuStart() {
     menu = document.createElement('div'); menu.id = 'mm-menu'; menu.hidden = true; menu.setAttribute('role', 'group'); menu.setAttribute('aria-label', 'Show on map');
-    document.body.append(menu); pick.setAttribute('aria-expanded', 'false');
+    document.body.append(menu); pick.setAttribute('aria-expanded', 'false'); arrows();
     document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('#map-pick')) { e.preventDefault(); e.stopImmediatePropagation(); if (menu.hidden) open(); else close(true); } }, true);
     menu.addEventListener('click', (e) => {
       const p = e.target.closest('.mm-pick'); if (p) { close(true); return set(shown[p.dataset.n]); }
@@ -167,7 +194,7 @@ function page() {
     // the engine keeps 350 px of the map clear for its card; beside the map, the whole map is free
     map.flyToBounds = function (b, o) { if (card.parentElement === side && o && o.paddingBottomRight && o.paddingBottomRight[0] === 350) o = Object.assign({}, o, { paddingBottomRight: [30, 30] }); return fly.call(this, b, o); };
     const home = () => { if (wide.matches) { if (card.parentElement !== side) side.appendChild(card); } else if (card.parentElement !== host) host.appendChild(card); sync(); };
-    const sync = () => { const on = !card.hidden && card.parentElement === side; if (on && !side.classList.contains('mm-on')) side.scrollTop = 0; side.classList.toggle('mm-on', on); later(); };
+    const sync = () => { const on = !card.hidden && card.parentElement === side; if (on && !side.classList.contains('mm-on')) side.scrollTop = 0; side.classList.toggle('mm-on', on); group(); later(); };
     new MutationObserver(sync).observe(card, { childList: true, attributes: true, attributeFilter: ['hidden'] });
     wide.addEventListener('change', home); home();
   }
