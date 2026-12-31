@@ -176,7 +176,7 @@
 
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<script src="family-media-list.js?v=98bb5ac2"></script><script src="ff-family-media.js?v=c1edcabf"></script>
+<script src="family-media-list.js?v=8c6e2af7"></script><script src="ff-family-media.js?v=5df5987a"></script>
 <script src="/assets/feedback/ff-feedback.js?v=241562ab" defer></script>
 <title>Discoveries</title>
 <meta name="robots" content="noindex" />
@@ -1480,12 +1480,8 @@ html.ff-big .fr-grid { grid-template-columns:repeat(auto-fill, minmax(200px, 1fr
 .pd-h { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 2.3em; font-weight: 700; font-size: 18px; line-height: 1.15; }
 .pd-pic { position: relative; display: block; height: var(--pic); overflow: hidden; background: #efe8da; flex: none; }
 .pd-pic > img { position: absolute; inset: 0; margin: auto; max-width: calc(100% - 12px); max-height: calc(100% - 12px); object-fit: contain; }
-.pd-mini { position: absolute; inset: 6px; overflow: hidden; padding: 8px 10px; background: #f6f3ec; box-shadow: 0 1px 3px rgba(42,26,44,.28); text-align: center; }
-.pd-mini small { display: block; padding-bottom: 3px; border-bottom: 1px solid #1d1b19; font: 600 15px/1.3 Inter, system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase; }
-.pd-mini b { display: block; margin: 8px 0 6px; font-size: 17px; line-height: 1.1; text-transform: uppercase; }
-.pd-mini i { display: block; font-style: normal; font-size: 15px; line-height: 1.3; }
-.pd-mini .bd { display: block; margin-top: 8px; font-size: 15px; line-height: 1.4; text-align: justify; hyphens: auto; }
-.pd-st:not(.lead) .pd-mini .bd { display: none; }
+/* REAL-CLIPPINGS-31DEC: an article without a scan has no frame; its words use the same room, so slots keep one size */
+.pd-st.words .pd-t { -webkit-line-clamp: 9; height: calc(var(--pic) + 6px + 5.25em); font-size: 16px; }
 .pd-t { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; height: 5.6em; font-size: 15px; line-height: 1.4; text-align: justify; hyphens: auto; }
 .pd-t::first-letter { font-weight: 700; font-size: 1.15em; line-height: 0; }   /* FQC-029 (18 Dec): the bold first letter a little taller, on the same baseline; line spacing unchanged */
 .pd-m { margin-top: auto; display: flex; justify-content: space-between; gap: 8px; height: 1.35em; overflow: hidden; font: 500 15px/1.35 Inter, system-ui, sans-serif; color: #4a4250; white-space: nowrap; }
@@ -1538,6 +1534,10 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
 #viewer .v-art p { margin: 0 0 .7em; text-align: justify; hyphens: auto; }
 #viewer .v-art .ct { font: 500 15px/1.45 Inter, system-ui, sans-serif; color: #4a4250; text-align: left; }
 #viewer .v-art .why { font: 600 15px/1.45 Inter, system-ui, sans-serif; color: #7A5A12; text-align: left; }
+/* REAL-CLIPPINGS-31DEC: a summary reads as a note, never as a page of newsprint */
+#viewer.np .v-art.note:not([hidden]) { background: #fff; box-shadow: none; border-radius: 10px; font-family: Inter, system-ui, sans-serif; }
+#viewer .v-art.note h4 { margin: 0 0 8px; font-size: 1.35em; line-height: 1.2; text-align: left; text-transform: none; }
+#viewer .v-art.note p { text-align: left; hyphens: manual; }
 #viewer .v-marks:not([hidden]) { display: block; position: absolute; pointer-events: none; z-index: 2; }
 #viewer .v-marks i { position: absolute; background: rgba(250, 214, 46, .45); mix-blend-mode: multiply; border-radius: 2px; box-shadow: 0 0 0 2px rgba(250, 214, 46, .45); }
 #viewer mark, #viewer .v-art mark { background: #fbe36a; color: inherit; padding: 0 .08em; border-radius: 2px; }
@@ -2447,11 +2447,11 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 </div>
 
 <script src="calendar-data.js?v=c2e29213"></script>
-<script src="discoveries-data.js?v=44b26f66"></script><script src="ff-linker-data.js?v=4890cba7"></script><script src="ff-linker.js?v=e602e20b"></script><script src="archive-name-counts.js?v=1e5031de"></script>
-<script src="charts-14dec.js?v=6ae725fc"></script>
-<script src="papers-data.js?v=e8be5789"></script>
-<script src="papers-text.js?v=38e6a101"></script><script src="ff-highlight-boxes.js?v=964add57"></script>
-<script src="album-records-data.js?v=b6889209"></script>
+<script src="discoveries-data.js?v=1c3d99da"></script><script src="ff-linker-data.js?v=4890cba7"></script><script src="ff-linker.js?v=e602e20b"></script><script src="archive-name-counts.js?v=1e5031de"></script>
+<script src="charts-14dec.js?v=d96459ef"></script>
+<script src="papers-data.js?v=860f2da8"></script>
+<script src="papers-text.js?v=a8046494"></script><script src="ff-highlight-boxes.js?v=964add57"></script>
+<script src="album-records-data.js?v=0ebed424"></script>
 <script>if (window.FFPlace) FFPlace.tidyData();</script>
 <script>
 (function () {
@@ -4720,7 +4720,11 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   var PD_BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
   var pd = { pg: 0, dec: '', pages: [], keep: null, hl: false, at: null, all: false, has: {} };
   function pdBase(f) { f = String(f || '').split('?')[0]; return f.slice(f.lastIndexOf('/') + 1); }   // PAPER-PEOPLE-22DEC: a file's ?r= cache tag is not part of its name
-  function pdHeld(x) { return !!x.held || (!!x.img && ((x.y || 0) >= 1964 || (PD_TX.held || []).indexOf(pdBase(x.img)) >= 0)); }   // in copyright: the story in brief, never the scan
+  function pdFam(x) {   // a clipping kept in the private store and opened for anyone with the archive link (family-media-list.js; Halley 21 Dec 2026)
+    var M = window.FF_FAMILY_MEDIA, m = /(?:^|\/)img-([a-z0-9]{10})\.jpg$/.exec(String(x.img || ''));
+    return !!(M && m && M.links && (M.open || []).indexOf(m[1]) >= 0);
+  }
+  function pdHeld(x) { return !!x.held || (!!x.img && !pdFam(x) && ((x.y || 0) >= 1964 || (PD_TX.held || []).indexOf(pdBase(x.img)) >= 0)); }   // in copyright: the story in brief, never the scan
   function pdScan(x) { return !!x.img && !pdHeld(x); }
   function pdPaper(x) {
     if (x.mast) return 'The ' + x.mast;
@@ -4806,10 +4810,10 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     L.forEach(function (x) { by[ppSec(x)].push(x); });
     var order = by.news.concat(by.wed, by.obit, by.cook, by.travel);
     if (L.length) {   // the front page: the story with the most family in it leads, then the best of each section
-      var score = function (x) { return pdWho(x).length * 10 + (pdScan(x) || !x.img ? 3 : 0) + (x.y ? 1 : 0); };
+      var score = function (x) { return (pdScan(x) ? 1000 : 0) + pdWho(x).length * 10 + (x.y ? 1 : 0); };   // REAL-CLIPPINGS-31DEC: an article with its clipping always comes before one without
       var best = function (a) { return a.slice().sort(function (p, q) { return score(q) - score(p) || (p.y || 9999) - (q.y || 9999); }); };
       var lead = best(order)[0], front = [lead], want = pdFrontN();
-      ['obit', 'wed', 'news', 'cook', 'travel'].forEach(function (s) { var c = best(by[s]).filter(function (x) { return front.indexOf(x) < 0; })[0]; if (c && front.length <= want) front.push(c); });
+      ['obit', 'wed', 'news', 'cook', 'travel'].forEach(function (s) { var c = best(by[s]).filter(function (x) { return front.indexOf(x) < 0 && pdScan(x); })[0]; if (c && front.length <= want) front.push(c); });
       best(order).forEach(function (x) { if (front.length <= want && front.indexOf(x) < 0) front.push(x); });
       pages.push({ sec: 'front', items: front, from: 1 });
     }
@@ -4823,7 +4827,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   }
   function pdPic(x) {
     if (pdScan(x)) { var th = (typeof frThumb === 'function' && frThumb(x.img)) || x.img; return '<img data-ffpic src="' + esc(th) + '" alt="" loading="lazy" decoding="async">'; }
-    return '<span class="pd-mini"><small>' + esc(pdPaper(x) || 'Newspaper') + '</small><b>' + esc(x.head) + '</b>' + (x.deck ? '<i>' + esc(x.deck) + '</i>' : '') + (!x.img && x.body ? '<span class="bd">' + esc(x.body.join(' ')) + '</span>' : '') + '</span>';
+    return '';   // REAL-CLIPPINGS-31DEC: no scan, no picture; never a drawn clipping
   }
   var PD_PERSON = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
   function pdSlot(x, lead) {
@@ -4831,8 +4835,8 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
       m = w.filter(function (q) { return !q[1]; }).map(function (q) { return q[0]; }).filter(function (s, k, a) { return a.indexOf(s) === k; }).length, when = x.y ? String(x.y) : 'Undated', paper = pdPaper(x),
       tag = (n ? n + (n === 1 ? ' person' : ' people') + ' linked' : '') + (m ? (n ? ', ' + m + ' more named' : m + (m === 1 ? ' person' : ' people') + ' named') : ''),
       chip = n + m ? (n + m) + (n + m === 1 ? ' person' : ' people') : '';   // PAIR-A-COUNT-22DEC: the card shows everyone the clipping names, as its People list does (short, so the paper's name keeps its room); the label and tooltip say how many are linked
-    return '<button type="button" class="pd-st' + (lead ? ' lead' : '') + '" role="listitem" data-pp="' + ppGlobal(x) + '" aria-label="' + esc(x.head + ', ' + when + (tag ? ', ' + tag : '')) + '">' +
-      '<span class="pd-k">' + esc((pd.curSec === 'front' || pd.curSec === 'all' || !pd.curSec ? PD_KIND[ppSec(x)] + ' · ' : '') + when) + '</span><span class="pd-h">' + esc(x.head) + '</span><span class="pd-pic">' + pdPic(x) + '</span>' +
+    return '<button type="button" class="pd-st' + (lead ? ' lead' : '') + (pdScan(x) ? '' : ' words') + '" role="listitem" data-pp="' + ppGlobal(x) + '" aria-label="' + esc(x.head + ', ' + when + (tag ? ', ' + tag : '')) + '">' +
+      '<span class="pd-k">' + esc((pd.curSec === 'front' || pd.curSec === 'all' || !pd.curSec ? PD_KIND[ppSec(x)] + ' · ' : '') + when) + '</span><span class="pd-h">' + esc(x.head) + '</span>' + (pdScan(x) ? '<span class="pd-pic">' + pdPic(x) + '</span>' : '') +
       '<span class="pd-t">' + esc(pdText(x)) + '</span><span class="pd-m"><span class="pa">' + esc(paper) + '</span>' + (chip ? '<span class="pp" title="' + esc(tag) + '">' + PD_PERSON + esc(chip) + '</span>' : '') + '</span></button>';
   }
   function pdRender() {
@@ -4872,8 +4876,8 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
       bx: pdScan(x) ? (PD_TX.boxes[pdBase(x.img)] || []) : [], names: pdNames(x), art: ''
     };
     if (!pdScan(x)) {
-      d.art = '<p class="ms">' + esc(paper || 'Newspaper') + (x.date ? ' · ' + esc(x.date) : x.y ? ' · ' + x.y : '') + '</p><h4 class="lb">' + esc(x.head) + '</h4>' + (x.deck ? '<p class="dk">' + esc(x.deck) + '</p>' : '') +
-        (held ? '<p>' + spText({ d: x.cap || '', who: pdWho(x).map(function (w) { return w[1]; }).filter(Boolean), yr: x.y }) + '</p><p class="why">The Gazette includes a summary and the source citation.</p><p class="ct">' + esc(x.cite || '') + '</p>'
+      d.note = !x.body; d.art = (x.body ? '<p class="ms">' + esc(paper || 'Newspaper') + (x.date ? ' · ' + esc(x.date) : x.y ? ' · ' + x.y : '') + '</p>' : '') + '<h4 class="lb">' + esc(x.head) + '</h4>' + (x.deck ? '<p class="dk">' + esc(x.deck) + '</p>' : '') +
+        (held ? '<p>' + spText({ d: x.cap || '', who: pdWho(x).map(function (w) { return w[1]; }).filter(Boolean), yr: x.y }) + '</p><p class="why">We don\u2019t have a copy of this clipping yet.</p><p class="ct">' + esc(x.cite || '') + '</p>'
               : (window.FFLink ? FFLink.paras(x.body || [], pdWho(x).map(function (w) { return w[1]; }).filter(Boolean), '', x.y) : (x.body || []).map(esc)).map(function (t) { return '<p>' + t + '</p>'; }).join('') + (x.note ? '<p class="ct">' + esc(x.note) + '</p>' : ''));
     }
     if (x.summaryOnly && /^https:\/\/www\.newspapers\.com\/image\/[0-9]+\/$/.test(x.sourceUrl || '')) {
@@ -4907,7 +4911,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     VMK.style.left = VIMG.offsetLeft + 'px'; VMK.style.top = VIMG.offsetTop + 'px'; VMK.style.width = VIMG.offsetWidth + 'px'; VMK.style.height = VIMG.offsetHeight + 'px';
     if (VMK.getAttribute('data-for') !== d.f) { VMK.setAttribute('data-for', d.f); VMK.innerHTML = d.bx.map(function (b) { return '<i style="left:' + (b[0] * 100) + '%;top:' + (b[1] * 100) + '%;width:' + (b[2] * 100) + '%;height:' + (b[3] * 100) + '%"></i>'; }).join(''); }
   }
-  function pdArt(d) { VART.innerHTML = d.art; if (pd.hl && !pdHeld(d.x)) pdMark(VART, d.names); }
+  function pdArt(d) { VART.classList.toggle('note', !!d.note); VART.innerHTML = d.art; if (pd.hl && !pdHeld(d.x)) pdMark(VART, d.names); }
   function pdCanMark() {   // names can be marked on a scan on show, in typed text, or in the article's own words; never on a summary or on a scan that needs a sign-in
     var d = viewer.list && viewer.list[viewer.pos]; if (!d || !d.np) return;
     var seen = !d.art && !/^data:/.test(VIMG.src), words = (d.tx && !d.tx.none) || (d.art && !pdHeld(d.x));

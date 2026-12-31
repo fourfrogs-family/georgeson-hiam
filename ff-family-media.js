@@ -136,14 +136,18 @@
     if (TILE) return TILE;
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">' +
       '<rect width="600" height="400" fill="#f4efe3"/>' +
-      '<rect x="24" y="24" width="552" height="352" fill="none" stroke="#b9ad93" stroke-width="2" stroke-dasharray="8 6"/>' +
-      '<g fill="#d9cfb8"><rect x="70" y="80" width="460" height="14"/><rect x="70" y="112" width="200" height="10"/>' +
-      '<rect x="290" y="112" width="240" height="10"/><rect x="70" y="134" width="200" height="10"/><rect x="290" y="134" width="240" height="10"/></g>' +
       '<text x="300" y="235" text-anchor="middle" font-family="Georgia,serif" font-size="30" fill="#351f38">' + esc('Family clipping') + '</text>' +
       '<text x="300" y="280" text-anchor="middle" font-family="system-ui,sans-serif" font-size="22" fill="#4a514d">' + esc('Sign in with your family account to see it') + '</text></svg>';
     TILE = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     return TILE;
   }
+
+  // REAL-CLIPPINGS-31DEC: what an open clipping shows until its picture arrives, or when it can't be fetched
+  function word(a, b) {
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400"><rect width="600" height="400" fill="#f4efe3"/>' +
+      '<g text-anchor="middle" font-family="system-ui,sans-serif" font-size="32" fill="#4a514d"><text x="300" y="' + (b ? 185 : 210) + '">' + a + '</text>' + (b ? '<text x="300" y="235">' + b + '</text>' : '') + '</g></svg>');
+  }
+  var WAIT = word('Loading the clipping'), MISS = word('This clipping didn’t load.', 'Refresh the page to try again.');
 
   // PAGE-SPEED-27DEC: a lazy picture in a long list (the Gazette, the album) is fetched when it comes near the screen,
   // not for the whole list at once. Until then it is a blank card of the tile's size.
@@ -168,7 +172,7 @@
       img.setAttribute('data-ff-family-src', raw);
       img.removeAttribute('srcset');
       if (img.alt && !/family account/.test(img.alt)) img.setAttribute('data-ff-family-alt', img.alt);
-      img.src = BLANK;
+      img.src = OPEN[hit.name.slice(4, 14)] ? WAIT : BLANK;
       later.unobserve(img); later.observe(img);
       return;
     }
@@ -178,17 +182,26 @@
     img.removeAttribute('srcset');
     if (img.alt && !/family account/.test(img.alt)) img.setAttribute('data-ff-family-alt', img.alt);
     if (near) img.removeAttribute('data-ff-family-src');
-    img.src = near && OPEN[hit.name.slice(4, 14)] ? BLANK : tile();
+    img.src = OPEN[hit.name.slice(4, 14)] ? WAIT : tile();
     if (near && !hit.kind && OPEN[hit.name.slice(4, 14)] && small(img)) hit.kind = 'web';
     get(hit).then(function (url) {
       if (img.getAttribute('data-ff-family-req') !== token) return;
       if (url) {
-        img.referrerPolicy = 'no-referrer';
-        img.src = url;
-        var a = img.getAttribute('data-ff-family-alt'); if (a) img.alt = a;
+        // the words stay until the picture has arrived, so the frame is never empty
+        var pre = new Image(), mine = function () { return img.getAttribute('data-ff-family-req') === token; };
+        pre.referrerPolicy = 'no-referrer';
+        pre.onload = function () {
+          if (!mine()) return;
+          img.referrerPolicy = 'no-referrer';
+          img.src = url;
+          var a = img.getAttribute('data-ff-family-alt'); if (a) img.alt = a;
+        };
+        pre.onerror = function () { if (mine()) { img.src = MISS; img.alt = 'This clipping didn’t load. Refresh the page to try again.'; } };
+        pre.src = url;
       } else {
-        if (near) img.src = tile();
-        img.alt = 'Family clipping. Sign in with your family account to see it.';
+        var open = OPEN[hit.name.slice(4, 14)];
+        if (near || open) img.src = open ? MISS : tile();
+        img.alt = open ? 'This clipping didn’t load. Refresh the page to try again.' : 'Family clipping. Sign in with your family account to see it.';
       }
     });
   }
