@@ -398,6 +398,26 @@
       box.style.setProperty('width', Math.max(need, Math.round(base)) + 'px', 'important');
     }
     window.addEventListener('resize', function () { clearTimeout(depthFit.t); depthFit.t = setTimeout(depthFit, 120); });
+    // Halley 31 Dec: only Explore patterns and Depth on the top row. The "N older · Show" button has one reserved place at the end
+    // of the pattern row, after the picker and its switches (on a phone too), and never inside a scrolling strip of chips.
+    function moreSpot() {
+      var r2 = document.getElementById('wh-row2'); if (!r2) return null;
+      var h = document.getElementById('ffp-more');
+      if (!h) { h = document.createElement('div'); h.id = 'ffp-more'; }
+      if (h.parentNode !== r2 || h.nextSibling) r2.appendChild(h);
+      return h;
+    }
+    function placeMore() {
+      var h = moreSpot(), b = document.querySelector('#wh-bar .a11y-more'); if (!h) return;
+      if (!b || b.parentNode === h) return;
+      var n = parseInt(b.textContent, 10), full = b.title || b.textContent.replace(/\s*\u00b7\s*Show\s*$/, '');
+      b.classList.remove('ff-more-nav', 'ff-more-row'); b.removeAttribute('style');
+      if (n) { b.textContent = n + ' older \u00b7 Show'; b.title = full; b.setAttribute('aria-label', full + '. Show them'); }
+      h.appendChild(b);
+    }
+    var barObs = new MutationObserver(function () { placeMore(); });
+    var watchBar = function () { var bar = document.getElementById('wh-bar'); if (bar) { moreSpot(); barObs.observe(bar, { childList: true, subtree: true }); placeMore(); } };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchBar); else watchBar();
     new MutationObserver(function () { setTimeout(depthFit, 60); }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     setTimeout(depthFit, 400);
 
@@ -467,6 +487,11 @@
       // even when a pattern has nothing to choose, so the Wheel never moves. Switches, picker and arrows share one look.
       // The sentence after the picker is for screen readers only; the Wheel shows the rest, "Show as a list" names everyone.
       '@media (min-width:641px){html body #wh-bar > #wh-row2{margin-top:8px!important;min-height:52px;box-sizing:border-box}}' +
+      'html body #wh-bar > #wh-row2 > #wh-keys{flex:1 1 auto;min-width:0}' +
+      'html body #wh-bar > #wh-row2 > #ffp-more{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;margin-left:auto}' +
+      '@media (min-width:641px){html body #wh-bar > #wh-row2 > #ffp-more{width:172px;padding-left:8px;box-sizing:border-box}}' +
+      '@media (max-width:640px){html body #wh-bar > #wh-row2{flex-wrap:wrap!important}html body #wh-bar > #wh-row2 > #ffp-more{flex:1 0 100%;justify-content:flex-start;margin:6px 0 0}html body #wh-bar > #wh-row2 > #ffp-more:empty{display:none}}' +
+      'html body:not(#ff-x):not(#ff-y) #wh-bar #ffp-more .a11y-more{flex:none;height:44px;min-height:44px;padding:0 14px;border:1px solid #2a1a2c;border-radius:999px;background:#fff;font:600 15px/1 Inter,system-ui,sans-serif;color:#2a1a2c;cursor:pointer;white-space:nowrap;margin:0;max-width:none}' +
       'html body #wh-bar #wh-lens-row.ffp-row > span:has(> #lens-play){margin-left:0!important}' +
       '#wh-lens-row.ffp-row > .ffp-desc:not(.ffp-empty){position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;margin:-1px!important;padding:0!important;border:0!important}' +
       'html body #wh-bar #wh-lens-row .ffp-lv{display:inline-flex;gap:4px;padding:0;border:0;background:none;box-shadow:none}' +
@@ -506,7 +531,9 @@
     if (!window.d3) return;
     var l = lensOf(), on = l && l.ffPat;
     d3.selectAll('path.wedge-path.ffp-hit').classed('ffp-hit', false)
-      .attr('stroke', function () { return this.dataset.ffpS || null; }).attr('stroke-width', function () { return this.dataset.ffpW || null; }).attr('stroke-dasharray', function () { return this.dataset.ffpD || null; });
+      .attr('stroke', function () { return this.dataset.ffpS || null; }).attr('stroke-width', function () { return this.dataset.ffpW || null; }).attr('stroke-dasharray', function () { return this.dataset.ffpD || null; })
+      .attr('fill', function () { var f = this.getAttribute('fill'); return f === 'url(#ffp-maybe)' && this.dataset.ffpF !== undefined ? (this.dataset.ffpF || null) : f; })
+      .each(function () { delete this.dataset.ffpF; });
     if (!on) return;
     d3.selectAll('path.wedge-path').each(function (d) {
       var p = d && d.person; if (!p || p.private) return;
@@ -515,9 +542,23 @@
       var w = this;
       w.dataset.ffpS = w.getAttribute('stroke') || ''; w.dataset.ffpW = w.getAttribute('stroke-width') || ''; w.dataset.ffpD = w.getAttribute('stroke-dasharray') || '';
       d3.select(w).classed('ffp-hit', true).raise().attr('stroke', hit ? '#2a1a2c' : '#6a5f6d').attr('stroke-width', hit ? 2.5 : 1.5).attr('stroke-dasharray', hit ? null : '3,2.5');
+      // Halley 31 Dec: the drawing says "not certain" by itself: ink stripes inside the dashed edge (alive slices take their branch colour, so the stripes stay neutral) (stripes mean
+      // "not certain" everywhere on the Wheel)
+      if (maybe) { w.dataset.ffpF = w.getAttribute('fill') || ''; w.setAttribute('fill', 'url(#ffp-maybe)'); stripeDef(w, l.bands[0][1]); }
     });
   }
 
+  function stripeDef(w, c) {
+    var svg = w.ownerSVGElement; if (!svg) return;
+    var pt = svg.querySelector('#ffp-maybe');
+    if (!pt) {
+      var ns = 'http://www.w3.org/2000/svg', defs = svg.querySelector('defs') || svg.insertBefore(document.createElementNS(ns, 'defs'), svg.firstChild);
+      pt = document.createElementNS(ns, 'pattern'); pt.id = 'ffp-maybe'; pt.setAttribute('patternUnits', 'userSpaceOnUse');
+      pt.setAttribute('width', '8'); pt.setAttribute('height', '8'); pt.setAttribute('patternTransform', 'rotate(45)');
+      pt.innerHTML = '<rect width="8" height="8" fill="#F6F3EC"/><rect width="3" height="8" fill="#2a1a2c" fill-opacity="0.28"/>';
+      defs.appendChild(pt);
+    }
+  }
   function onWheel(p) { var r = lensRing(p); return r !== null && r <= (typeof shownGen === 'function' ? shownGen() : 99); }
   function describe() {
     var el = document.getElementById('ffp-desc'), l = lensOf(); if (!el || !l || !l.ffPat) return;
