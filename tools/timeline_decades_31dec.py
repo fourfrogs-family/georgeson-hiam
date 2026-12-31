@@ -2,7 +2,7 @@
 """Timeline: one decade at a time (Halley, 31 Dec 2026, card "Choose how the Timeline opens": "One decade at a time").
 Puts the control row, Jump to and View options on storymap.html and hands the entries to timeline-decades.js.
 Run again any time (nothing changes twice); --check only looks. Run tools/version_tags.py after it."""
-import sys, re, pathlib
+import sys, re, json, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 P = ROOT / 'storymap.html'
 TOP = '''    <div id="tld-top"><!-- TL-DECADES-31DEC -->
@@ -38,7 +38,8 @@ def edits(s):
     one('    </div>\n\n    <div id="timeline-scroll"', '    </div>\n    </div><!-- /tld-top -->\n\n    <div id="timeline-scroll"', 'end of tl-bar')
     one('transition">Compact</button>\n          <button type="button" data-layout="waterfall"', 'transition">List</button>\n          <button type="button" data-layout="waterfall"', 'Compact button')
     if 'href="timeline-decades.css' not in s:
-        one('</head>', '<link rel="stylesheet" href="timeline-decades.css"><script src="timeline-decades.js"></script></head>', 'head')
+        one('</head>', '<link rel="stylesheet" href="timeline-decades.css"><script src="timeline-history.js"></script><script src="timeline-decades.js"></script></head>', 'head')
+    if 'src="timeline-history.js' not in s: s = s.replace('<script src="timeline-decades.js', '<script src="timeline-history.js"></script><script src="timeline-decades.js', 1)
     one("          kl: 'Moved', yt: m.yt,", "          from: m.tf || m.from, to: m.tt || m.to, whoName: m.who,\n          kl: 'Moved', yt: m.yt,", 'moves')
     one("docs: (di >= 0 ? [di] : []).concat(more), b: L.b, col: '#3E7C73' }", "docs: (di >= 0 ? [di] : []).concat(more), who: L.who, b: L.b, col: '#3E7C73' }", 'lore')
     one("      const filtered = items\n        .filter((it) => {", "      const filtered = TLD.view(items\n        .filter((it) => {", 'filter')
@@ -50,10 +51,20 @@ def edits(s):
     one('container.innerHTML = `\n        <div class="timeline-spine"></div>\n        <div class="space-y-6 relative">', 'container.innerHTML = TLD.head() + `<div class="relative">\n        <div class="timeline-spine"></div>\n        <div class="space-y-6 relative">', 'waterfall')
     one("          `).join('')}\n        </div>\n      `;\n    }", "          `).join('')}\n        </div></div>\n      ` + TLD.foot();\n    }", 'waterfall end')
     one("          sc.scrollTop+=note.getBoundingClientRect().top-sc.getBoundingClientRect().top-8;\n        } else sc.scrollTop+=target.getBoundingClientRect().top-sc.getBoundingClientRect().top-8;", "          TLD.to(note);\n        } else TLD.to(target);", 'year link')
+    # Halley, 31 Dec 2026, card "Choose where history appears on the Timeline": "Under the story it explains"
+    one("      const q = state.tlSearch.trim().toLowerCase();\n      const filtered", "      TLD.history(items);\n      const q = state.tlSearch.trim().toLowerCase();\n      const filtered", 'history')
+    one("${it.category} ${it.desc} ${docText}`", "${it.category} ${it.desc} ${docText} ${it.hist ? it.hist.t + ' ' + it.hist.d : ''}`", 'history in search')
+    a = '<p class="text-xs text-ink/90 leading-relaxed">${it.descHtml || it.desc}</p>'
+    if 'TLD.hist(it)' not in s: one(a, a + '${TLD.hist(it)}', 'history on a card')
     # Halley, 31 Dec 2026, card "Choose how each decade looks when the Timeline opens": "A list, as in the picture"
     one("localStorage.getItem('ff-tl-layout') === 'compact' ? 'compact' : 'waterfall'; } catch (e) { return 'waterfall'; } })(),   // TL-WATERFALL-19DEC: Waterfall unless the visitor picked Compact",
         "localStorage.getItem('ff-tl-layout') === 'waterfall' ? 'waterfall' : 'compact'; } catch (e) { return 'compact'; } })(),   // TL-WATERFALL-19DEC, changed 31 Dec 2026: a list unless the visitor picked Waterfall", 'opening layout')
     return s
+D = ROOT / 'timeline-history.js'; SRC = ROOT / 'tools/timeline_history_31dec.json'
+want = '/* history under the family story it explains; edit tools/timeline_history_31dec.json, then run tools/timeline_decades_31dec.py */\nwindow.TL_HISTORY = ' + json.dumps(json.loads(SRC.read_text(encoding='utf-8')), ensure_ascii=False, indent=0) + ';\n'
+if not D.exists() or D.read_text(encoding='utf-8') != want:
+    if '--check' in sys.argv: sys.exit('timeline_decades: timeline-history.js is out of date')
+    D.write_text(want, encoding='utf-8')
 old = P.read_text(encoding='utf-8'); new = edits(old)
 if old == new: print('timeline_decades: up to date')
 elif '--check' in sys.argv: sys.exit('timeline_decades: storymap.html is out of date')

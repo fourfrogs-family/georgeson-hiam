@@ -47,6 +47,21 @@
     (i.who || []).forEach(function (id) { o[id] = o[id] || ''; });
     return (i._p = o);
   }
+  /* history sits under the family story it explains (Halley, 31 Dec 2026). timeline-history.js says which goes where. */
+  function attach(items) {
+    for (var n = items.length; n--;) if (items[n].isHist) items.splice(n, 1);
+    if (!state.tlShowHistory) return;
+    (window.TL_HISTORY || []).forEach(function (h) { var i = items.filter(function (x) { return hosts(h, x); })[0]; if (i) i.hist = h; });
+  }
+  function hosts(h, i) {
+    var k = h.at[0], t = h.at[1];
+    if (i.isDoc) return false;
+    return k === 'l' ? !!i.isLore && i.title === t : k === 'e' ? i.kind === 'e' && i.title === t : i.kind === 'm' && i.whoName === t && i.to === h.at[2];
+  }
+  function hist(i) {
+    var h = i.hist; if (!h) return '';
+    return '<details class="tld-hist"><summary>What was happening then: <b>' + esc(h.t) + '</b>, ' + esc(h.w) + '</summary><p>' + esc(h.d) + (h.u ? ' <a href="' + esc(h.u) + '" target="_blank" rel="noopener">' + esc(h.s) + '</a>' : '') + '</p></details>';
+  }
   /* storymap.html calls this with every entry the switches and the family choice allow, oldest first */
   function view(items) {
     all = items;
@@ -98,12 +113,12 @@
     return d == null ? '' : '<p class="tld-foot"><button type="button" class="tld-link" data-dec="' + d + '">Next: ' + d + 's</button></p>';
   }
   function row(i) {
-    var kind = i.isHist ? 'hist' : i.isLore ? 'lore' : i.isDoc ? 'doc' : '';
+    var kind = i.isLore ? 'lore' : i.isDoc ? 'doc' : '';
     var k = [i.kl, i.rest].filter(Boolean).map(esc).join(' &middot; ');
     var docs = i.isDoc ? i.docList : (state.tlShowDocs && i.docs) || [], at = i.isDoc ? i.docPos : 0, d = DOCS[docs[at]];
     var pic = d ? '<button type="button" class="tld-pic" onclick="openDocs([' + docs.join(',') + '],' + at + ')" aria-label="' + esc('Open ' + d.t + (!i.isDoc && docs.length > 1 ? ' and ' + (docs.length - 1) + ' more' : '')) + '"><img src="' + esc(d.u) + '" alt="" loading="lazy" width="84" height="84" style="object-position:' + imgFocus(d.u) + '">' + (!i.isDoc && docs.length > 1 ? '<span>+' + (docs.length - 1) + '</span>' : '') + '</button>' : '';
     return '<li class="tld-row' + (i.dashed ? ' is-dash' : '') + '" data-year="' + i.year + '" style="--c:' + i.col + '"><div class="y">' + esc(i.yt || i.year) + '</div><div class="b"><h3>' + i.title + '</h3>' +
-      '<p class="k">' + (kind ? '<i class="' + kind + '"></i>' : '') + k + '</p><p class="d">' + linked(i) + '</p>' +
+      '<p class="k">' + (kind ? '<i class="' + kind + '"></i>' : '') + k + '</p><p class="d">' + linked(i) + '</p>' + hist(i) +
       (i.kind ? '<a class="tld-map" href="' + tlHref(i.kind, i.idx) + '" onclick="return tlGo(\'' + i.kind + '\',' + i.idx + ',event)">Locate on Map &rarr;</a>' : '') + '</div>' + pic + '</li>';
   }
   function list(items) { return head() + '<ol class="tld-list">' + items.map(row).join('') + '</ol>' + foot(); }
@@ -191,5 +206,5 @@
     document.addEventListener('click', function (e) { if (!e.target.closest('#tld-top, #tl-key-pop, #doc-lightbox') && document.contains(e.target)) shut(); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
-  window.TLD = { to: to, view: view, list: list, head: head, foot: foot };
+  window.TLD = { history: attach, hist: hist, to: to, view: view, list: list, head: head, foot: foot };
 })();

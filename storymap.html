@@ -891,7 +891,7 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
     setTimeout(function(){root.removeAttribute('data-opening-stop')},3600);
   },{once:true});
 }
-</script><link rel="stylesheet" href="timeline-decades.css?v=d02f8bcd"><script src="timeline-decades.js?v=06fbffd1"></script></head>
+</script><link rel="stylesheet" href="timeline-decades.css?v=2153b238"><script src="timeline-history.js?v=056ea321"></script><script src="timeline-decades.js?v=886d013b"></script></head>
 <body class="h-screen flex flex-col overflow-hidden">
 
   <!-- TOP NAVIGATION BAR: 4-Branch Switcher + View Mode Tabs -->
@@ -4327,13 +4327,14 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
         });
       }
 
+      TLD.history(items);
       const q = state.tlSearch.trim().toLowerCase();
       const filtered = TLD.view(items
         .filter((it) => {
           if (!q) return true;
           const plain = (t) => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]+/g, ' ');
           const docText = (it.docs || []).map((di) => DOCS[di] ? DOCS[di].t + ' ' + DOCS[di].n.join(' ') : '').join(' ') + (it.doc ? ' ' + it.doc.n.join(' ') : '');
-          const hay = ' ' + plain(`${it.year} ${it.title} ${it.place} ${it.category} ${it.desc} ${docText}`) + ' ';
+          const hay = ' ' + plain(`${it.year} ${it.title} ${it.place} ${it.category} ${it.desc} ${docText} ${it.hist ? it.hist.t + ' ' + it.hist.d : ''}`) + ' ';
           const era = it.kind === 'e' && it.idx != null && !it.isDoc ? ALL_ERAS[it.idx] : null;
           return plain(q).split(' ').filter(Boolean).every((w) => {
             if (/^\d{4}$/.test(w)) { const y = +w; if (it.year === y || (era && era.s <= y && y <= (era.e || era.s))) return true; }
@@ -4385,7 +4386,7 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
                   ${docHeroHtml(it)}
                   <h3 class="font-serif text-base font-bold text-ink mt-1">${it.title}</h3>
                   ${it.rest ? `<div class="text-[11px] font-medium text-inkMuted mb-2">${it.rest}</div>` : ''}
-                  <p class="text-xs text-ink/90 leading-relaxed">${it.descHtml || it.desc}</p>
+                  <p class="text-xs text-ink/90 leading-relaxed">${it.descHtml || it.desc}</p>${TLD.hist(it)}
                   <div class="mt-2.5 flex flex-wrap gap-x-4 gap-y-1">
                     ${it.kind ? `<a href="${tlHref(it.kind, it.idx)}" onclick="return tlGo('${it.kind}', ${it.idx}, event)" class="text-xs font-semibold text-branch hover:underline">Locate on Map &rarr;</a>` : ''}
                     ${it.isDoc ? `<button type="button" onclick="openDocs([${it.docList.join(',')}], ${it.docPos})" class="text-xs font-semibold text-branch hover:underline">View full size &rarr;</button>` : ''}

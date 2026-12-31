@@ -61,11 +61,19 @@ html body:not(#ff-a):not(#ff-b):not(#ff-c) #timeline-scroll { scrollbar-gutter: 
 .tld-row h3 { margin: 0; font: 700 19px/1.3 'Playfair Display', Georgia, serif; font-variant-numeric: lining-nums; overflow-wrap: anywhere; }
 .tld-row .k { margin: 0 0 4px; font: 400 15px/1.5 Inter, system-ui, sans-serif; color: #5E5466; }
 .tld-row .k i { display: inline-block; width: 14px; height: 14px; margin-right: 7px; border-radius: 3px; vertical-align: -2px; box-sizing: border-box; }
-.tld-row .k i.hist { background: #FDF6E9; border: 1px solid #B47B2B; } .tld-row .k i.lore { background: #EEF5F3; border: 1px solid #3E7C73; } .tld-row .k i.doc { background: #fff; border: 1px solid #2a1a2c; border-left-width: 4px; }
+.tld-row .k i.lore { background: #EEF5F3; border: 1px solid #3E7C73; } .tld-row .k i.doc { background: #fff; border: 1px solid #2a1a2c; border-left-width: 4px; }
 .tld-row .d { margin: 0; font: 400 16px/1.5 Inter, system-ui, sans-serif; }
 .tld-row.is-dash .b { border-left: 2px dashed var(--c); padding-left: 12px; margin-left: -14px; }
 .tld-row .tld-map, .tld-link { display: inline-flex; align-items: center; min-height: 44px; font: 600 15px Inter, system-ui, sans-serif; color: #2B2033; text-decoration: underline; text-underline-offset: .25em; }
 .tld-link { background: none; border: 0; padding: 0; cursor: pointer; }
+/* history, one line under the story it explains */
+.tld-hist { margin: 6px 0 4px; padding-left: 12px; border-left: 2px solid #B47B2B; font: 400 15px/1.5 Inter, system-ui, sans-serif; color: #4a4250; }
+.tld-hist summary { box-sizing: border-box; min-height: 44px; padding: 10px 0; cursor: pointer; list-style: none; }
+.tld-hist summary::-webkit-details-marker { display: none; }
+.tld-hist b { font-weight: 600; color: #2B2033; text-decoration: underline; text-underline-offset: .25em; }
+.tld-hist p { margin: 0; padding: 0 0 10px; font: inherit; color: #2B2033; }
+.tld-hist a { display: inline-block; padding: 11px 0; margin: -11px 0; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: .25em; }
+html body #tl-key-pop .sw-hist { width: 2px; margin: 2px 12px 0; border: 0; border-radius: 0; background: #B47B2B; }
 .tld-foot { margin: 0; padding: 6px 0 18px; border-top: 1px solid #E6DFD0; }
 .space-y-6 + .tld-foot { border: 0; text-align: center; margin-top: 12px; }
 .tld-pic { position: relative; align-self: start; width: 84px; height: 84px; padding: 0; border: 1px solid #D9D0BF; border-radius: 8px; overflow: hidden; background: #F1ECE0; cursor: zoom-in; }
@@ -85,7 +93,7 @@ html body:not(#ff-a):not(#ff-b):not(#ff-c) #timeline-scroll { scrollbar-gutter: 
   .tld-row:has(.tld-pic) .b { display: contents; }   /* the picture sits beside the heading; the words get the full width */
   .tld-row .tld-pic { grid-column: 2; grid-row: 2 / span 2; }
   .tld-row:has(.tld-pic) :is(h3, .k) { grid-column: 1; }
-  .tld-row:has(.tld-pic) :is(.d, .tld-map) { grid-column: 1 / -1; }
+  .tld-row:has(.tld-pic) :is(.d, .tld-map, .tld-hist) { grid-column: 1 / -1; }
   .tld-row .tld-map { justify-self: start; }
 }
 @media (max-width: 359px) { html:not(.ff-big) #tld-bar { padding: 0 6px; gap: 3px; } html:not(.ff-big) #tld-jump { width: 5.8em; } html:not(.ff-big):not(#ff-a) body:not(#ff-a):not(#ff-b):not(#ff-c) #tl-opts-btn { width: 6.7em; } }
