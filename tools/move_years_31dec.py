@@ -28,7 +28,7 @@ CODE = [
     ("if (!branches.includes(m.branch) || !tlInLine(m.branch, m.lines)) return;\n        const isUncertain", "if (m.nc || !branches.includes(m.branch) || !tlInLine(m.branch, m.lines)) return;   // nc: a birth, wedding or death alone is not a move\n        const isUncertain", 1),
     ("          year: m.yL,\n          title: `${m.who}: ${m.from} → ${m.to}`,", "          year: m.ty || m.yL,\n          title: `${m.who}: ${m.tf || m.from} → ${m.tt || m.to}`,", 1),
     ("rest: m.yA && m.yA !== m.yL ? 'arrived ' + m.yA : ''", "yt: m.yt, rest: !m.yt && m.yA && m.yA !== m.yL ? 'there by ' + m.yA : ''", 1),
-    ("`}\">${it.year}</span>", "`}\">${it.yt || it.year}</span>", 2),
+    ("`}\">${it.year}</span>", "`}\">${it.yt || it.year}</span>", 1),   # the old Compact row went when tools/timeline_decades_31dec.py drew the list
     ("const yrStr = arc.yL === arc.yA ?", "const yrStr = arc.yt && !arc.ta ? arc.yt : arc.yL === arc.yA ?", 1),
     ("if (!branches.includes(e.branch) || !tlInLine(e.branch, e.lines)) return;", "if (e.nc || !branches.includes(e.branch) || !tlInLine(e.branch, e.lines)) return;", 1),
     ("place: e.era, category: tag(e.branch, e.lines), kl: 'Lived here', rest: tlRest(e.era, e.s),", "place: e.tw || e.era, category: tag(e.branch, e.lines), kl: e.tk || 'Lived here', rest: tlRest(e.tw || e.era, e.ts || e.s),", 1),
