@@ -403,7 +403,18 @@
     function moreSpot() {
       var r2 = document.getElementById('wh-row2'); if (!r2) return null;
       var h = document.getElementById('ffp-more');
-      if (!h) { h = document.createElement('div'); h.id = 'ffp-more'; }
+      if (!h) {
+        h = document.createElement('div'); h.id = 'ffp-more';
+        // 06 F-ws-a: a switch that takes keyboard focus is scrolled fully into its strip, never left under the "older" button
+        h.addEventListener('focusin', function (e) {
+          var b = e.target, st = b && b.closest && b.closest('#ffp-bday, .ffp-lv'); if (!st || st.parentNode !== h) return;
+          var r = b.getBoundingClientRect(), sr = st.getBoundingClientRect();
+          if (r.left < sr.left) st.scrollLeft -= sr.left - r.left + 4;
+          else if (r.right > sr.right) st.scrollLeft += Math.min(r.right - sr.right + 4, r.left - sr.left);
+          stripFade(st);
+        });
+        h.addEventListener('scroll', function (e) { if (e.target !== h) stripFade(e.target); }, true);
+      }
       if (h.parentNode !== r2 || h.nextSibling) r2.appendChild(h);
       return h;
     }
@@ -439,8 +450,15 @@
         if (row.scrollWidth > row.clientWidth + 1) box.classList.remove('ffp-fits');
       });
     }
+    // 06 L-ws-b: when the switches run past the edge, they fade out there, so it shows there is more to swipe to
+    function stripFade(st) {
+      if (!st) return;
+      var more = st.scrollLeft + st.clientWidth < st.scrollWidth - 2, less = st.scrollLeft > 2;
+      st.classList.toggle('ffp-fade-r', more); st.classList.toggle('ffp-fade-l', less);
+    }
     function placeMore() {
       phoneSwitches(); stripFit();
+      var st0 = document.querySelector('#ffp-more > #ffp-bday, #ffp-more > .ffp-lv'); if (st0) setTimeout(function () { stripFade(st0); }, 0);
       var h = moreSpot(), b = document.querySelector('#wh-bar .a11y-more'); if (!h) return;
       if (!b || b.parentNode === h) return;
       var n = parseInt(b.textContent, 10), full = b.title || b.textContent.replace(/\s*\u00b7\s*Show\s*$/, '');
@@ -530,6 +548,9 @@
         'html body #wh-bar > #wh-row2 > #ffp-more{flex:1 0 100%;justify-content:flex-start;margin:6px 0 0;min-height:46px;gap:6px;flex-wrap:nowrap;overflow:hidden}' +
         'html body #wh-bar #ffp-more > #ffp-bday, html body #wh-bar #ffp-more > .ffp-lv{display:flex!important;flex:1 1 auto!important;min-width:0!important;flex-wrap:nowrap!important;gap:6px;margin:0!important;width:auto!important;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:0!important;border:0!important;background:none!important;box-shadow:none!important}' +
         'html body #wh-bar #ffp-more > #ffp-bday[hidden]{display:none!important}' +
+        'html body #wh-bar #ffp-more > .ffp-fade-r{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}' +
+        'html body #wh-bar #ffp-more > .ffp-fade-l{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 28px),transparent)}' +
+        'html body #wh-bar #ffp-more > .ffp-fade-l.ffp-fade-r{-webkit-mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,transparent,#000 28px,#000 calc(100% - 28px),transparent)}' +
         'html body #wh-bar #ffp-more > #ffp-bday::-webkit-scrollbar, html body #wh-bar #ffp-more > .ffp-lv::-webkit-scrollbar{display:none}' +
         'html body:not(#ff-x):not(#ff-y) #wh-bar #ffp-more .a11y-more{min-width:124px!important;margin-left:auto!important;padding:0 12px!important}' +
         'html body #wh-bar #ffp-more .ffp-lv button{height:44px;min-width:44px;padding:0 10px;border:1px solid #e4dccf;border-radius:9px;background:#fff;color:#2a1a2c;font:600 15px/1.2 Inter,system-ui,sans-serif;box-shadow:none}' +
