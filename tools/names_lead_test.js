@@ -1,4 +1,5 @@
-// Short names on the Wheel (31 Dec 2026): no form of a name is an abbreviation or a title on its own.
+// Short names on the Wheel (31 Dec 2026): no form of a name is an abbreviation or a title on its own,
+// and Jr., Sr., II and III stay with the surname, with no stray comma.
 // Usage: node tools/names_lead_test.js   (from the repo root; reads wheel*.html, no browser needed)
 const fs = require('fs'); let bad = 0;
 const T = [
@@ -12,6 +13,13 @@ const T = [
   [{ name: 'J. Edgar Smith', given: 'J. Edgar', surname: 'Smith' }, 'J. Edgar Smith|Edgar Smith|J. Edgar|Edgar', 'J. Edgar'],
   [{ name: 'Sir John Percy Harris', given: 'John', surname: 'Harris' }, 'Sir John Percy Harris|Sir John Harris|John Harris|Sir John|John', 'John'],
   [{ name: 'Col. Joab Hoisington', given: 'Joab', surname: 'Hoisington' }, 'Joab Hoisington|Joab', 'Joab'],
+  [{ name: 'Isaac Boardman Jr.', given: 'Isaac', surname: 'Boardman' }, 'Isaac Boardman Jr.|Isaac Boardman|Isaac', 'Isaac'],
+  [{ name: 'Juan Santos Reyes, Jr.', given: 'Juan', surname: 'Reyes' }, 'Juan Santos Reyes Jr.|Juan Reyes Jr.|Juan Santos Reyes|Juan Reyes|Juan', 'Juan'],
+  [{ name: 'Juan Reyes, Jr.', given: 'Juan', surname: 'Reyes, Jr.' }, 'Juan Reyes Jr.|Juan Reyes|Juan', 'Juan'],
+  [{ name: 'Leonard Burt "Bud" Harris Sr', given: 'Leonard', surname: 'Harris' }, 'Leonard Burt "Bud" Harris Sr|Bud Harris Sr|Leonard Burt Harris Sr|Leonard Harris Sr|Bud Harris|Leonard Burt Harris|Leonard Harris|Bud|Leonard', 'Leonard'],
+  [{ name: 'John Hoisington (III)', given: 'John', surname: 'Hoisington' }, 'John Hoisington (III)|John Hoisington III|John Hoisington|John', 'John'],
+  [{ name: 'Ma. Teresa Reyes III', given: 'Ma. Teresa', surname: 'Reyes' }, 'Ma. Teresa Reyes III|Teresa Reyes III|Ma. Teresa Reyes|Teresa Reyes|Ma. Teresa|Teresa', 'Ma. Teresa'],
+  [{ name: 'Juan Jr.', given: 'Juan', surname: '' }, 'Juan Jr.|Juan', 'Juan'],
   [{ name: 'Ma Long', given: 'Long', surname: 'Ma' }, null, 'Long'],
   [{ name: 'Maria Clara Santos', given: 'Maria Clara', surname: 'Santos' }, 'Maria Clara Santos|Maria Santos|Maria', 'Maria'],
   [{ name: 'Margaret Ann "Peggy" Berg', given: 'Margaret Ann', surname: 'Berg' }, 'Margaret Ann "Peggy" Berg|Peggy Berg|Margaret Ann Berg|Margaret Berg|Peggy|Margaret', 'Margaret'],
