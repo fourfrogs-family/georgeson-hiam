@@ -857,7 +857,7 @@
    "y": 1909,
    "line": "Landed at Quebec, Canada",
    "when": "13 August 1909",
-   "note": "The Wunders left Hussenbach, a German village on the Volga in Russia, and reached Quebec on the *Lake Michigan*. The next day they entered the United States at Sault Ste. Marie.",
+   "note": "The Wunders left New Hussenbach, a German village on the Volga in Russia, and reached Quebec on the *Lake Michigan*. The next day they entered the United States at Sault Ste. Marie.",
    "more": "Their daughter Katherine was born on the way, on 4 August. They made their home in North Dakota.",
    "src": "Henry’s 1916 citizenship papers",
    "ppl": [
@@ -870,14 +870,14 @@
      "their daughter"
     ]
    ],
-   "from": "Hussenbach, Volga, Russia",
+   "from": "New Hussenbach, Volga, Russia",
    "to": "Island Park Township, North Dakota",
    "places": [
     {
-     "n": "Hussenbach, Volga, Russia",
+     "n": "New Hussenbach, Volga, Russia",
      "at": [
-      50.93,
-      46.75
+      50.9347,
+      46.7517
      ],
      "t": "Last home in Russia"
     },
@@ -1471,7 +1471,7 @@
    "storyNote": "Anna Brita was Anna Maria’s mother. She is probably the Bertha Thompson living a few farms from Anna Maria in 1900, who came in 1896."
   },
   "M39": {
-   "storyNote": "The Wunders left Hussenbach, a German village on the Volga in Russia, and reached Quebec on the Lake Michigan. The next day they entered the United States at Sault Ste. Marie."
+   "storyNote": "The Wunders left New Hussenbach, a German village on the Volga in Russia, and reached Quebec on the Lake Michigan. The next day they entered the United States at Sault Ste. Marie."
   },
   "ROS-M01": {
    "storyNote": "Brother and sister Helmuth and Johanna sailed together. They were going to their half-aunt Sarah Siegfried at West Grove, Iowa."
