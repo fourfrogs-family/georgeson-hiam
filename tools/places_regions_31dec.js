@@ -70,7 +70,9 @@ const DATA = '\nconst REGIONS = ' + JSON.stringify(R) + ';\n';
 /* ---- the map's Places panel ---- */
 block('storymap.html', T, 'style', `
   /* tools/places_regions_31dec.js: Towns / States and countries */
-  #ph-panel .ph-by { display: grid; grid-template-columns: 1fr 1.7fr; margin: 0 0 8px; border: 1px solid #bfb4a3; border-radius: 10px; overflow: hidden; }
+  #ph-panel .ph-by { display: grid; grid-template-columns: 1fr 1.7fr; margin: 0 0 10px; border: 1px solid #bfb4a3; border-radius: 10px; overflow: hidden; }
+  #ph-panel .ph-head { flex-wrap: wrap; }
+  #ph-panel .ph-nav .ph-pos { min-width: 0; white-space: normal; line-height: 1.2; }
   #ph-panel .ph-by button { min-height: 44px; padding: 4px 8px; border: 0; background: #fff; }
   #ph-panel .ph-by button + button { border-left: 1px solid #bfb4a3; }
   #ph-panel .ph-by button[aria-pressed="true"] { background: #351f38; color: #fff; }
@@ -157,12 +159,13 @@ swaps('storymap.html', [
   ['zoom', "z2.addEventListener('click', () => map.flyToBounds(", "z2.addEventListener('click', () => reg ? fitTo(inReg(reg)) : map.flyToBounds("],
   ['scope', "document.getElementById('ph-allp').addEventListener('change', () => { refreshPlaces(); const sc", "document.getElementById('ph-allp').addEventListener('change', () => { refreshPlaces(); if (reg && showRegion(reg)) return; const sc"],
   ['branch change', "setTimeout(() => { if (!on) return; refreshPlaces(); const sc", "setTimeout(() => { if (!on) return; refreshPlaces(); if (reg && showRegion(reg, true)) return; const sc"],
-  ['switch', "      '<label class=\"ph-scope\"><input type=\"checkbox\" id=\"ph-allp\">",
-    "      '<div class=\"ph-by\" role=\"group\" aria-label=\"List places by\"><button type=\"button\" data-by=\"t\" aria-pressed=\"true\">Towns</button><button type=\"button\" data-by=\"r\" aria-pressed=\"false\">States and countries</button></div>' +\n      '<label class=\"ph-scope\"><input type=\"checkbox\" id=\"ph-allp\">"],
-  ['lists', "'<ol class=\"ph-list\">' + PH.map(", "'<ol class=\"ph-list ph-regs\" hidden></ol><ol class=\"ph-list ph-towns\">' + PH.map("],
+  // the switch and "Show all on the map" sit above the place's details, so they never move as the details change (06 F-pl-a)
+  ['head', "<div class=\"ph-head\"><span class=\"ph-label\">Places</span><button", "<div class=\"ph-head\"><button type=\"button\" class=\"ph-zoom\">Show all on the map</button><button"],
+  ['switch', "      '<div class=\"ph-nav\">", "      '<div class=\"ph-by\" role=\"group\" aria-label=\"List places by\"><button type=\"button\" data-by=\"t\" aria-pressed=\"true\">Towns</button><button type=\"button\" data-by=\"r\" aria-pressed=\"false\">States and countries</button></div>' +\n      '<div class=\"ph-nav\">"],
+  ['lists', "'<button type=\"button\" class=\"ph-zoom\">Show all on the map</button>' +\n      '<ol class=\"ph-list\">' + PH.map(", "'<ol class=\"ph-list ph-regs\" hidden></ol><ol class=\"ph-list ph-towns\">' + PH.map("],
   ['wire', "    panel.querySelectorAll('.ph-list button').forEach((b) => b.addEventListener('click', () => { show(+b.dataset.i);",
 `    document.addEventListener('ff-family-change', () => setTimeout(() => { if (!on) return; refreshPlaces(); if (reg) showRegion(reg, true); else if (cur >= 0) show(cur, true); }, 500));
-    panel.querySelector('.ph-by').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setBy(b.dataset.by === 'r'); });
+    panel.querySelector('.ph-by').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; setBy(b.dataset.by === 'r'); const x = panel.querySelector('.ph-listbox'); x.open = true; if (!wide()) x.scrollIntoView({ block: 'nearest' }); });
     panel.querySelector('.ph-regs').addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return; if (b.dataset.r) showRegion(b.dataset.r); else show(+b.dataset.i);
       const h = body.querySelector('.ph-name'); if (h) { h.tabIndex = -1; body.scrollIntoView({ block: 'nearest' }); h.focus({ preventScroll: true }); }

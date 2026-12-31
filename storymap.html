@@ -6015,7 +6015,9 @@ window.addEventListener('load', () => setTimeout(() => {
 </style>
 <style id="places-regions-31dec">
   /* tools/places_regions_31dec.js: Towns / States and countries */
-  #ph-panel .ph-by { display: grid; grid-template-columns: 1fr 1.7fr; margin: 0 0 8px; border: 1px solid #bfb4a3; border-radius: 10px; overflow: hidden; }
+  #ph-panel .ph-by { display: grid; grid-template-columns: 1fr 1.7fr; margin: 0 0 10px; border: 1px solid #bfb4a3; border-radius: 10px; overflow: hidden; }
+  #ph-panel .ph-head { flex-wrap: wrap; }
+  #ph-panel .ph-nav .ph-pos { min-width: 0; white-space: normal; line-height: 1.2; }
   #ph-panel .ph-by button { min-height: 44px; padding: 4px 8px; border: 0; background: #fff; }
   #ph-panel .ph-by button + button { border-left: 1px solid #bfb4a3; }
   #ph-panel .ph-by button[aria-pressed="true"] { background: #351f38; color: #fff; }
@@ -6143,15 +6145,14 @@ const REGION_OFF = {"CANADA":{"n":"Canada","br":["georgeson"]},"ENGLAND":{"n":"E
     btn.textContent = 'Places'; btn.setAttribute('aria-pressed', 'false'); old.replaceWith(btn);
     panel = document.createElement('section'); panel.id = 'ph-panel'; panel.hidden = true; panel.setAttribute('aria-label', 'Places');
     panel.innerHTML =
-      '<div class="ph-head"><span class="ph-label">Places</span><button type="button" id="ph-back">Back to the story</button></div>' +
+      '<div class="ph-head"><button type="button" class="ph-zoom">Show all on the map</button><button type="button" id="ph-back">Back to the story</button></div>' +
+      '<div class="ph-by" role="group" aria-label="List places by"><button type="button" data-by="t" aria-pressed="true">Towns</button><button type="button" data-by="r" aria-pressed="false">States and countries</button></div>' +
       '<div class="ph-nav"><button type="button" class="ph-prev" aria-label="Previous place">‹ Previous</button>' +
       '<span class="ph-pos" aria-live="polite"></span>' +
       '<button type="button" class="ph-next" aria-label="Next place">Next ›</button></div>' +
       '<div class="ph-body"></div>' +
       '<details class="ph-listbox"><summary><span class="ph-sum">All places (' + PH.length + ')</span></summary>' +
-      '<div class="ph-by" role="group" aria-label="List places by"><button type="button" data-by="t" aria-pressed="true">Towns</button><button type="button" data-by="r" aria-pressed="false">States and countries</button></div>' +
       '<label class="ph-scope"><input type="checkbox" id="ph-allp"> Every place in the archive</label>' +
-      '<button type="button" class="ph-zoom">Show all on the map</button>' +
       '<ol class="ph-list ph-regs" hidden></ol><ol class="ph-list ph-towns">' + PH.map((q, j) => '<li><button type="button" data-i="' + j + '"><span class="ph-sw" style="--c:' + colour(q.b) + '"></span>' +
         esc(q.n) + '<span class="ph-n">' + count(q.ev, 'event', 'events') + '</span></button></li>').join('') + '</ol></details>';
     side.appendChild(panel);
@@ -6162,7 +6163,7 @@ const REGION_OFF = {"CANADA":{"n":"Canada","br":["georgeson"]},"ENGLAND":{"n":"E
     wireFind();   // map-pass2-14dec M05
     panel.querySelector('.ph-zoom').addEventListener('click', () => map.flyToBounds(L.latLngBounds(PH.map((q) => [q.lat, q.lng])), { padding: [24, 24], duration: 0.8, animate: !matchMedia('(prefers-reduced-motion: reduce)').matches }));
     document.addEventListener('ff-family-change', () => setTimeout(() => { if (!on) return; refreshPlaces(); if (reg) showRegion(reg, true); else if (cur >= 0) show(cur, true); }, 500));
-    panel.querySelector('.ph-by').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setBy(b.dataset.by === 'r'); });
+    panel.querySelector('.ph-by').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; setBy(b.dataset.by === 'r'); const x = panel.querySelector('.ph-listbox'); x.open = true; if (!wide()) x.scrollIntoView({ block: 'nearest' }); });
     panel.querySelector('.ph-regs').addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return; if (b.dataset.r) showRegion(b.dataset.r); else show(+b.dataset.i);
       const h = body.querySelector('.ph-name'); if (h) { h.tabIndex = -1; body.scrollIntoView({ block: 'nearest' }); h.focus({ preventScroll: true }); }
