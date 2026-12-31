@@ -543,7 +543,7 @@ STORY_FACTS = {
     'Brothers next door': (1790, 'brought the first federal census, which found Isaac Hoisington living next door to his brother Bliss.', '', True),
     'The last report card': (13, 'years old when Wilhelmine\'s last report card from the Radnice girls\' school came home, signed by her father.', '', False),
     'The sermon book': (1867, 'is the year Friedrich Wilhelm Rosenow signed his sermon book at Prenzlau and sailed for America as a widower.', '', True),
-    "Jenny's father": (1909, 'is the year Jenny was born in her mother\'s apartment. Family lore says her father was a Polish nobleman.', '', True),
+    "Jenny's father": (1909, 'is the year Jenny was born. Entry 218 names her mother, Wilhelmine Rajman, and leaves her father unnamed.', '', True),
     'The first waltz at 88': (88, 'years old when John Yorkson danced the first waltz at his 60th wedding anniversary.', '', False),
     '"George Hiam has bought a team of mules"': (1, 'team of mules made the newspaper: The Fargo Forum reported George Hiam\'s purchase on 19 March 1907.', '', False),
     'Born on the way': (4, 'children left Hussenbach with Henry and Marie Wunder in 1909, and one more was born on the way: Katherine.', '', False),
@@ -629,6 +629,9 @@ def load_stories(path):
         z['tp'] = TOPIC_OF.get(z['t'], 'Not sorted yet')
         if z['t'] in STORY_STARS:
             z['st'] = 1
+        if z["t"] == "Jenny's father":
+            z["related"] = [['Explore the mystery', 'mysteries.html?branch=rosenow&open=jenny-father']]
+            z["credit"] = 'Weißwasser civil birth register, 1909, entry 218. Family copy.'
         if z['t'] in STORY_FACTS:
             n, words, pre, year = STORY_FACTS[z['t']]
             z['fact'] = {'n': n, 't': words}
