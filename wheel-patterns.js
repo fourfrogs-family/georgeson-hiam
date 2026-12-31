@@ -37,9 +37,10 @@
   function maybeLiving(p) {
     var s = lensSpan(p), b = s[0], d = s[1], cut = new Date().getFullYear() - 110;
     if (d !== null || p.deathDate || (b !== null && b <= cut)) return false;
-    // no dates at all: not living when a partner or a child (or their child…) on this Wheel was born more than 110 years ago (e.g. colonial wives)
+    // no dates at all: not living when a child (or their child…) on this Wheel was born more than 110 years ago (e.g. colonial wives).
+    // A partner's dates prove nothing about this person (06 F-al-a), so only descendants count.
     if (b === null && p.ahn > 1 && typeof ANCESTORS !== 'undefined') {
-      var near = [ANCESTORS[p.ahn ^ 1]];
+      var near = [];
       for (var k = Math.floor(p.ahn / 2), j = 0; k > 1 && j < 6; k = Math.floor(k / 2), j++) near.push(ANCESTORS[k]);   // child, grandchild…
       if (near.some(function (q) { if (!q || q.private) return false; var y = lensSpan(q)[0]; return y !== null && y <= cut; })) return false;
     }
