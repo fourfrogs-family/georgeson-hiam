@@ -202,3 +202,5 @@
   if (window.ResizeObserver) new ResizeObserver(function () { drawMap(); }).observe(svg); else window.addEventListener('resize', drawMap);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawMap);
 })();
+
+// Published 31 Dec 2026
