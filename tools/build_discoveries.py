@@ -702,12 +702,12 @@ def load_moves(path):
     src = open(path, encoding='utf8').read()
     out = []
     for m in js_literal(src, 'ALL_MIGRATIONS'):
-        if m.get('branch') not in BRANCHES or not m.get('yL'):
+        if m.get('branch') not in BRANCHES or not m.get('yL') or m.get('nc'):   # nc: tools/move_years_31dec.py
             continue
         la1, lo1, la2, lo2 = map(math.radians, (m['fLat'], m['fLng'], m['tLat'], m['tLng']))
         h = math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
         mi = round(2 * 3958.8 * math.asin(math.sqrt(h)))
-        out.append([m['branch'], int(m['yL']), mi, m.get('from') or '', m.get('to') or '', m.get('who') or '', 1 if m.get('st') == 'dashed' else 0])
+        out.append([m['branch'], int(m.get('ty') or m['yL']), mi, m.get('from') or '', m.get('to') or '', m.get('who') or '', 1 if m.get('st') == 'dashed' else 0])
     out.sort(key=lambda r: r[1])
     return out
 

@@ -63,6 +63,7 @@ const STYLE = `<style id="${TAG}">
     html body:not(#mc-a):not(#mc-b):not(#mc-c) #mf-tools { column-gap: 8px !important; }
     html body:not(#mc-a):not(#mc-b):not(#mc-c) #mf-tools > * { margin-left: 0 !important; margin-right: 0 !important; }
     html body:not(#mc-a):not(#mc-b):not(#mc-c) #mf-tools :is(#mf-places, #legend-toggle-btn) { padding: 0 12px !important; color: #2a1a2c; }
+    html body:not(#mc-a):not(#mc-b):not(#mc-c) #mf-tools #mf-places[aria-pressed="true"] { color: #fff; }
     html body:not(#mc-a):not(#mc-b):not(#mc-c) #mf-tools > .mc-row .leaflet-control-zoom a + a { border-left-color: #c9c2b4 !important; }
     html body:not(#mc-a):not(#mc-b):not(#mc-c) #mf-tools :is(#mf-places, #map-pick, #legend-toggle-btn)[aria-expanded="true"], html body:not(#mc-a):not(#mc-b):not(#mc-c) #mf-tools #mf-places[aria-pressed="true"] { border-color: #2a1a2c !important; }
   }
