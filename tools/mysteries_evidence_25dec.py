@@ -58,6 +58,7 @@ M = {
    against=("Doesn't fit", 'A Liverpool paper has the Lake Michigan sailing east on 3 August, which does not fit the crossing as told.')),
  'walter-arrival': dict(h=L, t="1923. It is his own answer in the 1930 census, and coming over at 19, as the family says, means between July 1922 and July 1923.",
    against=('Against it', 'His 1981 obituary says 1921.')),
+ 'jenny-father': dict(h=U),
  'jenny-arrival': dict(h=L, t="1925. It is her own answer in the 1930 census, and her mother reached New York in October 1925.",
    against=('Against it', 'Her 1997 obituary says 1926. No passenger list for her has been found.')),
  'raimann-spelling': dict(h=L, t="One name written different ways by different clerks. Raimann is on the oldest Czech registers, so we use it for the line.",

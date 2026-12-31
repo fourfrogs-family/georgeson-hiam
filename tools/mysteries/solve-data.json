@@ -1441,6 +1441,71 @@
    }
   },
   {
+   "id": "jenny-father",
+   "short": "Jenny’s father",
+   "b": "rosenow",
+   "q": "Who was Jenny Raymann’s father?",
+   "tree": "Father unknown",
+   "sure": "Father unknown",
+   "records": [
+    {
+     "b": "Weißwasser, June 30, 1909",
+     "t": "Wilhelmine Rajman gave birth to Johanna Margarete in her apartment. Our copy of entry 218 names no father. Her daughter later went by Jenny Raymann.",
+     "img": [
+      {
+       "f": "img-kfxgk75w33.jpg",
+       "t": "Johanna Margarete Rajman’s birth entry",
+       "k": "Birth record",
+       "kd": "1909",
+       "c": "Johanna Margarete Rajman, later known as Jenny Raymann, was born in Weißwasser on June 30, 1909. Our copy of birth entry 218 names her mother, Wilhelmine Rajman, and gives no father’s name.",
+       "sx": "Source: Weißwasser civil birth register, 1909, entry 218. Family copy.",
+       "pp": [
+        [
+         "Jenny Raymann",
+         "P011"
+        ],
+        [
+         "Wilhelmine Rajman",
+         "P020"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "suggests": "One family story says Wilhelmine worked for a Polish nobleman and that he was Jenny’s father. We have no record confirming his identity, title or nationality.",
+   "missing": "A contemporary record naming Jenny’s father.",
+   "where": [
+    "The complete birth entry, including any notes added in the margins.",
+    "Jenny’s baptism or a guardianship or child support record.",
+    "A dated letter from Wilhelmine or Jenny that names him or describes where Wilhelmine worked."
+   ],
+   "links": [
+    {
+     "href": "wheel.html?person=P011",
+     "t": "Jenny on the Family Wheel"
+    },
+    {
+     "href": "wheel.html?person=P020",
+     "t": "Her mother Wilhelmine"
+    },
+    {
+     "href": "discoveries.html?view=stories&book=53&branch=rosenow",
+     "t": "Read the story"
+    }
+   ],
+   "help": {
+    "ask": "Do you have a letter or record that mentions Jenny’s father? Who wrote it, and when?",
+    "need": "A letter or record naming him",
+    "fields": [
+     {
+      "k": "note",
+      "label": "What you know"
+     }
+    ]
+   }
+  },
+  {
    "id": "jenny-arrival",
    "short": "When Jenny came to America",
    "b": "rosenow",
