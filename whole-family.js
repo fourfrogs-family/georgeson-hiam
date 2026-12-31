@@ -6,6 +6,7 @@
 (function () {
   'use strict';
   var D = window.FF_WHOLE_FAMILY; if (!D) return;
+  var REL = {}, RP = (window.FF_RELATIVES || {}).people || {}; Object.keys(RP).forEach(function (id) { REL[RP[id].n + '|' + RP[id].y] = id; });
   var P = D.people, M = D.meta, byId = {}, byAhn = {};
   // A share link lists only the families it shares (27 Dec 2026), like every other page
   if (window.FFShare && FFShare.on) P = P.filter(function (p) { return p.br && FFShare.has(p.br); });
@@ -39,9 +40,10 @@
     if (p.p.length) f += '<dt>Parents</dt><dd>' + list(p.p) + '</dd>';
     if (p.sp.length) f += '<dt>Married</dt><dd>' + p.sp.map(function (s) { return link(s.i) + (s.m ? ' <span class="muted">(' + esc(window.FFPlace ? FFPlace.full(s.m) : s.m) + ')</span>' : ''); }).join('; ') + '</dd>';
     if (p.k.length) f += '<dt>Children</dt><dd>' + list(p.k) + '</dd>';   // no hidden-people counts (Council 13 Dec)
-    var src = p.c === 'tree' ? 'From ' + esc(M.tree) + '.' : 'From the family’s research, also on the Family Wheel.';
+    var src = p.c === 'tree' ? 'From ' + esc(M.tree) + '.' : 'From the family’s research.';
     var cf = '';
-    var acts = p.a ? '<div class="acts"><a href="wheel.html?person=' + encodeURIComponent(p.a) + '">See ' + esc(p.lv ? 'them' : p.n.split(' ')[0]) + ' on the Family Wheel</a></div>' : '';
+    var on = p.a || (!p.lv && REL[p.n + '|' + (p.y || '')]);   // a relative without a slice has a card too (relatives-data.js)
+    var acts = on ? '<div class="acts"><a href="wheel.html?person=' + encodeURIComponent(on) + '">See ' + esc(p.lv ? 'them' : p.n.split(' ')[0]) + ' on the Family Wheel</a></div>' : '';
     return '<details id="' + p.id + '" style="--c:' + b.color + '"><summary><span class="nm">' + esc(p.n) + (p.y ? '<small>' + esc(p.y) + '</small>' : '') + '</span>' +
       '<span class="tags">' + tags + '</span><span class="rel">' + esc(p.r) + '</span></summary>' +
       '<div class="body"><dl class="facts">' + f + '</dl><p class="src">' + src + '</p>' + cf + acts + '</div></details>';

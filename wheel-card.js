@@ -104,10 +104,9 @@
     }
     return '<nav class="wc-ring" aria-label="Same generation">' + arrow(ring[i-1],true) + arrow(ring[i+1],false) + '</nav>';
   }
-  function familyRows(a, extras) {
-    var f = typeof FAMILY !== 'undefined' && FAMILY[a] || {};
-    function person(n) { return readable(n) ? {a:n,n:ANCESTORS[n].name} : null; }
-    function row(title, entries, order) {
+  function person(n) { return readable(n) ? {a:n,n:ANCESTORS[n].name} : null; }
+  function rowsFor(a, extras) {
+    return function row(title, entries, order) {
       var list = (entries || []).filter(function (c) {
         return c && c.n && !c.private && (!c.a || (+c.a !== a && readable(+c.a)));
       });
@@ -120,7 +119,10 @@
       }).join('');
       // Halley 19 Dec: a long list sits in 2-3 columns (read down, then across) in birth order, never one long scroll
       return '<div class="wc-row' + (list.length > 3 ? ' wc-long' : '') + '"><strong>' + title + '</strong><div>' + names + '</div></div>';
-    }
+    };
+  }
+  function familyRows(a, extras) {
+    var f = typeof FAMILY !== 'undefined' && FAMILY[a] || {}, row = rowsFor(a, extras);
     var child = Math.floor(a/2), other = a%2 ? a-1 : a+1;
     var children = (f.k || []).slice();
     if (readable(child) && !children.some(function(c){return +c.a === child || c.n === ANCESTORS[child].name;})) children.unshift(person(child));
@@ -130,6 +132,80 @@
       (a > 1 && !spouses.some(function(n){return n.a === other;}) ? row('Co-parent',[person(other)]) : '') +
       row('Children',children,1) + row('Siblings',f.s,1) + row('Half-siblings',f.h,1);
     return rows ? '<section class="wc-family" aria-label="Family">' + rows + '</section>' : '';
+  }
+  // AUNTS-UNCLES-31DEC (Council 31 Dec 2026, Halley "Yes, all four"): a brother, sister or child without a slice opens on a card
+  // of their own. Who may appear, and every tie, comes only from this page's own FAMILY lists, so a shared part of the Wheel
+  // never shows anyone it does not already name. Facts and memories: relatives-data.js (tools/relatives_31dec.py).
+  var REL = window.FF_RELATIVES || { people: {}, memories: [] }, relKey = {}, relKin = null;
+  Object.keys(REL.people).forEach(function (id) { var r = REL.people[id]; relKey[r.n + '|' + r.y] = id; });
+  // someone who married a relative without a slice ("sp" in the data): shown wherever that relative is
+  function mates(id) { return Object.keys(REL.people).filter(function (k) { return REL.people[k].sp === id || REL.people[id].sp === k; }); }
+  function relId(c) { return relKey[c.n + '|' + (c.y || '')] || ''; }
+  function kinOf(id) {   // [{a: slot, t: 's' | 'h' | 'k'}], brothers and sisters first
+    if (!relKin) {
+      relKin = {};
+      Object.keys(typeof FAMILY !== 'undefined' ? FAMILY : {}).map(Number).sort(function (x, y) { return x - y; }).forEach(function (a) {
+        if (!readable(a)) return;
+        ['s','h','k'].forEach(function (t) { (FAMILY[a][t] || []).forEach(function (c) {
+          var r = !c.a && !c.private && relId(c); if (!r) return;
+          var l = relKin[r] = relKin[r] || [];
+          if (!l.some(function (x) { return x.t === t && ANCESTORS[x.a].pid === ANCESTORS[a].pid; })) l.push({ a: a, t: t });
+        }); });
+      });
+    }
+    return (relKin[id] || []).slice().sort(function (x, y) { return 'shk'.indexOf(x.t) - 'shk'.indexOf(y.t); });
+  }
+  // "{P506:Sarah}" in a memory is a way to meet Sarah: a link when this Wheel shows them, plain words when it doesn't or it is their own card
+  function nameLinks(t, self) {
+    return esc(t).replace(/\{(P\d+):([^}]+)\}/g, function (_, id, n) {
+      if (id === self) return n;
+      var a = Object.keys(ANCESTORS).map(Number).filter(function (k) { return ANCESTORS[k].pid === id && readable(k); })[0];
+      return a ? '<button type="button" class="wc-in" data-wc-sel="' + a + '">' + n + '</button>' : REL.people[id] && (kinOf(id).length || kinOf(REL.people[id].sp).length) ? '<button type="button" class="wc-in" data-wc-rel="' + id + '">' + n + '</button>' : n;
+    });
+  }
+  function memoryHtml(id) {
+    return REL.memories.filter(function (m) { return m.on.indexOf(id) >= 0; }).map(function (m) {
+      return '<section class="wc-mem" aria-label="Family memory"><p class="wc-tell">' + nameLinks(m.text, id) + '</p>' + (m.by ? '<p>' + nameLinks(m.by, id) + '</p>' : '') +
+        (m.src ? '<p>Source: ' + esc(m.src) + '</p>' : '') + '<a class="wc-link" data-wc-leave="1" href="' + esc(m.u) + '">Read the story</a></section>';
+    }).join('');
+  }
+  function relativeHtml(id, extras) {
+    var r = REL.people[id], kin = kinOf(id), row = rowsFor(0, extras), first = kin[0];
+    var word = function (t) { return t === 'k' ? (r.sx === 'm' ? 'Son' : r.sx === 'f' ? 'Daughter' : 'Child') : (t === 'h' ? 'Half-' : '') + (r.sx === 'm' ? 'brother' : r.sx === 'f' ? 'sister' : 'sibling'); };
+    var cap = function (w) { return w.charAt(0).toUpperCase() + w.slice(1); };
+    var sib = first && first.t === 's' ? FAMILY[first.a].s || [] : [], half = first && first.t === 's' ? FAMILY[first.a].h || [] : first && first.t === 'h' ? [person(first.a)] : [];
+    var not = function (c) { return c && relId(c) !== id && (c.a || relId(c)); };   // someone who may be living has no entry, so a relative's card never names them
+    var sum = [], at = function (v) { return /^Near /.test(v) ? ' n' + v.slice(1) : ' in ' + v; };
+    if (r.by || r.bp) sum.push('Born' + (r.by ? ' ' + r.by : '') + (r.bp ? at(r.bp) : ''));
+    if (r.dy || r.dp) sum.push('Died' + (r.dy ? ' ' + r.dy : '') + (r.dp ? at(r.dp) : ''));
+    var wed = mates(id).map(function (k) { return { n: REL.people[k].n, y: REL.people[k].y }; });
+    var rows = row('Parents', kin.filter(function (x) { return x.t === 'k'; }).map(function (x) { return person(x.a); })) + row('Spouse', wed) +
+      row('Siblings', (first && first.t === 's' ? [person(first.a)] : []).concat(sib.filter(not)), 1) + row('Half-siblings', half.filter(not), 1);
+    var add = '/add/?archive=GH&amp;person=' + encodeURIComponent(id) + '&amp;kind=';
+    var tie = first ? cap(word(first.t)) + ' of ' + ANCESTORS[first.a].name : r.sp ? (r.sx === 'm' ? 'Husband' : r.sx === 'f' ? 'Wife' : 'Spouse') + ' of ' + REL.people[r.sp].n : '';
+    return '<div class="wc-id"><div style="min-width:0;flex:1"><h2 tabindex="-1">' + esc(r.n) + '</h2>' +
+      (sum.length ? '<p class="wc-sum">' + sum.map(function (v) { return '<span>' + esc(v) + '</span>'; }).join('') + '</p>' : r.y ? '<p class="wc-life">' + esc(r.y) + '</p>' : '') +
+      '<p class="wc-anchor">' + esc([tie, r.job].filter(Boolean).join(' · ')) + '</p></div></div>' +
+      memoryHtml(id) + (r.say ? '<section class="wc-mem" aria-label="About ' + esc(r.n) + '"><p class="wc-tell">' + esc(r.say) + '</p><p>Source: ' + esc(r.src) + '</p></section>' : '') +
+      (rows ? '<section class="wc-family" aria-label="Family">' + rows + '</section>' : '') +
+      '<div class="wc-acts"><button type="button" class="wc-btn" data-wc-copy="' + esc(id) + '" aria-live="polite">Copy link</button></div>' +
+      (window.FFShare && FFShare.on ? '' : '<div class="wc-help" role="group" aria-label="Know something about ' + esc(r.n) + '?"><div>' +
+        '<a class="wc-btn wc-dash" data-wc-leave="1" href="' + add + 'memory">Share a memory or photo</a>' +
+        '<a class="wc-btn wc-dash" data-wc-leave="1" href="' + add + 'fix">Suggest a correction</a></div></div>');
+  }
+  function copyRelative(btn) {
+    var url = location.origin + location.pathname + '?person=' + btn.getAttribute('data-wc-copy');
+    var done = function (ok) { btn.textContent = ok ? 'Link copied' : 'The link wasn’t copied'; setTimeout(function () { btn.textContent = 'Copy link'; }, 2500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(false); }); else done(false);
+  }
+  // Open one relative's card over the person they belong to. False when this Wheel doesn't name them.
+  function openRelative(id) {
+    var k = REL.people[id] && (kinOf(id)[0] || kinOf(REL.people[id].sp)[0]); if (!k) return false;
+    selectAncestor(k.a, true);
+    var root = document.querySelector('#dossier-content .wc-card, #dossier-content.wc-card') || document.querySelector('.wc-card');
+    if (!root || !root.wcRelative) return false;
+    root.wcRelative({ name: REL.people[id].n, years: REL.people[id].y, group: '' }, null);
+    return true;
   }
   // Birth order: the year in the list entry ("b. 1895", "1900–1931"), else the person's own birth date on the Wheel.
   // Undated people keep their recorded order and go after the dated ones.
@@ -317,6 +393,9 @@
     '.wc-l1 .wc-life{margin:2px 0 0}.wc-l1 .wc-anchor{margin:2px 0 0;font-size:15px;color:#594c57}',
     '.wc-story{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:8px 0 0;padding:0 10px;border:1px solid #e4dccf;border-left:4px solid var(--wc-c,#B8860B);border-radius:8px;background:#fff;cursor:pointer;color:#2a1a2c;text-align:left;font:600 15px/1.2 "Playfair Display",Georgia,serif}',
     '.wc-story svg{flex:none;color:#8A5A00}.wc-story span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline;text-decoration-color:#B9B1A2;text-underline-offset:3px}',
+    '.wc-mem{margin:10px 0 0;padding:10px 12px;border:1px solid #e4dccf;border-left:4px solid var(--wc-c,#B8860B);border-radius:8px;background:#fff}.wc-mem p{margin:0;font-size:15px;line-height:1.45;color:#4a4250}.wc-mem .wc-tell{margin:0 0 6px;font-size:16px;line-height:1.5;color:#2a1a2c}',
+    '.wc-in{display:inline;padding:6px 0;margin:-6px 0;border:0;background:none;font:inherit;font-weight:600;color:#2a1a2c;text-decoration:underline;text-decoration-color:#B9B1A2;text-underline-offset:3px;cursor:pointer}.wc-in:focus-visible{outline:3px solid #cad942;outline-offset:2px}',
+    'html body #dossier-panel .wc-rel .wc-id h2{outline:none!important}.wc-rel>[hidden],.wc-card>.wc-rel[hidden]{display:none!important}',
     '.wc-story small{flex:none;font:600 15px Inter,system-ui,sans-serif;color:#594c57}.wc-story:hover{border-color:#2a1a2c}',
     '.wc-l1 .wc-family{margin:8px 0 0;padding-top:2px;border-top:1px solid #e4dccf;border-bottom:0}.wc-l1 .wc-row{border-top:0}',
     '.wc-l1 .wc-row{grid-template-columns:80px minmax(0,1fr);column-gap:8px;padding:1px 0}',
@@ -713,7 +792,7 @@
       (sum.length ? '<p class="wc-sum">' + sum.map(function (v) { return '<span>' + esc(v) + '</span>'; }).join('') + '</p>' : '') +
       (anchor || rel ? '<p class="wc-anchor">' + esc([anchor, rel].filter(Boolean).join(' · ')) + '</p>' : '') + '<div class="wc-cousin"></div>' +
       (badge ? '<div class="wc-badge"></div>' : '') + '</div></div>' +
-      feat + kidsHtml +
+      (REL.memories.some(function (m) { return m.on.indexOf(p.pid) >= 0; }) ? memoryHtml(p.pid) : feat) + kidsHtml +
       '<div class="wc-acts"></div>' +
       (p.pid ? '<div class="wc-help" role="group" aria-label="Know something about ' + esc(who) + '?"><div>' +
         '<a class="wc-btn wc-dash" data-wc-leave="1" href="/add/?archive=GH&amp;person=' + encodeURIComponent(p.pid) + '&kind=memory">Share a memory or photo</a>' +
@@ -744,6 +823,30 @@
     packRows(l1); if (packer) packer.disconnect(); if (window.ResizeObserver) { packer = new ResizeObserver(function () { packRows(l1); }); packer.observe(l1); }
     if (typeof fixTurns === 'function') fixTurns(root);
 
+    // a relative without a slice: one card at a time in the same place; Back goes to the name that was pressed
+    var open = [];
+    function openExtra(info, from) {
+      var id = relId({ n: info.name, y: info.years }), detail = document.createElement('div'), scroll = box.scrollTop;
+      var under = [].slice.call(root.children).filter(function (n) { return !n.hidden; });
+      var back = under[0] && under[0].wcName || who;
+      detail.className = 'wc-rel wc-l1'; detail.wcName = firstName({ name: info.name });
+      detail.innerHTML = '<div class="wc-top"><button type="button" class="wc-back" aria-label="Back to ' + esc(back) + '">‹ Back</button></div>' + (id ? relativeHtml(id, extras) :
+        '<h2 tabindex="-1" class="wc-life">' + esc(info.name) + '</h2><p>' + esc(info.years || '') + '</p>' + (info.group ? '<p>' + esc(who) + '’s family · ' + esc(info.group) + '</p>' : '') +
+        (!(window.FFShare && FFShare.on) && allowMemory ? '<a class="wc-link" data-wc-leave="1" href="share.html?' + (named(info.name) ? '' : 'person=' + encodeURIComponent(info.name) + '&amp;') + 'kind=memory">Share a memory</a>' : ''));
+      root.appendChild(detail); under.forEach(function (n) { n.hidden = true; }); box.scrollTop = 0;
+      packRows(detail);
+      detail.querySelector('h2').focus({preventScroll:true});
+      function restore(quiet) {
+        open.pop(); detail.remove(); under.forEach(function (n) { n.hidden = false; }); if (quiet) return;
+        box.scrollTop = scroll; var f = from || l1.querySelector('#wc-name'); if (f) f.focus({preventScroll:true});
+      }
+      open.push(restore);
+      detail.querySelector('.wc-back').onclick = function (ev) { ev.stopPropagation(); restore(); };
+      detail.onkeydown = function (ev) { if (ev.key === 'Escape') { ev.stopPropagation(); restore(); } };
+    }
+    // a name someone on the Wheel also has is never sent on: the form would pick that person instead
+    function named(n) { return Object.keys(ANCESTORS).some(function (k) { return ANCESTORS[k].name === n; }); }
+    root.wcRelative = openExtra;
     root.addEventListener('click', function (e) {
       var go = e.target.closest('[data-wc-go]');
       if (go) { e.preventDefault(); if (go.classList.contains('wc-tile') || go.classList.contains('wc-gol')) lastTile = go; var to = go.getAttribute('data-wc-go'); if (to === 'photos' || to === 'records') showMedia(to); else showL2(root, to); return; }
@@ -757,20 +860,14 @@
       if (e.target.closest('.wc-back')) { showL1(root); return; }
       var moreK = e.target.closest('.wc-more-k');
       if (moreK) { var rest = moreK.previousElementSibling; rest.hidden = false; moreK.remove(); var nb = rest.querySelector('button'); if (nb) nb.focus(); return; }
+      var copyRel = e.target.closest('[data-wc-copy]');
+      if (copyRel) { copyRelative(copyRel); return; }
+      var meet = e.target.closest('[data-wc-rel]'), mr = meet && REL.people[meet.getAttribute('data-wc-rel')];
+      if (mr) { openExtra({ name: mr.n, years: mr.y, group: '' }, meet); return; }
       var extra = e.target.closest('[data-wc-extra]');
-      if (extra) {
-        var info = extras[+extra.dataset.wcExtra], detail = document.createElement('div');
-        var scroll = box.scrollTop;
-        detail.innerHTML = '<button type="button" class="wc-prev" aria-label="Back to ' + esc(who) + '">‹ Back</button><h2 tabindex="-1" class="wc-life">' +
-          esc(info.name) + '</h2><p>' + esc(info.years || '') + '</p><p>' + esc(who) + '’s family · ' + esc(info.group) + '</p>' +
-          (!(window.FFShare && FFShare.on) && allowMemory ? '<a class="wc-link" data-wc-leave="1" href="share.html?person=' + encodeURIComponent(info.name) + '&amp;kind=memory">Share a memory</a>' : '');
-        root.appendChild(detail); l1.hidden = true; if (media) media.hidden = true; box.scrollTop = 0;
-        detail.querySelector('h2').focus({preventScroll:true});
-        function restore() { detail.remove(); l1.hidden = false; if (media) media.hidden = false; box.scrollTop = scroll; extra.focus({preventScroll:true}); }
-        detail.querySelector('button').onclick = restore;
-        detail.onkeydown = function(ev) { if (ev.key === 'Escape') { ev.stopPropagation(); restore(); } };
-        return;
-      }
+      if (extra) { openExtra(extras[+extra.dataset.wcExtra], extra); return; }
+      var here = e.target.closest('.wc-rel [data-wc-sel="' + (+ahn) + '"]');
+      if (here) { while (open.length) open[open.length - 1](true); var nm = l1.querySelector('#wc-name'); if (nm) nm.focus({preventScroll:true}); box.scrollTop = 0; return; }
       if (e.target.closest('[data-wc-return]')) { follow(+ahn,previous,true); return; }
       if (e.target.closest('[data-wc-show]')) { selectAncestor(+ahn,true); return; }
       var sel = e.target.closest('[data-wc-sel]');
@@ -805,6 +902,15 @@
     };
     document.head.appendChild(d);
   }
+  // the Wheel's own search opens the relative it names, not the brother or sister they are listed under
+  if (typeof ffOpenRelative === 'function') {
+    var openRow = ffOpenRelative;
+    ffOpenRelative = window.ffOpenRelative = function (i) {
+      var e = (typeof ffRelCache !== 'undefined' && ffRelCache && ffRelCache.list || [])[i], id = e && relId({ n: e.n, y: e.y });
+      if (id && openRelative(id)) { document.getElementById('search-results').classList.add('hidden'); return; }
+      return openRow.apply(this, arguments);
+    };
+  }
   function start() {
     loadPictures();
     tidyControls(); sheetBounds();
@@ -814,6 +920,8 @@
     // A link that names a person (?person=, Back to the Family Wheel) opens their card on phones too, as the sheet
     if (state.selectedAhn && !panel.classList.contains('dossier-closed') && window.innerWidth < 640 && /[?&](person|p|pid)=/.test(location.search)) panel.classList.remove('translate-x-full');
     restoreReturn();
+    var want = (/[?&]person=(P\d+)\b/i.exec(location.search) || [])[1];
+    if (want && REL.people[want.toUpperCase()] && openRelative(want.toUpperCase()) && window.innerWidth < 640) panel.classList.remove('translate-x-full');
   }
   if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
 })();
