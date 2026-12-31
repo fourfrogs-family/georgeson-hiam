@@ -1775,13 +1775,16 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
       const si = sur ? words.lastIndexOf(sur.split(' ')[0]) : -1;
       const last = si > 0 ? words.slice(si).join(' ') : (sur || (words.length > 1 ? words[words.length - 1] : ''));
       // NAMES-LEAD-31DEC: "Ma. Teresa" is one name; only "Ma." recorded before the surname leaves the surname to stand alone
+      // NAMES-ONCE-31DEC: the recorded surname already opens the name ("Yamada Hanako") or is inside its one word, so it isn't added again
+      const own = String(p.given || '').trim(), opens = si === 0 && own !== sur && (words.join(' ') + ' ').startsWith(sur + ' ' + own);
+      const has = opens || (sur && own && words.length === 1 && (words[0] === sur + own || words[0] === own + sur));
       const end = si > 0 ? si : words.length - (sur ? 0 : 1); let k = 0;
       while (k < end && FF_LEAD.test(words[k])) k++;
-      const given = k && k < end ? words[k] : '', called = given ? words.slice(0, k + 1).join('\u00A0') : words.slice(0, Math.max(k, 1)).join(' ');
+      const given = k && k < end ? words[k] : '', called = opens && !(k && k < end) ? sur : given ? words.slice(0, k + 1).join('\u00A0') : words.slice(0, Math.max(k, 1)).join(' ');
       const glue = (t) => (given ? t.replace(words.slice(0, k + 1).join(' '), called) : t);
       const out = [glue(full.split(' ').filter((w) => !FF_TITLE.test(w)).join(' '))];
       const forms = [known && last ? known + ' ' + last : '',   // KNOWN-AS-30DEC: before the first name
-        glue(words.join(' ')), called && last ? called + ' ' + last : '', given && last ? given + ' ' + last : ''].filter(Boolean);
+        glue(words.join(' ')), called && last && !has ? called + ' ' + last : '', given && last ? given + ' ' + last : ''].filter(Boolean);
       if (suf && last) out.push(...forms.map((t) => t + suf));
       out.push(...forms);
       if (known) out.push(known);

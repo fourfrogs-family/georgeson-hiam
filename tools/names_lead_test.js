@@ -1,5 +1,5 @@
 // Short names on the Wheel (31 Dec 2026): no form of a name is an abbreviation or a title on its own,
-// and Jr., Sr., II and III stay with the surname, with no stray comma.
+// Jr., Sr., II and III stay with the surname, with no stray comma, and no family name is drawn twice.
 // Usage: node tools/names_lead_test.js   (from the repo root; reads wheel*.html, no browser needed)
 const fs = require('fs'); let bad = 0;
 const T = [
@@ -24,7 +24,16 @@ const T = [
   [{ name: 'Maria Clara Reyes', goesBy: 'Maria Clara', given: 'Maria Clara', surname: 'Reyes' }, 'Maria Clara|Maria Clara', 'Maria Clara'],   // on one line, or on two
   [{ name: 'Constance Michele Harris', goesBy: 'Michele D. Harris', given: 'Michele', surname: 'Harris' }, 'Michele D. Harris|Michele Harris|Michele', 'Michele'],
   [{ name: 'Juan Jr.', given: 'Juan', surname: '' }, 'Juan Jr.|Juan', 'Juan'],
-  [{ name: 'Ma Long', given: 'Long', surname: 'Ma' }, null, 'Long'],
+  [{ name: 'Ma Long', given: 'Long', surname: 'Ma' }, 'Ma Long|Long Ma|Long', 'Long'],
+  [{ name: 'Yamada Hanako', given: 'Hanako', surname: 'Yamada' }, 'Yamada Hanako|Yamada', 'Hanako'],   // the family name written first, as recorded
+  [{ name: 'Yamada Hanako Jr.', given: 'Hanako', surname: 'Yamada' }, 'Yamada Hanako Jr.|Yamada Hanako|Yamada', 'Hanako'],
+  [{ name: 'van der Merwe Johanna', given: 'Johanna', surname: 'van der Merwe' }, 'van der Merwe Johanna|van der Merwe', 'Johanna'],
+  [{ name: '山田花子', given: '花子', surname: '山田' }, '山田花子', '花子'],
+  [{ name: 'Hanako Yamada', given: 'Hanako', surname: 'Yamada' }, 'Hanako Yamada|Hanako', 'Hanako'],
+  [{ name: 'Thomas Thomas', given: 'Thomas', surname: 'Thomas' }, 'Thomas Thomas|Thomas', 'Thomas'],
+  [{ name: 'Yamada', given: '', surname: 'Yamada' }, 'Yamada', 'Yamada'],
+  [{ name: 'Kelly Ann', given: 'Kelly Ann', surname: 'Kelly' }, 'Kelly Ann|Kelly Kelly|Kelly', 'Kelly'],   // the surname isn't in the name, so both are hers
+  [{ name: 'Marian Maria', given: 'Marian', surname: 'Maria' }, 'Marian Maria|Marian', 'Marian'],
   [{ name: 'Maria Clara Santos', given: 'Maria Clara', surname: 'Santos' }, 'Maria Clara Santos|Maria Santos|Maria', 'Maria'],
   [{ name: 'Margaret Ann "Peggy" Berg', given: 'Margaret Ann', surname: 'Berg' }, 'Margaret Ann "Peggy" Berg|Peggy Berg|Margaret Ann Berg|Margaret Berg|Peggy|Margaret', 'Margaret'],
 ];
