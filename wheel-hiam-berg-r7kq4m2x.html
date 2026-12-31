@@ -1040,7 +1040,7 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
         const q = ANCESTORS[n];
         if (!q) return 'Unknown';
         if (q.private) return q.rel || 'Private';
-        return q.given ? ffFirst(q.given, q.surname) + (q.surname ? ' ' + q.surname : '') : q.name;
+        return q.given ? ffFirst(q.given, q.surname) + (q.surname ? ' ' + ffSuffix(q.surname).bare + ffSuffix(q.name).suf : '') : q.name;
       };
       const chips = chain.map(n => {
         const g = getGen(n);
@@ -1497,13 +1497,18 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
     }
     // UNKNOWN-SURNAME-29DEC: a slice leaves out "(maiden name unknown)"; the card says it.
     function ffKnownPart(name) { return String(name || '').replace(/\s*\((?:maiden |birth |family |last )?(?:sur)?names? (?:is )?(?:unknown|not known)\)/gi, '').trim(); }
+    // NAMES-SUFFIX-31DEC: "Reyes, Jr." -> the name without it, the Jr., and the whole name with the two joined and no comma.
+    function ffSuffix(name) {
+      const t = String(name || '').replace(/\s+/g, ' ').replace(/[,\s]+$/, '').trim(), m = t.match(/^(.*?[^\s,]),?\s+(\(?(?:Jr|Sr|Jnr|Snr)\.?\)?|\(?(?:II|III|IV)\)?|V$)(?=\s|$)/);
+      return m ? { bare: m[1] + t.slice(m[0].length), suf: '\u00A0' + m[2].replace(/[()]/g, ''), full: m[1] + '\u00A0' + m[2] + t.slice(m[0].length) } : { bare: t, suf: '', full: t };
+    }
     function ffNameChoices(p) {
       if (!p) return [];
       if (p.private) return ['Private'];
-      const raw = ffKnownPart(p.name).replace(/\s+/g, ' ').trim();
+      const { bare: raw, suf, full } = ffSuffix(ffKnownPart(p.name));
       const known = ffKnownAs(p);
       const words = raw.replace(/["\u201C][^"\u201D]+["\u201D]/, ' ').replace(/\([^)]*\)/g, ' ').split(' ').filter((w) => w && !FF_TITLE.test(w));
-      const sur = String(p.surname || '').trim();
+      const sur = ffSuffix(p.surname).bare;
       const si = sur ? words.lastIndexOf(sur.split(' ')[0]) : -1;
       const last = si > 0 ? words.slice(si).join(' ') : (sur || (words.length > 1 ? words[words.length - 1] : ''));
       // NAMES-LEAD-31DEC: "Ma. Teresa" is one name; only "Ma." recorded before the surname leaves the surname to stand alone
@@ -1511,11 +1516,11 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
       while (k < end && FF_LEAD.test(words[k])) k++;
       const given = k && k < end ? words[k] : '', called = given ? words.slice(0, k + 1).join('\u00A0') : words.slice(0, Math.max(k, 1)).join(' ');
       const glue = (t) => (given ? t.replace(words.slice(0, k + 1).join(' '), called) : t);
-      const out = [glue(raw.split(' ').filter((w) => !FF_TITLE.test(w)).join(' '))];
-      if (known && last) out.push(known + ' ' + last);   // KNOWN-AS-30DEC: before the first name
-      out.push(glue(words.join(' ')));
-      if (called && last) out.push(called + ' ' + last);
-      if (given && last) out.push(given + ' ' + last);
+      const out = [glue(full.split(' ').filter((w) => !FF_TITLE.test(w)).join(' '))];
+      const forms = [known && last ? known + ' ' + last : '',   // KNOWN-AS-30DEC: before the first name
+        glue(words.join(' ')), called && last ? called + ' ' + last : '', given && last ? given + ' ' + last : ''].filter(Boolean);
+      if (suf && last) out.push(...forms.map((t) => t + suf));
+      out.push(...forms);
       if (known) out.push(known);
       if (k && !given) out.push(last || called); else out.push(called, given);
       return [...new Set(out.map((x) => x.trim()).filter(Boolean))];
@@ -1759,8 +1764,9 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
             const hub = labelG.select('text.wedge-label[data-ahn="' + d.ahn + '"]').attr('fill', textColor).attr('font-size', ffScreenNames() ? a11yPx(12) + 'px' : '9px');
             const first = ffFirst(p.goesBy || ffKnownAs(p) || p.given || p.name, p.surname);
             const rest = (p.goesBy ? p.goesBy.split(' ').pop() : '') || p.surname || ffKnownPart(p.name).split(' ').slice(1).join(' ');
+            const restS = p.goesBy || !p.surname ? rest : ffSuffix(rest).bare + ffSuffix(p.name).suf;   // the centre keeps a Jr. too
             hub.append('tspan').attr('x', 0).attr('dy', rest ? '-0.55em' : 0).text(truncateLabel(first.length > 14 ? first.split('\u00A0').pop() : first, 14));
-            if (rest) hub.append('tspan').attr('x', 0).attr('dy', '1.15em').text(truncateLabel(rest, 14));
+            if (rest) hub.append('tspan').attr('x', 0).attr('dy', '1.15em').text(truncateLabel(restS.length > 14 ? rest : restS, 14));
             if (ffScreenNames()) { const box = hub.node().getBBox(), max = d.outerR * 1.6; if (box.width > max) hub.attr('font-size', (a11yPx(12) * max / box.width) + 'px'); }   // a11y B2: a long centre label (siblings) shrinks to fit the centre
           }
           return;
