@@ -132,7 +132,7 @@
     var bands = nums.map(function (n) { return [n + (n === 1 ? ' child' : ' children'), mix(max > 1 ? (n - 1) / (max - 1) : 1)]; });
     bands.push(['Not counted yet', LENS_BLANK]);
     return { key: 'kids', label: LABEL.kids, note: 'How many children each couple had, where a record gives the whole family.',
-      bands: bands, band: function (p) { var n = kidCount(p); return n === null ? nums.length : nums.indexOf(n); } };
+      bands: bands, band: function (p) { var n = kidCount(p), i = n === null ? -1 : nums.indexOf(n); return i < 0 ? nums.length : i; } };   // 06 F-wh-a: a size outside the chosen families has no chip
   }
   var ANIMALS = ['Rat', 'Ox', 'Tiger', 'Rabbit', 'Dragon', 'Snake', 'Horse', 'Goat', 'Monkey', 'Rooster', 'Dog', 'Pig'];
   function newLenses() {
@@ -446,7 +446,7 @@
       '#wh-lens-row[data-ffp="kids"] .lens-chip b,#wh-lens-row[data-ffp="signs"] .lens-chip b,#wh-lens-row[data-ffp="zodiac"] .lens-chip b,#wh-lens-row[data-ffp="month"] .lens-chip b{display:none}' +
       // one control row on a computer: the pattern's own controls sit beside Depth (always, at this width, so nothing jumps);
       // narrower screens and Bigger text keep them on the row below
-      '@media (min-width:1200px){html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar{display:flex;align-items:center;column-gap:14px;flex-wrap:wrap}' +
+      '@media (min-width:1280px){html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar{display:flex;align-items:center;column-gap:14px;flex-wrap:wrap}' +
       // a colour key (Star signs, Chinese zodiac, Month, Children) and the Alive in… year bar need the width, and Birthdays keeps
       // its switch in one place whichever view is on: both take the row below, as before
       'html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar:has(#lens-play) > #wh-row2,html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar:has(#ffp-bday:not([hidden])) > #wh-row2,html:not(.ff-big) body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar:has(#wh-lens-row:not(.ffp-row)) > #wh-row2{flex-basis:100%!important}' +
