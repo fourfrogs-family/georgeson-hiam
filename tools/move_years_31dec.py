@@ -15,7 +15,7 @@ moves:  y    year the map draws the move at (only where the old one was wrong)
         t    the sentence
         nc   true: no Moved card
         why  the evidence, for the keeper (never shown)
-homes:  keyed by "branch|era". tw = years shown on the card, s = year that orders it, tk = "Family tree" when every date there is
+homes:  keyed by "branch|era". tw = years shown on the card, ts = year that orders it (the map keeps its own s), tk = "Family tree" when every date there is
         from the tree, hook / bridge = new words, nc = no card
 The same facts go to map-explore-data.js (Where we came from / Where we went) and discoveries-data.js (the miles chart).
 Run tools/version_tags.py afterwards.
@@ -31,7 +31,8 @@ CODE = [
     ("`}\">${it.year}</span>", "`}\">${it.yt || it.year}</span>", 2),
     ("const yrStr = arc.yL === arc.yA ?", "const yrStr = arc.yt ? arc.yt : arc.yL === arc.yA ?", 1),
     ("if (!branches.includes(e.branch) || !tlInLine(e.branch, e.lines)) return;", "if (e.nc || !branches.includes(e.branch) || !tlInLine(e.branch, e.lines)) return;", 1),
-    ("place: e.era, category: tag(e.branch, e.lines), kl: 'Lived here', rest: tlRest(e.era, e.s),", "place: e.tw || e.era, category: tag(e.branch, e.lines), kl: e.tk || 'Lived here', rest: tlRest(e.tw || e.era, e.s),", 1),
+    ("place: e.era, category: tag(e.branch, e.lines), kl: 'Lived here', rest: tlRest(e.era, e.s),", "place: e.tw || e.era, category: tag(e.branch, e.lines), kl: e.tk || 'Lived here', rest: tlRest(e.tw || e.era, e.ts || e.s),", 1),
+    ("items.push({ year: e.s, title: e.loc,", "items.push({ year: e.ts || e.s, title: e.loc,", 1),
     ("<b>Dashed edge:</b> from a family tree.", "<b>Dashed edge:</b> an approximate date, or a family tree with no other source.", 1),
 ]
 A, B = "{ y: m.yL || m.yA || null, n: w", "{ y: m.yA || m.yL || null, n: w"
@@ -90,8 +91,7 @@ for i, l in enumerate(L):
         if not r: continue
         assert key not in homes, key
         js = '"era"' in l
-        for k in ('nc', 'tk', 'tw'): l = put(l, k, r.get(k), js, r'\bera"?: ?([\'"])(?:\\.|(?!\1).)*\1')
-        if r.get('s'): l = re.sub(r'(\bs"?: ?)\d{4}', lambda g: g[1] + str(r['s']), l, count=1)
+        for k in ('nc', 'tk', 'ts', 'tw'): l = put(l, k, r.get(k), js, r'\bera"?: ?([\'"])(?:\\.|(?!\1).)*\1')
         for k in ('hook', 'bridge'):
             if r.get(k): l, n = re.subn(r'(\b%s"?: ?)([\'"])(?:\\.|(?!\2).)*\2' % k, lambda g: g[1] + g[2] + r[k] + g[2], l); assert n == 1
         L[i] = l; homes.add(key)
