@@ -83,6 +83,16 @@ PH.forEach((p) => {
 /* a hospital, church, school or cemetery named in the stories, where the map has its town: found as a place of its own */
 ((D.FF_LINK_DATA || {}).links || []).forEach((l) => { const at = l[1] === 'place' && byName[l[2]]; if (!at || at.n.toLowerCase().startsWith(l[0].toLowerCase())) return; const o = { i: at.i, n: l[0], u: at.u, s: at.n }; put(o, 'b', at.b); S.place.push(o); });
 
+/* states and countries (tools/places_regions_31dec.js): "wisconsin" or "czechia" leads to everything that happened there.
+   No totals here, because a share link shows fewer. A place that is only a state or country in the record says so. */
+const REGIONS = has('places.html') && /const REGIONS = /.test(rd('places.html')) ? inline('places.html', 'REGIONS') : {};
+const ALSO_CALLED = { 'czech-republic': 'Czechia; Bohemia; Moravia; Czechoslovakia', 'united-states': 'USA; US; America', 'united-kingdom': 'UK; Great Britain; England; Scotland; Wales', germany: 'Deutschland; Prussia', norway: 'Norge', sweden: 'Sverige', denmark: 'Danmark' };
+Object.keys(REGIONS).forEach((r) => {
+  const R = REGIONS[r], bs = known([...new Set(R.p.flatMap((id) => (PLACES[id] || { br: [] }).br))].filter(Boolean));
+  S.place.filter((o) => o.n === R.n).forEach((o) => { o.n = 'Somewhere in ' + R.n; });
+  const o = { i: 'in:' + r, n: R.n, u: 'storymap.html?branch=all&place=in:' + r, s: 'Everything that happened there', w: 0.09 }; put(o, 'a', ALSO_CALLED[r]); put(o, 'b', bs); S.place.push(o);
+});
+
 /* graveyards: the named ones, from where people are buried */
 const stops = (D.GRAVEYARDS || { stops: [] }).stops, yards = {};
 const YARD = /cemeter|churchyard|graveyard|burial|memorial (park|gardens)|gardens|mausoleum/i;
