@@ -107,7 +107,7 @@ CARDS = [
     dict(id='henry', role='Traveller', branch='hiam', pid='P023', name='Henry Wunder',
          photo=None, art='ship',
          fun='Set out with four children and arrived with five.',
-         back='Henry was a Volga German. In 1909 he and Marie left Hussenbach in Russia with four children and one more on '
+         back='Henry was a Volga German. In 1909 he and Marie left New Hussenbach in Russia with four children and one more on '
               'the way, and landed at Quebec that August. [[P013|Katherine]] was born on the journey, before the family '
               'reached North Dakota, where Henry farmed.',
          stats=[('From', 'Hussenbach, Russia'), ('Landed', 'Quebec, August 1909'), ('Children', '4 set out, 5 arrived')],
