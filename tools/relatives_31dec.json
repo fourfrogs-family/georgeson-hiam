@@ -853,15 +853,26 @@
    "y": "b. 1749",
    "sx": "m",
    "by": "1749"
-  }
+  },
+  "P807": {
+   "n": "Roy Siegfried",
+   "y": "",
+   "sx": "m",
+   "sp": "P506",
+   "job": "Farmer, West Grove, Iowa",
+   "aka": "Christian Leroy Siegfried",
+   "say": "The printed genealogy gives his full name as Christian Leroy Siegfried. He married Sarah on 1 September 1904.",
+   "src": "Printed family genealogy"
+   }
  },
  "memories": [
   {
    "on": [
     "P010",
-    "P506"
+    "P506",
+    "P807"
    ],
-   "text": "{P010:Walter} was sponsored to come to America by his Uncle Roy. Roy Siegfried was a farmer in West Grove, Iowa, married to {P506:Sarah}, the half-sister of Walter’s father {P018:Ernst}.",
+   "text": "{P010:Walter} was sponsored to come to America by his Uncle Roy. {P807:Roy Siegfried} was a farmer in West Grove, Iowa, married to {P506:Sarah}, the half-sister of Walter’s father {P018:Ernst}.",
    "by": "Told in the family",
    "src": "",
    "story": "The door opens"

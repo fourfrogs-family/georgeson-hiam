@@ -57,6 +57,10 @@ Object.keys(FAMILY).map(Number).sort((a, b) => a - b).forEach((n) => {
     const o = { n: x.n, u: 'wheel.html?person=' + (REL[k] || a.pid) }; put(o, 'y', life(x.y)); put(o, 'a', (RP[REL[k]] || {}).aka); o.s = WORD[t] + a.name; put(o, 'b', known(a.branch)); S.who.push(o);
   }));
 });
+Object.keys(RP).forEach((id) => {   // someone who married a relative with no slice ("sp")
+  const r = RP[id], w = RP[r.sp], o = w && S.who.find((x) => x.u === 'wheel.html?person=' + r.sp); if (!o || seen.has(key(r.n, r.y))) return; seen.add(key(r.n, r.y));
+  S.who.push(put(put(put({ n: r.n, u: 'wheel.html?person=' + id }, 'y', life(r.y)), 'a', r.aka), 'b', o.b)); S.who[S.who.length - 1].s = (r.sx === 'm' ? 'Husband of ' : r.sx === 'f' ? 'Wife of ' : 'Spouse of ') + w.n;
+});
 left.forEach((p) => { if (seen.has(key(p.n, p.y))) return; const o = { n: p.n, u: 'family.html#' + encodeURIComponent(p.id) }; put(o, 'y', life(p.y)); put(o, 's', p.r); put(o, 'b', known(p.br)); S.who.push(o); });
 
 /* a photograph or record belongs to a place when its own title or caption names that town (and the state or county too, where

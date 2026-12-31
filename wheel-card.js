@@ -138,6 +138,8 @@
   // never shows anyone it does not already name. Facts and memories: relatives-data.js (tools/relatives_31dec.py).
   var REL = window.FF_RELATIVES || { people: {}, memories: [] }, relKey = {}, relKin = null;
   Object.keys(REL.people).forEach(function (id) { var r = REL.people[id]; relKey[r.n + '|' + r.y] = id; });
+  // someone who married a relative without a slice ("sp" in the data): shown wherever that relative is
+  function mates(id) { return Object.keys(REL.people).filter(function (k) { return REL.people[k].sp === id || REL.people[id].sp === k; }); }
   function relId(c) { return relKey[c.n + '|' + (c.y || '')] || ''; }
   function kinOf(id) {   // [{a: slot, t: 's' | 'h' | 'k'}], brothers and sisters first
     if (!relKin) {
@@ -158,7 +160,7 @@
     return esc(t).replace(/\{(P\d+):([^}]+)\}/g, function (_, id, n) {
       if (id === self) return n;
       var a = Object.keys(ANCESTORS).map(Number).filter(function (k) { return ANCESTORS[k].pid === id && readable(k); })[0];
-      return a ? '<button type="button" class="wc-in" data-wc-sel="' + a + '">' + n + '</button>' : REL.people[id] && kinOf(id).length ? '<button type="button" class="wc-in" data-wc-rel="' + id + '">' + n + '</button>' : n;
+      return a ? '<button type="button" class="wc-in" data-wc-sel="' + a + '">' + n + '</button>' : REL.people[id] && (kinOf(id).length || kinOf(REL.people[id].sp).length) ? '<button type="button" class="wc-in" data-wc-rel="' + id + '">' + n + '</button>' : n;
     });
   }
   function memoryHtml(id) {
@@ -176,10 +178,11 @@
     var sum = [], at = function (v) { return /^Near /.test(v) ? ' n' + v.slice(1) : ' in ' + v; };
     if (r.by || r.bp) sum.push('Born' + (r.by ? ' ' + r.by : '') + (r.bp ? at(r.bp) : ''));
     if (r.dy || r.dp) sum.push('Died' + (r.dy ? ' ' + r.dy : '') + (r.dp ? at(r.dp) : ''));
-    var rows = row('Parents', kin.filter(function (x) { return x.t === 'k'; }).map(function (x) { return person(x.a); })) +
+    var wed = mates(id).map(function (k) { return { n: REL.people[k].n, y: REL.people[k].y }; });
+    var rows = row('Parents', kin.filter(function (x) { return x.t === 'k'; }).map(function (x) { return person(x.a); })) + row('Spouse', wed) +
       row('Siblings', (first && first.t === 's' ? [person(first.a)] : []).concat(sib.filter(not)), 1) + row('Half-siblings', half.filter(not), 1);
     var add = '/add/?archive=GH&amp;person=' + encodeURIComponent(id) + '&amp;kind=';
-    var tie = first ? cap(word(first.t)) + ' of ' + ANCESTORS[first.a].name : '';
+    var tie = first ? cap(word(first.t)) + ' of ' + ANCESTORS[first.a].name : r.sp ? (r.sx === 'm' ? 'Husband' : r.sx === 'f' ? 'Wife' : 'Spouse') + ' of ' + REL.people[r.sp].n : '';
     return '<div class="wc-id"><div style="min-width:0;flex:1"><h2 tabindex="-1">' + esc(r.n) + '</h2>' +
       (sum.length ? '<p class="wc-sum">' + sum.map(function (v) { return '<span>' + esc(v) + '</span>'; }).join('') + '</p>' : r.y ? '<p class="wc-life">' + esc(r.y) + '</p>' : '') +
       '<p class="wc-anchor">' + esc([tie, r.job].filter(Boolean).join(' · ')) + '</p></div></div>' +
@@ -197,7 +200,7 @@
   }
   // Open one relative's card over the person they belong to. False when this Wheel doesn't name them.
   function openRelative(id) {
-    var k = REL.people[id] && kinOf(id)[0]; if (!k) return false;
+    var k = REL.people[id] && (kinOf(id)[0] || kinOf(REL.people[id].sp)[0]); if (!k) return false;
     if (typeof isOnWheel !== 'function' || isOnWheel(k.a)) selectAncestor(k.a, true); else openWheelOn(k.a);
     var root = document.querySelector('#dossier-content .wc-card, #dossier-content.wc-card') || document.querySelector('.wc-card');
     if (!root || !root.wcRelative) return false;
