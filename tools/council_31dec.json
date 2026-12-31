@@ -105,6 +105,89 @@
    ],
    "<span class=\"s2\">A record from John’s early life</span><span class=\"s3\">Two records disagree</span>",
    "<span class=\"s2\">A record from John’s early life</span><span class=\"s3\">Three records disagree</span>"
+  ],
+  [
+   [
+    "add-date.html",
+    "share.html"
+   ],
+   "[\"P046\",\"John Zbytovsky\",\"1857 – 1928\"",
+   "[\"P046\",\"John Zbytovsky\",\"1860 – 1928\""
+  ],
+  [
+   [
+    "places.html",
+    "places-trial.html"
+   ],
+   "\"n\":\"John Zbytovsky\",\"l\":\"1857 – 1928\"",
+   "\"n\":\"John Zbytovsky\",\"l\":\"1860 – 1928\""
+  ],
+  [
+   [
+    "places.html",
+    "places-trial.html"
+   ],
+   "Austria (Moravia) 1857 – 1928 John\"",
+   "Austria (Moravia) 1860 – 1928 John\""
+  ],
+  [
+   [
+    "places-trial.html"
+   ],
+   "{\"y\":1857,\"m\":11,\"d\":27,\"e\":\"Birth\",\"p\":[[\"John Zbytovsky\",\"P046\"]]",
+   "{\"y\":1860,\"m\":0,\"d\":0,\"e\":\"Birth\",\"p\":[[\"John Zbytovsky\",\"P046\"]]"
+  ],
+  [
+   [
+    "storymap-trial-mapfirst.html",
+    "storymap-trial-cardbelow.html"
+   ],
+   "John Zbytovsky (b. 1857)",
+   "John Zbytovsky (b. 1860)"
+  ],
+  [
+   [
+    "storymap-trial-mapfirst.html",
+    "storymap-trial-cardbelow.html",
+    "wheel-*.html"
+   ],
+   "John was born in Moravia in 1857; Mary came from Bohemia.",
+   "John was born in Moravia. His gravestone gives his birth year as 1860. Mary came from Bohemia."
+  ],
+  [
+   [
+    "wheel-*.html"
+   ],
+   "\"lifespan\": \"1857 – 1928\", \"birthDate\": \"27 November 1857\"",
+   "\"lifespan\": \"1860 – 1928\", \"birthDate\": \"1860\""
+  ],
+  [
+   [
+    "wheel-*.html"
+   ],
+   "\"burial\": \"\", \"ageAtDeath\": 70, \"emigrationYear\": 1875",
+   "\"burial\": \"\", \"ageAtDeath\": null, \"emigrationYear\": 1875"
+  ],
+  [
+   [
+    "wheel-*.html"
+   ],
+   "Married Mary Mareš 28 May 1885, St. Paul. Religion: probably Reformed (Helvetic) Protestant like his parents, not yet confirmed; his 1857 baptism should be in the Jimramov Reformed or Catholic books (actapublica.eu)",
+   "Married Mary Mareš on 28 May 1885 in St. Paul. His gravestone gives 1860 as his birth year. His 1875 passport gives 1857."
+  ],
+  [
+   [
+    "wheel-*.html"
+   ],
+   "[\"Born\", \"27 November 1857\", \"JIMRAMOV\"]",
+   "[\"Born\", \"1860\", \"JIMRAMOV\"]"
+  ],
+  [
+   [
+    "wheel-*.html"
+   ],
+   "{\"n\": \"John Zbytovsky\", \"y\": \"1857–1928\", \"a\": 60}",
+   "{\"n\": \"John Zbytovsky\", \"y\": \"1860–1928\", \"a\": 60}"
   ]
  ]
 }
