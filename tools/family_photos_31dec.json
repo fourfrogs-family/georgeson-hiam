@@ -1,0 +1,32 @@
+{
+ "_": "Photographs from the family's own list (Halley, 31 Dec 2026; tools/family_photos_31dec.py). Names and positions come from that list, never from a likeness.",
+ "photos": [
+  {
+   "file": "img-b5uuexs9tm.jpg", "new": false, "year": "", "sort": null, "gy": 1876,
+   "people": [["Jan Antonín Raimann", "P034"], ["Marie Bolehovská", "P035"], ["Wilhelmine Rajman", "P020"]],
+   "title": "The Rayman family around Jan and Marie",
+   "caption": "Jan Raimann and Marie Bolehovská sit in the center. Their daughter Wilhelmine stands in the back row, fourth from the left. The other people are not named.",
+   "source": "Family photo; shared by a family member, 31 January 2024",
+   "find": "jan antonín raimann marie bolehovská wilhelmine rajman rayman raymann family group",
+   "question": {
+    "alt": "Ten people posed in a studio, six standing, two seated and two children in front",
+    "found": "Six people stand at the back, two are seated and two children are in front. The family names three of them: Jan, Marie and Wilhelmine.",
+    "suggests": "The others are probably family or close friends of Jan and Marie."
+   }
+  },
+  {
+   "file": "img-r5vn8tq3wk.jpg", "new": true, "year": "about 1925", "sort": 1925, "gy": 1925, "size": [2591, 1838], "after": "img-7i2hr2xi9t.jpg",
+   "people": [["Johanna \"Jenny\" Margarete Raymann", "P011"]],
+   "title": "Jenny Raymann aboard the Resolute",
+   "caption": "Johanna “Jenny” Raymann, about 16, is in the front row in a white knitted hat, second from the right. The family says she was traveling with her mother, Wilhelmine, and stepfather, Georg Dörfert. The other passengers are not named.",
+   "source": "Family photo; shared by a family member, 2021",
+   "find": "johanna \"jenny\" margarete raymann rosenow ss resolute panama ship passengers",
+   "question": {
+    "after": "photo-b5uuexs9tm", "branch": "rosenow", "color": "#7A3E5C", "family": "Rosenow family",
+    "alt": "Passengers and crew on a ship’s deck around a life ring marked SS Resolute, Panama",
+    "found": "The life ring says SS Resolute, Panama. Wilhelmine and Georg Dörfert reached New York on the Resolute on 16 October 1925. The family says Jenny was traveling with them.",
+    "suggests": "Wilhelmine and Georg may be in the picture too, but nobody has pointed them out."
+   }
+  }
+ ]
+}
