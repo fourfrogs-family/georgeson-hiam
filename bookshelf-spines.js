@@ -99,5 +99,48 @@
     return best;
   }
   function ready() { return !document.fonts || !document.fonts.load ? Promise.resolve() : Promise.all(FACES.map(function (f) { return document.fonts.load(f.replace('$', 17), 'A\u00f8'); })); }
-  window.FF_SPINES = { draw: draw, tall: tall, ready: ready };
+  /* The open book's picture page: one large picture at a time, its caption under it, small ones to choose from when there are more, and
+     one "Enlarge photo" button at the foot. Every picture has the same cell, sized for the largest, so choosing one moves nothing. */
+  function pictures(list, esc, src) {
+    var name = function (f) { return 'Enlarge photo: ' + f.t; }, n = list.length;
+    return '<div class="pic"><div class="opx-figs">' + list.map(function (f, i) {
+      return '<figure class="opx' + (i ? '' : ' on') + '" data-n="' + i + '"><button type="button" class="open" data-view-pic="' + i + '" aria-label="' + esc(name(f)) + '"><img alt="' + esc(f.t) + '" src="' + src(f.f) + '"></button><figcaption><b>' + esc(f.t) + '</b>' + esc([f.k, f.kd].filter(Boolean).join(' \u00B7 ')) + '</figcaption></figure>';
+    }).join('') + '</div>' + (n < 2 ? '' : '<div class="opx-row" role="group" aria-label="Pictures in this story">' + list.map(function (f, i) {
+      return '<button type="button" data-opx="' + i + '" aria-pressed="' + !i + '" aria-label="' + esc('Picture ' + (i + 1) + ' of ' + n + ': ' + f.t) + '"><img alt="" src="' + src(f.f) + '"></button>';
+    }).join('') + '</div>') + '<button type="button" class="ss-enl" data-view-pic="0" aria-label="' + esc(name(list[0])) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Enlarge photo</button></div>';
+  }
+  function choose(pic, n) {
+    pic.querySelectorAll('.opx').forEach(function (g) { g.classList.toggle('on', g.getAttribute('data-n') === n); });
+    pic.querySelectorAll('[data-opx]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-opx') === n)); });
+    var big = pic.querySelector('.ss-enl'), open = pic.querySelector('.opx.on .open');
+    if (big && open) { big.setAttribute('data-view-pic', n); big.setAttribute('aria-label', open.getAttribute('aria-label')); }
+  }
+  /* The pictures take the room the page has left, so the book does not scroll. */
+  function fit(pic, avail) {
+    var L = pic.querySelectorAll('.opx img');
+    L.forEach(function (im) { im.style.display = 'none'; });
+    var room = Math.max(88, Math.floor(avail - pic.offsetHeight) - 4);
+    L.forEach(function (im) { im.style.display = ''; });
+    for (var i = 0; i < 3; i++) {   // the lines can wrap differently once the pictures are back, so look again
+      L.forEach(function (im) { im.style.maxHeight = room + 'px'; });
+      var over = pic.offsetHeight - avail; if (over <= 0 || room <= 88) break;
+      room = Math.max(88, room - Math.ceil(over) - 2);
+    }
+    if (!window.ResizeObserver) return;
+    if (pic.ffSeen) pic.ffSeen.disconnect();
+    var foot = pic.querySelector('.ss-enl');
+    pic.ffSeen = new ResizeObserver(function () {   // links are added to the words a moment later, which can make them a line longer
+      var el = pic.closest('.openbook'); if (!el || !foot.isConnected || foot.offsetTop + foot.offsetHeight - pic.offsetTop <= avail || room <= 88) return;
+      el.classList.add('measuring'); fit(pic, avail); el.classList.remove('measuring');
+    });
+    pic.querySelectorAll('.spill, .opx figcaption').forEach(function (n) { pic.ffSeen.observe(n); });
+  }
+  document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-opx]'); if (b) choose(b.closest('.pic'), b.getAttribute('data-opx')); });
+  document.addEventListener('error', function (e) {   // a picture that does not load leaves the row; the last one is handled by the page (viewer-return-25dec)
+    var g = e.target.closest && e.target.closest('.opx'), pic = g && g.closest('.pic'); if (!pic || pic.querySelectorAll('.opx').length < 2 || e.target.hasAttribute('data-ff-family')) return;   // private clippings answer for themselves (ff-family-media.js)
+    var n = g.getAttribute('data-n'), t = pic.querySelector('[data-opx="' + n + '"]'); g.remove(); if (t) t.remove();
+    if (pic.querySelectorAll('.opx').length < 2) pic.querySelector('.opx-row').remove();
+    choose(pic, (pic.querySelector('.opx.on') || pic.querySelector('.opx')).getAttribute('data-n'));
+  }, true);
+  window.FF_SPINES = { draw: draw, tall: tall, ready: ready, pictures: pictures, fit: fit };
 })();
