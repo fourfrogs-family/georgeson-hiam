@@ -13,7 +13,7 @@
    Safe to rerun:  node tools/journey_list_21dec.js [--check]   (identical in all three archives; run version_tags.py after). */
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..'), CHECK = process.argv.includes('--check');
-const JV = 'v1.9.2', STYLES = '/assets/engine/journey-styles-1.0.1.js';
+const JV = 'v1.9.4', STYLES = '/assets/engine/journey-styles-1.0.1.js';
 let bad = 0; const out = [];
 function save(f, s, o) { if (o === s) return; if (CHECK) { console.error(f + ': would change'); bad++; } else fs.writeFileSync(path.join(ROOT, f), o); out.push(f); }
 
