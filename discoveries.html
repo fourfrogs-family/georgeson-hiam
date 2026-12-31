@@ -1387,6 +1387,8 @@ main#view-numbers .mi-tw td i { display:inline-block; width:10px; height:10px; b
 .fr-th.paper small { display:block; margin-bottom:6px; padding-bottom:4px; border-bottom:2px solid rgba(42,26,44,.6); font:600 15px/1.2 Inter,sans-serif; letter-spacing:.08em; text-transform:uppercase; }
 .fr-tx { display:flex; flex-direction:column; gap:3px; padding:8px 10px 10px; }
 .fr-k { display:flex; flex-wrap:wrap; align-items:center; gap:2px 6px; font:600 15px/1.2 Inter,sans-serif; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); }
+li:not(.fr-feat) > .fr-it > .fr-tx { flex:1 1 auto; } .fr-grid > .fr-feat .fr-tx { padding-bottom:10px; } .fr-tx > .fr-y { margin-top:auto; padding-top:2px; font:500 15px/1.3 Inter,sans-serif; color:var(--muted); }   /* DATE-LINE-31DEC */
+.fr-k { flex-wrap:nowrap !important; } .fr-k > span { min-width:0; } @media (max-width:360px) { .fr-k { letter-spacing:0 !important; text-transform:none !important; } html.ff-big .fr-grid.fr-grid { grid-template-columns:minmax(0,1fr) !important; } html.ff-big .fr-grid > li { grid-column:auto !important; } }
 .fr-k i { width:8px; height:8px; border-radius:50%; background:var(--c, #4a4250); flex:none; }
 .fr-t { font:600 15px/1.3 Inter,sans-serif; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
 .fr-grid > li.fr-feat { grid-column:span 2; grid-row:span 2; }
@@ -2023,10 +2025,25 @@ try{await b.finished}catch(e){return};old=next
 }if(r===run)node.innerHTML=face(d)}
 const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.className='d';board.append(e);return e});
 
+ /* FACT-STEADY-31DEC */
+ function steady(){
+   const p=caption, stack=p.parentNode;
+   if(!root.isConnected||!stack.offsetParent||!deck.length)return;
+   stack.style.minHeight='';
+   const ghost=p.cloneNode(false); ghost.removeAttribute('id'); ghost.removeAttribute('role'); ghost.className='reserve'; ghost.setAttribute('aria-hidden','true');
+   stack.append(ghost);
+   let h=parseFloat(getComputedStyle(stack).minHeight)||0;
+   for(const f of deck){ghost.innerHTML=f.html||opts.esc(f.text||f.t);h=Math.max(h,Math.ceil(ghost.offsetHeight)+1)}
+   ghost.remove(); stack.style.minHeight=h+'px';
+ }
+ let wait=0; const later=()=>{clearTimeout(wait);wait=setTimeout(steady,120)};
+ if(window.FFRevealWatch)window.FFRevealWatch.disconnect();
+ window.FFRevealWatch=new ResizeObserver(later); window.FFRevealWatch.observe(root.querySelector('.ff-copy'));
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(later);
  function deal(){
    deck=round(pool,seed);
    deck[deck.length-2].t=opts.one;
-   counter.deal(deck.length, show);
+   counter.deal(deck.length, show); steady();
  }
  function show(i){
    index=i;run++;const f=deck[i],num=number(f);
@@ -2081,7 +2098,6 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 };
 })();
 </script>
-<!-- FAMILY-MOMENT-31DEC --><script src="moments-data.js?v=93b38507"></script><script src="family-moments.js?v=dad645e5"></script>
 <main id="view-cards">
 <!-- FINDS-ROOM-14DEC: built by tools/finds_room_14dec.py (Council Finds review, 14 Dec 2026). Do not edit by hand. -->
   <h1 class="sronly">Discoveries</h1>
@@ -2621,13 +2637,12 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   var SORTS = {
     time: ['Oldest first', function (x, S) { if (!x.y) return 'Date not recorded'; var c = Math.floor(x.y / 100) * 100, n = S.filter(function (o) { return Math.floor(o.y / 100) * 100 === c; }).length; return n > 20 ? (x.y < c + 50 ? c + ' to ' + (c + 49) : (c + 50) + ' to ' + (c + 99)) : c + 's'; }],
     place: ['By place', function (x) { var parts = String(x.pl || '').split(','); return parts[parts.length - 1].trim() || 'Place unknown'; }],
-    topic: ['By topic', function (x) { return x.tp || 'Not sorted yet'; }],
-    gen: ['Generation', function (x) { return genLabel(storyGen(x)); }],
-    kitchen: ['Kitchen', function () { return 'Stories'; }]
+    topic: ['By topic', function (x) { return KITCHEN.stories.indexOf((window.DISCOVERY_STORIES || []).indexOf(x)) >= 0 ? 'Kitchen' : x.tp || 'Not sorted yet'; }],
+    gen: ['Generation', function (x) { return genLabel(storyGen(x)); }]
   };
-  /* The Kitchen shelf (Halley, 25 Dec 2026): the food stories, the Newspapers articles filed under Cooking, and the cooking
-     mysteries, on one shelf. To add one: a story's place in DISCOVERY_STORIES, or a mystery's id on mysteries.html.
-     Articles come by themselves once they are filed under Cooking. No entries: no Kitchen button. */
+  /* Kitchen, a topic (Halley, 31 Dec 2026; a shelf of its own from 25 Dec): the food stories, the Newspapers articles filed under Cooking, and the cooking
+     mysteries, together at the end of By topic. To add one: a story's place in DISCOVERY_STORIES, or a mystery's id on mysteries.html.
+     Articles come by themselves once they are filed under Cooking. No entries: no Kitchen topic. */
   var KITCHEN = { stories: [78, 81, 83, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115], mysteries: [{ id: 'berg-school-lunches', t: 'Anna Berg’s school lunches', b: 'berg', who: ['P025'] }] };
   function kitchenExtras() {   // what stands on the shelf beside the books: each opens on its own page
     var seen = function (bs, who) { return bs.some(has) && matchesPerson(who, bs[0]); }, out = [];
@@ -2656,7 +2671,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (one) return n + ' ' + nm + ' tales on the shelf';
     return n + ' stories from the ' + selNames() + ' branches';
   }
-  var ARRANGE = [['time', 'Oldest first'], ['place', 'Place'], ['topic', 'Topic'], ['gen', 'Generation']].concat(KITCHEN.stories.length ? [['kitchen', 'Kitchen']] : []);
+  var ARRANGE = [['time', 'Oldest first'], ['place', 'Place'], ['topic', 'Topic'], ['gen', 'Generation']];
   function buildShelfDraft() {   // only with ?draft=1, so Halley can judge it before it replaces "Sort the shelf"
     var ctl = document.querySelector('#view-stories .crownctl'); if (!ctl || ctl.querySelector('.shelfdraft')) return;
     ctl.innerHTML = '<div class="shelfdraft"><div class="shelfsearch"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>' +
@@ -2697,15 +2712,14 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   function renderStories() {
     var wasOpen = shelf.open >= 0 && document.querySelector('#bookstage .openbook') ? shelf.list[shelf.open] : null;   // a re-render keeps the open book (06 F-ss-b: ?book= links)
     var wantBook = state.book; state.book = null;
-    if (wantBook !== null && wantBook !== undefined && KITCHEN.stories.indexOf(wantBook) < 0 && state.sort === 'kitchen') state.sort = 'time';   // a link to any other book needs the whole shelf
-    var kitchen = state.sort === 'kitchen';
-    shelf.list = (window.DISCOVERY_STORIES || []).filter(function (x, i) { return storySeen(x) && (!kitchen || KITCHEN.stories.indexOf(i) >= 0); });
+    var toKitchen = state.toKitchen; state.toKitchen = false;
+    shelf.list = (window.DISCOVERY_STORIES || []).filter(function (x, i) { return storySeen(x); });
     shelf.list.sort(function (a, b) { return (a.y || 9999) - (b.y || 9999); });   // oldest first, undated last (Council 30 Dec)
-    shelf.extra = kitchen ? kitchenExtras() : [];
+    shelf.extra = state.sort === 'topic' ? kitchenExtras() : [];
     shelf.open = -1;
     var S = shelf.list;
     var ys = S.map(function (x) { return x.y; });
-    document.getElementById('st-count').textContent = kitchen ? (S.length + shelf.extra.length) + ' on the Kitchen shelf' + selIn() : state.draft ? shelfCount(S.length) : S.length + (S.length === 1 ? ' family story' : ' family stories') + selIn();
+    document.getElementById('st-count').textContent = state.draft ? shelfCount(S.length) : S.length + (S.length === 1 ? ' family story' : ' family stories') + selIn();
     // Sort the shelf: the same books grouped another way, each group behind a divider card. The data is already oldest first.
     document.getElementById('st-list').classList.toggle('as-list', arx.shelf === 'list');
     Array.prototype.forEach.call(document.querySelectorAll('[data-st-view]'), function (b) { var on = b.getAttribute('data-st-view') === arx.shelf; b.setAttribute('aria-pressed', String(on)); b.classList.toggle('on', on); });
@@ -2713,17 +2727,20 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     var listKey = sort + '|' + S.length + '|' + (S[0] ? S[0].t : ''); if (shelf.listKey !== undefined && shelf.listKey !== listKey) { arx.books = LIST_STEP; if (/[?&]upto=/.test(location.search)) history.replaceState(history.state, '', url()); } shelf.listKey = listKey;   // another order or family starts at the top
     S.forEach(function (x) { var k = key(x, S); if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(x); });
     if (sort === 'gen') order.sort(function (a, b) { var ga = storyGen(groups[a][0]), gb = storyGen(groups[b][0]); return ga - gb; });
-    if (sort === 'topic') order.sort(function (a, b) { return (a === 'Not sorted yet') - (b === 'Not sorted yet') || groups[b].length - groups[a].length; });
+    if (sort === 'topic') order.sort(function (a, b) { return (a === 'Kitchen') - (b === 'Kitchen') || (a === 'Not sorted yet') - (b === 'Not sorted yet') || groups[b].length - groups[a].length; });
     if (sort === 'place') {   // a place with a single story would be a divider for one book; those go together at the end
       var rest = []; order = order.filter(function (k) { if (groups[k].length > 1) return true; rest.push(groups[k][0]); return false; });
       if (rest.length) { rest.sort(function (a, b) { return (a.y || 9999) - (b.y || 9999); }); groups['Elsewhere'] = rest; order.push('Elsewhere'); }
     }
     shelf.list = []; shelf.label = [];
     order.forEach(function (k) { groups[k].forEach(function (x, n) { shelf.list.push(x); shelf.label.push(n ? '' : k); }); });
+    if (shelf.extra.length) shelf.extra[0].lab = groups.Kitchen ? '' : 'Kitchen';
     if (wasOpen) { shelf.open = shelf.list.indexOf(wasOpen); if (shelf.open < 0) closeBook(false); }
     if (state.draft) { buildShelfDraft(); document.getElementById('st-arr').value = sort; }
-    if (document.getElementById('st-sort')) document.getElementById('st-sort').innerHTML = Object.keys(SORTS).filter(function (k) { return k !== 'gen' && (k !== 'kitchen' || KITCHEN.stories.length); }).map(function (k) { return '<button type="button" data-sort="' + k + '" class="' + (k === sort ? 'on' : '') + '" aria-pressed="' + (k === sort) + '">' + SORTS[k][0] + '</button>'; }).join('');
+    if (document.getElementById('st-sort')) document.getElementById('st-sort').innerHTML = Object.keys(SORTS).filter(function (k) { return k !== 'gen'; }).map(function (k) { return '<button type="button" data-sort="' + k + '" class="' + (k === sort ? 'on' : '') + '" aria-pressed="' + (k === sort) + '">' + SORTS[k][0] + '</button>'; }).join('');
+    if (toKitchen && shelf.label.indexOf('Kitchen') >= 0) arx.books = Math.max(arx.books, Math.ceil((shelf.label.indexOf('Kitchen') + LIST_STEP) / LIST_STEP) * LIST_STEP);
     packShelves();
+    if (toKitchen) setTimeout(function () { var d = Array.prototype.filter.call(document.querySelectorAll('#st-list .divider, #st-list .li-h'), function (e) { return e.textContent === 'Kitchen'; })[0]; if (d) d.scrollIntoView({ block: 'center' }); }, 400);   // an old Kitchen link opens at that topic
     if (wantBook !== null && wantBook !== undefined) { var wi = shelf.list.indexOf((window.DISCOVERY_STORIES || [])[wantBook]); if (wi >= 0) openBook(wi); }
   }
   var GOLDBOOK = '<button type="button" class="goldbook" id="st-surprise" aria-label="Surprise me: open a book at random"><span class="ttl">Surprise me</span><span class="gq">?</span></button>';
@@ -2738,7 +2755,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   function shelfAsList(box) {
     var L = shelf.list, extra = shelf.extra || [], S = L.concat(extra), n = Math.min(S.length, arx.books), h = '', open = false;
     for (var i = 0; i < n; i++) {
-      var x = S[i], lab = i < L.length ? shelf.label[i] : (i === L.length || S[i - 1].kind !== x.kind ? x.kind : '');
+      var x = S[i], lab = i < L.length ? shelf.label[i] : x.lab || '';
       if (lab) { h += (open ? '</ul>' : '') + '<h2 class="li-h">' + esc(lab) + '</h2><ul class="li-ul">'; open = true; }
       var who = i < L.length ? (x.who || []).map(function (id) { return PEOPLE.filter(function (p) { return p.id === id; })[0]; }).filter(function (p) { return p && has(p.br); }) : [];
       h += '<li><span class="ar-dot" style="background:' + col(x.b) + '" aria-hidden="true"></span><span class="li-b">' +
@@ -2764,8 +2781,8 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   function packShelves() {
     if (document.getElementById('st-list').classList.contains('as-list')) { shelfAsList(document.getElementById('st-list')); return; }
     var box = document.getElementById('st-list'), nBooks = shelf.list.length, extra = shelf.extra || [], S = shelf.list.concat(extra);
-    var label = shelf.label.concat(extra.map(function (x, k) { return k && extra[k - 1].kind === x.kind ? '' : x.kind; }));
-    if (!S.length) { box.innerHTML = '<div class="empty" style="margin:14px 0">' + (state.sort === 'kitchen' ? 'Nothing on the Kitchen shelf' : 'No stories') + ' in this branch yet.</div>'; return; }
+    var label = shelf.label.concat(extra.map(function (x) { return x.lab || ''; }));
+    if (!S.length) { box.innerHTML = '<div class="empty" style="margin:14px 0">' + 'No stories' + ' in this branch yet.</div>'; return; }
     var cs = getComputedStyle(box), phone = window.innerWidth <= 640;
     var room = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - (phone ? 4 : 8), gap = phone ? 2 : 3;
     var rows = [[]], used = state.draft ? 60 : 0;   // draft: room for the gold "Surprise me" book at the start of the top shelf
@@ -5536,8 +5553,8 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
       : '<span class="fr-th page" style="--c:' + col(o.b) + '" aria-hidden="true"><q>' + esc(frOpening(o)) + '</q></span>';
     var yk = o.y ? String(o.kind === 'photo' || o.kind === 'record' ? (o.x.yl || o.y) : o.y) : '';
     return '<li' + (feat ? ' class="fr-feat"' : '') + '><button type="button" class="fr-it" data-fr="' + esc(o.key) + '">' + th +
-      '<span class="fr-tx"><span class="fr-k"><i style="--c:' + col(o.b) + '" aria-hidden="true"></i><span>' + esc(o.k) + '</span>' + (yk ? '<span>' + esc(yk) + '</span>' : '') + '</span><span class="fr-t">' + (o.x.maybe ? 'Possibly: ' : '') + esc(o.t) + '</span>' +
-      (feat && o.d ? '<span class="fr-d">' + esc(String(o.d).replace(/\s+/g, ' ')) + '</span>' : '') + '</span></button></li>';
+      '<span class="fr-tx"><span class="fr-k"><i style="--c:' + col(o.b) + '" aria-hidden="true"></i><span>' + esc(o.k) + '</span>' + '</span><span class="fr-t">' + (o.x.maybe ? 'Possibly: ' : '') + esc(o.t) + '</span>' +
+      (feat && o.d ? '<span class="fr-d">' + esc(String(o.d).replace(/\s+/g, ' ')) + '</span>' : '') + (yk ? '<span class="fr-y">' + esc(yk) + '</span>' : '') + '</span></button></li>';
   }
   function frScope() {
     var lines = window.FFLines && FFLines.active ? FFLines.active().map(function (k) { return k.split('|')[1]; }) : [];
@@ -5650,8 +5667,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   /* /SURPRISE-OPEN-25DEC */
   /* <!-- /FINDS-ROOM-14DEC --> */
   // Keep this adapter outside the generated room. The original drawer remains a fallback.
-  if (window.FFMoments) { frSurprise = function () { FFMoments.show({ seen: storySeen, has: has, matches: matchesPerson, lines: window.FFLines && FFLines.active ? FFLines.active() : [], people: pick() }); }; }
-  else if (window.FFReveal) {
+  if (window.FFReveal) {
     const card=document.getElementById('fr-sur');
     const legacy=frSurprise;
     const original=card.innerHTML;
@@ -5775,7 +5791,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (window.FFLines) FFLines.sync(isAll() ? [] : SEL());   // remember the branches for the other pages
   }
   function shareLink(kind, id) { return 'discoveries.html?view=' + (kind === 'book' ? 'stories&book=' : 'crossings&boat=') + encodeURIComponent(id); }
-  function url() { var q = []; if (state.view !== 'cards') q.push('view=' + state.view); if (state.branch !== 'all') q.push('branch=' + state.branch); if (state.view === 'numbers' && state.chart && state.chart !== 'age') q.push('chart=' + state.chart); if (state.view === 'stories' && state.sort === 'kitchen') q.push('shelf=kitchen'); if (state.draft) q.push('draft=1'); arUrl(q); frUrl(q); /* SHARE-URL-26DEC */ var sh0 = new URLSearchParams(location.search).get('share'); if (sh0 && !q.some(function (x) { return /^share=/.test(x); })) q.push('share=' + encodeURIComponent(sh0)); return 'discoveries.html' + (q.length ? '?' + q.join('&') : ''); }
+  function url() { var q = []; if (state.view !== 'cards') q.push('view=' + state.view); if (state.branch !== 'all') q.push('branch=' + state.branch); if (state.view === 'numbers' && state.chart && state.chart !== 'age') q.push('chart=' + state.chart); if (state.draft) q.push('draft=1'); arUrl(q); frUrl(q); /* SHARE-URL-26DEC */ var sh0 = new URLSearchParams(location.search).get('share'); if (sh0 && !q.some(function (x) { return /^share=/.test(x); })) q.push('share=' + encodeURIComponent(sh0)); return 'discoveries.html' + (q.length ? '?' + q.join('&') : ''); }
   function show() {
     var inside = !!VIEWS[state.view];   /* DISC-SPLIT-19DEC: 'all' (Collection) and 'cards' (Discoveries) both show the room */
     Object.keys(VIEWS).concat('cards').forEach(function (v) { document.getElementById('view-' + v).hidden = v !== state.view; });
@@ -5802,7 +5818,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     state.boat = q.get('boat') || null;
     state.paper = q.get('paper') !== null && q.get('paper') !== '' ? +q.get('paper') : null;
     arRead(q); frRead(q);
-    if (q.get('shelf') === 'kitchen' && KITCHEN.stories.length) state.sort = 'kitchen'; else if (state.sort === 'kitchen') state.sort = 'time';
+    if (q.get('shelf') === 'kitchen' && KITCHEN.stories.length) { state.sort = 'topic'; state.toKitchen = true; }
     state.draft = q.get('draft') === '1';   // F13 draft controls on the Bookshelf, for Halley to judge first
   }
   function go(view, push) { if (view === 'papers' && (state.paper === null || state.paper === undefined)) papers.mode = 'front';   // PAPERS-FRONT-14DEC: the Newspapers tab opens on the paper
@@ -5906,7 +5922,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   /* TAB-BAR-FIXED-15DEC: no scroll on arrival; the Finds tab bar keeps the same place as on its peer pages */
 })();
 </script>
-<script id="picker-arrows-15dec" src="picker-arrows.js?v=a6bc6d31"></script>
+<script id="picker-arrows-15dec" src="picker-arrows.js?v=8d7f80e0"></script>
 <script id="disc-journey-maps-21dec">
 /* Family journey maps on Discoveries (tools/journey_list_21dec.js; Halley 21 Dec 2026: "i didn't see it under discoveries").
    One closer-look map at a time, in the same kind of block as the others; the branches picked on the page are respected. */

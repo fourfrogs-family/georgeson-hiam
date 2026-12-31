@@ -17,6 +17,8 @@
     '.ffpa>select{margin:0 -1px!important;border-radius:0!important;border-color:#e4dccf!important;min-height:44px;min-width:0;flex:1 1 auto;width:auto;position:relative;z-index:1}',
     '.ffpa>select:hover{border-color:#2a1a2c!important}',
     '.ffpa>.ffpa-arr{flex:none;min-width:44px;min-height:44px;padding:0;border:1px solid #e4dccf;background:#fff;color:#2a1a2c;font:600 18px/1 Inter,system-ui,sans-serif;cursor:pointer;position:relative;z-index:0}',
+    // the ring round a chosen box is drawn inside it and on top, so an arrow never covers it (Halley, 31 Dec)
+    '.ffpa>select:focus,.ffpa>select:focus-visible{outline:3px solid #351f38!important;outline-offset:-3px!important;box-shadow:none!important;z-index:4}',
     '.ffpa>.ffpa-arr:first-child{border-radius:9px 0 0 9px}',
     '.ffpa>.ffpa-arr:last-child{border-radius:0 9px 9px 0}',
     '.ffpa>.ffpa-arr:hover{border-color:#2a1a2c;z-index:2}',
