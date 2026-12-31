@@ -5548,9 +5548,17 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
       OV.fitWhat = 'all';
       map.fitBounds(L.latLngBounds(pts), OV.phone ? { paddingTopLeft: [20, 40], paddingBottomRight: [26, 90] } : { paddingTopLeft: [50, 50], paddingBottomRight: [50, 100] });
       ovWaveMarks(); ovLink();
-      let sc = document.getElementById('ov-panel');   // the list stays where the finger is
-      while (sc && !(/auto|scroll/.test(getComputedStyle(sc).overflowY) && sc.scrollHeight > sc.clientHeight + 2)) sc = sc.parentElement;
-      const hold = () => { (sc || document.scrollingElement).scrollTop += cardTop() - top0; }; hold(); requestAnimationFrame(hold);
+      const pad = document.createElement('div'); pad.setAttribute('aria-hidden', 'true'); pad.style.margin = '0'; document.getElementById('ov-panel').appendChild(pad);
+      const hold = () => {   // the list stays where the finger is; a short list gets just enough room at its end
+        let d = cardTop() - top0; if (!pad.isConnected || Math.abs(d) < 1) return;
+        const z = (el) => (el.offsetHeight && el.getBoundingClientRect().height / el.offsetHeight) || 1;   // Bigger text enlarges the panel
+        if (d > 0) pad.style.height = pad.offsetHeight + Math.ceil(d / z(pad.parentElement)) + 'px';
+        let sc = pad.parentElement;
+        while (sc && !(/auto|scroll/.test(getComputedStyle(sc).overflowY) && sc.scrollHeight > sc.clientHeight + 1)) sc = sc.parentElement;
+        if (sc && sc !== document.scrollingElement && sc !== document.body) d /= z(sc); sc = sc || document.scrollingElement; sc.scrollTop += d;
+        pad.style.height = Math.max(0, pad.offsetHeight - Math.max(0, Math.floor(sc.scrollHeight - sc.clientHeight - sc.scrollTop))) + 'px';
+      };
+      hold(); requestAnimationFrame(hold);
     }
     function ovWaveMarks() {
       document.querySelectorAll('[data-ov-wave]').forEach((b) => {

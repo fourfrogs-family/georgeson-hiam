@@ -43,9 +43,17 @@ KEEP = [
     ("        pan.scrollTop = top + (pan.scrollHeight - h0);   // the list stays where the finger is\n", ""),
     ("      ovWaveMarks(); ovLink();\n    }\n    function ovWaveMarks",
      "      ovWaveMarks(); ovLink();\n"
-     "      let sc = document.getElementById('ov-panel');   // the list stays where the finger is\n"
-     "      while (sc && !(/auto|scroll/.test(getComputedStyle(sc).overflowY) && sc.scrollHeight > sc.clientHeight + 2)) sc = sc.parentElement;\n"
-     "      const hold = () => { (sc || document.scrollingElement).scrollTop += cardTop() - top0; }; hold(); requestAnimationFrame(hold);\n"
+     "      const pad = document.createElement('div'); pad.setAttribute('aria-hidden', 'true'); pad.style.margin = '0'; document.getElementById('ov-panel').appendChild(pad);\n"
+     "      const hold = () => {   // the list stays where the finger is; a short list gets just enough room at its end\n"
+     "        let d = cardTop() - top0; if (!pad.isConnected || Math.abs(d) < 1) return;\n"
+     "        const z = (el) => (el.offsetHeight && el.getBoundingClientRect().height / el.offsetHeight) || 1;   // Bigger text enlarges the panel\n"
+     "        if (d > 0) pad.style.height = pad.offsetHeight + Math.ceil(d / z(pad.parentElement)) + 'px';\n"
+     "        let sc = pad.parentElement;\n"
+     "        while (sc && !(/auto|scroll/.test(getComputedStyle(sc).overflowY) && sc.scrollHeight > sc.clientHeight + 1)) sc = sc.parentElement;\n"
+     "        if (sc && sc !== document.scrollingElement && sc !== document.body) d /= z(sc); sc = sc || document.scrollingElement; sc.scrollTop += d;\n"
+     "        pad.style.height = Math.max(0, pad.offsetHeight - Math.max(0, Math.floor(sc.scrollHeight - sc.clientHeight - sc.scrollTop))) + 'px';\n"
+     "      };\n"
+     "      hold(); requestAnimationFrame(hold);\n"
      "    }\n    function ovWaveMarks"),
 ]
 
