@@ -29,7 +29,9 @@
   // ---- who may be counted: public people only, and (fail-closed) nobody who could still be living ----
   function pool() {
     var seen = {}, out = [];
-    LENS_PEOPLE().forEach(function (p) { if (!p || p.private || seen[p.pid]) return; seen[p.pid] = 1; out.push(p); });
+    // Halley 31 Dec: with families chosen, a pattern counts only the people the Wheel keeps (faded slices don't count)
+    var off = typeof outsideWheelScope === 'function' ? function (p) { return outsideWheelScope(p.ahn, p.branch, p); } : function () { return false; };
+    LENS_PEOPLE().forEach(function (p) { if (!p || p.private || seen[p.pid] || off(p)) return; seen[p.pid] = 1; out.push(p); });
     return out;
   }
   function maybeLiving(p) {
@@ -367,7 +369,11 @@
     };
 
     var keyNow = window.lensKey;
-    window.lensKey = function () { var o = keyNow.apply(this, arguments); bdaySwitch(); playButton(); return o; };
+    window.lensKey = function () {
+      var o = keyNow.apply(this, arguments), r = document.getElementById('wh-lens-row'), l = lensOf();
+      if (r) r.setAttribute('data-ffp', l ? l.key : '');
+      bdaySwitch(); playButton(); return o;
+    };
 
     // ---- Council fix 10: the control bar on phones and keyboard ----
     // Play says Pause while it plays; with Less motion (or the system's reduced motion) it steps 5 years per press instead of
@@ -432,8 +438,13 @@
       'html body #wh-bar #gen-select{min-height:44px!important}' +
       'html body #wh-bar #lens-year{height:44px!important;min-height:44px;margin-top:0;margin-bottom:0;background:transparent;cursor:pointer}' +
       'html body #wh-bar #lens-play{min-width:44px!important;min-height:44px!important}' +
-      '#ffp-bday{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}#ffp-bday[hidden]{display:none}' +
-      '#ffp-bday button{min-height:44px;min-width:44px;padding:0 14px;border:1px solid #e4dccf;border-radius:9px;background:#fff;color:#2a1a2c;font:600 15px/1.2 Inter,system-ui,sans-serif;cursor:pointer}' +
+      // Halley 31 Dec "new layout needed": the Birthdays switch shares the choice row instead of taking a row of its own
+      '#ffp-bday{display:inline-flex;flex-wrap:nowrap;gap:4px;margin:0;flex:none}#ffp-bday[hidden]{display:none}' +
+      'html body #wh-bar #wh-keys:has(> #ffp-bday:not([hidden])){display:flex;align-items:center;gap:8px}' +
+      'html body #wh-bar #wh-keys:has(> #ffp-bday:not([hidden])) > .ff-keyrow{flex:1 1 auto;min-width:0}' +
+      // Halley 31 Dec: "5 children 1" read badly; the Children chips name the size only
+      '#wh-lens-row[data-ffp="kids"] .lens-chip b{display:none}' +
+      '#ffp-bday button{min-height:44px;min-width:44px;padding:0 12px;border:1px solid #e4dccf;border-radius:9px;background:#fff;color:#2a1a2c;font:600 15px/1.2 Inter,system-ui,sans-serif;cursor:pointer}' +
       '#ffp-bday button.on{background:#F3EFE6;border-color:#2a1a2c}#ffp-bday button:focus-visible{outline:3px solid #2a1a2c;outline-offset:2px}' +
       '#wh-lens-row.ffp-row .ffp-arr{width:44px;height:44px;border:1px solid #e4dccf;background:#fff;color:#2a1a2c;font:600 18px/1 Inter,system-ui,sans-serif;cursor:pointer}' +
       '#wh-lens-row.ffp-row .ffp-arr:first-child{border-radius:9px 0 0 9px}#wh-lens-row.ffp-row .ffp-arr:last-child{border-radius:0 9px 9px 0}' +
@@ -451,6 +462,7 @@
       '.ff-keyrow:has(> #wh-lens-row.ffp-row) > #wh-lens-row{flex:1 1 auto;min-width:0;max-width:100%}' +
       // phones: each control takes the full width; the names are left to the Wheel itself, so the words stay one line
       '@media (max-width:640px){#wh-lens-row.ffp-row{width:100%;box-sizing:border-box}' +
+      'html body #wh-bar #wh-keys:has(> #ffp-bday:not([hidden])){flex-wrap:wrap}#ffp-bday{display:flex;flex-wrap:wrap;width:100%}#ffp-bday button{flex:1 1 auto;padding:0 8px}' +
       '#wh-lens-row.ffp-row .ffp-lv{display:flex;width:100%;box-sizing:border-box}#wh-lens-row.ffp-row .ffp-lv button{flex:1 1 0;min-width:0;padding:0 6px;white-space:normal;line-height:1.1}' +
       '#wh-lens-row.ffp-row .ffp-pick{width:100%}#wh-lens-row.ffp-row #ffp-sel{flex:1 1 0;width:auto;min-width:0}' +
       '#wh-lens-row.ffp-row .ffp-desc{flex-basis:100%}#wh-lens-row.ffp-row .ffp-list{display:none}}';
@@ -501,7 +513,7 @@
       html = '<span class="ffp-key" aria-hidden="true"></span>' + (who ? 'When <b>' + esc(who.name) + '</b> was born in ' + y + ': ' : 'In ' + y + ': ') +
         '<b>' + alive.length + '</b> ' + (alive.length === 1 ? 'person' : 'people') + ' alive' +
         (maybe.length ? '. <span class="ffp-key dash" aria-hidden="true"></span>' + maybe.length + ' born by then, death year not on record' : '') +
-        (who ? '' : '. Tap anyone to see who was alive when they were born.');
+        (who ? '' : '. Choose a person to jump to the year they were born.');
     } else {
       var c = current(l);
       if (!c) html = 'No one on this Wheel for this pattern.';
@@ -509,7 +521,7 @@
         var nw = c.people.filter(inWheel).length;
         var lead = l.key === 'names' ? 'Named ' : l.key === 'birthplace' ? 'Born in ' : l.key === 'birthday' ? 'Born on ' : '';
         var lab = l.key === 'work' && c.mem ? c.label.replace(MEM, '') : c.label;
-        html = '<span class="ffp-key" aria-hidden="true"></span>' + lead + '<b>' + esc(lab) + '</b>' + (l.key === 'work' && c.mem ? ', as the family remembers' : '') + ': ' + nw + ' ' + (nw === 1 ? 'person' : 'people') + (nw ? '<span class="ffp-list"> \u00b7 ' + (l.key === 'work' ? workWho(c) : list(c.people)) + '</span>' : '');
+        html = '<span class="ffp-key" aria-hidden="true"></span>' + lead + '<b>' + esc(lab) + '</b>' + (l.key === 'work' && c.mem ? ', as the family remembers' : '') + ': ' + nw + ' ' + (nw === 1 ? 'person' : 'people');   // Halley 31 Dec: no names here; the Wheel shows who, "Show as a list" names them
       }
     }
     if (el.innerHTML !== html) el.innerHTML = html;

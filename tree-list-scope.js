@@ -4,6 +4,11 @@
    Uses the Wheel's own scope test (outsideWheelScope), so the list and the drawing never disagree. Same file in all three archives. */
 (function () {
   'use strict';
+  // Halley 31 Dec 2026: the way back from the list is "Show the Wheel" (the engine button says "Show the drawing")
+  (function wheelWord() {
+    var fix = function () { document.querySelectorAll('.tl-toggle').forEach(function (b) { if (b.textContent === 'Show the drawing') b.textContent = 'Show the Wheel'; }); };
+    new MutationObserver(fix).observe(document.documentElement, { subtree: true, childList: true, characterData: true }); fix();
+  })();
   if (typeof ANCESTORS === 'undefined' || typeof outsideWheelScope !== 'function') return;
   var sec = null, base = '', last = '';
   function scope() {
