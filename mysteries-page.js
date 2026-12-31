@@ -37,7 +37,8 @@
     }
     return li._txt;
   }
-  function liPids(li) { return $$('a[href*="person="]', li).map(function (a) { return ((/person=(P\d+)/i.exec(a.getAttribute('href')) || [])[1] || '').toUpperCase(); }).filter(Boolean); }
+  // Only the links the question itself carries: names linked in the text later (a.ff-ln) would add questions a second after the page opens.
+  function liPids(li) { return $$('a[href*="person="]:not(.ff-ln)', li).map(function (a) { return ((/person=(P\d+)/i.exec(a.getAttribute('href')) || [])[1] || '').toUpperCase(); }).filter(Boolean); }
   var findQ = '', findP = '', askAll = false;
   function found(li) {
     if (findP && liPids(li).indexOf(findP) < 0) return false;
@@ -213,6 +214,12 @@
     var top = el.getBoundingClientRect().top + window.pageYOffset - headH() - 8;
     window.scrollTo({ top: Math.max(0, top), behavior: now || reduce() ? 'auto' : 'smooth' });
   }
+  // 31 Dec (Council): the archive's chosen order, the same in both views; an old link to a merged question opens the one it joined.
+  var MERGED = CFG.merge || {};
+  (function () {
+    var ul = document.getElementById('my-list'); if (!ul) return;
+    (CFG.order || []).forEach(function (id) { var d = document.getElementById(id); if (d && d.parentElement.parentElement === ul) ul.appendChild(d.parentElement); });
+  })();
   // One question open at a time, so the eye has one place to go.
   var quiet = false;
   $$('details.my').forEach(function (d) {
@@ -227,6 +234,7 @@
     });
   });
   function openQuestion(id, focus) {
+    id = MERGED[id] || id;
     var d = document.getElementById(id); if (!d || !d.classList.contains('my')) return false;
     var li = d.parentElement; if (li.hidden) { sel = new Set(); allLines(); pills(); filter(); }
     // One at a time: a link to a question shows that question, with its details tucked away until asked for.
@@ -374,6 +382,7 @@
       ready = !!(j && j.ok && +j.version >= 6); canVoice = !!(j && j.ok && +j.version >= 7);
       if (j && j.ok && +j.version >= 9 && !CFG.demo && !rqReady) { rqReady = true; rqLoad(); }
       $$('.mf').forEach(syncMode);
+      $$('.stg-ans .mf-voice').forEach(function (v) { v.hidden = !(canVoice && window.MediaRecorder && navigator.mediaDevices); });
     }).catch(function () { ready = false; $$('.mf').forEach(syncMode); }); } catch (e) { ready = false; }
   }
   function syncMode(f) {
@@ -498,6 +507,7 @@
     var note = f.elements['note'].value.trim(); if (note) lines.push((kind === 'share' ? 'What they know: ' : 'What they\'d change: ') + note);
     var how = picked(f, 'how'); if (how.length) lines.push('How they know: ' + how[0]);
     var who = picked(f, 'who'); if (who.length) lines.push('They are: ' + who[0]);
+    if (f.elements['credit']) lines.push('Show their name if it is added: ' + (f.elements['credit'].checked && f.elements['name'].value.trim() ? 'yes' : 'no'));
     if (f._voice) lines.push('A voice recording is attached.');
     return lines.join('\n');
   }
@@ -537,7 +547,7 @@
       })
       .catch(function () {
         go.disabled = false; go.textContent = 'Try again';
-        err.innerHTML = 'That didn\'t send. Try again, or <a href="mailto:' + EMAIL + '?subject=' + encodeURIComponent('Family Mysteries') + '&body=' + encodeURIComponent(note) + '">send it by email</a>.';
+        err.innerHTML = 'We couldn\'t send this. Your answer is still here. Try again, or <a href="mailto:' + EMAIL + '?subject=' + encodeURIComponent('Family Mysteries') + '&body=' + encodeURIComponent(note) + '">send it by email</a>.';
         err.hidden = false;
       });
   }
@@ -565,7 +575,7 @@
       });
     }).catch(function () {
       go.disabled = false; go.textContent = 'Try again';
-      err.textContent = 'That didn\'t send. Please try again in a moment.'; err.hidden = false;
+      err.textContent = 'We couldn\'t send this. Your answer is still here. Please try again in a moment.'; err.hidden = false;
     });
   }
 
@@ -1073,9 +1083,9 @@
   }
 
   function detHtml(d) {   // MYST-TOP-25DEC: What we need, What the records say, What that suggests, Records we're looking for
-    var need = $('.my-need', d), cols = $('.my-cols', d); if (!need && !cols) return '';
-    var c = cols ? cols.cloneNode(true) : null; if (c) $$('[id]', c).forEach(function (x) { x.removeAttribute('id'); });
-    return '<div class="my stg-det">' + (need ? '<p class="my-need">' + need.innerHTML + '</p>' : '') + (c ? c.outerHTML : '') + '</div>';
+    var cols = $('.my-cols', d); if (!cols) return '';   // the clue sits under the question, so it isn't repeated here
+    var c = cols.cloneNode(true); $$('[id]', c).forEach(function (x) { x.removeAttribute('id'); });
+    return '<div class="my stg-det">' + c.outerHTML + '</div>';
   }
   function figHtml(d, data) {
     var ev = data.ev || [], imgs = [];
@@ -1095,7 +1105,35 @@
     var isB = function (x) { return /^Back to /.test(x.textContent); }, a = $$('.links a', d).filter(isB)[0] || $$('#my-list .links a').filter(isB)[0];   // 06 F-ct-c: the way back shows on every question of the visit, so the card never jumps
     return a ? '<p class="stg-back"><a href="' + esc(a.getAttribute('href')) + '"><span aria-hidden="true">&lsaquo;</span> ' + esc(a.textContent) + '</a></p>' : '<p class=\"stg-back stg-back-none\" aria-hidden=\"true\"></p>';
   }
+  /* 31 Dec (Council): one answer, one Submit. Everything optional that the separate "Share what you know" form asked for
+     sits under Submit, closed, so nothing moves while someone types. A name or a way to reach someone is held only while
+     this page is open, never stored on the device. */
+  var whoNow = {};
+  function whoHtml(data) {
+    var F = data.form || {};
+    return '<details class="stg-who"><summary>Add your name or ask for a reply <span class="opt">(optional)</span></summary><div class="stg-who-in">' +
+      '<div class="mf-me"><label class="mf-l">Your name<input type="text" name="name" autocomplete="name" maxlength="120" /></label>' +
+      '<label class="mf-l">Email or phone, so a keeper can reply<input type="text" name="contact" autocomplete="email" maxlength="200" /></label></div>' +
+      '<label class="stg-credit"><input type="checkbox" name="credit" /> <span>Show my name as the person who shared this, if it is added</span></label>' +
+      chips('how', HOW, false, 'How do you know?') +
+      '<div class="mf-voice" hidden><button type="button" class="btn mf-rec">Record your voice instead</button><span class="mf-rec-st" role="status"></span><audio controls hidden></audio><button type="button" class="btn mf-rec-x" hidden>Remove the recording</button></div>' +
+      '<p class="mf-note">Have a photo or a document? <a href="share.html?kind=' + (F.photo ? 'photo' : 'memory') + (F.person ? '&amp;person=' + esc(F.person) : '') + '">Use the full sharing form</a>.</p>' +
+      '</div></details><p class="stg-priv">Only the family\u2019s keepers read your answer. They check it before anything changes.</p>';
+  }
+  function wireWho(f, id) {
+    var box = $('.stg-who', f), w = whoNow[id] || {}, E = f.elements;
+    E.name.value = w.name || ''; E.contact.value = w.contact || ''; E.credit.checked = !!w.credit; box.open = !!w.open; f._voice = w.voice || null;
+    $$('.chip', f).forEach(function (c) {
+      if (w.how === c.textContent) c.setAttribute('aria-pressed', 'true');
+      c.addEventListener('click', function () { var on = c.getAttribute('aria-pressed') !== 'true'; $$('.chip', f).forEach(function (x) { x.setAttribute('aria-pressed', 'false'); }); c.setAttribute('aria-pressed', String(on)); });
+    });
+    f._keepWho = function () { whoNow[id] = { name: E.name.value, contact: E.contact.value, credit: E.credit.checked, open: box.open, how: picked(f, 'how')[0] || '', voice: f._voice }; };
+    wireVoice(f);
+    $('.mf-voice', f).hidden = !(canVoice && window.MediaRecorder && navigator.mediaDevices);
+    if (f._voice) $('.mf-rec-st', f).textContent = 'Your recording is still here.';
+  }
   function deckShow(focus) {
+    var of = $('.stg-ans', stage); if (of && of._keepWho) of._keepWho();   // a redraw keeps what was typed
     if (!deckOn) return;
     deck = deckIds();
     if (dpos > deck.length) dpos = deck.length;
@@ -1117,35 +1155,36 @@
       '<button type="button" class="stg-cb" data-stg="next" aria-label="Next question">&#8250;</button></span></div>' +
       '<div class="stg-card" role="group" aria-roledescription="question" aria-labelledby="stg-q">' + fig +
       '<h2 class="stg-q" id="stg-q" tabindex="-1">' + esc($('.q', d).textContent) + '</h2>' +
+      '<p class="stg-clue" id="stg-clue">' + esc(($('.my-need', d) || {}).textContent || '') + '</p>' +
       '<div class="stg-slot"><form class="stg-ans" data-kind="share" novalidate>' +
-        '<label class="my-sr" for="stg-a">Your answer</label><textarea id="stg-a" name="note" rows="2" maxlength="4000" placeholder="Your answer"></textarea>' +
-        '<input type="hidden" name="name" value="" /><input type="hidden" name="contact" value="" />' +
+        '<label class="stg-l" for="stg-a">Your answer</label><textarea id="stg-a" name="note" rows="2" maxlength="4000" aria-describedby="stg-clue"></textarea>' +
         '<input type="text" name="website" tabindex="-1" autocomplete="off" class="my-sr" aria-hidden="true" />' +
         '<p class="mf-err" role="alert" hidden></p>' +
         '<div class="stg-row"><button type="submit" class="btn main mf-go">Submit</button>' +
         '<span class="stg-nav" role="group" aria-label="Move between questions">' +
           '<button type="button" class="btn stg-b" data-stg="next">' + (sent ? 'Next' : 'Skip') + '<span class="my-sr"> to the next question</span> <span aria-hidden="true">&rsaquo;</span></button>' +
-        '</span></div></form></div>' +
+        '</span></div>' + whoHtml(data) + '</form></div>' +
       '<button type="button" class="stg-more-b" aria-expanded="' + more + '" aria-controls="' + esc(id) + '">' + (/stg-det/.test(fig) ? (more ? 'Hide the details' : 'More about this question') : more ? 'Hide the evidence' : 'See the evidence') + ' <span aria-hidden="true">' + (more ? '&#9652;' : '&#9662;') + '</span></button>' +
       '</div>';
     document.body.classList.toggle('stg-det-on', !!$('.stg-det', stage));   // MYST-TOP-25DEC: shown once
-    $$('.stg-ph img', stage).forEach(function (im) { function wide() { if (im.naturalWidth > im.naturalHeight * 2.2) im.parentNode.classList.add('wide'); } if (im.complete) wide(); else im.addEventListener('load', wide); });
-    var ta = $('#stg-a', stage); ta.value = getAns(id);
+    $$('.stg-ph img', stage).forEach(function (im) { function wide() { if (im.naturalWidth > im.naturalHeight * 2.2) im.parentNode.classList.add('wide'); if (im.naturalWidth > im.naturalHeight * 5) im.parentNode.classList.add('strip'); } if (im.complete) wide(); else im.addEventListener('load', wide); });
+    var ta = $('#stg-a', stage); ta.value = getAns(id); wireWho($('.stg-ans', stage), id);
     ta.addEventListener('input', function () { putAns(id, ta.value); });
     var f = $('.stg-ans', stage); probe();
     if (data.form && data.form.photo) stageTags(stage, d, data, f, id);   // 19 Dec: tag people right on the photo   // learn early whether answers can go straight to the keepers
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       var err = $('.mf-err', f); err.hidden = true;
-      if (!ta.value.trim() && !(f._tags && f._tags.length)) { err.textContent = f._tagsClear ? 'Tag someone in the photo, or type your answer first.' : 'Type your answer first.'; err.hidden = false; ta.focus(); return; }
+      if (!ta.value.trim() && !f._voice && !(f._tags && f._tags.length)) { err.textContent = f._tagsClear ? 'Tag someone in the photo, or type your answer first.' : 'Type your answer first.'; err.hidden = false; ta.focus(); return; }
       putAns(id, ta.value); probe();
       var slot = f.parentNode, mo = new MutationObserver(function () {
-        if (!$('.mf-done', slot)) return; mo.disconnect(); putAns(id, ''); markSent(id); if (f._tagsClear) f._tagsClear();
+        if (!$('.mf-done', slot)) return; mo.disconnect(); putAns(id, ''); delete whoNow[id]; markSent(id); if (f._tagsClear) f._tagsClear();
         var nb = $('.stg-nav [data-stg="next"]', stage); if (nb) nb.firstChild.nodeValue = 'Next';
         var dn = $('.mf-done', slot); var row = document.createElement('p'); row.className = 'stg-row';
         row.innerHTML = '<button type="button" class="btn main" data-stg="next">Next question <span aria-hidden="true">&rsaquo;</span></button>';
         var x = $('.mf-cancel', dn); if (x) x.parentNode.replaceWith(row); else dn.appendChild(row);
       });
+      if (f._mo) f._mo.disconnect(); f._mo = mo;   // a retry after a failed send: one thank-you, one Next
       mo.observe(slot, { childList: true, subtree: true });
       send(f, d);
     });
