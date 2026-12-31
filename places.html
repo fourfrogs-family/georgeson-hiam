@@ -434,6 +434,18 @@ main.pl{display:block;min-width:0;max-width:1080px;margin:0 auto;padding:24px 24
 .pl .lede{margin:6px 0 14px;font:400 16px/1.5 Inter,sans-serif;color:#4a4250}
 @media (max-width:760px){ #pl-drop{left:0;right:auto;width:100%;max-width:100%} }
 </style>
+<style id="places-regions-31dec">
+/* tools/places_regions_31dec.js: Towns / States and countries, and a page for each state and country */
+.pl .by{display:inline-grid;grid-template-columns:1fr 1.7fr;max-width:100%;margin:0 0 10px;border:1px solid #bfb4a3;border-radius:10px;overflow:hidden}
+.pl .by a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:4px 16px;background:#fff;color:#2a1a2c;font:600 15px Inter,sans-serif;text-align:center;text-decoration:none}
+.pl .by a+a{border-left:1px solid #bfb4a3}.pl .by a[aria-current]{background:#351f38;color:#fff}
+.pl .idx .st{padding-left:24px}.pl .idx .st .n{font-size:16px}
+.pl .eyebrow a{color:inherit;display:inline-flex;align-items:center;min-height:44px}
+.pl .row .m a{color:inherit;text-decoration:underline;text-decoration-color:#C9C2B4;text-underline-offset:.3em}
+.pl .row .m{flex-wrap:wrap;gap:2px 8px}
+/* one search on the page (Halley, 27 Dec): the header's search does what this older box did */
+html.ffq-on body:not(#pr-a):not(#pr-b):not(#pr-c) .plbar #pl-sbox{display:none!important}
+</style>
 <style id="focus-room-css">
   /* Focus rings never cut off (owner's pick A, 4 Dec 2026). Nothing on screen moves. */
   /* Header pill rows: on a phone and tablet they always fit (the pills share the width), so they need no clipping. */
@@ -446,7 +458,7 @@ main.pl{display:block;min-width:0;max-width:1080px;margin:0 auto;padding:24px 24
   /* Controls that fill a clipped frame: the ring sits just inside the edge. */
   html body :is(#zoom-in, #zoom-out, .leaflet-container, .leaflet-control-zoom a, .leaflet-control-attribution a):focus-visible { outline-offset: -4px !important; }
 </style>
-<script src="family-lines-data.js?v=6cd10539"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=e90079b4"></script><script src="/assets/engine/explore/v1.1.23/explore.js"></script><script src="/assets/engine/explore/v1.1.23/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC --><!-- SITE-SEARCH-26DEC --><script src="/assets/engine/search/v1.0.2/ff-search.js" data-index="site-search-data.js?v=2aba1a73"></script><!-- /SITE-SEARCH-26DEC -->
+<script src="family-lines-data.js?v=6cd10539"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=e90079b4"></script><script src="/assets/engine/explore/v1.1.23/explore.js"></script><script src="/assets/engine/explore/v1.1.23/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC --><!-- SITE-SEARCH-26DEC --><script src="/assets/engine/search/v1.0.2/ff-search.js" data-index="site-search-data.js?v=450830a3"></script><!-- /SITE-SEARCH-26DEC -->
 <script src="/assets/engine/v1.8.0/place-names.js"></script>
 </head>
 <body>
@@ -512,7 +524,7 @@ function idxRow(id, p) {
 function renderIndex() {
   let list = Object.entries(PLACES).filter(([id, p]) => (!state.sel.size || p.br.some((b) => state.sel.has(b))) && (!window.FFLines || !FFLines.active().length || p.ev.some((e) => shown(e.b) && onLines(e))));
   list.sort((a, b) => b[1].ev.length - a[1].ev.length || a[1].n.localeCompare(b[1].n));
-  document.getElementById('pl').innerHTML = `<h1 style="margin-bottom:6px">Places</h1><p class="lede">Every town in the family story, the busiest first.</p><div class="idx">${list.map(([id, p]) => idxRow(id, p)).join('')}</div>`;
+  document.getElementById('pl').innerHTML = `<h1 style="margin-bottom:6px">Places</h1><p class="lede">Every town in the family story, the busiest first.</p>${bySwitch(0)}<div class="idx">${list.map(([id, p]) => idxRow(id, p)).join('')}</div>`;
 }
 function renderPerson(pid) {
   const who = PEOPLE.find((x) => x.id === pid);
@@ -539,7 +551,7 @@ function renderPlace(id) {
   const links = [p.from.length ? 'Came from ' + p.from.map(plink).join(', ') + '.' : '', p.to.length ? 'Went on to ' + p.to.map(plink).join(', ') + '.' : ''].filter(Boolean).join('<br>');
   document.getElementById('pl').innerHTML = `
     <div class="ptop"><div class="t">${p.a ? `<div class="eyebrow">${esc(p.a)}</div>` : ''}<h1>${esc(p.n)}</h1><div class="chips">${chips}</div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px"><a class="btn" href="storymap.html?branch=${p.br[0] || ''}">Back to the StoryMap</a></div></div>${mini}</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px"><a class="btn" href="storymap.html?branch=${p.br[0] || ''}">Back to the StoryMap</a>${homeOf(id)}</div></div>${mini}</div>
     ${eras ? `<section><h2>Who lived here</h2><div class="eras">${eras}</div></section>` : ''}
     <div class="two"><section><h2>What happened here</h2>${rows ? `<div style="border-top:1px solid #e4dccf">${rows}</div>` : '<p class="empty">No dated events here yet.</p>'}</section>
     <div>${p.docs.length ? `<section><h2>${picWords(p.docs)} from here</h2><div class="docs">${docs}</div>${p.docs.length > 6 ? `<button class="showall" id="pl-all" type="button">Show all ${p.docs.length}</button>` : ''}</section>` : ''}
@@ -554,11 +566,57 @@ function renderPlace(id) {
     L.circleMarker(ll, { radius:9, color:'#fff', weight:3, fillColor:col(p.br[0]), fillOpacity:1 }).addTo(m);
   }
 }
+/* places-regions-31dec */
+const REGIONS = {"united-states":{"n":"United States","k":"country","p":["AKRON_OH","ALMOND_WI","ANAHEIM","ARENDAHL","ATHELSTANE_WI","BALE_ND","BENTON_IL","BERGEN_DOUGLAS","BEROUN_MN","BETHEL_VT","BOLTON_CT","BRIDGEWATER_VT","BROOKFIELD_VT","BUENA_VISTA_WI","CARVER","CENTERVILLE_NY","CENTRALIA_WA","CHARLES_CITY","CHICAGO","CLAY_MN","CONRAD_MT","COON_RAPIDS","CRARY_ND","DELAWARE_IA","DEVILS_LAKE","DICK_CEM","DOYON","DOYON_CEM","EAU_CLAIRE","ELLIOTT_ND","ENGLEVALE","FAIRHAVEN_SANTA_ANA","FARGO","FARMINGTON_CT","FARMINGTON_WI","FITCHBURG","FORT_WAYNE","FREEMAN_WI","GAR_CEM_DL","GLENCOE","GUILFORD_CT","GUTHRIE_IA","HADDAM","HASTINGS_MN","HAYWARD_WI","HELEN_MCLEOD","HELVETIA_WI","HERMOSA","HILL_CITY_SD","HOLMDEL","HOT_SPRINGS_SD","IOLA","ISLAND_PARK_ND","JACKSON_CO_OR","KAUKAUNA","LACROSSE","LAKETOWN","LANCASTER_MA","LANESBORO","LEROY_TWP_IA","LESTER_PRAIRIE","LIND_CENTER_CEM_WI","LISBON_ND","LONG_PRAIRIE","MANCHESTER_IA","MCLEOD","MILWAUKEE","MINNEAPOLIS","MISSION_CREEK","MISSOULA","MT_STERLING","NEWBURY_VT","NEWPORT_NEWS","NEW_YORK","NORWICH_CT","OAKWOOD_LISBON","OLYMPIA","OSAKIS","OUTAGAMIE_WI","PASADENA","PINE_CITY","PORTAGE_CO_WI","PRIMROSE_WI","PUYALLUP","RACINE_WI","RAMSEY_MN","RAPID_CITY_SD","RICHLAND_CENTER","RICHLAND_DT","ROCHESTER_MN","ROCKERVILLE","ROSEBURG_OR","RUSHFORD","RUTLAND_VT","SANTA_ANA_CA","SAULT_MI","SHASTA_CO_CA","SHERBURNE_VT","SILVER_LAKE_MN","SIOUX_CITY_IA","SPANAWAY","SPOKANE","STERLING_VERNON","STEVENS_POINT","ST_LAWRENCE_WI","ST_PAUL","TACOMA","TULLER_ND","VALHALLA_MKE","VALLEY_CITY","WACONIA","WATERLOO_IA","WAUPACA","WAUPACA_TOWN","WEST_ALLIS_WI","WEST_GROVE_IA","WETHERSFIELD","WILLIAMSTOWN_VT","WINDHAM_CT","WINDSOR_CT","WOODSTOCK_VT"]},"ohio":{"n":"Ohio","k":"state","p":["AKRON_OH"],"of":"united-states"},"wisconsin":{"n":"Wisconsin","k":"state","p":["ALMOND_WI","ATHELSTANE_WI","BUENA_VISTA_WI","EAU_CLAIRE","FARMINGTON_WI","FREEMAN_WI","HAYWARD_WI","HELVETIA_WI","IOLA","KAUKAUNA","LACROSSE","LIND_CENTER_CEM_WI","MILWAUKEE","MT_STERLING","OUTAGAMIE_WI","PORTAGE_CO_WI","PRIMROSE_WI","RACINE_WI","RICHLAND_CENTER","STERLING_VERNON","STEVENS_POINT","ST_LAWRENCE_WI","VALHALLA_MKE","WAUPACA","WAUPACA_TOWN","WEST_ALLIS_WI"],"of":"united-states"},"california":{"n":"California","k":"state","p":["ANAHEIM","FAIRHAVEN_SANTA_ANA","PASADENA","SANTA_ANA_CA","SHASTA_CO_CA"],"of":"united-states"},"minnesota":{"n":"Minnesota","k":"state","p":["ARENDAHL","BERGEN_DOUGLAS","BEROUN_MN","CARVER","CLAY_MN","COON_RAPIDS","GLENCOE","HASTINGS_MN","HELEN_MCLEOD","LAKETOWN","LANESBORO","LESTER_PRAIRIE","LONG_PRAIRIE","MCLEOD","MINNEAPOLIS","MISSION_CREEK","OSAKIS","PINE_CITY","RAMSEY_MN","ROCHESTER_MN","RUSHFORD","SILVER_LAKE_MN","ST_PAUL","WACONIA"],"of":"united-states"},"north-dakota":{"n":"North Dakota","k":"state","p":["BALE_ND","CRARY_ND","DEVILS_LAKE","DICK_CEM","DOYON","DOYON_CEM","ELLIOTT_ND","ENGLEVALE","FARGO","GAR_CEM_DL","ISLAND_PARK_ND","LISBON_ND","OAKWOOD_LISBON","RICHLAND_DT","TULLER_ND","VALLEY_CITY"],"of":"united-states"},"illinois":{"n":"Illinois","k":"state","p":["BENTON_IL","CHICAGO"],"of":"united-states"},"germany":{"n":"Germany","k":"country","p":["BERLIN","BERLIN_CHARLOTTENBURG","BREMEN","DAMME","FREDERSDORF_UM","FRIEDENAU","GERMANY","HAMBURG","HORN_HR","KURPFALZ","MUTTERSCHIED","PARSTEIN","SIMMERN","WARTIN","WEISSWASSER","WOLLIN"]},"vermont":{"n":"Vermont","k":"state","p":["BETHEL_VT","BRIDGEWATER_VT","BROOKFIELD_VT","NEWBURY_VT","RUTLAND_VT","SHERBURNE_VT","WILLIAMSTOWN_VT","WOODSTOCK_VT"],"of":"united-states"},"connecticut":{"n":"Connecticut","k":"state","p":["BOLTON_CT","FARMINGTON_CT","GUILFORD_CT","HADDAM","NORWICH_CT","WETHERSFIELD","WINDHAM_CT","WINDSOR_CT"],"of":"united-states"},"norway":{"n":"Norway","k":"country","p":["BORGUND_AAL","DAVIK","GOL","HAFSLO","HEMSEDAL","HOYUM","KIERLINGDAL","KULEN","LAERDAL","LEIRMO","LUSTER","MIDGAARD","MOLDREM","MORKRI","NES_HALLINGDAL","RAND","SELJE","SKAAR","SPILKEVIK"]},"united-kingdom":{"n":"United Kingdom","k":"country","p":["BRAINTREE_ESSEX","CLAYDON","ENGLAND","EPPING","MESSING","SHALFORD"]},"denmark":{"n":"Denmark","k":"country","p":["BREGNINGE_LOL","KARLEBY_FALSTER","KETTINGE_RAAGELUNDE","NYSTED","RADSTED","SONDER_ALSLEV","TUNDERUP"]},"canada":{"n":"Canada","k":"country","p":["CANADA","EUREKA_AB","HILLSIDE_CEM_MH","MEDICINE_HAT","QUEBEC"]},"new-york":{"n":"New York","k":"state","p":["CENTERVILLE_NY","NEW_YORK"],"of":"united-states"},"washington":{"n":"Washington","k":"state","p":["CENTRALIA_WA","OLYMPIA","PUYALLUP","SPANAWAY","SPOKANE","TACOMA"],"of":"united-states"},"iowa":{"n":"Iowa","k":"state","p":["CHARLES_CITY","DELAWARE_IA","GUTHRIE_IA","LEROY_TWP_IA","MANCHESTER_IA","SIOUX_CITY_IA","WATERLOO_IA","WEST_GROVE_IA"],"of":"united-states"},"montana":{"n":"Montana","k":"state","p":["CONRAD_MT","MISSOULA"],"of":"united-states"},"massachusetts":{"n":"Massachusetts","k":"state","p":["FITCHBURG","LANCASTER_MA"],"of":"united-states"},"indiana":{"n":"Indiana","k":"state","p":["FORT_WAYNE"],"of":"united-states"},"russia":{"n":"Russia","k":"country","p":["GRIMM","HUSSENBACH","MOOR","NEU_HUSSENBACH","RUSSIA"]},"south-dakota":{"n":"South Dakota","k":"state","p":["HERMOSA","HILL_CITY_SD","HOT_SPRINGS_SD","RAPID_CITY_SD","ROCKERVILLE"],"of":"united-states"},"new-jersey":{"n":"New Jersey","k":"state","p":["HOLMDEL"],"of":"united-states"},"sweden":{"n":"Sweden","k":"country","p":["HOLMEDAL","SWEDEN"]},"ireland":{"n":"Ireland","k":"country","p":["IRELAND"]},"oregon":{"n":"Oregon","k":"state","p":["JACKSON_CO_OR","ROSEBURG_OR"],"of":"united-states"},"poland":{"n":"Poland","k":"country","p":["JANOWO_KROBEN","JUTROSIN","SZKARADOWO"]},"czech-republic":{"n":"Czech Republic","k":"country","p":["JIMRAMOV","JIMRAMOVSKE_PASEKY","LIBLIN","NOVE_MESTO_MOR","POLICE","PONEDRAZKA","RADNICE","ROZENECKE_PASEKY","STRACHUJOV_CEM"]},"virginia":{"n":"Virginia","k":"state","p":["NEWPORT_NEWS"],"of":"united-states"},"france":{"n":"France","k":"country","p":["SAINT_PIERRE_DIVION"]},"michigan":{"n":"Michigan","k":"state","p":["SAULT_MI"],"of":"united-states"}};
+const the = (n) => /^(United|Czech|Netherlands|Philippines)/.test(n) ? 'the ' + n : n;
+const bySwitch = (r) => `<nav class="by" aria-label="List places by"><a href="places.html"${r ? '' : ' aria-current="page"'}>Towns</a><a href="places.html?in=all"${r ? ' aria-current="page"' : ''}>States and countries</a></nav>`;
+const homeOf = (id) => { const r = Object.keys(REGIONS).filter((k) => REGIONS[k].p.includes(id)).sort((a, b) => (REGIONS[b].of ? 1 : 0) - (REGIONS[a].of ? 1 : 0))[0]; return r ? `<a class="btn" href="places.html?in=${r}">Everything in ${esc(the(REGIONS[r].n))}</a>` : ''; };
+const inName = (id, r) => { const n = PLACES[id].n, x = REGIONS[r].n; return n === x ? 'Somewhere in ' + n : n.endsWith(', ' + x) ? n.slice(0, -x.length - 2) : n; };
+const placeOn = (id) => { const p = PLACES[id]; return !!p && (!state.sel.size || p.br.some((b) => state.sel.has(b))) && (!window.FFLines || !FFLines.active().length || p.ev.some((e) => shown(e.b) && onLines(e))); };
+function regionEvents(r) {   // in date order; an event listed at a town and again at its county is one event, at the town
+  const got = {}; REGIONS[r].p.filter((id) => PLACES[id]).forEach((id) => PLACES[id].ev.filter((e) => shown(e.b) && onLines(e)).forEach((e) => {
+    const k = [e.e, e.y, e.m, e.d, e.p.map((x) => x[1] || x[0]).sort().join('+')].join('|'); if (!got[k] || PLACES[id].n.length > PLACES[got[k].at].n.length) got[k] = { e, at: id }; }));
+  return Object.values(got).sort((a, b) => a.e.y - b.e.y || (a.e.m || 0) - (b.e.m || 0) || (a.e.d || 0) - (b.e.d || 0));
+}
+function regionIndex() {
+  const n = {}, on = Object.keys(REGIONS).filter((r) => REGIONS[r].p.some(placeOn)); on.forEach((r) => { n[r] = regionEvents(r).length; });
+  const by = (a, b) => n[b] - n[a] || REGIONS[a].n.localeCompare(REGIONS[b].n), row = (r) => { const c = REGIONS[r].p.filter(placeOn).length; return `<a${REGIONS[r].of ? ' class="st"' : ''} href="places.html?in=${r}"><span><span class="n">${esc(REGIONS[r].n)}</span><br><span class="sub">${count(c, 'place', 'places')}</span></span><span class="c">${n[r] ? count(n[r], 'event', 'events') : ''} &rsaquo;</span></a>`; };
+  document.title = 'States and countries \u00b7 Places';
+  document.getElementById('pl').innerHTML = '<h1 style="margin-bottom:6px">Places</h1><p class="lede">Every state and country in the family story, by today\u2019s borders.</p>' + bySwitch(1) + '<div class="idx">' + on.filter((r) => !REGIONS[r].of).sort(by).flatMap((c) => [c, ...on.filter((r) => REGIONS[r].of === c).sort(by)]).map(row).join('') + '</div>';
+}
+function renderRegion(r) {
+  const R = REGIONS[r]; if (!R) return regionIndex();
+  document.title = R.n + ' \u00b7 Places';
+  const ids = R.p.filter(placeOn), evs = regionEvents(r), brs = Object.keys(BR).filter((b) => shown(b) && ids.some((id) => PLACES[id].br.includes(b))), y = evs.length ? [evs[0].e.y, evs[evs.length - 1].e.y] : null;
+  if (!ids.length) { document.getElementById('pl').innerHTML = '<p class="empty">Nothing in ' + esc(the(R.n)) + ' for the family shown. <a href="places.html?in=all">See all states and countries</a></p>'; return; }
+  const chips = brs.map((b) => `<span class="chip"><i style="--c:${col(b)}"></i>${BR[b][0]}</span>`).join('') + (y ? `<span class="chip" style="border-style:dashed">${y[0] === y[1] ? y[0] : y[0] + '\u2013' + y[1]}</span>` : '');
+  let last = null; const rows = evs.map(({ e, at }) => { const yy = e.y !== last ? e.y : ''; last = e.y; const when = e.d && e.m ? e.d + ' ' + MN[e.m] : (e.m ? MN[e.m] : '');
+    return `<div class="row"><div class="y">${yy}</div><div><div class="s">${e.k.replace('{w}', who(e.p))}</div><div class="m"><i style="--c:${col(e.b)}"></i><span>${[BR[e.b] ? BR[e.b][0] : '', when, e.n || ''].filter(Boolean).map(esc).join(' \u00b7 ')} \u00b7 <a href="places.html?p=${encodeURIComponent(at)}">${esc(inName(at, r))}</a></span></div></div></div>`; }).join('');
+  const states = Object.keys(REGIONS).filter((k) => REGIONS[k].of === r && REGIONS[k].p.some(placeOn)), inState = new Set(states.flatMap((k) => REGIONS[k].p));
+  const line = (href, name, n) => `<a href="${href}"><span class="n" style="font-size:16px">${esc(name)}</span><span class="c">${n ? count(n, 'event', 'events') : ''} &rsaquo;</span></a>`, num = (id) => PLACES[id].ev.filter((e) => shown(e.b) && onLines(e)).length;
+  const list = states.map((k) => [k, regionEvents(k).length]).sort((a, b) => b[1] - a[1]).map(([k, n]) => line('places.html?in=' + k, REGIONS[k].n, n)).join('') + ids.filter((id) => !inState.has(id)).sort((a, b) => num(b) - num(a) || PLACES[a].n.localeCompare(PLACES[b].n)).map((id) => line('places.html?p=' + encodeURIComponent(id), inName(id, r), num(id))).join('');
+  const got = new Set(), pics = ids.flatMap((id) => PLACES[id].docs).filter((d) => !got.has(d.f) && got.add(d.f)).sort((a, b) => (parseInt(a.y) || 9999) - (parseInt(b.y) || 9999));
+  const docs = pics.map((d, i) => `<a class="doc" ${i >= 6 ? 'data-more hidden' : ''} href="wheel.html?person=${encodeURIComponent(d.w)}&amp;doc=${encodeURIComponent(d.f)}&amp;from=places"><img loading="lazy" alt="" src="${esc(d.f)}">${esc(d.t)}${d.y ? `<br><span style="color:#4a4250">${esc(d.y)}</span>` : ''}</a>`).join('');
+  const pins = ids.filter((id) => PLACES[id].lat && PLACES[id].lng);
+  document.getElementById('pl').innerHTML = `
+    <div class="ptop"><div class="t"><div class="eyebrow"><a href="places.html?in=${R.of || 'all'}">${R.of ? esc(REGIONS[R.of].n) : 'States and countries'}</a></div><h1>${esc(R.n)}</h1><div class="chips">${chips}</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px"><a class="btn" href="storymap.html?branch=all&amp;place=in:${r}">See it on the map</a></div></div>${pins.length ? `<div class="mini" id="pl-map" role="img" aria-label="Map of the family\u2019s places in ${esc(the(R.n))}"></div>` : ''}</div>
+    <div class="two"><section><h2>${evs.length ? count(evs.length, 'event', 'events') + ' in ' + esc(the(R.n)) : 'What happened here'}</h2>${rows ? `<div style="border-top:1px solid #e4dccf">${rows}</div>` : '<p class="empty">No dated events here yet.</p>'}</section>
+    <div><section><h2>${states.length ? 'State by state' : 'Places in ' + esc(the(R.n))}</h2><div class="idx">${list}</div></section>
+    ${pics.length ? `<section><h2>${picWords(pics)} from here</h2><div class="docs">${docs}</div>${pics.length > 6 ? `<button class="showall" id="pl-all" type="button">Show all ${pics.length}</button>` : ''}</section>` : ''}</div></div>`;
+  const all = document.getElementById('pl-all'); if (all) all.addEventListener('click', () => { document.querySelectorAll('.doc[data-more]').forEach((a) => { a.hidden = false; }); all.remove(); });
+  if (pins.length && window.L) {
+    const m = L.map('pl-map', { zoomControl:false, attributionControl:true, dragging:false, scrollWheelZoom:false, doubleClickZoom:false, boxZoom:false, keyboard:false, touchZoom:false, tap:false }).fitBounds(pins.map((id) => [+PLACES[id].lat, +PLACES[id].lng]), { padding: [18, 18], maxZoom: 8, animate: false });
+    ['Base', 'Reference'].forEach((l) => L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_' + l + '/MapServer/tile/{z}/{y}/{x}', l === 'Base' ? { attribution:'Esri', maxZoom:16 } : { maxZoom:16 }).addTo(m));
+    pins.forEach((id) => L.circleMarker([+PLACES[id].lat, +PLACES[id].lng], { radius:6, color:'#fff', weight:2, fillColor:col(PLACES[id].br.find(shown) || PLACES[id].br[0]), fillOpacity:1 }).addTo(m));
+  }
+}
+/* end places-regions-31dec */
 function render() {
   renderPills();
   const q = new URLSearchParams(location.search), id = q.get('p'), who = q.get('who');
-  document.getElementById('all-places').style.display = (id || who) ? '' : 'none';
-  if (id) renderPlace(id.toUpperCase()); else if (who) renderPerson(who.toUpperCase()); else renderIndex();
+  document.getElementById('all-places').style.display = (id || who || REGIONS[(q.get('in') || '').toLowerCase()]) ? '' : 'none';
+  if (q.has('in')) renderRegion(q.get('in').toLowerCase()); else if (id) renderPlace(id.toUpperCase()); else if (who) renderPerson(who.toUpperCase()); else renderIndex();
 }
 // Search: the Wheel's search box (same words, same look); picks a place, or a person's places.
 const plain = (t) => String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]+/g, ' ');

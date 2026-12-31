@@ -499,7 +499,8 @@ body.my-cards.stg-more #my-list > li.dk-on > details.my > summary { display: non
 .stg-det-on #my-list > li.dk-on .my-band .my-need, .stg-det-on #my-list > li.dk-on .my-cols { display: none; }
 
 /* 31 Dec 2026 (Council): one question, its source clue, one answer box, one Submit; the optional parts sit under it */
-.stg-card > .stg-q { min-height: 0; margin-bottom: 4px; }
+.stg-card > .stg-q { min-height: 2.5em; margin-bottom: 4px; }   /* two lines kept for every question, so Submit and Skip stay put (Halley 30 Dec, "I HATE MOVING BUTTONS") */
+.stg-more-b { min-width: 13.5em; }   /* one width for "See the evidence" and "More about this question" */
 .stg-clue { margin: 0 auto 8px; min-height: 2.9em; max-width: 40rem; font-size: 16px; line-height: 1.45; text-align: center; }
 .stg-l { display: block; margin: 0 0 4px; font: 600 16px Inter, system-ui, sans-serif; }
 .stg-ans { text-align: left; }
@@ -517,7 +518,8 @@ body.my-cards.stg-more #my-list > li.dk-on > details.my > summary { display: non
 body.my-cards .my-acts .act[data-act="share"] { display: none; }
 .stg-ph.wide.strip img { object-position: left center; }
 .stg-card { --stg-media-h: clamp(180px, calc(100vh - 590px), 520px); }
-@media (max-width: 640px) { .stg-card { --stg-media-h: clamp(130px, calc(100vh - 600px), 300px); } .stg-card > .stg-q { min-height: 2.5em; } .stg-clue { min-height: 4.35em; } }
+@media (max-width: 640px) { .stg-card { --stg-media-h: clamp(130px, calc(100vh - 625px), 300px); } .stg-card > .stg-q { min-height: 3.75em; } .stg-clue { min-height: 4.35em; } }
+@media (max-width: 360px) { .stg-card > .stg-q { min-height: 5em; } .stg-clue { min-height: 5.8em; } html.ff-big .stg-card > .stg-q { min-height: 6.25em; } html.ff-big .stg-clue { min-height: 7.25em; } }
 .stg-card > .stg-fig:has(+ .st-row) .stg-ph img { max-height: calc(var(--stg-media-h) - 30px); }
 @media (max-width: 640px) { .stg-card > .stg-fig:has(+ .st-row) .stg-ph img { max-height: calc(var(--stg-media-h) - 50px); } .stg-card > .stg-fig .stg-ph.wide.strip img { height: 130px; } }
 body.my-cards #my-list > li.dk-on .my-band .my-need { display: none; }

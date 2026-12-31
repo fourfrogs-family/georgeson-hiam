@@ -529,7 +529,7 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
   }
 })();
 </script>
-<!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=e90079b4"></script><script src="ff-linker-data.js?v=4890cba7"></script><script src="ff-linker.js?v=e602e20b"></script><script src="/assets/engine/explore/v1.1.23/explore.js"></script><script src="/assets/engine/explore/v1.1.23/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC --><!-- SITE-SEARCH-26DEC --><script src="/assets/engine/search/v1.0.2/ff-search.js" data-index="site-search-data.js?v=2aba1a73"></script><!-- /SITE-SEARCH-26DEC -->
+<!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=e90079b4"></script><script src="ff-linker-data.js?v=4890cba7"></script><script src="ff-linker.js?v=e602e20b"></script><script src="/assets/engine/explore/v1.1.23/explore.js"></script><script src="/assets/engine/explore/v1.1.23/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC --><!-- SITE-SEARCH-26DEC --><script src="/assets/engine/search/v1.0.2/ff-search.js" data-index="site-search-data.js?v=450830a3"></script><!-- /SITE-SEARCH-26DEC -->
 <script src="/assets/engine/v1.8.0/place-names.js"></script>
 <style id="wheel-readable-names-style">
 #diagram-names{flex:none;max-width:100%;padding:0 12px;background:#fbfaf6;border-block-end:1px solid #d6cabd;color:#2a1a2c}
@@ -1681,7 +1681,7 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
           if (lines.every((x) => ffTextW(x.t, x.fs, x.w) <= (span - 2 * pad) * x.r * 0.98 - x.fs * 0.25)) return lines;   // a straight letter leans over a short arc's end
         } else {
           if (d.twin === undefined) d.twin = !d.person.private && ffTwinsOf(d.ahn).length > 1;
-          const inR = d.innerR + (d.twin ? 15 : 0), deep = d.outerR - inR;   // the diamond of someone on the Wheel twice keeps its own place
+          const inR = d.innerR, deep = d.outerR - inR;   // no cousin diamond (Halley 31 Dec), so names use the whole slice
           if (wide > deep * 0.9) continue;
           const mid = (inR + d.outerR) / 2, c = mid + at * Math.max(0, d.outerR - deep * 0.05 - wide / 2 - mid);
           if (tall <= 2 * (c - wide / 2) * Math.tan(Math.min(span, 2.6) / 2) * 0.94) { lines.forEach((x) => { x.r = c; }); return lines; }
@@ -2046,7 +2046,7 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
 
           // N20: an ancestor who fills two wedges (cousins married) gets a matching mark on both
           const ffTw = ffTwinsOf(d.ahn);
-          if (ffTw.length > 1 && !p.private) {
+          if (false /* Halley 31 Dec: no distant-cousin marks on the Wheel */ && ffTw.length > 1 && !p.private) {
             const tr = d.innerR + 7, tx = tr * Math.sin(d.midAngle), ty = -tr * Math.cos(d.midAngle);
             const ffSay = `${p.name} is on the wheel twice. ${ffCousinLine(d.ahn)} Tap to light up both.`;
             const tg = labelG.append('g').attr('class', 'wedge-label ff-twin-mark').attr('data-ahn', d.ahn)
@@ -2879,7 +2879,7 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
             <div class="ff-noportrait shrink-0 w-[84px] h-[104px] rounded-md border border-hairline bg-[#ECE7DC] flex items-center justify-center font-serif text-2xl text-muted" aria-hidden="true">${escapeHtml(((p.given || p.name || '').trim()[0] || '') + ((p.surname || '').trim()[0] || ''))}</div>`}
           <div class="min-w-0 flex-1">
             <h2 class="font-serif text-2xl font-semibold text-ink leading-snug">${escapeHtml(p.name)}</h2>
-            ${ffCousinLine(ahn) ? `<p class="ff-cousin-line mt-1 text-[14px] text-ink"><span aria-hidden="true" style="color:#351f38">&#9670;</span> ${escapeHtml(ffCousinLine(ahn))}</p>` : ''}
+            ${ffCousinLine(ahn) ? `<p class="ff-cousin-line mt-1 text-[14px] text-ink">${escapeHtml(ffCousinLine(ahn))}</p>` : ''}
             ${p.otherNames ? `<div class="text-xs text-muted italic mt-0.5">Also recorded as: ${escapeHtml(p.otherNames)}</div>` : ''}
             ${p.lifespan ? `<div class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-parchment border border-hairline text-xs font-medium text-ink tracking-wide">${escapeHtml(p.lifespan)}</div>` : ''}
             ${p.pid ? `<div class="mt-2"><button type="button" onclick="copyPersonLink('${p.pid}', this)" title="Copy a link that opens the wheel on this person" class="text-[11px] text-muted underline hover:text-ink">Copy link to ${escapeHtml((p.given || p.name).split(' ')[0])}</button></div>` : ''}
@@ -3529,7 +3529,7 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
 <script id="children-30dec" src="children-data.js?v=c94eedf4"></script>
 <script id="birthkind-30dec" src="birth-kind-data.js?v=5db7479c"></script>
 <script id="work-30dec" src="work-data.js?v=84fc657f"></script>
-<script id="wheel-patterns-19dec" src="wheel-patterns.js?v=566e5f84"></script>
+<script id="wheel-patterns-19dec" src="wheel-patterns.js?v=9a275708"></script>
   <script>
     const LENS_BLANK = '#EFEBE2';   // nothing known, or a living person
     // a birth year only when the date is not an estimate (c., about, before, after ...)
@@ -4380,7 +4380,7 @@ function ffRecentBand(p) { const n = ffRecentAge(p); return n === null || n > 30
 <script id="wheel-card-14dec" src="wheel-card.js?v=5ba87e27"></script>
 <script id="wheel-edit-15dec" src="/ff-wheel-edit.js?v=eeb4dd0656"></script>
 <script src="ff-highlight-boxes.js?v=964add57"></script>
-<script src="photo-sides-data.js?v=095bd466"></script><!-- FF-VIEWER2-26DEC --><script>window.FF_VIEWER2 = {"code":"GH","same":{}};</script><script src="ff-viewer2.js?v=11d73b1d" defer></script><!-- /FF-VIEWER2-26DEC -->
+<script src="photo-sides-data.js?v=095bd466"></script><!-- FF-VIEWER2-26DEC --><script>window.FF_VIEWER2 = {"code":"GH","same":{}};</script><script src="ff-viewer2.js?v=a62b2d83" defer></script><!-- /FF-VIEWER2-26DEC -->
 <!-- PHOTO-TAGS-14DEC --><script src="photo-tags-data.js?v=45cd4ce3"></script><script src="photo-tags.js?v=64f21223"></script><!-- /PHOTO-TAGS-14DEC -->
 <script id="wheel-selected-30dec" src="wheel-selected.js?v=ab315c6a"></script>
 </body>
