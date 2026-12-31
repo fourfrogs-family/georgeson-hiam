@@ -42,8 +42,9 @@ const smPath = path.join(root, 'storymap.html');
         const o = { id: j.id, group: j.group, groups: j.groups || [j.group], title: j.title, when: j.when, y0: j.y0, y1: j.y1,
           eyebrow: j.eyebrow || '', from: j.from || '', to: j.to || '', text: j.text || '', facts: j.facts || [],
           people: (j.people || []).map((p) => ({ n: p.n, href: p.href || '' })), theory: !!j.theory,
-          pts: (j.pts || []).map((p) => { const q = inv(p); return [r4(q[0]), r4(q[1])]; }),
+          pts: (j.farPts || j.pts || []).map((p) => { const q = inv(p); return [r4(q[0]), r4(q[1])]; }),
           guess: j.guess || [], modes: j.modes || [] };
+        if (j.far) o.far = j.far.label;   /* a start far outside the frame (journey_frame_31dec.js) */
         return o; }) };
     });
     r.journeys.forEach((j) => j.pts.forEach((p) => {
