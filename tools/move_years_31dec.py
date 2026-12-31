@@ -29,7 +29,7 @@ CODE = [
     ("          year: m.yL,\n          title: `${m.who}: ${m.from} → ${m.to}`,", "          year: m.ty || m.yL,\n          title: `${m.who}: ${m.tf || m.from} → ${m.tt || m.to}`,", 1),
     ("rest: m.yA && m.yA !== m.yL ? 'arrived ' + m.yA : ''", "yt: m.yt, rest: !m.yt && m.yA && m.yA !== m.yL ? 'there by ' + m.yA : ''", 1),
     ("`}\">${it.year}</span>", "`}\">${it.yt || it.year}</span>", 2),
-    ("const yrStr = arc.yL === arc.yA ?", "const yrStr = arc.yt ? arc.yt : arc.yL === arc.yA ?", 1),
+    ("const yrStr = arc.yL === arc.yA ?", "const yrStr = arc.yt && !arc.ta ? arc.yt : arc.yL === arc.yA ?", 1),
     ("if (!branches.includes(e.branch) || !tlInLine(e.branch, e.lines)) return;", "if (e.nc || !branches.includes(e.branch) || !tlInLine(e.branch, e.lines)) return;", 1),
     ("place: e.era, category: tag(e.branch, e.lines), kl: 'Lived here', rest: tlRest(e.era, e.s),", "place: e.tw || e.era, category: tag(e.branch, e.lines), kl: e.tk || 'Lived here', rest: tlRest(e.tw || e.era, e.ts || e.s),", 1),
     ("items.push({ year: e.s, title: e.loc,", "items.push({ year: e.ts || e.s, title: e.loc,", 1),
@@ -47,7 +47,7 @@ def code(p, pairs):
         assert s.count(a) == n, (p, a, s.count(a))
         s = s.replace(a, b)
     out[p] = s
-def moveyear(m, y): return None if m.get('nc') or str(m.get('yt', '')).startswith('After') else m.get('ty') or y
+def moveyear(m, y, to=False): return m['ta'] if to and m.get('ta') else None if m.get('nc') or str(m.get('yt', '')).startswith('After') else m.get('ty') or y
 
 code('storymap.html', CODE)
 s = read('tools/map_explore_15dec.js')
@@ -79,7 +79,7 @@ for i, l in enumerate(L):
         if r:
             js = '"yL"' in l
             if r.get('y'): l = re.sub(r'(\byL"?: ?)\d+(, ?"?yA"?: ?)\d+', lambda g: g[1] + str(r['y']) + g[2] + str(r['y']), l)
-            for k in ('nc', 'tt', 'tf', 'yt', 'ty'): l = put(l, k, r.get(k), js, r'\byA"?: ?\d+')
+            for k in ('nc', 'tt', 'tf', 'yt', 'ta', 'ty'): l = put(l, k, r.get(k), js, r'\byA"?: ?\d+')
             if r.get('t'):
                 assert '"' not in r['t'] and "'" not in r['t'], m[1]
                 for f in ('storyNote', 'tl'): l = re.sub(r'(\b%s"?: ?)([\'"])(?:\\.|(?!\2).)*\2' % f, lambda g: g[1] + g[2] + r['t'] + g[2], l)
@@ -114,8 +114,9 @@ for lay in S:
         hit = [x for x in J[jid]['rows'] if x.get('n') == field(l, 'who').strip() and x['t'] == far]
         assert len(hit) == 1, (mid, jid, far, len(hit), [(x.get('n'), x['t']) for x in J[jid]['rows']])
         x = hit[0]; x.pop('d', None)
-        x['y'] = moveyear(r, int(num(l, 'yL' if f else 'yA')))
-        if r.get('yt') and not r.get('nc'): x['d'] = r['yt']
+        x['y'] = moveyear(r, int(num(l, 'yL' if f else 'yA')), not f)
+        if r.get('ta') and not f: x['d'] = str(r['ta'])
+        elif r.get('yt') and not r.get('nc'): x['d'] = r['yt']
     for j in lay['journeys']:
         ys = [x['y'] for x in j['rows'] if x['y']]
         j['rows'].sort(key=lambda x: x['y'] or 9999)

@@ -205,7 +205,7 @@ MIG.forEach((m) => {
   if (!m || m.st === 'held' || !m.branch) return;
   const w = String(m.who || '').trim();
   if (Number.isFinite(m.fLat) && Number.isFinite(m.fLng)) add(from, 'f' + r4(m.fLat) + ',' + r4(m.fLng), [m.fLat, m.fLng], m.from, { y: moveYear(m, m.yL || m.yA), d: m.nc ? undefined : m.yt, n: w, t: m.to ? 'to ' + m.to : '' }, m.branch);
-  if (Number.isFinite(m.tLat) && Number.isFinite(m.tLng)) add(to, 't' + r4(m.tLat) + ',' + r4(m.tLng), [m.tLat, m.tLng], m.to, { y: moveYear(m, m.yA || m.yL), d: m.nc ? undefined : m.yt, n: w, t: m.from ? 'from ' + m.from : '' }, m.branch);
+  if (Number.isFinite(m.tLat) && Number.isFinite(m.tLng)) add(to, 't' + r4(m.tLat) + ',' + r4(m.tLng), [m.tLat, m.tLng], m.to, { y: m.ta || moveYear(m, m.yA || m.yL), d: m.nc ? undefined : m.ta ? String(m.ta) : m.yt, n: w, t: m.from ? 'from ' + m.from : '' }, m.branch);
 });
 
 /* History: hand-placed notes on their region (tools/map_history.json), each tied to the branches it touched */
