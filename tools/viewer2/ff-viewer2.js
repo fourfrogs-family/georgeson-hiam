@@ -281,7 +281,11 @@
     function setTo(z) { if (lvl(img) || z) { if (v.own && $('v-zfit')) $('v-zfit').click(); else setLevel(v.img, z); } }
     b.addEventListener('click', function (e) { e.stopPropagation(); flip(); });
     // names are pinned to the face, so Tag turns the picture to its front first
-    document.addEventListener('click', function (e) { var s = side(); if (s && s[1] && e.target.closest && e.target.closest('#v-tag-btn')) { turning++; img.src = img.getAttribute('src').replace(SIDES[s[0]].back, s[0]); img.alt = alt; } }, true);
+    document.addEventListener('click', function (e) {
+      var s = side(), g = s && s[1] && e.target.closest && e.target.closest('#v-tag-btn'); if (!g) return;
+      e.preventDefault(); e.stopPropagation(); turning++; img.src = img.getAttribute('src').replace(SIDES[s[0]].back, s[0]); img.alt = alt;
+      setTimeout(function () { g.click(); }, 50);   // the tagger starts afresh for each picture, so ask it once it has seen the front
+    }, true);
     new MutationObserver(state).observe(img, { attributes: true, attributeFilter: ['src'] });
     // Source says where the two sides come from, with the untouched pictures
     var tx = $(v.img.split('-')[0] + '-tx'), sb = $(v.img.split('-')[0] + '-src-btn');
