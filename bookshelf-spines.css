@@ -1,0 +1,63 @@
+/* The Bookshelf (31 Dec 2026): its row of controls, and the spines drawn by bookshelf-spines.js. The same file in every archive.
+   Every control has a set width, so nothing moves when the books are arranged another way. No fades (design-bible-04 section 10). */
+.spn-bar { display:flex; align-items:center; gap:12px; margin:0 0 12px; min-height:48px; }
+.spn-bar h1 { position:absolute; width:1px; height:1px; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.spn-bar p { flex:1; min-width:0; margin:0; font:600 17px/1.25 Inter,sans-serif; color:#2a1a2c; }
+.spn-by { display:flex; align-items:center; }
+.spn-by > #st-sortlab { margin-right:10px; font:400 15px/1 Inter,sans-serif; color:#4a4250; white-space:nowrap; }
+.spn-sort { display:flex; }
+.spn-bar button { box-sizing:border-box; flex:none; height:44px; margin:0; padding:0; border:1px solid #8a6a8d; border-radius:12px; background:#fff; color:#2a1a2c; font:600 15px/1 Inter,sans-serif; cursor:pointer; }
+.spn-bar button:hover { background:#f1e7cf; }
+.spn-sort button { width:84px; border-radius:0; }
+.spn-sort button + button { margin-left:-1px; }
+.spn-sort button:first-child { border-radius:12px 0 0 12px; }
+.spn-sort button:last-child { border-radius:0 12px 12px 0; }
+.spn-sort button.on, .spn-sort button.on:hover { background:#351f38; border-color:#351f38; color:#fff; }
+.spn-bar #st-view { width:72px; }
+.spn-bar #st-surprise { width:124px; }
+.spn-bar button:focus-visible { outline:3px solid #351f38; outline-offset:2px; position:relative; z-index:1; }
+
+#st-list.spn-case { box-sizing:border-box; border:solid #5a3560; border-width:14px 12px 0; border-radius:12px 12px 6px 6px; padding:0 6px; background:#2b1730; box-shadow:none; }
+#st-list.spn-case.spn-wait { visibility:hidden; }
+#st-list.spn-case .empty { margin:0; padding:26px 6px; color:#fff; background:none; border:0; }
+.spn-row { position:relative; display:flex; align-items:flex-end; gap:2px; }
+.spn-board { position:relative; box-sizing:border-box; height:30px; margin:0 -18px; border-top:3px solid #7d5484; background:#5a3560; }
+.spn-board b { position:absolute; top:3px; margin-left:18px; font:600 15px/21px Inter,sans-serif; color:#fff; white-space:nowrap; }
+.spn-h { position:absolute; width:1px; height:1px; margin:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.spine-bk { position:relative; box-sizing:border-box; display:block; flex:none; margin:0; padding:0; border:0; border-radius:4px 4px 0 0; background:var(--c); color:var(--k); text-decoration:none; cursor:pointer; transition:transform .16s; -webkit-tap-highlight-color:transparent; }
+.spine-bk::after { content:''; position:absolute; inset:0; border-radius:inherit; box-shadow:inset 4px 0 0 rgba(0,0,0,.16), inset -2px 0 0 rgba(255,255,255,.14); pointer-events:none; }
+.spn-band { position:absolute; left:0; right:0; top:9px; height:20px; overflow:hidden; }
+.spn-band svg { display:block; width:100%; height:100%; margin:0 auto; }
+.spn-t { position:absolute; left:0; right:0; top:30px; bottom:34px; display:flex; align-items:center; justify-content:center; writing-mode:vertical-rl; text-orientation:sideways; text-align:center; line-height:1.14; white-space:nowrap; }
+.spn-noyear .spn-t { bottom:10px; }
+.spn-f0 { font-family:"Playfair Display",Georgia,serif; font-weight:700; }
+.spn-f1 { font-family:Inter,sans-serif; font-weight:600; }
+.spn-f2 { font-family:Grandstander,"Trebuchet MS",sans-serif; font-weight:700; }
+.spn-y { position:absolute; left:0; right:0; bottom:0; box-sizing:border-box; height:28px; border-top:2px solid var(--a); font:600 15px/26px Inter,sans-serif; text-align:center; }
+.spn-block .spn-y { background:var(--a); color:#24142A; }
+.spn-pile { flex:none; display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-end; gap:2px; margin:0 6px; }
+.spn-flat { height:44px; display:flex; align-items:center; border-radius:3px 5px 5px 3px; text-align:left; overflow:hidden; }
+.spn-flat::after { box-shadow:inset 0 -4px 0 rgba(0,0,0,.16); }
+.spn-bars { flex:none; box-sizing:border-box; width:11px; height:44px; margin-left:10px; border-left:4px solid var(--a); border-right:3px solid var(--a); }
+.spn-flat .spn-t { position:static; flex:1; justify-content:flex-start; padding:0 10px; writing-mode:horizontal-tb; font-size:17px; }
+.spn-flat .spn-y { position:static; flex:none; width:56px; height:44px; border-top:0; border-left:2px solid var(--a); line-height:44px; }
+.spine-bk:hover { transform:translateY(-5px); z-index:2; }
+.spn-flat:hover { transform:translateX(6px); }
+.spine-bk:focus-visible { outline:3px solid #fff; outline-offset:-1px; box-shadow:0 0 0 5px #2a1a2c; z-index:3; }
+.spine-bk.out { opacity:0; }
+@media (max-width:640px) {
+  .spn-bar { flex-wrap:wrap; gap:8px; }
+  .spn-by { order:3; flex:1 1 100%; }
+  .spn-sort { flex:1; min-width:0; }
+  .spn-sort button { flex:1 1 0; width:auto; min-width:0; }
+  #st-list.spn-case { border-width:14px 6px 0; padding:0 3px; }
+  .spn-board { margin:0 -9px; }
+  .spn-board b { margin-left:9px; }
+}
+@media (max-width:360px) {
+  .spn-bar { column-gap:6px; }
+  .spn-bar p { font-size:15px; }
+  .spn-bar #st-view { width:56px; }
+  .spn-bar #st-surprise { width:104px; }
+}
+@media (prefers-reduced-motion:reduce) { .spine-bk { transition:none; } .spine-bk:hover { transform:none; } }

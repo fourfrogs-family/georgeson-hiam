@@ -56,6 +56,16 @@ const STYLE = `<style id="${TAG}">
   html body #mf-tools > .mf-maps { display: none !important; }   /* the four map-style buttons go into the Map style menu; until it is built they would take a whole line for a second */
   html body #gh-story-context:has(~ #view-storymap), html body #map-context:has(~ #view-storymap) { display: none !important; }
   @media (max-width: 600px) { html body #mf-tools > .mc-row .ffs-ctl { flex-wrap: wrap !important; row-gap: 8px !important; } html body #mf-tools > .mc-row #ffs-fit span, html body #mf-tools > .mc-row #ffs-style .ffs-name { display: none; } html body #mf-tools > .mc-row, html body #mf-tools > .mc-row .ffs-ctl { column-gap: 4px !important; } html body #mf-tools > .mc-row { flex-wrap: nowrap !important; align-items: flex-start; } html body #mf-tools > .mc-row .ffs-ctl { flex: 1 1 0 !important; min-width: 0 !important; } html body #mf-tools > .mc-row #ffs-style { min-width: 44px; padding-left: 0; padding-right: 0; justify-content: center; } }
+  /* one look for every control in the row (Halley 30 Dec: "no reason map key can't have the same weighed border as the
+     others?"): the same border, corners, weight, side padding and gaps. A dark fill still means "on". */
+  html body:not(#mc-a):not(#mc-b):not(#mc-c) #mf-tools :is(#mf-places, #map-pick, #legend-toggle-btn, .mxp-arrow, .mk-arrow) { border: 1px solid #c9c2b4 !important; border-radius: 10px !important; font-weight: 600 !important; }
+  @media (min-width: 760px) {
+    html body:not(#mc-a):not(#mc-b):not(#mc-c) #mf-tools { column-gap: 8px !important; }
+    html body:not(#mc-a):not(#mc-b):not(#mc-c) #mf-tools > * { margin-left: 0 !important; margin-right: 0 !important; }
+    html body:not(#mc-a):not(#mc-b):not(#mc-c) #mf-tools :is(#mf-places, #legend-toggle-btn) { padding: 0 12px !important; color: #2a1a2c; }
+    html body:not(#mc-a):not(#mc-b):not(#mc-c) #mf-tools > .mc-row .leaflet-control-zoom a + a { border-left-color: #c9c2b4 !important; }
+    html body:not(#mc-a):not(#mc-b):not(#mc-c) #mf-tools :is(#mf-places, #map-pick, #legend-toggle-btn)[aria-expanded="true"], html body:not(#mc-a):not(#mc-b):not(#mc-c) #mf-tools #mf-places[aria-pressed="true"] { border-color: #2a1a2c !important; }
+  }
 </style>
 `;
 const SCRIPT = `<script id="${TAG}-js">
@@ -71,7 +81,7 @@ const SCRIPT = `<script id="${TAG}-js">
     }
     if (!tools || !ctl || !zoom || !document.getElementById('ffs-style')) return setTimeout(place, tools ? 50 : 30);
     const waited = row.classList.contains('mc-wait');
-    if (zoom.parentElement !== row) row.appendChild(zoom);
+    if (zoom.parentElement !== row) row.insertBefore(zoom, row.firstChild);   // ENGINE-FIXES-27DEC: zoom is always first
     if (ctl.parentElement !== row) row.appendChild(ctl);
     if (waited) { row.classList.remove('mc-wait'); if (tools._mcDecide) tools._mcDecide(); }   // decide in the same frame, so the row never flickers
     ctl.classList.remove('ffs-tight');
