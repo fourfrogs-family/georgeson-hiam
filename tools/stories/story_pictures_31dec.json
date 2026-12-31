@@ -1,0 +1,268 @@
+{
+ "_about": "Which source image is each story’s picture. Rule: Halley, 31 Dec 2026, \"shouldn't the image for this be the source?\" Applied by story_pictures_31dec.py. Clippings kept in the private store are cut to the part that tells the story: survivor lists, home addresses and people who may be living are left out.",
+ "pictures": {
+  "Lancaster burns": [
+   "img-w3i4pwyyna.jpg"
+  ],
+  "Colonel Joab’s Rangers": [
+   "img-dn5k2e3her.jpg",
+   "img-gdsaaakne5.jpg"
+  ],
+  "Lost at sea": [
+   "img-2bs74qjv3e.jpg"
+  ],
+  "Land in her own name": [
+   "img-ny6nmrgtf4.png"
+  ],
+  "Lucian at Andersonville": [
+   {
+    "f": "img-hh5bjrfm55.jpg",
+    "t": "Lucian Hoisington in the family history",
+    "kd": "1931",
+    "c": "The family history lists Lucian with Company B of the 7th Iowa Infantry, taken prisoner and buried at Andersonville. Isaac Earl and Margaret’s children are on the same page.",
+    "pp": [
+     [
+      "Isaac Earl Hoisington",
+      "P052"
+     ],
+     [
+      "Margaret Catherine Ferguson",
+      "P053"
+     ]
+    ]
+   }
+  ],
+  "Four verses about Moravia": [
+   {
+    "f": "record-1881-moravian-song.jpg",
+    "t": "Josef’s song about Moravia",
+    "k": "Family paper",
+    "kd": "1881",
+    "c": "Josef Zbitovsky wrote out the verses and signed them with the date, July 4, 1881.",
+    "sx": "Source: Zbytovsky family papers, family collection"
+   }
+  ],
+  "Kept so quiet": [
+   "img-6zzsvpf4z8.jpg"
+  ],
+  "The sawmill on Battle Creek": [
+   "img-qvbrzsacrq.jpg",
+   "img-8psea9zybe.jpg"
+  ],
+  "First prize for cut flowers": [
+   "img-fg8sbu858n.jpg"
+  ],
+  "Hoisington Bros.": [
+   "gazette-bridge-allowance-1889.jpg",
+   "gazette-hoisington-bros-assessment-1889.jpg",
+   "img-uvdkda9cnw.jpg"
+  ],
+  "A wife and an office": [
+   "img-7gve7rm4pk.jpg",
+   "img-swfk2rm5p7.jpg"
+  ],
+  "The liveliest corpse": [
+   "img-uruhjj5vrn.jpg",
+   "img-uui69vkuve.jpg",
+   "img-trphnjddyn.jpg"
+  ],
+  "Born on the way": [
+   {
+    "f": "img-g24qc8wpxg.jpg",
+    "c": "Henry Wunder’s citizenship papers list his children with their birthplaces. The four oldest were born in Russia. Then comes the next, born August 4, 1909, at Quebec, Canada."
+   }
+  ],
+  "Richard at the Somme": [
+   "img-4vgynk5ujc.png"
+  ],
+  "Twice a Lee": [
+   "img-wtxh4m254j.jpg"
+  ],
+  "“Waupaca Farmer Dies, Age of 108”": [
+   "img-4hq8zt2wnk.jpg",
+   "img-m7xr3cv9ed.jpg"
+  ],
+  "The potato race": [
+   "gazette-rural-field-day-1925.jpg"
+  ],
+  "What Kirsten planned to tell her family": [
+   "img-t4yf9mz6rh.jpg"
+  ],
+  "The balloon that came back": [
+   {
+    "f": "img-2mcun24hh2.jpg",
+    "t": "Scientists Send Up Balloons But Get Few Reports",
+    "k": "Newspaper",
+    "kd": "September 5, 1952",
+    "c": "The three returned balloons are in the last paragraph. The first was found by Clifford Hiam of Lisbon.",
+    "sx": "Source: Grand Forks Herald, September 5, 1952, p. 3 (Associated Press)",
+    "pp": [
+     [
+      "Clifford Leonard Hiam",
+      "P012"
+     ]
+    ]
+   }
+  ],
+  "All eleven came home": [
+   {
+    "f": "img-tgscmufsa3.jpg",
+    "t": "Doyon Couple Wed 50 Years",
+    "k": "Newspaper",
+    "kd": "June 21, 1945",
+    "c": "The Herald printed Justin and Anna’s portraits the week of their golden wedding and listed all eleven children who were coming.",
+    "sx": "Source: Grand Forks Herald, June 21, 1945, p. 7",
+    "pp": [
+     [
+      "Carl Justin Berg",
+      "P024"
+     ],
+     [
+      "Anna Maria Aronson",
+      "P025"
+     ]
+    ]
+   }
+  ],
+  "Enid’s Thursday pies": [
+   {
+    "f": "img-ssiwu3eybw.jpg",
+    "t": "Gamer’s ad with Enid’s banana cream pies",
+    "k": "Newspaper",
+    "kd": "March 9, 1961",
+    "c": "Enid’s banana cream pies are near the bottom of the ad, “as only Enid can make them.”",
+    "sx": "Source: The Montana Standard (Butte), March 9, 1961, p. 10"
+   }
+  ],
+  "Head cook, 48 hours": [
+   {
+    "f": "record-enid-ham-1950-census.jpg",
+    "t": "Enid Ham, head cook",
+    "k": "Census",
+    "kd": "1950",
+    "c": "Enid is on the second line, under her husband Thomas. The lower strip is the right side of the same two lines, with her 48 hours and her job.",
+    "sx": "Source: 1950 U.S. census, Silver Bow County, Montana, district 47-66, sheet 13, lines 22–23"
+   }
+  ],
+  "A window seat for Aunt Bertie": [
+   {
+    "f": "img-4tqbmiyamh.jpg",
+    "t": "Reunion brings back Bertie and many memories",
+    "k": "Newspaper",
+    "kd": "July 22, 1983",
+    "c": "Aunt Bertie at 101, with the flowers she was given at the airport. This is the start of the article.",
+    "sx": "Source: The Montana Standard (Butte), July 22, 1983, p. 3"
+   },
+   {
+    "f": "img-8jqpyhigj6.jpg",
+    "t": "Bertha Curtis made her first flight at 101",
+    "k": "Newspaper",
+    "kd": "December 5, 1987",
+    "c": "The Salinas paper remembered the flight four years later. This is part of the article.",
+    "sx": "Source: The Californian (Salinas), December 5, 1987, p. 3"
+   }
+  ],
+  "Little pasties for a crowd": [
+   {
+    "f": "img-yzad7wxmxf.jpg",
+    "t": "Audrey Hiam, 83",
+    "k": "Obituary",
+    "kd": "October 8, 2005",
+    "c": "The lower part tells how Audrey and Enid’s catering started. These are two parts of a longer notice.",
+    "sx": "Source: The Montana Standard (Butte), October 8, 2005, p. A5"
+   }
+  ],
+  "Audrey served dinner, then won a game": [
+   {
+    "f": "img-ep8jqu2xur.jpg",
+    "t": "Professional ladies have annual picnic",
+    "k": "Newspaper",
+    "kd": "August 13, 1966",
+    "c": "Enid Ham and Audrey Hiam are both on the committee that served dinner. This is the start of the article.",
+    "sx": "Source: The Montana Standard (Butte), August 13, 1966, p. 7"
+   }
+  ],
+  "Gamer’s pasty recipe": [
+   {
+    "f": "img-2c6qy2zkw9.jpg",
+    "t": "Gamer’s, painted by Elizabeth Lochrie",
+    "k": "Painting",
+    "kd": "1962",
+    "c": "Ford Times printed this painting of Gamer’s beside the pasty recipe.",
+    "sx": "Source: Ford Times, July 1962, p. 54"
+   },
+   {
+    "f": "img-aznwamx43p.jpg",
+    "t": "The pasty recipe from Gamer’s",
+    "k": "Magazine page",
+    "kd": "1962",
+    "c": "The recipe as the magazine printed it.",
+    "sx": "Source: Ford Times, July 1962, p. 55"
+   }
+  ],
+  "Ice cream turkeys": [
+   {
+    "f": "gazette-gamers-thanksgiving-1924.jpg",
+    "t": "Gamer’s Thanksgiving ad",
+    "k": "Newspaper",
+    "kd": "November 23, 1924",
+    "c": "The individual turkeys are in the ice cream specials near the bottom.",
+    "sx": "Source: The Butte Miner, November 23, 1924, p. 13"
+   }
+  ],
+  "The mocha cake with caramel icing": [
+   {
+    "f": "gazette-gamers-christmas-1924.jpg",
+    "t": "Gamer’s Christmas ad",
+    "k": "Newspaper",
+    "kd": "December 22, 1924",
+    "c": "The mocha cake is in the right-hand column.",
+    "sx": "Source: The Butte Miner, December 22, 1924, p. 6"
+   }
+  ],
+  "Three at the father-son dinner": [
+   {
+    "f": "img-43ygt7d6uv.jpg",
+    "t": "Father-Son Dinner Held at Lutheran Church",
+    "k": "Newspaper",
+    "kd": "June 23, 1955",
+    "c": "Pete is at the top as toastmaster. Audrey Hiam and Enid Ham are in the list of hostesses. These are two parts of a longer article.",
+    "sx": "Source: The Montana Standard (Butte), June 23, 1955, p. 8"
+   }
+  ],
+  "Seventeen gallons on the Fourth": [
+   {
+    "f": "img-idn2w4rv39.jpg",
+    "t": "Justin Colsen’s Fourth of July",
+    "k": "Book page",
+    "kd": "",
+    "c": "The paragraph about the ice cream, from the county history.",
+    "sx": "Source: Walsh Heritage, volume I, p. 160"
+   }
+  ],
+  "A silver wedding just before Christmas": [
+   {
+    "f": "gazette-silver-wedding-1912.jpg",
+    "t": "Mrs. N. C. Olson’s visit to Grafton",
+    "k": "Newspaper",
+    "kd": "December 22, 1912",
+    "c": "The last line says that Mrs. Colsen and Mrs. Olson are sisters.",
+    "sx": "Source: Grand Forks Herald, December 22, 1912, p. 5"
+   },
+   {
+    "f": "record-bergerud-household-book.jpg",
+    "t": "The household at Bergerud",
+    "k": "Church record",
+    "kd": "",
+    "c": "Mariana is on line 8 and her little brother Carl Justin is on line 9.",
+    "sx": "Source: Holmedal parish household book, Sweden, Bergerud, p. 45",
+    "pp": [
+     [
+      "Carl Justin Berg",
+      "P024"
+     ]
+    ]
+   }
+  ]
+ }
+}
