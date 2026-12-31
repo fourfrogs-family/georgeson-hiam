@@ -33,11 +33,11 @@ for f in CH:
     rep(f, "['age', 'At your age', 'Compare lives']", "['age', 'At this age', 'Compare lives']")
     rep(f, "text-decoration:underline; cursor:pointer; min-height:32px; }", "text-decoration:underline; cursor:pointer; min-height:44px; min-width:44px; text-align:left; }")
     # 2. a disputed birth year gives no ages
-    rep(f, "function personMoments(p) { return oneAge", "function personMoments(p) { if (p.noage) return []; return oneAge")
-    rep(f, "    personMoments(p).forEach(function (m) { L.push([m.y, 'At '", "    if (p.noage) { (p.ev || []).forEach(function (e) { L.push([e[2], cap(what(p, e)).replace(/^Is in the/, 'In the'), e]); }); if (p.d) L.push([p.d.y, 'Died']); return L; }\n    personMoments(p).forEach(function (m) { L.push([m.y, 'At '")
-    rep(f, "return 'turned ' + ab + (Y - p.b.y) + ' this year'; };", "return p.noage ? 'living this year' : 'turned ' + ab + (Y - p.b.y) + ' this year'; };", must=False)
-    rep(f, "return 'died this year, ' + ab + (Y - p.b.y);", "return p.noage ? 'died this year' : 'died this year, ' + ab + (Y - p.b.y);")
-    rep(f, "var ageThen = function (p, y) { return", "var ageThen = function (p, y) { return p.noage ? 'Birth year disputed' :")
+    if SITE.get('noage'): rep(f, "function personMoments(p) { return oneAge", "function personMoments(p) { if (p.noage) return []; return oneAge")
+    if SITE.get('noage'): rep(f, "    personMoments(p).forEach(function (m) { L.push([m.y, 'At '", "    if (p.noage) { (p.ev || []).forEach(function (e) { L.push([e[2], cap(what(p, e)).replace(/^Is in the/, 'In the'), e]); }); if (p.d) L.push([p.d.y, 'Died']); return L; }\n    personMoments(p).forEach(function (m) { L.push([m.y, 'At '")
+    if SITE.get('noage'): rep(f, "return 'turned ' + ab + (Y - p.b.y) + ' this year'; };", "return p.noage ? 'living this year' : 'turned ' + ab + (Y - p.b.y) + ' this year'; };", must=False)
+    if SITE.get('noage'): rep(f, "return 'died this year, ' + ab + (Y - p.b.y);", "return p.noage ? 'died this year' : 'died this year, ' + ab + (Y - p.b.y);")
+    if SITE.get('noage'): rep(f, "var ageThen = function (p, y) { return", "var ageThen = function (p, y) { return p.noage ? 'Birth year disputed' :")
     rep(f, "'<h2 class=\"ffc-q\">Who was alive in ' + Y + '?</h2>", "'<h2 class=\"ffc-q\">The family in ' + Y + '</h2>")
 if 'charts-14dec.js' in CH:
     rep('charts-14dec.js', "    if (S.v === 'countries') h = '<span class=\"ffc-lab\">As before, for now. Next: places named as they were at the time.</span>';\n", '')
@@ -51,6 +51,8 @@ if 'undated last (Council 30 Dec)' not in t:   # archives without the Kitchen sh
     m = re.search(r"\n    shelf\.list = \(window\.DISCOVERY_STORIES \|\| \[\]\)\.filter\([^\n]*\n", t)
     if m: texts[D][1] = t[:m.end()] + "    shelf.list.sort(function (a, b) { return (a.y || 9999) - (b.y || 9999); });   // oldest first, undated last (Council 30 Dec)\n" + t[m.end():]
     else: bad.append('shelf order')
+rep(D, "shelf.list.slice().sort(function(a,b){return a.y-b.y;})", "shelf.list.slice()", must=False)
+rep(D, "time: ['Oldest first', function (x, S) { var c", "time: ['Oldest first', function (x, S) { if (!x.y) return 'Date not recorded'; var c", must=False)
 rep(D, 'rest.sort(function (a, b) { return a.y - b.y; })', 'rest.sort(function (a, b) { return (a.y || 9999) - (b.y || 9999); })')
 # 9. the newspaper opens on its front page
 rep(D, "at: null, all: true, has: {} };", "at: null, all: false, has: {} };", must=False)
