@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """What counts as a story (Halley, 30 Dec 2026), kept true on the Bookshelf.
 
-THE RULE, in her words: "a picture DOES NOT = a story. a story is an interesting detail you don't get by looking at one
+THE RULE, in Halley's words: "a picture DOES NOT = a story. a story is an interesting detail you don't get by looking at one
 thing or connecting two."
   Not a story: a plaque, photo, certificate or census page told again in words; two dates, names or places set side by side;
   a list of papers; an open question (that is a Family Mystery).
