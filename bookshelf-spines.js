@@ -11,7 +11,7 @@
   };
   /* The same lettering, stand-ins included, as .spn-f0 to .spn-f2 in bookshelf-spines.css, so titles still fit when a font never loads. */
   var FACES = ['700 $px "Playfair Display",Georgia,serif', '600 $px Inter,sans-serif', '700 $px Grandstander,"Trebuchet MS",sans-serif'];
-  var HEAD = 30, FOOT = 34, NOYEAR = 10, INK = '#24142A', GAP = 2, EDGE = 38;   // EDGE: the shelf board (30) and the air over the books (8)
+  var HEAD = 30, FOOT = 34, NOYEAR = 10, INK = '#24142A', GAP = 2, EDGE = 46;   // EDGE: the shelf board (38) and the air over the books (8)
   var ctx = document.createElement('canvas').getContext('2d');
 
   function lum(h) { var c = [1, 3, 5].map(function (i) { var v = parseInt(h.substr(i, 2), 16) / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
@@ -73,8 +73,8 @@
         units.push({ pile: run, w: pile + 12, group: group, first: !!run[0].it.label }); i += 4; since = 0;
       } else { units.push({ one: items[i], w: items[i].z.w, group: group, first: !!items[i].it.label }); i++; since++; }
     }
-    var rows = [], row = null, AIR = 16;
-    function lab(g) { ctx.font = FACES[1].replace('$', 15); return Math.ceil(ctx.measureText(g).width) + 1; }
+    var rows = [], row = null, AIR = 8;
+    function lab(g) { ctx.font = FACES[1].replace('$', 18); return Math.ceil(ctx.measureText(g).width) + 25; }
     /* A group's name sits on the shelf board under its first book. A group starts further along when the name before it needs the room. */
     units.forEach(function (u) {
       var name = u.first || !row ? lab(u.group) : 0, at = row ? (name ? Math.max(row.x, row.end) : row.x) : 0;
@@ -92,10 +92,10 @@
       return '<div class="spn-row" style="height:' + (o.tall + 8) + 'px">' + books + '</div><div class="spn-board" aria-hidden="true">' + labs + '</div>';
     }).join('');
   }
-  /* The height that makes a computer's first screen end on a whole shelf (Halley, 14 Dec 2026). 186 to 300 leaves no window size without an answer. */
+  /* The height that makes a computer's first screen end on a whole shelf (Halley, 14 Dec 2026). 184 to 300 leaves no window size without an answer. */
   function tall(room) {
     var usual = 228, best = usual, off = 1e9;
-    for (var k = 1; k < 9; k++) { var h = Math.floor(room / k) - EDGE; if (h >= 186 && h <= 300 && Math.abs(h - usual) < off) { off = Math.abs(h - usual); best = h; } }
+    for (var k = 1; k < 9; k++) { var h = Math.floor(room / k) - EDGE; if (h >= 184 && h <= 300 && Math.abs(h - usual) < off) { off = Math.abs(h - usual); best = h; } }
     return best;
   }
   function ready() { return !document.fonts || !document.fonts.load ? Promise.resolve() : Promise.all(FACES.map(function (f) { return document.fonts.load(f.replace('$', 17), 'A\u00f8'); })); }

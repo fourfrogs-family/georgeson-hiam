@@ -21,8 +21,9 @@
 #st-list.spn-case.spn-wait { visibility:hidden; }
 #st-list.spn-case .empty { margin:0; padding:26px 6px; color:#fff; background:none; border:0; }
 .spn-row { position:relative; display:flex; align-items:flex-end; gap:2px; }
-.spn-board { position:relative; box-sizing:border-box; height:30px; margin:0 -18px; border-top:3px solid #7d5484; background:#5a3560; }
-.spn-board b { position:absolute; top:3px; margin-left:18px; font:600 15px/21px Inter,sans-serif; color:#fff; white-space:nowrap; }
+.spn-board { position:relative; box-sizing:border-box; height:38px; margin:0 -18px; border-top:3px solid #7d5484; background:#5a3560; }
+/* Group names are cream plates on the shelf's edge (Halley, 31 Dec 2026: "shelf labels need to stand out more"). */
+.spn-board b { position:absolute; top:3px; margin-left:18px; box-sizing:border-box; height:28px; padding:0 12px; border-radius:4px; background:#fff3d6; font:600 18px/28px Inter,sans-serif; color:#24142a; white-space:nowrap; }
 .spn-h { position:absolute; width:1px; height:1px; margin:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 .spine-bk { position:relative; box-sizing:border-box; display:block; flex:none; margin:0; padding:0; border:0; border-radius:4px 4px 0 0; background:var(--c); color:var(--k); text-decoration:none; cursor:pointer; transition:transform .16s; -webkit-tap-highlight-color:transparent; }
 .spine-bk::after { content:''; position:absolute; inset:0; border-radius:inherit; box-shadow:inset 4px 0 0 rgba(0,0,0,.16), inset -2px 0 0 rgba(255,255,255,.14); pointer-events:none; }
