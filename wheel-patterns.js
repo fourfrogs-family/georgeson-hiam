@@ -431,7 +431,11 @@
         });
         h.addEventListener('scroll', function (e) { if (e.target !== h) stripFade(e.target); }, true);
       }
-      if (h.parentNode !== r2 || h.nextSibling) r2.appendChild(h);
+      // Halley 31 Dec (rule exception, "beside the picker"): on computers the button sits straight after the name picker, before
+      // any switch, so it has two places only: right after the picker when there is one, the far right when there isn't.
+      var pk = window.innerWidth > 640 && document.querySelector('#wh-lens-row > .ffp-pick');
+      if (pk) { if (pk.nextSibling !== h) pk.after(h); }
+      else if (h.parentNode !== r2 || h.nextSibling) r2.appendChild(h);
       return h;
     }
     // Phones (Halley 31 Dec, the Wheel must not move): the pattern row is two lines of one fixed height. Line 1 is the picker,
@@ -559,11 +563,9 @@
       'html body:not(#ff-x):not(#ff-y) #wh-bar .ffp-fits > .ff-bp-arr, html body:not(#ff-x):not(#ff-y) #wh-bar .ffp-fits > .ff-key-arr{display:none!important}' +
       'html body #wh-bar > #wh-row2 > #ffp-more{flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;margin-left:auto}' +
       '@media (min-width:641px){html body #wh-bar > #wh-row2 > #ffp-more{width:172px;padding-left:8px;box-sizing:border-box}}' +
-      // Halley 31 Dec ("can 3 older show be moved to the right of joseph?"): with a name picker the button sits right after the
-      // picker and its switches. The picker's box is a fixed width, so the button keeps one place whatever name is chosen.
-      '@media (min-width:641px){html body #wh-bar > #wh-row2:has(.ffp-pick) > #wh-keys{flex:0 1 auto}' +
-        'html body #wh-bar > #wh-row2:has(.ffp-pick) > #ffp-more{margin-left:0;justify-content:flex-start;padding-left:12px}' +
-        'html body:not(#ff-x):not(#ff-y) #wh-bar > #wh-row2:has(.ffp-pick) > #ffp-more .a11y-more{margin-left:0!important}}' +
+      // the button's place right after the picker keeps a fixed 172px, so a switch after it never shifts with the count's width
+      '@media (min-width:641px){html body #wh-bar #wh-lens-row > #ffp-more{flex:0 0 172px;width:172px;display:flex;align-items:center;justify-content:flex-start;margin:0 0 0 12px;box-sizing:border-box}' +
+        'html body:not(#ff-x):not(#ff-y) #wh-bar #wh-lens-row > #ffp-more .a11y-more{margin:0!important}}' +
       '@media (max-width:640px){html body #wh-bar > #wh-row2{flex-wrap:wrap!important;align-content:flex-start;box-sizing:border-box;height:auto!important}' +
         'html body #wh-bar > #wh-row2 > #wh-keys{flex:1 0 100%;min-height:46px;max-width:100%}' +
         'html body #wh-bar > #wh-row2 > #ffp-more{flex:1 0 100%;justify-content:flex-start;margin:6px 0 0;min-height:46px;gap:6px;flex-wrap:nowrap;overflow:hidden}' +
