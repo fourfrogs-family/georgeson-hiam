@@ -10,6 +10,7 @@
    "bp": "Waupaca, Wisconsin"
   },
   "P512": {
+   "cal": "Irene Annie Rosenow (Polly)",
    "n": "Irene Annie Rosenow",
    "y": "1937–1978",
    "sx": "f",
@@ -88,6 +89,7 @@
    "src": "Bremen–New York passenger list, 1923"
   },
   "P508": {
+   "cal": "Albert Helmut (Helmuth)",
    "n": "Albert Helmut Rosenow",
    "y": "b. 1905",
    "sx": "m",
@@ -159,6 +161,7 @@
    "job": "School cafeteria worker"
   },
   "P133": {
+   "cal": "Pauline (Wunder) Gilbert",
    "n": "Pauline Wunder",
    "y": "1907–1999",
    "sx": "f",
@@ -170,6 +173,7 @@
    "job": "Bookkeeper"
   },
   "P134": {
+   "cal": "Amelia (Wunder) Evanger",
    "n": "Amelia (Emilia) Wunder",
    "y": "1911–1999",
    "sx": "f",
@@ -875,6 +879,7 @@
    "text": "{P010:Walter} was sponsored to come to America by his Uncle Roy. {P807:Roy Siegfried} was a farmer in West Grove, Iowa, married to {P506:Sarah}, the half-sister of Walter’s father {P018:Ernst}.",
    "by": "Told in the family",
    "src": "",
+   "id": "uncle-roy",
    "story": "The door opens"
   },
   {
@@ -888,6 +893,7 @@
    "text": "{P025:Anna} packed school lunches for 31 years. For those same 31 years, {P024:Justin} took the children to school by horse.",
    "by": "Told by {P414:Mae Jensen}, {P415:Myrtle Mann} and {P416:Stanley Berg}",
    "src": "Ramsey County, North Dakota 1883–1983, volume 1, pages 62–63",
+   "id": "school-lunches",
    "story": "Thirty-one years of school lunches"
   },
   {
@@ -902,6 +908,7 @@
    "text": "In 1945 all eleven of {P024:Justin} and {P025:Anna Berg}’s children came home to Doyon for their golden wedding, with a church service and a noon meal.",
    "by": "Told by {P414:Mae Jensen}, {P415:Myrtle Mann} and {P416:Stanley Berg}",
    "src": "Ramsey County, North Dakota 1883–1983, volume 1, pages 62–63",
+   "id": "golden-wedding",
    "story": "All eleven came home"
   },
   {
@@ -911,6 +918,7 @@
    "text": "At the 1949 Portage County fair, Irene placed third with a yearling Holstein. Her sister {P005:Marian} placed third too, with a yearling Guernsey.",
    "by": "",
    "src": "Stevens Point Journal, 6 September 1949",
+   "id": "county-fair-1949",
    "story": "Two sisters, two third places"
   }
  ]

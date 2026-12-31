@@ -9,6 +9,10 @@
                                They get no card, link or search entry of their own until a death record is found.
   relatives-data.js            written from it: window.FF_RELATIVES, read by wheel-card.js, whole-family.js and site search.
 
+  calendar.html                a name with no slice opens the relative's card. Matched on the calendar's own name (or "cal" in
+                               the json, or the name with a year in brackets) AND a year that fits, never on a name alone.
+  a memory's "id"              its own address: wheel.html?person=P010&memory=uncle-roy. Never change one: people have the link.
+
     python3 -I tools/relatives_31dec.py            # from the repo root; safe to run again
     python3 -I tools/relatives_31dec.py --check    # exit 1 if a file is out of date or a card name has no person
 Then: node tools/site_search_26dec.js, tools/version_tags.py (last). An archive without the json is left alone.
@@ -50,6 +54,7 @@ for k, v in F.items():
 # a memory points at its story by title, so a moved book number never breaks it
 ST = {s['t']: i for i, s in enumerate(js('discoveries-data.js', 'DISCOVERY_STORIES')) if s and not s.get('off') and not s.get('privacyHold')}
 mem = []
+if len({m.get('id') for m in D['memories']}) != len(D['memories']) or not all(re.fullmatch(r'[a-z0-9-]+', m.get('id') or '') for m in D['memories']): bad.append('every memory needs its own id')
 for m in D['memories']:
     if m['story'] not in ST: bad.append('no such story: ' + m['story']); continue
     if any(v.get('held') and (k in m['on'] or '{%s:' % k in m['text'] + m['by']) for k, v in D['people'].items()): bad.append('a memory names someone held')
@@ -59,12 +64,32 @@ for k, v in PEOPLE.items():   # fail closed: possibly living (no death year, bor
     if not v.get('dy') and not re.search(r'\d{4}.\d{4}', v['y']) and int((re.search(r'\d{4}', v.get('by') or v['y']) or [0])[0]) > 1916: bad.append(k + ' may be living: mark held')
 # aka is for search only
 write(OUT, '/* Written by tools/relatives_31dec.py from tools/relatives_31dec.json. Do not edit by hand. */\nwindow.FF_RELATIVES = '
-      + json.dumps({'people': PEOPLE, 'memories': mem}, ensure_ascii=False, separators=(',', ':')) + ';\n')
+      + json.dumps({'people': {k: {a: b for a, b in v.items() if a != 'cal'} for k, v in PEOPLE.items()}, 'memories': mem}, ensure_ascii=False, separators=(',', ':')) + ';\n')
 RX = re.compile(r'<script id="relatives-31dec" src="relatives-data\.js(?:\?v=\w+)?"></script>\n')
 for f in sorted(glob.glob('*.html')):
     t = open(f, encoding='utf-8').read()
     at = '<script id="wheel-card-14dec"' if 'id="wheel-card-14dec"' in t else '<script src="whole-family.js' if '<script src="whole-family.js' in t else None
     if not at or RX.search(t): continue
     write(f, t.replace(at, TAG + at, 1))
-print('\n'.join(bad) if bad else '%d people, %d held, %d memories, ok' % (len(PEOPLE), len(D['people']) - len(PEOPLE), len(mem)))
+# the calendar
+c = open('calendar.html', encoding='utf-8').read()
+who = {}
+for e in grab(c, 'EVENTS') + grab(c, 'UNDATED'):
+    for n, pid in e['p']:
+        if pid: continue
+        m = re.fullmatch(r'(.*?) \((?:b\. )?(\d{4})\)', n)
+        for k, v in PEOPLE.items():
+            if n not in (v['n'], v.get('cal')) and not (m and m[1] == v['n'] and m[2] == v.get('by')): continue
+            b, d = int(v.get('by') or 0), int(v.get('dy') or 0)
+            if e['e'] == 'Birth' and e['y'] != b or e['e'] == 'Death' and e['y'] != d or b and e['y'] < b or d and e['y'] > d + 1: continue
+            if who.setdefault(n, k) != k: bad.append('two people could be ' + n + ' in the calendar')
+        if m is None and who.get(n) is None and any(n == v['n'] for v in PEOPLE.values()): bad.append('a calendar year does not fit ' + n)
+new = re.sub(r'const CAL_REL = .*\n', '', c)
+new = new.replace('function card(e, full) {', 'const CAL_REL = ' + json.dumps(dict(sorted(who.items())), ensure_ascii=False, separators=(',', ':')) + ';   // written by tools/relatives_31dec.py: relatives with a card of their own\nfunction card(e, full) {', 1)
+A1, A2 = "const who = e.p.map((p) => p[1] &&", "const who = e.p.map((p) => [p[0], p[1] || CAL_REL[p[0]]]).map((p) => p[1] &&"
+if A2 not in new:
+    if new.count(A1) != 1: bad.append('calendar.html: the name line has changed')
+    new = new.replace(A1, A2)
+write('calendar.html', new)
+print('\n'.join(bad) if bad else '%d people, %d held, %d memories, %d calendar names, ok' % (len(PEOPLE), len(D['people']) - len(PEOPLE), len(mem), len(who)))
 sys.exit(1 if bad else 0)

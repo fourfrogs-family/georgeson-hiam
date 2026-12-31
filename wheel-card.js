@@ -165,8 +165,8 @@
   }
   function memoryHtml(id) {
     return REL.memories.filter(function (m) { return m.on.indexOf(id) >= 0; }).map(function (m) {
-      return '<section class="wc-mem" aria-label="Family memory"><p class="wc-tell">' + nameLinks(m.text, id) + '</p>' + (m.by ? '<p>' + nameLinks(m.by, id) + '</p>' : '') +
-        (m.src ? '<p>Source: ' + esc(m.src) + '</p>' : '') + '<a class="wc-link" data-wc-leave="1" href="' + esc(m.u) + '">Read the story</a></section>';
+      return '<section class="wc-mem" aria-label="Family memory" tabindex="-1" data-wc-mem="' + esc(m.id) + '"><p class="wc-tell">' + nameLinks(m.text, id) + '</p>' + (m.by ? '<p>' + nameLinks(m.by, id) + '</p>' : '') +
+        (m.src ? '<p>Source: ' + esc(m.src) + '</p>' : '') + '<div class="wc-memgo"><a class="wc-link" data-wc-leave="1" href="' + esc(m.u) + '">Read the story</a><button type="button" class="wc-link wc-memlink" data-wc-copy="' + esc(id) + '&amp;memory=' + esc(m.id) + '" aria-live="polite">Copy memory link</button></div></section>';
     }).join('');
   }
   function relativeHtml(id, extras) {
@@ -195,7 +195,8 @@
   }
   function copyRelative(btn) {
     var url = location.origin + location.pathname + '?person=' + btn.getAttribute('data-wc-copy');
-    var done = function (ok) { btn.textContent = ok ? 'Link copied' : 'The link wasn’t copied'; setTimeout(function () { btn.textContent = 'Copy link'; }, 2500); };
+    var said = btn.dataset.wcSay = btn.dataset.wcSay || btn.textContent;
+    var done = function (ok) { btn.textContent = ok ? 'Link copied' : 'The link wasn’t copied'; setTimeout(function () { btn.textContent = said; }, 2500); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(false); }); else done(false);
   }
   // Open one relative's card over the person they belong to. False when this Wheel doesn't name them.
@@ -206,6 +207,11 @@
     if (!root || !root.wcRelative) return false;
     root.wcRelative({ name: REL.people[id].n, years: REL.people[id].y, group: '' }, null);
     return true;
+  }
+  // "?person=P010&memory=uncle-roy": the card opens at that memory. A memory no longer there leaves the person's card as it is.
+  function showMemory(id) {
+    var m = [].filter.call(document.querySelectorAll('.wc-card [data-wc-mem="' + id + '"]'), function (x) { return x.offsetParent; }).pop(); if (!m) return;
+    m.scrollIntoView({ block: m.offsetHeight > innerHeight * .4 ? 'start' : 'nearest' }); m.focus({ preventScroll: true });
   }
   // Birth order: the year in the list entry ("b. 1895", "1900–1931"), else the person's own birth date on the Wheel.
   // Undated people keep their recorded order and go after the dated ones.
@@ -393,7 +399,7 @@
     '.wc-l1 .wc-life{margin:2px 0 0}.wc-l1 .wc-anchor{margin:2px 0 0;font-size:15px;color:#594c57}',
     '.wc-story{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:8px 0 0;padding:0 10px;border:1px solid #e4dccf;border-left:4px solid var(--wc-c,#B8860B);border-radius:8px;background:#fff;cursor:pointer;color:#2a1a2c;text-align:left;font:600 15px/1.2 "Playfair Display",Georgia,serif}',
     '.wc-story svg{flex:none;color:#8A5A00}.wc-story span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline;text-decoration-color:#B9B1A2;text-underline-offset:3px}',
-    '.wc-mem{margin:10px 0 0;padding:10px 12px;border:1px solid #e4dccf;border-left:4px solid var(--wc-c,#B8860B);border-radius:8px;background:#fff}.wc-mem p{margin:0;font-size:15px;line-height:1.45;color:#4a4250}.wc-mem .wc-tell{margin:0 0 6px;font-size:16px;line-height:1.5;color:#2a1a2c}',
+    '.wc-mem{margin:10px 0 0;padding:10px 12px;border:1px solid #e4dccf;border-left:4px solid var(--wc-c,#B8860B);border-radius:8px;background:#fff}.wc-mem p{margin:0;font-size:15px;line-height:1.45;color:#4a4250}.wc-mem{scroll-margin-top:68px}.wc-mem:focus{outline:3px solid #cad942;outline-offset:2px}.wc-memgo{display:flex;flex-wrap:wrap;column-gap:16px}.wc-memlink{min-width:11.5em;justify-content:flex-start}.wc-mem .wc-tell{margin:0 0 6px;font-size:16px;line-height:1.5;color:#2a1a2c}',
     '.wc-in{display:inline;padding:6px 0;margin:-6px 0;border:0;background:none;font:inherit;font-weight:600;color:#2a1a2c;text-decoration:underline;text-decoration-color:#B9B1A2;text-underline-offset:3px;cursor:pointer}.wc-in:focus-visible{outline:3px solid #cad942;outline-offset:2px}',
     'html body #dossier-panel .wc-rel .wc-id h2{outline:none!important}.wc-rel>[hidden],.wc-card>.wc-rel[hidden]{display:none!important}',
     '.wc-story small{flex:none;font:600 15px Inter,system-ui,sans-serif;color:#594c57}.wc-story:hover{border-color:#2a1a2c}',
@@ -922,6 +928,8 @@
     restoreReturn();
     var want = (/[?&]person=(P\d+)\b/i.exec(location.search) || [])[1];
     if (want && REL.people[want.toUpperCase()] && openRelative(want.toUpperCase()) && window.innerWidth < 640) panel.classList.remove('translate-x-full');
+    var tell = (/[?&]memory=([a-z0-9-]+)/.exec(location.search) || [])[1];
+    if (tell) setTimeout(function () { showMemory(tell); }, 400);   // after the sheet has opened
   }
   if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
 })();
