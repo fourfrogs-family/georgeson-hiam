@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   rules:
-    uses: fourfrogs-family/fourfrogs-family.github.io/.github/workflows/standing-rules.yml@62cb02f9f392b635753d5234e72116474fb458b1
+    uses: fourfrogs-family/fourfrogs-family.github.io/.github/workflows/standing-rules.yml@ead693f2723662f7e601d2dbb301de07b342b43f
     with:
       site: gh
-      rules: 62cb02f9f392b635753d5234e72116474fb458b1
+      rules: ead693f2723662f7e601d2dbb301de07b342b43f
