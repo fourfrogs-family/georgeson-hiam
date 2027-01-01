@@ -436,7 +436,8 @@
   // ---------- §7: the toolbar ----------
   function tidyControls() {
     var hint = document.getElementById('chart-hint');
-    if (hint) hint.textContent = 'Scroll to zoom • Drag to move • Tap a name to meet them';
+    // Halley 1 Jan: the hint reads on two lines, each kept whole
+    if (hint && !hint.dataset.wc2) { hint.dataset.wc2 = '1'; hint.textContent = ''; ['Scroll to zoom • Drag to move', 'Tap a name to meet them'].forEach(function (t, i) { var s = document.createElement('span'); s.textContent = t; s.style.cssText = 'display:block;white-space:nowrap'; if (i) hint.appendChild(document.createTextNode(' ')); hint.appendChild(s); }); }
     var lp = document.querySelector('#wh-bar div.lens-pick');
     if (lp && !lp.getAttribute('role')) { lp.setAttribute('role', 'group'); lp.setAttribute('aria-label', 'Explore patterns'); }
     var lb = document.getElementById('lens-btn');
