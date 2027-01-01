@@ -454,8 +454,12 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   var BRANCH = { georgeson: 'Georgeson branch', rosenow: 'Rosenow branch', hiam: 'Hiam branch', berg: 'Berg branch', all: 'Home generation' };
   var $ = function (id) { return document.getElementById(id); };
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  function norm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ø/g, 'o').replace(/æ/g, 'ae').replace(/ß/g, 'ss').replace(/[^a-z0-9]+/g, ' ').trim(); }
-  function has(tokens, q) { return q.every(function (w) { return tokens.some(function (t) { return t.indexOf(w) === 0; }); }); }
+  // NAMES-SCRIPTS-01JAN: every script keeps its letters and marks (the vowel signs in கமலா, the dots that turn か into が)
+  var NM_ODD = { 'ø': 'o', 'æ': 'ae', 'œ': 'oe', 'ß': 'ss', 'ł': 'l', 'đ': 'd', 'ð': 'd', 'þ': 'th', 'ı': 'i' };
+  var NM_CJK = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;   // often written with no space between the names
+  function nmIn(w, x) { var i = x.indexOf(w); return i === 0 || (i > 0 && NM_CJK.test(w)); }
+  function norm(t) { return String(t == null ? '' : t).toLowerCase().replace(/[øæœßłđðþı]/g, function (c) { return NM_ODD[c]; }).normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').replace(/[\u200c\u200d]/g, '').replace(/[\u01c0-\u01c3\u02b0-\u02ff]/g, ' ').replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim(); }
+  function has(tokens, q) { return q.every(function (w) { return tokens.some(function (t) { return nmIn(w, t); }) || (NM_CJK.test(w) && tokens.join('').indexOf(w) >= 0); }); }
 
   // ---- People on the family wheel (public people only; [id, name, years, branch, other names, generation])
   var PEOPLE = 
@@ -497,7 +501,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   function suggest() {
     var raw = who.value.trim(), q = norm(raw).split(' ').filter(Boolean);
     sugg.textContent = '';
-    if (norm(raw).length < 2) { sugg.hidden = true; who.setAttribute('aria-expanded', 'false'); return; }
+    if (norm(raw).length < 2 && !NM_CJK.test(norm(raw))) { sugg.hidden = true; who.setAttribute('aria-expanded', 'false'); return; }
     var hits = [];
     INDEX.forEach(function (x) {
       if (picked.some(function (it) { return it.p === x.p; })) return;
@@ -526,6 +530,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   }
   who.addEventListener('input', suggest);
   who.addEventListener('keydown', function (e) {
+    if (e.isComposing || e.keyCode === 229) { e.stopPropagation(); return; }   // still composing a word
     if (e.key === 'Enter') { e.preventDefault(); var first = sugg.querySelector('button'); if (!sugg.hidden && first) first.click(); }
     else if (e.key === 'ArrowDown' && !sugg.hidden) { e.preventDefault(); var f = sugg.querySelector('button'); if (f) f.focus(); }
     else if (e.key === 'ArrowDown' && !who.value.trim()) { e.preventDefault(); openTree(); }
@@ -658,7 +663,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     var q = norm(whereIn.value).split(' ').filter(Boolean);
     psugg.textContent = '';
     if (placePick && whereIn.value !== placePick[1]) placePick = null;
-    if (norm(whereIn.value).length < 3 || placePick) { psugg.hidden = true; whereIn.setAttribute('aria-expanded', 'false'); return; }
+    if ((norm(whereIn.value).length < 3 && !NM_CJK.test(norm(whereIn.value))) || placePick) { psugg.hidden = true; whereIn.setAttribute('aria-expanded', 'false'); return; }
     var hits = PINDEX.filter(function (x) { return has(x.n, q); }).slice(0, 5);
     hits.forEach(function (h) {
       var li = el('li'), b = el('button', null, h.p[1]); b.type = 'button';

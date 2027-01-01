@@ -60,4 +60,5 @@ for (const f of fs.readdirSync('.').filter((x) => /^wheel.*\.html$/.test(x))) {
   all.forEach((p) => N.ffNameChoices(p).concat(N.ffCalled(p)).forEach((c) => { if (N.ffLeads(c) && p.name !== c) say(`${p.name} can shrink to ${c}`); }));
   console.log(f, all.length, 'people checked');
 }
+try { console.log(require('child_process').execFileSync('node', [require('path').join(__dirname, 'names_find_test.js')], { encoding: 'utf8' }).trim()); } catch (e) { bad++; console.log((e.stdout || String(e)).trim()); }   // finding a person by name
 process.exit(bad ? 1 : 0);

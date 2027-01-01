@@ -47,14 +47,20 @@
     frederick: ['fred', 'freddie'], albert: ['al', 'bert'], alfred: ['alf', 'fred'], rebecca: ['becky'], patricia: ['pat', 'patty'], barbara: ['barb'], helen: ['nell', 'nellie'],
     eleanor: ['nell', 'nellie', 'ellie'], ellen: ['nell', 'nellie'], isabella: ['bella'], virginia: ['ginny'], lucinda: ['lucy', 'cindy'], anna: ['annie'], amelia: ['emily', 'millie'],
     emilia: ['amelia', 'emily'], antonia: ['toni'], clifford: ['cliff'], donald: ['don', 'donnie'], clitus: ['cletus'], leonardo: ['leo'], lawrence: ['larry'], raymond: ['ray'] };
-  function nmNorm(t) { return String(t == null ? '' : t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9'\s-]/g, ' ').replace(/[-']/g, ' '); }
+  // NAMES-SCRIPTS-01JAN: every script keeps its letters and marks (the vowel signs in கமலா, the dots that turn か into が)
+  var NM_ODD = { 'ø': 'o', 'æ': 'ae', 'œ': 'oe', 'ß': 'ss', 'ł': 'l', 'đ': 'd', 'ð': 'd', 'þ': 'th', 'ı': 'i' };
+  var NM_CJK = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;   // often written with no space between the names
+  function nmIn(w, x) { var i = x.indexOf(w); return i === 0 || (i > 0 && NM_CJK.test(w)); }
+  function nmNorm(t) { return String(t == null ? '' : t).toLowerCase().replace(/[øæœßłđðþı]/g, function (c) { return NM_ODD[c]; }).normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').replace(/[\u200c\u200d]/g, '').replace(/[\u01c0-\u01c3\u02b0-\u02ff]/g, ' ').replace(/[^\p{L}\p{M}\p{N}]+/gu, ' '); }
+  function nmLong(w) { return w.replace(/\p{M}/gu, '').length >= 5; }   // long enough to forgive one wrong letter
+  function nmWhole(a) { return a.length > 1 && a.every(function (w) { return NM_CJK.test(w); }) ? a.concat(a.join('')) : a; }   // 山田 花子 typed as 山田花子
   function nmWords(t) { return nmNorm(t).split(/\s+/).filter(Boolean); }
   function nmKeys(name, aka) {
     var own = nmWords(name), first = nmWords(String(name).replace(/["\u201c\u201d(][^"\u201c\u201d)]*["\u201c\u201d)]/g, ' '))[0] || '', other = [];
     (FF_NICK[first] || []).forEach(function (w) { other.push(w); });
-    var ak = []; (aka || []).forEach(function (a) { nmWords(a).forEach(function (w) { other.push(w); ak.push(w); }); });
+    var ak = []; (aka || []).forEach(function (a) { nmWhole(nmWords(a)).forEach(function (w) { other.push(w); ak.push(w); }); });
     var called = [first].concat(FF_NICK[first] || [], nmWords((String(name).match(/["\u201c][^"\u201d]*["\u201d]/g) || []).join(' ')));   // the name they were called by
-    return { own: own, other: other, ak: ak, called: called };
+    return { own: nmWhole(own), other: other, ak: ak, called: called };
   }
   function nmNear(a, b) {   // one letter added, left out or changed
     if (Math.abs(a.length - b.length) > 1) return false;
@@ -66,13 +72,13 @@
     var qs = nmWords(q); if (!qs.length) return 0;
     var k = nmKeys(name, aka), s = 0;
     for (var i = 0; i < qs.length; i++) {
-      var w = qs[i], pre = function (x) { return x.indexOf(w) === 0; };
+      var w = qs[i], pre = function (x) { return nmIn(w, x); };
       if (k.own.some(pre)) { s += 3; continue; }
       if (k.other.some(pre)) { s += 2; continue; }
-      if (w.length >= 5 && k.own.concat(k.ak).some(function (x) { return nmNear(w, x) || nmNear(w, x.slice(0, w.length)) || nmNear(w, x.slice(0, w.length + 1)); })) { s += 1; continue; }
+      if (nmLong(w) && k.own.concat(k.ak).some(function (x) { return nmNear(w, x) || nmNear(w, x.slice(0, w.length)) || nmNear(w, x.slice(0, w.length + 1)); })) { s += 1; continue; }
       return 0;
     }
-    if (k.called.some(function (x) { return x.indexOf(qs[0]) === 0 || (qs[0].length >= 5 && nmNear(qs[0], x)); })) s += 0.5;   // "margaret" finds a Margaret before a Lucy Margaret (06 L-ta-a)
+    if (k.called.some(function (x) { return x.indexOf(qs[0]) === 0 || (nmLong(qs[0]) && nmNear(qs[0], x)); })) s += 0.5;   // "margaret" finds a Margaret before a Lucy Margaret (06 L-ta-a)
     return s;
   }
   function fileOf(src) { try { src = decodeURIComponent(src); } catch (e) {} return src.split('?')[0].split('#')[0]; }
@@ -287,7 +293,8 @@
   }
   function initials(n) {
     var w = String(n).replace(/["“”][^"“”]*["“”]|\([^)]*\)/g, ' ').trim().split(/\s+/).filter(Boolean);
-    return ((w[0] || '')[0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase();
+    function one(x) { return (String(x || '').match(/^.\p{M}*/u) || [''])[0]; }   // a letter keeps its vowel sign
+    return (one(w[0]) + (w.length > 1 ? one(w[w.length - 1]) : '')).toUpperCase();
   }
   function openPop(s) {
     closePop(true); spot = s; draw();
@@ -334,6 +341,7 @@
     }
     inp.addEventListener('input', show);
     pop.addEventListener('keydown', function (e) {
+      if (e.isComposing || e.keyCode === 229) { e.stopPropagation(); return; }   // still composing a word
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') e.stopPropagation();   // the viewer's arrows step pictures
       if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); closePop(); return; }
       if (e.key === 'Tab') { var f = $$('input,select', pop); e.preventDefault(); if (f.length > 1) f[(f.indexOf(document.activeElement) + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); return; }
