@@ -15,6 +15,18 @@
    "note": "The only photograph of Marian so far. An adult one replaces it.",
    "crop": "img-w8xj4dn3rt.jpg"
   },
+  "P006": {
+   "src": "img-cddeeazxrm.jpg",
+   "box": [
+    0.4265,
+    0.1233,
+    0.5535,
+    0.3327
+   ],
+   "crop": "img-eqbu563g8t.jpg",
+   "alt": "Tom Hiam",
+   "note": "Crop from the 2023 reception photo; the card links to the whole photo."
+  },
   "P007": {
    "src": "held",
    "held": true,
@@ -135,6 +147,7 @@
   "img-89k98dgixm.jpg",
   "img-aisu3fzmzq.jpg",
   "img-b5uuexs9tm.jpg",
+  "img-cddeeazxrm.jpg",
   "img-fv2s72pi9v.jpg",
   "img-h4wq9rz2mf.jpg",
   "img-pgcdxukk3z.jpg",
