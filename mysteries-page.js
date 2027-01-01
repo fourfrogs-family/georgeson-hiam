@@ -573,9 +573,13 @@
         $('.mf-cancel', slot).addEventListener('click', function () { var b = $('.act[aria-expanded="true"]', d); closeSlot(d); if (b) b.focus(); });
         $('.mf-done', slot).focus();
       });
-    }).catch(function () {
+    }).catch(function (e) {
       go.disabled = false; go.textContent = 'Try again';
-      err.textContent = 'We couldn\'t send this. Your answer is still here. Please try again in a moment.'; err.hidden = false;
+      // Add something asks for the country, once; an answer can't go before that (31 Dec 2026)
+      if (e && e.message === 'country_needed') err.innerHTML = 'We need to know which country you live in first. Your answer is still here. <a href="add.html" target="_blank" rel="noopener">Tell us in Add something</a>, then come back and try again.';
+      else if (e && e.message === 'country_held') err.textContent = 'We can\'t take answers from your country yet, so this wasn\'t sent.';
+      else err.textContent = 'We couldn\'t send this. Your answer is still here. Please try again in a moment.';
+      err.hidden = false;
     });
   }
 
