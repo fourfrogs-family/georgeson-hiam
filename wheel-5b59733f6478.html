@@ -1687,8 +1687,8 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
     function renderChart() {
       { const gs = document.getElementById('gen-select'); if (gs) gs.value = String(shownGen()); }
       { const h = document.getElementById('chart-hint'); let dn = document.getElementById('wheel-deep-note');
-        if (h && !dn) { dn = document.createElement('span'); dn.id = 'wheel-deep-note'; dn.style.cssText = 'flex-basis:100%;text-align:right'; h.after(dn); Object.assign(h.parentElement.style, { maxWidth: '230px', textAlign: 'right', flexWrap: 'wrap', justifyContent: 'flex-end' }); }
-        if (dn) { const deep = shownGen() > WHEEL_CLASSIC; dn.hidden = !deep; if (h) { h.hidden = deep; h.parentElement.style.maxWidth = deep ? '300px' : '230px'; }   // the note stands in for the hint, so the box stays small (06 L-wd-a)
+        if (h && !dn) { dn = document.createElement('span'); dn.id = 'wheel-deep-note'; dn.style.cssText = 'flex-basis:100%;text-align:right'; h.after(dn); Object.assign(h.parentElement.style, { maxWidth: '300px', textAlign: 'right', flexWrap: 'wrap', justifyContent: 'flex-end' }); }
+        if (dn) { const deep = shownGen() > WHEEL_CLASSIC; dn.hidden = !deep; if (h) { h.hidden = deep; h.parentElement.style.maxWidth = '300px'; }   // the note stands in for the hint, so the box stays small (06 L-wd-a)
           dn.textContent = deep ? `${shownGen() === WHEEL_DEEPEST ? "All " : ""}${shownGen()} generations. Lines with more known ancestors get more room.` : ''; } }
       const slots = buildSlots();
       ffSizeRings(slots);   // WHEEL-23DEC
@@ -3782,7 +3782,7 @@ function ffRecentBand(p) { const n = ffRecentAge(p); return n === null || n > 30
 <script id="card-facts-30dec" src="card-facts-data.js?v=426afdf4"></script>
 <script id="wheel-facts-30dec" src="wheel-facts.js?v=f2bedc72"></script>
 <script id="relatives-31dec" src="relatives-data.js?v=bb6c8b7a"></script>
-<script id="wheel-card-14dec" src="wheel-card.js?v=817911f6"></script>
+<script id="wheel-card-14dec" src="wheel-card.js?v=4933be67"></script>
 <script id="wheel-edit-15dec" src="/ff-wheel-edit.js?v=eeb4dd0656"></script>
 <script src="ff-highlight-boxes.js?v=964add57"></script>
 <script id="wheel-selected-30dec" src="wheel-selected.js?v=ab315c6a"></script>
