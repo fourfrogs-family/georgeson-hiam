@@ -369,14 +369,14 @@
      "t": "Nine children were on the list: Dorthe, 20, Karen, 19, Maren, 16, Hans, 11, Hanne, 9, Ane, 8, Jørgen, 6, Niels, 4, and Johan, three months. Johan the father was 49 and Gjertrud 42."
     },
     "ship": {
-     "t": "The *Best Bower*, a steamship, took them as far as Scotland.",
+     "t": "The *Best Bower* took them as far as Scotland.",
      "u": "Emigrants left Glasgow by steamship or under sail. Most families travelled in steerage, the cheapest class, and slept in shared bunks."
     },
     "time": {
      "u": "About two weeks from Scotland by steamship, or six under sail."
     },
     "why": {
-     "u": "From 1862 the Homestead Act offered 160 acres to families who would live on the land and farm it."
+     "u": "Denmark’s population was growing, and so was the number of poor families. Most Danes left to earn a better living."
     }
    },
    "bg": [
@@ -591,7 +591,7 @@
    "slug": "kirsten-rasmussen-1873",
    "facts": {
     "who": {
-     "t": "She was 16, and travelled in steerage, the cheapest class."
+     "t": "She was 16, and probably travelled in steerage, the cheapest class."
     },
     "ship": {
      "t": "The *E. M. Arndt*, a new iron steamship with one funnel and two masts. She was about 317 feet long."
@@ -764,7 +764,7 @@
    "slug": "zbytovsky-1875",
    "facts": {
     "who": {
-     "t": "Joseph and Antonia were both 49. Their five children came too."
+     "t": "Joseph and Antonia were both 49. Their five children came too. The autumn before, Joseph had borrowed 220 gold crowns from the loan office in Jimramov."
     },
     "ship": {
      "t": "The *Suevia*, a steamship of the Hamburg America Line that had been at sea for less than a year. She was 360 feet long, with room for 600 people in third class."
@@ -773,7 +773,6 @@
      "u": "About two weeks from Hamburg to New York."
     },
     "why": {
-     "t": "The autumn before, Joseph had borrowed 220 gold crowns from the loan office in Jimramov.",
      "u": "Many farms in Bohemia and Moravia were too small to support a family."
     }
    },
@@ -1346,14 +1345,14 @@
    "slug": "wunder-1909",
    "facts": {
     "who": {
-     "t": "Henry was 38 and Marie 33. Four children set out with them."
+     "t": "Henry was 38 and Marie 33. By the 1910 census they had five living children, one of them Katherine."
     },
     "ship": {
      "t": "The *Lake Michigan*, a Canadian Pacific steamship about 470 feet long. She had room for 500 people in third class."
     },
     "time": {
      "t": "Three days from Quebec to North Dakota.",
-     "u": "About ten days at sea, after a long trip overland from the Volga."
+     "u": "About two weeks at sea, after a long trip overland from the Volga."
     },
     "why": {
      "u": "Russia ended the Volga Germans’ freedom from army service in the 1870s. Many thousands left over the next forty years."
@@ -1455,7 +1454,7 @@
      "u": "About ten days from Bremen to New York."
     },
     "why": {
-     "t": "Their half-aunt’s family in Iowa was expecting them.",
+     "t": "They were joining their half-aunt’s family in Iowa.",
      "u": "In 1923 German money lost almost all its value. A loaf of bread cost 250 marks in January and 201 billion in November."
     }
    },
@@ -1904,7 +1903,7 @@
      "u": "Five or six weeks under sail."
     },
     "why": {
-     "u": "The potato crop failed in Ireland from 1845. Hunger drove people abroad, and money sent home from America paid for others to follow."
+     "u": "Many Irish left after the potato crop failed from 1845, and money sent home from America paid for others to follow."
     }
    },
    "bg": [
