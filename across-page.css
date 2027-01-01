@@ -2,11 +2,13 @@
 .jmap#jmap{display:block}
 html body .jmap#jmap>.jhead{margin-bottom:10px!important}
 .jmap .jback i{font-style:normal}
-.jmap .a-body{display:grid;grid-template-columns:minmax(0,3fr) minmax(320px,2fr);grid-template-areas:"map read" "stops read";grid-template-rows:auto 1fr;gap:12px 20px;align-items:start}
+html body .jmap#jmap .jhead .jback{border-radius:999px}
+.jmap .a-body{display:grid;grid-template-columns:minmax(0,3fr) minmax(320px,2fr);grid-template-areas:"left read" "left kin" "facts facts";grid-template-rows:auto 1fr auto;gap:12px 20px;align-items:start}
 .jmap [hidden]{display:none!important}
-.jmap .a-map{grid-area:map;min-width:0}
+.jmap .a-left{grid-area:left;min-width:0;display:grid;gap:12px}
+.jmap .a-map{min-width:0}
 .jmap .a-read{grid-area:read;min-width:0;scroll-margin-top:12px}
-.jmap .a-where{grid-area:stops;min-width:0}
+.jmap .a-where{min-width:0}
 .jmap .jhead #a-open{margin-left:auto;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--purple);background:var(--cream);color:var(--purple);font:700 15px/1.2 Inter,system-ui,sans-serif;cursor:pointer}
 .jmap .jhead #a-open[aria-expanded="true"]{background:var(--purple);color:#fff}
 .jmap .a-map .j-mapbox{position:relative}
@@ -55,19 +57,37 @@ html body .jmap#jmap>.jhead{margin-bottom:10px!important}
 .jmap .a-where ol button>span>span{display:block;color:var(--soft)}
 .jmap .a-n{flex:none;min-width:26px;height:26px;border-radius:13px;display:grid;place-items:center;font:700 15px/1 Inter,system-ui,sans-serif;font-style:normal;background:var(--mustard);color:var(--purple);box-shadow:inset 0 0 0 2px var(--purple)}
 .jmap .a-n.told{background:#fff}
-.jmap .a-hist{margin-top:18px;padding:0 2px}
-.jmap .a-read .a-hist h2{font-size:18px;line-height:1.3}
-.jmap .a-hist p{margin:6px 0 0;font:400 16px/1.55 Inter,system-ui,sans-serif;color:var(--ink,#2a1a2c)}
-.jmap .a-hist button{display:none;min-height:44px;padding:0;border:0;background:none;color:var(--purple);font:700 15px/1.35 Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.jmap .a-body.listing .a-facts,.jmap .a-body.listing .a-kin{display:none}
+/* The same four facts on every journey, across the whole width */
+.jmap .a-facts{grid-area:facts;min-width:0}
+.jmap .a-facts dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0}
+.jmap .a-facts dl.many{grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr))}
+.jmap .a-facts dl>div{display:block;min-width:0;padding:12px 16px 14px;border:1px solid var(--line);border-radius:18px;background:#fff}
+.jmap .a-facts dt{margin:0 0 6px;font:700 18px/1.3 "Playfair Display",Georgia,serif;color:var(--purple)}
+.jmap .a-facts dd{margin:0}
+.jmap .a-facts dd p{margin:0;font:400 16px/1.5 Inter,system-ui,sans-serif;color:var(--ink,#2a1a2c)}
+.jmap .a-facts dd p+p{margin-top:8px}
+.jmap .a-facts dd .j-who{display:flex;flex-wrap:wrap;gap:6px}
+.jmap .a-facts .a-src{margin:8px 2px 0;font:400 15px/1.45 Inter,system-ui,sans-serif;color:var(--soft)}
+.jmap .a-facts .a-src a{display:inline-block;padding:3px 0;color:var(--purple);text-underline-offset:3px}
+.jmap .a-kin{grid-area:kin;min-width:0}
+.jmap .a-kin h2{margin:0 0 6px;font:700 18px/1.3 "Playfair Display",Georgia,serif;color:var(--purple)}
+.jmap .a-kin ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px 12px}
+.jmap .a-kin a{box-sizing:border-box;height:100%;min-height:48px;display:block;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--purple);font:400 15px/1.4 Inter,system-ui,sans-serif;text-decoration:none}
+.jmap .a-kin a b{display:block}
+.jmap .a-kin a span{color:var(--soft)}
+.jmap .a-kin a:hover b{text-decoration:underline;text-underline-offset:3px}
 .jmap .a-none{margin:16px 0;font-size:16px}
 .jmap .a-none button{min-height:44px;margin-left:8px;padding:0 16px;border-radius:999px;border:2px solid var(--purple);background:var(--lime);color:var(--purple);font:700 15px Inter,system-ui,sans-serif;cursor:pointer}
+@media (max-width:1199px){.jmap .a-facts dl,.jmap .a-facts dl.many{grid-template-columns:repeat(2,minmax(0,1fr))}}
+html.ff-big .jmap .a-facts dl,html.ff-big .jmap .a-facts dl.many{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media (max-width:899px){
-.jmap .a-body{grid-template-columns:minmax(0,1fr);grid-template-areas:"map" "read" "stops";grid-template-rows:none}
+.jmap .a-body{grid-template-columns:minmax(0,1fr);grid-template-areas:"map" "read" "facts" "stops" "kin";grid-template-rows:none}
+.jmap .a-left{display:contents}.jmap .a-map{grid-area:map}.jmap .a-where{grid-area:stops}
 .jmap .a-map #map{height:clamp(190px,30vh,280px)}
-.jmap .a-hist:not(.open) p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.jmap .a-hist button{display:inline-flex;align-items:center}
 }
 @media (max-width:520px){
+.jmap .a-facts dl,.jmap .a-facts dl.many,html.ff-big .jmap .a-facts dl,html.ff-big .jmap .a-facts dl.many{grid-template-columns:minmax(0,1fr)}
 html body .jmap#jmap>.jhead{gap:6px 8px;margin-bottom:8px!important}
 .jmap .jback{padding:0 12px}.jmap .jback i{display:none}
 .jmap .jhead h1{font-size:18px}
@@ -77,4 +97,4 @@ html.ff-big .jmap .a-step{grid-template-columns:1fr 1fr}html.ff-big .jmap .a-ste
 }
 html.ff-big .jmap .a-read #card,html.ff-big .jmap #a-list{padding:14px}
 
-/* Published 31 Dec 2026 */
+/* 1 Jan 2027: each journey's own story */

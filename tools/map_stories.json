@@ -112,7 +112,6 @@
       "copy": [
         "BERG-M01",
         "M31",
-        "M32",
         "M34",
         "ZBYT-M01"
       ],
@@ -121,12 +120,9 @@
           "facts+": [
             [
               "Year",
-              "The 1900 and 1930 censuses say he came in 1893; the 1910 census says 1886."
+              "Carl first came about 1886, worked near Grafton, North Dakota, and went home to Sweden. He came back in 1893."
             ]
           ]
-        },
-        "M32": {
-          "text": "Anna Maria Aronson also came from Holmedal in 1893. She married Carl Berg about 1894, when both were living in Bartlett Township, near Doyon."
         },
         "M34": {
           "group": "zbytovsky"

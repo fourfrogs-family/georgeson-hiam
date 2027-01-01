@@ -1,5 +1,5 @@
 {
- "_note": "Across the ocean accounts. Edit here, then run node tools/across_accounts.js. A year (y) needs a source for the passage itself; a birth, wedding, land or death year never becomes one. route = the places joined by an approximate path.",
+ "_note": "Across the ocean accounts. Edit here, then run node tools/across_accounts.js. A year (y) needs a source for the passage itself; a birth, wedding, land or death year never becomes one. route = the places joined by an approximate path. slug = the journey's own address (never change one that is live; add an alias instead). facts = who, ship, time, why: t is what this family's records or own account say, u is what was usual at the time, always shown under that heading. bg = where the u facts and the ship's history come from. rt = the route shared with other journeys.",
  "teaser": {
   "text": "The Zbytovskys sailed from Hamburg in 1875 with five children. Their luggage slip still has the ship’s name stamped across it.",
   "go": "See their journey"
@@ -56,7 +56,33 @@
      "See the record",
      "discoveries.html?view=records&photo=img-wdrrid22hy.jpg"
     ]
-   ]
+   ],
+   "slug": "loomis-1638",
+   "facts": {
+    "who": {
+     "t": "An old history of Windsor says they brought eight children, five sons and three daughters."
+    },
+    "ship": {
+     "t": "The *Susan and Ellen*, a sailing ship from London."
+    },
+    "time": {
+     "t": "Ninety-seven days, by those dates."
+    },
+    "why": {
+     "u": "Most families on these voyages were Puritans, who wanted to worship in their own way."
+    }
+   },
+   "bg": [
+    [
+     "WeRelate: Joseph Loomis",
+     "https://www.werelate.org/wiki/Person:Joseph_Loomis_(1)"
+    ],
+    [
+     "Puritan migration to New England",
+     "https://en.wikipedia.org/wiki/Puritan_migration_to_New_England_(1620%E2%80%931640)"
+    ]
+   ],
+   "rt": "England to New England"
   },
   {
    "id": "M20",
@@ -66,7 +92,7 @@
    "y": 1847,
    "line": "In an arrival index",
    "when": "1847",
-   "note": "Randi and her daughter Liv appear in an 1847 arrival index. Liv was about 13.",
+   "note": "Randi and her daughter Liv appear in an 1847 arrival index.",
    "more": "Randi’s husband Jørgen, their son Tore and Tore’s wife Birgit also came from Hallingdal to Wisconsin.",
    "src": "1847 arrival index",
    "ppl": [
@@ -95,7 +121,33 @@
      ],
      "t": "Early home in Wisconsin"
     }
-   ]
+   ],
+   "slug": "lee-1847",
+   "facts": {
+    "who": {
+     "t": "The index names only Randi, who was about 52, and Liv. Tore was 21 and Birgit about 25. Their baby, Randi, was baptized that February."
+    },
+    "ship": {
+     "u": "A wooden sailing ship. Families shared bunks below deck, in the cheapest part of the ship."
+    },
+    "time": {
+     "u": "About seven or eight weeks under sail."
+    },
+    "why": {
+     "u": "Norway’s population doubled between 1750 and 1850, and there was not enough farmland to go round."
+    }
+   },
+   "bg": [
+    [
+     "Norway Heritage: By steamship across the ocean",
+     "https://norwayheritage.com/by_steamship.asp"
+    ],
+    [
+     "MNopedia: Norwegian immigration",
+     "https://www.mnhs.org/mnopedia/search/index/norwegian-immigration-minnesota"
+    ]
+   ],
+   "rt": "Norway to Wisconsin"
   },
   {
    "id": "M10",
@@ -137,7 +189,33 @@
      ],
      "t": "Married here in 1862"
     }
-   ]
+   ],
+   "slug": "edward-dailey-1850",
+   "facts": {
+    "who": {
+     "t": "He was about 22."
+    },
+    "ship": {
+     "u": "A sailing ship, often from Liverpool. Passengers slept below deck and cooked their own food."
+    },
+    "time": {
+     "u": "Five or six weeks under sail."
+    },
+    "why": {
+     "u": "The potato crop failed in Ireland from 1845. Hunger drove people abroad, and money sent home from America paid for others to follow."
+    }
+   },
+   "bg": [
+    [
+     "National Museum of Ireland: The journey",
+     "https://cms.museum.ie/en-IE/Collections-Research/Folklife-Collections/Folklife-Collections-List-(1)/Other/Emigration/Irish-Emigration-to-America-The-Journey"
+    ],
+    [
+     "University of Essex: Time on the crossing",
+     "https://repository.essex.ac.uk/35902/1/Time%20on%20the%20Crossing%20ReRev.pdf"
+    ]
+   ],
+   "rt": "Ireland to Wisconsin"
   },
   {
    "id": "HIAM-M03",
@@ -177,7 +255,33 @@
      ],
      "t": "Home in Wisconsin"
     }
-   ]
+   ],
+   "names": {
+    "P219": "Erick Hoyum"
+   },
+   "slug": "erick-hoyum-1850s",
+   "facts": {
+    "ship": {
+     "u": "A wooden sailing ship. Families shared bunks below deck, in the cheapest part of the ship."
+    },
+    "time": {
+     "u": "About seven or eight weeks under sail."
+    },
+    "why": {
+     "u": "Norway’s population doubled between 1750 and 1850, and there was not enough farmland to go round."
+    }
+   },
+   "bg": [
+    [
+     "Norway Heritage: By steamship across the ocean",
+     "https://norwayheritage.com/by_steamship.asp"
+    ],
+    [
+     "MNopedia: Norwegian immigration",
+     "https://www.mnhs.org/mnopedia/search/index/norwegian-immigration-minnesota"
+    ]
+   ],
+   "rt": "Norway to Wisconsin"
   },
   {
    "id": "GEO-M01",
@@ -186,8 +290,8 @@
    "y": 1863,
    "line": "Sailed from Hamburg, Germany",
    "when": "23 May 1863",
-   "note": "Johan, Gjertrud and most of their children sailed on the *Best Bower* to Leith, in Scotland. From there they crossed to Glasgow to board an ocean ship, whose name isn’t known.",
-   "more": "By the family’s account they landed at Quebec, spent a year in Racine, Wisconsin, and then bought a farm near Waupaca.",
+   "note": "Johan, Gjertrud and nine of their children sailed from Hamburg to Leith, in Scotland. From there they crossed to Glasgow to board an ocean ship, whose name isn’t known.",
+   "more": "By the family’s account they landed at Quebec and came on by Detroit and Chicago. After a year in Racine, Wisconsin, they bought a farm near Waupaca.",
    "src": "Hamburg passenger list; the family’s own account",
    "ppl": [
     "P142",
@@ -258,7 +362,34 @@
      "Read “The first waltz at 88”",
      "discoveries.html?view=stories&book=47"
     ]
-   ]
+   ],
+   "slug": "georgsen-1863",
+   "facts": {
+    "who": {
+     "t": "Nine children were on the list: Dorthe, 20, Karen, 19, Maren, 16, Hans, 11, Hanne, 9, Ane, 8, Jørgen, 6, Niels, 4, and Johan, three months. Johan the father was 49 and Gjertrud 42."
+    },
+    "ship": {
+     "t": "The *Best Bower* took them as far as Scotland.",
+     "u": "Emigrants left Glasgow by steamship or under sail. Most families travelled in steerage, the cheapest class, and slept in shared bunks."
+    },
+    "time": {
+     "u": "About two weeks from Scotland by steamship, or six under sail."
+    },
+    "why": {
+     "u": "Denmark’s population was growing, and so was the number of poor families. Most Danes left to earn a better living."
+    }
+   },
+   "bg": [
+    [
+     "University of Essex: Time on the crossing",
+     "https://repository.essex.ac.uk/35902/1/Time%20on%20the%20Crossing%20ReRev.pdf"
+    ],
+    [
+     "Danish Americans",
+     "https://en.wikipedia.org/wiki/Danish_American"
+    ]
+   ],
+   "rt": "Denmark to Wisconsin"
   },
   {
    "id": "GEO-M04",
@@ -314,7 +445,26 @@
    "route": [
     0,
     1
-   ]
+   ],
+   "slug": "lars-georgsen-1864",
+   "facts": {
+    "ship": {
+     "u": "Emigrants still crossed both ways, by steamship and under sail."
+    },
+    "time": {
+     "u": "About two weeks by steamship, or six under sail."
+    },
+    "why": {
+     "t": "To join his parents, who had gone the year before."
+    }
+   },
+   "bg": [
+    [
+     "University of Essex: Time on the crossing",
+     "https://repository.essex.ac.uk/35902/1/Time%20on%20the%20Crossing%20ReRev.pdf"
+    ]
+   ],
+   "rt": "Denmark to Wisconsin"
   },
   {
    "id": "M12",
@@ -360,6 +510,31 @@
      "Read “The sermon book”",
      "discoveries.html?view=stories&book=30"
     ]
+   ],
+   "slug": "friedrich-rosenow-1867",
+   "facts": {
+    "who": {
+     "t": "He was 42, and he went without Ernst."
+    },
+    "ship": {
+     "u": "Emigrants still crossed both ways, by steamship and under sail."
+    },
+    "time": {
+     "u": "About two weeks by steamship, or six under sail."
+    },
+    "why": {
+     "u": "Much of the land in that part of Prussia belonged to large estates, so few working families could hope to own any."
+    }
+   },
+   "bg": [
+    [
+     "University of Essex: Time on the crossing",
+     "https://repository.essex.ac.uk/35902/1/Time%20on%20the%20Crossing%20ReRev.pdf"
+    ],
+    [
+     "National Bureau of Economic Research: German migrations",
+     "https://www.nber.org/chapters/c5114.pdf"
+    ]
    ]
   },
   {
@@ -369,8 +544,8 @@
    "y": 1873,
    "line": "Registered to leave from Nysted, Denmark",
    "when": "28 April 1873",
-   "note": "The Nysted entry lists a 16-year-old Kirsten Rasmussen. She is probably the Kirsten Rasmussen on the list of a ship that reached New York on 19 May.",
-   "more": "Two older brothers were already in Waupaca, Wisconsin. She settled there too, and raised 11 children.",
+   "note": "The Danish emigration register lists a 16-year-old Kirsten Rasmussen of Nysted. She is probably the Kirsten Rasmussen who reached New York on 19 May.",
+   "more": "She married Lars Georgsen at Waupaca later that year, and raised 11 children.",
    "src": "Danish emigration register; New York passenger list",
    "ppl": [
     "P141"
@@ -412,7 +587,33 @@
      "Read “Sixteen and leaving Nysted”",
      "discoveries.html?view=stories&book=31"
     ]
-   ]
+   ],
+   "slug": "kirsten-rasmussen-1873",
+   "facts": {
+    "who": {
+     "t": "She was 16."
+    },
+    "ship": {
+     "t": "Probably the *E. M. Arndt*, in steerage, the cheapest class. The ship was new, built of iron, with one funnel and two masts, and about 317 feet long."
+    },
+    "time": {
+     "t": "About three weeks from registering in Denmark to landing in New York."
+    },
+    "why": {
+     "t": "Two of her older brothers, Jacob and Peder, were already near Waupaca, Wisconsin.",
+     "u": "Denmark’s population was growing, and so was the number of poor families. Most Danes left to earn a better living."
+    }
+   },
+   "bg": [
+    [
+     "N. R. P. Bonsor, North Atlantic Seaway"
+    ],
+    [
+     "Danish Americans",
+     "https://en.wikipedia.org/wiki/Danish_American"
+    ]
+   ],
+   "rt": "Denmark to Wisconsin"
   },
   {
    "id": "ZBYT-M03",
@@ -456,7 +657,33 @@
      ],
      "t": "Here in the 1880 census"
     }
-   ]
+   ],
+   "slug": "putzke-1870s",
+   "facts": {
+    "who": {
+     "t": "Anton and Marie were in their late thirties."
+    },
+    "ship": {
+     "u": "A steamship. Most families travelled in steerage, the cheapest class, and slept in shared bunks."
+    },
+    "time": {
+     "u": "About two weeks by steamship."
+    },
+    "why": {
+     "u": "Low wages and the price of land sent many German farm families abroad."
+    }
+   },
+   "bg": [
+    [
+     "University of Essex: Time on the crossing",
+     "https://repository.essex.ac.uk/35902/1/Time%20on%20the%20Crossing%20ReRev.pdf"
+    ],
+    [
+     "German History in Documents: Causes of emigration",
+     "https://germanhistorydocs.org/en/forging-an-empire-bismarckian-germany-1866-1890/causes-and-effects-of-emigration-from-germany-1870s-1880s"
+    ]
+   ],
+   "rt": "Moravia and Germany to Minnesota"
   },
   {
    "id": "M34",
@@ -466,7 +693,7 @@
    "also": "with their son John",
    "line": "Sailed from Hamburg, Germany, for New York",
    "when": "21 July 1875",
-   "note": "Joseph and Antonia sailed on the *Suevia* with their five children. Their son John was one of them.",
+   "note": "The family came from Jimramov, in Moravia. Their passport is dated 15 June 1875, five weeks before they sailed.",
    "more": "The family’s luggage slip lists two pieces of baggage. You can still see the ship’s name stamped across the paper.",
    "src": "Hamburg passenger list; the family’s luggage slip and passport",
    "ppl": [
@@ -527,7 +754,43 @@
      "See the luggage slip and the family passport",
      "discoveries.html?view=records&photo=record-zbytovsky-travel-passport.jpg"
     ]
-   ]
+   ],
+   "names": {
+    "P908": "Josephine Zbytovsky",
+    "P909": "Joseph Zbytovsky, the son",
+    "P910": "Anna Zbytovsky",
+    "P911": "Frances Zbytovsky"
+   },
+   "slug": "zbytovsky-1875",
+   "facts": {
+    "who": {
+     "t": "Joseph and Antonia were both 49. Their five children came too. The autumn before, Joseph had borrowed 220 gold crowns from the loan office in Jimramov."
+    },
+    "ship": {
+     "t": "The *Suevia*, a steamship of the Hamburg America Line that had been at sea for less than a year. She was 360 feet long, with room for 600 people in third class."
+    },
+    "time": {
+     "u": "About two weeks from Hamburg to New York."
+    },
+    "why": {
+     "u": "Many farms in Bohemia and Moravia were too small to support a family."
+    }
+   },
+   "bg": [
+    [
+     "SS Suevia",
+     "https://en.wikipedia.org/wiki/SS_Suevia_(1874)"
+    ],
+    [
+     "University of Essex: Time on the crossing",
+     "https://repository.essex.ac.uk/35902/1/Time%20on%20the%20Crossing%20ReRev.pdf"
+    ],
+    [
+     "Encyclopedia of the Great Plains: Czechs",
+     "https://plainshumanities.unl.edu/encyclopedia/doc/egp.ea.006.html"
+    ]
+   ],
+   "rt": "Moravia and Germany to Minnesota"
   },
   {
    "id": "M24",
@@ -565,7 +828,33 @@
      ],
      "t": "Home in Wisconsin"
     }
-   ]
+   ],
+   "slug": "moldrem-1876",
+   "facts": {
+    "who": {
+     "t": "Jon and Lucie were both about 34."
+    },
+    "ship": {
+     "u": "A steamship. Most families travelled in steerage, the cheapest class, and slept in shared bunks. Most Norwegians changed ships in England."
+    },
+    "time": {
+     "u": "About three weeks, counting the wait in England."
+    },
+    "why": {
+     "u": "Norway’s population doubled between 1750 and 1850, and there was not enough farmland to go round."
+    }
+   },
+   "bg": [
+    [
+     "Norway Heritage: By steamship across the ocean",
+     "https://norwayheritage.com/by_steamship.asp"
+    ],
+    [
+     "MNopedia: Norwegian immigration",
+     "https://www.mnhs.org/mnopedia/search/index/norwegian-immigration-minnesota"
+    ]
+   ],
+   "rt": "Norway to Wisconsin"
   },
   {
    "id": "ZBYT-M01",
@@ -606,7 +895,33 @@
      ],
      "t": "Here in the 1900 census"
     }
-   ]
+   ],
+   "slug": "johann-jung-1881",
+   "facts": {
+    "who": {
+     "t": "Johann was about 52 and Maria 56."
+    },
+    "ship": {
+     "u": "A steamship. Most families travelled in steerage, the cheapest class, and slept in shared bunks."
+    },
+    "time": {
+     "u": "About two weeks by steamship."
+    },
+    "why": {
+     "u": "Low wages and the price of land sent many German farm families abroad."
+    }
+   },
+   "bg": [
+    [
+     "University of Essex: Time on the crossing",
+     "https://repository.essex.ac.uk/35902/1/Time%20on%20the%20Crossing%20ReRev.pdf"
+    ],
+    [
+     "German History in Documents: Causes of emigration",
+     "https://germanhistorydocs.org/en/forging-an-empire-bismarckian-germany-1866-1890/causes-and-effects-of-emigration-from-germany-1870s-1880s"
+    ]
+   ],
+   "rt": "Moravia and Germany to Minnesota"
   },
   {
    "id": "BERG-M01",
@@ -623,7 +938,7 @@
    "with": [
     [
      "P024",
-     "his neighbour"
+     "probably his brother"
     ]
    ],
    "from": "Sweden",
@@ -646,7 +961,36 @@
      ],
      "t": "Farmed here by 1900"
     }
-   ]
+   ],
+   "names": {
+    "P407": "John Berg"
+   },
+   "slug": "john-berg-1882",
+   "facts": {
+    "who": {
+     "t": "He was about 20."
+    },
+    "ship": {
+     "u": "Most Swedes took a steamer to Hull in England, a train across the country, then a second steamer to America."
+    },
+    "time": {
+     "u": "About three weeks from Gothenburg to New York, with two of them on the Atlantic."
+    },
+    "why": {
+     "u": "Farms were small, and harvests had failed again and again. Letters and tickets sent home from America drew many more people."
+    }
+   },
+   "bg": [
+    [
+     "Hans Högman: The emigrant journey, 1880",
+     "https://hhogman.se/emigrant-journey-1880.htm"
+    ],
+    [
+     "Swedish emigration",
+     "https://en.wikipedia.org/wiki/Swedish_emigration_to_North_America"
+    ]
+   ],
+   "rt": "Sweden to North Dakota"
   },
   {
    "id": "ZBYT-M02",
@@ -686,66 +1030,46 @@
      ],
      "t": "Married here in 1884"
     }
-   ]
+   ],
+   "slug": "julius-jung-1882",
+   "facts": {
+    "ship": {
+     "u": "A steamship. Most families travelled in steerage, the cheapest class, and slept in shared bunks."
+    },
+    "time": {
+     "u": "About two weeks by steamship."
+    },
+    "why": {
+     "u": "Low wages and the price of land sent many German farm families abroad."
+    }
+   },
+   "bg": [
+    [
+     "University of Essex: Time on the crossing",
+     "https://repository.essex.ac.uk/35902/1/Time%20on%20the%20Crossing%20ReRev.pdf"
+    ],
+    [
+     "German History in Documents: Causes of emigration",
+     "https://germanhistorydocs.org/en/forging-an-empire-bismarckian-germany-1866-1890/causes-and-effects-of-emigration-from-germany-1870s-1880s"
+    ]
+   ],
+   "rt": "Moravia and Germany to Minnesota"
   },
   {
    "id": "M31",
    "b": "berg",
-   "who": "Carl Justin Berg",
+   "who": "Carl Berg and Anna Maria Aronson",
    "y": 1893,
    "line": "Came from Sweden",
    "when": "1893",
-   "note": "Two censuses say Carl came in 1893. He was born Carl Justin Jansson at Kroken, the youngest of seven, and took the name Berg in America.",
-   "more": "By 1900 he owned a farm in Bartlett Township, North Dakota.",
-   "src": "1900 and 1930 censuses",
+   "note": "Carl was born Carl Justin Jansson at Kroken, the youngest of seven, and took the name Berg in America. Anna Maria came from the same Swedish parish.",
+   "more": "They married on 12 June 1895, and by 1900 they owned a farm in Bartlett Township, North Dakota.",
+   "src": "1900 and 1930 censuses; Grand Forks Herald, 1945 and 1957",
    "ppl": [
-    "P024"
-   ],
-   "with": [
-    [
-     "P025",
-     "his wife"
-    ]
-   ],
-   "from": "Holmedal, Värmland, Sweden",
-   "to": "Bartlett Township, North Dakota",
-   "places": [
-    {
-     "n": "Holmedal, Värmland, Sweden",
-     "at": [
-      59.4,
-      11.9
-     ],
-     "t": "Home in Sweden"
-    },
-    {
-     "n": "Bartlett Township, North Dakota",
-     "at": [
-      48.05,
-      -98.55
-     ],
-     "t": "Owned a farm here by 1900"
-    }
-   ]
-  },
-  {
-   "id": "M32",
-   "b": "berg",
-   "who": "Anna Maria Aronson",
-   "y": 1893,
-   "line": "Came from Sweden",
-   "when": "1893",
-   "note": "Anna Maria came the year she turned 19. She and Carl Berg came from the same Swedish parish, and married about 1894 in North Dakota.",
-   "more": "Her brother Fred and her mother later lived a few farms away.",
-   "src": "Census records",
-   "ppl": [
+    "P024",
     "P025"
    ],
    "with": [
-    [
-     "P024",
-     "her husband"
-    ],
     [
      "P045",
      "her mother"
@@ -768,9 +1092,43 @@
       48.05,
       -98.55
      ],
-     "t": "Home in North Dakota"
+     "t": "Owned a farm here by 1900"
     }
-   ]
+   ],
+   "alias": [
+    "M32"
+   ],
+   "slug": "carl-berg-1893",
+   "facts": {
+    "who": {
+     "t": "Carl was 25 or 26 and Anna Maria 19. Carl’s sister Tillie came with them."
+    },
+    "ship": {
+     "u": "Most Swedes took a steamer to Hull in England, a train across the country, then a second steamer to America."
+    },
+    "time": {
+     "u": "Two to three weeks in all. The Atlantic part had come down to about ten days."
+    },
+    "why": {
+     "t": "They were engaged, and Carl already knew the country. He had worked near Grafton, North Dakota, in the 1880s before going home to Sweden.",
+     "u": "Farms were small, and harvests had failed again and again. Letters and tickets sent home from America drew many more people."
+    }
+   },
+   "bg": [
+    [
+     "Hans Högman: The emigrant journey, 1880",
+     "https://hhogman.se/emigrant-journey-1880.htm"
+    ],
+    [
+     "University of Essex: Time on the crossing",
+     "https://repository.essex.ac.uk/35902/1/Time%20on%20the%20Crossing%20ReRev.pdf"
+    ],
+    [
+     "Swedish emigration",
+     "https://en.wikipedia.org/wiki/Swedish_emigration_to_North_America"
+    ]
+   ],
+   "rt": "Sweden to North Dakota"
   },
   {
    "id": "BERG-M02",
@@ -809,7 +1167,41 @@
      ],
      "t": "Farmed here by 1900"
     }
-   ]
+   ],
+   "names": {
+    "P400": "Fred Aronson"
+   },
+   "slug": "fred-aronson-1896",
+   "facts": {
+    "who": {
+     "t": "He was 19 or 20. His mother and his brother and sister, Andrew and Agnes, came the same year."
+    },
+    "ship": {
+     "u": "Most Swedes took a steamer to Hull in England, a train across the country, then a second steamer to America."
+    },
+    "time": {
+     "u": "Two to three weeks in all. The Atlantic part had come down to about ten days."
+    },
+    "why": {
+     "t": "His sister Anna Maria was already in North Dakota.",
+     "u": "Farms were small, and harvests had failed again and again. Letters and tickets sent home from America drew many more people."
+    }
+   },
+   "bg": [
+    [
+     "Hans Högman: The emigrant journey, 1880",
+     "https://hhogman.se/emigrant-journey-1880.htm"
+    ],
+    [
+     "University of Essex: Time on the crossing",
+     "https://repository.essex.ac.uk/35902/1/Time%20on%20the%20Crossing%20ReRev.pdf"
+    ],
+    [
+     "Swedish emigration",
+     "https://en.wikipedia.org/wiki/Swedish_emigration_to_North_America"
+    ]
+   ],
+   "rt": "Sweden to North Dakota"
   },
   {
    "id": "M33",
@@ -819,7 +1211,7 @@
    "line": "Came from Sweden",
    "when": "1896",
    "note": "Anna Brita was Anna Maria’s mother. She is probably the Bertha Thompson living a few farms from Anna Maria in 1900, who came in 1896.",
-   "src": "1900 census",
+   "src": "1900 census; Holmedal household book",
    "ppl": [
     "P045"
    ],
@@ -827,6 +1219,10 @@
     [
      "P025",
      "her daughter"
+    ],
+    [
+     "P400",
+     "her son"
     ]
    ],
    "from": "Holmedal, Värmland, Sweden",
@@ -848,7 +1244,36 @@
      ],
      "t": "Probably here in 1900"
     }
-   ]
+   ],
+   "names": {
+    "P400": "Fred Aronson"
+   },
+   "slug": "anna-brita-1896",
+   "facts": {
+    "who": {
+     "t": "She was 45. Her children Fred, Andrew and Agnes came the same year."
+    },
+    "ship": {
+     "u": "Most Swedes took a steamer to Hull in England, a train across the country, then a second steamer to America."
+    },
+    "time": {
+     "u": "Two to three weeks in all. The Atlantic part had come down to about ten days."
+    },
+    "why": {
+     "t": "She had been a widow since 1887, and her daughter Anna Maria was already in North Dakota."
+    }
+   },
+   "bg": [
+    [
+     "Hans Högman: The emigrant journey, 1880",
+     "https://hhogman.se/emigrant-journey-1880.htm"
+    ],
+    [
+     "University of Essex: Time on the crossing",
+     "https://repository.essex.ac.uk/35902/1/Time%20on%20the%20Crossing%20ReRev.pdf"
+    ]
+   ],
+   "rt": "Sweden to North Dakota"
   },
   {
    "id": "M39",
@@ -916,6 +1341,36 @@
      "Read “Born on the way”",
      "discoveries.html?view=stories&book=52"
     ]
+   ],
+   "slug": "wunder-1909",
+   "facts": {
+    "who": {
+     "t": "Henry was 38 and Marie 33. By the 1910 census they had five living children, one of them Katherine."
+    },
+    "ship": {
+     "t": "The *Lake Michigan*, a Canadian Pacific steamship about 470 feet long. She had room for 500 people in third class."
+    },
+    "time": {
+     "t": "Three days from Quebec to North Dakota.",
+     "u": "About two weeks at sea, after a long trip overland from the Volga."
+    },
+    "why": {
+     "u": "Russia ended the Volga Germans’ freedom from army service in the 1870s. Many thousands left over the next forty years."
+    }
+   },
+   "bg": [
+    [
+     "Tyne Built Ships: Lake Michigan",
+     "https://tynebuiltships.co.uk/L-Ships/lakemichigan1902.html"
+    ],
+    [
+     "University of Essex: Time on the crossing",
+     "https://repository.essex.ac.uk/35902/1/Time%20on%20the%20Crossing%20ReRev.pdf"
+    ],
+    [
+     "Volga Germans",
+     "https://en.wikipedia.org/wiki/Volga_Germans"
+    ]
    ]
   },
   {
@@ -924,7 +1379,7 @@
    "who": "Helmuth and Johanna Rosenow",
    "y": 1923,
    "line": "Sailed from Bremen, Germany, for New York",
-   "when": "October 1923",
+   "when": "24 October 1923",
    "note": "Brother and sister Helmuth and Johanna sailed together. They were going to their half-aunt Sarah Siegfried at West Grove, Iowa.",
    "src": "Passenger list",
    "ppl": [
@@ -958,7 +1413,7 @@
       53.08,
       8.8
      ],
-     "t": "Sailed October 1923"
+     "t": "Sailed 24 October 1923"
     },
     {
      "n": "New York City",
@@ -982,7 +1437,38 @@
     1,
     2,
     3
-   ]
+   ],
+   "names": {
+    "P508": "Helmuth Rosenow",
+    "P509": "Johanna Rosenow"
+   },
+   "slug": "helmuth-johanna-rosenow-1923",
+   "facts": {
+    "who": {
+     "t": "Johanna was 23 and Helmuth 17."
+    },
+    "ship": {
+     "u": "A large ocean liner. On newer ships, third class had small cabins and its own dining room."
+    },
+    "time": {
+     "u": "About ten days from Bremen to New York."
+    },
+    "why": {
+     "t": "They were joining their half-aunt’s family in Iowa.",
+     "u": "In 1923 German money lost almost all its value. A loaf of bread cost 250 marks in January and 201 billion in November."
+    }
+   },
+   "bg": [
+    [
+     "GG Archives: The Resolute and the Reliance",
+     "https://www.ggarchives.com/SteamshipLines/UnitedAmericanLines/1922-TheResoluteAndReliance.html"
+    ],
+    [
+     "German Bundestag: The 1923 inflation",
+     "https://www.bundestag.de/parlament/geschichte/100-jahre-weimar/hyperinflation-970722"
+    ]
+   ],
+   "rt": "Berlin to America"
   },
   {
    "id": "ROS-M02",
@@ -1021,7 +1507,36 @@
      ],
      "t": "Later home"
     }
-   ]
+   ],
+   "names": {
+    "P510": "Rudolf Rosenow"
+   },
+   "slug": "rudolf-rosenow-1923",
+   "facts": {
+    "who": {
+     "t": "He was about 25, and a mechanic."
+    },
+    "ship": {
+     "u": "A large ocean liner. On newer ships, third class had small cabins and its own dining room."
+    },
+    "time": {
+     "u": "About ten days from Germany to New York."
+    },
+    "why": {
+     "u": "In 1923 German money lost almost all its value. A loaf of bread cost 250 marks in January and 201 billion in November."
+    }
+   },
+   "bg": [
+    [
+     "GG Archives: The Resolute and the Reliance",
+     "https://www.ggarchives.com/SteamshipLines/UnitedAmericanLines/1922-TheResoluteAndReliance.html"
+    ],
+    [
+     "German Bundestag: The 1923 inflation",
+     "https://www.bundestag.de/parlament/geschichte/100-jahre-weimar/hyperinflation-970722"
+    ]
+   ],
+   "rt": "Berlin to America"
   },
   {
    "id": "M13",
@@ -1061,7 +1576,31 @@
      ],
      "t": "Married here in 1928"
     }
-   ]
+   ],
+   "slug": "walter-rosenow-1923",
+   "facts": {
+    "ship": {
+     "u": "A large ocean liner. On newer ships, third class had small cabins and its own dining room."
+    },
+    "time": {
+     "u": "About ten days from Germany to New York."
+    },
+    "why": {
+     "t": "By the family’s account, Roy Siegfried of West Grove, Iowa, his half-aunt Sarah’s husband, was his sponsor.",
+     "u": "In 1923 German money lost almost all its value. A loaf of bread cost 250 marks in January and 201 billion in November."
+    }
+   },
+   "bg": [
+    [
+     "GG Archives: The Resolute and the Reliance",
+     "https://www.ggarchives.com/SteamshipLines/UnitedAmericanLines/1922-TheResoluteAndReliance.html"
+    ],
+    [
+     "German Bundestag: The 1923 inflation",
+     "https://www.bundestag.de/parlament/geschichte/100-jahre-weimar/hyperinflation-970722"
+    ]
+   ],
+   "rt": "Berlin to America"
   },
   {
    "id": "ROS-M03",
@@ -1070,8 +1609,8 @@
    "y": 1925,
    "line": "Ernst landed at New York",
    "when": "18 May 1925",
-   "note": "Ernst came from Bremen on the *George Washington*. He was 61. His father had left for America in 1867, when Ernst was three.",
-   "more": "Bertha came about the same year. By 1930 they were living together in Chicago.",
+   "note": "Ernst was three when his own father left for America, in 1867. He followed 58 years later.",
+   "more": "By 1930 he and Bertha were living together in Chicago, with their daughter Johanna and her family.",
    "src": "Ernst’s 1927 declaration of intention; 1930 census",
    "ppl": [
     "P018",
@@ -1129,7 +1668,29 @@
      "Read “Sixty-one and starting over”",
      "discoveries.html?view=stories&book=62"
     ]
-   ]
+   ],
+   "slug": "ernst-rosenow-1925",
+   "facts": {
+    "who": {
+     "t": "Ernst was 61. Bertha, 57, may have come on another ship."
+    },
+    "ship": {
+     "t": "The *George Washington*, a German-built liner about 700 feet long. In 1918 she had carried President Wilson to the peace talks in France."
+    },
+    "time": {
+     "u": "About ten days from Bremen to New York."
+    },
+    "why": {
+     "t": "Four of their children, Rudolf, Johanna, Walter and Helmuth, had gone to America in 1923."
+    }
+   },
+   "bg": [
+    [
+     "SS George Washington",
+     "https://en.wikipedia.org/wiki/SS_George_Washington"
+    ]
+   ],
+   "rt": "Berlin to America"
   },
   {
    "id": "RAI-M02",
@@ -1138,7 +1699,7 @@
    "y": 1925,
    "line": "Landed at New York",
    "when": "16 October 1925",
-   "note": "Wilhelmine and Georg sailed from Hamburg on the *Resolute*. They had married in Berlin in 1919.",
+   "note": "Wilhelmine and Georg had married in Berlin in 1919.",
    "more": "They lived in Chicago until 1948, then moved to a farm at Almond, Wisconsin.",
    "src": "Wilhelmine’s 1932 naturalization petition",
    "ppl": [
@@ -1191,7 +1752,40 @@
     0,
     1,
     2
-   ]
+   ],
+   "names": {
+    "P550": "Georg Dörfert"
+   },
+   "slug": "wilhelmine-dorfert-1925",
+   "facts": {
+    "who": {
+     "t": "Wilhelmine was 39 and Georg 42. Her younger daughter, Else, who was 14, stayed in Germany."
+    },
+    "ship": {
+     "t": "The *Resolute*, a German-built liner about 590 feet long. Third class had its own dining room and smoking room."
+    },
+    "time": {
+     "u": "About ten days from Hamburg to New York."
+    },
+    "why": {
+     "u": "German savings had been wiped out in 1923, and many people were still leaving to start again."
+    }
+   },
+   "bg": [
+    [
+     "SS Resolute",
+     "https://en.wikipedia.org/wiki/SS_Lombardia"
+    ],
+    [
+     "GG Archives: The Resolute and the Reliance",
+     "https://www.ggarchives.com/SteamshipLines/UnitedAmericanLines/1922-TheResoluteAndReliance.html"
+    ],
+    [
+     "National Bureau of Economic Research: German migrations",
+     "https://www.nber.org/chapters/c5114.pdf"
+    ]
+   ],
+   "rt": "Berlin to America"
   },
   {
    "id": "M15",
@@ -1235,7 +1829,32 @@
      ],
      "t": "Married here in 1928"
     }
-   ]
+   ],
+   "links": [
+    [
+     "See Jenny on deck",
+     "discoveries.html?view=album&photo=img-r5vn8tq3wk.jpg"
+    ]
+   ],
+   "slug": "jenny-raymann-1925",
+   "facts": {
+    "ship": {
+     "t": "A family photo shows her on the deck of the *Resolute*, the liner that brought her mother."
+    },
+    "time": {
+     "u": "About ten days from Hamburg to New York."
+    },
+    "why": {
+     "t": "Her mother and stepfather moved to America that October."
+    }
+   },
+   "bg": [
+    [
+     "SS Resolute",
+     "https://en.wikipedia.org/wiki/SS_Lombardia"
+    ]
+   ],
+   "rt": "Berlin to America"
   },
   {
    "id": "DAIL-M11",
@@ -1274,7 +1893,30 @@
      ],
      "t": "Here in the 1860 census"
     }
-   ]
+   ],
+   "slug": "barney-jane-dailey",
+   "facts": {
+    "ship": {
+     "u": "A sailing ship, often from Liverpool. Passengers slept below deck and cooked their own food."
+    },
+    "time": {
+     "u": "Five or six weeks under sail."
+    },
+    "why": {
+     "u": "Many Irish left after the potato crop failed from 1845, and money sent home from America paid for others to follow."
+    }
+   },
+   "bg": [
+    [
+     "National Museum of Ireland: The journey",
+     "https://cms.museum.ie/en-IE/Collections-Research/Folklife-Collections/Folklife-Collections-List-(1)/Other/Emigration/Irish-Emigration-to-America-The-Journey"
+    ],
+    [
+     "University of Essex: Time on the crossing",
+     "https://repository.essex.ac.uk/35902/1/Time%20on%20the%20Crossing%20ReRev.pdf"
+    ]
+   ],
+   "rt": "Ireland to Wisconsin"
   },
   {
    "id": "DAIL-M02",
@@ -1306,7 +1948,30 @@
      ],
      "t": "Edward was here by 1640"
     }
-   ]
+   ],
+   "slug": "benton-guilford",
+   "facts": {
+    "ship": {
+     "u": "A wooden sailing ship, loaded with food, tools and animals as well as people."
+    },
+    "time": {
+     "u": "Two to three months under sail."
+    },
+    "why": {
+     "u": "Most families on these voyages were Puritans, who wanted to worship in their own way."
+    }
+   },
+   "bg": [
+    [
+     "Historic Ipswich: John Winthrop’s voyage in 1630",
+     "https://historicipswich.net/2025/11/28/winthrop-journal-arabella/"
+    ],
+    [
+     "Puritan migration to New England",
+     "https://en.wikipedia.org/wiki/Puritan_migration_to_New_England_(1620%E2%80%931640)"
+    ]
+   ],
+   "rt": "England to New England"
   },
   {
    "id": "DAIL-M04",
@@ -1337,7 +2002,30 @@
      ],
      "t": "Here by 1642"
     }
-   ]
+   ],
+   "slug": "samuel-boreman",
+   "facts": {
+    "ship": {
+     "u": "A wooden sailing ship, loaded with food, tools and animals as well as people."
+    },
+    "time": {
+     "u": "Two to three months under sail."
+    },
+    "why": {
+     "u": "Most families on these voyages were Puritans, who wanted to worship in their own way."
+    }
+   },
+   "bg": [
+    [
+     "Historic Ipswich: John Winthrop’s voyage in 1630",
+     "https://historicipswich.net/2025/11/28/winthrop-journal-arabella/"
+    ],
+    [
+     "Puritan migration to New England",
+     "https://en.wikipedia.org/wiki/Puritan_migration_to_New_England_(1620%E2%80%931640)"
+    ]
+   ],
+   "rt": "England to New England"
   },
   {
    "id": "M16",
@@ -1374,7 +2062,30 @@
      ],
      "t": "Land patent, 1 June 1858"
     }
-   ]
+   ],
+   "slug": "christian-hoium",
+   "facts": {
+    "ship": {
+     "u": "A wooden sailing ship. Families shared bunks below deck, in the cheapest part of the ship."
+    },
+    "time": {
+     "u": "About seven or eight weeks under sail."
+    },
+    "why": {
+     "u": "Norway’s population doubled between 1750 and 1850, and there was not enough farmland to go round."
+    }
+   },
+   "bg": [
+    [
+     "Norway Heritage: By steamship across the ocean",
+     "https://norwayheritage.com/by_steamship.asp"
+    ],
+    [
+     "MNopedia: Norwegian immigration",
+     "https://www.mnhs.org/mnopedia/search/index/norwegian-immigration-minnesota"
+    ]
+   ],
+   "rt": "Norway to Wisconsin"
   },
   {
    "id": "DAIL-M12",
@@ -1412,7 +2123,30 @@
      ],
      "t": "Married here in 1862"
     }
-   ]
+   ],
+   "slug": "mary-quirk",
+   "facts": {
+    "ship": {
+     "u": "A sailing ship, often from Liverpool. Passengers slept below deck and cooked their own food."
+    },
+    "time": {
+     "u": "Five or six weeks under sail."
+    },
+    "why": {
+     "u": "The potato crop failed in Ireland from 1845. Hunger drove people abroad, and money sent home from America paid for others to follow."
+    }
+   },
+   "bg": [
+    [
+     "National Museum of Ireland: The journey",
+     "https://cms.museum.ie/en-IE/Collections-Research/Folklife-Collections/Folklife-Collections-List-(1)/Other/Emigration/Irish-Emigration-to-America-The-Journey"
+    ],
+    [
+     "University of Essex: Time on the crossing",
+     "https://repository.essex.ac.uk/35902/1/Time%20on%20the%20Crossing%20ReRev.pdf"
+    ]
+   ],
+   "rt": "Ireland to Wisconsin"
   }
  ],
  "map": {
@@ -1546,5 +2280,61 @@
    "from": "Ireland",
    "y": 1862
   }
+ ],
+ "rows": [
+  [
+   "Boreman, Benton, Loomis",
+   "England",
+   "Connecticut",
+   "loomis-1638"
+  ],
+  [
+   "Lee, Hoium, Moldrem",
+   "Norway",
+   "Wisconsin",
+   "lee-1847"
+  ],
+  [
+   "Dailey, Quirk",
+   "Ireland",
+   "Wisconsin",
+   "edward-dailey-1850"
+  ],
+  [
+   "Georgsen, Rasmussen",
+   "Denmark",
+   "Wisconsin",
+   "georgsen-1863"
+  ],
+  [
+   "Rosenow",
+   "Prussia",
+   "Illinois",
+   "friedrich-rosenow-1867"
+  ],
+  [
+   "Zbytovsky, Putzke, Jung",
+   "Moravia and Germany",
+   "Minnesota",
+   "zbytovsky-1875"
+  ],
+  [
+   "Berg, Aronson",
+   "Sweden",
+   "North Dakota",
+   "carl-berg-1893"
+  ],
+  [
+   "Wunder",
+   "the Volga",
+   "North Dakota",
+   "wunder-1909"
+  ],
+  [
+   "Rosenow, Raymann, Dörfert",
+   "Berlin",
+   "Chicago and Iowa",
+   "ernst-rosenow-1925"
+  ]
  ]
 }
