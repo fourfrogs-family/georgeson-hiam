@@ -15,6 +15,14 @@
    "note": "The only photograph of Marian so far. An adult one replaces it.",
    "crop": "img-w8xj4dn3rt.jpg"
   },
+  "P006": {
+   "src": "held",
+   "held": true,
+   "crop": "img-eqbu563g8t.jpg",
+   "alt": "Tom Hiam",
+   "note": "Crop from a 2023 group photo (Images row 486) that is not on the site. The crop shows only as his card picture.",
+   "whole": false
+  },
   "P007": {
    "src": "held",
    "held": true,
