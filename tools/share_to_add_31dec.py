@@ -23,7 +23,7 @@ PAGE = os.path.join(ROOT, 'share.html')
 BLOCK = '''<script id="share-to-add-31dec">/* SHARE-TO-ADD-31DEC (tools/share_to_add_31dec.py): this page now opens Add something. */
 (function () {
   var q = new URLSearchParams(location.search), who = (q.get('person') || '').trim(), id = /^P[0-9]{3,6}$/i.test(who) ? who.toUpperCase() : '';
-  var plain = function (t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, ' ').trim(); };
+  var plain = function (t) { return String(t || '').toLowerCase().normalize('NFC').replace(/[^\\p{L}\\p{M}\\p{N}]+/gu, ' ').trim(); };
   if (who && !id) { var hit = {}; (window.FF_PEOPLE || []).forEach(function (p) { if (p && p.id && plain(p.n) === plain(who)) hit[p.id] = 1; }); hit = Object.keys(hit); if (hit.length === 1) id = hit[0]; }
   q.delete('person');
   if (id) { q.set('archive', '%s'); q.set('person', id); q.set('kind', q.get('kind') === 'fix' ? 'fix' : 'memory'); } else q.delete('kind');

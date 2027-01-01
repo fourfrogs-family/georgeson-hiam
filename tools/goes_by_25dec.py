@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The name someone goes by (Halley, 25 Dec 2026).   python3 tools/goes_by_25dec.py [--check]
 Same file in every archive; the people are in tools/goes_by.json ({person id: {first, name}}). Idempotent.
-Wheel: the slice shows that name when it fits, then its first and last name, then the first name alone. Search finds the person by
+Wheel: the slice shows that name when it fits, then its first and last name, then the first name alone (all of
+"first", so a two-part one such as "Maria Clara" stays whole: names_supplied_31dec.py). Search finds the person by
 either name. The card keeps the full name as its title, with "Goes by ..." under it.
 Share and Add a date forms, and Choose who to explore: the other name is searchable too.
 Run after any rebuild of the Wheel data, before linker, version_tags and secret_share pages."""
@@ -46,7 +47,7 @@ CODE = [
 ]
 s0 = s = rd('wheel.html')
 for a, b in CODE:
-    if b in s: continue
+    if b in s or ('GOES-BY-25DEC' in b and 'GOES-BY-25DEC' in s): continue   # the names tools of 31 Dec have since rewritten that part
     if s.count(a) != 1: sys.exit('wheel.html: expected once: ' + a[:70])
     s = s.replace(a, b)
 for pid, w in WHO.items():
@@ -60,7 +61,7 @@ wr('wheel.html', s0, s)
 
 s0 = s = rd('wheel-card.js')   # the short card, under the full name
 a, b = "tabindex=\"-1\">' + esc(p.name) + '</h2>' +", "tabindex=\"-1\">' + esc(p.name) + '</h2>' + (p.goesBy ? '<p style=\"margin:2px 0;font-size:15px\">Goes by ' + esc(p.goesBy) + '</p>' : '') +"
-if b not in s:
+if b not in s and 'Goes by ' not in s:
     if s.count(a) != 1: sys.exit('wheel-card.js: expected once')
     s = s.replace(a, b)
 wr('wheel-card.js', s0, s)
