@@ -4,9 +4,11 @@
 Each card: the route on top, then the years and the family names, so a long place never wraps under a gap.
 Family archives: the title has its own line with the years under it (the crossings' own years, not the whole tree's),
 and one short plain line above the list. The sample archive keeps its own title card.
+1 Jan 2027 (Halley): where tools/across_accounts.json has "rows", each card is a link to that journey's own page,
+and the list says so. An archive without that file keeps the cards that draw the crossing on the map.
 Run: python3 tools/crossings_list_31dec.py [--check]
 """
-import pathlib, re, sys
+import json, pathlib, re, sys
 
 PAGE = pathlib.Path(__file__).resolve().parent.parent / 'storymap.html'
 INTER = 'Inter,system-ui,sans-serif'
@@ -71,7 +73,30 @@ def build(s):
         for a, b in KEEP:
             assert s.count(a) == 1, a
             s = s.replace(a, b)
-    return s.replace(PRESS, PRESS_NEW)
+    s = s.replace(PRESS, PRESS_NEW)
+    return links(s) if ROWS else s
+
+
+ACC = PAGE.parent / 'tools' / 'across_accounts.json'
+DATA = json.loads(ACC.read_text(encoding='utf-8')) if ACC.exists() else {}
+ROWS = DATA.get('rows')   # [who, from, to, the journey it opens]
+CARD = re.compile(r'<button type="button" data-ov-wave="\$\{n\}" aria-pressed="false" style="(.*?);cursor:pointer">(.*?)</button>`\)\.join', re.S)
+
+
+def links(s):
+    slugs = {a['slug'] for a in DATA['accounts']}
+    i = s.index('const OV_WAVES = ['); j = s.index('];', i); w = re.sub(r", j: '[^']*'", '', s[i:j])
+    assert w.count('{ y0:') == len(ROWS), 'a crossing on the map has no journey in tools/across_accounts.json rows'
+    for who, a, b, slug in ROWS:
+        assert slug in slugs, slug
+        k = f"who: '{who}', from: '{a}', to: '{b}'"
+        assert w.count(k) == 1, k
+        w = w.replace(k, k + f", j: '{slug}'")
+    s = s[:i] + w + s[j:]
+    s = CARD.sub(lambda m: '<a href="across.html?j=${w.j}" data-ov-wave="${n}" style="' + m[1] + ';box-sizing:border-box;text-decoration:none">' + m[2] + '</a>`).join', s)
+    s = s.replace("querySelectorAll('[data-ov-wave]').forEach((b) => b.addEventListener('click', () => ovShowWave(", "querySelectorAll('button[data-ov-wave]').forEach((b) => b.addEventListener('click', () => ovShowWave(")
+    s = s.replace(" if (b.tagName === 'BUTTON') b.setAttribute", ' b.setAttribute').replace(" b.setAttribute('aria-pressed', String(on));   // the left edge keeps", " if (b.tagName === 'BUTTON') b.setAttribute('aria-pressed', String(on));   // the left edge keeps")
+    return s.replace('>Tap one to see it on the map</p>', '>Tap one to read its story</p>')
 
 
 old = PAGE.read_text(encoding='utf-8')

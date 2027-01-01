@@ -23,7 +23,7 @@
   var J = C.map(function (c) {
     var pts = join(c.places.filter(function (p) { return p.k !== 'area'; }).map(function (p) { return xy(p.at); }));
     return { id: c.id, group: c.b, title: c.who, when: c.w || (c.y ? String(c.y) : ''), y0: c.y || 0, y1: c.y || 0, undated: !c.y, from: c.from, to: c.to,
-      text: plain(c.note), facts: c.src ? [['From', c.src]] : [], pids: c.ppl.slice(), pts: pts, theory: true, guess: pts.slice(1).map(function () { return true; }), acc: c,
+      text: plain(c.note), facts: (c.src ? [['From', c.src]] : []).concat(c.slug ? [['The whole story', 'Who travelled, the ship and why', 'across.html?j=' + c.slug]] : []), pids: c.ppl.slice(), pts: pts, theory: true, guess: pts.slice(1).map(function () { return true; }), acc: c,
       people: c.ppl.map(function (id) { return person(c, id); }).filter(Boolean) };
   });
   function person(c, id) { var n = by[id] ? clean(by[id].n) : (c.names || {})[id]; return n ? { n: n, href: 'wheel.html?person=' + id } : null; }
@@ -33,11 +33,9 @@
 
   var ORDER = J.filter(function (j) { return !j.undated; }).concat(J.filter(function (j) { return j.undated; }).sort(function (a, b) { return a.title.localeCompare(b.title); }));
   var shown = ORDER.slice(), cur = null, stop = -1, listing = false;
-  var card = $('card'), list = $('a-list'), svg = $('map'), stops = $('a-stops'), open = $('a-open'), prev = $('a-prev'), next = $('a-next'), read = $('a-read'), live = $('fstatus'), hist = $('a-hist'), more = $('a-hist-more');
-  // The history (31 Dec 2026, Halley: it got lost at the bottom): under the account; a phone shows two lines and Read more
-  more.addEventListener('click', function () { var o = hist.classList.toggle('open'); more.setAttribute('aria-expanded', String(o)); more.textContent = o ? 'Show less' : 'Read more'; });
+  var card = $('card'), list = $('a-list'), svg = $('map'), stops = $('a-stops'), open = $('a-open'), prev = $('a-prev'), next = $('a-next'), read = $('a-read'), live = $('fstatus'), kin = $('a-kin'), facts = $('a-facts'), body = $('a-body'), pre = '', first = true;
   function el(t, cls, text) { var e = document.createElement(t); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-  function find(id) { return shown.filter(function (j) { return j.id === id || (j.acc.alias || []).indexOf(id) >= 0; })[0]; }
+  function find(id) { return shown.filter(function (j) { return j.id === id || j.acc.slug === id || (j.acc.alias || []).indexOf(id) >= 0; })[0]; }
   function start() {
     var q = new URLSearchParams(location.search), p = q.get('person');
     return find(q.get('j')) || (p && shown.filter(function (j) { return j.pids.indexOf(p) >= 0; })[0]) || find(CFG.first) || shown.filter(function (j) { return j.acc.route; })[0] || shown[0] || null;
@@ -52,17 +50,48 @@
     when.appendChild(el('b', '', c.y ? c.when : (c.tree ? 'Family tree' : 'Sailing year unknown')));
     when.appendChild(document.createTextNode(' · ' + (c.y ? c.line : (c.tree ? 'Sailing year unknown' : c.line))));
     a.appendChild(when);
-    [c.note, c.more].forEach(function (t) { if (!t) return; var p = el('p', 'j-tx'); t.split('*').forEach(function (x, i) { p.appendChild(i % 2 ? el('em', '', x) : document.createTextNode(x)); }); a.appendChild(p); });
+    [c.note, c.more].forEach(function (t) { if (t) a.appendChild(words('j-tx', t)); });
     if (c.src) a.appendChild(el('p', 'a-src', 'From: ' + c.src));
     if (c.links && c.links.length) { var lk = el('p', 'a-links'); c.links.forEach(function (x) { var l = el('a', '', x[0]); l.href = x[1]; lk.appendChild(l); }); a.appendChild(lk); }
     var near = (c.with || []).map(function (w) { var p = person(c, w[0]); return p && { n: p.n, rel: w[1], href: p.href }; }).filter(Boolean);
-    if (cur.people.length || near.length) {
-      a.appendChild(el('h3', 'a-h', 'On the Wheel'));
-      var who = el('p', 'j-who');
-      cur.people.concat(near).forEach(function (p) { var l = el('a', '', p.n + (p.rel ? ', ' + p.rel : '')); l.href = p.href; who.appendChild(l); });
-      a.appendChild(who);
-    }
+    if (near.length) { a.appendChild(el('h3', 'a-h', 'Their family')); a.appendChild(chips(near)); }
     card.appendChild(a);
+  }
+
+  function words(cls, t, lead) {
+    var p = el('p', cls); if (lead) { p.appendChild(el('b', '', lead)); p.appendChild(document.createTextNode(' ')); }
+    t.split('*').forEach(function (x, i) { p.appendChild(i % 2 ? el('em', '', x) : document.createTextNode(x)); }); return p;
+  }
+  function chips(ps) { var w = el('p', 'j-who'); ps.forEach(function (p) { var l = el('a', '', p.n + (p.rel ? ', ' + p.rel : '')); l.href = p.href; w.appendChild(l); }); return w; }
+  // The same four questions on every journey (1 Jan 2027, Halley): what this family's records say first, then what was
+  // usual at the time under its own heading, so the two are never mixed
+  function drawFacts() {
+    var c = cur ? cur.acc : {}, f = c.facts || {}, dl = el('dl', cur && cur.people.length > 4 ? 'jm many' : 'jm'); facts.innerHTML = '';
+    [['who', 'Who travelled'], ['ship', 'The ship'], ['time', 'How long it took'], ['why', 'Why they moved']].forEach(function (r) {
+      var v = f[r[0]] || {}, ps = cur && r[0] === 'who' ? cur.people : []; if (!v.t && !v.u && !ps.length) return;
+      var d = el('div'), dd = el('dd'); d.appendChild(el('dt', '', r[1]));
+      if (ps.length) dd.appendChild(chips(ps));
+      if (v.t) dd.appendChild(words('', v.t));
+      if (v.u) dd.appendChild(words('a-then', v.u, 'At the time:'));
+      d.appendChild(dd); dl.appendChild(d);
+    });
+    if (dl.children.length) facts.appendChild(dl);
+    if (c.bg && c.bg.length) {
+      var bg = el('p', 'a-src', 'About the times and the ships: ');
+      c.bg.forEach(function (x, i) { if (i) bg.appendChild(document.createTextNode('; ')); if (!x[1]) { bg.appendChild(document.createTextNode(x[0])); return; } var l = el('a', '', x[0]); l.href = x[1]; l.target = '_blank'; l.rel = 'noopener'; bg.appendChild(l); });
+      facts.appendChild(bg);
+    }
+  }
+  // other journeys on the same route, beside the places
+  function drawKin() {
+    var ks = cur && cur.acc.rt ? shown.filter(function (j) { return j !== cur && j.acc.rt === cur.acc.rt; }) : [], ul = kin.querySelector('ul');
+    kin.hidden = !ks.length; ul.innerHTML = ''; if (!ks.length) return;
+    $('a-kin-h').textContent = 'More from ' + cur.acc.rt;
+    ks.forEach(function (j) {
+      var li = el('li'), l = el('a'); l.href = '?j=' + (j.acc.slug || j.id); l.appendChild(el('b', '', j.title)); l.appendChild(el('span', '', j.when || 'Year unknown'));
+      l.addEventListener('click', function (e) { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); mode(false); choose(j); show(); $('a-title').focus({ preventScroll: true }); });
+      li.appendChild(l); ul.appendChild(li);
+    });
   }
 
   // ---------- the stops, in order ----------
@@ -151,14 +180,25 @@
   }
   function draw() {
     var i = shown.indexOf(cur);
-    drawCard(); drawStops(); drawMap();
+    drawCard(); drawFacts(); drawStops(); drawKin(); drawMap();
+    tab();
     $('a-pos').textContent = cur ? (i + 1) + ' of ' + shown.length : '';
     step(prev, shown[i - 1]); step(next, i < 0 ? null : shown[i + 1]);
     Array.prototype.forEach.call(list.querySelectorAll('button'), function (b) { if (cur && b.dataset.id === cur.id) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
   }
+  // the browser tab names the journey, in front of the page's own title (the shared header writes that one as it loads)
+  function tab() {
+    var t = document.title; if (pre && t.indexOf(pre) === 0) t = t.slice(pre.length);
+    pre = cur ? cur.title + (cur.when ? ', ' + cur.when : '') + ' · ' : ''; document.title = pre + t;
+  }
+  window.addEventListener('load', function () { tab(); setTimeout(tab, 600); });
   function choose(j) {
-    cur = j; stop = -1; draw();
-    var u = new URL(location.href); u.searchParams.set('j', j.id); u.searchParams.delete('person'); history.replaceState(history.state, '', u);
+    cur = j; stop = -1; draw(); address();
+  }
+  // every journey has its own address, from the first one shown (1 Jan 2027, Halley); the older ids still open it
+  function address() {
+    if (!cur) return;
+    var u = new URL(location.href); u.searchParams.set('j', cur.acc.slug || cur.id); u.searchParams.delete('person'); history.replaceState(history.state, '', u);
   }
   function go(d) { var j = shown[shown.indexOf(cur) + d]; if (!j) return; mode(false); choose(j); live.textContent = j.title; }
   prev.addEventListener('click', function () { go(-1); });
@@ -180,7 +220,7 @@
       li.appendChild(b); ul.appendChild(li);
     });
   }
-  function mode(l) { listing = l; list.hidden = !l; card.hidden = l; hist.hidden = l; open.setAttribute('aria-expanded', String(l)); }
+  function mode(l) { listing = l; list.hidden = !l; card.hidden = l; body.classList.toggle('listing', l); open.setAttribute('aria-expanded', String(l)); }
   function show() { var r = read.getBoundingClientRect(); if (r.top < 0 || r.top > innerHeight * 0.45) read.scrollIntoView({ block: 'start', behavior: 'auto' }); }
   open.addEventListener('click', function () {
     mode(!listing); show();
@@ -193,9 +233,12 @@
   function filter(g) {
     var many = [].concat(g);
     shown = ORDER.filter(function (j) { return (j.groups || [j.group]).some(function (k) { return many.indexOf(k) >= 0; }); });
-    if (!cur || shown.indexOf(cur) < 0) { cur = start(); stop = -1; }
+    // a journey's own address always opens it, whichever branches were picked last time
+    var want = first && new URLSearchParams(location.search).get('j'), w = want && !find(want) && ORDER.filter(function (j) { return j.id === want || j.acc.slug === want || (j.acc.alias || []).indexOf(want) >= 0; })[0];
+    if (w) shown = ORDER.filter(function (j) { return j === w || shown.indexOf(j) >= 0; });
+    var moved = !cur || shown.indexOf(cur) < 0; if (moved) { cur = start(); stop = -1; }
     $('a-none').hidden = shown.length > 0; $('a-body').hidden = !shown.length; open.hidden = !shown.length;
-    drawList(); draw();
+    drawList(); draw(); if (moved) address(); first = false;
     live.textContent = shown.length ? '' : 'No journeys here yet';
   }
   window.JM = { filter: filter };
@@ -203,4 +246,4 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawMap);
 })();
 
-// Published 31 Dec 2026
+// 1 Jan 2027: each journey's own story and address
