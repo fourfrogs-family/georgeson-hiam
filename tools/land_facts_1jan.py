@@ -32,8 +32,9 @@ ADDR = READY + """
   });"""
 
 # on computers the list of moves sits under the map, beside the story, so no side of the page stays empty
-CSS = ('<style id="land-side">@media (min-width:861px){.jmap .j-side{display:contents}.jmap{grid-template-rows:auto auto auto auto 1fr}.jmap .j-stage{grid-column:1;grid-row:3}'
-       '.jmap #card{grid-column:2;grid-row:3/span 3;align-self:start}.jmap #jlist{grid-column:1;grid-row:4;align-self:start}.jmap .j-fine{grid-column:1;grid-row:5}}'
+CSS = ('<style id="land-side">@media (min-width:861px){.jmap .j-side{display:contents}.jmap{--r:3;grid-template-rows:auto auto auto auto 1fr}.jmap .j-stage{grid-column:1;grid-row:var(--r)}'
+       '.jmap #card{grid-column:2;grid-row:var(--r)/span 3;align-self:start}.jmap #jlist{grid-column:1;grid-row:calc(var(--r) + 1);align-self:start}.jmap .j-fine{grid-column:1;grid-row:calc(var(--r) + 2)}}'
+       '@media (min-width:1000px){.jmap{--r:2;grid-template-rows:auto auto auto 1fr}}'   # from here the history link sits beside the title and takes no row (brand.css)
        '@media (min-width:861px) and (min-height:760px){.jmap #card{position:sticky;top:calc(var(--ffh,0px) + 8px)}}</style>\n')
 
 stale = []
@@ -55,7 +56,9 @@ for page, moves in json.loads((ROOT / 'tools/land_facts.json').read_text('utf-8'
         if s.count(READY) != 1:
             sys.exit(page + ': the place for the addresses was not found')
         s = s.replace(READY, ADDR)
-    if 'id="land-side"' not in s:
+    if 'id="land-side"' in s:
+        s = s.replace(s[s.index('<style id="land-side">'):s.index('</style>\n', s.index('<style id="land-side">')) + 9], CSS, 1)
+    else:
         s = s.replace('<style id="j-ctx-css">', CSS + '<style id="j-ctx-css">', 1)
     if s != was:
         stale.append(page)
