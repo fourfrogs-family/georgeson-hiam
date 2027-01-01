@@ -25,9 +25,9 @@ ADDR = READY + """
     if (on.length !== 1 || u.searchParams.get('j') === on[0].dataset.id) return;
     ['trip', 'boat'].forEach(function (k) { u.searchParams.delete(k); }); u.searchParams.set('j', on[0].dataset.id); history.replaceState(null, '', u);
   }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['aria-pressed'] });
-  // the page opens on its first story, like Across the ocean
+  // on computers the page opens on its first story, like Across the ocean
   addEventListener('load', function () {
-    if (/[?&](j|trip|boat)=/.test(location.search) || document.querySelector('button[data-id][aria-pressed="true"]')) return;
+    if (innerWidth < 861 || /[?&](j|trip|boat)=/.test(location.search) || document.querySelector('button[data-id][aria-pressed="true"]')) return;
     var f = document.querySelector('#jlist li:not([hidden]) button[data-id]'); if (f) f.click();
   });"""
 
