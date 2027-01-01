@@ -24,13 +24,26 @@ const T = [
   [{ name: 'Maria Clara Reyes', goesBy: 'Maria Clara', given: 'Maria Clara', surname: 'Reyes' }, 'Maria Clara|Maria Clara', 'Maria Clara'],   // on one line, or on two
   [{ name: 'Constance Michele Harris', goesBy: 'Michele D. Harris', given: 'Michele', surname: 'Harris' }, 'Michele D. Harris|Michele Harris|Michele', 'Michele'],
   [{ name: 'Juan Jr.', given: 'Juan', surname: '' }, 'Juan Jr.|Juan', 'Juan'],
-  [{ name: 'Ma Long', given: 'Long', surname: 'Ma' }, 'Ma Long|Long Ma|Long', 'Long'],
-  [{ name: 'Yamada Hanako', given: 'Hanako', surname: 'Yamada' }, 'Yamada Hanako|Yamada', 'Hanako'],   // the family name written first, as recorded
-  [{ name: 'Yamada Hanako Jr.', given: 'Hanako', surname: 'Yamada' }, 'Yamada Hanako Jr.|Yamada Hanako|Yamada', 'Hanako'],
-  [{ name: 'van der Merwe Johanna', given: 'Johanna', surname: 'van der Merwe' }, 'van der Merwe Johanna|van der Merwe', 'Johanna'],
-  [{ name: '山田花子', given: '花子', surname: '山田' }, '山田花子', '花子'],
+  [{ name: 'Ma Long', given: 'Long', surname: 'Ma' }, 'Ma Long|Long', 'Long'],
+  [{ name: 'Yamada Hanako', given: 'Hanako', surname: 'Yamada' }, 'Yamada Hanako|Hanako', 'Hanako'],   // the family name written first, as recorded
+  [{ name: 'Yamada Hanako Jr.', given: 'Hanako', surname: 'Yamada' }, 'Yamada Hanako Jr.|Yamada Hanako|Hanako', 'Hanako'],
+  [{ name: 'van der Merwe Johanna', given: 'Johanna', surname: 'van der Merwe' }, 'van der Merwe Johanna|Johanna', 'Johanna'],
+  [{ name: '山田花子', given: '花子', surname: '山田' }, '山田花子|花子', '花子'],
   [{ name: 'Hanako Yamada', given: 'Hanako', surname: 'Yamada' }, 'Hanako Yamada|Hanako', 'Hanako'],
   [{ name: 'Thomas Thomas', given: 'Thomas', surname: 'Thomas' }, 'Thomas Thomas|Thomas', 'Thomas'],
+  // NAMES-SHORT-01JAN: the name the family chose, or a part the record itself names; never a guess
+  [{ name: 'Yamada Hanako', given: '', surname: '' }, 'Yamada Hanako', 'Yamada Hanako'],   // nobody has said which is which
+  [{ name: 'ரா. கமலா', given: 'ரா. கமலா', surname: '' }, 'ரா. கமலா|கமலா', 'ரா. கமலா'],
+  [{ name: 'ரா. கமலா', given: 'கமலா', surname: 'ரா.' }, 'ரா. கமலா|கமலா', 'கமலா'],
+  [{ name: 'R. Kamala', given: '', surname: '' }, 'R. Kamala|Kamala', 'R. Kamala'],
+  [{ name: '山田 花', given: '花', surname: '山田' }, '山田 花|花', '花'],
+  [{ name: 'Rosina van de Caab', given: 'Rosina', surname: '' }, 'Rosina van de Caab|Rosina', 'Rosina'],
+  [{ name: 'Rosina van de Caab', given: 'Rosina', surname: 'van de Caab' }, 'Rosina van de Caab|Rosina', 'Rosina'],
+  [{ name: 'Petrus ǃNaruseb', given: 'Petrus', surname: 'ǃNaruseb' }, 'Petrus ǃNaruseb|Petrus', 'Petrus'],
+  [{ name: 'María Elena Quispe Huamán', goesBy: 'María Quispe', given: 'María', surname: 'Quispe Huamán' }, 'María Quispe|María', 'María'],
+  [{ name: 'María Elena Quispe Huamán', goesBy: 'María Elena Quispe Huamán', given: 'María Elena', surname: 'Quispe Huamán' }, 'María Elena Quispe Huamán|María Elena', 'María Elena'],
+  [{ name: 'Yamada Hanako', goesBy: 'Yamada Hanako', given: 'Hanako', surname: 'Yamada' }, 'Yamada Hanako|Hanako', 'Hanako'],
+  [{ name: '山田花子', goesBy: '花子', given: '花子', surname: '山田' }, '花子', '花子'],
   [{ name: 'Yamada', given: '', surname: 'Yamada' }, 'Yamada', 'Yamada'],
   [{ name: 'Kelly Ann', given: 'Kelly Ann', surname: 'Kelly' }, 'Kelly Ann|Kelly Kelly|Kelly', 'Kelly'],   // the surname isn't in the name, so both are hers
   [{ name: 'Marian Maria', given: 'Marian', surname: 'Maria' }, 'Marian Maria|Marian', 'Marian'],

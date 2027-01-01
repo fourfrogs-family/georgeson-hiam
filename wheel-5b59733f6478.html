@@ -1476,7 +1476,8 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
     const FF_TITLE = /^(?:Col|Capt|Lt|Gen|Maj|Dr|Rev|Sgt|Pvt|Prvt|Cpl|Mr|Mrs|Ms|Hon|Sen|Sr|Jr)\.?$/;
     // NAMES-LEAD-31DEC: a word that never stands alone as someone's name: an initial, a shortened name ("Ma." for Maria, "Wm.") or
     // "Sir". It stays with the name after it, joined by a space that doesn't break, so the two also share a line.
-    const FF_LEAD = /^(?:\p{L}|\p{L}[\p{L}.]*[.ªº]|Ma|Wm|Chas|Geo|Jas|Thos|Robt|Saml|Benj|Eliz|Md|Mohd|Sir|Dame|Lord|Lady)$/u;
+    // NAMES-SHORT-01JAN: an initial may carry a vowel sign; one Chinese, Japanese or Korean character is a name.
+    const FF_LEAD = /^(?:(?![\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}])\p{L}\p{M}*|\p{L}[\p{L}\p{M}.]*[.ªº]|Ma|Wm|Chas|Geo|Jas|Thos|Robt|Saml|Benj|Eliz|Md|Mohd|Sir|Dame|Lord|Lady)$/u;
     function ffLeads(w) { return FF_LEAD.test(w) || FF_TITLE.test(w); }
     // The name to call someone by: the first word, with what leads up to it ("Ma. Teresa"). sur = where the surname starts.
     function ffFirst(text, sur) {
@@ -1485,7 +1486,7 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
       return w.slice(0, k + 1).join('\u00A0');
     }
     // The same inside a sentence: with nothing but "Wm." recorded, the whole name.
-    function ffCalled(p) { const f = ffFirst(p.given || p.name, p.surname); return ffLeads(f.split('\u00A0').pop()) ? p.name : f; }
+    function ffCalled(p) { const f = p.given || p.surname ? ffFirst(p.given || p.name, p.surname) : p.name; return ffLeads(f.split('\u00A0').pop()) ? p.name : f; }
     const FF_NICK = { Margaret: ['Peggy', 'Peg', 'Maggie', 'Meg', 'Madge', 'Daisy'], Elizabeth: ['Betsy', 'Betty', 'Beth', 'Bess', 'Bessie', 'Liz', 'Lizzie', 'Eliza', 'Libby'],
       Mary: ['Polly', 'Molly', 'Mamie', 'Mae'], Catherine: ['Kate', 'Kitty', 'Katie', 'Cathy'], Katherine: ['Kate', 'Kitty', 'Katie', 'Kathy'],
       Mehitabel: ['Mabel', 'Hitty'], William: ['Bill', 'Billy', 'Will', 'Willie'], Robert: ['Bob', 'Bobby', 'Rob', 'Bert'], Richard: ['Dick', 'Rick'],
@@ -1524,22 +1525,24 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
       const words = raw.replace(/["\u201C][^"\u201D]+["\u201D]/, ' ').replace(/\([^)]*\)/g, ' ').split(' ').filter((w) => w && !FF_TITLE.test(w));
       const sur = ffSuffix(p.surname).bare;
       const si = sur ? words.lastIndexOf(sur.split(' ')[0]) : -1;
-      const last = si > 0 ? words.slice(si).join(' ') : (sur || (words.length > 1 ? words[words.length - 1] : ''));
+      const last = si > 0 ? words.slice(si).join(' ') : sur;   // never made from the last word
       // NAMES-LEAD-31DEC: "Ma. Teresa" is one name; only "Ma." recorded before the surname leaves the surname to stand alone
       // NAMES-ONCE-31DEC: the recorded surname already opens the name ("Yamada Hanako") or is inside its one word, so it isn't added again
       const own = String(p.given || '').trim(), opens = si === 0 && own !== sur && (words.join(' ') + ' ').startsWith(sur + ' ' + own);
       const has = opens || (sur && own && words.length === 1 && (words[0] === sur + own || words[0] === own + sur));
-      const end = si > 0 ? si : words.length - (sur ? 0 : 1); let k = 0;
+      const end = si > 0 ? si : words.length; let k = 0;
       while (k < end && FF_LEAD.test(words[k])) k++;
       const given = k && k < end ? words[k] : '', called = opens && !(k && k < end) ? sur : given ? words.slice(0, k + 1).join('\u00A0') : words.slice(0, Math.max(k, 1)).join(' ');
       const glue = (t) => (given ? t.replace(words.slice(0, k + 1).join(' '), called) : t);
       const out = [glue(full.split(' ').filter((w) => !FF_TITLE.test(w)).join(' '))];
-      const forms = [known && last ? known + ' ' + last : '',   // KNOWN-AS-30DEC: before the first name
-        glue(words.join(' ')), called && last && !has ? called + ' ' + last : '', given && last ? given + ' ' + last : ''].filter(Boolean);
-      if (suf && last) out.push(...forms.map((t) => t + suf));
+      const forms = [known && last && !opens ? known + ' ' + last : '',   // KNOWN-AS-30DEC: before the first name
+        glue(words.join(' ')), called && last && !has ? called + ' ' + last : '', given && last && !has ? given + ' ' + last : ''].filter(Boolean);
+      if (suf && (last || words.length > 1)) out.push(...forms.map((t) => t + suf));
       out.push(...forms);
       if (known) out.push(known);
-      if (k && !given) out.push(last || called); else out.push(called, given);
+      if (has) { const one = own && ffFirst(own); out.push(!one ? sur : ffLeads(one) ? '' : one); }   // their own name, as recorded
+      else if (k && !given) out.push(last || called);
+      else if (sur || own || k || words.length < 2) out.push(called, given);   // two words and nobody has said which is which: both or neither
       return [...new Set(out.map((x) => x.trim()).filter(Boolean))];
     }
     // a = the slice's middle, in radians clockwise from the top of the screen; ffDeg gives it in degrees, -180 to 180.
