@@ -12,7 +12,7 @@ Re-run after tools/build_places.py, story_people.py or any StoryMap rebuild, the
 import json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HELD = ['img-ehwi5xx9gu.jpg']   # Images row 486, Map_Status Hold-Exclude (Research Desk, 25 Dec)
+HELD = []   # Images row 486 was held 25 Dec 2026 to 1 Jan 2027 (Halley: everyone in it agreed)
 CHECK = '--check' in sys.argv
 dec = json.JSONDecoder()
 
