@@ -626,14 +626,14 @@
       spot.textContent = 'Spot ' + (f._tags.length + 1) + ' marked. Now type their name.'; drawDots(); inp.focus();
     });
     function show() {
-      var q = norm(inp.value.trim()); act = -1;
-      hit = q.length < 2 ? [] : P.map(function (p) { return [p, nameScore(q, p[1], akaOf(p[0]))]; }).filter(function (x) { return x[1] > 0; })
+      var q = norm(inp.value.trim()), few = q.length < 2 && !NM_CJK.test(q); act = -1;   // 林 is a whole name
+      hit = few ? [] : P.map(function (p) { return [p, nameScore(q, p[1], akaOf(p[0]))]; }).filter(function (x) { return x[1] > 0; })
         .sort(function (a, b) { return TI[a[0][0]] - TI[b[0][0]] || b[1] - a[1]; }).map(function (x) { return x[0]; }).slice(0, 6);   // nicknames, other names, near spellings (19 Dec)
       list.innerHTML = hit.map(function (p, i) { return '<li role="option" id="' + inp.id + '-o' + i + '" aria-selected="false" data-i="' + i + '">' + esc(p[1]) + (p[2] ? ' <span class="tg-y">' + esc(p[2]) + '</span>' : '') + '</li>'; }).join('') +
-        (q.length >= 2 ? '<li role="option" id="' + inp.id + '-o' + hit.length + '" aria-selected="false" data-i="-1" class="tg-typed">Use “' + esc(inp.value.trim()) + '” (not on the tree)</li>' +
+        (!few ? '<li role="option" id="' + inp.id + '-o' + hit.length + '" aria-selected="false" data-i="-1" class="tg-typed">Use “' + esc(inp.value.trim()) + '” (not on the tree)</li>' +
           '<li role="option" id="' + inp.id + '-o' + (hit.length + 1) + '" aria-selected="false" data-i="-2" class="tg-typed">“' + esc(inp.value.trim()) + '”, but I\'m not sure</li>' : '');
-      list.hidden = q.length < 2; inp.setAttribute('aria-expanded', String(!list.hidden)); inp.removeAttribute('aria-activedescendant');
-      live.textContent = q.length < 2 ? '' : (hit.length ? hit.length + (hit.length === 1 ? ' person' : ' people') + ' on the tree match. Use the arrow keys to choose.' : 'No one on the tree matches. Press Enter to use what you typed.');
+      list.hidden = few; inp.setAttribute('aria-expanded', String(!list.hidden)); inp.removeAttribute('aria-activedescendant');
+      live.textContent = few ? '' : (hit.length ? hit.length + (hit.length === 1 ? ' person' : ' people') + ' on the tree match. Use the arrow keys to choose.' : 'No one on the tree matches. Press Enter to use what you typed.');
     }
     function mark(i) { var o = $$('li', list); o.forEach(function (x, j) { x.setAttribute('aria-selected', String(j === i)); }); act = i; if (o[i]) { inp.setAttribute('aria-activedescendant', o[i].id); o[i].scrollIntoView({ block: 'nearest' }); } }
     var wsel = $('.tg-where', tg);
@@ -649,6 +649,7 @@
     }
     inp.addEventListener('input', show);
     inp.addEventListener('keydown', function (e) {
+      if (e.isComposing || e.keyCode === 229) { e.stopPropagation(); return; }   // still composing a word
       var n = $$('li', list).length;
       if (e.key === 'ArrowDown' && n) { e.preventDefault(); mark((act + 1) % n); }
       else if (e.key === 'ArrowUp' && n) { e.preventDefault(); mark((act - 1 + n) % n); }
@@ -804,14 +805,20 @@
     frederick: ['fred', 'freddie'], albert: ['al', 'bert'], alfred: ['alf', 'fred'], rebecca: ['becky'], patricia: ['pat', 'patty'], barbara: ['barb'], helen: ['nell', 'nellie'],
     eleanor: ['nell', 'nellie', 'ellie'], ellen: ['nell', 'nellie'], isabella: ['bella'], virginia: ['ginny'], lucinda: ['lucy', 'cindy'], anna: ['annie'], amelia: ['emily', 'millie'],
     emilia: ['amelia', 'emily'], antonia: ['toni'], clifford: ['cliff'], donald: ['don', 'donnie'], clitus: ['cletus'], leonardo: ['leo'], lawrence: ['larry'], raymond: ['ray'] };
-  function nmNorm(t) { return String(t == null ? '' : t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9'\s-]/g, ' ').replace(/[-']/g, ' '); }
+  // NAMES-SCRIPTS-01JAN: every script keeps its letters and marks (the vowel signs in கமலா, the dots that turn か into が)
+  var NM_ODD = { 'ø': 'o', 'æ': 'ae', 'œ': 'oe', 'ß': 'ss', 'ł': 'l', 'đ': 'd', 'ð': 'd', 'þ': 'th', 'ı': 'i' };
+  var NM_CJK = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;   // often written with no space between the names
+  function nmIn(w, x) { var i = x.indexOf(w); return i === 0 || (i > 0 && NM_CJK.test(w)); }
+  function nmNorm(t) { return String(t == null ? '' : t).toLowerCase().replace(/[øæœßłđðþı]/g, function (c) { return NM_ODD[c]; }).normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').replace(/[\u200c\u200d]/g, '').replace(/[\u01c0-\u01c3\u02b0-\u02ff]/g, ' ').replace(/[^\p{L}\p{M}\p{N}]+/gu, ' '); }
+  function nmLong(w) { return w.replace(/\p{M}/gu, '').length >= 5; }   // long enough to forgive one wrong letter
+  function nmWhole(a) { return a.length > 1 && a.every(function (w) { return NM_CJK.test(w); }) ? a.concat(a.join('')) : a; }   // 山田 花子 typed as 山田花子
   function nmWords(t) { return nmNorm(t).split(/\s+/).filter(Boolean); }
   function nmKeys(name, aka) {
     var own = nmWords(name), first = nmWords(String(name).replace(/["\u201c\u201d(][^"\u201c\u201d)]*["\u201c\u201d)]/g, ' '))[0] || '', other = [];
     (FF_NICK[first] || []).forEach(function (w) { other.push(w); });
-    var ak = []; (aka || []).forEach(function (a) { nmWords(a).forEach(function (w) { other.push(w); ak.push(w); }); });
+    var ak = []; (aka || []).forEach(function (a) { nmWhole(nmWords(a)).forEach(function (w) { other.push(w); ak.push(w); }); });
     var called = [first].concat(FF_NICK[first] || [], nmWords((String(name).match(/["\u201c][^"\u201d]*["\u201d]/g) || []).join(' ')));   // the name they were called by
-    return { own: own, other: other, ak: ak, called: called };
+    return { own: nmWhole(own), other: other, ak: ak, called: called };
   }
   function nmNear(a, b) {   // one letter added, left out or changed
     if (Math.abs(a.length - b.length) > 1) return false;
@@ -823,13 +830,13 @@
     var qs = nmWords(q); if (!qs.length) return 0;
     var k = nmKeys(name, aka), s = 0;
     for (var i = 0; i < qs.length; i++) {
-      var w = qs[i], pre = function (x) { return x.indexOf(w) === 0; };
+      var w = qs[i], pre = function (x) { return nmIn(w, x); };
       if (k.own.some(pre)) { s += 3; continue; }
       if (k.other.some(pre)) { s += 2; continue; }
-      if (w.length >= 5 && k.own.concat(k.ak).some(function (x) { return nmNear(w, x) || nmNear(w, x.slice(0, w.length)) || nmNear(w, x.slice(0, w.length + 1)); })) { s += 1; continue; }
+      if (nmLong(w) && k.own.concat(k.ak).some(function (x) { return nmNear(w, x) || nmNear(w, x.slice(0, w.length)) || nmNear(w, x.slice(0, w.length + 1)); })) { s += 1; continue; }
       return 0;
     }
-    if (k.called.some(function (x) { return x.indexOf(qs[0]) === 0 || (qs[0].length >= 5 && nmNear(qs[0], x)); })) s += 0.5;   // "margaret" finds a Margaret before a Lucy Margaret (06 L-ta-a)
+    if (k.called.some(function (x) { return x.indexOf(qs[0]) === 0 || (nmLong(qs[0]) && nmNear(qs[0], x)); })) s += 0.5;   // "margaret" finds a Margaret before a Lucy Margaret (06 L-ta-a)
     return s;
   }
   // other names a person went by, from the tagging data when this page has it (19 Dec)
@@ -996,7 +1003,7 @@
     layer.innerHTML = FACES.map(function (fc, i) {
       return '<button type="button" class="st-face" data-n="' + (i + 1) + '" tabindex="-1" style="left:' + fc.x + '%;top:' + fc.y + '%" aria-label="Person ' + (i + 1) + (fc.w ? ', ' + esc(fc.w) : '') + '">' + (i + 1) + '</button>';
     }).join('');
-    function initials(n) { return String(n).replace(/["“”(].*?["“”)]/g, ' ').split(/\s+/).filter(Boolean).map(function (w) { return w[0]; }).filter(function (c, i, a) { return i === 0 || i === a.length - 1; }).join('').toUpperCase(); }
+    function initials(n) { return String(n).replace(/["“”(].*?["“”)]/g, ' ').split(/\s+/).filter(Boolean).map(function (w) { return w.match(/^.\p{M}*/u)[0]; }).filter(function (c, i, a) { return i === 0 || i === a.length - 1; }).join('').toUpperCase(); }
     function closePop(keep) { if (pop) { pop.remove(); pop = null; } if (!keep) { spot = null; draw(); } }
     function openPop(at) {
       closePop(true); spot = at; draw();
@@ -1031,6 +1038,7 @@
       }
       inp.addEventListener('input', list);
       inp.addEventListener('keydown', function (e) {
+        if (e.isComposing || e.keyCode === 229) { e.stopPropagation(); return; }   // still composing a word
         var n = $$('li', ul).length;
         if (e.key === 'ArrowDown' && n) { e.preventDefault(); mark((act + 1) % n); }
         else if (e.key === 'ArrowUp' && n) { e.preventDefault(); mark((act - 1 + n) % n); }
