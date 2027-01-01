@@ -512,6 +512,11 @@
     return lines.join('\n');
   }
   function hasContent(f) { return !!(f.elements['note'].value.trim() || (f._tags && f._tags.length) || f._voice || picked(f, 'what').length || $$('input[data-label]', f).some(function (i) { return i.value.trim(); })); }
+  // Where they live, asked once before anything goes to the family's script without signing in (31 Dec 2026). Resolves true only when it may go.
+  function mayGo() {
+    return (window.FFCountry ? Promise.resolve() : new Promise(function (ok, no) { var s = document.createElement('script'); s.src = '/ff-country.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }))
+      .then(function () { return window.FFCountry.check(); });
+  }
   function send(f, d) {
     var err = $('.mf-err', f); err.hidden = true;
     if (!hasContent(f)) { err.textContent = $('.tg', f) ? 'Name someone in the photo, or write a few words first.' : 'Write a few words first, or tap what looks wrong.'; err.hidden = false; f.elements['note'].focus(); return; }
@@ -519,6 +524,12 @@
     var page = location.href.split('#')[0];
     // Signed in and allowed to add to this archive: the answer goes to the keepers' private review list (Frog Pond)
     if (window.FFSuggest && !f._voice && f._sg !== 'off') { sendSigned(f, d, note, name, contact, page); return; }
+    var wait = $('.mf-go', f); wait.disabled = true;
+    mayGo().then(function (yes) { wait.disabled = false; if (yes) post(f, d, note, name, contact, page); },
+      function () { wait.disabled = false; err.textContent = 'We couldn\'t send this. Your answer is still here. Check your connection and try again.'; err.hidden = false; });
+  }
+  function post(f, d, note, name, contact, page) {
+    var err = $('.mf-err', f);
     if (!ready) {
       location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('Family Mysteries: ' + $('.q', d).textContent) + '&body=' +
         encodeURIComponent(note + '\n\n' + (name ? 'From: ' + name + '\n' : '') + (contact ? 'Reach me at: ' + contact + '\n' : '') + 'Page: ' + page);
@@ -1361,13 +1372,16 @@
     var q = openQ && qs.indexOf(openQ.id) >= 0 ? openQ.id : (qs[0] || '');
     var body2 = { kind: 'record-request', archive: ARCH, office: a.id, officeName: ($('.who', a) || {}).textContent || '', question: q,
       name: f.elements['name'].value.trim(), contact: c, website: f.elements['website'].value };
-    fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body2) })
+    mayGo().then(function (yes) {
+      if (!yes) { go.disabled = false; go.textContent = 'Let the family know'; return; }
+      return fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body2) })
       .then(function (r) { return r.json(); }).then(function (j) {
         if (!j || !j.ok) throw new Error(j && j.error || 'server');
         f.hidden = true; $('.rq-open', body).hidden = true;
         st.textContent = 'Thank you. The family will see that this record has been asked for.' + (c ? ' If nothing has come in 30 days, we’ll send you one reminder.' : '');
         rqOpen[a.id] = 1; body.classList.add('rq-anyway'); rqMark(); st.focus && st.setAttribute('tabindex', '-1'); st.focus();
-      }).catch(function () { go.disabled = false; go.textContent = 'Let the family know'; err.hidden = false; err.textContent = 'That didn’t go through. Please try again in a minute.'; });
+      });
+    }).catch(function () { go.disabled = false; go.textContent = 'Let the family know'; err.hidden = false; err.textContent = 'That didn’t go through. Please try again in a minute.'; });
   });
 
   // Search box, ?q= and ?person=. Searching looks through every branch, so nothing found is hidden by a pill.

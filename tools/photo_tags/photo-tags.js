@@ -388,7 +388,17 @@
     var href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('Names for a photo') + '&body=' + encodeURIComponent(queue.join('\n\n') + '\n\nPage: ' + location.href.split('#')[0]);
     showToast('That name didn\'t reach the keepers. <a href="' + esc(href) + '">Send it by email</a>', 0);
   }
+  // Where they live, asked once before anything goes to the family's script without signing in (31 Dec 2026). Resolves true only when it may go.
+  function mayGo() {
+    return (window.FFCountry ? Promise.resolve() : new Promise(function (ok, no) { var s = document.createElement('script'); s.src = '/ff-country.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }))
+      .then(function () { return window.FFCountry.check(); });
+  }
   function tag(t) {
+    var mark = cur, had = pop;
+    mayGo().then(function (yes) { if (yes && cur === mark) tagNow(t); else if (!yes && pop === had && had) { var i = $('input', had); if (i) i.focus(); } },
+      function () { showToast('That name didn\'t go. Check your connection and try again.', 6000); });
+  }
+  function tagNow(t) {
     mine().push(t); saveMine(); closePop(true); draw(); drawWith(); back();
     say(t.name + ' tagged. A keeper checks each name before others see it.');
     var file = bare(cur.f), title = cur.t, text = note(t, file, title, false);
