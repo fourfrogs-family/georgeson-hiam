@@ -3,7 +3,8 @@
    that is open, its account is beside it, and the list opens in the same reading place. Play runs only when pressed.
    Identical in every family archive. The words come from the page's own data: window.HISTORIC (moves, with the facts of
    tools/land_facts.json) or window.GRAVEYARDS. A move may have one place or none (no line, no Play) and any fact may be
-   missing. The page sets ACROSS_CFG first, and calls JM.filter() to start and when the branches or family lines change. */
+   missing. Its year may be in words (w), it may pass through places between (via), and it may name people with no card of
+   their own (plain). The page sets ACROSS_CFG first, and calls JM.filter() to start and when the branches or family lines change. */
 (function () {
   'use strict';
   var L = window.DISCOVERY_LAND, CFG = window.ACROSS_CFG, H = window.HISTORIC, Y = window.GRAVEYARDS, LM = window.JM_LOCAL || null, SH = LM || window.JM_LAND || null, MD = window.FF_MAP_DETAIL || {};
@@ -17,16 +18,17 @@
   function years(a, b) { return !a ? '' : a === b || !b ? String(a) : a + ' to ' + b; }
   function move(m) {
     var a = num(m.flat) && num(m.flon) ? ll(m.flat, m.flon) : null, b = num(m.tlat) && num(m.tlon) ? ll(m.tlat, m.tlon) : null, pts = [], N = 24, k;
-    var j = { id: 'mv-' + m.id.toLowerCase(), group: m.group, title: m.who, y0: m.y0, y1: m.y1, when: years(m.y0, m.y1), from: m.from, to: m.to,
+    var mid = (m.via || []).map(function (v) { return { n: v.n, p: ll(v.lat, v.lon), t: v.t }; }), way = [a].concat(mid.map(function (v) { return v.p; }), [b]).filter(Boolean);
+    var j = { id: 'mv-' + m.id.toLowerCase(), group: m.group, title: m.who, y0: m.y0, y1: m.y1, when: m.w || years(m.y0, m.y1), w: m.w, from: m.from, to: m.to, plain: m.plain || [],
       text: m.line, facts: m.facts || [], people: m.people || [], pids: (m.people || []).map(function (p) { return p.pid; }) };
     if (m.route) {   // the usual route of its time: the vehicle changes along it
       j.theory = true; j.pts = m.route.map(function (q) { return ll(q[0], q[1]); }); j.modes = m.modes;
       j.art = m.y0 < 1800 ? { sail: m.y0 < 1700 ? 'w14' : 'w15' } : null; j.guess = m.modes.map(function () { return true; });
     } else {
-      if (a && b) for (k = 0; k <= N; k++) pts.push([a[0] + (b[0] - a[0]) * k / N, a[1] + (b[1] - a[1]) * k / N]); else if (a || b) pts.push(a || b);
+      way.forEach(function (q, i) { var o = way[i - 1]; if (!o) pts.push(q); else for (k = 1; k <= N; k++) pts.push([o[0] + (q[0] - o[0]) * k / N, o[1] + (q[1] - o[1]) * k / N]); });
       j.theory = m.dashed; j.pts = pts; j.modes = pts.slice(1).map(function () { return m.way || 'mark'; }); j.art = null; j.guess = pts.slice(1).map(function () { return m.dashed; });
     }
-    j.at = [a && { n: m.from, p: a }, b && { n: m.to, p: b }].filter(Boolean);
+    j.at = [a && { n: m.from, p: a, k: 'from' }].concat(mid, b && { n: m.to, p: b, k: 'to' }).filter(Boolean);
     var f = LM && LM.far && LM.far[j.id]; if (f) { j.far = f; if (f.href) j.facts = j.facts.concat([['The crossing', f.say, f.href]]); }
     return j;
   }
@@ -59,10 +61,12 @@
     return find(asked()) || (p && shown.filter(function (j) { return j.pids.indexOf(p) >= 0; })[0]) || shown[0] || null;
   }
 
+  function ends(j, to) { return [P(j.from), P(j.to)].filter(Boolean).join(to); }   // a move with no known start names only where they went
+
   // ---------- the account ----------
   function drawCard() {
     card.innerHTML = ''; if (!cur) return;
-    var a = el('article', 'jm'), h = el('h2', '', cur.title), w = el('p', 'a-when'), at = P(cur.from) + (cur.to ? ', to ' + P(cur.to) : '');
+    var a = el('article', 'jm'), h = el('h2', '', cur.title), w = el('p', 'a-when'), at = ends(cur, ', to ');
     h.id = 'a-title'; h.tabIndex = -1; a.appendChild(h);
     if (cur.when) w.appendChild(el('b', '', cur.when)); if (cur.when && at) w.appendChild(document.createTextNode(' · ')); w.appendChild(document.createTextNode(at)); a.appendChild(w);
     if (cur.text) a.appendChild(el('p', 'j-tx', cur.text));
@@ -94,19 +98,20 @@
       if (f[0] === LONG && by[FAR]) { last = by[FAR]; last.t = 'How far and how long'; last.p.push([f[1]]); return; }
       last = by[f[0]] = { t: f[0], p: [[f[1]]] }; box.push(last);
     });
-    if (cur.people.length && !by['Who travelled']) box.unshift(by['Who travelled'] = { t: 'Who travelled', p: [] });
+    var all = cur.people.concat((cur.plain || []).map(function (n) { return { n: n }; })), who = by['Who travelled'] || by.Who;
+    if (all.length && !who) box.unshift(who = { t: 'Who travelled', p: [] });
     if (!box.length) return;
-    var dl = el('dl', 'jm' + (cur.people.length > 1 ? ' many' : '')); dl.dataset.n = box.length;
+    var dl = el('dl', 'jm' + (all.length > 1 ? ' many' : '')); dl.dataset.n = box.length;
     box.forEach(function (b) {
       var d = el('div'), dd = el('dd'); d.appendChild(el('dt', '', b.t));
-      if (b === by['Who travelled'] && cur.people.length) { var w = el('p', 'j-who'); cur.people.forEach(function (p) { w.appendChild(link(p.n, p.href)); }); dd.appendChild(w); }
-      b.p.forEach(function (x) { dd.appendChild(words(x[0], x[1])); }); d.appendChild(dd); dl.appendChild(d);
+      if (b === who && all.length) { var w = el('p', 'j-who'); all.forEach(function (p) { w.appendChild(p.href ? link(p.n, p.href) : el('span', 'plain', p.n)); }); dd.appendChild(w); }
+      b.p.forEach(function (x) { if (b === who && all.length === 1 && x[0].replace(/\.$/, '') === all[0].n) return; dd.appendChild(words(x[0], x[1])); }); d.appendChild(dd); dl.appendChild(d);
     });
     facts.appendChild(dl);
     if (src.length) { var s = el('p', 'a-src', 'About the times: '); src.forEach(function (f, i) { if (i) s.appendChild(document.createTextNode('; ')); s.appendChild(f[2] ? link(f[1], f[2]) : document.createTextNode(f[1])); }); facts.appendChild(s); }
   }
   // other moves of the same people or the same surname in the branch
-  function names(j) { return j.title.replace(/\([^)]*\)/g, '').split('&').map(function (t) { return t.replace(/[’']s? (family|parents)\b.*|\b(family|and (family|children))\b.*/, '').trim().split(' ').pop().replace(/s$/, ''); }).filter(function (w) { return w.length > 2; }); }
+  function names(j) { return j.title.replace(/\([^)]*\)/g, '').replace(/ in [A-Z].*/, '').split(/&| and /).map(function (t) { return t.replace(/[’']s? (family|parents)\b.*|\b(family|and (family|children))\b.*/, '').trim().split(' ').pop().replace(/s$/, ''); }).filter(function (w) { return w.length > 2 && /^[A-Z]/.test(w); }); }
   function drawKin() {
     if (!kin) return; var me = cur && names(cur), ul = kin.querySelector('ul');
     var ks = cur ? shown.filter(function (j) { return j !== cur && j.group === cur.group && (j.pids.some(function (p) { return cur.pids.indexOf(p) >= 0; }) || names(j).some(function (w) { return me.indexOf(w) >= 0; })); }) : [];
@@ -123,7 +128,7 @@
     stops.innerHTML = ''; if (!cur) return;
     var two = cur.at.length > 1, b = cur.y1 || cur.y0;
     cur.at.forEach(function (p, i) {
-      var li = el('li'), t = el('span'), x = el('button'), say = !two ? '' : i ? (b ? 'There by ' + b : 'Where they went') : 'Where they left from';
+      var li = el('li'), t = el('span'), x = el('button'), say = p.t || (p.k === 'from' ? (two ? 'Where they left from' : '') : cur.w ? cur.w.replace(/^By /, 'There by ') : b ? 'There by ' + b : 'Where they went');
       x.type = 'button'; x.setAttribute('aria-pressed', String(stop === i)); x.appendChild(el('i', 'a-n', String(i + 1)));
       t.appendChild(el('b', '', P(p.n))); if (say) t.appendChild(el('span', '', say)); x.appendChild(t);
       x.addEventListener('click', function () { halt(); stop = stop === i ? -1 : i; press(); drawMap(); });
@@ -168,7 +173,7 @@
     var W = svg.clientWidth, Hh = svg.clientHeight; if (!W || !Hh) return;
     svg.setAttribute('viewBox', '0 0 ' + W + ' ' + Hh);
     var big = document.documentElement.classList.contains('ff-big'), fs = big ? 18 : 15, A = cur.at, path = cur.pts.length > 1 ? cur.pts : [];
-    var far = cur.far && LM, nw, se, lb = [0, 0, L.w, L.h];
+    var far = cur.far && LM && path.length, nw, se, lb = [0, 0, L.w, L.h];
     if (SH) { nw = ll(SH.box[3], SH.box[0]); se = ll(SH.box[2], SH.box[1]); lb = [nw[0], nw[1], se[0], se[1]]; }
     var see = A.length ? A.map(function (p) { return p.p; }).concat(path) : [];
     if (stop >= 0 && A[stop]) see = [A[stop].p];
@@ -200,7 +205,10 @@
     if (Y) { NOW.near = []; var was = {}; shown.forEach(function (j) { var q = S(j.at[0].p), k = q.map(Math.round).join(); if (j === cur || q[0] < 0 || q[1] < 0 || q[0] > W || q[1] > Hh) return; NOW.near.push([q, j]); if (Math.hypot(q[0] - real[0][0], q[1] - real[0][1]) < 2 || was[k]) return; was[k] = 1; sv('circle', { cx: q[0], cy: q[1], r: 6, 'class': 'a-dot' }, under); small.push([q[0] - 8, q[1] - 8, q[0] + 8, q[1] + 8]); }); }
     // numbered dots, as on Across the ocean: neighbours move apart, with a line back to the place
     var dots = real.map(function (q) { return q.slice(); }), inside = real.map(function (q) { return q[0] >= 0 && q[1] >= 0 && q[0] <= W && q[1] <= Hh; });
-    if (dots.length > 1 && inside[0] && inside[1]) { var dx = dots[1][0] - dots[0][0], dy = dots[1][1] - dots[0][1], g = Math.hypot(dx, dy), mv = (2 * R + 8 - g) / 2; if (mv > 0) { if (g < 0.5) { dx = 1; dy = 0; g = 1; } dots[0][0] -= dx / g * mv; dots[0][1] -= dy / g * mv; dots[1][0] += dx / g * mv; dots[1][1] += dy / g * mv; } }
+    for (var turn = 0; turn < 12; turn++) dots.forEach(function (o, i) { dots.slice(i + 1).forEach(function (q, n) {
+      if (!inside[i] || !inside[i + 1 + n]) return; var dx = q[0] - o[0], dy = q[1] - o[1], g = Math.hypot(dx, dy), mv = (2 * R + 8 - g) / 2; if (mv <= 0.1) return;
+      if (g < 0.5) { dx = 1; dy = 0; g = 1; } o[0] -= dx / g * mv; o[1] -= dy / g * mv; q[0] += dx / g * mv; q[1] += dy / g * mv;
+    }); });
     dots.forEach(function (q, i) { if (!inside[i]) return; q[0] = Math.min(Math.max(q[0], R + 3), W - R - 3); q[1] = Math.min(Math.max(q[1], R + 3), Hh - R - 3); });
     var cross = function (b, o) { return b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]; }, onSmall = function (b) { return small.some(function (o) { return cross(b, o); }); };
     var hit = function (b) { return b[0] < 4 || b[1] < 4 || b[2] > W - 4 || b[3] > Hh - 4 || boxes.some(function (o) { return cross(b, o); }); };
@@ -267,7 +275,7 @@
     if (sym !== trip.sym) { trip.sym = sym; trip.use.setAttribute('href', '#v-' + sym); }
     var ex = ps[ps.length - 1][0] - ps[i][0]; if (Math.abs(ex) > 4) trip.face = ex < 0 ? -1 : 1;
     trip.car.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(' + 1.7 * (way === 'mark' ? 1 : trip.face) + ' 1.7)');
-    if (year && cur.y1 > cur.y0) { year.hidden = false; year.textContent = Math.round(cur.y0 + (cur.y1 - cur.y0) * f); }
+    if (year && !cur.w && cur.y1 > cur.y0) { year.hidden = false; year.textContent = Math.round(cur.y0 + (cur.y1 - cur.y0) * f); }
   }
   function tick(now) {
     if (!trip || trip.paused) return; trip.t += Math.min(50, now - (trip.last || now)); trip.last = now; ahead();
@@ -322,7 +330,7 @@
     shown.forEach(function (j) {
       var e = few ? '' : era(j.y0); if (e !== last) { if (e) list.appendChild(el('h3', 'a-h', e)); ul = el('ul'); list.appendChild(ul); last = e; }
       var li = el('li'), b = el('button'), g = G[j.group]; b.type = 'button'; b.dataset.id = j.id; if (g) b.style.setProperty('--g', g[1]);
-      b.appendChild(el('b', '', j.title)); b.appendChild(el('span', '', [j.when, P(j.from) + (j.to ? ' to ' + P(j.to) : '')].filter(Boolean).join(' · ')));
+      b.appendChild(el('b', '', j.title)); b.appendChild(el('span', '', [j.when, ends(j, ' to ')].filter(Boolean).join(' · ')));
       b.addEventListener('click', function () { choose(j); mode(false); show(); $('a-title').focus({ preventScroll: true }); });
       li.appendChild(b); ul.appendChild(li);
     });
