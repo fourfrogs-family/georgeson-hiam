@@ -46,8 +46,8 @@
       var list = index[kind] || [], known = new Set(list.map(function (x) { return x.u; }));
       items.filter(allowed).forEach(function (x) {
         if (known.has(x.u)) return;
-        list.push({ n: x.t || x.n, u: x.u, b: x.branches || [x.b], y: x.date || String(x.y || ''),
-          s: x.s || x.kind || x.pl || '', x: [x.d || x.x, x.h, x.label, (x.tags || []).join(' ')].join(' ') });
+        list.push({ n: kind === 'mystery' ? (x.label || x.t) : x.t || x.n, u: x.u, b: x.branches || [x.b], y: x.date || String(x.y || ''),
+          s: x.s || x.kind || x.pl || '', x: [x.d || x.x, x.h, x.t, x.label, (x.tags || []).join(' ')].join(' ') });
       });
     }
     add('paper', data.papers);
@@ -75,7 +75,7 @@
   }
   function article(i) { return i < 49 ? data.oldPapers[i] : data.papers[i - 49]; }
   function book(i) { return i < 117 ? data.oldBooks[i] : data.stories[i - 117]; }
-  function door(s) { return s && (!s.b && !s.branches || allowed(s)) ? link(s.t || s.n, s.u) : null; }
+  function door(s) { return s && (!s.b && !s.branches || allowed(s)) ? link(s.label || s.t || s.n, s.u) : null; }
   function newspaper(i) {
     var x = article(i);
     return x && (!x.b || allowed(x)) ? link((x.t || x.n) + (x.date ? ' · ' + x.date : ''), x.u) : null;
@@ -97,7 +97,7 @@
   function storyLinks(box, s) {
     if (!data) return;
     data.questions.filter(allowed).filter(function (q) { return q.story === s.key; }).forEach(function (q) {
-      var p = el('p'); p.append(link('Solve a mystery · ' + q.t, q.u)); box.append(p);
+      var p = el('p'); p.append(link('Solve a mystery · ' + (q.label || q.t), q.u)); box.append(p);
     });
   }
   function inPaper(root, i) {
@@ -182,20 +182,20 @@
       q.refs.forEach(function (i) {
         var x = article(i), item = el('li'), a = newspaper(i);
         if (!a) return;
-        a.className = 'rec-tx'; item.append(a, el('span', [x.s,x.label].filter(Boolean).join(' · '))); src.append(item);
+        a.className = 'rec-tx'; item.append(a, el('span', ' · ' + [x.s,x.label].filter(Boolean).join(' · '))); src.append(item);
       });
       sources.append(el('h3','Read the sources'),src);
       var btn = el('button','Generate a lead','gf-lead'), tip = el('p',q.h,'gf-tip');
       tip.hidden = true; btn.type = 'button'; btn.setAttribute('aria-expanded','false');
       lead.append(el('h3','What to look for'),btn,tip);
-      var s = d.stories.find(function (x) { return x.key === q.story; });
+      var s = d.stories.find(function (x) { return x.key === q.story && allowed(x); });
       if (s) links.append(door(s));
       q.who.forEach(function (p) { links.append(' ',onWheel(p)); });
       cols.append(sources,lead); body.append(band,cols,links);
       var cfg = el('script'); cfg.type = 'application/json'; cfg.className = 'my-data';
       cfg.textContent = JSON.stringify({ ev:[],form:{ask:q.t,fields:[{k:'note',label:'What you found or remember'}],photo:false,person:q.who[0] || ''} });
       body.append(cfg); det.append(summary,body); li.append(det); list.append(li);
-      if (window.FFLink) FFLink.nodes(band.querySelector('.my-need'),q.who);
+      if (window.FFLink && FFLink.nodes) { var clue = band.querySelector('.my-need'); clue.setAttribute('data-ln','1'); FFLink.nodes(clue,q.who); }
     });
     document.addEventListener('click',function (e) {
       var b = e.target.closest('.gf-lead'); if (!b) return;
