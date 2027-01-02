@@ -368,7 +368,7 @@ def album_html():
                     f'<span>{E(s["theme"])}</span></button></li>')
         dots.append(f'<button type="button" class="fa-dot" data-to="{E(s["id"])}"{battr(s)} aria-label="{E(s["theme"])}: {E(s["title"])}"></button>')
         if cover_pic is None and pics:
-            cover_pic = pics[0]
+            cover_pic, cover_b = pics[0], battr(s)   # a shared link to other branches leaves this picture out
     if spreads and exists('calendar.html') and exists('calendar-data.js'):
         spreads.append(calendar_spread())
         tabs.append(f'<li><button type="button" class="fa-th fa-ccal" data-to="calendar">{icon("calendar", 26)}<span>Calendar</span></button></li>')
@@ -384,7 +384,7 @@ def album_html():
         cp = ''
         if cover_pic:   # the album-page size of the picture, with its shape set ahead so nothing moves when it loads
             big = small_of(cover_pic['img'])
-            cp = (f'<span class="fa-cover-photo" style="--ar:{shape_of(big)}"><img src="{E(big)}" alt="" decoding="async"></span>')
+            cp = (f'<span class="fa-cover-photo"{cover_b} style="--ar:{shape_of(big)}"><img src="{E(big)}" alt="" decoding="async"></span>')
         cover = (f'<div class="fa-cover" hidden><div class="fa-cover-in">{cp}<div class="fa-cover-w"><p class="fa-cover-k">The living family album</p>'
                  f'<p class="fa-cover-t">{E(SITE["family"])}</p>'
                  '<button type="button" class="fa-open">Open the album</button></div></div></div>')
