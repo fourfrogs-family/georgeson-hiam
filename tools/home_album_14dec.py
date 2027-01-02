@@ -154,6 +154,16 @@ def small_of(img):
     return out if os.path.isfile(dst) else img
 
 
+def shape_of(img):
+    """Width over height of a picture in the repo; a usual photo shape for one kept in the family store."""
+    src = os.path.join(ROOT, img)
+    if not os.path.isfile(src):
+        return 1.4
+    from PIL import Image
+    w, h = Image.open(src).size
+    return round(w / h, 4)
+
+
 def battr(x):
     return f' data-b="{E(x["b"])}"' if x.get('b') else ''
 
@@ -358,7 +368,7 @@ def album_html():
                     f'<span>{E(s["theme"])}</span></button></li>')
         dots.append(f'<button type="button" class="fa-dot" data-to="{E(s["id"])}"{battr(s)} aria-label="{E(s["theme"])}: {E(s["title"])}"></button>')
         if cover_pic is None and pics:
-            cover_pic = pics[0]
+            cover_pic, cover_b = pics[0], battr(s)   # a shared link to other branches leaves this picture out
     if spreads and exists('calendar.html') and exists('calendar-data.js'):
         spreads.append(calendar_spread())
         tabs.append(f'<li><button type="button" class="fa-th fa-ccal" data-to="calendar">{icon("calendar", 26)}<span>Calendar</span></button></li>')
@@ -371,11 +381,13 @@ def album_html():
                 '<p class="fa-acts"><a class="fa-btn" href="wheel.html">Open the Family Wheel</a></p></div></div></article></div></div></section>')
     cover = ''
     if SITE.get('cover', True):
-        cp = (f'<span class="fa-cover-pic"><img src="{E(thumb_of(cover_pic["img"]))}" alt="" decoding="async"></span>'
-              if cover_pic else '')
-        cover = (f'<div class="fa-cover" hidden><div class="fa-cover-in">{cp}<p class="fa-cover-k">The living family album</p>'
+        cp = ''
+        if cover_pic:   # the album-page size of the picture, with its shape set ahead so nothing moves when it loads
+            big = small_of(cover_pic['img'])
+            cp = (f'<span class="fa-cover-photo"{cover_b} style="--ar:{shape_of(big)}"><img src="{E(big)}" alt="" decoding="async"></span>')
+        cover = (f'<div class="fa-cover" hidden><div class="fa-cover-in">{cp}<div class="fa-cover-w"><p class="fa-cover-k">The living family album</p>'
                  f'<p class="fa-cover-t">{E(SITE["family"])}</p>'
-                 '<button type="button" class="fa-open">Open the album</button></div></div>')
+                 '<button type="button" class="fa-open">Open the album</button></div></div></div>')
     many = len(spreads) > 1
     nav = (f'<nav class="fa-tabs" aria-label="Turn to" hidden><ul>{"".join(tabs)}</ul></nav>' if many else '')
     bar = ('<div class="fa-bar" hidden><button type="button" class="fa-prev" aria-label="Previous page"><span aria-hidden="true">‹</span></button>'
@@ -416,7 +428,7 @@ ALBUM_JS = '''<script id="fa-album-js">(function () {
   }
   // FQC-012: a picture that does not load leaves no empty frame. Its spread falls back to typed words.
   function broken(im) {
-    var cp = im.closest('.fa-cover-pic'); if (cp) { cp.remove(); return; }
+    var cp = im.closest('.fa-cover-photo'); if (cp) { cp.remove(); return; }
     var sp = im.closest('.fa-spread'), fig = im.closest('.fa-pf'); if (fig) fig.remove();
     if (!sp || sp.querySelector('.fa-pf')) return;
     sp.classList.remove('fa-has-pic'); sp.classList.add('fa-only-rec', 'fa-nopic');
@@ -674,9 +686,16 @@ CSS = '<style id="home-album-14dec-css">\n/* Home as the Living Family Album (Co
   background-image: repeating-linear-gradient(45deg, rgba(255, 255, 255, .025) 0 2px, transparent 2px 5px), linear-gradient(#6b2236, #6b2236); }
 .fa-cover[hidden] { display: none; }
 .fa-covered .fa-book, .fa-covered .fa-bar { display: none; }
-.fa-cover-in { text-align: center; border: 2px solid rgba(217, 164, 65, .6); border-radius: 8px; padding: 26px 34px; max-width: 580px; }
-.fa-cover-pic { display: block; position: relative; box-sizing: border-box; width: min(192px, 100%); height: 132px; margin-inline: auto; background: #fffdf6; padding: 6px; transform: rotate(-1.5deg); margin-bottom: 14px; }
-.fa-cover-pic img { display: block; width: 100%; height: 100%; object-fit: contain; }   /* Halley 19 Dec "bad cropping": the whole photo, never a cut-off head */
+/* Not .fa-cover-pic: ff-pictures.js fits that class into a small fixed frame.
+   Halley's card, 2 Jan 2027, "Big picture beside the family name": --ch is the picture's height, --ar its shape.
+   The whole photo always shows (Halley 19 Dec "bad cropping"). Side by side on a computer, picture on top on a phone. */
+.fa-cover { --ch: 320px; }
+.fa-cover-in { box-sizing: border-box; width: 100%; display: flex; align-items: center; justify-content: center; gap: 36px; text-align: center; border: 2px solid rgba(217, 164, 65, .6); border-radius: 8px; padding: 22px 28px; }
+.fa-cover-photo { flex: 0 1 auto; display: block; position: relative; box-sizing: border-box; width: min(calc(var(--ch) * var(--ar, 1.4) + 20px), 520px); background: #fffdf6; padding: 10px; transform: rotate(-1deg); }
+.fa-cover-photo img { display: block; width: 100%; height: auto; aspect-ratio: var(--ar, 1.4); object-fit: contain; }
+.fa-cover-w { flex: 1 1 0; min-width: 15rem; max-width: 30rem; }
+.fa-cover-w .fa-cover-t { text-wrap: balance; }
+@media (max-width: 1124px) { html.ff-big .fa-cover-photo { max-width: 300px; } }
 .fa-cover-k { margin: 0; font: 600 15px/1.4 Inter, system-ui, sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #ecc97a; }
 .fa-cover-t { margin: 6px 0 18px; font: 700 clamp(1.5rem, 3.4vw, 2.3rem)/1.15 "Playfair Display", Georgia, serif; color: #f2d58f; text-shadow: 0 1px 0 rgba(0, 0, 0, .45), 0 -1px 0 rgba(255, 255, 255, .12); }
 .fa-open { min-height: 48px; padding: 0 24px; border-radius: 10px; border: 0; background: var(--fa-ochre); color: #2e1a0c; font: 700 16px/1 Inter, system-ui, sans-serif; cursor: pointer; }
@@ -740,22 +759,26 @@ html body:has(.fa-album) .fam-phone { display: none !important; } /* the header'
   .fa-text { font-size: 1rem; }
   .fa-three ul, .fa .fa-new-list { grid-template-columns: minmax(0, 1fr); }
   .fa-three li + li { border-left: 0; border-top: 1px solid #e2d3b2; }
-  .fa-cover { min-height: 340px; padding: 18px; }
-  .fa-cover-in { padding: 20px 16px; }
+  .fa-cover { min-height: 340px; padding: 18px; --ch: 200px; }
+  .fa-cover-in { flex-direction: column; gap: 14px; padding: 20px 16px; }
+  .fa-cover-photo { max-width: 100%; padding: 6px; width: min(calc(var(--ch) * var(--ar, 1.4) + 12px), 100%); }
+  .fa-cover-w { flex: none; min-width: 0; width: 100%; }
 }
 /* G1 QC 15 Dec: the cover gets shorter when space is tight, so "Open the album" stays in view above the phone tabs
    and the Tell us button (805 x 596, 320 x 568, Bigger text, a phone on its side). */
 @media (max-height: 760px), (max-width: 480px) {
-  .fa-cover { min-height: 0; padding: 12px; }
+  .fa-cover { min-height: 0; padding: 12px; --ch: 200px; }
   .fa-cover-in { padding: 14px 16px; }
-  .fa-cover-pic { width: min(150px, 100%); height: 96px; }
   .fa-cover-k { font-size: 15px; }
   .fa-cover-t { margin: 4px 0 12px; font-size: clamp(1.2rem, 3vw, 1.7rem); }
 }
-@media (max-height: 520px), (max-width: 480px) and (max-height: 700px) {
-  .fa-cover-pic { display: none; }
+@media (min-height: 640px) and (max-height: 760px) and (min-width: 761px) { .fa-cover { --ch: 260px; } }
+@media (max-height: 760px) and (max-width: 720px) { .fa-cover { --ch: 130px; } }
+@media (max-width: 480px) { html.ff-big .fa-cover { --ch: 120px; } }   /* Open stays clear of the phone tabs */
+@media (max-height: 520px), (max-width: 480px) and (max-height: 639px) {
+  .fa-cover-photo { display: none; }
 }
-@media (max-height: 700px) { html.ff-big .fa-cover-pic { display: none; } }
+@media (max-height: 700px) { html.ff-big .fa-cover-photo { display: none; } }
 @media (max-height: 600px) and (max-width: 480px) { html.ff-big .fa-cover-k { display: none; } }
 @media (max-height: 420px) {   /* a phone on its side: the family name is in the header already, so the cover is just the way in */
   .fa-cover { padding: 8px; }
@@ -826,6 +849,7 @@ def build_index(page):
 def build_share(share_src):
     head = share_src[:share_src.index('<main')]
     head = re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>\n?', '', head)
+    head = re.sub(r'<script id="share-to-add-31dec">.*?</script>\n?', '', head, flags=re.S)   # share.html forwards to Add something; this page must not
     head = re.sub(r'<title>[^<]*</title>', '<title>Share part of this Wheel: ' + E(SITE['family']) + '</title>', head, count=1)
     return head + SHARE_PAGE_MAIN + '</body>\n</html>\n'
 
