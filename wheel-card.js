@@ -164,10 +164,12 @@
     });
   }
   function memoryHtml(id) {
-    return REL.memories.filter(function (m) { return m.on.indexOf(id) >= 0; }).map(function (m) {
+    var l = REL.memories.filter(function (m) { return m.on.indexOf(id) >= 0; }).map(function (m) {
       return '<section class="wc-mem" aria-label="Family memory" tabindex="-1" data-wc-mem="' + esc(m.id) + '"><p class="wc-tell">' + nameLinks(m.text, id) + '</p>' + (m.by ? '<p>' + nameLinks(m.by, id) + '</p>' : '') +
-        (m.src ? '<p>Source: ' + esc(m.src) + '</p>' : '') + '<div class="wc-memgo"><a class="wc-link" data-wc-leave="1" href="' + esc(m.u) + '">Read the story</a><button type="button" class="wc-link wc-memlink" data-wc-copy="' + esc(id) + '&amp;memory=' + esc(m.id) + '" aria-live="polite">Copy memory link</button></div></section>';
-    }).join('');
+        (m.src ? '<p>Source: ' + esc(m.src) + '</p>' : '') + '<div class="wc-memgo">' + (m.u ? '<a class="wc-link" data-wc-leave="1" href="' + esc(m.u) + '">Read the story</a>' : '') + '<button type="button" class="wc-link wc-memlink" data-wc-copy="' + esc(id) + '&amp;memory=' + esc(m.id) + '" aria-live="polite">Copy memory link</button></div></section>';
+    });
+    // one memory shows; the others wait behind one line, so the family rows stay near
+    return (l[0] || '') + (l.length > 1 ? '<details class="wc-memmore"><summary>' + (l.length - 1) + (l.length > 2 ? ' more memories' : ' more memory') + '</summary>' + l.slice(1).join('') + '</details>' : '');
   }
   function relativeHtml(id, extras) {
     var r = REL.people[id], kin = kinOf(id), row = rowsFor(0, extras), first = kin[0];
@@ -210,7 +212,8 @@
   }
   // "?person=P010&memory=uncle-roy": the card opens at that memory. A memory no longer there leaves the person's card as it is.
   function showMemory(id) {
-    var m = [].filter.call(document.querySelectorAll('.wc-card [data-wc-mem="' + id + '"]'), function (x) { return x.offsetParent; }).pop(); if (!m) return;
+    var m = [].filter.call(document.querySelectorAll('.wc-card [data-wc-mem="' + id + '"]'), function (x) { return (x.closest('details') || x).offsetParent; }).pop(); if (!m) return;
+    if (m.closest('details')) m.closest('details').open = true;
     m.scrollIntoView({ block: m.offsetHeight > innerHeight * .4 ? 'start' : 'nearest' }); m.focus({ preventScroll: true });
   }
   // Birth order: the year in the list entry ("b. 1895", "1900–1931"), else the person's own birth date on the Wheel.
@@ -399,6 +402,7 @@
     '.wc-l1 .wc-life{margin:2px 0 0}.wc-l1 .wc-anchor{margin:2px 0 0;font-size:15px;color:#594c57}',
     '.wc-story{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:8px 0 0;padding:0 10px;border:1px solid #e4dccf;border-left:4px solid var(--wc-c,#B8860B);border-radius:8px;background:#fff;cursor:pointer;color:#2a1a2c;text-align:left;font:600 15px/1.2 "Playfair Display",Georgia,serif}',
     '.wc-story svg{flex:none;color:#8A5A00}.wc-story span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:underline;text-decoration-color:#B9B1A2;text-underline-offset:3px}',
+    '.wc-memmore>summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;font-size:15px}.wc-memmore>summary::-webkit-details-marker{display:none}.wc-memmore>summary::before{content:"+";width:1em;text-align:center}.wc-memmore[open]>summary::before{content:"–"}.wc-memmore>.wc-mem:first-of-type{margin-top:0}' +
     '.wc-mem{margin:10px 0 0;padding:10px 12px;border:1px solid #e4dccf;border-left:4px solid var(--wc-c,#B8860B);border-radius:8px;background:#fff}.wc-mem p{margin:0;font-size:15px;line-height:1.45;color:#4a4250}.wc-mem{scroll-margin-top:68px}.wc-mem:focus{outline:3px solid #cad942;outline-offset:2px}.wc-memgo{display:flex;flex-wrap:wrap;column-gap:16px}.wc-memlink{min-width:11.5em;justify-content:flex-start}.wc-mem .wc-tell{margin:0 0 6px;font-size:16px;line-height:1.5;color:#2a1a2c}',
     '.wc-in{display:inline;padding:6px 0;margin:-6px 0;border:0;background:none;font:inherit;font-weight:600;color:#2a1a2c;text-decoration:underline;text-decoration-color:#B9B1A2;text-underline-offset:3px;cursor:pointer}.wc-in:focus-visible{outline:3px solid #cad942;outline-offset:2px}',
     'html body #dossier-panel .wc-rel .wc-id h2{outline:none!important}.wc-rel>[hidden],.wc-card>.wc-rel[hidden]{display:none!important}',
@@ -799,7 +803,7 @@
       (sum.length ? '<p class="wc-sum">' + sum.map(function (v) { return '<span>' + esc(v) + '</span>'; }).join('') + '</p>' : '') +
       (anchor || rel ? '<p class="wc-anchor">' + esc([anchor, rel].filter(Boolean).join(' · ')) + '</p>' : '') + '<div class="wc-cousin"></div>' +
       (badge ? '<div class="wc-badge"></div>' : '') + '</div></div>' +
-      (REL.memories.some(function (m) { return m.on.indexOf(p.pid) >= 0; }) ? memoryHtml(p.pid) : feat) + kidsHtml +
+      memoryHtml(p.pid) + ((REL.memories.filter(function (m) { return m.on.indexOf(p.pid) >= 0; })[0] || {}).u ? '' : feat) + kidsHtml +
       '<div class="wc-acts"></div>' +
       (p.pid ? '<div class="wc-help" role="group" aria-label="Know something about ' + esc(who) + '?"><div>' +
         '<a class="wc-btn wc-dash" data-wc-leave="1" href="/add/?archive=GH&amp;person=' + encodeURIComponent(p.pid) + '&kind=memory">Share a memory or photo</a>' +
