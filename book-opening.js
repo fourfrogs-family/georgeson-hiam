@@ -12,7 +12,19 @@
     var s = getComputedStyle(btn), g = s.getPropertyValue('--gilt').trim() || '#E6CB7C';
     return { c: s.backgroundColor, k: s.color, a: g, f: 1, block: false, band: '<svg><rect y="0" width="100%" height="2" fill="' + g + '"/><rect y="5" width="100%" height="2" fill="' + g + '"/></svg>' };
   }
-  function dress(el, btn, x) { el.bko = look(btn, x); el.bko.x = x; el.style.setProperty('--cv', el.bko.c); }
+  function dress(el, btn, x) {
+    el.bko = look(btn, x); el.bko.x = x; el.style.setProperty('--cv', el.bko.c);
+    bar(el); ['load', 'error'].forEach(function (k) { el.addEventListener(k, function () { bar(el); }, true); }); if (document.fonts) document.fonts.ready.then(function () { bar(el); });
+  }
+  /* On a narrow window a page can fit without its scrollbar and not fit with it. Left alone, the browser settles on either one, depending
+     on what loaded first, and the same book's words and buttons sit in two places. So a page that fits without its scrollbar never has one. */
+  function bar(el) {
+    if (!el.isConnected) return;
+    if (window.innerWidth > 640) { el.style.overflowY = ''; return; }
+    el.style.overflowY = 'hidden'; var over = el.scrollHeight > el.clientHeight;
+    el.style.overflowY = over ? 'scroll' : '';
+  }
+  window.addEventListener('resize', function () { var el = document.querySelector('#bookstage > .openbook'); if (el && el.bko) bar(el); });
   function div(cls, css) { var d = document.createElement('div'); d.className = cls; d.style.cssText = css || ''; return d; }
 
   /* When a turn that runs from 'from' to 'to' on this easing curve is half done, which is when the page stands on edge. */
