@@ -867,7 +867,7 @@
    "aka": "Christian Leroy Siegfried",
    "say": "The printed genealogy gives his full name as Christian Leroy Siegfried. He married Sarah on 1 September 1904.",
    "src": "Printed family genealogy"
-   }
+  }
  },
  "memories": [
   {
@@ -920,6 +920,157 @@
    "src": "Stevens Point Journal, 6 September 1949",
    "id": "county-fair-1949",
    "story": "Two sisters, two third places"
+  },
+  {
+   "on": [
+    "P807",
+    "P506",
+    "P510"
+   ],
+   "text": "“Grandpa Walter spoke fondly of his Uncle Roy and how he sponsored him to come to the USA.” Walter’s granddaughter believes {P807:Roy} sponsored {P510:Rudy} too.",
+   "by": "",
+   "src": "",
+   "id": "uncle-roy-fondly",
+   "story": "The door opens",
+   "from": "walters-granddaughter"
+  },
+  {
+   "on": [
+    "P508",
+    "P510",
+    "P511",
+    "P507"
+   ],
+   "text": "In the family {P510:Rudolf} was “Rudy”, and {P508:Helmuth} became “Albert” in America. {P511:Hermann} stayed in Germany, and {P507:Richard} was killed in the First World War.",
+   "by": "Told by Walter’s granddaughter",
+   "src": "",
+   "id": "rudy-and-albert",
+   "story": "",
+   "from": "walters-granddaughter"
+  },
+  {
+   "on": [
+    "P141"
+   ],
+   "text": "Her daughter Etta said a male relative built the family’s houses in Pasadena. Etta “worked for Sears in her working days”. Jens Rasmussen’s house stood two doors down.",
+   "by": "Told by Walter’s granddaughter",
+   "src": "",
+   "id": "etta-at-sears",
+   "story": "Ninety on Roosevelt Avenue",
+   "from": "walters-granddaughter"
+  },
+  {
+   "on": [
+    "P146",
+    "P140"
+   ],
+   "text": "“I remember Aunt {P146:Darleen} telling me there were 2 brothers from Denmark and one took the Georgeson name and the other chose Yorkson.”",
+   "by": "Told by Walter’s granddaughter",
+   "src": "",
+   "id": "two-brothers-from-denmark",
+   "story": "Three spellings and a lost farm",
+   "from": "walters-granddaughter"
+  },
+  {
+   "on": [
+    "P512"
+   ],
+   "text": "Irene was born in Hayward in February 1937, and “lived there briefly as well”.",
+   "by": "Told by Walter’s granddaughter",
+   "src": "",
+   "id": "irene-hayward",
+   "story": "",
+   "from": "walters-granddaughter"
+  },
+  {
+   "on": [
+    "P010",
+    "P005"
+   ],
+   "text": "On the farm near Hayward in the 1930s, “between the far north climate and the Great Depression they were unable to make a go of it and quit-claimed (Grandpa Walter’s words) the place”. {P010:Walter}, {P011:Jenny} and {P005:Marian} went back to Chicago, where he could find work.",
+   "by": "Told by Walter’s granddaughter",
+   "src": "",
+   "id": "quit-claimed",
+   "story": "",
+   "from": "walters-granddaughter"
+  },
+  {
+   "on": [
+    "P011"
+   ],
+   "text": "In the ship photo Jenny is in the front row, second from the right, in a white beret or cloche. The family first stayed with an uncle and aunt in Chicago.",
+   "by": "Told by Walter’s granddaughter",
+   "src": "",
+   "id": "jenny-on-the-ship",
+   "story": "",
+   "from": "walters-granddaughter"
+  },
+  {
+   "on": [
+    "P011",
+    "P010"
+   ],
+   "text": "{P010:Walter} and {P011:Jenny} came over separately and met in Chicago. They married in 1928, “on her birthday June 30”.",
+   "by": "Told by Walter’s granddaughter",
+   "src": "",
+   "id": "met-in-chicago",
+   "story": "A wedding on her birthday",
+   "from": "walters-granddaughter"
+  },
+  {
+   "on": [
+    "P020"
+   ],
+   "text": "Wilhelmine “was always referred to as being bohemian”.",
+   "by": "Told by Walter’s granddaughter",
+   "src": "",
+   "id": "always-bohemian",
+   "story": "",
+   "from": "walters-granddaughter"
+  },
+  {
+   "on": [
+    "P020"
+   ],
+   "text": "Wilhelmine and George Dörfert helped {P010:Walter} and {P011:Jenny} finance their farm.",
+   "by": "Told by Walter’s granddaughter",
+   "src": "",
+   "id": "farm-loan",
+   "story": "",
+   "from": "walters-granddaughter"
+  },
+  {
+   "on": [
+    "P019"
+   ],
+   "text": "“Grandpa Walter said his grandmother was Polish, though.”",
+   "by": "Told by Walter’s granddaughter",
+   "src": "",
+   "id": "polish-grandmother",
+   "story": "",
+   "from": "walters-granddaughter"
+  },
+  {
+   "on": [
+    "P032"
+   ],
+   "text": "Walter’s granddaughter wonders if Friedrich wrote in his sermon book “as a gift to his young son when he left” for America.",
+   "by": "",
+   "src": "",
+   "id": "gift-to-his-son",
+   "story": "The sermon book",
+   "from": "walters-granddaughter"
+  },
+  {
+   "on": [
+    "P018"
+   ],
+   "text": "Walter’s granddaughter has wondered if Ernst and his sisters, “being so very young, went to live with aunts or uncles” when {P032:Friedrich} left in 1867.",
+   "by": "",
+   "src": "",
+   "id": "left-with-relatives",
+   "story": "The sermon book",
+   "from": "walters-granddaughter"
   }
  ]
 }

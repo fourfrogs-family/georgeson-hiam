@@ -15,6 +15,8 @@
 
     python3 -I tools/relatives_31dec.py            # from the repo root; safe to run again
     python3 -I tools/relatives_31dec.py --check    # exit 1 if a file is out of date or a card name has no person
+    python3 -I tools/relatives_31dec.py --remove walters-granddaughter
+                               # takes one person's memories ("from") out for good: this file, the cards and their links
 Then: node tools/site_search_26dec.js, tools/version_tags.py (last). An archive without the json is left alone.
 """
 import glob, json, os, re, sys
@@ -22,6 +24,11 @@ CHECK, SRC, OUT = '--check' in sys.argv, 'tools/relatives_31dec.json', 'relative
 TAG = '<script id="relatives-31dec" src="relatives-data.js"></script>\n'
 if not os.path.isfile(SRC): print('no relatives in this archive'); sys.exit(0)
 D, bad = json.load(open(SRC, encoding='utf-8')), []
+
+if '--remove' in sys.argv:
+    who = sys.argv[sys.argv.index('--remove') + 1]; n = len(D['memories']); D['memories'] = [m for m in D['memories'] if m.get('from') != who]
+    if n == len(D['memories']): sys.exit('no memories from ' + who)
+    open(SRC, 'w', encoding='utf-8').write(json.dumps(D, ensure_ascii=False, indent=1)); print('removed', n - len(D['memories']), 'memories from', who)
 
 
 def grab(t, name):
@@ -56,9 +63,10 @@ ST = {s['t']: i for i, s in enumerate(js('discoveries-data.js', 'DISCOVERY_STORI
 mem = []
 if len({m.get('id') for m in D['memories']}) != len(D['memories']) or not all(re.fullmatch(r'[a-z0-9-]+', m.get('id') or '') for m in D['memories']): bad.append('every memory needs its own id')
 for m in D['memories']:
-    if m['story'] not in ST: bad.append('no such story: ' + m['story']); continue
+    if m['story'] and m['story'] not in ST: bad.append('no such story: ' + m['story']); continue
     if any(v.get('held') and (k in m['on'] or '{%s:' % k in m['text'] + m['by']) for k, v in D['people'].items()): bad.append('a memory names someone held')
-    mem.append(dict(m, u='discoveries.html?view=stories&book=%d' % ST[m['story']]))
+    if not m['story'] and not m.get('from'): bad.append('a memory with no story needs to say who it is from: ' + m['id'])
+    mem.append(dict({k: v for k, v in m.items() if k != 'from'}, u='discoveries.html?view=stories&book=%d' % ST[m['story']] if m['story'] else ''))
 PEOPLE = {k: v for k, v in D['people'].items() if not v.get('held')}
 for k, v in PEOPLE.items():   # fail closed: possibly living (no death year, born after 1916) must be held
     if not v.get('dy') and not re.search(r'\d{4}.\d{4}', v['y']) and int((re.search(r'\d{4}', v.get('by') or v['y']) or [0])[0]) > 1916: bad.append(k + ' may be living: mark held')
