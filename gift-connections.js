@@ -90,12 +90,22 @@
     row(box, 'Stories', (x.books || []).map(function (i) { return door(book(i)); }));
     row(box, 'Solve a mystery', (x.qs || []).map(function (i) { return door(data.questions[i - 1]); })
       .concat((x.existing || []).map(function (id) { return door(data.oldQuestions[id]); })));
-    row(box, 'On the map', (x.places || []).map(function (p) { return link(data.places[p], 'storymap.html?place=' + p); }));
+    row(box, 'On the map', (x.places || []).map(function (p) { return link(data.places[p], 'storymap.html?place=' + encodeURIComponent(p) + '&branch=' + encodeURIComponent(x.branches[x.branches.length - 1])); }));
     row(box, 'On the Wheel', x.who.map(onWheel));
     references(box, x.refs);
   }
+  // A newspaper name can refer to several people. Keep the shared linker's place
+  // and date links, and only retain personal links supported by this reading.
+  function checkNames(root, x) {
+    if (!x || !root) return;
+    root.querySelectorAll('a.ff-ln[data-ln="person"]').forEach(function (a) {
+      var pid = new URL(a.href, location.href).searchParams.get('person');
+      if (!pid || !(x.who || []).includes(pid)) a.replaceWith(document.createTextNode(a.textContent));
+    });
+  }
   function storyLinks(box, s) {
     if (!data) return;
+    checkNames(box,s);
     data.questions.filter(allowed).filter(function (q) { return q.story === s.key; }).forEach(function (q) {
       var p = el('p'); p.append(link('Solve a mystery · ' + (q.label || q.t), q.u)); box.append(p);
     });
@@ -104,6 +114,7 @@
     ready.then(function (d) {
       if (!d || root.dataset.gfPaper !== String(i) || !root.isConnected || i < 0) return;
       var box = el('div', '', 'gf-box'), p = article(i);
+      if (i >= 49) checkNames(root,p);
       var ss = d.stories.filter(function (s) { return s.refs.includes(i); }).map(door);
       if (p && p.books) ss = ss.concat(p.books.map(function (id) { return door(book(id)); }));
       row(box, 'Stories', ss);
@@ -195,7 +206,7 @@
       var cfg = el('script'); cfg.type = 'application/json'; cfg.className = 'my-data';
       cfg.textContent = JSON.stringify({ ev:[],form:{ask:q.t,fields:[{k:'note',label:'What you found or remember'}],photo:false,person:q.who[0] || ''} });
       body.append(cfg); det.append(summary,body); li.append(det); list.append(li);
-      if (window.FFLink && FFLink.nodes) { var clue = band.querySelector('.my-need'); clue.setAttribute('data-ln','1'); FFLink.nodes(clue,q.who); }
+      if (window.FFLink && FFLink.nodes) { var clue = band.querySelector('.my-need'); clue.setAttribute('data-ln','1'); FFLink.nodes(clue,q.who); checkNames(clue,q); }
     });
     document.addEventListener('click',function (e) {
       var b = e.target.closest('.gf-lead'); if (!b) return;
