@@ -155,7 +155,7 @@
       function batch() {
         more.remove();
         rows.slice(from, from + 12).forEach(function (p) {
-          var item = el('div','','gf-row'); item.append(newspaper(p), el('p', [p.s,p.label].filter(Boolean).join(' · '),'gf-label'),
+          var item = el('div','','gf-row'); item.append(newspaper(p.id), el('p', [p.s,p.label].filter(Boolean).join(' · '),'gf-label'),
             el('p',p.x.slice(0,200) + (p.x.length > 200 ? '…' : ''))); result.append(item);
         });
         from += 12; if (from < rows.length) result.append(more);
