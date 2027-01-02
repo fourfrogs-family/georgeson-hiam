@@ -215,6 +215,7 @@ window.FF_SEARCH = {
 {"n":"LeRoy Clifford Hiam","u":"wheel.html?person=P223","y":"1933–1981","s":"Sibling of Thomas Duane Hiam","b":["hiam"]},
 {"n":"Richard Lee Hiam","u":"wheel.html?person=P224","y":"1947–1962","s":"Sibling of Thomas Duane Hiam","b":["hiam"]},
 {"n":"Lester E. Dailey","u":"wheel.html?person=P645","y":"1915–1998","a":"Lester Erwin Dailey; Lester Irving Dailey","s":"Sibling of Mary E. Dailey","b":["georgeson"]},
+{"n":"Evelyn M. Dailey","u":"wheel.html?person=P009","y":"1926–2017","s":"Sibling of Mary E. Dailey","b":["georgeson"]},
 {"n":"Hermann Karl Rosenow","u":"wheel.html?person=P511","y":"b. 1893","s":"Sibling of Walter Reinhold Rosenow","b":["rosenow"]},
 {"n":"Richard Ernst Rosenow","u":"wheel.html?person=P507","y":"1896–1916","s":"Sibling of Walter Reinhold Rosenow","b":["rosenow"]},
 {"n":"Rudolf Rosenow","u":"wheel.html?person=P510","y":"b. 1898","a":"Rudolph","s":"Sibling of Walter Reinhold Rosenow","b":["rosenow"]},
