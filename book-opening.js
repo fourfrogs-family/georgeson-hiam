@@ -15,9 +15,12 @@
   function dress(el, btn, x) { el.bko = look(btn, x); el.bko.x = x; el.style.setProperty('--cv', el.bko.c); }
   function div(cls, css) { var d = document.createElement('div'); d.className = cls; d.style.cssText = css || ''; return d; }
 
-  /* Each face (spine, cover, its marbled inside, both sides of the page) is its own flat sheet hung on the hinge, and the browser
-     itself hides a sheet that faces away (backface-visibility), so a busy device never shows a page in mirror writing. Nothing is
-     nested in 3D, which browsers draw differently. */
+  /* When a turn that runs from 'from' to 'to' on this easing curve is half done, which is when the page stands on edge. */
+  function edge(c, from, to) { var lo = 0, hi = 1, m, i; function b(u, p, q) { return 3 * u * (1 - u) * (1 - u) * p + 3 * u * u * (1 - u) * q + u * u * u; } for (i = 0; i < 24; i++) { m = (lo + hi) / 2; if (b(m, c[1], c[3]) < .5) lo = m; else hi = m; } return from + (to - from) * b(lo, c[0], c[2]); }
+
+  /* Each face (spine, cover, its marbled inside, both sides of the page) is its own flat sheet hung on the hinge, never nested in
+     3D, which browsers draw differently. A sheet that faces away is hidden twice, so no page ever shows in mirror writing: by the
+     browser (backface-visibility), which holds on a busy device, and by the clock as it stands on edge, for browsers without that. */
   function scene(stage, el, btn) {
     var L = el.bko, x = L.x, phone = window.innerWidth <= 640, O = phone ? 0 : 10, e = el.getBoundingClientRect(), W = phone ? e.width : e.width / 2, hx = phone ? e.left : e.left + W, H = e.height + 2 * O;
     var anims = [], own = getComputedStyle(el), pb = div('bko');
@@ -55,12 +58,12 @@
     function turn(f, k, curve, from, to) {   // f goes over, and k is its other side
       var ease = 'cubic-bezier(' + curve + ')';
       add(f, [{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(-180deg)' }], from, to, ease, 'forwards'); add(k, [{ transform: 'rotateY(180deg)' }, { transform: 'rotateY(0deg)' }], from, to, ease);
-      shown(k, from, END);
+      var m = edge(curve, from, to); shown(k, m - 15, END); return m + 15;   // both for a moment on edge, so there is never a gap
     }
-    var inside = sheet('bko-in', true, W + O, O); turn(front, inside, [.45, .05, .35, 1], FLY + 30, FLY + 570);
+    var inside = sheet('bko-in', true, W + O, O); shown(front, 0, turn(front, inside, [.45, .05, .35, 1], FLY + 30, FLY + 570));
 
     // one marbled page: on a computer the story's left-hand page is on its back
-    var face = sheet('bko-pf', false, W, 0), back = sheet('bko-pb', true, W, 0); shown(face, FLY, END); turn(face, back, [.4, .1, .35, 1], FLY + 170, END);
+    var face = sheet('bko-pf', false, W, 0), back = sheet('bko-pb', true, W, 0); shown(face, FLY, turn(face, back, [.4, .1, .35, 1], FLY + 170, END));
     if (phone) { add(back, [{ opacity: 1 }, { opacity: 0 }], 830, 990); add(inside, [{ opacity: 1 }, { opacity: 0 }], 750, 910); }
     function page() {   // copied as late as possible, so a picture that has just arrived has already set the page
       if (phone || back.firstChild || !el.isConnected) return;
