@@ -109,6 +109,7 @@ for c in CARDS:
     out_cards.append({'id': c['id'], 'b': c['branch'], 'pid': pid, 'name': c['name'], 'years': years,
                       # photos sit in the site's own picture folder (site.json img_dir)
                       'photo': (site['img_dir'].replace('./', '', 1) + c['photo']) if c.get('photo') else None,
+                      **({'doc': c['photo_doc']} if c.get('photo_doc') else {}),   # the whole photo a portrait was taken from
                       'py': c.get('photo_year', ''), 'art': c.get('art', ''),
                       'role': c.get('role', ''), 'fun': c['fun'], 'back': c['back'], 'stats': stats, 'src': c['src']})
 
