@@ -123,5 +123,6 @@
     });
     root.scrollTop = 0;
   }
-  window.FFGiftPapers = { load: load, decorate: decorate };
+  function catalog() { return read(22).then(function (rows) { if (!rows.length) throw new Error('Missing edition'); return rows.map(article); }); }   // the list alone, in the same order (the Calendar)
+  window.FFGiftPapers = { load: load, decorate: decorate, catalog: catalog };
 }());

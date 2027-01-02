@@ -535,7 +535,7 @@ html body:not(#cd-a):not(#cd-b):not(#cd-c) .adddate { max-width: none !important
 </style>
 <script src="family-lines-data.js?v=6cd10539"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=e90079b4"></script><script src="ff-linker-data.js?v=4890cba7"></script><script src="ff-linker.js?v=e602e20b"></script><script src="/assets/engine/explore/v1.1.23/explore.js"></script><script src="/assets/engine/explore/v1.1.23/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC --><script src="gift-connections.js?v=716a3f73"></script><!-- SITE-SEARCH-26DEC --><script src="/assets/engine/search/v1.0.2/ff-search.js" data-index="site-search-data.js?v=cd97ff89"></script><!-- /SITE-SEARCH-26DEC -->
 <script src="/assets/engine/v1.8.0/place-names.js"></script>
-<link rel="stylesheet" href="calendar-day-first.css?v=f925cad4"></head>
+<link rel="stylesheet" href="calendar-day-first.css?v=f925cad4"><link rel="stylesheet" href="calendar-papers.css?v=ba9a30b5"></head>
 <body>
 <header class="top">
   <div class="lead">
@@ -550,7 +550,7 @@ html body:not(#cd-a):not(#cd-b):not(#cd-c) .adddate { max-width: none !important
   </nav>
   <a class="site-home" href="index.html" title="Home" aria-label="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg></a>
 </header>
-<div class="bar"><span class="seg" role="group" aria-label="View"><button class="segb on" id="v-cal">Day by day</button><button class="segb" id="v-yrs">Year by year</button></span></div>
+<div class="bar"><span class="seg" role="group" aria-label="View"><button class="segb on" id="v-cal">Day by day</button><button class="segb" id="v-yrs">Year by year</button></span><button type="button" id="cal-papers" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/></svg>Newspapers</button></div>
 <section id="years" aria-label="Every dated event, oldest first" hidden>
   <div class="yhead"><h1>Year by year</h1><div class="sub" id="yrs-sub"></div><div id="yrs-jump" class="yjump"></div></div>
   <div id="yrs-list"></div>
@@ -619,7 +619,7 @@ function rememberDay(profileHref = '') {
   history.replaceState({ ...history.state, calendarDay: { y, m, d, profileHref } }, '');
 }
 const esc = (t) => String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
-const shown = (e) => (!state.sel.size || state.sel.has(e.b) || !e.b) && (!window.FFLines || FFLines.keep((e.p || []).map((x) => x[1]), e.b));   // Family lines row (12 Dec 2026)
+const shown = (e) => e.paper || ((!state.sel.size || state.sel.has(e.b) || !e.b) && (!window.FFLines || FFLines.keep((e.p || []).map((x) => x[1]), e.b)));   // Family lines row (12 Dec 2026)
 const onDay = (m, d) => EVENTS.filter((e) => e.m === m && e.d === d && shown(e));
 function renderPills() {
   const all = !state.sel.size;
@@ -858,5 +858,6 @@ if (window.FFLines) {
   _render();
 }
 </script>
+<script src="family-media-list.js?v=e48f4cbf"></script><script src="papers-gift.js?v=4237e900"></script><script src="calendar-papers-data.js?v=c50bacf2"></script><script src="calendar-papers.js?v=4db13ab0"></script>
 <script src="calendar-day-first.js?v=845cf89e"></script></body>
 </html>
