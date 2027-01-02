@@ -1438,8 +1438,8 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
 #viewer.np .v-art.note:not([hidden]) { background: #fff; box-shadow: none; border-radius: 10px; font-family: Inter, system-ui, sans-serif; }
 #viewer .v-art.note h4 { margin: 0 0 8px; font-size: 1.35em; line-height: 1.2; text-align: left; text-transform: none; }
 #viewer .v-art.note p { text-align: left; hyphens: manual; }
-#viewer .v-marks:not([hidden]) { display: block; position: absolute; pointer-events: none; z-index: 2; }
-#viewer .v-marks i { position: absolute; background: rgba(250, 214, 46, .45); mix-blend-mode: multiply; border-radius: 2px; box-shadow: 0 0 0 2px rgba(250, 214, 46, .45); }
+#viewer .v-marks:not([hidden]) { display: block; position: absolute; pointer-events: none; z-index: 2; mix-blend-mode: multiply; }
+#viewer .v-marks i { position: absolute; background: rgba(250, 214, 46, .5); mix-blend-mode: multiply; }   /* no edge: lines of one passage meet */
 #viewer mark, #viewer .v-art mark { background: #fbe36a; color: inherit; padding: 0 .08em; border-radius: 2px; }
 #v-hl-btn[aria-pressed="true"] { background: #2a1a2c; color: #fff; }
 #viewer.np .zoom-btn[disabled] { opacity: .4; cursor: default; }
@@ -1458,6 +1458,8 @@ html.ff-big #viewer.np .zoom-box { zoom: .8; }   /* Bigger text zooms the page; 
 /* people and context under the caption (Halley 15 Dec 9:44 pm PT: articles and records need context and who the people are) */
 #v-caption .pc-who, #v-caption .pc-back { display: block; margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--hair, rgba(42,26,44,.14)); }
 #v-caption .pc-h { display: block; margin: 0 0 3px; font: 600 15px/1.4 Inter, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #4a4250; }
+#v-caption .pc-who { display: flex; flex-wrap: wrap; column-gap: 26px; }   /* RECORD-PASSAGES-2JAN: left to right */
+#v-caption .pc-who > .pc-h { flex: 0 0 100%; }
 #v-caption .pc-who > span:not(.pc-h) { display: block; margin: 0; padding: 4px 0; font-size: 15px; line-height: 1.45; }   /* 06 F-pc-a: each row at least 24 px (WCAG 2.5.8) */
 #v-caption .pc-who a { font-weight: 600; }
 #v-caption .pc-who i { font-style: normal; color: #4a4250; }
@@ -2365,11 +2367,11 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 </div>
 
 <script src="calendar-data.js?v=70ed6a2b"></script>
-<script src="discoveries-data.js?v=59095731"></script><script src="ff-linker-data.js?v=4890cba7"></script><script src="ff-linker.js?v=e602e20b"></script><script src="archive-name-counts.js?v=1e5031de"></script>
+<script src="discoveries-data.js?v=892e5855"></script><script src="ff-linker-data.js?v=4890cba7"></script><script src="ff-linker.js?v=e602e20b"></script><script src="archive-name-counts.js?v=1e5031de"></script>
 <script src="charts-14dec.js?v=756ff37e"></script>
-<script src="papers-data.js?v=4eaf5a53"></script>
+<script src="papers-data.js?v=3300d594"></script>
 <script src="papers-gift.js?v=9793a42f"></script>
-<script src="papers-text.js?v=b7db025b"></script><script src="ff-highlight-boxes.js?v=964add57"></script>
+<script src="papers-text.js?v=5ed4e66b"></script><script src="ff-highlight-boxes.js?v=4328384c"></script><script src="record-kin-data.js?v=6c7902da"></script>
 <script src="album-records-data.js?v=1611cb5d"></script><script src="photo-sides-data.js?v=095bd466"></script>
 <script>if (window.FFPlace) FFPlace.tidyData();</script>
 <script>
@@ -4611,19 +4613,9 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (x.tx) return { k: 'Transcript', p: String(x.tx).split(/\n\s*\n/) };
     return { k: 'No typed text', p: [], none: true, n: (x.txWhy || ((x.y || 0) >= 1964 ? 'Clippings from 1964 on are not typed out here.' : 'There is no typed text of this clipping yet.')) + ' The caption tells what it says.' };   // PAPER-PEOPLE-22DEC: say why, never a dimmed button
   }
-  function pdNames(x) {   // the words the Highlight button marks: the tagged people's names and the family names
-    var seen = {}, out = [];
-    pdWho(x).forEach(function (w) { String(w[0]).split(/[^A-Za-zÀ-ɏ']+/).forEach(function (t) { t = t.replace(/^'+|'+$/g, ''); if (t.length >= 3 && !/^(mrs|miss|the|and|nee)$/i.test(t) && !seen[t.toLowerCase()]) { seen[t.toLowerCase()] = 1; out.push(t); } }); });
-    Object.keys(BRNAME).forEach(function (k) { var t = BRNAME[k]; if (!seen[t.toLowerCase()]) { seen[t.toLowerCase()] = 1; out.push(t); } });
-    return out;
-  }
-  function pdMark(root, names) {   // wrap the names in <mark>, text only, never inside links
-    if (!names.length) return;
-    var re = new RegExp('\\b(' + names.map(function (n) { return n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')\\b', 'gi');
-    var one = new RegExp(re.source, 'i'), w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), list = [], n;
-    while ((n = w.nextNode())) if (one.test(n.nodeValue) && !n.parentNode.closest('mark')) list.push(n);
-    list.forEach(function (t) { re.lastIndex = 0; var s = document.createElement('span'); s.innerHTML = esc(t.nodeValue).replace(re, '<mark>$1</mark>'); t.parentNode.replaceChild(s, t); });
-  }
+  function pdKey(x) { return x.img ? x.img : 'head:' + (x.head0 || x.head || ''); }   // RECORD-PASSAGES-2JAN
+  function pdMark(root, key) { if (window.FFPassages) FFPassages.mark(root, pd.hl ? FFPassages.quotes(key) : []); }   // the passage this record is shown for, never people's names
+  function pdWords(key) { return !!(window.FFPassages && FFPassages.quotes(key).length); }
   /* the paper: Front page, then each section in order; Years narrows what is printed, never the size of a slot */
   function pdPer() { return window.matchMedia('(max-width: 600px)').matches ? 4 : window.matchMedia('(max-width: 900px)').matches || document.documentElement.classList.contains('ff-big') ? 6 : 8; }
   function pdFrontN() { return window.matchMedia('(max-width: 600px)').matches ? 2 : 4; }
@@ -4735,7 +4727,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     var sec = ppSec(x), paper = pdPaper(x), held = pdHeld(x), d = {
       np: true, x: x, k: PD_KIND[sec], kd: [x.y ? String(x.y) : 'Undated', paper].filter(Boolean).join(' • '), t: x.head,
       f: pdScan(x) ? x.img : PD_BLANK, c: pdScan(x) ? (x.cap || '') : '', tx: pdTx(x), sx: x.cite || (x.mast ? 'The ' + x.mast + ', ' + x.date : ''), pp: pdWho(x),
-      bx: pdScan(x) ? (PD_TX.boxes[pdBase(x.img)] || []) : [], names: pdNames(x), art: ''
+      bx: pdScan(x) ? (PD_TX.boxes[pdBase(x.img)] || []) : [], key: pdKey(x), art: ''
     };
     if (x.gift && opening !== true) {   // Link only the visible article. Opening one page need not link every other page first.
       Object.defineProperty(d, 'art', { configurable: true, get: function () {
@@ -4783,11 +4775,11 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   }
   function pdArt(d) { VART.classList.toggle('note', !!d.note); VART.innerHTML = d.art;
     if (d.x && d.x.gift) window.FFGiftPapers.decorate(VART, d.x);
-    if (pd.hl && !pdHeld(d.x)) pdMark(VART, d.names);
+    if (!pdHeld(d.x)) pdMark(VART, d.key);
   }
-  function pdCanMark() {   // names can be marked on a scan on show, in typed text, or in the article's own words; never on a summary or on a scan that needs a sign-in
+  function pdCanMark() {   // a passage can be marked on a scan on show, in typed text, or in the article's own words; never on a summary or on a scan that needs a sign-in
     var d = viewer.list && viewer.list[viewer.pos]; if (!d || !d.np) return;
-    var seen = !d.art && !/^data:/.test(VIMG.src), words = (d.tx && !d.tx.none) || (d.art && !pdHeld(d.x));
+    var seen = !d.art && !/^data:/.test(VIMG.src), words = pdWords(d.key) && ((d.tx && !d.tx.none) || (d.art && !pdHeld(d.x)));
     VHL.disabled = !((seen && d.bx.length) || words); VHL.setAttribute('aria-pressed', String(pd.hl && !VHL.disabled));
   }
   VIMG.addEventListener('load', pdCanMark);
@@ -4803,7 +4795,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (!np) {
       ['read', 'src', 'ppl', 'zoom'].forEach(function (j) { document.getElementById('v-' + j + '-btn').disabled = false; });
       /* Halley 15 Dec: a picture with writing on it, opened from a story (or the album or records), can be highlighted too */
-      if (d && d.f && d.bx === undefined) { d.bx = PD_TX.boxes[pdBase(d.f)] || []; d.names = pdNames({ who: d.pp || [] }); d.hlx = !!(d.bx.length || d.tx); }
+      if (d && d.f && d.bx === undefined) { d.bx = PD_TX.boxes[pdBase(d.f)] || []; d.key = d.f; d.hlx = !!(d.bx.length || (d.tx && pdWords(d.key))); }
       VHL.hidden = !(d && d.hlx); VHL.disabled = false; VHL.setAttribute('aria-pressed', String(!!(d && d.hlx && pd.hl)));
       VMK.hidden = true; if (d && d.hlx) { pdPlace(); if (!VIMG.complete) VIMG.addEventListener('load', pdPlace, { once: true }); }
       return;
@@ -4821,7 +4813,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     pdPanelBase(k);
     var d = viewer.list[viewer.pos]; if (!d || !(d.np || d.hlx)) return;
     if (d.np) pd.keep = viewer.open;
-    if (viewer.open === 'read' && pd.hl) pdMark(document.getElementById('v-tx'), d.names);
+    if (viewer.open === 'read') pdMark(document.getElementById('v-tx'), d.key);
   };
   var pdZoomBase = setZoom;
   setZoom = function (on) {
@@ -5017,19 +5009,22 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   function pcHead(d) { return !d ? 'People' : d.np ? 'People in this article' : PC_REC[pdBase(d.f)] !== 'photo' ? 'People in this record' : d.maybe ? 'Possibly in this photo' : 'People in this photo'; }
   function pcOf(p, kind) { var o = []; (p.ev || []).forEach(function (e) { if (e[1] === kind && PC_P[e[4]] && o.indexOf(e[4]) < 0) o.push(e[4]); }); return o; }
   function pcLink(id, cls) { return '<a' + (cls ? ' class="' + cls + '"' : '') + ' href="wheel.html?person=' + esc(id) + '">' + esc(PC_P[id].n) + '</a>'; }
-  function pcYears(p) {
-    var b = p.b && p.b.y, dd = p.d && p.d.y, ab = function (q) { return q && q.q === 'c' ? 'about ' : ''; };
-    return b && dd ? ab(p.b) + b + '–' + ab(p.d) + dd : b ? 'born ' + ab(p.b) + b : dd ? 'died ' + ab(p.d) + dd : '';
-  }
   function pcWord(p, f, m, n) { return p.s === 'F' ? f : p.s === 'M' ? m : n; }
-  function pcTie(p, ids) {   // one neutral tie: to someone else here if possible, else parents, else spouse, else a child
-    var wed = pcOf(p, 'wed'), kids = pcOf(p, 'child'), par = PC_PAR[p.id] || [], others = ids.filter(function (q) { return q !== p.id; });
-    var inPar = par.filter(function (q) { return others.indexOf(q) >= 0; }), and = function (a) { return a.map(function (q) { return pcLink(q); }).join(' and '); };
-    if (inPar.length) return pcWord(p, 'daughter', 'son', 'child') + ' of ' + and(inPar);
-    for (var k = 0; k < others.length; k++) {
-      if (wed.indexOf(others[k]) >= 0) return pcWord(p, 'wife', 'husband', 'spouse') + ' of ' + pcLink(others[k]);
-      if (kids.indexOf(others[k]) >= 0) return pcWord(p, 'mother', 'father', 'parent') + ' of ' + pcLink(others[k]);
-    }
+  var PC_KIN = window.FF_KIN || {}, PC_KIDS = {};   // RECORD-PASSAGES-2JAN
+  Object.keys(PC_KIN).forEach(function (c) { PC_KIN[c].forEach(function (q) { if (PC_P[c] && PC_P[q]) { var L = PC_PAR[c] = PC_PAR[c] || []; if (L.indexOf(q) < 0) L.push(q); } }); });
+  Object.keys(PC_PAR).forEach(function (c) { PC_PAR[c].forEach(function (q) { (PC_KIDS[q] = PC_KIDS[q] || []).push(c); }); });
+  function pcFirst(id) { return String(PC_P[id].f || PC_P[id].n).replace(/["(].*$/, '').trim().split(' ')[0]; }
+  function pcTie(p, ids, part) {   // who this person is in the record: their part in it, else a tie to someone else here, else their parents, spouse or child
+    if (part) return esc(part);
+    var wed = pcOf(p, 'wed'), kids = PC_KIDS[p.id] || [], par = PC_PAR[p.id] || [], here = function (L) { return L.filter(function (q) { return q !== p.id && ids.indexOf(q) >= 0; }); };
+    var and = function (a) { return a.map(function (q) { return pcLink(q); }).join(' and '); }, of = function (a, word) {   // "Robert’s daughter"; the full name when two people here share the first one
+      var two = a.some(function (q) { return ids.some(function (z) { return z !== q && pcFirst(z) === pcFirst(q); }); });
+      return two ? word + ' of ' + a.map(function (q) { return esc(PC_P[q].n); }).join(' and ') : esc(a.map(pcFirst).join(' and ')) + '\u2019s ' + word;
+    };
+    var P = here(par), W = here(wed), K = here(kids);
+    if (P.length) return of(P.slice(0, 2), pcWord(p, 'daughter', 'son', 'child'));
+    if (W.length) return of(W.slice(0, 1), pcWord(p, 'wife', 'husband', 'spouse'));
+    if (K.length) return of(K.slice(0, 1), pcWord(p, 'mother', 'father', 'parent'));
     if (par.length) return pcWord(p, 'daughter', 'son', 'child') + ' of ' + and(par.slice(0, 2));
     if (wed.length) return pcWord(p, 'wife', 'husband', 'spouse') + ' of ' + pcLink(wed[0]);
     if (kids.length) return pcWord(p, 'mother', 'father', 'parent') + ' of ' + pcLink(kids[0]);
@@ -5054,10 +5049,11 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     return 'rec:' + (d.k || '') + ':' + y + ':' + nat;
   }
   function pcCaption(d) {
+    var ps = window.FFPassages && FFPassages.passage(d.np ? d.key : d.f), part = ps && ps.who || {};
     var ids = (d.pp || []).map(function (q) { return q[1]; }).filter(function (id, k, a) { return id && PC_P[id] && a.indexOf(id) === k; });
     var rest = (d.pp || []).filter(function (q) { return q[0] && !(q[1] && PC_P[q[1]]); }).map(function (q) { return q[0]; }).filter(function (n, k, a) { return a.indexOf(n) === k; });
     var who = ids.length || rest.length ? '<span class="pc-who"><span class="pc-h">' + pcHead(d) + '</span>' + ids.map(function (id) {
-      var p = PC_P[id], bits = [pcYears(p), pcTie(p, ids)].filter(Boolean).join(', ');
+      var p = PC_P[id], bits = pcTie(p, ids, part[id]);
       return '<span>' + pcLink(id) + (bits ? ' <i>(' + bits + ')</i>' : '') + '</span>';
     }).join('') + rest.map(function (n) { return '<span>' + esc(n) + '</span>'; }).join('') + '</span>' : '';
     var C = PD_TX.ctx || {}, c = C[pcKey(d)] || (!d.np && C[pcRecKey(d)]), back = c ? '<span class="pc-back"><span class="pc-h">Back then</span><span class="pc-t">' + esc(c.ctx) + '</span>' +
@@ -5084,20 +5080,13 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   function vfUnmark(root) { root.querySelectorAll('mark').forEach(function (m) { var p = m.parentNode; p.replaceChild(document.createTextNode(m.textContent), m); p.normalize(); }); }
   function vfCaption() {
     var d = viewer.list[viewer.pos], cap = document.getElementById('v-caption'); if (!d || d.np) return;
-    vfUnmark(cap);   // VIEWER-FOOTER-25DEC: the caption is never marked; names are marked on the scan itself
-  }
-  function vfMark(root, names) {   // like pdMark, but a name ending in a letter such as á or ý still counts as a whole word
-    var alt = names.map(function (n) { return n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|');
-    var re = new RegExp('(?<![\\p{L}\\p{M}])(' + alt + ')(?![\\p{L}\\p{M}])', 'giu'), one = new RegExp(re.source, 'iu');
-    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), list = [], n;
-    while ((n = w.nextNode())) if (one.test(n.nodeValue) && !n.parentNode.closest('mark')) list.push(n);
-    list.forEach(function (t) { re.lastIndex = 0; var s = document.createElement('span'); s.innerHTML = esc(t.nodeValue).replace(re, '<mark>$1</mark>'); t.parentNode.replaceChild(s, t); });
+    vfUnmark(cap);   // VIEWER-FOOTER-25DEC: the caption is never marked; the passage is marked on the scan and in its text
   }
   var vfShowBase = showInViewer;
   showInViewer = function () {
     vfShowBase();
     var d = viewer.list[viewer.pos]; if (!d || d.np) return;
-    if (!d.bx) d.bx = []; d.hlx = !!d.bx.length;   // VIEWER-FOOTER-25DEC (Halley: highlight the names in the image, not the caption): only scans with marked names
+    if (!d.bx) d.bx = []; d.hlx = !!(d.bx.length || (d.tx && pdWords(d.f)));   // RECORD-PASSAGES-2JAN: only records with a passage to mark
     VHL.hidden = !d.hlx; VHL.disabled = false; VHL.setAttribute('aria-pressed', String(!!(d.hlx && pd.hl)));
     vfCaption();
     if (d.tx && d.tx.only) showPanel('read');   // PHOTO-PEOPLE-25DEC: the text is the record
@@ -5177,7 +5166,9 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   function arSeen(x) { return x.bs.some(has) && matchesPerson(arPeople(x).map(function (q) { return q[1]; })); }
   function arPeople(x) { return x.pp.filter(function (q) { return !arShare() || has(q[2]); }); }
   function arWho(x) { return arPeople(x).map(function (q) { return '<a href="wheel.html?person=' + encodeURIComponent(q[1]) + '">' + esc(q[0]) + '</a>'; }).join(', '); }
-  function arView(x) { return { alt: x.alt, f: x.f, k: x.k, kd: [x.yl, arPlace(x.pl)].filter(Boolean).join(' · '), t: x.t, c: x.c, sx: x.sx, tx: x.tx, maybe: x.maybe, pp: arPeople(x).map(function (q) { return [q[0], q[1]]; }) }; }
+  var arTexts = null;   // RECORD-PASSAGES-2JAN: a record opened from Family records has the same typed text as in its story
+  function arTx(f) { if (!arTexts) { arTexts = {}; (window.DISCOVERY_STORIES || []).forEach(function (s) { (Array.isArray(s.f) ? s.f : []).forEach(function (q) { if (q.tx && !s.off) arTexts[pdBase(q.f)] = q.tx; }); }); } return arTexts[pdBase(f)]; }
+  function arView(x) { return { alt: x.alt, f: x.f, k: x.k, kd: [x.yl, arPlace(x.pl)].filter(Boolean).join(' · '), t: x.t, c: x.c, sx: x.sx, tx: x.tx || arTx(x.f), maybe: x.maybe, pp: arPeople(x).map(function (q) { return [q[0], q[1]]; }) }; }
   function arOpen(L, i, from) { openViewer(L.map(arView), i, col(L[i].bs.filter(has)[0] || L[i].bs[0]), from); }
   function arDots(x) { return x.bs.filter(has).map(function (b) { return '<span class="ar-dot" style="background:' + col(b) + '" aria-hidden="true"></span>'; }).join(''); }
   function arPics(L) { return L.map(function (x, i) { return '<img src="' + esc(x.th) + '" alt="" loading="lazy" decoding="async">'; }); }
