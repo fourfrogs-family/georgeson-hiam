@@ -35,6 +35,7 @@ vm.runInContext('const escapeHtml = String; const ANCESTORS = ' + json('ANCESTOR
   + between('Object.values(SRC).forEach(', '// ff-profile-photos:end') + '\n' + getImages
   + '\nthis.out = Object.values(ANCESTORS).filter((a) => a && !a.private && a.pid).map((a) => ({ a, f: ffProfile(a, getImages(a)) }));', box);
 const FRAMES = has('picture-frames-data.js') ? (vm.runInNewContext('var window = {};' + rd('picture-frames-data.js') + ';window.FF_FRAMES', {}) || {}) : {};
+const HEADS = has('tools/picture_heads.json') ? JSON.parse(rd('tools/picture_heads.json')).heads : {};   // where each head is, looked at by eye
 
 function size(f) {   // width and height of a JPEG or PNG
   const b = fs.readFileSync(path.join(ROOT, f));
@@ -99,8 +100,12 @@ box.out.sort((x, y) => x.a.ahn - y.a.ahn).forEach(({ a, f }) => {
     const url = f.url.replace(/^\.\//, ''), file = url.split('/').pop(), s = cfg.see[a.pid], ok = s && s[0] === file;
     if (!ok) todo.push(a.pid + ' ' + n + ' (' + file + ')');
     p.see = ok ? s[1] : '';
-    const [w, h] = size(url), [cx, cy, fw] = (ok && s[3]) || cfg.face, side = Math.min(w * fw / 100, h), r = (x) => Math.round(x * 10) / 10;
-    const x0 = Math.max(0, Math.min(w - side, w * cx / 100 - side / 2)), y0 = Math.max(0, Math.min(h - side, h * cy / 100 - side / 2));
+    const [w, h] = size(url), [cx, cy, fw] = (ok && s[3]) || cfg.face, r = (x) => Math.round(x * 10) / 10;
+    const hd = HEADS[file.replace(/\.\w+$/, '')] || [50, 50, 50, 50], [l, u, q, d] = [w * hd[0] / 100, h * hd[1] / 100, w * hd[2] / 100, h * hd[3] / 100];
+    // the square is never smaller than the head, and slides until the whole head is in it (Halley, 2 Jan 2027: tools/picture_heads_2jan.py)
+    const side = Math.min(w, h, Math.max(w * fw / 100, (q - l) * 1.08, (d - u) * 1.08)), air = (len) => Math.max(0, Math.min(len * 0.04, (side - len) / 2));
+    const put = (c, a, b, len) => Math.max(0, Math.min(len - side, Math.max(b + air(b - a) - side, Math.min(a - air(b - a), c - side / 2))));
+    const x0 = put(w * cx / 100, l, q, w), y0 = put(h * cy / 100, u, d, h);
     const fr = FRAMES[file.replace(/\.\w+$/, '')], sm = fr && fr[4] && fr[4].m && has(fr[4].m) ? fr[4].m : null;
     pics[a.pid] = Object.assign({ src: url }, sm ? { s: sm } : {}, { alt: 'Picture of ' + n, at: [r(w / side * 100), r(-x0 / side * 100), r(-y0 / side * 100)] });
   }

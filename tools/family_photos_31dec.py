@@ -175,8 +175,8 @@ def data():
         t = t[:got[0]] + dump(v, t[got[0]:got[1]]) + t[got[1]:]
     wr('photo-tags-data.js', t)
     t = rd('picture-frames-data.js'); m = re.search(r'window\.FF_FRAMES = ', t); v, e = DEC.raw_decode(t, m.end())
-    for p in PHOTOS:
-        if p['new']: v[p['file'][:-4]] = p['size'] + [0, 0, {'m': 'frames/' + p['file'], 'o': p['file']}, 0]
+    for p in PHOTOS:   # where the heads are comes from tools/picture_heads_2jan.py; -1 = not looked at yet
+        if p['new']: v[p['file'][:-4]] = p['size'] + [0, (v.get(p['file'][:-4]) or [0, 0, 0, -1])[3], {'m': 'frames/' + p['file'], 'o': p['file']}, 0]
     for p in RECORDS: v[p['file'][:-4]] = p['size'] + [1, 0, {'m': 'thumbs/' + p['file'], 'o': p['file']}, 0]
     wr('picture-frames-data.js', t[:m.end()] + json.dumps(dict(sorted(v.items())) if any(p['file'][:-4] not in t for p in PHOTOS + RECORDS) else v, ensure_ascii=False, separators=(',', ':')) + t[e:])
     t = rd('pictures-web.js'); m = re.search(r'window\.FF_WEB = ', t); v, e = DEC.raw_decode(t, m.end())
