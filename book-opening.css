@@ -4,7 +4,7 @@
 .bko { position:fixed; inset:0; z-index:4; pointer-events:none; perspective:3800px; }
 #bookstage .turnpg, #bookstage .shelfback { z-index:5; }
 .bko * { transition:none !important; }
-.bko > div { position:absolute; box-sizing:border-box; overflow:hidden; }   /* five sheets on one hinge, from the bottom: inside cover, page front, page back, cover, spine */
+.bko > div { position:absolute; box-sizing:border-box; overflow:hidden; backface-visibility:hidden; -webkit-backface-visibility:hidden; }   /* five sheets on one hinge, from the bottom: inside cover, page front, page back, cover, spine */
 .bko > .bko-sp { z-index:5; overflow:visible; }
 .bko-sp > span { position:absolute; left:0; top:0; margin:0 !important; opacity:1 !important; transform-origin:0 0; }
 .bko-f { z-index:4; border-radius:3px 9px 9px 3px; background:var(--c); color:var(--k); box-shadow:inset 22px 0 0 rgba(0,0,0,.14), inset 24px 0 0 rgba(255,255,255,.1); }
