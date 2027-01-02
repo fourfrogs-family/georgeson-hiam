@@ -15,6 +15,7 @@ thing or connecting two."
 Same file in georgeson-hiam and harris-ledford-archive; tools/stories/off_shelf.json is each archive's own:
   "kept"     every story on the shelf. A new story needs its title here, and it gets one only if it passes the rule.
   "off"      title -> {"why", "home"}: a story taken off, and where its picture or fact lives now.
+  "joined"   small books that are now part of a whole story (written by whole_stories_2jan.py).
   "records"  papers that only a book showed, added to Records.     "notes"  facts that only a book told, added to the person.
   "calendar" a date only the story gave: title -> the row that takes its place. Other rows of an "off" story go, because the
              family's own event is already on that day.
@@ -27,6 +28,7 @@ import glob, json, os, re, sys
 CHECK = '--check' in sys.argv
 CONF = json.load(open('tools/stories/off_shelf.json', encoding='utf-8'))
 OFF, DEC, changed, said = CONF['off'], json.JSONDecoder(), [], []
+JOINED = CONF.get('joined', {})   # small books now told inside a whole story: whole_stories_2jan.py looks after them
 dump = lambda v: json.dumps(v, ensure_ascii=False, separators=(',', ':'))
 
 
@@ -59,14 +61,14 @@ def label(home):
 data = rd('discoveries-data.js')
 S, a, b = at(data, 'window.DISCOVERY_STORIES', '[')
 titles = [x['t'] for x in S]
-new = [t for t in titles if t not in OFF and t not in CONF['kept']]
+new = [t for t in titles if t not in OFF and t not in CONF['kept'] and t not in JOINED]
 gone = [t for t in list(OFF) + CONF['kept'] if t not in titles]
 if new or gone or set(OFF) & set(CONF['kept']):
     raise SystemExit('off_shelf: judge these by the rule at the top of this file, then list them in off_shelf.json:\n  ' + '\n  '.join(new + ['(no such story) ' + t for t in gone]))
 for x in S:
     if x['t'] in OFF: x['off'] = OFF[x['t']]['home']
-    else: x.pop('off', None)
-idx = {i: x['off'] for i, x in enumerate(S) if x.get('off')}
+    elif x['t'] not in JOINED: x.pop('off', None)
+idx = {i: x['off'] for i, x in enumerate(S) if x['t'] in OFF}
 data = data[:a] + dump(S) + data[b:]
 EV = re.compile(r',?\[-?\d+,"story",\d+,"(?:[^"\\]|\\.)*",(\d+),\d\]')
 
@@ -181,7 +183,7 @@ if 'function storyOurs(' not in t:
     t = re.sub(r'  function storySeen\(x\) \{ return (.*?); \}\n', lambda m: '  /* OFF-SHELF-31DEC: a story with "off" is no longer a book (tools/stories/off_shelf.py says why). Its fun fact stays, and leads to its home. */\n'
                '  function storyOurs(x) { return ' + m[1] + '; }\n  function storySeen(x) { return !x.off && storyOurs(x); }\n'
                "  function storyHref(x, k) { return x.off || 'discoveries.html?view=stories&book=' + k; }\n"
-               "  function storyDoor(x) { var h = x.off || ''; return !h ? 'Read the story' : /view=records/.test(h) ? 'See the record' : /view=papers/.test(h) ? 'See the newspaper' : /view=album/.test(h) ? 'See the photograph' : /^mysteries/.test(h) ? 'See the mystery' : 'See on the Wheel'; }\n", t, count=1)
+               "  function storyDoor(x) { var h = x.off || ''; return !h || /view=stories/.test(h) ? 'Read the story' : /view=records/.test(h) ? 'See the record' : /view=papers/.test(h) ? 'See the newspaper' : /view=album/.test(h) ? 'See the photograph' : /^mysteries/.test(h) ? 'See the mystery' : 'See on the Wheel'; }\n", t, count=1)
 if 'function storyOurs(' not in t: raise SystemExit('off_shelf: storySeen not found')
 t = re.sub(r"\(x\.(fact2?) && storySeen\(x\)\) tales\.push\((.*?) \+ ' <a href=\"discoveries\.html\?view=stories&amp;book=' \+ k \+ '\" data-book=\"' \+ k \+ '\">Read the story</a>\.' \}\)",
            r"""(x.\1 && storyOurs(x)) tales.push(\2 + ' <a href="' + esc(storyHref(x, k)) + '"' + (x.off ? '' : ' data-book="' + k + '"') + '>' + storyDoor(x) + '</a>.' })""", t)
@@ -214,5 +216,5 @@ def tidy(v):
 v = json.loads(rd(f))
 if tidy(v) != v: wr(f, json.dumps(tidy(v), ensure_ascii=False, indent=1) + ('\n' if rd(f).endswith('\n') else ''))
 
-print('off_shelf: %d stories on the shelf, %d off%s' % (len(S) - len(idx), len(idx), '; ' + ('out of date: ' if CHECK else 'changed: ') + ', '.join(sorted(set(changed))) if changed else '; ok'))
+print('off_shelf: %d stories on the shelf, %d off%s' % (sum(1 for x in S if not x.get('off')), len(idx), '; ' + ('out of date: ' if CHECK else 'changed: ') + ', '.join(sorted(set(changed))) if changed else '; ok'))
 sys.exit(1 if CHECK and changed else 0)

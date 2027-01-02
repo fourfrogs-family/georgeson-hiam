@@ -31,7 +31,7 @@ def wr(p, s):
 
 
 def judged(stories):
-    kept = json.loads(rd('tools/stories/off_shelf.json'))['kept']
+    shelf = json.loads(rd('tools/stories/off_shelf.json')); kept = shelf['kept'] + list(shelf.get('joined', {}))   # then run whole_stories_2jan.py again
     no = [c['title'] for c in stories if c['title'] not in kept]
     if no:
         raise SystemExit('Is it a story? Read the rule in tools/stories/off_shelf.py, then list it under "kept": ' + '; '.join(no))
