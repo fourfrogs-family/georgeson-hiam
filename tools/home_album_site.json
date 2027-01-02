@@ -202,18 +202,27 @@
   ],
   "recent": [
     {
-      "date": "2 Dec 2026",
-      "title": "A new picture of Thomas Duane Hiam",
+      "date": "1 Jan 2027",
+      "title": "Who sailed on each crossing, and why",
+      "sub": "Across the ocean",
+      "href": "across.html",
+      "icon": "ship"
+    },
+    {
+      "date": "1 Jan 2027",
+      "title": "Tom Hiam in Siren, Wisconsin",
+      "sub": "On the Family Wheel",
       "href": "wheel.html?person=P006",
       "icon": "photo",
       "b": "hiam"
     },
     {
-      "date": "2 Dec 2026",
-      "title": "New family stories",
-      "sub": "On the Bookshelf and the Map of moves",
-      "href": "discoveries.html?view=stories",
-      "icon": "story"
+      "date": "31 Dec 2026",
+      "title": "The Rosenow farmhouse near Almond",
+      "sub": "In Photographs",
+      "href": "discoveries.html?photo=img-h4wq9rz2mf.jpg",
+      "icon": "photo",
+      "b": "rosenow"
     }
   ],
   "_pricing": "No pricing link on Home (Halley, 14 Dec 2026): the footer Prices link and the account page reach it."
