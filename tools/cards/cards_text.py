@@ -34,7 +34,7 @@ CARDS = [
          stats=[('Born', 'Radsted, Lolland'), ('Sailed', 'Spring 1863'), ('First waltz', 'Age 88, May 1902')],
          src='From the Wheel and the StoryMap’s family stories.'),
     dict(id='kate', role='Emigrant', branch='georgeson', pid='P141', name='Kirsten “Kate” Rasmussen',
-         photo=None, art='ship',
+         photo='img-gmg7h8xc40.jpg', photo_doc='img-pgcdxukk3z.jpg',
          fun='Signed up to emigrate at sixteen, and lived to 94.',
          back='Kirsten was sixteen when she registered to leave Denmark in April 1873, giving Nysted as her last home. She married '
               '[[P140|Lars Georgsen]], and in the 1910 census she was the mother of eleven children, all '
