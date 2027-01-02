@@ -72,10 +72,10 @@ rep('wheel-facts.js', "    if (!p || p.private) return '';\n    var note", "    
 # 10. three plain links in place of the promotional blocks. The "Meet someone in the family" box is gone (Halley, 31 Dec): the numbered
 # fun facts are back, see tools/discoveries_steady_31dec.py
 if SITE.get('links'):
-    t = re.sub(r'<!-- FAMILY-MOMENT-31DEC -->[^\n]*\n', '', get(D))
-    t = re.sub(r'<nav class="fm-more"[^\n]*</nav>\n', '', t)
+    t = re.sub(r'<!-- FAMILY-MOMENT-31DEC -->[^\n]*\n', '', get(D)); pictured = '<!-- DISC-LINKS-2JAN -->' in t   # tools/discoveries_links_2jan.py owns the links then
+    if not pictured: t = re.sub(r'<nav class="fm-more"[^\n]*</nav>\n', '', t)
     end = '<!-- /DISC-BLOCKS-19DEC -->\n'; i = t.index(end) + len(end)
-    t = t[:i] + '<nav class="fm-more" id="fm-more" aria-label="More to explore"><a href="discoveries.html?view=numbers">Compare lives and names</a><a href="cards.html">Family trading cards</a><a href="hide-and-seek.html">Family hide and seek</a></nav>\n' + t[i:]
+    if not pictured: t = t[:i] + '<nav class="fm-more" id="fm-more" aria-label="More to explore"><a href="discoveries.html?view=numbers">Compare lives and names</a><a href="cards.html">Family trading cards</a><a href="hide-and-seek.html">Family hide and seek</a></nav>\n' + t[i:]
     t = t.replace('/* COUNCIL-31DEC */\n', '/* COUNCIL-31DEC */\n#view-cards .dz{display:none!important}   /* the promotional blocks give way to three plain links */\n#view-cards[data-part="coll"] .fm-more{display:none}\n.fm-more{display:flex;flex-wrap:wrap;gap:10px 12px;margin:0 0 18px}.fm-more a{width:240px;display:inline-flex;align-items:center;justify-content:center;min-height:48px;box-sizing:border-box;padding:8px 18px;border:1.5px solid #6b4a70;border-radius:10px;background:#fffdf6;color:#2e1b32;font:600 16px/1.3 system-ui,sans-serif;text-decoration:none}.fm-more a:hover{background:#f3e9dc}.fm-more a:focus-visible{outline:3px solid #6b4a70;outline-offset:3px}\n@media (max-width:480px){.fm-more{display:grid;grid-auto-rows:1fr}.fm-more a{width:100%;padding:8px 6px}}\n')
     t = t.replace('  if (window.FFMoments) { frSurprise = function () { FFMoments.show({ seen: storySeen, has: has, matches: matchesPerson, lines: window.FFLines && FFLines.active ? FFLines.active() : [], people: pick() }); }; }\n  else if (window.FFReveal) {\n    const card=', '  if (window.FFReveal) {\n    const card=')
     texts[D][1] = t
