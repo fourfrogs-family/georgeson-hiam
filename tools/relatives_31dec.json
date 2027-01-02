@@ -867,6 +867,30 @@
    "aka": "Christian Leroy Siegfried",
    "say": "The printed genealogy gives his full name as Christian Leroy Siegfried. He married Sarah on 1 September 1904.",
    "src": "Printed family genealogy"
+  },
+  "P644": {
+   "n": "Evelyn M. Dailey",
+   "y": "1926–2017",
+   "sx": "f",
+   "aka": "Evelyn Dain; Evelyn Dailey Dain",
+   "by": "1926",
+   "dy": "2017",
+   "say": "Evelyn married Arlyn Dain on 25 October 1945. They lived in Hoopeston, Illinois.",
+   "src": "Obituary, as copied in a family letter"
+  },
+  "P643": {
+   "n": "Arlyn Lee Dain",
+   "y": "1920–1977",
+   "sx": "m",
+   "sp": "P644",
+   "aka": "Arlin Dain",
+   "by": "1920",
+   "dy": "1977",
+   "bp": "Ogdensburg, Wisconsin",
+   "dp": "Hoopeston, Illinois",
+   "job": "Insurance representative",
+   "say": "Arlyn was a past commander of the American Legion, and belonged to the Hoopeston Hobby Club.",
+   "src": "The Post-Crescent, 3 January 1978"
   }
  },
  "memories": [
@@ -1070,6 +1094,19 @@
    "src": "",
    "id": "left-with-relatives",
    "story": "The sermon book",
+   "from": "walters-granddaughter"
+  },
+  {
+   "on": [
+    "P644",
+    "P643",
+    "P009"
+   ],
+   "text": "“{P643:Arlyn} and {P644:Evelyn} are the Dain names I remember from when I was a kid.”",
+   "by": "Told by Walter’s granddaughter",
+   "src": "",
+   "id": "arlyn-and-evelyn",
+   "story": "",
    "from": "walters-granddaughter"
   }
  ]
