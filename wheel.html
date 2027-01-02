@@ -362,10 +362,11 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
   /* SMALL-WINDOW-1JAN (Halley's small computer window, 1 Jan 2027): from 641 to 899 px wide and up to 640 px tall the room for
      the buttons under the Wheel was kept twice (this padding and ffDeskFoot), so the Wheel shrank to a stamp. ffDeskFoot
      keeps the room; phones under 641 px keep the padding for their own layout, and so does Bigger text here, because
-     its zoom makes the Wheel's box narrower than 640 px and the Wheel then uses the phone layout. */
+     its zoom makes the Wheel's box narrower than 640 px and the Wheel then uses the phone layout. The script sets ff-small
+     only when the Wheel's own box is 640 px or wider, so a visible scrollbar (641-654 px windows) keeps one layout (06 F-ws-a). */
   @media (min-width: 641px) and (max-width: 899px) and (max-height: 640px) {
-    html:not(.ff-big) #chart-container { padding-bottom: 0; }
-    html:not(.ff-big) #chart-container > #fan-svg { position: absolute; inset: 0; }
+    html.ff-small #chart-container { padding-bottom: 0; }
+    html.ff-small #chart-container > #fan-svg { position: absolute; inset: 0; }
   }
 </style>
 <script src="family-lines-data.js?v=6cd10539"></script><script id="branch-share-sides">
@@ -1515,7 +1516,9 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
     // so nothing moves and the wheel keeps its full size (06 F-hdr-a).
     // SMALL-WINDOW-1JAN: from 641 to 899 px wide and up to 640 px tall the Zoom buttons stand at the Wheel's left edge; the
     // Wheel moves right just enough to clear them, never past the right edge. Everywhere else it stays centred.
-    function ffSmallOn(w) { return w >= 640 && !!window.matchMedia && matchMedia('(min-width: 641px) and (max-width: 899px) and (max-height: 640px)').matches; }
+    // one test for the CSS and the script (06 F-ws-a): the window matches and the Wheel's own box is not phone width
+    function ffSmallSync() { const c = document.getElementById('chart-container'), d = document.documentElement, on = !d.classList.contains('ff-big') && !!window.matchMedia && matchMedia('(min-width: 641px) and (max-width: 899px) and (max-height: 640px)').matches && !!c && c.clientWidth >= 640; if (d.classList.contains('ff-small') !== on) d.classList.toggle('ff-small', on); return on; }
+    function ffSmallOn(w) { return document.documentElement.classList.contains('ff-small'); }
     function ffSmallZoomRight() { const z = document.querySelector('#chart-container > .absolute.bottom-4.left-4'); return z && z.offsetWidth ? z.offsetLeft + z.offsetWidth + 12 : 0; }
     // the widest half-Wheel that fits between the Zoom buttons and the right edge (no limit outside the small window)
     function ffSmallRoom(w) { const zr = ffSmallOn(w) ? ffSmallZoomRight() : 0; return zr ? Math.max(80, (w - 12 - zr) / 2) : Infinity; }
@@ -1526,6 +1529,7 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
       return Math.max(w / 2, Math.min(zr + half, w - 12 - half));
     }
     function wheelFitBox() {
+      ffSmallSync();
       const container = document.getElementById('chart-container');
       const panel = document.getElementById('dossier-panel');
       const w = container.clientWidth || 800;
