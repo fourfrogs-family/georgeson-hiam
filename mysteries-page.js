@@ -588,7 +588,7 @@
       go.disabled = false; go.textContent = 'Try again';
       // Add something asks for the country, once; an answer can't go before that (31 Dec 2026)
       if (e && e.message === 'country_needed') err.innerHTML = 'We need to know which country you live in first. Your answer is still here. <a href="add.html" target="_blank" rel="noopener">Tell us in Add something</a>, then come back and try again.';
-      else if (e && e.message === 'country_held') err.textContent = 'We can\'t take answers from your country yet, so this wasn\'t sent.';
+      else if (e && e.message === 'country_held') err.textContent = 'We can\'t accept contributions from where you live yet. We did not accept your answer.';
       else err.textContent = 'We couldn\'t send this. Your answer is still here. Please try again in a moment.';
       err.hidden = false;
     });
