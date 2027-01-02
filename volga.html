@@ -1126,8 +1126,8 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
 <g id="v-w20"><g transform="translate(-2.72 -6.69) scale(0.453)"><g stroke="#351f38" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><g fill="#351f38"><path d="M 6 39 L 55 39 L 59 36 L 55 49 L 9 49 Z" /><rect x="15" y="33" width="34" height="6" /><rect x="19" y="29" width="26" height="4" /><rect x="25" y="18" width="5" height="11" /><rect x="35" y="18" width="5" height="11" /></g></g><g fill="#f1e7cf"><path d="M 6 39 L 55 39 L 59 36 L 55 49 L 9 49 Z" /><rect x="15" y="33" width="34" height="6" /><rect x="19" y="29" width="26" height="4" /><rect x="25" y="18" width="5" height="11" /><rect x="35" y="18" width="5" height="11" /></g></g></g>   <!-- Gem Design W20-1900s-1930s-ocean-liner -->
 </defs></svg>
 <main class="jmap" id="jmap">
-  <div class="jhead"><a class="jback" href="storymap.html#journeys">&lsaquo; Map of moves</a><h1>To the Volga</h1><p>German farmers to Russia&#x27;s Volga colonies, 1766 to 1767</p></div>
-  <details class="j-ctx" id="j-ctx"><summary>The history behind these moves</summary><p>In 1763, Empress Catherine the Great invited farmers from abroad to settle Russia&#x27;s empty lands, promising land, freedom of religion and no military service. Between 1764 and 1767, thousands of German families made the journey, most by ship from Lübeck to Kronstadt and Oranienbaum, near St. Petersburg, and then on to the Volga. They founded about a hundred villages near Saratov. Moor and Grimm were two of them.</p></details>
+  <div class="jhead"><a class="jback" href="storymap.html#journeys">&lsaquo; Map of moves</a><h1>To the Volga</h1><p>German farmers to Russia's Volga colonies, 1766 to 1767</p></div>
+  <details class="j-ctx" id="j-ctx"><summary>The history behind these moves</summary><p>In 1763, Empress Catherine the Great invited farmers from abroad to settle Russia's empty lands, promising land, freedom of religion and no military service. Between 1764 and 1767, thousands of German families made the journey, most by ship from Lübeck to Kronstadt and Oranienbaum, near St. Petersburg, and then on to the Volga. They founded about a hundred villages near Saratov. Moor and Grimm were two of them.</p></details>
   <div class="j-stage">
     <div class="j-mapbox">
       <p id="year" aria-hidden="true" hidden></p>
@@ -1150,7 +1150,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
     <p class="j-fine">Each line joins the place a family left to the place they went; it shows the move, not the road they took.</p>
   </div>
 </main>
-<script src="discoveries-data.js?v=222f05c1"></script><script src="ff-linker-data.js?v=4890cba7"></script><script src="ff-linker.js?v=e602e20b"></script>
+<script src="discoveries-data.js?v=59095731"></script><script src="ff-linker-data.js?v=4890cba7"></script><script src="ff-linker.js?v=e602e20b"></script>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=ec929f11" data-jsty="1" />
 <script src="vendor/leaflet/leaflet.js?v=5a640ff8" data-jsty="1"></script>
 <script src="/assets/engine/journey-styles-1.0.1.js" data-jsty="1"></script>
@@ -1173,17 +1173,17 @@ window.HISTORIC = {"box":[5.06,52,46.91,62.61],"moves":[{"id":"M44","group":"hia
   // A map may give the usual route of its time (m.route, m.modes from the map's "typical" block, sourced by the Research
   // Desk): then the vehicle changes by leg along it and the card says "Usually" (13 Dec 2026, To the Volga).
   var J = D.moves.map(function (m) {
-    var a = ll(m.flat, m.flon), b = ll(m.tlat, m.tlon), pts = [];
+    var a = ll(m.flat == null ? m.tlat : m.flat, m.flon == null ? m.tlon : m.flon), b = ll(m.tlat == null ? m.flat : m.tlat, m.tlon == null ? m.flon : m.tlon), pts = [];
     if (m.route) {
       pts = m.route.map(function (q) { return ll(q[0], q[1]); });
       return { id: 'mv-' + m.id.toLowerCase(), group: m.group, title: m.who, y0: m.y0, y1: m.y1,
-        when: m.y0 === m.y1 ? String(m.y0) : m.y0 + ' to ' + m.y1, from: m.from, to: m.to,
+        when: m.w ? m.w : m.y0 === m.y1 ? String(m.y0) : m.y0 + ' to ' + m.y1, from: m.from, to: m.to,
         text: m.line, facts: m.facts || [], people: m.people, pids: m.people.map(function (p) { return p.pid; }),
         theory: true, pts: pts, modes: m.modes, art: m.y0 < 1800 ? { sail: m.y0 < 1700 ? 'w14' : 'w15' } : null, guess: m.modes.map(function () { return true; }) };
     }
     for (var k = 0; k <= N; k++) pts.push([a[0] + (b[0] - a[0]) * k / N, a[1] + (b[1] - a[1]) * k / N]);
     return { id: 'mv-' + m.id.toLowerCase(), group: m.group, title: m.who, y0: m.y0, y1: m.y1,
-      when: m.y0 === m.y1 ? String(m.y0) : m.y0 + ' to ' + m.y1, from: m.from, to: m.to,
+      when: m.w ? m.w : m.y0 === m.y1 ? String(m.y0) : m.y0 + ' to ' + m.y1, from: m.from, to: m.to,
       text: m.line, facts: m.facts || [], people: m.people, pids: m.people.map(function (p) { return p.pid; }),
       theory: m.dashed, pts: pts, ways: { land: m.way || 'mark', sea: 'mark' }, art: null,
       guess: pts.slice(1).map(function () { return m.dashed; }) };

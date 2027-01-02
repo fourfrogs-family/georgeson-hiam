@@ -47,8 +47,9 @@
     if (!cur) return;
     var c = cur.acc, a = el('article', 'jm'), h = el('h2', '', cur.title), when = el('p', 'a-when');
     h.id = 'a-title'; h.tabIndex = -1; a.appendChild(h);
-    when.appendChild(el('b', '', c.y ? c.when : (c.tree ? 'Family tree' : 'Sailing year unknown')));
-    when.appendChild(document.createTextNode(' · ' + (c.y ? c.line : (c.tree ? 'Sailing year unknown' : c.line))));
+    // c.top: the record this page stands on, where no sailing date is known (2 Jan 2027, Council)
+    var top = c.top || [c.y ? c.when : (c.tree ? 'Family tree' : 'Sailing year unknown'), c.y ? c.line : (c.tree ? 'Sailing year unknown' : c.line)];
+    when.appendChild(el('b', '', top[0])); when.appendChild(document.createTextNode(' · ' + top[1]));
     a.appendChild(when);
     [c.note, c.more].forEach(function (t) { if (t) a.appendChild(words('j-tx', t)); });
     if (c.src) a.appendChild(el('p', 'a-src', 'From: ' + c.src));
@@ -62,14 +63,16 @@
     var p = el('p', cls); if (lead) { p.appendChild(el('b', '', lead)); p.appendChild(document.createTextNode(' ')); }
     t.split('*').forEach(function (x, i) { p.appendChild(i % 2 ? el('em', '', x) : document.createTextNode(x)); }); return p;
   }
-  function chips(ps) { var w = el('p', 'j-who'); ps.forEach(function (p) { var l = el('a', '', p.n + (p.rel ? ', ' + p.rel : '')); l.href = p.href; w.appendChild(l); }); return w; }
+  function chips(ps) { var w = el('p', 'j-who'); ps.forEach(function (p) { var l = el(p.href ? 'a' : 'span', p.href ? '' : 'plain', p.n + (p.rel ? ', ' + p.rel : '')); if (p.href) l.href = p.href; w.appendChild(l); }); return w; }
   // The same four questions on every journey (1 Jan 2027, Halley): what this family's records say first, then what was
   // usual at the time under its own heading, so the two are never mixed
   function drawFacts() {
     var c = cur ? cur.acc : {}, f = c.facts || {}, dl = el('dl', cur && cur.people.length > 4 ? 'jm many' : 'jm'); facts.innerHTML = '';
     [['who', 'Who travelled'], ['ship', 'The ship'], ['time', 'How long it took'], ['why', 'Why they moved']].forEach(function (r) {
-      var v = f[r[0]] || {}, ps = cur && r[0] === 'who' ? cur.people : []; if (!v.t && !v.u && !ps.length) return;
-      var d = el('div'), dd = el('dd'); d.appendChild(el('dt', '', r[1]));
+      var v = f[r[0]] || {}, ps = cur && r[0] === 'who' ? cur.people.concat((c.plain || []).map(function (n) { return { n: n }; })) : [];   // c.plain: named in the account, with no card of their own
+      if (!v.t && !v.u && !ps.length) return;
+      var d = el('div'), dd = el('dd'); d.appendChild(el('dt', '', v.h || r[1]));   // v.h: the records name these people but no passage
+     
       if (ps.length) dd.appendChild(chips(ps));
       if (v.t) dd.appendChild(words('', v.t));
       if (v.u) dd.appendChild(words('a-then', v.u, 'At the time:'));
@@ -95,7 +98,8 @@
   }
 
   // ---------- the stops, in order ----------
-  function hollow(p) { return cur.acc.tree || p.k === 'told'; }
+  function tree(p) { return cur.acc.tree || p.k === 'tree'; }
+  function hollow(p) { return tree(p) || p.k === 'told' || p.k === 'maybe'; }
   function drawStops() {
     stops.innerHTML = '';
     if (!cur) return;
@@ -108,7 +112,9 @@
     });
     var P = cur.acc.places, key = [];
     if (P.some(function (p) { return !hollow(p); })) key.push(['<circle cx="13" cy="6" r="5" class="k-dot"/>', 'Recorded place']);
-    if (P.some(function (p) { return hollow(p); })) key.push(['<circle cx="13" cy="6" r="4.5" class="k-told"/>', cur.acc.tree ? 'From the family tree' : 'From the family’s account']);
+    [[tree, 'Family tree'], [function (p) { return !tree(p) && p.k === 'told'; }, 'Family’s account'], [function (p) { return p.k === 'maybe'; }, 'Probable match']].forEach(function (k) {
+      if (P.some(k[0])) key.push(['<circle cx="13" cy="6" r="4.5" class="k-told"/>', k[1]]);
+    });
     if (cur.acc.route) key.push(['<path d="M1 6h24" class="k-path"/>', 'Approximate path']);
     var ul = $('a-key'); ul.innerHTML = '';
     key.forEach(function (k) { var li = el('li'); li.innerHTML = '<svg width="26" height="12" aria-hidden="true">' + k[0] + '</svg>'; li.appendChild(document.createTextNode(k[1])); ul.appendChild(li); });
