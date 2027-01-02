@@ -72,7 +72,7 @@
     var say = function (t) { return t.replace(/\b(\d+) dated events\b/, '$1 dated events and newspaper articles').replace(/\b1 events?\b/, '1 item').replace(/\b(\d+) events?\b/, '$1 items'); };
     var sub = document.getElementById('yrs-sub').firstChild; if (sub && sub.nodeType === 3) sub.nodeValue = say(sub.nodeValue);
     document.querySelectorAll('#yrs-list h2.decade span, #yrs-dlist button span').forEach(function (s) { s.textContent = say(s.textContent); });
-    document.querySelectorAll('#yrs-jump .yb').forEach(function (b) { b.title = say(b.title); b.setAttribute('aria-label', say(b.getAttribute('aria-label'))); });
+    document.querySelectorAll('#yrs-jump .yb').forEach(function (b) { var l = b.getAttribute('aria-label'); b.title = say(b.title); if (l) b.setAttribute('aria-label', say(l)); });
   };
 
   /* Articles kept in the family's private store (papers-gift.js) are never written into this site's files: the page asks for
