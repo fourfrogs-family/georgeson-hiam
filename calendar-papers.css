@@ -1,0 +1,22 @@
+/* calendar-papers.css: see calendar-papers.js */
+#cal-papers { box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border: 1px solid #D9D0BF; border-radius: 10px; background: #fff; color: #2B2033; font: 600 15px/1 Inter, system-ui, sans-serif; white-space: nowrap; cursor: pointer; }
+#cal-papers:hover { border-color: #351F39; }
+#cal-papers[aria-pressed="true"] { background: #351F39; border-color: #351F39; color: #fff; }
+#cal-papers:focus-visible { outline: 3px solid #351F39; outline-offset: 2px; }
+#cal-papers svg { flex: none; width: 16px; height: 16px; }
+.day { position: relative; }
+.day .np { position: absolute; top: 8px; right: 7px; line-height: 0; color: #351F39; }
+.day .np svg { width: 16px; height: 16px; }
+.day.has-np .n { font-weight: 700; color: inherit; }
+#day-list .np-note { margin: 12px 0 0; font: 400 15px/1.5 Inter, system-ui, sans-serif; color: #4a4250; }
+#day-list .np-note button { min-height: 44px; padding: 0 4px; border: 0; background: none; color: #2B2033; font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: .3em; cursor: pointer; }
+@media (max-width: 640px) {
+  #cal-papers { padding: 0 10px; }
+  #cal-papers svg { display: none; }   /* the two view buttons and this one share a row */
+  .day .np { top: 5px; right: 4px; }
+  .day .np svg { width: 13px; height: 13px; }
+}
+@media (max-width: 400px) {
+  html:not(.ff-big) body:not(#ff-r4):not(.ff-r4) .bar > .seg .segb { padding: 0 9px !important; }
+  html:not(.ff-big) .bar:has(> #cal-papers) { gap: 6px; }
+}
