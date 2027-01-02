@@ -6,7 +6,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <script src="family-media-list.js?v=87400b64"></script><script src="ff-family-media.js?v=5df5987a"></script>
-  <script src="/assets/feedback/ff-feedback.js?v=e5cb07f7" defer></script>
+  <script src="/assets/feedback/ff-feedback.js?v=c29ee2d9" defer></script>
   <title>Four-Branch Family Ancestry StoryMap — Berg, Georgeson, Rosenow &amp; Hiam</title>
   <meta name="robots" content="noindex" />
   <link rel="icon" href="favicon.ico" sizes="48x48" />
@@ -5525,15 +5525,15 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
     const OV_SUMMARY = 'Between the 1630s and 1925, the family left England, Ireland, Norway, Denmark, Sweden, Prussia, Moravia and the Volga for North America. They left because home had run short of land, food or safety: farms too small for younger sons, famine, a faith at odds with the state church, war on the way, and at the end Germany\'s 1923 hyperinflation. The first were English families who settled in Connecticut by the 1640s. Two centuries later the Norwegians and Irish followed, then Danes, Prussians, Moravians, Germans and Swedes, the Volga Germans in 1909 and the Berlin Rosenows last. Nearly all of them ended up in the same few states: Wisconsin, Minnesota, Iowa, Illinois and North Dakota.';
     const OV_LINE = "From nine countries to the Midwest. The latest came from Berlin in 1925.";  // W5: the one line the panel shows; OV_SUMMARY sits behind the (i)
     const OV_WAVES = [
-      { y0: 1638, y1: 1642, b: 'georgeson', who: 'Boreman, Benton, Loomis', from: 'England', to: 'Connecticut', a: [52.129, -1.326], z: [41.853, -72.644] },
-      { y0: 1847, y1: 1876, b: 'hiam', who: 'Lee, Hoium, Moldrem', from: 'Norway', to: 'Wisconsin', a: [61.43, 7.35], z: [43.35, -91.09] },
-      { y0: 1850, y1: 1862, b: 'georgeson', who: 'Dailey, Quirk', from: 'Ireland', to: 'Wisconsin', a: [53.4, -8.0], z: [43.039, -87.907] },
-      { y0: 1863, y1: 1873, b: 'georgeson', who: 'Georgsen, Rasmussen', from: 'Denmark', to: 'Wisconsin', a: [54.82, 11.98], z: [44.41, -89.08] },
-      { y0: 1867, y1: 1867, b: 'rosenow', who: 'Rosenow', from: 'Prussia', to: 'Illinois', a: [53.3, 14.017], z: [40.71, -92.55] },
-      { y0: 1874, y1: 1882, b: 'berg', who: 'Zbytovsky, Putzke, Jung', from: 'Moravia and Germany', to: 'Minnesota', a: [49.637, 16.227], z: [44.82, -94.3] },
-      { y0: 1882, y1: 1896, b: 'berg', who: 'Berg, Aronson', from: 'Sweden', to: 'North Dakota', a: [59.4, 11.85], z: [48.053, -98.537] },
-      { y0: 1909, y1: 1909, b: 'hiam', who: 'Wunder', from: 'the Volga', to: 'North Dakota', a: [50.9347, 46.7517], z: [46.507, -97.711] },
-      { y0: 1923, y1: 1925, b: 'rosenow', who: 'Rosenow, Raymann, Dörfert', from: 'Berlin', to: 'Chicago and Iowa', a: [52.516, 13.304], z: [41.878, -87.63] },
+      { y0: 1638, y1: 1642, b: 'georgeson', who: 'Boreman, Benton, Loomis', from: 'England', to: 'Connecticut', j: 'loomis-1638', a: [52.129, -1.326], z: [41.853, -72.644] },
+      { y0: 1847, y1: 1876, b: 'hiam', who: 'Lee, Hoium, Moldrem', from: 'Norway', to: 'Wisconsin', j: 'lee-1847', a: [61.43, 7.35], z: [43.35, -91.09] },
+      { y0: 1850, y1: 1862, b: 'georgeson', who: 'Dailey, Quirk', from: 'Ireland', to: 'Wisconsin', j: 'edward-dailey-1850', a: [53.4, -8.0], z: [43.039, -87.907] },
+      { y0: 1863, y1: 1873, b: 'georgeson', who: 'Georgsen, Rasmussen', from: 'Denmark', to: 'Wisconsin', j: 'georgsen-1863', a: [54.82, 11.98], z: [44.41, -89.08] },
+      { y0: 1867, y1: 1867, b: 'rosenow', who: 'Rosenow', from: 'Prussia', to: 'Illinois', j: 'friedrich-rosenow-1867', a: [53.3, 14.017], z: [40.71, -92.55] },
+      { y0: 1874, y1: 1882, b: 'berg', who: 'Zbytovsky, Putzke, Jung', from: 'Moravia and Germany', to: 'Minnesota', j: 'zbytovsky-1875', a: [49.637, 16.227], z: [44.82, -94.3] },
+      { y0: 1882, y1: 1896, b: 'berg', who: 'Berg, Aronson', from: 'Sweden', to: 'North Dakota', j: 'carl-berg-1893', a: [59.4, 11.85], z: [48.053, -98.537] },
+      { y0: 1909, y1: 1909, b: 'hiam', who: 'Wunder', from: 'the Volga', to: 'North Dakota', j: 'wunder-1909', a: [50.9347, 46.7517], z: [46.507, -97.711] },
+      { y0: 1923, y1: 1925, b: 'rosenow', who: 'Rosenow, Raymann, Dörfert', from: 'Berlin', to: 'Chicago and Iowa', j: 'ernst-rosenow-1925', a: [52.516, 13.304], z: [41.878, -87.63] },
     ];
     function ovWaves() { const l = ovList(); return OV_WAVES.map((w, n) => ({ w, n })).filter((x) => l.includes(x.w.b) && ovLineOn(x.w.b, x.w.who)); }
 
@@ -5571,7 +5571,7 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
       document.querySelectorAll('[data-ov-wave]').forEach((b) => {
         const on = Number(b.dataset.ovWave) === OV.wave;
         const edge = on ? '#2a1a2c' : '#e4dccf';
-        b.style.background = on ? '#F3EFE6' : '#fff'; b.style.borderTopColor = edge; b.style.borderRightColor = edge; b.style.borderBottomColor = edge; b.setAttribute('aria-pressed', String(on));   // the left edge keeps its branch colour
+        b.style.background = on ? '#F3EFE6' : '#fff'; b.style.borderTopColor = edge; b.style.borderRightColor = edge; b.style.borderBottomColor = edge; if (b.tagName === 'BUTTON') b.setAttribute('aria-pressed', String(on));   // the left edge keeps its branch colour
       });
     }
     function ovWaveClear() { OV.wave = -1; if (OV.hl) OV.hl.clearLayers(); ovWaveMarks(); }
@@ -5583,10 +5583,10 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
       const note = every ? 'A filled dot is a place the family was living in that year. A ring is a place they had already left. Tap a dot to see who lived there.'
         : 'Each coloured path follows the family the branch is named for. Short moves between neighbouring places are shown as one stop; each branch\'s own map shows every move. Tap a path to open that branch.';
       const waves = ovWaves();
-      const rows = waves.map(({ w, n }) => `<button type="button" data-ov-wave="${n}" aria-pressed="false" style="display:block;width:100%;text-align:left;padding:9px 12px;border:1px solid #e4dccf;border-left:5px solid ${BRANCH_META[w.b].color};border-radius:10px;background:#fff;cursor:pointer">
+      const rows = waves.map(({ w, n }) => `<a href="across.html?j=${w.j}" data-ov-wave="${n}" style="display:block;width:100%;text-align:left;padding:9px 12px;border:1px solid #e4dccf;border-left:5px solid ${BRANCH_META[w.b].color};border-radius:10px;background:#fff;box-sizing:border-box;text-decoration:none">
             <span class="ovw-route" style="display:block;font:600 15px/1.35 Inter,system-ui,sans-serif;color:#2a1a2c">${escAttr(w.from.charAt(0).toUpperCase() + w.from.slice(1))} &rarr;&nbsp;${escAttr(w.to)}</span>
             <span class="ovw-who" style="display:block;margin-top:2px;font:400 15px/1.4 Inter,system-ui,sans-serif;color:#4a4250"><span style="white-space:nowrap">${w.y0 === w.y1 ? w.y0 : w.y0 + '–' + w.y1}</span> &middot; ${escAttr(w.who)}</span>
-          </button>`).join('');
+          </a>`).join('');
       return `<div role="group" aria-label="What the map shows" style="display:flex;gap:4px;padding:4px;border:1px solid #e4dccf;border-radius:999px;background:#F3EFE6">${seg('journeys', 'Journeys')}${seg('everyone', 'Everyone')}</div>
         ${every ? `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px"><span style="font:500 15px Inter,system-ui,sans-serif;color:#4a4250">Zoom to</span>${chip('midwest', 'Midwest')}${chip('europe', 'Europe')}${chip('all', 'Whole map')}</div>` : ''}
         <div class="bg-parchmentDark/70 border border-hairline rounded-xl p-4">
@@ -5594,7 +5594,7 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
           <p id="ov-info-text" hidden style="margin:8px 0 0;font:400 15px/1.5 Inter,system-ui,sans-serif;color:#4a4250">Crossings are shown oldest first. ${all && !(window.FFShare && FFShare.on) ? `<span style="display:block;margin:0 0 8px;font-size:15px;line-height:1.6;color:#2a1a2c">${OV_SUMMARY}</span>` : ''}${note}</p>
           ${every ? `<div id="ov-count" style="margin-top:10px;font:600 15px Inter,system-ui,sans-serif;color:#2a1a2c"></div>` : ''}
         </div>
-        ${rows ? `<p id="ov-hint" style="margin:0;padding:4px 2px 0;font:400 15px/1.4 Inter,system-ui,sans-serif;color:#4a4250">Tap one to see it on the map</p>${rows}
+        ${rows ? `<p id="ov-hint" style="margin:0;padding:4px 2px 0;font:400 15px/1.4 Inter,system-ui,sans-serif;color:#4a4250">Tap one to read its story</p>${rows}
         <a href="discoveries.html?view=crossings" style="display:flex;align-items:center;min-height:44px;padding:0 2px 6px;font:600 15px Inter,system-ui,sans-serif;color:#2a1a2c;text-decoration:underline;text-underline-offset: .3em">See every crossing, with ships and ports &rarr;</a>` : ''}`;
     }
 
@@ -5652,7 +5652,7 @@ if (/[?&]stop=\d+(?:&|$)/.test(location.search) && !/[?&]view=timeline/.test(loc
       // Text that names an action is the action (founder, 13 Dec 2026)
       panel.querySelectorAll('[data-ov-allon]').forEach((b) => b.addEventListener('click', () => { ovShow(Object.keys(BRANCH_META)); const t = document.getElementById('all-branches-tab'); if (t) t.focus(); }));
       panel.querySelectorAll('[data-ov-zoom]').forEach((b) => b.addEventListener('click', () => ovFit(b.dataset.ovZoom)));
-      panel.querySelectorAll('[data-ov-wave]').forEach((b) => b.addEventListener('click', () => ovShowWave(Number(b.dataset.ovWave))));
+      panel.querySelectorAll('button[data-ov-wave]').forEach((b) => b.addEventListener('click', () => ovShowWave(Number(b.dataset.ovWave))));
       ovWaveMarks();
     }
     function ovFit(what) {
@@ -6642,8 +6642,8 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!p.hidden)s
 document.addEventListener('click',function(e){if(!p.hidden&&!document.getElementById('tl-key-w').contains(e.target)&&!p.contains(e.target))set(false)});})();
 </script>
 <!-- BIG-JOURNEYS-13DEC -->
-<script src="map-layers-data.js?v=4e73bb51"></script>
-<script src="map-stories-data.js?v=4e8485fe"></script>
+<script src="map-layers-data.js?v=287fb590"></script>
+<script src="map-stories-data.js?v=edfa936b"></script>
 <script src="map-explore-data.js?v=db2faf16"></script>
 <script src="/assets/engine/map-layers-1.8.4.js"></script>
 <script>if (window.FFMapLayers) window.ffMapLayers = FFMapLayers.attach({ map: map, sets: [basemaps, americasBasemaps, europeBasemaps] }); if (document.getElementById('ffx-bar') && typeof applyLore === 'function') applyLore();</script>
