@@ -86,18 +86,39 @@ rep(F, """      '<rect width="600" height="400" fill="#f4efe3"/>' +
 
 # an open clipping says it is loading, never an empty beige square, and never asks anyone to sign in
 rep(F, """  // PAGE-SPEED-27DEC: a lazy picture""".replace('  // PAGE', """  // REAL-CLIPPINGS-31DEC: what an open clipping shows until its picture arrives, or when it can't be fetched
-  function word(a, b) {
+  function word(lines) {   // short stacked lines: a tall photo frame shows only the middle half of this card
+    var top = 212 - (lines.length - 1) * 23;
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400"><rect width="600" height="400" fill="#f4efe3"/>' +
-      '<g text-anchor="middle" font-family="system-ui,sans-serif" font-size="32" fill="#4a514d"><text x="300" y="' + (b ? 185 : 210) + '">' + a + '</text>' + (b ? '<text x="300" y="235">' + b + '</text>' : '') + '</g></svg>');
+      '<g text-anchor="middle" font-family="system-ui,sans-serif" font-size="36" fill="#4a514d">' + lines.map(function (s, i) { return '<text x="300" y="' + (top + i * 46) + '">' + s + '</text>'; }).join('') + '</g></svg>');
   }
-  var WAIT = word('Loading the clipping'), MISS = word('This clipping didn\u2019t load.', 'Refresh the page to try again.');
+  // LOADING-WORDS-2JAN (Halley: "even when it is a picture not an article… can we have more fun with that language"): the words
+  // fit what is coming, from the lists in family-media-list.js; a picture on no list gets words that suit anything. Each picture
+  // always gets the same line. Many of these are obituaries, so the lines stay gentle. | starts a new line; 16 letters a line at most.
+  var SAY = {
+    photo: ['Dusting off|the photo…', 'Opening|the album…', 'Hopping to|the album…'],
+    clipping: ['Unfolding|the paper…', 'Smoothing|the creases…', 'Opening the|scrapbook…'],
+    record: ['Opening|the drawer…', 'Untying|the ribbon…', 'Dusting off|the page…'],
+    picture: ['Up in|the attic…', 'Opening|the trunk…', 'Hopping|right to it…']
+  };
+  var KIND = {};
+  [['photos', 'photo'], ['clippings', 'clipping'], ['records', 'record']].forEach(function (p) { (M[p[0]] || []).forEach(function (k) { KIND[k] = p[1]; }); });
+  function kind(name) { return KIND[name.slice(4, 14)] || 'picture'; }
+  function wait(name) {
+    var say = SAY[kind(name)], n = 0;
+    for (var i = 4; i < 14; i++) n = (n * 31 + name.charCodeAt(i)) % 997;
+    return word(say[n % say.length].split('|'));
+  }
+  function missed(img, name) {
+    var say = ['This ' + kind(name), 'didn\u2019t load.', 'Refresh the page', 'to try again.'];
+    img.src = word(say); img.alt = say.join(' ');
+  }
 
   // PAGE"""), "  // PAGE-SPEED-27DEC: a lazy picture")
-rep(F, "    img.src = OPEN[hit.name.slice(4, 14)] ? WAIT : tile();", "    img.src = near && OPEN[hit.name.slice(4, 14)] ? BLANK : tile();")
-rep(F, "      img.src = OPEN[hit.name.slice(4, 14)] ? WAIT : BLANK;", "      img.src = BLANK;")
-rep(F, """        var open = OPEN[hit.name.slice(4, 14)];
-        if (near || open) img.src = open ? MISS : tile();
-        img.alt = open ? 'This clipping didn\u2019t load. Refresh the page to try again.' : 'Family clipping. Sign in with your family account to see it.';""", """        if (near) img.src = tile();
+rep(F, "    img.src = OPEN[hit.name.slice(4, 14)] ? wait(hit.name) : tile();", "    img.src = near && OPEN[hit.name.slice(4, 14)] ? BLANK : tile();")
+rep(F, "      img.src = OPEN[hit.name.slice(4, 14)] ? wait(hit.name) : BLANK;", "      img.src = BLANK;")
+rep(F, """        if (OPEN[hit.name.slice(4, 14)]) { missed(img, hit.name); return; }
+        if (near) img.src = tile();
+        img.alt = 'Family clipping. Sign in with your family account to see it.';""", """        if (near) img.src = tile();
         img.alt = 'Family clipping. Sign in with your family account to see it.';""")
 
 rep(F, """      if (url) {
@@ -110,7 +131,7 @@ rep(F, """      if (url) {
           img.src = url;
           var a = img.getAttribute('data-ff-family-alt'); if (a) img.alt = a;
         };
-        pre.onerror = function () { if (mine()) { img.src = MISS; img.alt = 'This clipping didn\u2019t load. Refresh the page to try again.'; } };
+        pre.onerror = function () { if (mine()) missed(img, hit.name); };
         pre.src = url;
       } else {""", """      if (url) {
         img.referrerPolicy = 'no-referrer';
@@ -173,7 +194,7 @@ if clips:
 priv = SITE.get('private', [])
 if priv:
     t = get('family-media-list.js')
-    for name in ('open', 'keys'):
+    for name in ('open', 'keys', 'clippings'):
         def add(m):
             have = m.group(2).split()
             return m.group(1) + ' '.join(have + [k for k in priv if k not in have]) + "'"

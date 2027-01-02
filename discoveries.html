@@ -176,7 +176,7 @@
 
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<script src="family-media-list.js?v=87400b64"></script><script src="ff-family-media.js?v=5df5987a"></script>
+<script src="family-media-list.js?v=e48f4cbf"></script><script src="ff-family-media.js?v=b27f19d7"></script>
 <script src="/assets/feedback/ff-feedback.js?v=c29ee2d9" defer></script>
 <title>Discoveries</title>
 <meta name="robots" content="noindex" />
@@ -2322,6 +2322,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 <script src="discoveries-data.js?v=59095731"></script><script src="ff-linker-data.js?v=4890cba7"></script><script src="ff-linker.js?v=e602e20b"></script><script src="archive-name-counts.js?v=1e5031de"></script>
 <script src="charts-14dec.js?v=756ff37e"></script>
 <script src="papers-data.js?v=4eaf5a53"></script>
+<script src="papers-gift.js?v=9793a42f"></script>
 <script src="papers-text.js?v=b7db025b"></script><script src="ff-highlight-boxes.js?v=964add57"></script>
 <script src="album-records-data.js?v=1611cb5d"></script><script src="photo-sides-data.js?v=095bd466"></script>
 <script>if (window.FFPlace) FFPlace.tidyData();</script>
@@ -4393,7 +4394,10 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   /* <!-- PAPERS-FRONT-14DEC --> Newspapers opens on a whole paper (Halley, 14 Dec 2026): a front page of fixed slots.
      Section, Years, branches and pages change what is on the paper, never the size or place of a slot. */
   papers.mode = 'front'; papers.pg = 0; papers.sec = ''; papers.dec = '';
-  function ppSec(x) { var h = String(x.head || '') + ' ' + String(x.deck || '');
+  function ppSec(x) {
+    if (x.gift && x.gift.kind === 'Kitchen') return 'cook';
+    if (x.gift && x.gift.kind === 'Obituaries') return 'obit';
+    var h = String(x.head || '') + ' ' + String(x.deck || '');
     if (/\bfalse report\b|\bown obituary\b/i.test(h)) return 'news';
     if (/obituar|\bdies\b|\bdied\b|\bdeath\b|\bfuneral\b/i.test(h)) return 'obit';
     if (/wedding|\bmarri|anniversar|licen[cs]e\b/i.test(h)) return 'wed';
@@ -4641,12 +4645,20 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     sel.value = pd.dec;
   }
   /* a story in the shared viewer */
-  function pdItem(x) {
+  function pdItem(x, opening) {
     var sec = ppSec(x), paper = pdPaper(x), held = pdHeld(x), d = {
       np: true, x: x, k: PD_KIND[sec], kd: [x.y ? String(x.y) : 'Undated', paper].filter(Boolean).join(' • '), t: x.head,
       f: pdScan(x) ? x.img : PD_BLANK, c: pdScan(x) ? (x.cap || '') : '', tx: pdTx(x), sx: x.cite || (x.mast ? 'The ' + x.mast + ', ' + x.date : ''), pp: pdWho(x),
       bx: pdScan(x) ? (PD_TX.boxes[pdBase(x.img)] || []) : [], names: pdNames(x), art: ''
     };
+    if (x.gift && opening !== true) {   // Link only the visible article. Opening one page need not link every other page first.
+      Object.defineProperty(d, 'art', { configurable: true, get: function () {
+        var art = pdItem(x, true).art;
+        Object.defineProperty(d, 'art', { value: art, writable: true, configurable: true });
+        return art;
+      } });
+      return d;
+    }
     if (!pdScan(x)) {
       d.note = !x.body; d.art = (x.body ? '<p class="ms">' + esc(paper || 'Newspaper') + (x.date ? ' · ' + esc(x.date) : x.y ? ' · ' + x.y : '') + '</p>' : '') + '<h4 class="lb">' + esc(x.head) + '</h4>' + (x.deck ? '<p class="dk">' + esc(x.deck) + '</p>' : '') +
         (held ? '<p>' + spText({ d: x.cap || '', who: pdWho(x).map(function (w) { return w[1]; }).filter(Boolean), yr: x.y }) + '</p><p class="why">We don\u2019t have a copy of this clipping yet.</p><p class="ct">' + esc(x.cite || '') + '</p>'
@@ -4683,7 +4695,10 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     VMK.style.left = VIMG.offsetLeft + 'px'; VMK.style.top = VIMG.offsetTop + 'px'; VMK.style.width = VIMG.offsetWidth + 'px'; VMK.style.height = VIMG.offsetHeight + 'px';
     if (VMK.getAttribute('data-for') !== d.f) { VMK.setAttribute('data-for', d.f); VMK.innerHTML = d.bx.map(function (b) { return '<i style="left:' + (b[0] * 100) + '%;top:' + (b[1] * 100) + '%;width:' + (b[2] * 100) + '%;height:' + (b[3] * 100) + '%"></i>'; }).join(''); }
   }
-  function pdArt(d) { VART.classList.toggle('note', !!d.note); VART.innerHTML = d.art; if (pd.hl && !pdHeld(d.x)) pdMark(VART, d.names); }
+  function pdArt(d) { VART.classList.toggle('note', !!d.note); VART.innerHTML = d.art;
+    if (d.x && d.x.gift) window.FFGiftPapers.decorate(VART, d.x);
+    if (pd.hl && !pdHeld(d.x)) pdMark(VART, d.names);
+  }
   function pdCanMark() {   // names can be marked on a scan on show, in typed text, or in the article's own words; never on a summary or on a scan that needs a sign-in
     var d = viewer.list && viewer.list[viewer.pos]; if (!d || !d.np) return;
     var seen = !d.art && !/^data:/.test(VIMG.src), words = (d.tx && !d.tx.none) || (d.art && !pdHeld(d.x));
@@ -4791,7 +4806,19 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     pdOpen(ppGlobal(d.x), viewer.back);
   }
   /* the Newspapers view now always shows the paper; ?paper=N opens that story over it */
+  var giftRequested = null;
+  function editionReady() {
+    pd.any = null; pdYears();
+    var target = giftRequested; giftRequested = null;
+    if (state.view !== 'papers') return;
+    if (V.hidden && target !== null && (window.DISCOVERY_PAPERS || [])[target]) state.paper = target;
+    renderPapers();
+  }
   renderPapers = function () {
+    if (window.FFGiftPapers) {
+      if (Number.isInteger(state.paper)) giftRequested = state.paper >= (window.DISCOVERY_PAPERS || []).length ? state.paper : null;
+      window.FFGiftPapers.load(editionReady);
+    }
     var v = document.getElementById('view-papers'); v.setAttribute('data-mode', 'daily'); papers.mode = 'daily';
     var want = state.paper; state.paper = null; if (want !== null && want !== undefined) state.asked = (window.DISCOVERY_PAPERS || [])[want];
     pdBuild();
