@@ -931,8 +931,8 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
     function underHome(a) { while (a > WHEEL_HOME) a = Math.floor(a / 2); return a === WHEEL_HOME; }
     const state = {
       // a11y B2: a phone opens on 4 generations, so names can be 12 px. A card or family-word arrival (ff-entry, Halley 19 Dec
-      // final QC: named links open to at least five generations) opens on 6 at every width; the readable-names rail carries the names.
-      maxGen: (window.innerWidth < 640 && !(function () { try { var b = location.pathname.replace(/[^/]*$/, ''); return sessionStorage.getItem('ff-entry:' + b) || sessionStorage.getItem('ff-arrival:' + b); } catch (e) { return null; } })() ? 4 : 6),
+      // final QC: named links open to at least five generations) opens on 5 on a phone, so more names can be read (2 Jan 2027), and on 6 elsewhere.
+      maxGen: (window.innerWidth < 640 && !(function () { try { var b = location.pathname.replace(/[^/]*$/, ''); return sessionStorage.getItem('ff-entry:' + b) || sessionStorage.getItem('ff-arrival:' + b); } catch (e) { return null; } })() ? 4 : window.innerWidth < 640 ? 5 : 6),
       geometry: '210',       // '210' or '360'
       colorMode: 'branch',   // 'branch' or 'country'
       lens: null,            // a key from WHEEL_LENSES when the wheel is coloured by something else
