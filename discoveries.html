@@ -2368,6 +2368,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 <script src="discoveries-data.js?v=59095731"></script><script src="ff-linker-data.js?v=4890cba7"></script><script src="ff-linker.js?v=e602e20b"></script><script src="archive-name-counts.js?v=1e5031de"></script>
 <script src="charts-14dec.js?v=756ff37e"></script>
 <script src="papers-data.js?v=4eaf5a53"></script>
+<script src="papers-gift.js?v=9af41468"></script>
 <script src="papers-text.js?v=b7db025b"></script><script src="ff-highlight-boxes.js?v=964add57"></script>
 <script src="album-records-data.js?v=1611cb5d"></script><script src="photo-sides-data.js?v=095bd466"></script>
 <script>if (window.FFPlace) FFPlace.tidyData();</script>
@@ -4479,7 +4480,10 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   /* <!-- PAPERS-FRONT-14DEC --> Newspapers opens on a whole paper (Halley, 14 Dec 2026): a front page of fixed slots.
      Section, Years, branches and pages change what is on the paper, never the size or place of a slot. */
   papers.mode = 'front'; papers.pg = 0; papers.sec = ''; papers.dec = '';
-  function ppSec(x) { var h = String(x.head || '') + ' ' + String(x.deck || '');
+  function ppSec(x) {
+    if (x.gift && x.gift.kind === 'Kitchen') return 'cook';
+    if (x.gift && x.gift.kind === 'Obituaries') return 'obit';
+    var h = String(x.head || '') + ' ' + String(x.deck || '');
     if (/\bfalse report\b|\bown obituary\b/i.test(h)) return 'news';
     if (/obituar|\bdies\b|\bdied\b|\bdeath\b|\bfuneral\b/i.test(h)) return 'obit';
     if (/wedding|\bmarri|anniversar|licen[cs]e\b/i.test(h)) return 'wed';
@@ -4736,7 +4740,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     if (!pdScan(x)) {
       d.note = !x.body; d.art = (x.body ? '<p class="ms">' + esc(paper || 'Newspaper') + (x.date ? ' · ' + esc(x.date) : x.y ? ' · ' + x.y : '') + '</p>' : '') + '<h4 class="lb">' + esc(x.head) + '</h4>' + (x.deck ? '<p class="dk">' + esc(x.deck) + '</p>' : '') +
         (held ? '<p>' + spText({ d: x.cap || '', who: pdWho(x).map(function (w) { return w[1]; }).filter(Boolean), yr: x.y }) + '</p><p class="why">We don\u2019t have a copy of this clipping yet.</p><p class="ct">' + esc(x.cite || '') + '</p>'
-              : (window.FFLink ? FFLink.paras(x.body || [], pdWho(x).map(function (w) { return w[1]; }).filter(Boolean), '', x.y) : (x.body || []).map(esc)).map(function (t) { return '<p>' + t + '</p>'; }).join('') + (x.note ? '<p class="ct">' + esc(x.note) + '</p>' : ''));
+              : (!x.gift && window.FFLink ? FFLink.paras(x.body || [], pdWho(x).map(function (w) { return w[1]; }).filter(Boolean), '', x.y) : (x.body || []).map(esc)).map(function (t) { return '<p>' + t + '</p>'; }).join('') + (x.note ? '<p class="ct">' + esc(x.note) + '</p>' : ''));
     }
     if (x.summaryOnly && /^https:\/\/www\.newspapers\.com\/image\/[0-9]+\/$/.test(x.sourceUrl || '')) {
       d.art += '<p class="ct">' + esc(x.cite || '') + ' <a href="' + esc(x.sourceUrl) + '">View the original newspaper page</a></p>';
@@ -4769,7 +4773,10 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     VMK.style.left = VIMG.offsetLeft + 'px'; VMK.style.top = VIMG.offsetTop + 'px'; VMK.style.width = VIMG.offsetWidth + 'px'; VMK.style.height = VIMG.offsetHeight + 'px';
     if (VMK.getAttribute('data-for') !== d.f) { VMK.setAttribute('data-for', d.f); VMK.innerHTML = d.bx.map(function (b) { return '<i style="left:' + (b[0] * 100) + '%;top:' + (b[1] * 100) + '%;width:' + (b[2] * 100) + '%;height:' + (b[3] * 100) + '%"></i>'; }).join(''); }
   }
-  function pdArt(d) { VART.classList.toggle('note', !!d.note); VART.innerHTML = d.art; if (pd.hl && !pdHeld(d.x)) pdMark(VART, d.names); }
+  function pdArt(d) { VART.classList.toggle('note', !!d.note); VART.innerHTML = d.art;
+    if (d.x && d.x.gift) window.FFGiftPapers.decorate(VART, d.x);
+    if (pd.hl && !pdHeld(d.x)) pdMark(VART, d.names);
+  }
   function pdCanMark() {   // names can be marked on a scan on show, in typed text, or in the article's own words; never on a summary or on a scan that needs a sign-in
     var d = viewer.list && viewer.list[viewer.pos]; if (!d || !d.np) return;
     var seen = !d.art && !/^data:/.test(VIMG.src), words = (d.tx && !d.tx.none) || (d.art && !pdHeld(d.x));
@@ -4877,7 +4884,19 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     pdOpen(ppGlobal(d.x), viewer.back);
   }
   /* the Newspapers view now always shows the paper; ?paper=N opens that story over it */
+  var giftRequested = null;
+  function editionReady() {
+    pd.any = null; pdYears();
+    var target = giftRequested; giftRequested = null;
+    if (state.view !== 'papers') return;
+    if (V.hidden && target !== null && (window.DISCOVERY_PAPERS || [])[target]) state.paper = target;
+    renderPapers();
+  }
   renderPapers = function () {
+    if (window.FFGiftPapers) {
+      if (Number.isInteger(state.paper)) giftRequested = state.paper >= (window.DISCOVERY_PAPERS || []).length ? state.paper : null;
+      window.FFGiftPapers.load(editionReady);
+    }
     var v = document.getElementById('view-papers'); v.setAttribute('data-mode', 'daily'); papers.mode = 'daily';
     var want = state.paper; state.paper = null; if (want !== null && want !== undefined) state.asked = (window.DISCOVERY_PAPERS || [])[want];
     pdBuild();
