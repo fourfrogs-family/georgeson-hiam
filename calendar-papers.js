@@ -44,6 +44,11 @@
     });
   };
 
+  /* gift-connections.js lists articles by printing day under "Named in the collection" ("Newspaper issue"): those follow this
+     filter too. An article, record or story that only names the day in its text stays, as before. */
+  var wasMentions = mentions;
+  mentions = function () { var m = wasMentions.apply(this, arguments); return on ? m : m.filter(function (x) { return x.k !== 'Newspaper issue'; }); };
+
   var wasDay = renderDay;
   renderDay = function () {
     wasDay.apply(this, arguments);
