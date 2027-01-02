@@ -23,7 +23,6 @@ Y = "esc(x.y || 'Date not recorded')" if "<small>' + esc(x.y || 'Date" in t else
 m = re.search(r"\(x\.f && x\.f\.length \? '<div class=\"pic\">' \+ x\.f\.map\(.*?\.join\('<br>'\) \+ '</div></div>'", t, re.S)
 work('discoveries.html', [
     (m.group(0) if m else '\0', "(x.f && x.f.length ? FF_SPINES.pictures(x.f, esc, src)", 'the picture page'),
-    ("<small>' + " + Y + " + ' &middot; ' + esc(BRNAME[x.b]) + '</small>", "<small>' + (x.y ? esc(x.y) + ' &middot; ' : '') + esc(BRNAME[x.b]) + '</small>", 'the cover'),
     ("<div class=\"pfoot k\">' + " + Y + " + ' &middot; ' + esc(BRNAME[x.b])", "<div class=\"pfoot k\">' + (x.y ? esc(x.y) + ' &middot; ' : '') + esc(BRNAME[x.b])", 'the date line'),
     ("'<div class=\"pic blank\"><div class=\"by\">' + " + Y + " + '</div><p>", "'<div class=\"pic blank' + (x.y ? '\"><div class=\"by\">' + esc(x.y) + '</div>' : ' noyear\">') + '<p>", 'the page with no picture'),
     ("    if (imgs.length && pic.offsetHeight > avail + 1) {   // the picture shrinks", "    if (pic.querySelector('.opx')) FF_SPINES.fit(pic, avail);\n    else if (imgs.length && pic.offsetHeight > avail + 1) {   // the picture shrinks", 'the picture size'),

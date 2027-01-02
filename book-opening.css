@@ -1,0 +1,26 @@
+/* How a book opens on the Bookshelf (Halley, 2 Jan 2027: "Your book, opened quickly"). The same file in every archive, with book-opening.js. */
+#bookstage .openbook { box-shadow:inset 0 0 0 1px #E6DCC6, 0 0 0 1px #CDBFA2, 0 0 0 10px var(--cv, #351f38), 0 34px 60px -18px rgba(0,0,0,.7); }   /* the open book lies on its own cover */
+#bookstage.putback .turnpg, #bookstage.putback .shelfback { visibility:hidden; }
+.bko { position:fixed; inset:0; z-index:4; pointer-events:none; perspective:3800px; }
+#bookstage .turnpg, #bookstage .shelfback { z-index:5; }
+.bko * { transition:none !important; }
+.bko > div { position:absolute; box-sizing:border-box; overflow:hidden; }   /* five sheets on one hinge, from the bottom: inside cover, page front, page back, cover, spine */
+.bko > .bko-sp { z-index:5; overflow:visible; }
+.bko-sp > span { position:absolute; left:0; top:0; margin:0 !important; opacity:1 !important; transform-origin:0 0; }
+.bko-f { z-index:4; border-radius:3px 9px 9px 3px; background:var(--c); color:var(--k); box-shadow:inset 22px 0 0 rgba(0,0,0,.14), inset 24px 0 0 rgba(255,255,255,.1); }
+.bko-in { z-index:1; border-radius:9px 3px 3px 9px; border:10px solid var(--c); background:#EBE1CB var(--marble) 0 0/100% 100%; }
+.bko-band { position:absolute; left:0; right:0; top:14px; height:20px; zoom:2.2; }
+.bko-band svg { display:block; width:100% !important; height:100%; }
+.bko-t { position:absolute; left:46px; right:24px; top:100px; bottom:100px; display:flex; align-items:center; justify-content:center; text-align:center; text-wrap:balance; overflow-wrap:anywhere; line-height:1.12; }
+.bko-f0 { font-family:"Playfair Display",Georgia,serif; font-weight:700; }
+.bko-f1 { font-family:Inter,sans-serif; font-weight:600; }
+.bko-f2 { font-family:Grandstander,"Trebuchet MS",sans-serif; font-weight:700; }
+.bko-y { position:absolute; left:0; right:0; bottom:30px; box-sizing:border-box; height:54px; padding-left:22px; border:solid var(--a); border-width:3px 0; font:600 24px/48px Inter,sans-serif; text-align:center; }
+.bko-block .bko-y { background:var(--a); color:#24142A; }
+.bko-pf { z-index:2; border-radius:0 8px 8px 0; background:#EBE1CB var(--marble) 0 0/100% 100%; }
+.bko-pb { z-index:3; border-radius:8px 0 0 8px; background:#FFFCF4; }
+.bko-pb .openbook { position:absolute !important; left:0; top:0; margin:0 !important; max-height:none !important; box-shadow:inset 0 0 0 1px #E6DCC6 !important; clip-path:none !important; }
+@media (max-width:640px) {
+  #bookstage .openbook { border-left-color:var(--cv, #351f38); box-shadow:1px 1px 0 #CDBFA2, 2px 2px 0 #F6EFE0, 3px 3px 0 #CDBFA2, 4px 4px 0 #F6EFE0, 5px 5px 0 #CDBFA2, 6px 6px 0 #F6EFE0, 7px 7px 0 #CDBFA2, 10px 10px 0 var(--cv, #351f38), 0 26px 50px -16px rgba(0,0,0,.75); }
+  .bko-in { border-width:5px; }
+}
