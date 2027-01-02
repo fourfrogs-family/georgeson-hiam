@@ -350,6 +350,15 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
     /* Reserve drawing space above the floating zoom controls. */
     #chart-container { flex: 1 0 auto; min-height: 20rem; padding-bottom: 112px; }
   }
+  /* BIGGER-TEXT-2JAN: with Bigger text, a computer window 641 to 899 px wide keeps the same Wheel room at any height as it
+     has at 640 px tall (readable height, room over the Zoom buttons, the page scrolls to the buttons under it), instead of
+     the controls squeezing the Wheel to a stamp once the window is 641 px tall or more (06 P-ws-c). */
+  @media (min-width: 641px) and (max-width: 899px) and (min-height: 641px) {
+    html.ff-big:has(#chart-container) { height: auto !important; overflow: visible; }
+    html.ff-big body.h-screen:has(#chart-container) { height: auto !important; min-height: calc(100dvh / 1.25); overflow: visible; }   /* Bigger text zooms the page 1.25x */
+    html.ff-big body > div:has(#chart-container) { flex: 1 0 auto; overflow: visible; }
+    html.ff-big #chart-container { flex: 1 0 auto; min-height: 20rem; padding-bottom: 112px; }
+  }
   /* EDGE-23DEC: in a short computer window (most often with Bigger text) the wheel keeps a readable height and the page
      scrolls to the buttons under it, instead of the wheel shrinking to a stamp with its top cut off. */
   @media (min-width: 900px) and (max-height: 700px) {
@@ -367,6 +376,11 @@ body > header { padding-top:9px !important; } body > header > div:first-child { 
   @media (min-width: 641px) and (max-width: 899px) and (max-height: 640px) {
     html.ff-small #chart-container { padding-bottom: 0; }
     html.ff-small #chart-container > #fan-svg { position: absolute; inset: 0; }
+  }
+  /* BIGGER-TEXT-2JAN: the same with Bigger text at any height, when the Wheel's box is still 640 px or wider (815-899 px windows) */
+  @media (min-width: 641px) and (max-width: 899px) {
+    html.ff-big.ff-small #chart-container { padding-bottom: 0; }
+    html.ff-big.ff-small #chart-container > #fan-svg { position: absolute; inset: 0; }
   }
 </style>
 <script src="family-lines-data.js?v=6cd10539"></script><script id="branch-share-sides">
@@ -1516,8 +1530,9 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
     // so nothing moves and the wheel keeps its full size (06 F-hdr-a).
     // SMALL-WINDOW-1JAN: from 641 to 899 px wide and up to 640 px tall the Zoom buttons stand at the Wheel's left edge; the
     // Wheel moves right just enough to clear them, never past the right edge. Everywhere else it stays centred.
-    // one test for the CSS and the script (06 F-ws-a): the window matches and the Wheel's own box is not phone width
-    function ffSmallSync() { const c = document.getElementById('chart-container'), d = document.documentElement, on = !d.classList.contains('ff-big') && !!window.matchMedia && matchMedia('(min-width: 641px) and (max-width: 899px) and (max-height: 640px)').matches && !!c && c.clientWidth >= 640; if (d.classList.contains('ff-small') !== on) d.classList.toggle('ff-small', on); return on; }
+    // one test for the CSS and the script (06 F-ws-a): the window matches and the Wheel's own box is not phone width;
+    // with Bigger text the window may be any height and the box narrower than 640 px (BIGGER-TEXT-2JAN, 06 P-ws-c)
+    function ffSmallSync() { const c = document.getElementById('chart-container'), d = document.documentElement, big = d.classList.contains('ff-big'), on = !!window.matchMedia && matchMedia(big ? '(min-width: 641px) and (max-width: 899px)' : '(min-width: 641px) and (max-width: 899px) and (max-height: 640px)').matches && !!c && (big || c.clientWidth >= 640); if (d.classList.contains('ff-small') !== on) d.classList.toggle('ff-small', on); return on; }
     function ffSmallOn(w) { return document.documentElement.classList.contains('ff-small'); }
     function ffSmallZoomRight() { const z = document.querySelector('#chart-container > .absolute.bottom-4.left-4'); return z && z.offsetWidth ? z.offsetLeft + z.offsetWidth + 12 : 0; }
     // the widest half-Wheel that fits between the Zoom buttons and the right edge (no limit outside the small window)
@@ -1525,7 +1540,7 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
     function ffSmallCx(w, h) {
       if (!ffSmallOn(w)) return w / 2;
       const zr = ffSmallZoomRight(); if (!zr) return w / 2;
-      const half = Math.min(ffSmallRoom(w), state.geometry === '210' ? 440 * ffDeskFanScale(w, h, 30) : 470 * Math.min((w - 48) / 940, (h - 40) / 940, 1.05));
+      const half = Math.min(ffSmallRoom(w), (state.geometry === '210' ? 440 : 470) * (a11yPhone() ? ffPhoneScale(w, h) : state.geometry === '210' ? ffDeskFanScale(w, h, 30) : Math.min((w - 48) / 940, (h - 40) / 940, 1.05)));
       return Math.max(w / 2, Math.min(zr + half, w - 12 - half));
     }
     function wheelFitBox() {
@@ -1599,6 +1614,9 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
     // PHONE-22DEC (Halley's iPhone, 21 Dec 2026): on a phone the wheel uses the width it has, with a small margin only.
     function ffFitScale(w, h) {
       if (!a11yPhone()) return Math.min(state.geometry === '210' ? ffDeskFanScale(w, h, ffDeskFoot(w, h)) : Math.min((w - 48) / 940, (h - 40) / 940, 1.05), ffSmallRoom(w) / (state.geometry === '210' ? 440 : 470));   // WHEEL-23DEC; SMALL-WINDOW-1JAN
+      return Math.min(ffPhoneScale(w, h), ffSmallRoom(w) / (state.geometry === '210' ? 440 : 470));   // BIGGER-TEXT-2JAN: clear of the Zoom buttons in a computer window
+    }
+    function ffPhoneScale(w, h) {
       const R = 460, ph = a11yPhone(), mw = ph ? 16 : 48, fan = state.geometry === '210', mh = ph ? 20 : fan ? 56 : 48;
       return fan ? Math.min((w - mw) / (R * (ph ? 1.95 : 2.02)), (h - mh) / (R * (ph ? 1.28 : 1.32)), 1.15) : Math.min((w - mw) / (R * (ph ? 2.02 : 2.08)), (h - mh) / (R * (ph ? 2.02 : 2.08)), 1.05);
     }
