@@ -218,7 +218,7 @@
   ],
   [
    "^To confirm from his pension file$",
-   "Revolutionary War pension"
+   "Pension file S39738"
   ],
   [
    ", and Ancestry's index gives the pension year as 1827{SC}*?please check\\)\\.?",
@@ -241,8 +241,8 @@
    ""
   ],
   [
-   "; Find a Grave says (?:Blaine|Almond) \\(on hold\\)",
-   ""
+   "(; Find a Grave says (?:Blaine|Almond)) \\(on hold\\)",
+   "\\1"
   ],
   [
    "\\(1962 obituary, future tense\\)",
@@ -310,7 +310,7 @@
   ],
   [
    "the\\ tree's\\ 1746\\ birth\\ would\\ make\\ her\\ 16\\ at\\ her\\ 1762\\ wedding\\ and\\ is\\ probably\\ wrong",
-   "a family tree's 1746 would make her 16 at her 1762 wedding"
+   "a family tree's 1746 is probably wrong, as it would make her 16 at her 1762 wedding"
   ],
   [
    "The\\ tree's\\ birth\\ \\(21\\ March\\ 1814\\)\\ and\\ death\\ \\(17\\ March\\ 1887\\)\\ are\\ unsourced;\\ he\\ was\\ dead\\ by\\ 1895\\.",
@@ -333,12 +333,16 @@
    "Died 20 February 1980 in Holmdel, New Jersey. Her last home was in Keyport. Clitus's 1978 obituary doesn't list her as a survivor, so they may have separated"
   ],
   [
-   "baptisms \\(year to confirm\\)",
-   "baptisms"
+   "baptisms(?: \\(year to confirm\\))",
+   "baptisms (probable year)"
   ],
   [
    "(Iola–Scandinavia area); name to confirm\\)",
    "\\1)"
+  ],
+  [
+   "The pension index card lists his service as \\\\\\\"N\\.H\\.\\\\\\\" \\(New Hampshire\\), not Vermont\\.",
+   "The index card for it says New Hampshire, but which state's troops he served with isn't settled."
   ]
  ],
  "banned": [
