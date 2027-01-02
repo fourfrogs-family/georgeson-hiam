@@ -4,7 +4,7 @@
    Identical in every family archive. The words come from the page's own data: window.HISTORIC (moves, with the facts of
    tools/land_facts.json) or window.GRAVEYARDS. A move may have one place or none (no line, no Play) and any fact may be
    missing. Its year may be in words (w), it may pass through places between (via), and it may name people with no card of
-   their own (plain). The page sets ACROSS_CFG first, and calls JM.filter() to start and when the branches or family lines change. */
+   their own (plain) or, in its story, a child born once the family was there (born), who is not among the travellers. The page sets ACROSS_CFG first, and calls JM.filter() to start and when the branches or family lines change. */
 (function () {
   'use strict';
   var L = window.DISCOVERY_LAND, CFG = window.ACROSS_CFG, H = window.HISTORIC, Y = window.GRAVEYARDS, LM = window.JM_LOCAL || null, SH = LM || window.JM_LAND || null, MD = window.FF_MAP_DETAIL || {};
@@ -20,7 +20,7 @@
     var a = num(m.flat) && num(m.flon) ? ll(m.flat, m.flon) : null, b = num(m.tlat) && num(m.tlon) ? ll(m.tlat, m.tlon) : null, pts = [], N = 24, k;
     var mid = (m.via || []).map(function (v) { return { n: v.n, p: ll(v.lat, v.lon), t: v.t }; }), way = [a].concat(mid.map(function (v) { return v.p; }), [b]).filter(Boolean);
     var j = { id: 'mv-' + m.id.toLowerCase(), group: m.group, title: m.who, y0: m.y0, y1: m.y1, when: m.w || years(m.y0, m.y1), w: m.w, from: m.from, to: m.to, plain: m.plain || [],
-      text: m.line, facts: m.facts || [], people: m.people || [], pids: (m.people || []).map(function (p) { return p.pid; }) };
+      text: m.line, facts: m.facts || [], people: m.people || [], born: m.born || [], pids: (m.people || []).map(function (p) { return p.pid; }) };
     if (m.route) {   // the usual route of its time: the vehicle changes along it
       j.theory = true; j.pts = m.route.map(function (q) { return ll(q[0], q[1]); }); j.modes = m.modes;
       j.art = m.y0 < 1800 ? { sail: m.y0 < 1700 ? 'w14' : 'w15' } : null; j.guess = m.modes.map(function () { return true; });
@@ -98,7 +98,7 @@
       if (f[0] === LONG && by[FAR]) { last = by[FAR]; last.t = 'How far and how long'; last.p.push([f[1]]); return; }
       last = by[f[0]] = { t: f[0], p: [[f[1]]] }; box.push(last);
     });
-    var all = cur.people.concat((cur.plain || []).map(function (n) { return { n: n }; })), who = by['Who travelled'] || by.Who;
+    var all = cur.people.filter(function (p) { return (cur.born || []).indexOf(p.pid) < 0; }).concat((cur.plain || []).map(function (n) { return { n: n }; })), who = by['Who travelled'] || by.Who;
     if (all.length && !who) box.unshift(who = { t: 'Who travelled', p: [] });
     if (!box.length) return;
     var dl = el('dl', 'jm' + (all.length > 1 ? ' many' : '')); dl.dataset.n = box.length;
