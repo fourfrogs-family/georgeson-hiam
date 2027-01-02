@@ -103,6 +103,32 @@ t = re.sub(r'<style id="disc-links-2jan">.*?</style>\n', '', t, flags=re.S)
 t = re.sub(r'<!-- DISC-LINKS-2JAN -->[^\n]*\n', '', re.sub(r'<nav class="fm-more"[^\n]*</nav>\n', '', t))
 i = t.index('<style id="council-31dec">'); t = t[:i] + CSS + t[i:]
 end = '<!-- /DISC-BLOCKS-19DEC -->\n'; i = t.index(end) + len(end); t = t[:i] + NAV + t[i:]
+
+# The links sit under the surprising find, so its box must not change height as the facts turn over ("I HATE MOVING BUTTONS"). Two archives
+# have that from tools/discoveries_steady_31dec.py; an archive without it gets the same lines here.
+if 'FACT-STEADY-31DEC' not in t:
+    def rep(old, new):
+        global t
+        if t.count(old) != 1: raise SystemExit('surprising find changed: ' + old[:60])
+        t = t.replace(old, new)
+    rep(" function deal(){\n   deck=round(pool,seed);", """ /* FACT-STEADY-31DEC */
+ function steady(){
+   const p=caption, stack=p.parentNode;
+   if(!root.isConnected||!stack.offsetParent||!deck.length)return;
+   stack.style.minHeight='';
+   const ghost=p.cloneNode(false); ghost.removeAttribute('id'); ghost.removeAttribute('role'); ghost.className='reserve'; ghost.setAttribute('aria-hidden','true');
+   stack.append(ghost);
+   let h=parseFloat(getComputedStyle(stack).minHeight)||0;
+   for(const f of deck){ghost.innerHTML=f.html||opts.esc(f.text||f.t);h=Math.max(h,Math.ceil(ghost.offsetHeight)+1)}
+   ghost.remove(); stack.style.minHeight=h+'px';
+ }
+ let wait=0; const later=()=>{clearTimeout(wait);wait=setTimeout(steady,120)};
+ if(window.FFRevealWatch)window.FFRevealWatch.disconnect();
+ window.FFRevealWatch=new ResizeObserver(later); window.FFRevealWatch.observe(root.querySelector('.ff-copy'));
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(later);
+ function deal(){
+   deck=round(pool,seed);""")
+    rep("   counter.deal(deck.length, show);\n", "   counter.deal(deck.length, show); steady();\n")
 stamp = re.compile(r'\?v=[0-9a-f]{8}(?=")')
 same = stamp.sub('', t) == stamp.sub('', t0)
 if CHECK: print('discoveries_links_2jan:', 'OK' if same else 'NOT APPLIED'); sys.exit(0 if same else 1)
