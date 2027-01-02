@@ -1184,7 +1184,7 @@ header.top { padding-top:9px !important; padding-bottom:9px !important; min-heig
   /* Controls that fill a clipped frame: the ring sits just inside the edge. */
   html body :is(#zoom-in, #zoom-out, .leaflet-container, .leaflet-control-zoom a, .leaflet-control-attribution a):focus-visible { outline-offset: -4px !important; }
 </style>
-<script src="family-lines-data.js?v=6cd10539"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=e90079b4"></script><script src="/assets/engine/explore/v1.1.23/explore.js"></script><script src="/assets/engine/explore/v1.1.23/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC --><!-- SITE-SEARCH-26DEC --><script src="/assets/engine/search/v1.0.2/ff-search.js" data-index="site-search-data.js?v=cd97ff89"></script><!-- /SITE-SEARCH-26DEC -->
+<script src="family-lines-data.js?v=6cd10539"></script><!-- EXPLORE-NAV-FL <script src="/assets/engine/v1.8.0/family-lines.js"></script> EXPLORE-NAV-FL --><!-- EXPLORE-NAV-14DEC --><script>window.FF_SHELL_SITE={title:"The Georgeson, Rosenow, Hiam & Berg family"};</script><script src="explore-people-data.js?v=e90079b4"></script><script src="/assets/engine/explore/v1.1.23/explore.js"></script><script src="/assets/engine/explore/v1.1.23/nav-shell.js"></script><!-- /EXPLORE-NAV-14DEC --><script src="gift-connections.js?v=716a3f73"></script><!-- SITE-SEARCH-26DEC --><script src="/assets/engine/search/v1.0.2/ff-search.js" data-index="site-search-data.js?v=cd97ff89"></script><!-- /SITE-SEARCH-26DEC -->
 <style id="fl-host-css">#fl-host{display:flex;padding:8px 16px;border-bottom:1px solid var(--hair,#e4dccf)}#fl-host>#ff-lines{flex:1 1 0;min-width:0}</style>
 <style id="numbers-fix-13dec">
 /* 06 Numbers QA, 13 Dec 2026: same in all three archives */
@@ -3067,6 +3067,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
       (x.f && x.f.length ? FF_SPINES.pictures(x.f, esc, src)
         // A story with no picture still opens as two pages: the right-hand page shows the year and asks for a picture.
         : x.credit ? '<div class="pic blank"><p>' + esc(x.credit) + '</p></div>' : '<div class="pic blank' + (x.y ? '"><div class="by">' + esc(x.y) + '</div>' : ' noyear">') + '<p>No picture goes with this story yet.</p><a class="btn" href="share.html?kind=photo' + ((x.who || []).filter(function (id) { return SP_BY[id]; })[0] ? '&amp;person=' + encodeURIComponent((x.who || []).filter(function (id) { return SP_BY[id]; })[0]) : '') + '">Add a photo</a></div>');
+    if (x.key && window.FFGiftFinds) FFGiftFinds.storyLinks(el.querySelector('.page'), x);
     // The book comes off the shelf: it flies from its place to the middle of the screen, then its cover swings open.
     // Stepping to the next book, a resize, or "reduce motion" skips the flight and just shows the open book.
     var stage = document.getElementById('bookstage');
@@ -4783,6 +4784,11 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   }
   function pdArt(d) { VART.classList.toggle('note', !!d.note); VART.innerHTML = d.art;
     if (d.x && d.x.gift) window.FFGiftPapers.decorate(VART, d.x);
+    if (window.FFGiftFinds) {
+      var paperIndex = (window.DISCOVERY_PAPERS || []).indexOf(d.x);
+      VART.dataset.gfPaper = String(paperIndex);
+      FFGiftFinds.inPaper(VART, paperIndex);
+    }
     if (pd.hl && !pdHeld(d.x)) pdMark(VART, d.names);
   }
   function pdCanMark() {   // names can be marked on a scan on show, in typed text, or in the article's own words; never on a summary or on a scan that needs a sign-in
@@ -4895,6 +4901,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
   var giftRequested = null;
   function editionReady() {
     pd.any = null; pdYears();
+    if (state.view === 'stories' && shelf.open < 0) { state.toKitchen = qs0.get('shelf') === 'kitchen'; renderStories(); }
     var target = giftRequested; giftRequested = null;
     if (state.view !== 'papers') return;
     if (V.hidden && target !== null && (window.DISCOVERY_PAPERS || [])[target]) state.paper = target;
@@ -5803,6 +5810,21 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     show();
     if (saved.y && !state.boat && state.book === null) window.scrollTo(0, saved.y);
   } else show();
+  if (window.FFGiftFinds) FFGiftFinds.ready.then(function (d) {
+    if (!d) return;
+    var books = window.DISCOVERY_STORIES;
+    FFGiftFinds.addBooks(d,books,KITCHEN);
+    if (state.view === 'stories') {
+      var requested = qs0.get('book');
+      if (requested && +requested >= d.stories[0].id && books[+requested] && !books[+requested].off) {
+        if (!storySeen(books[+requested]) && !(window.FFShare && FFShare.on)) { state.branch = 'all'; renderPills(); }
+        state.book = +requested;
+      }
+      if (qs0.get('shelf') === 'kitchen') state.toKitchen = true;
+      renderStories();
+      if (window.FFGiftPapers) FFGiftPapers.load(editionReady);
+    }
+  });
   /* TAB-BAR-FIXED-15DEC: no scroll on arrival; the Finds tab bar keeps the same place as on its peer pages */
 })();
 </script>
