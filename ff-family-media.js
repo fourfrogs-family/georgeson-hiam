@@ -143,11 +143,32 @@
   }
 
   // REAL-CLIPPINGS-31DEC: what an open clipping shows until its picture arrives, or when it can't be fetched
-  function word(a, b) {
+  function word(lines) {   // short stacked lines: a tall photo frame shows only the middle half of this card
+    var top = 212 - (lines.length - 1) * 23;
     return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400"><rect width="600" height="400" fill="#f4efe3"/>' +
-      '<g text-anchor="middle" font-family="system-ui,sans-serif" font-size="32" fill="#4a514d"><text x="300" y="' + (b ? 185 : 210) + '">' + a + '</text>' + (b ? '<text x="300" y="235">' + b + '</text>' : '') + '</g></svg>');
+      '<g text-anchor="middle" font-family="system-ui,sans-serif" font-size="36" fill="#4a514d">' + lines.map(function (s, i) { return '<text x="300" y="' + (top + i * 46) + '">' + s + '</text>'; }).join('') + '</g></svg>');
   }
-  var WAIT = word('Loading the clipping'), MISS = word('This clipping didn’t load.', 'Refresh the page to try again.');
+  // LOADING-WORDS-2JAN (Halley: "even when it is a picture not an article… can we have more fun with that language"): the words
+  // fit what is coming, from the lists in family-media-list.js; a picture on no list gets words that suit anything. Each picture
+  // always gets the same line. Many of these are obituaries, so the lines stay gentle. | starts a new line; 16 letters a line at most.
+  var SAY = {
+    photo: ['Dusting off|the photo…', 'Opening|the album…', 'Hopping to|the album…'],
+    clipping: ['Unfolding|the paper…', 'Smoothing|the creases…', 'Opening the|scrapbook…'],
+    record: ['Opening|the drawer…', 'Untying|the ribbon…', 'Dusting off|the page…'],
+    picture: ['Up in|the attic…', 'Opening|the trunk…', 'Hopping|right to it…']
+  };
+  var KIND = {};
+  [['photos', 'photo'], ['clippings', 'clipping'], ['records', 'record']].forEach(function (p) { (M[p[0]] || []).forEach(function (k) { KIND[k] = p[1]; }); });
+  function kind(name) { return KIND[name.slice(4, 14)] || 'picture'; }
+  function wait(name) {
+    var say = SAY[kind(name)], n = 0;
+    for (var i = 4; i < 14; i++) n = (n * 31 + name.charCodeAt(i)) % 997;
+    return word(say[n % say.length].split('|'));
+  }
+  function missed(img, name) {
+    var say = ['This ' + kind(name), 'didn’t load.', 'Refresh the page', 'to try again.'];
+    img.src = word(say); img.alt = say.join(' ');
+  }
 
   // PAGE-SPEED-27DEC: a lazy picture in a long list (the Gazette, the album) is fetched when it comes near the screen,
   // not for the whole list at once. Until then it is a blank card of the tile's size.
@@ -172,7 +193,7 @@
       img.setAttribute('data-ff-family-src', raw);
       img.removeAttribute('srcset');
       if (img.alt && !/family account/.test(img.alt)) img.setAttribute('data-ff-family-alt', img.alt);
-      img.src = OPEN[hit.name.slice(4, 14)] ? WAIT : BLANK;
+      img.src = OPEN[hit.name.slice(4, 14)] ? wait(hit.name) : BLANK;
       later.unobserve(img); later.observe(img);
       return;
     }
@@ -182,7 +203,7 @@
     img.removeAttribute('srcset');
     if (img.alt && !/family account/.test(img.alt)) img.setAttribute('data-ff-family-alt', img.alt);
     if (near) img.removeAttribute('data-ff-family-src');
-    img.src = OPEN[hit.name.slice(4, 14)] ? WAIT : tile();
+    img.src = OPEN[hit.name.slice(4, 14)] ? wait(hit.name) : tile();
     if (near && !hit.kind && OPEN[hit.name.slice(4, 14)] && small(img)) hit.kind = 'web';
     get(hit).then(function (url) {
       if (img.getAttribute('data-ff-family-req') !== token) return;
@@ -196,12 +217,12 @@
           img.src = url;
           var a = img.getAttribute('data-ff-family-alt'); if (a) img.alt = a;
         };
-        pre.onerror = function () { if (mine()) { img.src = MISS; img.alt = 'This clipping didn’t load. Refresh the page to try again.'; } };
+        pre.onerror = function () { if (mine()) missed(img, hit.name); };
         pre.src = url;
       } else {
-        var open = OPEN[hit.name.slice(4, 14)];
-        if (near || open) img.src = open ? MISS : tile();
-        img.alt = open ? 'This clipping didn’t load. Refresh the page to try again.' : 'Family clipping. Sign in with your family account to see it.';
+        if (OPEN[hit.name.slice(4, 14)]) { missed(img, hit.name); return; }
+        if (near) img.src = tile();
+        img.alt = 'Family clipping. Sign in with your family account to see it.';
       }
     });
   }
