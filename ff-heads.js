@@ -16,8 +16,15 @@
     }
     return null;
   }
+  // Less motion gives everything a very short transition, and a place read during one is the old place: none while measuring
   function fit(im) {
     var h = heads(im); if (!h || im.hasAttribute('data-ffsrc') || im.hasAttribute('data-turn')) return;
+    var v = im.style.getPropertyValue('transition'), i = im.style.getPropertyPriority('transition');
+    im.style.setProperty('transition', 'none', 'important');
+    place(im, h); getComputedStyle(im).objectPosition;   // settle before the transition comes back
+    if (v) im.style.setProperty('transition', v, i); else im.style.removeProperty('transition');
+  }
+  function place(im, h) {
     if (im.ffHeads) { im.style.objectPosition = im.ffHeads[0]; im.style.objectFit = im.ffHeads[1]; im.ffHeads = null; }   // start from the page's own choice
     var s = getComputedStyle(im), w = im.clientWidth, t = im.clientHeight; if (s.objectFit !== 'cover' || w < 3 || t < 3) return;
     // the picture's shape is known before it loads, so it is in its place the first time it is seen and never slides afterwards
