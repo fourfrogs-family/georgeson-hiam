@@ -20,3 +20,21 @@
   html:not(.ff-big) body:not(#ff-r4):not(.ff-r4) .bar > .seg .segb { padding: 0 9px !important; }
   html:not(.ff-big) .bar:has(> #cal-papers) { gap: 6px; }
 }
+/* the smallest phones, and Bigger text on a phone: the two view names take two lines each, so the three buttons still share one
+   row of the same height and the Calendar starts where it did */
+@media (max-width: 360px) {
+  html:not(.ff-big) body > .bar:has(> #cal-papers) { flex-wrap: nowrap !important; }
+  html:not(.ff-big) body:not(#ff-r4):not(.ff-r4) .bar > .seg .segb { box-sizing: border-box; width: calc(4.1em + 14px); height: 44px; padding: 0 9px !important; line-height: 1.15 !important; white-space: normal; }
+}
+@media (max-width: 480px) {
+  html.ff-big body > .bar:has(> #cal-papers) { flex-wrap: nowrap !important; gap: 6px; }
+  html.ff-big body:not(#ff-r4):not(.ff-r4) .bar > .seg .segb { box-sizing: border-box; width: calc(4.1em + 14px); height: 44px; padding: 0 7px !important; line-height: 1.15 !important; white-space: normal; }
+  html.ff-big #cal-papers { padding: 0 7px; }
+}
+@media (max-width: 379px) {
+  html.ff-big body:not(#ff-r4):not(.ff-r4):not(#ff-r5) > .bar:has(> #cal-papers) { gap: 4px; padding-left: 8px !important; padding-right: 8px !important; }
+  html.ff-big body:not(#ff-r4):not(.ff-r4) .bar > .seg .segb { width: auto; padding: 0 4px !important; }
+  html.ff-big body:not(#ff-r4):not(.ff-r4) .bar > .seg #v-cal { width: 58px; }
+  html.ff-big body:not(#ff-r4):not(.ff-r4) .bar > .seg #v-yrs { width: 63px; }
+  html.ff-big #cal-papers { padding: 0 4px; }
+}
