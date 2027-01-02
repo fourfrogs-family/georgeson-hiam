@@ -8,7 +8,8 @@ Reads tools/land_facts.json ({page: {move id: [[label, words, link?]]}}) and put
 shown by the page's story card. What was usual then always starts with "At the time:". A move over the ocean links to its
 page under Across the ocean instead. The moves themselves (heading, story, places, years, people) and the page's own title,
 line and history come from tools/historic_routes.json (2 Jan 2027): a move may have no known start ("from" empty, no flat/flon)
-or no known end; "plain" names people with no card of their own; "w" is the year in words; "via" lists the places between.
+or no known end; "plain" names people with no card of their own; "w" is the year in words; "via" lists the places between; "born" names
+a child of the story born once the family was there, who is left out of Who travelled.
 The page itself is drawn by land-page.js (tools/land_page_2jan.py, 2 Jan 2027).
 Run tools/land_page_2jan.py, tools/map_layers_14dec.js and the version tags after it. --check: exit 1 if a page would change.
 """
@@ -27,7 +28,7 @@ def esc(t):
 
 
 WORDS = {m['slug']: m for m in json.loads((ROOT / 'tools/historic_routes.json').read_text('utf-8'))['maps']}
-FIELDS = ('group', 'who', 'from', 'flat', 'flon', 'to', 'tlat', 'tlon', 'y0', 'y1', 'dashed', 'w', 'via', 'plain')
+FIELDS = ('group', 'who', 'from', 'flat', 'flon', 'to', 'tlat', 'tlon', 'y0', 'y1', 'dashed', 'w', 'via', 'plain', 'born')
 
 
 def people(s):
