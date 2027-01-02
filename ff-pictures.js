@@ -10,7 +10,7 @@
      F4 nothing is shown bigger than its own pixels (no blurry blow-ups);
      F5 a picture shown whole sits on a warm paper mount in the same frame, so the frame keeps its size;
      F6 the big "featured" seat goes only to a picture sharp enough to fill it (FFPic.big).
-   It reads window.FF_FRAMES (picture-frames-data.js): { stem: [width, height, isDocument, faces|0, preview|0, override|0] }. */
+   It reads window.FF_FRAMES (picture-frames-data.js): { stem: [width, height, isDocument, heads | 0 nobody | -1 not looked at, preview|0, override|0] }. */
 (function () {
   'use strict';
   var D = window.FF_FRAMES || {};
@@ -36,16 +36,11 @@
     if (ia > fa) { vh = p.h; vw = p.h * fa; } else { vw = p.w; vh = p.w / fa; }
     if (vw < fw * 0.98 || vh < fh * 0.98) return null;                  // F4: the cropped part would be blown up
     if (typeof p.ov === 'string' && p.ov.indexOf('%') > 0) return p.ov;  // a person picked the crop
-    var f = p.faces;
-    /* a "face" found low in the picture while the largest face is high up is nearly always a hand or a lap: leave it out */
-    if (f && f.length > 1) { var hi = f.reduce(function (a, b) { return b[2] * b[3] > a[2] * a[3] ? b : a; }); if (hi[1] + hi[3] / 2 < p.h * 0.45) f = f.filter(function (b) { return b[1] + b[3] / 2 < p.h * 0.6; }); }
-    if (!f || !f.length) {                                               // nobody found: crop only a little, from the middle
-      return Math.abs(Math.log(ia / fa)) <= Math.log(1.3) ? '50% 35%' : null;
-    }
-    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-    f.forEach(function (b) { x0 = Math.min(x0, b[0]); y0 = Math.min(y0, b[1]); x1 = Math.max(x1, b[0] + b[2]); y1 = Math.max(y1, b[1] + b[3]); });
-    var top = Math.max(0, y0 - (f[0][3] * 0.6)), bot = Math.min(p.h, y1 + (f[0][3] * 0.25));  // room for hair and chin
-    var lft = Math.max(0, x0 - f[0][2] * 0.25), rgt = Math.min(p.w, x1 + f[0][2] * 0.25);
+    var f = p.faces;                                                     // one box around every head, looked at by eye (tools/picture_heads.json)
+    if (!f) return Math.abs(Math.log(ia / fa)) <= Math.log(1.3) ? '50% 35%' : null;   // nobody in it: crop only a little, from the middle
+    if (f === -1) return null;                                           // nobody has looked at it yet: show it whole
+    var b = f[0], top = Math.max(0, b[1] - b[3] * 0.2), bot = Math.min(p.h, b[1] + b[3] * 1.1);    // a little air above the hair and under the chin
+    var lft = Math.max(0, b[0] - b[2] * 0.1), rgt = Math.min(p.w, b[0] + b[2] * 1.1);
     if (rgt - lft > vw || bot - top > vh) return null;                  // F3: someone would lose their head
     var ox = 0, oy = 0;
     if (p.w > vw) { ox = Math.min(Math.max((lft + rgt) / 2 - vw / 2, 0), p.w - vw); }

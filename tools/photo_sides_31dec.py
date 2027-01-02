@@ -161,7 +161,8 @@ def frames():
     f = 'picture-frames-data.js'; t = rd(f)
     m = re.search(r'window\.FF_FRAMES = ', t); v, e = DEC.raw_decode(t, m.end())
     for w in WAS: v.pop(w[:-4], None)
-    for p in POSTS: v[p['file'][:-4]] = CFG['size'] + [0, [p['face']], {'m': p['file'], 'o': p['file']}, 0]
+    # where the head is comes from tools/picture_heads_2jan.py; -1 = not looked at yet
+    for p in POSTS: v[p['file'][:-4]] = CFG['size'] + [0, (v.get(p['file'][:-4]) or [0, 0, 0, -1])[3], {'m': p['file'], 'o': p['file']}, 0]
     wr(f, t[:m.end()] + json.dumps(v, ensure_ascii=False, separators=(',', ':')) + t[e:])
 
 

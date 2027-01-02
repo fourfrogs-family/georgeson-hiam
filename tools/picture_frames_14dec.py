@@ -11,8 +11,8 @@ What it does:
   1. Finds every picture that Finds (the room, Photographs, Records, the surprise drawer) and the Home album show
      in a small frame: album-records-data.js, papers-data.js, discoveries-data.js and tools/home_album_site.json.
   2. For each one it records its size, whether it is a document (records and clippings always are; any other
-     picture is a document when it is mostly pale paper), and where the faces are (OpenCV, cached in
-     tools/picture-faces.json so the build never changes on its own; delete a row to look again).
+     picture is a document when it is mostly pale paper), and where the heads are (looked at by eye,
+     tools/picture_heads.json; until 2 Jan 2027 an automatic face finder guessed, and cut off heads).
   3. Previews, never larger than the original: a photo gets <dir>/frames/<stem>.jpg, 720 px on the long side
      (it may be cropped, so it needs the pixels); a document uses its 360 px thumb, or a 480 px frames/ copy when
      it has none. Originals are never changed.
@@ -22,7 +22,7 @@ What it does:
 People can overrule a frame in tools/picture_frames.json:
   {"frames": {"img-xxxx": "whole" | "nofeature" | "50% 20%" (crop here) | "doc" | "photo"}}
 """
-import hashlib, json, os, re, sys
+import json, os, re, sys
 
 # Version tags: pages carry each local file's fingerprint (tools/version_tags.py), so this tool and that one agree.
 import importlib.util as _ilu, os as _os
@@ -31,7 +31,6 @@ _vtm = _ilu.module_from_spec(_vts); _vts.loader.exec_module(_vtm); stamp = _vtm.
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHECK = '--check' in sys.argv
-FACES = os.path.join(ROOT, 'tools', 'picture-faces.json')
 OVR = os.path.join(ROOT, 'tools', 'picture_frames.json')
 LONG = 720
 changed = []
@@ -102,7 +101,7 @@ if os.path.exists(HOME_JSON):
 pics = {k: v for k, v in pics.items() if k and os.path.exists(os.path.join(ROOT, k))}
 
 ovr = json.loads(rd(OVR)).get('frames', {}) if os.path.exists(OVR) else {}
-faces = json.loads(rd(FACES)) if os.path.exists(FACES) else {}
+HEADS = json.loads(rd(os.path.join(ROOT, 'tools', 'picture_heads.json')))
 
 from PIL import Image, ImageOps
 
@@ -114,33 +113,6 @@ def paperish(im):
     px = [(b[i], b[i + 1], b[i + 2]) for i in range(0, len(b), 3)]
     pale = sum(1 for r, g, b in px if min(r, g, b) > 170 and max(r, g, b) - min(r, g, b) < 40)
     return pale / len(px) > 0.55
-
-
-def find_faces(path):
-    try:
-        import cv2
-    except ImportError:
-        sys.exit('picture_frames_14dec: new pictures need face finding: pip install "opencv-python-headless<5"')
-    D = cv2.data.haarcascades
-    im = cv2.imread(path)
-    if im is None:
-        return []
-    g = cv2.equalizeHist(cv2.cvtColor(im, cv2.COLOR_BGR2GRAY))
-    h, w = g.shape
-    s = 1000 / max(h, w) if max(h, w) > 1000 else 1.0
-    if s != 1.0:
-        g = cv2.resize(g, (int(w * s), int(h * s)))
-    mn = max(16, int(min(g.shape) * 0.04))
-    boxes = []
-    for name, n in (('haarcascade_frontalface_alt2.xml', 5), ('haarcascade_frontalface_default.xml', 7), ('haarcascade_profileface.xml', 6)):
-        for (x, y, bw, bh) in cv2.CascadeClassifier(D + name).detectMultiScale(g, 1.08, n, minSize=(mn, mn)):
-            boxes.append([x / s, y / s, bw / s, bh / s])
-    boxes.sort(key=lambda b: -b[2] * b[3])
-    keep = []
-    for b in boxes:
-        if all(not (b[0] < k[0] + k[2] and k[0] < b[0] + b[2] and b[1] < k[1] + k[3] and k[1] < b[1] + b[3]) for k in keep):
-            keep.append(b)
-    return [[int(round(v)) for v in b] for b in keep]
 
 
 frames = {}
@@ -162,14 +134,8 @@ for rel, kind in sorted(pics.items()):
             kind = 'doc' if paperish(im) else 'photo'
         fc = 0
         if kind == 'photo':
-            key = st + ':' + hashlib.md5(open(full, 'rb').read()).hexdigest()[:8]
-            if key not in faces:
-                if CHECK:
-                    changed.append('tools/picture-faces.json')
-                    faces[key] = []
-                else:
-                    faces[key] = find_faces(full)
-            fc = faces[key] or 0
+            b = HEADS['heads'].get(st)   # looked at by eye: tools/picture_heads_2jan.py says why
+            fc = [[round(w * b[0] / 100), round(h * b[1] / 100), round(w * (b[2] - b[0]) / 100), round(h * (b[3] - b[1]) / 100)]] if b else 0 if st in HEADS['none'] else -1
         # the preview, never bigger than the original. A document is shown whole and small, so its existing
         # 360 px thumb is sharp enough; a photo may be cropped, so it gets a 720 px preview.
         d, b = os.path.split(rel)
@@ -207,13 +173,8 @@ for dp, _, fs in os.walk(ROOT):
             if not CHECK:
                 os.remove(os.path.join(ROOT, rel))
 
-# drop face rows for pictures that are gone or changed
-live = {k for k in faces if k.split(':')[0] in frames}
-faces = {k: faces[k] for k in sorted(live)}
-wr(FACES, json.dumps(faces, indent=0, sort_keys=True) + '\n')
-
 DATA = ('/* Picture frames for Finds and the Home album, built by tools/picture_frames_14dec.py. Do not edit by hand.\n'
-        '   stem: [width, height, isDocument, faces [x, y, w, h] or 0, previews {m: 720 px preview, o: original}, override or 0] */\n'
+        '   stem: [width, height, isDocument, heads [x, y, w, h], 0 = nobody in it, -1 = not looked at yet, previews {m: 720 px preview, o: original}, override or 0] */\n'
         'window.FF_FRAMES = ' + json.dumps(frames, separators=(',', ':'), sort_keys=True) + ';\n')
 wr(os.path.join(ROOT, 'picture-frames-data.js'), DATA)
 
