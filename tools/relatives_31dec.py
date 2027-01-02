@@ -16,7 +16,7 @@
     python3 -I tools/relatives_31dec.py            # from the repo root; safe to run again
     python3 -I tools/relatives_31dec.py --check    # exit 1 if a file is out of date or a card name has no person
     python3 -I tools/relatives_31dec.py --remove walters-granddaughter
-                               # takes one person's memories ("from") out for good: this file, the cards and their links
+                               # takes one person's memories ("from") out for good: this file, the cards, their links and the stamps
 Then: node tools/site_search_26dec.js, tools/version_tags.py (last). An archive without the json is left alone.
 """
 import glob, json, os, re, sys
@@ -100,4 +100,6 @@ if A2 not in new:
     new = new.replace(A1, A2)
 write('calendar.html', new)
 print('\n'.join(bad) if bad else '%d people, %d held, %d memories, %d calendar names, ok' % (len(PEOPLE), len(D['people']) - len(PEOPLE), len(mem), len(who)))
+if '--remove' in sys.argv and not bad:   # new stamps too, or a browser holding the old copy could go on showing them
+    import subprocess; subprocess.run([sys.executable, '-I', 'tools/version_tags.py'], check=True)
 sys.exit(1 if bad else 0)
