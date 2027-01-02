@@ -3595,7 +3595,7 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
 })();
 </script>
 <style id="hl-css">
-  .hl-band { position: absolute; z-index: 2; pointer-events: none; background: rgba(255, 221, 0, .32); mix-blend-mode: multiply; outline: 2px solid rgba(214, 170, 0, .85); border-radius: 2px; }
+  .hl-band { position: absolute; z-index: 2; pointer-events: none; background: rgba(250, 214, 46, .5); mix-blend-mode: multiply; }
   .hl-btn[aria-pressed="true"] { background: #351f38 !important; border-color: #351f38 !important; color: #fff !important; }
   .hl-btn.hl-none { visibility: hidden; }
   .hl-btn { margin-left: auto; }   /* if the row wraps on a phone, Highlight stays at the right, under Zoom in */
@@ -3612,17 +3612,17 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
     try { if (img.id === 'lightbox-img' && typeof docLightbox !== 'undefined') { const raw = docLightbox.list[docLightbox.pos]; return typeof raw === 'number' ? DOCS[raw] : raw; } } catch (e) {}
     return null;
   }
-  function boxFor(img) { const it = item(img); if (it && Array.isArray(it.hb) && it.hb.length === 4) return it.hb;
-    const B = window.FF_HL_BOXES || {}; let f = String(img.getAttribute('src') || '').split('?')[0]; f = f.slice(f.lastIndexOf('/') + 1);   // HIGHLIGHT-25DEC: else the shared boxes
-    const s = f.replace(/\.[a-z0-9]+$/i, ''); for (const k of [f, s + '.jpg', s + '.png', s + '.jpeg']) if (B[k]) return B[k];
-    return null; }
+  function boxesOf(img) { const P = window.FFPassages, it = item(img), f = img.getAttribute('src'), own = it && Array.isArray(it.hb) && it.hb.length === 4 ? [it.hb] : [];   // RECORD-PASSAGES-2JAN: the passage, else this picture's own box, else the shared box
+    const p = P ? P.passage(f) : null; return p && p.b ? p.b : own.length ? own : P ? P.boxes(f) : []; }
+  function text(img) { const P = window.FFPassages, t = document.getElementById(img.id === 'lb-img' ? 'lb-tx' : 'lightbox-tx'); return { el: t, q: P && t ? P.quotes(img.getAttribute('src')) : [] }; }
   function place(img) {
     const zb = img.closest('.zoom-box'); if (!zb) return;
-    let band = zb.querySelector('.hl-band');
-    const hb = boxFor(img), btn = document.querySelector('.hl-btn[data-hl-for="' + img.id + '"]');
+    const bands = [...zb.querySelectorAll('.hl-band')], hbs = boxesOf(img), tx = text(img), hb = hbs.length || tx.q.length, btn = document.querySelector('.hl-btn[data-hl-for="' + img.id + '"]');
     if (btn) { btn.classList.toggle('hl-none', !hb); btn.setAttribute('aria-pressed', String(on && !!hb)); btn.tabIndex = hb ? 0 : -1; btn.setAttribute('aria-hidden', hb ? 'false' : 'true'); }
-    if (!hb || !on || !img.naturalWidth || !img.offsetWidth) { if (band) band.style.display = 'none'; return; }
-    if (!band) { band = document.createElement('div'); band.className = 'hl-band'; zb.appendChild(band); }
+    if (tx.el && window.FFPassages) FFPassages.mark(tx.el, on ? tx.q : []);
+    bands.forEach((b, i) => { if (!on || i >= hbs.length) b.style.display = 'none'; });
+    if (!hbs.length || !on || !img.naturalWidth || !img.offsetWidth) return;
+    while (bands.length < hbs.length) { const b = document.createElement('div'); b.className = 'hl-band'; zb.appendChild(b); bands.push(b); }
     // where the picture is drawn inside its element (object-fit: contain, with padding)
     const cs = getComputedStyle(img), ir = img.getBoundingClientRect(), zr = zb.getBoundingClientRect();
     const sc = img.offsetWidth ? ir.width / img.offsetWidth : 1;   // the picture may be scaled by a transform when zoomed
@@ -3631,14 +3631,13 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
     const k = Math.min(cw / img.naturalWidth, ch / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k;
     const left = ir.left - zr.left + zb.scrollLeft - zb.clientLeft + (bl + pl) * sc + (cw - w) / 2;
     const top = ir.top - zr.top + zb.scrollTop - zb.clientTop + (bt + pt) * sc + (ch - h) / 2;
-    const [x, y, bw, bh] = hb;
-    Object.assign(band.style, { display: 'block', left: (left + x * w) + 'px', top: (top + y * h) + 'px', width: (bw * w) + 'px', height: (bh * h) + 'px' });
+    hbs.forEach(([x, y, bw, bh], i) => Object.assign(bands[i].style, { display: 'block', left: (left + x * w) + 'px', top: (top + y * h) + 'px', width: (bw * w) + 'px', height: (bh * h) + 'px' }));
   }
   function setup(imgId) {
     const img = document.getElementById(imgId), zoom = document.querySelector('.zoom-btn[data-zoom-for="' + imgId + '"]');
     if (!img || !zoom || document.querySelector('.hl-btn[data-hl-for="' + imgId + '"]')) return;
     const b = document.createElement('button'); b.type = 'button'; b.className = 'zoom-btn hl-btn hl-none'; b.dataset.hlFor = imgId;
-    b.setAttribute('aria-pressed', 'false'); b.title = 'Highlight our family on this record';
+    b.setAttribute('aria-pressed', 'false'); b.title = 'Highlight the part of this record that matters here';
     b.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l-5 5v4h4l5-5"/><path d="M14.5 5.5l4 4L11 17l-4-4z"/><path d="M15 21h6"/></svg>Highlight';
     // second in the row, after Read the text (viewer_row_order.py, 4 December 2026)
     const srcBtn = document.getElementById(imgId === 'lb-img' ? 'lb-src-btn' : 'lightbox-src-btn');
@@ -3647,6 +3646,7 @@ html body:not(#ff-x):not(#ff-y):not(#ff-z) #wh-bar span.lens-pick > .whb-box > #
     b.addEventListener('click', (e) => { e.stopPropagation(); on = !on; try { sessionStorage.setItem(KEY, on ? '1' : '0'); } catch (er) {} place(img); });
     img.addEventListener('load', () => requestAnimationFrame(() => place(img)));
     new MutationObserver(() => requestAnimationFrame(() => place(img))).observe(img, { attributes: true, attributeFilter: ['src', 'class', 'style'] });
+    const txEl = text(img).el; if (txEl) new MutationObserver(() => place(img)).observe(txEl, { childList: true });   // the typed text of the next record
     if (window.ResizeObserver) new ResizeObserver(() => place(img)).observe(img);
     window.addEventListener('resize', () => place(img));
     place(img);
@@ -3812,7 +3812,7 @@ function ffRecentBand(p) { const n = ffRecentAge(p); return n === null || n > 30
 <script id="relatives-31dec" src="relatives-data.js?v=4efb32e3"></script>
 <script id="wheel-card-14dec" src="wheel-card.js?v=33112202"></script>
 <script id="wheel-edit-15dec" src="/ff-wheel-edit.js?v=eeb4dd0656"></script>
-<script src="ff-highlight-boxes.js?v=964add57"></script>
+<script src="ff-highlight-boxes.js?v=4328384c"></script>
 <script id="wheel-selected-30dec" src="wheel-selected.js?v=ab315c6a"></script>
 </body>
 </html>

@@ -281,6 +281,7 @@
   function isTile() { return /^data:/.test($('#v-img').getAttribute('src') || ''); }   // 06 L-ms-a: the "Family clipping, sign in" tile has no names to mark
   function textOf(d) { var T = window.FF_PAPER_TEXT || {}, f = String(d && d.f || ''); return isTile() ? [] : (T.texts || {})[f.slice(f.lastIndexOf('/') + 1).split('?')[0]] || []; }
   function hlButton() { $('#v-read-btn').hidden = !textOf(V.list[V.pos]).length; var b = $('#v-hl-btn'); b.hidden = !boxesFor(V.list[V.pos]).length || isTile(); b.setAttribute('aria-pressed', String(HL && !b.hidden)); }
+  function markText() { var d = V.list[V.pos]; if (window.FFPassages && d) FFPassages.mark($('#v-tx'), HL && V.open === 'read' ? FFPassages.quotes(d.f) : []); }   // RECORD-PASSAGES-2JAN: the same passage in the typed text
   function placeMarks() {
     var d = V.list[V.pos], mk = $('#v-marks'), img = $('#v-img'), bx = boxesFor(d), on = HL && bx.length && !vEl.hidden && !isTile();
     hlButton();
@@ -301,7 +302,7 @@
     if (V.open === 'read') h = '<h4>The text</h4>' + textOf(d).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('');
     if (V.open === 'src') h = '<h4>Where this comes from</h4><p class="plain">' + esc(d.sx) + '</p>';
     if (V.open === 'ppl') h = '<h4>People in this record</h4><p class="people">' + (d.pp || []).map(function (q) { return q[1] ? '<a href="wheel.html?person=' + esc(q[1]) + '">' + esc(q[0]) + '</a>' : '<span>' + esc(q[0]) + '</span>'; }).join('') + '</p>';
-    panel.hidden = !V.open; panel.innerHTML = h; panel.scrollTop = 0;
+    panel.hidden = !V.open; panel.innerHTML = h; panel.scrollTop = 0; markText();
     ['read', 'src', 'ppl'].forEach(function (j) { $('#v-' + j + '-btn').setAttribute('aria-expanded', String(V.open === j)); });
   }
   function showInViewer() {
@@ -332,7 +333,7 @@
   $('#v-next').addEventListener('click', function () { stepViewer(1); });
   $('#v-img').addEventListener('click', toggleZoom);
   $('#v-zoom-btn').addEventListener('click', function () { toggleZoom(); });
-  $('#v-hl-btn').addEventListener('click', function () { HL = !HL; this.setAttribute('aria-pressed', String(HL)); placeMarks(); });
+  $('#v-hl-btn').addEventListener('click', function () { HL = !HL; this.setAttribute('aria-pressed', String(HL)); placeMarks(); markText(); });
   window.addEventListener('resize', function () { if (!vEl.hidden) placeMarks(); });
   $('#v-img').addEventListener('load', function () { if (!vEl.hidden) placeMarks(); });   // the scan, or the family tile that stands in for it
   if (window.ResizeObserver) new ResizeObserver(function () { if (!vEl.hidden) placeMarks(); }).observe($('#v-img'));   // marks follow the zoom steps
