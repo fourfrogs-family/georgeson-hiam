@@ -173,5 +173,7 @@
     if (pic.querySelectorAll('.opx').length < 2) pic.querySelector('.opx-row').remove();
     choose(pic, (pic.querySelector('.opx.on') || pic.querySelector('.opx')).getAttribute('data-n'));
   }, true);
-  window.FF_SPINES = { draw: draw, tall: tall, ready: ready, pictures: pictures, fit: fit, keep: keep };
+  /* A book's cloth, lettering and bands on their own, for its cover (book-opening.js). */
+  function look(x) { var z = spec(x, 200); return { c: z.c, k: z.k, a: z.a, f: z.f, block: z.block, band: band(z.band, z.a, 606) }; }
+  window.FF_SPINES = { look: look, draw: draw, tall: tall, ready: ready, pictures: pictures, fit: fit, keep: keep };
 })();
