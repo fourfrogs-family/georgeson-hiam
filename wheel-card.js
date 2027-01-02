@@ -803,7 +803,7 @@
       (sum.length ? '<p class="wc-sum">' + sum.map(function (v) { return '<span>' + esc(v) + '</span>'; }).join('') + '</p>' : '') +
       (anchor || rel ? '<p class="wc-anchor">' + esc([anchor, rel].filter(Boolean).join(' · ')) + '</p>' : '') + '<div class="wc-cousin"></div>' +
       (badge ? '<div class="wc-badge"></div>' : '') + '</div></div>' +
-      memoryHtml(p.pid) + (REL.memories.some(function (m) { return m.u && m.on.indexOf(p.pid) >= 0; }) ? '' : feat) + kidsHtml +
+      memoryHtml(p.pid) + ((REL.memories.filter(function (m) { return m.on.indexOf(p.pid) >= 0; })[0] || {}).u ? '' : feat) + kidsHtml +
       '<div class="wc-acts"></div>' +
       (p.pid ? '<div class="wc-help" role="group" aria-label="Know something about ' + esc(who) + '?"><div>' +
         '<a class="wc-btn wc-dash" data-wc-leave="1" href="/add/?archive=GH&amp;person=' + encodeURIComponent(p.pid) + '&kind=memory">Share a memory or photo</a>' +
