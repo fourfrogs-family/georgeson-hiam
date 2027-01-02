@@ -2368,7 +2368,7 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
 <script src="discoveries-data.js?v=59095731"></script><script src="ff-linker-data.js?v=4890cba7"></script><script src="ff-linker.js?v=e602e20b"></script><script src="archive-name-counts.js?v=1e5031de"></script>
 <script src="charts-14dec.js?v=756ff37e"></script>
 <script src="papers-data.js?v=4eaf5a53"></script>
-<script src="papers-gift.js?v=9af41468"></script>
+<script src="papers-gift.js?v=9793a42f"></script>
 <script src="papers-text.js?v=b7db025b"></script><script src="ff-highlight-boxes.js?v=964add57"></script>
 <script src="album-records-data.js?v=1611cb5d"></script><script src="photo-sides-data.js?v=095bd466"></script>
 <script>if (window.FFPlace) FFPlace.tidyData();</script>
@@ -4731,16 +4731,24 @@ const slots=Array.from({length:7},()=>{let e=document.createElement('span');e.cl
     sel.value = pd.dec;
   }
   /* a story in the shared viewer */
-  function pdItem(x) {
+  function pdItem(x, opening) {
     var sec = ppSec(x), paper = pdPaper(x), held = pdHeld(x), d = {
       np: true, x: x, k: PD_KIND[sec], kd: [x.y ? String(x.y) : 'Undated', paper].filter(Boolean).join(' • '), t: x.head,
       f: pdScan(x) ? x.img : PD_BLANK, c: pdScan(x) ? (x.cap || '') : '', tx: pdTx(x), sx: x.cite || (x.mast ? 'The ' + x.mast + ', ' + x.date : ''), pp: pdWho(x),
       bx: pdScan(x) ? (PD_TX.boxes[pdBase(x.img)] || []) : [], names: pdNames(x), art: ''
     };
+    if (x.gift && opening !== true) {   // Link only the visible article. Opening one page need not link every other page first.
+      Object.defineProperty(d, 'art', { configurable: true, get: function () {
+        var art = pdItem(x, true).art;
+        Object.defineProperty(d, 'art', { value: art, writable: true, configurable: true });
+        return art;
+      } });
+      return d;
+    }
     if (!pdScan(x)) {
       d.note = !x.body; d.art = (x.body ? '<p class="ms">' + esc(paper || 'Newspaper') + (x.date ? ' · ' + esc(x.date) : x.y ? ' · ' + x.y : '') + '</p>' : '') + '<h4 class="lb">' + esc(x.head) + '</h4>' + (x.deck ? '<p class="dk">' + esc(x.deck) + '</p>' : '') +
         (held ? '<p>' + spText({ d: x.cap || '', who: pdWho(x).map(function (w) { return w[1]; }).filter(Boolean), yr: x.y }) + '</p><p class="why">We don\u2019t have a copy of this clipping yet.</p><p class="ct">' + esc(x.cite || '') + '</p>'
-              : (!x.gift && window.FFLink ? FFLink.paras(x.body || [], pdWho(x).map(function (w) { return w[1]; }).filter(Boolean), '', x.y) : (x.body || []).map(esc)).map(function (t) { return '<p>' + t + '</p>'; }).join('') + (x.note ? '<p class="ct">' + esc(x.note) + '</p>' : ''));
+              : (window.FFLink ? FFLink.paras(x.body || [], pdWho(x).map(function (w) { return w[1]; }).filter(Boolean), '', x.y) : (x.body || []).map(esc)).map(function (t) { return '<p>' + t + '</p>'; }).join('') + (x.note ? '<p class="ct">' + esc(x.note) + '</p>' : ''));
     }
     if (x.summaryOnly && /^https:\/\/www\.newspapers\.com\/image\/[0-9]+\/$/.test(x.sourceUrl || '')) {
       d.art += '<p class="ct">' + esc(x.cite || '') + ' <a href="' + esc(x.sourceUrl) + '">View the original newspaper page</a></p>';

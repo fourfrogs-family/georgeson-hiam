@@ -6,7 +6,7 @@
   var groups = new Map();
   async function read(part) {
     var media = window.FF_FAMILY_MEDIA;
-    if (!media || !media.links || !Number.isInteger(part) || part < 0 || part > 18) throw new Error('Edition unavailable');
+    if (!media || !media.links || !Number.isInteger(part) || part < 1 || part > 22) throw new Error('Edition unavailable');
     var file = edition + part + '.json', api = new URL(media.links);
     api.searchParams.set('n', file);
     var opts = { credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer', redirect: 'error' };
@@ -48,7 +48,7 @@
   function load(done) {
     if (ready || pending) return;
     var delay = setTimeout(function () { notice('Opening the rest of the newspaper collection…'); }, 750);
-    pending = read(0).then(function (rows) {
+    pending = read(22).then(function (rows) {
       if (!rows.length) throw new Error('Missing edition');
       var added = rows.map(article);
       Array.prototype.push.apply(window.DISCOVERY_PAPERS, added);
