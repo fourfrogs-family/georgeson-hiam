@@ -927,7 +927,7 @@
     "P506",
     "P510"
    ],
-   "text": "“Grandpa Walter spoke fondly of his Uncle Roy and how he sponsored him to come to the USA.” Walter’s granddaughter believes {P807:Roy} sponsored {P510:Rudy} too.",
+   "text": "{P010:Walter} “spoke fondly of his Uncle Roy and how he sponsored him to come to the USA.” Walter’s granddaughter believes {P807:Roy} sponsored {P510:Rudy} too.",
    "by": "",
    "src": "",
    "id": "uncle-roy-fondly",
@@ -987,7 +987,7 @@
     "P010",
     "P005"
    ],
-   "text": "On the farm near Hayward in the 1930s, “between the far north climate and the Great Depression they were unable to make a go of it and quit-claimed (Grandpa Walter’s words) the place”. {P010:Walter}, {P011:Jenny} and {P005:Marian} went back to Chicago, where he could find work.",
+   "text": "On the farm near Hayward in the 1930s, “between the far north climate and the Great Depression they were unable to make a go of it” and “quit-claimed” the place, in Walter’s words. {P010:Walter}, {P011:Jenny} and {P005:Marian} went back to Chicago, where he could find work.",
    "by": "Told by Walter’s granddaughter",
    "src": "",
    "id": "quit-claimed",
@@ -1043,7 +1043,7 @@
    "on": [
     "P019"
    ],
-   "text": "“Grandpa Walter said his grandmother was Polish, though.”",
+   "text": "{P010:Walter} said his grandmother was Polish.",
    "by": "Told by Walter’s granddaughter",
    "src": "",
    "id": "polish-grandmother",
