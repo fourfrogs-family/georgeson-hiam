@@ -12,6 +12,7 @@ import glob, json, re, sys
 ADD = [
     ('Irene Annie Rosenow', '1937–1978', ['P010', 'P011']),
     ('Lester E. Dailey', '1915–1998', ['P016', 'P017']),
+    ('Evelyn M. Dailey', '1926–2017', ['P016', 'P017']),   # Halley, 1 Jan 2027: has died
     ('Else (Rajman) Klante', 'b. 1911', ['P020']),
     ('Emily (Zbytovsky) Person', 'b. 1901', ['P046', 'P047']),
     ('Edward Zbytovsky', '1908–1909', ['P046', 'P047']),
