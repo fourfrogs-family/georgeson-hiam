@@ -27,7 +27,7 @@ window.FF_MILITARY = {
  },
  "P076": {
   "status": "lead",
-  "what": "American Revolution pension file S39738 (index card says N.H.). His service is not yet read from the file. Keep separate from Isaac Jr."
+  "what": "American Revolution pension file S39738 (index card says N.H.)."
  },
  "P080": {
   "status": "served",

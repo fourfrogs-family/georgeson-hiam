@@ -115,6 +115,230 @@
   [
    "sent by Aunt Sharon,",
    "shared by a family member,"
+  ],
+  [
+   "(; Newspapers\\.com) page image \\d+, (?:downloaded and )?cropped \\d+ \\w+ 2026",
+   "\\1"
+  ],
+  [
+   " Rating: Proven(?: \\([^)]*\\))?\\.",
+   ""
+  ],
+  [
+   "Rating: Probable, strong",
+   "Probable"
+  ],
+  [
+   "Rating: (Prov|Prob)",
+   "\\1"
+  ],
+  [
+   " \\(row \\d+\\)",
+   ""
+  ],
+  [
+   ", see row \\d+",
+   ""
+  ],
+  [
+   ", row \\d+(?=[,)])",
+   ""
+  ],
+  [
+   " \\(search hit, not read\\)",
+   ""
+  ],
+  [
+   " \\(not yet looked up\\)",
+   ""
+  ],
+  [
+   " File name kept as filed\\.",
+   ""
+  ],
+  [
+   "FALSE REPORT: corrected",
+   "A false report, corrected"
+  ],
+  [
+   " Conflict: 'The Fergusons' family doc gives Oliver Franklin's marriage{SC}*?marriage record\\.",
+   ""
+  ],
+  [
+   "Same item, read 6 Dec 2026, in",
+   "Same item in"
+  ],
+  [
+   " \\(page image \\d+\\)",
+   ""
+  ],
+  [
+   "(date from Ancestry's index); to confirm\\)",
+   "\\1)"
+  ],
+  [
+   " Back of card not yet seen\\.",
+   ""
+  ],
+  [
+   "Image as uploaded by tekni2\\.",
+   "Image as uploaded by an Ancestry member."
+  ],
+  [
+   "[;.] [Ii]mage not yet seen",
+   ""
+  ],
+  [
+   "; (?:his 1814 Bregninge|her own) baptism not (?:yet seen|found)",
+   ""
+  ],
+  [
+   " His Damme baptism not yet seen\\.",
+   ""
+  ],
+  [
+   " IGNORE the (?:(?!\\. [A-Z])[^\\\"\\\\\\n])*\\.?",
+   ""
+  ],
+  [
+   "; her 1958 obituary itself is still to find",
+   ""
+  ],
+  [
+   " \\(household not yet checked\\)",
+   ""
+  ],
+  [
+   " Her 1908 birth record and death certificate image not yet seen",
+   ""
+  ],
+  [
+   "; (?:look for his draft registration|look for him \\(as Hoium, Him or Hiam\\) in the 1863 Civil War draft registrations)",
+   ""
+  ],
+  [
+   "^To confirm from his pension file$",
+   "Revolutionary War pension"
+  ],
+  [
+   ", and Ancestry's index gives the pension year as 1827{SC}*?please check\\)\\.?",
+   "."
+  ],
+  [
+   "; an earlier note here said Wollin",
+   ""
+  ],
+  [
+   "\\(per Fehmer; record not yet seen\\)",
+   "(per Fehmer)"
+  ],
+  [
+   " \\(NARAMOWICE\\), so his death date and place are still to find",
+   ""
+  ],
+  [
+   "\\. Birth and death not yet found",
+   ""
+  ],
+  [
+   "; Find a Grave says (?:Blaine|Almond) \\(on hold\\)",
+   ""
+  ],
+  [
+   "\\(1962 obituary, future tense\\)",
+   "(1962 obituary)"
+  ],
+  [
+   "; death not yet found",
+   ""
+  ],
+  [
+   " Her Ancestry profile shows her born 1856 \\(should be 1846\\)\\.",
+   ""
+  ],
+  [
+   " \\(date not found\\)",
+   ""
+  ],
+  [
+   " His burial has not been found yet\\.",
+   ""
+  ],
+  [
+   " \\(check the image\\)",
+   ""
+  ],
+  [
+   " Digitalarkivet's index lists the entry as '1870-06'\\.",
+   ""
+  ],
+  [
+   "(?:^|[;.] ?)[Dd]eath year not yet found(?: \\(check [^)]*\\))?\\.?$",
+   ""
+  ],
+  [
+   " Confirm with her Selje baptism \\(not found in the Digitalarkivet index yet\\)\\.",
+   ""
+  ],
+  [
+   "(death as 1876 or 1877) \\(not checked\\)",
+   "\\1"
+  ],
+  [
+   " \\(probable, strong; the newspaper itself not yet seen\\)",
+   " (probable)"
+  ],
+  [
+   "Religion: probably Reformed \\(Helvetic\\) Protestant, not yet confirmed\\.",
+   "Probably Reformed (Helvetic) Protestant."
+  ],
+  [
+   " To confirm in the Jimramov Reformed parish books\\.",
+   ""
+  ],
+  [
+   " His service is not yet read from the file\\. Keep separate from Isaac Jr\\.",
+   ""
+  ],
+  [
+   "Death\\ in\\ 1842\\ is\\ tree\\-only\\.",
+   "Family trees give his death as 1842."
+  ],
+  [
+   "so\\ the\\ tree's\\ death\\ in\\ 1781\\ is\\ WRONG\\.\\ The\\ tree's\\ birth,\\ 31\\ May\\ 1733\\ in\\ Tunderup,\\ is\\ unsourced\\.",
+   "so he didn't die in 1781, as one tree says. A family tree gives his birth as 31 May 1733 in Tunderup."
+  ],
+  [
+   "the\\ tree's\\ 1746\\ birth\\ would\\ make\\ her\\ 16\\ at\\ her\\ 1762\\ wedding\\ and\\ is\\ probably\\ wrong",
+   "a family tree's 1746 would make her 16 at her 1762 wedding"
+  ],
+  [
+   "The\\ tree's\\ birth\\ \\(21\\ March\\ 1814\\)\\ and\\ death\\ \\(17\\ March\\ 1887\\)\\ are\\ unsourced;\\ he\\ was\\ dead\\ by\\ 1895\\.",
+   "Family trees give his birth as 21 March 1814 and his death as 17 March 1887; he was dead by 1895."
+  ],
+  [
+   "Birth\\ \\(5\\ November\\ 1713\\)\\ and\\ death\\ \\(28\\ December\\ 1797\\)\\ dates\\ are\\ from\\ the\\ tree;\\ not\\ in\\ the\\ family\\ doc",
+   "Family trees give his birth as 5 November 1713 and his death as 28 December 1797"
+  ],
+  [
+   "Death\\ date\\ conflict:\\ the\\ family\\ doc\\ gives\\ 6\\ January\\ 1877,\\ but\\ American\\ Family\\ Hoisington\\ \\(entry\\ 47\\)\\ says\\ 7\\ January\\ 1877;\\ not\\ settled\\ until\\ a\\ death\\ or\\ burial\\ record\\ is\\ found",
+   "One family account gives her death as 6 January 1877, and the book American Family Hoisington gives 7 January 1877"
+  ],
+  [
+   "Arrival\\ year\\ conflicts:\\ family\\ says\\ about\\ 1922\\ at\\ 19,\\ his\\ obituary\\ 1921,\\ the\\ 1930\\ census\\ 1923;\\ his\\ own\\ passenger\\ list\\ not\\ yet\\ found\\.\\ Family\\ knowledge:\\ Roy",
+   "The family says he arrived about 1922, at 19. His obituary says 1921 and the 1930 census says 1923. By the family's account, Roy"
+  ],
+  [
+   "^Death date 20 February 1980 and place Holmdel, NJ confirmed by{SC}*?\\(see Questions #65\\)$",
+   "Died 20 February 1980 in Holmdel, New Jersey. Her last home was in Keyport. Clitus's 1978 obituary doesn't list her as a survivor, so they may have separated"
+  ],
+  [
+   "baptisms \\(year to confirm\\)",
+   "baptisms"
+  ],
+  [
+   "(Iola–Scandinavia area); name to confirm\\)",
+   "\\1)"
   ]
  ],
  "banned": [
@@ -124,7 +348,15 @@
   "^Tree-only",
   "^Probable$",
   "tree-only potentials",
-  "^Unproven \\("
+  "^Unproven \\(",
+  "\\bIGNORE the\\b",
+  "(?<!an ancestor )\\bnot yet (?:seen|found|checked|looked up)\\b(?<!records not yet seen)",
+  "\\bRating: ",
+  "\\bcropped \\d+ \\w+ 2026",
+  "\\bplease check\\b",
+  "\\bQuestions #\\d",
+  "\\(row \\d+\\)",
+  "\\bto confirm\\)"
  ],
  "skip_files": []
 }
