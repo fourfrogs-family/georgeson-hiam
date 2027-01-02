@@ -14,7 +14,7 @@ const fs = require('fs'), path = require('path');
 const FILE = path.join(path.resolve(__dirname, '..'), 'storymap.html'), CHECK = process.argv.includes('--check');
 const A = '<!-- MAP-OPENING-2JAN -->', Z = '<!-- /MAP-OPENING-2JAN -->';
 const BLOCK = A + String.raw`<style id="map-opening-2jan">
-  html.map-wait body > :not(#ffs):not(script):not(style):not(#map-opening) { opacity: 0 !important; pointer-events: none !important; }
+  html.map-wait body > :not(#ffs):not(script):not(style):not(#map-opening):not(:focus) { opacity: 0 !important; pointer-events: none !important; }
   html.head-wait #ffs .ffs-nav, html.head-wait #ffs .ffs-end { opacity: 0 !important; pointer-events: none !important; }
   #map-opening { display: none; }
   html.map-wait:not(.ffs-wait) #map-opening { display: block; position: fixed; left: 0; right: 0; top: 42%; text-align: center; font: 400 17px/1.4 Inter, system-ui, sans-serif; color: #2a1a2c; pointer-events: none; }
