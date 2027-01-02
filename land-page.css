@@ -1,0 +1,30 @@
+/* The journeys over land and Family graveyards in the Across the ocean layout (2 Jan 2027). Loaded after across-page.css. */
+.jmap#jmap .j-ctl.a-ctl{flex-direction:row;flex-wrap:wrap;justify-content:flex-start;gap:8px;width:auto;max-width:none;margin:10px 0 0;padding:0;border:0;border-radius:0;background:none}
+.jmap#jmap .j-ctl.a-ctl button{width:auto;height:auto;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 18px;border-radius:999px;border:2px solid var(--purple);background:#fff;color:var(--purple);font:700 15px/1.2 Inter,system-ui,sans-serif}
+.jmap#jmap .j-ctl.a-ctl #a-play{min-width:172px}
+.jmap#jmap .j-ctl.a-ctl .jsty-btn svg{width:20px;height:20px}
+.jmap .j-under .jsty-attr{margin-left:0}
+.jmap #a-whole{z-index:2}
+.jmap .a-path.sure{stroke-dasharray:none}
+.jmap .riding .a-path{opacity:.35}
+.jmap .a-area{font:600 15px/1 Inter,system-ui,sans-serif;letter-spacing:.06em;fill:#f4ecd8}
+.jmap .jsty-tiles .a-areas,.jmap .jsty-tiles .j-local{display:none}
+.jmap .a-map #map .a-dot{cursor:pointer}
+.jmap .a-dead{list-style:none;margin:12px 0 0;padding:0}
+.jmap .a-dead li{padding:8px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.45;color:var(--soft)}
+.jmap .a-dead li:last-child{padding-bottom:0}
+.jmap .a-dead a{display:inline-block;padding:2px 0;color:var(--purple);font-weight:700;text-underline-offset:3px}
+.jmap .a-body.solo{grid-template-areas:"left read";grid-template-rows:1fr}
+.jmap .a-facts dl[data-n="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.jmap .a-facts dl[data-n="1"]{grid-template-columns:minmax(0,1fr)}
+.jmap .a-facts dl[data-n="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.jmap .a-past{margin:10px 0 0}
+.jmap .a-past .j-ctx{margin:0;max-width:80ch}
+@media (max-width:899px){.jmap .a-body.solo{grid-template-areas:"map" "read" "stops";grid-template-rows:none}}
+@media (max-width:1199px){.jmap .a-facts dl[data-n="3"]{grid-template-columns:repeat(2,minmax(0,1fr))}.jmap .a-facts dl[data-n="3"]>div:first-child,.jmap .a-facts dl[data-n="1"]>div{grid-column:1/-1}}
+@media (max-width:520px){
+.jmap .a-facts dl[data-n],html.ff-big .jmap .a-facts dl[data-n]{grid-template-columns:minmax(0,1fr)}
+.jmap#jmap .j-ctl.a-ctl #a-play{min-width:160px}.jmap#jmap .j-ctl.a-ctl button{padding:0 14px}
+.jmap#jmap>.jhead{display:grid;grid-template-columns:auto minmax(0,1fr) auto}
+html.ff-big .jmap#jmap>.jhead{grid-template-columns:auto auto;justify-content:space-between}html.ff-big .jmap .jhead h1{order:3;grid-column:1/-1}
+}
