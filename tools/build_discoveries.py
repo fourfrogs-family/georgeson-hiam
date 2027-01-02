@@ -543,7 +543,7 @@ STORY_FACTS = {
     'Brothers next door': (1790, 'brought the first federal census, which found Isaac Hoisington living next door to his brother Bliss.', '', True),
     'The last report card': (13, 'years old when Wilhelmine\'s last report card from the Radnice girls\' school came home, signed by her father.', '', False),
     'The sermon book': (1867, 'is the year Friedrich Wilhelm Rosenow signed his sermon book at Prenzlau and sailed for America as a widower.', '', True),
-    "Jenny's father": (1909, 'is the year Jenny was born. Entry 218 names her mother, Wilhelmine Rajman, and leaves her father unnamed.', '', True),
+    "Jenny's father": (1909, 'is the year Jenny was born. Her birth record names her mother, Wilhelmine Rajman, but not her father.', '', True),
     'The first waltz at 88': (88, 'years old when John Yorkson danced the first waltz at his 60th wedding anniversary.', '', False),
     '"George Hiam has bought a team of mules"': (1, 'team of mules made the newspaper: The Fargo Forum reported George Hiam\'s purchase on 19 March 1907.', '', False),
     'Born on the way': (4, 'children left New Hussenbach with Henry and Marie Wunder in 1909, and one more was born on the way: Katherine.', '', False),
