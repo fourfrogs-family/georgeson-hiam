@@ -44,6 +44,7 @@ html body .jmap#jmap .jhead .jback{border-radius:999px}
 .jmap .jm .a-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--purple);font:700 15px/1.35 Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}
 .jmap .a-h{margin:14px 0 0;font:700 15px/1.3 Inter,system-ui,sans-serif;color:var(--deep)}
 .jmap .jm .j-who a{white-space:normal;padding:4px 14px}
+.jmap .jm .j-who .plain{display:inline-flex;align-items:center;min-height:44px;padding:4px 6px;font-weight:600}
 .jmap #a-list{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px}
 .jmap #a-list ul{list-style:none;margin:4px 0 0;padding:0}
 .jmap #a-list button{width:100%;min-height:48px;display:grid;gap:1px;text-align:left;padding:6px 8px 6px 14px;border:0;border-top:1px solid var(--line);border-left:4px solid var(--g,var(--line));background:none;color:var(--purple);font:400 15px/1.35 Inter,system-ui,sans-serif;cursor:pointer;scroll-margin:80px}
@@ -86,7 +87,9 @@ html.ff-big .jmap .a-facts dl,html.ff-big .jmap .a-facts dl.many{grid-template-c
 .jmap .a-left{display:contents}.jmap .a-map{grid-area:map}.jmap .a-where{grid-area:stops}
 .jmap .a-map #map{height:clamp(190px,30vh,280px)}
 }
+/* the map key always keeps two rows on a phone, so Previous and Next stay where they are */
 @media (max-width:520px){
+  .jmap .j-mapbox #a-key{min-height:54px;box-sizing:border-box;align-content:flex-start}
 .jmap .a-facts dl,.jmap .a-facts dl.many,html.ff-big .jmap .a-facts dl,html.ff-big .jmap .a-facts dl.many{grid-template-columns:minmax(0,1fr)}
 html body .jmap#jmap>.jhead{gap:6px 8px;margin-bottom:8px!important}
 .jmap .jback{padding:0 12px}.jmap .jback i{display:none}

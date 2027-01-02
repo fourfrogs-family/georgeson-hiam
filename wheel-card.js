@@ -27,8 +27,8 @@
   var pron = function (p) { return p.sex === 'M' ? 'his' : p.sex === 'F' ? 'her' : 'their'; };
   var yearOf = function (d) {
     var s = String(d || '').trim(), y = /(\d{4})/.exec(s); if (!y) return '';
-    var w = /^(c\.|ca\.?|about|abt\.?|circa|before|after|bef\.?|aft\.?)\s*/i.exec(s);
-    return (w ? (/^(c|ca|abt|about|circa)/i.test(w[1]) ? 'about ' : /^bef/i.test(w[1]) ? 'before ' : 'after ') : '') + y[1];
+    var w = /^(c\.|ca\.?|about|abt\.?|circa|before|after|by(?=\s)|bef\.?|aft\.?)\s*/i.exec(s);
+    return (w ? (/^(c|ca|abt|about|circa)/i.test(w[1]) ? 'about ' : /^bef/i.test(w[1]) ? 'before ' : /^by/i.test(w[1]) ? 'by ' : 'after ') : '') + y[1];
   };
   var cap = function (s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; };
   var isPhoto = function (im) { return /portrait|photo/i.test(String(im.type || '')); };

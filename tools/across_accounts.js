@@ -15,7 +15,7 @@ D.accounts.forEach((c) => {
   if (!c.places.length || c.places.some((p) => !p.n || !p.t || !Array.isArray(p.at))) die(c.id + ' has a place with no name, words or position');
   if (c.y && (!c.when || !c.line)) die(c.id + ' has a year but no words for it');
   if (!c.y && c.route) die(c.id + ' has a route but no year: a route needs a dated passage');
-  (c.route || []).forEach((i) => { const p = c.places[i]; if (!p || p.k) die(c.id + ' draws a route to a place no record gives'); });
+  (c.route || []).forEach((i) => { const p = c.places[i]; if (!p || (p.k && p.k !== 'maybe')) die(c.id + ' draws a route to a place no record gives'); });
 });
 const files = {};
 const read = (f) => files[f] || (files[f] = { old: fs.readFileSync(path.join(root, f), 'utf8') }, files[f].now = files[f].old, files[f]);

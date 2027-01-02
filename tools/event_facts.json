@@ -147,6 +147,56 @@
    ],
    "person": "P018",
    "ev": []
+  },
+  {
+   "id": "lucie-kendall",
+   "near": "lucie-children",
+   "b": "hiam",
+   "c": "#2E5E4E",
+   "fam": "Hiam family",
+   "q": "Was Lucie Moldrem the Lucy Kendall buried in Minneapolis?",
+   "s2": "Her later life",
+   "s3": "Still looking",
+   "need": "Does anyone know whether Lucie married again, or moved to Minneapolis?",
+   "recs": [
+    [
+     "none",
+     "",
+     "Norwegian census, December 1865",
+     "Lucie was 24 and living at Kulen farm, so she was born about 1841."
+    ],
+    [
+     "none",
+     "",
+     "Gravestone in Minneapolis",
+     "Reads “Grandmother, Lucy Kendall, 1842–1931”."
+    ],
+    [
+     "none",
+     "",
+     "Find a Grave page for Lucy Kendall",
+     "Gives her birthday as 11 March 1842. It is the only source so far that joins the two."
+    ]
+   ],
+   "h": "What we don’t know",
+   "t": "The ages fit, but no record seen yet names Lucy Kendall as Jon Moldrem’s widow.",
+   "alt": null,
+   "nxt": [
+    "Lucie’s second marriage, in Wisconsin or Minnesota, after June 1876.",
+    "Lucy Kendall’s death certificate, Hennepin County, October 1931."
+   ],
+   "links": [
+    [
+     "wheel.html?person=P063",
+     "Lucie on the Family Wheel"
+    ],
+    [
+     "across.html?j=moldrem-1876",
+     "Her crossing"
+    ]
+   ],
+   "person": "P063",
+   "ev": []
   }
  ]
 }
