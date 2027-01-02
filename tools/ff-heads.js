@@ -17,10 +17,11 @@
     return null;
   }
   function fit(im) {
-    var h = heads(im); if (!h || !im.naturalWidth || im.hasAttribute('data-ffsrc') || im.hasAttribute('data-turn')) return;
+    var h = heads(im); if (!h || im.hasAttribute('data-ffsrc') || im.hasAttribute('data-turn')) return;
     if (im.ffHeads) { im.style.objectPosition = im.ffHeads[0]; im.style.objectFit = im.ffHeads[1]; im.ffHeads = null; }   // start from the page's own choice
     var s = getComputedStyle(im), w = im.clientWidth, t = im.clientHeight; if (s.objectFit !== 'cover' || w < 3 || t < 3) return;
-    var z = Math.max(w / im.naturalWidth, t / im.naturalHeight), dw = im.naturalWidth * z, dh = im.naturalHeight * z, p = s.objectPosition.split(' ');
+    // the picture's shape is known before it loads, so it is in its place the first time it is seen and never slides afterwards
+    var dw = Math.max(w, t * h[4]), dh = dw / h[4], p = s.objectPosition.split(' ');
     var at = function (v, room) { return /%$/.test(v) ? room * parseFloat(v) / 100 : parseFloat(v) || 0; }, x = at(p[0], w - dw), y = at(p[1] || '50%', t - dh);
     var l = h[0] / 100, u = h[1] / 100, r = h[2] / 100, d = h[3] / 100;
     if (x + dw * l >= -0.5 && x + dw * r <= w + 0.5 && y + dh * u >= -0.5 && y + dh * d <= t + 0.5) return;   // every head is already in

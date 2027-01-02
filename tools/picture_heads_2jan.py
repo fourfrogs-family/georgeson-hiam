@@ -44,14 +44,32 @@ bad = [s for s, b in heads.items() if not (len(b) == 4 and 0 <= b[0] < b[2] <= 1
 if bad:
     sys.exit('picture_heads: not a box in %, or in both lists: ' + ', '.join(bad))
 
-seen = set()
+
+def shape(p):   # width / height of a JPEG or PNG, so the browser can place the picture before it has loaded
+    b = open(p, 'rb').read()
+    if b[:4] == b'\x89PNG':
+        w, h = int.from_bytes(b[16:20], 'big'), int.from_bytes(b[20:24], 'big')
+    elif b[:2] == b'\xff\xd8':
+        i = 2
+        while not (0xC0 <= b[i + 1] <= 0xCF and b[i + 1] not in (0xC4, 0xC8, 0xCC)):
+            i += 1 if b[i + 1] == 0xFF else 2 + int.from_bytes(b[i + 2:i + 4], 'big')
+        h, w = int.from_bytes(b[i + 5:i + 7], 'big'), int.from_bytes(b[i + 7:i + 9], 'big')
+    else:
+        sys.exit('picture_heads: cannot read the size of ' + p)
+    return round(w / h, 4)
+
+
+seen, at = set(), {}
 for d, sub, files in os.walk(ROOT):
     sub[:] = [x for x in sub if x not in ('.git', 'tools', 'thumbs', 'frames', 'web', 'home', 'vendor', 'node_modules')]
-    seen |= {os.path.splitext(f)[0] for f in files if re.fullmatch(r'img-[a-z0-9]+\.(jpe?g|png|webp)', f, re.I)}
+    for f in files:
+        if re.fullmatch(r'img-[a-z0-9]+\.(jpe?g|png|webp)', f, re.I):
+            seen.add(os.path.splitext(f)[0])
+            at[os.path.splitext(f)[0]] = os.path.join(d, f)
 new = sorted(seen - set(heads) - none)
 
-wr('picture-heads-data.js', '/* Where the heads are in each picture: [left, top, right, bottom] in %. Built by tools/picture_heads_2jan.py from\n'
-   '   tools/picture_heads.json; do not edit by hand. */\nwindow.FF_HEADS = ' + json.dumps({k: heads[k] for k in sorted(heads) if k in seen}, separators=(',', ':')) + ';\n')
+wr('picture-heads-data.js', '/* Where the heads are in each picture: [left, top, right, bottom] in %, then width / height. Built by tools/picture_heads_2jan.py from\n'
+   '   tools/picture_heads.json; do not edit by hand. */\nwindow.FF_HEADS = ' + json.dumps({k: heads[k] + [shape(at[k])] for k in sorted(heads) if k in seen}, separators=(',', ':')) + ';\n')
 wr('ff-heads.js', rd('tools/ff-heads.js'))
 
 # the frames in Finds, the album and Home: only the marks are replaced, nothing else in that file
